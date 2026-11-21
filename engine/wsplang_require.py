@@ -169,7 +169,10 @@ def written_by(steps_before: List[Dict[str, Any]], root: Path) -> List[Path]:
         _, named = parse_named_args(st.get("args", ""))
         for k in OUT_KEYS:
             if named.get(k):
-                paths.append(_abs(str(named[k]), root).resolve())
+                q = _abs(str(named[k]), root).resolve()
+                paths.append(q)
+                if q.suffix.lower() == ".md":   # report ops write <out>.md and its .json beside it
+                    paths.append(q.with_suffix(".json"))
     return paths
 
 

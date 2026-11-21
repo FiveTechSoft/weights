@@ -1,0 +1,225 @@
+{
+  "wsplang_version": "0.8.4",
+  "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+  "programa": "inkling2mini_report",
+  "archivo": "programs\\inkling2mini_report.wspl",
+  "steps_count": 2,
+  "steps": [
+    {
+      "sec": "steps",
+      "expr": "step model_report model=hf:thinkingmachines/Inkling-2-Mini base=hf:thinkingmachines/TML-d24-varloop-research transfer=false out=lab/runs/model_report/inkling2mini_vs_varloop.md",
+      "op": "model_report",
+      "args": "model=hf:thinkingmachines/Inkling-2-Mini base=hf:thinkingmachines/TML-d24-varloop-research transfer=false out=lab/runs/model_report/inkling2mini_vs_varloop.md"
+    },
+    {
+      "sec": "steps",
+      "expr": "step require lab/runs/model_report/inkling2mini_vs_varloop.json:classification.method != \"identical\" why=\"two checkpoints, not one file twice\"",
+      "op": "require",
+      "args": "lab/runs/model_report/inkling2mini_vs_varloop.json:classification.method != \"identical\" why=\"two checkpoints, not one file twice\""
+    }
+  ],
+  "plan": {
+    "wsplang_version": "0.8.4",
+    "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+    "secciones": {
+      "steps": 2
+    },
+    "pasos": [
+      {
+        "op": "model_report",
+        "args": "model=hf:thinkingmachines/Inkling-2-Mini base=hf:thinkingmachines/TML-d24-varloop-research transfer=false out=lab/runs/model_report/inkling2mini_vs_varloop.md"
+      },
+      {
+        "op": "require",
+        "args": "lab/runs/model_report/inkling2mini_vs_varloop.json:classification.method != \"identical\" why=\"two checkpoints, not one file twice\""
+      }
+    ],
+    "pasos_mapeo": {
+      "model_report": "custom operation",
+      "require": "custom operation"
+    },
+    "budgets": {
+      "max_modified_weights": null,
+      "target_parameter_fraction": null,
+      "max_delta_norm": null,
+      "allow_write": false,
+      "allow_training": false,
+      "unlock_tensors": []
+    },
+    "mapeo": {}
+  },
+  "errors": [],
+  "validated": true,
+  "ts": "2026-11-21T15:23:52",
+  "ejecucion": [
+    {
+      "op": "model_report",
+      "args": "model=hf:thinkingmachines/Inkling-2-Mini base=hf:thinkingmachines/TML-d24-varloop-research transfer=false out=lab/runs/model_report/inkling2mini_vs_varloop.md",
+      "status": "ok",
+      "result": {
+        "method": "full_fine_tune",
+        "classification": {
+          "touched": [
+            "attn.attn_sink_proj.weight",
+            "attn.gate_attn.weight",
+            "attn.k_sconv.static_w",
+            "attn.k_sconv.weight",
+            "attn.k_sconv.weight_proj",
+            "attn.q_l2_clip.scale",
+            "attn.rel_l2_clip.scale",
+            "attn.rel_logits_proj.proj",
+            "attn.v_sconv.static_w",
+            "attn.v_sconv.weight",
+            "attn.v_sconv.weight_proj",
+            "attn.wk_dv.weight",
+            "attn.wo_ud.weight",
+            "attn.wq_du.weight",
+            "attn.wr_du.weight",
+            "attn.wv_dv.weight",
+            "attn_norm.weight",
+            "attn_sconv.weight",
+            "controllers.attn.down_weight",
+            "controllers.attn.forget_weight",
+            "controllers.attn.gain_weight",
+            "controllers.k.down_weight",
+            "controllers.k.forget_weight",
+            "controllers.k.gain_weight",
+            "controllers.mlp.down_weight",
+            "controllers.mlp.forget_weight",
+            "controllers.mlp.gain_weight",
+            "controllers.v.down_weight",
+            "controllers.v.forget_weight",
+            "controllers.v.gain_weight",
+            "dflare_norm.weight",
+            "fuse_weight",
+            "input_layernorm.weight",
+            "k_input_norm.weight",
+            "markov_head.dflare_norm.weight",
+            "markov_head.hidden_out.bias",
+            "markov_head.hidden_out.weight",
+            "markov_head.markov_w1.weight",
+            "markov_head.rnn_proj.bias",
+            "markov_head.rnn_proj.weight",
+            "mask_embed",
+            "mlp.down_proj.weight",
+            "mlp.experts.w13_weight",
+            "mlp.experts.w13_weight_amax",
+            "mlp.experts.w13_weight_scale",
+            "mlp.experts.w2_weight",
+            "mlp.experts.w2_weight_amax",
+            "mlp.experts.w2_weight_scale",
+            "mlp.gate.weight",
+            "mlp.gate_proj.weight",
+            "mlp.up_proj.weight",
+            "mlp_norm.weight",
+            "mlp_sconv.weight",
+            "model.llm.attn_res.attn_queries",
+            "model.llm.attn_res.mlp_queries",
+            "model.llm.attn_res.output_query",
+            "model.llm.embed.weight",
+            "model.llm.embed_norm.weight",
+            "model.llm.middle_cycle_cross_pass_kv_queries",
+            "model.llm.middle_cycle_cross_pass_queries",
+            "model.llm.norm.weight",
+            "model.llm.unembed.weight",
+            "norm.weight",
+            "post_attention_layernorm.weight",
+            "q_input_norm.weight",
+            "self_attn.k_norm.weight",
+            "self_attn.k_norm_ctx.weight",
+            "self_attn.k_proj.weight",
+            "self_attn.k_proj_ctx.weight",
+            "self_attn.o_proj.weight",
+            "self_attn.q_norm.weight",
+            "self_attn.q_proj.weight",
+            "self_attn.v_proj.weight",
+            "self_attn.v_proj_ctx.weight",
+            "v_input_norm.weight"
+          ],
+          "untouched": [
+            "mlp.experts.w13_weight_outer_scale_denominator",
+            "mlp.experts.w2_weight_outer_scale_denominator",
+            "mlp.gate.bias"
+          ],
+          "rank_estimate": 1167,
+          "rank_median": 54,
+          "layers": [
+            0,
+            23
+          ],
+          "layers_touched": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "method": "full_fine_tune"
+        },
+        "usable": [
+          "Diffuse full fine-tune: rank-one ops cannot reproduce it. Candidate for `subspace_transfer` along the residual directions that improved models share (findings F7, F12, F14); a transfer must beat a random subspace of the same size before it counts (plan H4, not yet run).",
+          "Closest studied model by where it changes: nyx_rp (role-play LoRA (control)), Spearman 0.95."
+        ],
+        "closest": [
+          {
+            "model": "nyx_rp",
+            "family": "role-play LoRA (control)",
+            "spearman": 0.9545454545454546
+          },
+          {
+            "model": "wemm_embed",
+            "family": "embedding model (control)",
+            "spearman": 0.9454545454545454
+          },
+          {
+            "model": "dsv4_distill",
+            "family": "reasoning distillation, LoRA-like",
+            "spearman": 0.9363636363636364
+          }
+        ],
+        "transfer_candidates": null,
+        "outside_weights": [
+          "config changes: dtype, text_config.loop_config.is_varloop"
+        ],
+        "output": "C:\\weights\\lab\\runs\\model_report\\inkling2mini_vs_varloop.md"
+      },
+      "execution_state": "executed"
+    },
+    {
+      "op": "require",
+      "args": "lab/runs/model_report/inkling2mini_vs_varloop.json:classification.method != \"identical\" why=\"two checkpoints, not one file twice\"",
+      "status": "ok",
+      "result": {
+        "file": "lab/runs/model_report/inkling2mini_vs_varloop.json",
+        "path": "classification.method",
+        "cmp": "!=",
+        "value": "identical",
+        "agg": "all",
+        "why": "two checkpoints, not one file twice",
+        "ok": true,
+        "observed": "full_fine_tune",
+        "n_values": 1,
+        "reason": ""
+      }
+    }
+  ]
+}

@@ -494,5 +494,35 @@ class TestNonWeights(unittest.TestCase):
         self.assertIsNone(r["encode"])
 
 
+class TestQuantisedExperts(unittest.TestCase):
+    """Inkling-style checkpoints: stacked experts (E, out, in) stored as FP8 values or as NVFP4 bytes (U8)."""
+
+    def test_fp8_and_packed_experts(self):
+        g = torch.Generator().manual_seed(0)
+        w = torch.randn(4, 64, 32, generator=g)
+        fp8_a, fp8_b = w.to(torch.float8_e4m3fn), (w + 0.5 * torch.randn(w.shape, generator=g)).to(torch.float8_e4m3fn)
+        u8_a = torch.randint(0, 256, (4, 64, 16), generator=g, dtype=torch.uint8)
+        u8_b = u8_a.clone()
+        u8_b[2, :8] ^= 1                       # 8 of 64 rows of the middle expert differ
+        with tempfile.TemporaryDirectory() as d:
+            for name, f8, u8 in (("a", fp8_a, u8_a), ("b", fp8_b, u8_b)):
+                Path(d, name).mkdir()
+                save_file({"model.layers.0.mlp.experts.w13_weight": f8, "model.layers.1.mlp.experts.w13_weight": u8},
+                          str(Path(d, name, "model.safetensors")))
+            fp = mr.fingerprint(mr.reader_for(str(Path(d, "a"))), mr.reader_for(str(Path(d, "b"))), rows=16)
+        rows = {r["layer"]: r for r in fp["tensors"]}
+        self.assertEqual(rows[0]["block_rows"], 64)                  # the middle expert, whole
+        self.assertEqual(rows[0]["block_expert"], 2)
+        self.assertGreater(rows[0]["rel_delta"], 0.1)
+        self.assertIn("rank90", rows[0])
+        self.assertTrue(rows[1]["packed"])
+        self.assertIsNone(rows[1]["rel_delta"])
+        self.assertAlmostEqual(rows[1]["changed_fraction"], 8 * 16 / (64 * 16))
+        prof = mr.profile(fp)
+        kind = prof[rows[0]["kind"]]                                   # both layers share a type, in two formats
+        self.assertAlmostEqual(kind["rel_median"], rows[0]["rel_delta"])  # values from the FP8 layer only
+        self.assertAlmostEqual(kind["packed_changed_fraction"], 0.125)  # bytes from the NVFP4 layer only
+
+
 if __name__ == "__main__":
     unittest.main()

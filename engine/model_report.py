@@ -33,6 +33,10 @@ _common_dtype = wd.common_dtype
 
 
 def _block(reader, name, shape, rows):
+    if len(shape) >= 3:
+        # Stacked experts (E, out, in): the middle expert, whole (one contiguous range), as an (out, in) matrix.
+        e = shape[0] // 2
+        return reader.get_rows(name, e, 1).reshape(shape[1], -1), e
     if len(shape) < 2 or shape[0] <= rows:
         return reader.get(name).reshape(shape[0] if shape else 1, -1), 0
     start = shape[0] // 2 - rows // 2
@@ -68,15 +72,26 @@ def fingerprint(base, model, rows: int = 128, progress=None, workers: int = 16, 
 def _block_stats(n, sa, a, start, b, out, k=16) -> Dict:
     if a.dtype != b.dtype:
         out["dtype_differs"].append(n)
+    packed = a.dtype in wd.PACKED_DTYPES or b.dtype in wd.PACKED_DTYPES
+    if a.dtype in (torch.float8_e4m3fn, torch.float8_e5m2):   # exact in float32; CPU has no float8 arithmetic
+        a = a.float()
+    if b.dtype in (torch.float8_e4m3fn, torch.float8_e5m2):
+        b = b.float()
     a, b = _common_dtype(a, b)
     changed = int((a != b).sum())
+    row = {"tensor": n, "kind": wd.tensor_kind(n), "layer": wd.layer_of(n), "shape": list(sa),
+           "block_start": start, "block_rows": int(a.shape[0]), "changed": changed,
+           "changed_fraction": changed / max(a.numel(), 1)}
+    if packed:   # bytes are codes, not values: equality only
+        row.update(packed=True, rel_delta=None)
+        return row
     A, B = a.float().double(), b.float().double()
     Dl = B - A
     na, nd = float(A.norm()), float(Dl.norm())
-    row = {"tensor": n, "kind": wd.tensor_kind(n), "layer": wd.layer_of(n), "shape": list(sa),
-           "block_start": start, "block_rows": int(a.shape[0]), "changed": changed,
-           "changed_fraction": changed / max(a.numel(), 1), "rel_delta": nd / na if na > 0 else float(nd > 0)}
-    if len(sa) == 2 and changed and min(Dl.shape) > 1:
+    row["rel_delta"] = nd / na if na > 0 else float(nd > 0)
+    if len(sa) == 3:
+        row["block_expert"] = start
+    if len(sa) >= 2 and Dl.dim() == 2 and changed and min(Dl.shape) > 1:
         U, S, Vh = torch.linalg.svd(Dl, full_matrices=False)
         e = S ** 2
         cum = torch.cumsum(e, 0) / e.sum()
@@ -171,7 +186,10 @@ def profile(fp: Dict) -> Dict:
     out = {}
     for k, v in sorted(kinds.items()):
         ch = [r for r in v if r["changed"]]
-        out[k] = {"tensors": len(v), "touched": len(ch), "rel_median": st.median(r["rel_delta"] for r in v),
+        out[k] = {"tensors": len(v), "touched": len(ch), "rel_median": (st.median(x) if (x := [r["rel_delta"] for r in v if r["rel_delta"] is not None]) else None),
+                  # NVFP4 tensors (bytes, not values): fraction of bytes that differ; a type can mix formats by layer
+                  "packed_changed_fraction": (st.median(x) if (x := [r["changed_fraction"] for r in v if r.get("packed")])
+                                              else None),
                   "rank90_median": st.median(r["rank90"] for r in ch if "rank90" in r) if any("rank90" in r for r in ch) else None,
                   "layers": sorted({r["layer"] for r in ch if r["layer"] is not None})}
     return out
@@ -493,7 +511,7 @@ def nonweight_diff(get_base, get_model, probes: Dict[str, str] = PROBE_TEXTS) ->
 
 def atlas_similarity(prof: Dict, atlas: Dict) -> List[Dict]:
     """Spearman of the per-type profile with each studied model's; atlas: name -> {family, profile{kind: rel}}."""
-    mine = {k: v["rel_median"] for k, v in prof.items()}
+    mine = {k: v["rel_median"] for k, v in prof.items() if v["rel_median"] is not None}
     out = []
     for name, entry in atlas.items():
         ks = sorted(set(mine) & set(entry["profile"]))
@@ -612,6 +630,15 @@ def _nonweight_tips(nw: Optional[Dict]) -> List[str]:
     return tips
 
 
+def _rel_cell(p: Dict) -> str:
+    """Relative change, from the layers stored as values; packed layers (NVFP4 bytes) as the fraction of bytes that
+    differ, since their bytes are codes, not values."""
+    rel, pk = p.get("rel_median"), p.get("packed_changed_fraction")
+    if rel is None:
+        return f"packed: {pk:.1%} bytes differ"
+    return f"{rel:.4%}" + (f" (value layers); packed layers: {pk:.1%} bytes differ" if pk is not None else "")
+
+
 def render_markdown(rep: Dict) -> str:
     c, h = rep["classification"], rep["headers"]
     lines = [f"# Model report: {rep['model']}", "", f"Base: {rep['base']}  ", f"Blocks of {rep['rows_per_block']} rows per tensor.", ""]
@@ -640,9 +667,9 @@ def render_markdown(rep: Dict) -> str:
     lines += [f"- touched: {', '.join(c['touched']) or '-'}", f"- untouched: {', '.join(c['untouched']) or '-'}", ""]
     lines += ["## Where (median relative change per tensor type, in the sampled blocks)", "",
               "| type | touched / tensors | rel. change | rank90 | layers |", "|---|---|---|---|---|"]
-    for k, p in sorted(rep["profile"].items(), key=lambda kv: -kv[1]["rel_median"]):
+    for k, p in sorted(rep["profile"].items(), key=lambda kv: -(kv[1]["rel_median"] or 0)):
         lay = f"{p['layers'][0]}-{p['layers'][-1]}" if p["layers"] else "-"
-        lines.append(f"| {k} | {p['touched']}/{p['tensors']} | {p['rel_median']:.4%} | {p['rank90_median'] or '-'} | {lay} |")
+        lines.append(f"| {k} | {p['touched']}/{p['tensors']} | {_rel_cell(p)} | {p['rank90_median'] or '-'} | {lay} |")
     lines += ["", "\"Untouched\" means unchanged in the sampled rows; a full `delta_stats` settles it.", ""]
     if rep.get("atlas"):
         cross = any(r.get("cross_base") for r in rep["atlas"])

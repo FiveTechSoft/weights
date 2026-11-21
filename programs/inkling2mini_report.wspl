@@ -1,0 +1,5 @@
+experiment inkling2mini_report:
+objective: Inkling 2 Mini against the varloop research checkpoint, read by HTTP ranges (one block per tensor, the middle expert of each stacked-expert tensor); no download, no GPU
+steps:
+    step model_report model=hf:thinkingmachines/Inkling-2-Mini base=hf:thinkingmachines/TML-d24-varloop-research transfer=false out=lab/runs/model_report/inkling2mini_vs_varloop.md
+    step require lab/runs/model_report/inkling2mini_vs_varloop.json:classification.method != "identical" why="two checkpoints, not one file twice"

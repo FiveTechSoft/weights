@@ -135,6 +135,13 @@ class TestStaticCheck(unittest.TestCase):
             errs, _ = w.check_feasibility(prog, steps)
             self.assertFalse([e for e in errs if "require" in e], errs)
 
+    def test_json_beside_an_earlier_md_report_is_deferred(self):
+        with tempfile.TemporaryDirectory() as d:
+            prog, steps, _ = program(f"bench_table add=x.json out={Path(d) / 'r.md'}",
+                                     f"require {Path(d) / 'r.json'}:classification.method != \"identical\"")
+            errs, _ = w.check_feasibility(prog, steps)
+            self.assertFalse([e for e in errs if "require" in e], errs)
+
     def test_malformed_require_is_a_check_error(self):
         prog, steps, _ = program("require r.json:G0.median")
         errs, _ = w.check_feasibility(prog, steps)

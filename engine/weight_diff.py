@@ -25,7 +25,10 @@ import torch
 
 DTYPES = {"F64": torch.float64, "F32": torch.float32, "F16": torch.float16, "BF16": torch.bfloat16,
           "I64": torch.int64, "I32": torch.int32, "I16": torch.int16, "I8": torch.int8, "U8": torch.uint8,
-          "BOOL": torch.bool}
+          "BOOL": torch.bool, "F8_E4M3": torch.float8_e4m3fn, "F8_E5M2": torch.float8_e5m2}
+# Stored as raw bytes that are not numbers on their own (NVFP4 packs two 4-bit codes per U8 byte): compared byte for
+# byte, never decomposed.
+PACKED_DTYPES = (torch.uint8,)
 ROW_TENSORS = ("embed", "wte", "lm_head", "output.weight", "token_embd")
 
 
@@ -444,8 +447,11 @@ def signature_overlap(s1: Dict, s2: Dict) -> Dict:
 
 
 def tensor_kind(name: str) -> str:
-    """The tensor's type without its layer index: model.layers.7.mlp.up_proj.weight -> mlp.up_proj.weight."""
-    return re.sub(r"^(model\.)?(layers|blk|h)\.\d+\.", "", name)
+    """The tensor's type without its layer index: model.layers.7.mlp.up_proj.weight -> mlp.up_proj.weight.
+    Also a sub-model prefix (Inkling: model.llm.layers.7.attn.wq_du.weight -> attn.wq_du.weight) and a trailing
+    per-layer index on a list of vectors (model.llm.attn_res.attn_queries.10 -> model.llm.attn_res.attn_queries)."""
+    kind = re.sub(r"^(model\.)?(llm\.)?(layers|blk|h)\.\d+\.", "", name)
+    return re.sub(r"\.\d+$", "", kind)
 
 
 def compare_signatures(A: Dict, B: Dict, factor: float = 3.0) -> Dict:
