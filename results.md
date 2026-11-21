@@ -4147,6 +4147,46 @@ Lecturas:
   "editar"; proteger las filas editadas de `down_proj` en Q6 o reinyectar la edición después de cuantizar; partir de
   BF16 como Unsloth.
 
+### 45.40 Repetir un bloque de capas del Qwen 0.8B sin entrenar (el bucle de Inkling sin sus controladores): ningún brazo se tolera; el centro casi, los extremos no (fila 56 ◐) (2026-11-21)
+
+Plan: `lab/probes/loop_repeat/PLAN.md` (commit ce83229, antes de medir). Mismo objeto de capa llamado otra vez, sin
+cambiar pesos; CPU, bf16, sin caché; bloques de 4 capas para respetar el patrón 3 lineales + 1 completa. Se comprobó
+antes que el orden `base` reproduce el modelo original bit a bit y que `mid8x2` ejecuta 32 pasadas. Script
+`lab/probes/loop_repeat/run.py`, datos `lab/runs/loop_repeat/{partial.jsonl,results.json}`.
+
+| brazo | pasadas de capa | ppl WikiText-2 (32 × 512) | × base | KL(base ‖ brazo) | top-1 = base | HellaSwag 200 | ganadas / perdidas vs base (p) |
+|---|---|---|---|---|---|---|---|
+| base | 24 | 20,74 | 1,00 | 0 | 100 % | 46,5 % | |
+| mid8x2 (8-15 dos veces) | 32 | 24,77 | 1,19 | 0,174 | 78,0 % | 45,0 % | 5 / 8 (0,58) |
+| mid8x3 (8-15 tres veces) | 40 | 34,28 | 1,65 | 0,483 | 65,8 % | 43,0 % | 8 / 15 (0,21) |
+| span16x2 (4-19 dos veces, el tramo de Inkling) | 40 | 26,02 | 1,25 | 0,263 | 73,3 % | 49,5 % | 12 / 6 (0,24) |
+| early8x2 (0-7 dos veces) | 32 | 116,67 | 5,63 | 1,663 | 44,6 % | **35,5 %** | 13 / 35 (**0,002**) |
+| late8x2 (16-23 dos veces) | 32 | 125,87 | 6,07 | 1,905 | 33,3 % | 45,0 % | 23 / 26 (0,78) |
+
+Las cifras de ppl y HellaSwag salen igual por dos caminos (el resumen del script y un recálculo directo sobre
+`partial.jsonl`). HellaSwag por log-probabilidad media por token de cada final; los 4 finales en un lote con relleno a la
+derecha (diferencia con correrlos sueltos ≤ 0,27 en logits, la misma que sin relleno: ruido de bf16, no fuga).
+
+**Lecturas (las del plan).** L1: ningún brazo tolerado (el mejor, mid8x2, ×1,19 > ×1,10) — como se predijo (10 %).
+L2: KL mid8x2 < early8x2 < late8x2 — el centro es lo más intercambiable (predicho 70 %). L3: más pasadas (mid8x3) y
+bloque más largo (span16x2) suben la KL frente a mid8x2 (predicho 85 %). Ninguna sorpresa de las declaradas.
+
+**Lo que no se predijo.** (1) El tramo de Inkling repetido una vez (span16x2, 40 pasadas) cuesta la mitad de KL que el
+bloque corto repetido dos veces (mid8x3, también 40): a igual cómputo, un bloque largo una vez desvía menos que uno
+corto muchas veces; y en HellaSwag queda incluso por encima de la base (12 / 6, p = 0,24: no significativo). Su banda
+(ppl ×1,5-5, KL 0,3-1,5) estaba por encima de lo observado. (2) Repetir las 8 últimas capas multiplica la ppl ×6 y es el
+peor en KL y top-1, pero no cambia HellaSwag (45,0 %, 23 / 26): estropea la distribución de salida (calibración, qué
+token exacto) sin estropear la ordenación de finales; repetir las 8 primeras sí la estropea (−11 puntos, p = 0,002).
+Bandas de late8x2 (ppl, KL, top-1) y el top-1 de early8x2 (44,6 % frente a ≥ 45 %) fuera.
+
+**Puntuación: ◐** — las tres lecturas aciertan; bandas de mid8x2, mid8x3 y early8x2 dentro (salvo un top-1 por 0,4
+puntos), de span16x2 por debajo y de late8x2 por encima.
+
+**Consecuencia.** Sin entrenar, un bucle no se injerta gratis en Qwen (ningún brazo ≤ ×1,10), pero el centro (capas
+4-19) se acerca: ×1,19-1,25 en ppl y sin pérdida medible en HellaSwag. Es el candidato para lo que Inkling sí tiene, un
+controlador pequeño entrenado por capa repetida (gain / forget de rango 64); las primeras y las últimas capas no. No
+medido aquí: generación (GSM8K necesita caché), el 9B, y si el controlador recupera la ppl.
+
 **Lo que cambia en el repositorio tras §45.19-45.21.** "La dirección concluir mejora GSM8K/MATH en el sellado" pasa a
 estar mostrada en **las tres** familias probadas, en Llama-8B solo a dosis 0,35, solo en MATH y como recuperación de
 cortes (§45.21); a 0,5 no (§45.19-45.20). "El compilado = el vector" y "la placebo de la misma norma no hace nada" en las
