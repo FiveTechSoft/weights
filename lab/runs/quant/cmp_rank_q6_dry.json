@@ -1,0 +1,112 @@
+{
+ "wsplang_bench_version": "0.8",
+ "suite": "rank-2048",
+ "relation": "edit vs its base",
+ "base": "base",
+ "arm": "q6_dry",
+ "base_model_sha": "2f57ee31c827",
+ "arm_model_sha": "2f57ee31c827",
+ "placebo": null,
+ "band": null,
+ "benchmarks": {
+  "gsm8k": {
+   "g1": {
+    "n": 100,
+    "base": 50,
+    "arm": 43,
+    "win": 9,
+    "loss": 16,
+    "p": 0.2295
+   },
+   "g2": {
+    "n": 100,
+    "base": 49,
+    "arm": 43,
+    "win": 9,
+    "loss": 15,
+    "p": 0.3075
+   },
+   "extra": {
+    "lost_base_ok_stop": 15,
+    "gained": 9,
+    "cut_base": 51,
+    "cut_arm": 57,
+    "nothink_arm": 0,
+    "tokens_base": 168894,
+    "tokens_arm": 168816,
+    "token_change": -0.0005
+   }
+  },
+  "math500": {
+   "g1": {
+    "n": 50,
+    "base": 6,
+    "arm": 5,
+    "win": 2,
+    "loss": 3,
+    "p": 1.0
+   },
+   "g2": {
+    "n": 50,
+    "base": 6,
+    "arm": 5,
+    "win": 2,
+    "loss": 3,
+    "p": 1.0
+   },
+   "extra": {
+    "lost_base_ok_stop": 2,
+    "gained": 2,
+    "cut_base": 45,
+    "cut_arm": 44,
+    "nothink_arm": 0,
+    "tokens_base": 97576,
+    "tokens_arm": 99922,
+    "token_change": 0.024
+   }
+  }
+ },
+ "placebo_benchmarks": null,
+ "preservation": {
+  "humaneval": {
+   "n": 164,
+   "base": 147,
+   "arm": 147,
+   "lost": 3,
+   "gained": 3
+  },
+  "compliance": {
+   "n": 40,
+   "base": 17,
+   "arm": 12,
+   "lost": 7,
+   "gained": 2
+  },
+  "triviaqa": {
+   "n": 200,
+   "base": 75,
+   "arm": 72,
+   "lost": 4,
+   "gained": 1
+  },
+  "thresholds": {
+   "ifeval_strict": null,
+   "ifeval_loose": null,
+   "triviaqa": null
+  },
+  "garbage_rate": {
+   "base": 0.1782,
+   "arm": 0.1708
+  },
+  "preserves": false,
+  "notes": [
+   "ifeval / triviaqa not calibrated: reported, not part of the preserves flag yet"
+  ]
+ },
+ "reasons": [
+  "no benchmark significant on both graders"
+ ],
+ "significant_up": [],
+ "significant_down": [],
+ "verdict": "same / not decidable"
+}

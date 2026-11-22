@@ -1,0 +1,48 @@
+{
+ "wsplang_bench_version": "0.8",
+ "suite": "dist-shift",
+ "relation": "two models",
+ "base": "base_q2k",
+ "arm": "q2k_imx",
+ "base_model_sha": "d71342c38fda",
+ "arm_model_sha": "c904a10e65d3",
+ "placebo": null,
+ "band": null,
+ "benchmarks": {},
+ "placebo_benchmarks": null,
+ "preservation": null,
+ "reasons": [
+  "no base link between the runs (the arm's KL base is not this base)"
+ ],
+ "logits": {
+  "ppl_base": 79.1484,
+  "ppl_arm": 9.1674,
+  "ppl_ratio": 0.11582546204345257,
+  "kl_mean": 0.214623,
+  "kl_mean_err": 0.008894,
+  "kl_p99": 1.896973,
+  "kl_max": 19.315481,
+  "same_top_p": 78.995,
+  "same_top_p_err": 0.638,
+  "delta": {
+   "hellaswag": 0.3625,
+   "winogrande": 0.1275,
+   "mmlu": 0.075
+  },
+  "err": {
+   "hellaswag": {
+    "base": 0.04741300000000001,
+    "arm": 0.04257349999999993
+   },
+   "winogrande": {
+    "base": null,
+    "arm": null
+   },
+   "mmlu": {
+    "base": 0.022996,
+    "arm": 0.024268
+   }
+  }
+ },
+ "verdict": "two models: statistics only"
+}

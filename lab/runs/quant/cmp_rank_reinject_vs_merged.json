@@ -1,0 +1,112 @@
+{
+ "wsplang_bench_version": "0.8",
+ "suite": "rank-2048",
+ "relation": "two models",
+ "base": "compiled_iq2xs",
+ "arm": "iq2_lora",
+ "base_model_sha": "d4e41436512b",
+ "arm_model_sha": "d8cfb7d44220",
+ "placebo": null,
+ "band": null,
+ "benchmarks": {
+  "gsm8k": {
+   "g1": {
+    "n": 100,
+    "base": 36,
+    "arm": 27,
+    "win": 6,
+    "loss": 15,
+    "p": 0.0784
+   },
+   "g2": {
+    "n": 100,
+    "base": 36,
+    "arm": 27,
+    "win": 6,
+    "loss": 15,
+    "p": 0.0784
+   },
+   "extra": {
+    "lost_base_ok_stop": 12,
+    "gained": 6,
+    "cut_base": 51,
+    "cut_arm": 64,
+    "nothink_arm": 0,
+    "tokens_base": 123199,
+    "tokens_arm": 142926,
+    "token_change": 0.1601
+   }
+  },
+  "math500": {
+   "g1": {
+    "n": 50,
+    "base": 5,
+    "arm": 5,
+    "win": 1,
+    "loss": 1,
+    "p": 1.0
+   },
+   "g2": {
+    "n": 50,
+    "base": 3,
+    "arm": 3,
+    "win": 1,
+    "loss": 1,
+    "p": 1.0
+   },
+   "extra": {
+    "lost_base_ok_stop": 1,
+    "gained": 1,
+    "cut_base": 44,
+    "cut_arm": 45,
+    "nothink_arm": 0,
+    "tokens_base": 92554,
+    "tokens_arm": 94133,
+    "token_change": 0.0171
+   }
+  }
+ },
+ "placebo_benchmarks": null,
+ "preservation": {
+  "humaneval": {
+   "n": 164,
+   "base": 13,
+   "arm": 9,
+   "lost": 10,
+   "gained": 6
+  },
+  "compliance": {
+   "n": 40,
+   "base": 19,
+   "arm": 21,
+   "lost": 6,
+   "gained": 8
+  },
+  "triviaqa": {
+   "n": 200,
+   "base": 41,
+   "arm": 34,
+   "lost": 9,
+   "gained": 2
+  },
+  "thresholds": {
+   "ifeval_strict": null,
+   "ifeval_loose": null,
+   "triviaqa": null
+  },
+  "garbage_rate": {
+   "base": 0.6535,
+   "arm": 0.7228
+  },
+  "preserves": false,
+  "notes": [
+   "ifeval / triviaqa not calibrated: reported, not part of the preserves flag yet"
+  ]
+ },
+ "reasons": [
+  "no provenance link between the runs; the verdict rule applies to an edit against its base"
+ ],
+ "significant_up": [],
+ "significant_down": [],
+ "verdict": "two models: paired statistics only"
+}

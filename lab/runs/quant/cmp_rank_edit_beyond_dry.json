@@ -1,0 +1,114 @@
+{
+ "wsplang_bench_version": "0.8",
+ "suite": "rank-2048",
+ "relation": "two models",
+ "base": "iq2_dry",
+ "arm": "compiled_iq2_dry",
+ "base_model_sha": "d8cfb7d44220",
+ "arm_model_sha": "d4e41436512b",
+ "placebo": null,
+ "band": null,
+ "benchmarks": {
+  "gsm8k": {
+   "g1": {
+    "n": 100,
+    "base": 4,
+    "arm": 34,
+    "win": 30,
+    "loss": 0,
+    "p": 0.0
+   },
+   "g2": {
+    "n": 100,
+    "base": 4,
+    "arm": 33,
+    "win": 29,
+    "loss": 0,
+    "p": 0.0
+   },
+   "extra": {
+    "lost_base_ok_stop": 0,
+    "gained": 30,
+    "cut_base": 96,
+    "cut_arm": 57,
+    "nothink_arm": 4,
+    "tokens_base": 200573,
+    "tokens_arm": 133398,
+    "token_change": -0.3349
+   }
+  },
+  "math500": {
+   "g1": {
+    "n": 50,
+    "base": 0,
+    "arm": 3,
+    "win": 3,
+    "loss": 0,
+    "p": 0.25
+   },
+   "g2": {
+    "n": 50,
+    "base": 0,
+    "arm": 2,
+    "win": 2,
+    "loss": 0,
+    "p": 0.5
+   },
+   "extra": {
+    "lost_base_ok_stop": 0,
+    "gained": 3,
+    "cut_base": 50,
+    "cut_arm": 44,
+    "nothink_arm": 0,
+    "tokens_base": 102400,
+    "tokens_arm": 92605,
+    "token_change": -0.0957
+   }
+  }
+ },
+ "placebo_benchmarks": null,
+ "preservation": {
+  "humaneval": {
+   "n": 164,
+   "base": 58,
+   "arm": 13,
+   "lost": 49,
+   "gained": 4
+  },
+  "compliance": {
+   "n": 40,
+   "base": 6,
+   "arm": 16,
+   "lost": 5,
+   "gained": 15
+  },
+  "triviaqa": {
+   "n": 200,
+   "base": 30,
+   "arm": 42,
+   "lost": 4,
+   "gained": 16
+  },
+  "thresholds": {
+   "ifeval_strict": null,
+   "ifeval_loose": null,
+   "triviaqa": null
+  },
+  "garbage_rate": {
+   "base": 0.6386,
+   "arm": 0.6757
+  },
+  "preserves": false,
+  "notes": [
+   "ifeval / triviaqa not calibrated: reported, not part of the preserves flag yet"
+  ]
+ },
+ "reasons": [
+  "no provenance link between the runs; the verdict rule applies to an edit against its base"
+ ],
+ "significant_up": [
+  "gsm8k"
+ ],
+ "significant_down": [],
+ "verdict": "two models: paired statistics only"
+}

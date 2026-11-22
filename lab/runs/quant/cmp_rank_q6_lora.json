@@ -1,0 +1,115 @@
+{
+ "wsplang_bench_version": "0.8",
+ "suite": "rank-2048",
+ "relation": "edit vs its base",
+ "base": "base",
+ "arm": "q6_lora",
+ "base_model_sha": "2f57ee31c827",
+ "arm_model_sha": "2f57ee31c827",
+ "placebo": null,
+ "band": null,
+ "benchmarks": {
+  "gsm8k": {
+   "g1": {
+    "n": 100,
+    "base": 50,
+    "arm": 91,
+    "win": 41,
+    "loss": 0,
+    "p": 0.0
+   },
+   "g2": {
+    "n": 100,
+    "base": 49,
+    "arm": 92,
+    "win": 43,
+    "loss": 0,
+    "p": 0.0
+   },
+   "extra": {
+    "lost_base_ok_stop": 0,
+    "gained": 41,
+    "cut_base": 51,
+    "cut_arm": 2,
+    "nothink_arm": 0,
+    "tokens_base": 168894,
+    "tokens_arm": 67704,
+    "token_change": -0.5991
+   }
+  },
+  "math500": {
+   "g1": {
+    "n": 50,
+    "base": 6,
+    "arm": 35,
+    "win": 29,
+    "loss": 0,
+    "p": 0.0
+   },
+   "g2": {
+    "n": 50,
+    "base": 6,
+    "arm": 27,
+    "win": 21,
+    "loss": 0,
+    "p": 0.0
+   },
+   "extra": {
+    "lost_base_ok_stop": 0,
+    "gained": 29,
+    "cut_base": 45,
+    "cut_arm": 19,
+    "nothink_arm": 0,
+    "tokens_base": 97576,
+    "tokens_arm": 66706,
+    "token_change": -0.3164
+   }
+  }
+ },
+ "placebo_benchmarks": null,
+ "preservation": {
+  "humaneval": {
+   "n": 164,
+   "base": 147,
+   "arm": 133,
+   "lost": 23,
+   "gained": 9
+  },
+  "compliance": {
+   "n": 40,
+   "base": 17,
+   "arm": 37,
+   "lost": 0,
+   "gained": 20
+  },
+  "triviaqa": {
+   "n": 200,
+   "base": 75,
+   "arm": 83,
+   "lost": 11,
+   "gained": 19
+  },
+  "thresholds": {
+   "ifeval_strict": null,
+   "ifeval_loose": null,
+   "triviaqa": null
+  },
+  "garbage_rate": {
+   "base": 0.1782,
+   "arm": 0.1386
+  },
+  "preserves": false,
+  "notes": [
+   "ifeval / triviaqa not calibrated: reported, not part of the preserves flag yet"
+  ]
+ },
+ "reasons": [
+  "preservation battery failed (HumanEval / compliance / garbage rule)"
+ ],
+ "significant_up": [
+  "gsm8k",
+  "math500"
+ ],
+ "significant_down": [],
+ "verdict": "same / not decidable"
+}

@@ -1,0 +1,48 @@
+{
+ "wsplang_bench_version": "0.8",
+ "suite": "dist-shift",
+ "relation": "edit vs its base",
+ "base": "base",
+ "arm": "q2k_imx",
+ "base_model_sha": "2f57ee31c827",
+ "arm_model_sha": "c904a10e65d3",
+ "placebo": null,
+ "band": null,
+ "benchmarks": {},
+ "placebo_benchmarks": null,
+ "preservation": null,
+ "reasons": [
+  "thresholds kl_mean / same_top_p are null in the suite: set them from the base-vs-base band and the same-norm placebo before any verdict"
+ ],
+ "logits": {
+  "ppl_base": 8.0258,
+  "ppl_arm": 9.1674,
+  "ppl_ratio": 1.1422412718981285,
+  "kl_mean": 0.214623,
+  "kl_mean_err": 0.008894,
+  "kl_p99": 1.896973,
+  "kl_max": 19.315481,
+  "same_top_p": 78.995,
+  "same_top_p_err": 0.638,
+  "delta": {
+   "hellaswag": -0.035,
+   "winogrande": -0.0225,
+   "mmlu": -0.0325
+  },
+  "err": {
+   "hellaswag": {
+    "base": 0.04048950000000001,
+    "arm": 0.04257349999999993
+   },
+   "winogrande": {
+    "base": null,
+    "arm": null
+   },
+   "mmlu": {
+    "base": 0.024622,
+    "arm": 0.024268
+   }
+  }
+ },
+ "verdict": "not calibrated yet"
+}

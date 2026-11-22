@@ -4147,6 +4147,48 @@ Lecturas:
   "editar"; proteger las filas editadas de `down_proj` en Q6 o reinyectar la edición después de cuantizar; partir de
   BF16 como Unsloth.
 
+### 45.39 Dos bits, segunda vuelta: el control de bucles por decodificación no hace nada, la edición sí; la imatrix sola arregla Q2_K (fila 54 ◐) (2026-11-22)
+
+Plan `lab/probes/quantize/PLAN54.md`, predicción fila 54. `rank-2048` en la 9B; DRY con los valores por defecto de su
+autor (0,8 / 1,75 / 2) por `extra_body`; LoRA fp16 `cc_op_v2/vector/lora_r1.gguf` a escala 1. La cadena se paró a
+las 10:40 del 2026-11-21 en el último brazo (`q2k_imx` rank, 12 ítems; el servidor murió sin error registrado);
+las comparaciones de los cinco brazos completos se corrieron en CPU el 2026-11-22 sin los dos pasos de `q2k_imx`.
+Cifras de `lab/runs/quant/rank_*.json` y `cmp_rank_*.json` (coinciden).
+
+| brazo | GSM /100 (c1 / c2) | MATH /50 | HumanEval /164 | TriviaQA /200 | cortes | acierto entre acabados |
+|---|---|---|---|---|---|---|
+| base Q6 (A0) | 50 / 49 | 6 | 147 | 75 | 51 | — |
+| `q6_lora` | 91 / 92 | 35 / 27 | 133 | 83 | 2 | 91/98 |
+| `q6_dry` | 43 / 43 | 5 | 147 | 72 | 57 | 43/43 |
+| base IQ2_XS (fila 53) | 4 | 0 | 58 | 32 | 96 | 4/4 |
+| `iq2_dry` | 4 / 4 | 0 | 58 | 30 | 96 | 4/4 |
+| `iq2_lora` | 27 / 27 | 5 / 3 | 9 | 34 | 64 | 27/36 |
+| compilado IQ2_XS (fila 53) | 36 | 5 | 13 | — | 51 | — |
+| `compiled_iq2_dry` | 34 / 33 | 3 / 2 | 13 | 42 | 57 | 34/43 |
+
+- **QA ✗ (55 %):** DRY solo no rompe los bucles a 2 bits: `iq2_dry` 4, pareado 3/3, cortes 96 → 96, colas en bucle
+  60. DRY sí llega al servidor (consta en el run; en Q6 cambia 25 ítems), pero los bucles del modelo a 2 bits no son
+  repeticiones de n-gramas cortos que DRY castigue lo bastante.
+- **QB sí (35 % a que sí):** `compiled_iq2_dry` frente a `iq2_dry` 30/0 y 29/0, p ≈ 0. Pero es el compilado de la
+  fila 53 con DRY encima (34 frente a 36): DRY no añade nada a la edición. A 2 bits la edición es el único corte de
+  bucles medido que funciona.
+- **QC no ✓ (40 % a que sí):** la edición reinyectada como LoRA fp16 conserva el 56 % de su efecto en GSM
+  ((27 − 4) / (91 − 50); 53 % con el otro corrector) y no supera a fusionar y cuantizar: `iq2_lora` frente al
+  compilado IQ2_XS 6/15, p 0,078, en contra. Además hunde HumanEval (58 → 9). La dosis mayor del LoRA (en Q6 da 91,
+  más que el fusionado) no sobrevive al modelo de 2 bits que la recibe.
+- **QD ✓ (85 %):** misma mezcla de tipos, solo la imatrix: KL 2,382 ± 0,029 → **0,215 ± 0,009** (72 errores
+  estándar), ppl ×9,86 → ×1,14, top-1 33 % → 79 %. Mejor que IQ2_XS (0,309) con 0,4 bits más y cerca de UD-Q2_K_XL
+  (0,158). La banda (KL 0,4-1,2) quedó fuera por mejor: el desastre de `base_q2k` era la falta de imatrix, no Q2_K.
+- **Coste de DRY a precisión completa:** `q6_dry` 43 frente a 50, 9/16 (p 0,23 / 0,31): no significativo, como se
+  predijo (80 %); HumanEval 147 = 147, cumplimiento 17 → 12. Sin ganancia en ningún banco.
+- **Bandas:** dentro `q6_lora` (las cuatro) y `q6_dry` salvo GSM (43 < 45); fuera GSM de `iq2_lora` (27 < 30) y de
+  `iq2_dry` (4 < 25), HumanEval de `iq2_lora` (9 < 10), las tres de `q2k_imx` en distribución (por mejor).
+- **Pendiente:** `q2k_imx` rank (la sorpresa "GSM ≥ 30" y la banda GSM 0-15). Se reanuda desde
+  `rank_q2k_imx_work/q2k_imx.partial.jsonl` cuando la GPU esté libre; luego los dos pasos que faltan de
+  `programs/quant54_compare.wspl`.
+- **Consecuencia.** Para la fila 55, Q2_K con imatrix es un punto de partida mejor que IQ2_XS en distribución; queda
+  por ver si eso se traduce en razonamiento largo. Proteger la edición a 2 bits no pasa por reinyectarla en fp16.
+
 ### 45.40 Repetir un bloque de capas del Qwen 0.8B sin entrenar (el bucle de Inkling sin sus controladores): ningún brazo se tolera; el centro casi, los extremos no (fila 56 ◐) (2026-11-21)
 
 Plan: `lab/probes/loop_repeat/PLAN.md` (commit ce83229, antes de medir). Mismo objeto de capa llamado otra vez, sin

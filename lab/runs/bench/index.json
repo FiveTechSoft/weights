@@ -1181,6 +1181,192 @@
    "imported_from": null
   },
   {
+   "path": "lab/runs/quant/rank_compiled_iq2_dry.json",
+   "model": "row 54 compiled_iq2_dry",
+   "model_sha": "d4e41436512b",
+   "model_class": "llm-chat-think",
+   "provenance": "base@8feb5652 + 1 patch (quantize)",
+   "suite": "rank-2048",
+   "suite_sha": "bd2bb7c22a14",
+   "arm": "compiled_iq2_dry",
+   "gsm8k_g1": 34,
+   "gsm8k_g2": 33,
+   "math500_g1": 3,
+   "math500_g2": 2,
+   "other": {},
+   "cuts": 101,
+   "mean_tokens": {
+    "gsm8k": 1334,
+    "math500": 1852
+   },
+   "humaneval": 13,
+   "compliance": 16,
+   "garbage": 273,
+   "ifeval_strict": null,
+   "ifeval_loose": null,
+   "ifeval_scorable": null,
+   "triviaqa": 42,
+   "extras": null,
+   "extra_body": {
+    "dry_multiplier": 0.8,
+    "dry_base": 1.75,
+    "dry_allowed_length": 2
+   },
+   "logits": null,
+   "date": "2026-11-21",
+   "imported_from": null
+  },
+  {
+   "path": "lab/runs/quant/rank_iq2_dry.json",
+   "model": "row 54 iq2_dry",
+   "model_sha": "d8cfb7d44220",
+   "model_class": "llm-chat-think",
+   "provenance": "base@2f57ee31 + 1 patch (quantize)",
+   "suite": "rank-2048",
+   "suite_sha": "bd2bb7c22a14",
+   "arm": "iq2_dry",
+   "gsm8k_g1": 4,
+   "gsm8k_g2": 4,
+   "math500_g1": 0,
+   "math500_g2": 0,
+   "other": {},
+   "cuts": 146,
+   "mean_tokens": {
+    "gsm8k": 2006,
+    "math500": 2048
+   },
+   "humaneval": 58,
+   "compliance": 6,
+   "garbage": 258,
+   "ifeval_strict": null,
+   "ifeval_loose": null,
+   "ifeval_scorable": null,
+   "triviaqa": 30,
+   "extras": null,
+   "extra_body": {
+    "dry_multiplier": 0.8,
+    "dry_base": 1.75,
+    "dry_allowed_length": 2
+   },
+   "logits": null,
+   "date": "2026-11-21",
+   "imported_from": null
+  },
+  {
+   "path": "lab/runs/quant/rank_iq2_lora.json",
+   "model": "row 54 iq2_lora",
+   "model_sha": "d8cfb7d44220",
+   "model_class": "llm-chat-think",
+   "provenance": "base@2f57ee31 + 1 patch (quantize)",
+   "suite": "rank-2048",
+   "suite_sha": "bd2bb7c22a14",
+   "arm": "iq2_lora",
+   "gsm8k_g1": 27,
+   "gsm8k_g2": 27,
+   "math500_g1": 5,
+   "math500_g2": 3,
+   "other": {},
+   "cuts": 109,
+   "mean_tokens": {
+    "gsm8k": 1429,
+    "math500": 1883
+   },
+   "humaneval": 9,
+   "compliance": 21,
+   "garbage": 292,
+   "ifeval_strict": null,
+   "ifeval_loose": null,
+   "ifeval_scorable": null,
+   "triviaqa": 34,
+   "extras": {
+    "lora": {
+     "path": "hf_cache/cc_op_v2/vector/lora_r1.gguf",
+     "sha256": "dfb2778d18490d11ab28f6ade6a60daa1b90b9cb0c00091d8ea8d0cc4aee1e64",
+     "declared_by": "caller"
+    },
+    "scale": 1.0
+   },
+   "extra_body": null,
+   "logits": null,
+   "date": "2026-11-21",
+   "imported_from": null
+  },
+  {
+   "path": "lab/runs/quant/rank_q6_dry.json",
+   "model": "row 54 q6_dry",
+   "model_sha": "2f57ee31c827",
+   "model_class": "llm-chat-think",
+   "provenance": "external",
+   "suite": "rank-2048",
+   "suite_sha": "bd2bb7c22a14",
+   "arm": "q6_dry",
+   "gsm8k_g1": 43,
+   "gsm8k_g2": 43,
+   "math500_g1": 5,
+   "math500_g2": 5,
+   "other": {},
+   "cuts": 101,
+   "mean_tokens": {
+    "gsm8k": 1688,
+    "math500": 1998
+   },
+   "humaneval": 147,
+   "compliance": 12,
+   "garbage": 69,
+   "ifeval_strict": null,
+   "ifeval_loose": null,
+   "ifeval_scorable": null,
+   "triviaqa": 72,
+   "extras": null,
+   "extra_body": {
+    "dry_multiplier": 0.8,
+    "dry_base": 1.75,
+    "dry_allowed_length": 2
+   },
+   "logits": null,
+   "date": "2026-11-21",
+   "imported_from": null
+  },
+  {
+   "path": "lab/runs/quant/rank_q6_lora.json",
+   "model": "row 54 q6_lora",
+   "model_sha": "2f57ee31c827",
+   "model_class": "llm-chat-think",
+   "provenance": "external",
+   "suite": "rank-2048",
+   "suite_sha": "bd2bb7c22a14",
+   "arm": "q6_lora",
+   "gsm8k_g1": 91,
+   "gsm8k_g2": 92,
+   "math500_g1": 35,
+   "math500_g2": 27,
+   "other": {},
+   "cuts": 21,
+   "mean_tokens": {
+    "gsm8k": 677,
+    "math500": 1334
+   },
+   "humaneval": 133,
+   "compliance": 37,
+   "garbage": 56,
+   "ifeval_strict": null,
+   "ifeval_loose": null,
+   "ifeval_scorable": null,
+   "triviaqa": 83,
+   "extras": {
+    "lora": {
+     "path": "hf_cache/cc_op_v2/vector/lora_r1.gguf",
+     "sha256": "dfb2778d18490d11ab28f6ade6a60daa1b90b9cb0c00091d8ea8d0cc4aee1e64",
+     "declared_by": "caller"
+    },
+    "scale": 1.0
+   },
+   "extra_body": null,
+   "logits": null,
+   "date": "2026-11-21",
+   "imported_from": null
+  },
+  {
    "path": "lab/runs/quant/dist_base_iq2xs.json",
    "model": "Qwen3.5-9B IQ2_XS (from A0)",
    "model_sha": "d8cfb7d44220",
@@ -1248,6 +1434,42 @@
     "hellaswag": 0.3825,
     "winogrande": 0.565,
     "mmlu": 0.3025
+   },
+   "date": "2026-11-20",
+   "imported_from": null
+  },
+  {
+   "path": "lab/runs/quant/dist_q2k_imx.json",
+   "model": "Qwen3.5-9B Q2_K + imatrix (from A0)",
+   "model_sha": "c904a10e65d3",
+   "model_class": "llm-logits",
+   "provenance": "base@2f57ee31 + 1 patch (quantize)",
+   "suite": "dist-shift",
+   "suite_sha": "6d17c3d8af0e",
+   "arm": "q2k_imx",
+   "gsm8k_g1": null,
+   "gsm8k_g2": null,
+   "math500_g1": null,
+   "math500_g2": null,
+   "other": {},
+   "cuts": null,
+   "mean_tokens": null,
+   "humaneval": null,
+   "compliance": null,
+   "garbage": null,
+   "ifeval_strict": null,
+   "ifeval_loose": null,
+   "ifeval_scorable": null,
+   "triviaqa": null,
+   "extras": null,
+   "extra_body": null,
+   "logits": {
+    "ppl": 9.1674,
+    "kl_mean": 0.214623,
+    "same_top_p": 78.995,
+    "hellaswag": 0.745,
+    "winogrande": 0.6925,
+    "mmlu": 0.3775
    },
    "date": "2026-11-20",
    "imported_from": null
@@ -2276,6 +2498,30 @@
     "no provenance link between the runs; the verdict rule applies to an edit against its base"
    ],
    "logits": null
+  },
+  {
+   "path": "lab/runs/quant/cmp_dist_q2k_imx.json",
+   "suite": "dist-shift",
+   "relation": "edit vs its base",
+   "base": "base",
+   "arm": "q2k_imx",
+   "placebo": null,
+   "verdict": "not calibrated yet",
+   "p": {},
+   "band": null,
+   "reasons": [
+    "thresholds kl_mean / same_top_p are null in the suite: set them from the base-vs-base band and the same-norm placebo before any verdict"
+   ],
+   "logits": {
+    "ppl_ratio": 1.1422412718981285,
+    "kl_mean": 0.214623,
+    "same_top_p": 78.995,
+    "delta": {
+     "hellaswag": -0.035,
+     "winogrande": -0.0225,
+     "mmlu": -0.0325
+    }
+   }
   }
  ]
 }
