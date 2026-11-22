@@ -1,0 +1,4 @@
+experiment quant55_rank_uni3:
+objective: row 55 arm uni3 on rank-2048 (lab/probes/quantize/PLAN55.md)
+steps:
+    step bench_run suite=rank-2048 port=8095 arm=uni3 out=lab/runs/quant/rank_uni3.json provenance=hf_cache/quant/qwen9b-IQ3_S.gguf.manifest.json

@@ -1,0 +1,4 @@
+experiment quant55_rank_mix_ink:
+objective: row 55 arm mix_ink on rank-2048 (lab/probes/quantize/PLAN55.md)
+steps:
+    step bench_run suite=rank-2048 port=8095 arm=mix_ink out=lab/runs/quant/rank_mix_ink.json provenance=hf_cache/quant/qwen9b-mix_ink.gguf.manifest.json

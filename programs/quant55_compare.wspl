@@ -1,0 +1,12 @@
+experiment quant55_compare:
+objective: row 55 paired comparisons (lab/probes/quantize/PLAN55.md R1-R4)
+steps:
+    step bench_compare base=lab/runs/quant/rank_uni3.json arm=lab/runs/quant/rank_mix_ink.json out=lab/runs/quant/cmp_rank_mix_vs_uni3.json
+    step bench_compare base=lab/runs/quant/rank_base_iq2xs.json arm=lab/runs/quant/rank_mix_ink.json out=lab/runs/quant/cmp_rank_mix_vs_iq2xs.json
+    step bench_compare base=lab/runs/quant/rank_unsloth_ud_q2kxl.json arm=lab/runs/quant/rank_mix_ink.json out=lab/runs/quant/cmp_rank_mix_vs_udq2kxl.json
+    step bench_compare base=lab/runs/rank/qwen9b_base.json arm=lab/runs/quant/rank_mix_ink.json out=lab/runs/quant/cmp_rank_mix_ink.json
+    step bench_compare base=lab/runs/rank/qwen9b_base.json arm=lab/runs/quant/rank_uni3.json out=lab/runs/quant/cmp_rank_uni3.json
+    step bench_compare base=lab/runs/quant/rank_mix_ink.json arm=lab/runs/quant/rank_compiled_mix.json out=lab/runs/quant/cmp_rank_compiled_mix.json
+    step bench_table add=lab/runs/quant/rank_mix_ink.json model="row 55 mix_ink"
+    step bench_table add=lab/runs/quant/rank_uni3.json model="row 55 uni3"
+    step bench_table add=lab/runs/quant/rank_compiled_mix.json model="row 55 compiled_mix"

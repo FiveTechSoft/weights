@@ -36,3 +36,11 @@ rank, `uni3` rank, `compiled_mix` rank, compare. About 7 GPU h.
 
 **Not done here:** quantising from BF16 (needs ~18 GB more disk); protecting only the edited `down_proj` rows
 (row 54's QC decides it); NVFP4 itself (llama.cpp has no NVFP4 type in build 11936).
+
+**Build note (2026-11-22, CPU, before any measurement).** `programs/quant55_build.wspl` and `quant55_build2.wspl`.
+`mix_ink` 3.735 bpw, inside the band, no fallback; the type of every tensor checked against the recipe (llama-quantize
+applies the first matching `--tensor-type` rule: blk.28-31 MLPs are Q4_K, layers 0-27 MLPs IQ2_XS, attention/SSM
+projections and `token_embd` Q4_K, `output` Q6_K). `compiled_mix` 3.735 bpw, same types. `uni3` is **3.921 bpw**, not
+the ≈ 3.44 estimated: llama-quantize's own IQ3_S mix keeps more tensors high. So R1 compares `mix_ink` against a
+uniform arm with 0.19 bpw *more*, not fewer; reported beside the reading as the plan says, not corrected for.
+Chain: `lab/runs/quant/chain55.sh` (first the row 54 remainder, then this row).

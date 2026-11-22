@@ -1,0 +1,4 @@
+experiment quant55_build:
+objective: row 55 arms (lab/probes/quantize/PLAN55.md), CPU only, requantised from Q6_K with the row 53 imatrices. mix_ink: ffn_gate/up/down of layers 0-27 IQ2_XS; layers 28-31 and blk.32 (MTP) every tensor Q4_K; every attention and SSM projection Q4_K; token_embd Q4_K; output Q6_K (rules are regexes, first match wins, so the layer rule comes first; checked in the build log: blk.28-31 ffn get q4_K). uni3: IQ3_S, llama-quantize's own mix, blk.32 Q4_K as in row 53. compiled_mix: the mix_ink recipe on the compiled conclude Q6_K with its own row 53 imatrix
+steps:
+    step quantize model=hf_cache/h4/A0-Q6_K.gguf type=IQ2_XS imatrix=hf_cache/quant/qwen9b-IQ2_XS.imatrix.gguf tensor_type=blk\.(28|29|30|31|32)\.=q4_k,ffn_(gate|up|down)=iq2_xs,attn_(qkv|gate|q|k|v|output)\.=q4_k,ssm_(out|alpha|beta)\.=q4_k,token_embd=q4_k,^output\.weight=q6_k allow_requantize=true out=hf_cache/quant/qwen9b-mix_ink.gguf

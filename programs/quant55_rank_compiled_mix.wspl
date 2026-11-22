@@ -1,0 +1,4 @@
+experiment quant55_rank_compiled_mix:
+objective: row 55 arm compiled_mix on rank-2048 (lab/probes/quantize/PLAN55.md)
+steps:
+    step bench_run suite=rank-2048 port=8095 arm=compiled_mix out=lab/runs/quant/rank_compiled_mix.json provenance=hf_cache/quant/compiled-mix_ink.gguf.manifest.json

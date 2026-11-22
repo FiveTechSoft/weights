@@ -1,0 +1,9 @@
+experiment quant55_dist:
+objective: row 55 dist-shift of mix_ink and uni3 against the A0 base logits (lab/probes/quantize/PLAN55.md, R3)
+steps:
+    step bench_run suite=dist-shift model=hf_cache/quant/qwen9b-mix_ink.gguf base=hf_cache/h4/A0-Q6_K.gguf arm=mix_ink out=lab/runs/quant/dist_mix_ink.json provenance=hf_cache/quant/qwen9b-mix_ink.gguf.manifest.json
+    step bench_run suite=dist-shift model=hf_cache/quant/qwen9b-IQ3_S.gguf base=hf_cache/h4/A0-Q6_K.gguf arm=uni3 out=lab/runs/quant/dist_uni3.json provenance=hf_cache/quant/qwen9b-IQ3_S.gguf.manifest.json
+    step bench_compare base=lab/runs/bench/dist9b_base.json arm=lab/runs/quant/dist_mix_ink.json out=lab/runs/quant/cmp_dist_mix_ink.json
+    step bench_compare base=lab/runs/bench/dist9b_base.json arm=lab/runs/quant/dist_uni3.json out=lab/runs/quant/cmp_dist_uni3.json
+    step bench_table add=lab/runs/quant/dist_mix_ink.json model="Qwen3.5-9B mix_ink (row 55)" add_compare=lab/runs/quant/cmp_dist_mix_ink.json
+    step bench_table add=lab/runs/quant/dist_uni3.json model="Qwen3.5-9B IQ3_S (row 55)" add_compare=lab/runs/quant/cmp_dist_uni3.json

@@ -4229,6 +4229,40 @@ puntos), de span16x2 por debajo y de late8x2 por encima.
 controlador pequeño entrenado por capa repetida (gain / forget de rango 64); las primeras y las últimas capas no. No
 medido aquí: generación (GSM8K necesita caché), el 9B, y si el controlador recupera la ppl.
 
+### 45.41 Controladores entrenados sobre el bloque repetido del Qwen 0.8B: el bucle no añade, resta; las mismas ganancias sin bucle bajan la perplejidad un 23 % (fila 57 ◐) (2026-11-22)
+
+Plan `lab/probes/loop_ctl/PLAN.md`, predicción fila 57. Ganancia por canal sobre la actualización de cada capa
+(`h + g ⊙ (capa(h) − h)`, 16 × 1 024, init 1), entrenada 200 pasos en WikiText-2 train (Adam 5e-3, misma secuencia
+de trozos) en la segunda pasada de las capas 4-19 (`ctl_loop`, orden span16x2) o en su única pasada sin bucle
+(`ctl_base`). CPU, pesos bf16 congelados; un paso ≈ 13 s. Evaluación como la fila 56 (`lab/runs/loop_ctl/results.json`).
+
+| brazo | ppl | × base | KL | top-1 | HellaSwag | ganancia media (mín-máx) |
+|---|---|---|---|---|---|---|
+| `base` | 20,74 | 1 | — | — | 46,5 % | — |
+| `span16x2` (sin entrenar) | 26,02 | 1,255 | 0,263 | 73,3 % | 49,5 % | — |
+| `ctl_base` | **15,89** | **0,766** | 0,234 | 78,1 % | 50,5 % | 0,998 (0,36-1,52) |
+| `ctl_loop` | **20,86** | **1,006** | 0,243 | 74,9 % | 49,5 % | 0,964 |
+
+- **G0 ✓:** `base` 20,74 y `span16x2` ×1,25 reproducen la fila 56.
+- **K1 ✗ (15 % a que sí, acierto):** el bucle no añade. `ctl_loop` tiene más NLL que `ctl_base` en los **32 de 32**
+  trozos (signo p 5·10⁻¹⁰, en contra). Con los mismos 16 384 parámetros y los mismos datos, sin bucle se llega a ×0,77;
+  con bucle a ×1,01. La capacidad de las ganancias se gasta en deshacer el daño de la segunda pasada.
+- **K2 ✗ (70 % a que sí, fallo):** `ctl_loop` queda en ×1,006, a la par de la base sin entrenar, no por debajo.
+- **K3 no hay colapso ✓ (25 % a que sí):** la media de la segunda pasada es 0,964 (por capa 0,93-1,01); el bucle no
+  se apaga, se reajusta canal a canal.
+- **K4:** HellaSwag sin diferencias significativas: `ctl_loop` frente a base 12/6 (p 0,24), frente a `ctl_base` 9/11
+  (p 0,82); `ctl_base` frente a base 15/7 (p 0,13).
+- **Bandas:** `ctl_loop` ×1,006 dentro (0,92-1,05); `ctl_base` ×0,766 fuera por mucho (0,90-0,99): 16 384 ganancias
+  bastan para adaptar al dominio WikiText (std 0,12 con media 1,00), más de lo que esperaba. Ganancia media 0,964
+  fuera de la banda 0,3-0,9 por arriba. HellaSwag dentro de ± 4.
+- **Verificación:** NLL de `ctl_base` recalculada con ganchos de PyTorch en lugar del envoltorio (trozos 0 y 17):
+  1 274,42 y 1 591,71, idénticas.
+- **Consecuencia.** En un modelo entrenado sin bucle, un controlador barato no convierte la repetición en
+  profundidad útil: lo que el bucle cuesta (×1,25) se come casi toda la adaptación que el mismo controlador da sin él.
+  En Inkling el bucle es arquitectura entrenada desde el principio, no un injerto. Lo que no se ha probado: los
+  controladores de Inkling (puerta / olvido / proyección de rango 64), entrenar las capas del bucle, otra semilla,
+  más pasos.
+
 **Lo que cambia en el repositorio tras §45.19-45.21.** "La dirección concluir mejora GSM8K/MATH en el sellado" pasa a
 estar mostrada en **las tres** familias probadas, en Llama-8B solo a dosis 0,35, solo en MATH y como recuperación de
 cortes (§45.21); a 0,5 no (§45.19-45.20). "El compilado = el vector" y "la placebo de la misma norma no hace nada" en las
