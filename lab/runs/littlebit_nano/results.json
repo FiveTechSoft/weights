@@ -1,0 +1,140 @@
+{
+ "rows": {
+  "original": {
+   "val_loss": 1.4573355488393498
+  },
+  "sign1": {
+   "val_loss": 2.5668364864656295,
+   "top1_agree": 0.4056483507156372,
+   "bpw": 1.03125
+  },
+  "svd@1.0": {
+   "val_loss": 1.4593597412109376,
+   "top1_agree": 0.9655262231826782,
+   "bpw": 0.9964554398148148,
+   "energy_kept": 0.9553734196996843,
+   "ranks": [
+    78,
+    126,
+    136
+   ]
+  },
+  "lb_init@1.0": {
+   "val_loss": 4.32794040373002,
+   "top1_agree": 0.17242276668548584,
+   "bpw": 0.9964554398148148,
+   "energy_kept": 0.5323487022886889,
+   "ranks": [
+    78,
+    126,
+    136
+   ]
+  },
+  "lb_qat@1.0": {
+   "val_loss": 1.4898238609577048,
+   "top1_agree": 0.8702137470245361
+  },
+  "svd@0.55": {
+   "val_loss": 1.4839191656003052,
+   "top1_agree": 0.8842941522598267,
+   "bpw": 0.5449942129629629,
+   "energy_kept": 0.8245759852732637,
+   "ranks": [
+    36,
+    62,
+    67
+   ]
+  },
+  "lb_init@0.55": {
+   "val_loss": 4.676867570548222,
+   "top1_agree": 0.13407866656780243,
+   "bpw": 0.5449942129629629,
+   "energy_kept": 0.42342370360088577,
+   "ranks": [
+    36,
+    62,
+    67
+   ]
+  },
+  "lb_qat@0.55": {
+   "val_loss": 1.5403181054126258,
+   "top1_agree": 0.8171605467796326
+  },
+  "svd@0.3": {
+   "val_loss": 3.5525008979885055,
+   "top1_agree": 0.29858118295669556,
+   "bpw": 0.2942708333333333,
+   "energy_kept": 0.612297387658443,
+   "ranks": [
+    12,
+    26,
+    29
+   ]
+  },
+  "lb_init@0.3": {
+   "val_loss": 6.0822492226786995,
+   "top1_agree": 0.06741199642419815,
+   "bpw": 0.2942708333333333,
+   "energy_kept": 0.29126487641767734,
+   "ranks": [
+    12,
+    26,
+    29
+   ]
+  },
+  "lb_qat@0.3": {
+   "val_loss": 1.6959884117389548,
+   "top1_agree": 0.7105603218078613
+  },
+  "svd@0.2": {
+   "val_loss": 6.7611591382958425,
+   "top1_agree": 0.07834051549434662,
+   "bpw": 0.19609013310185183,
+   "energy_kept": 0.4124531977225986,
+   "ranks": [
+    3,
+    12,
+    14
+   ]
+  },
+  "lb_init@0.2": {
+   "val_loss": 5.359757557134519,
+   "top1_agree": 0.10621408373117447,
+   "bpw": 0.19609013310185183,
+   "energy_kept": 0.19698563184635154,
+   "ranks": [
+    3,
+    12,
+    14
+   ]
+  },
+  "lb_qat@0.2": {
+   "val_loss": 2.070826098562657,
+   "top1_agree": 0.5300107598304749
+  }
+ },
+ "readings": {
+  "B1_init_collapses": true,
+  "B2_qat_recovers": true,
+  "B3_cliff_0.3_to_0.2": true,
+  "B4_init_minus_svd": {
+   "1.0": 2.8685806625190824,
+   "0.55": 3.1929484049479164,
+   "0.3": 2.529748324690194,
+   "0.2": -1.4014015811613234
+  },
+  "B5_qat1_better_than_sign1": true
+ },
+ "samples": {
+  "original": "ROMEO:\nThou must know the fire, and that was not let thee\nTo thy heart and make her to be here.\n\nGREGORY:\nMatter portion with common charge no smother\nHow the stones i' this her galland. How now!\n\nSAMPSON:\nHow now, what?\n\nSAMPSON:\nI have fear'd me deny of wintering.\n\nGGORY:\n\nSAMPSON:\nNo, noble sir.\n\nSAMPSO",
+  "sign1": "ROMEO:\nThore has ithoron?\n\nWhorice earage, in I the man youguery havot be recorin thig me whis sone hild that\nWhalorig apere man mucorincer nand falth of we whorone alif I in thus,\nWhencon the wrunurinth foromalorigririus.\nThom of nownixereig comiliger of wiror inden struse strown,\nStruen thangs frath is a",
+  "lb_init@1.0": "ROMEO:\nHoy, mhikeveray, l'\nWhouem neseseiyondneseleses, nes! whiphoffuesedreseathathihone!\n\nThonghonghenikeatearoppp! keare athosen; 'thowhonen nearathoo ne aroneee nime iionexo o, k! e o ny.  Y\nWho e e. e o of oxf e one--------------------------\nTha'laile o o oine e o o one.\nWhiner,  o one eno ke  e o e a",
+  "lb_qat@1.0": "ROMEO:\nThou must know the fire, and that was not let thee\nTo thy hands; here he hath been else\nTo see thee, thou loved thee and seem\nAt that an after too well.\n\nRICHARD:\nI were thy brother's number, and Saint George Friar JoHn,\nThou hast fear'd me defend this seize to the nest.\n\nDUCHESS OF YORK:\nWhat makes",
+  "lb_init@0.55": "ROMEO:\nTher hhfkekesheshly\nWaoHEdaneaianhy!-dnhedle StghecheNrrep----t\nHEarrehe!-------------------------------------------------------------kne The\nThedroe! Pyt\nI! ne' thioehe\nThe\nWhew ti' shune\n\nI! mn. fvaImyepxfne!-------knheie! he\nThe ti\n\nBunqunhevailuneala t' e! \nWo t\nBuntit\n\nFf t\nTheaiEMaiTheatidaiwe",
+  "lb_qat@0.55": "ROMEO:\nThou makest him not made a means; which he strange\nof her hours are man's here? O, he should him\nstands, your wakes man. Why, why, a noble thing!\n\nMERCUTIO:\nWhich I heaven you to him so well, sir. So I would plain\nthe shooly have your scopension of windering.\n\nMENENIUS:\nI would not prove you to your",
+  "lb_init@0.3": "ROMEO:\nt    mut t sex-yoncodt,dzz&-yoooabkoodknruostosoMyosoooooooosemwdktruGz&?thooooosoooloabcoooohdsoooooooooooooo, aoohmdhcotruooethooroooo mdkomutetoootoootoaoooimdt imdhutooo.kresetoooooowymdut,toooolhomooooooatoretoimdsmoooonatoooomddkkitooloatmahdhwiboooooooooot  inmsit ibooooooooooooooooooooooooha",
+  "lb_qat@0.3": "ROMEO:\nThou make the prester'd canneral by the gelse, greech, with the bear\nOf the poose in some world the peaces or wake\nFor come and for the part than the woman of the king,\nThat the concling strung have a mother plains.\n\nHASTINGS:\nWhat, if the loves of with the measure,\nAs think thy world noble to my ha",
+  "lb_init@0.2": "ROMEO:\ntu r   is  t s s it i ooia  eaoao , id ioeost   a  ooaioi     t  eeoa  stt  oi    io ii ia siii ootmatsoeo ot i    eraioot i;a ioosr   o  it  tsooooo   st  osai'oooiiezuott,    s  in s  w iouuutr.osoosoooouoootaio-niosoooooot  ssaiooootsooemot   ooowitouot'uut s otinisitotoooo sttooootioooo ttiniss ",
+  "lb_qat@0.2": "ROMEO:\nThy formed haveselt it of meer, and in I to the Mecour with that here hath thins\nAnd is sand him stants, your wake have.\n\nCOLINUS:\nA none have toor purest to a mainion.\n\nLENABEO:\nI not upler, and a wand to faithien.\n\nHATIO:\nI'll arred thou loung of wigh the me sent,\nAnd tin be your fone so hath for "
+ }
+}

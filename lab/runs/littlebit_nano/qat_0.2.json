@@ -1,0 +1,17 @@
+{
+ "val_loss": 2.070826098562657,
+ "n_chars": 111360,
+ "top1_agree": 0.5300107598304749,
+ "bpw": 0.2,
+ "sample": "ROMEO:\nThy formed haveselt it of meer, and in I to the Mecour with that here hath thins\nAnd is sand him stants, your wake have.\n\nCOLINUS:\nA none have toor purest to a mainion.\n\nLENABEO:\nI not upler, and a wand to faithien.\n\nHATIO:\nI'll arred thou loung of wigh the me sent,\nAnd tin be your fone so hath for ",
+ "train_log_first_last": [
+  [
+   4.266339302062988,
+   4.855494976043701
+  ],
+  [
+   0.8718990683555603,
+   1.4981592893600464
+  ]
+ ]
+}

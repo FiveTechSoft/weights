@@ -1,0 +1,17 @@
+{
+ "val_loss": 1.5403181054126258,
+ "n_chars": 111360,
+ "top1_agree": 0.8171605467796326,
+ "bpw": 0.55,
+ "sample": "ROMEO:\nThou makest him not made a means; which he strange\nof her hours are man's here? O, he should him\nstands, your wakes man. Why, why, a noble thing!\n\nMERCUTIO:\nWhich I heaven you to him so well, sir. So I would plain\nthe shooly have your scopension of windering.\n\nMENENIUS:\nI would not prove you to your",
+ "train_log_first_last": [
+  [
+   3.683870315551758,
+   3.1190264225006104
+  ],
+  [
+   0.1210084930062294,
+   0.33438417315483093
+  ]
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "val_loss": 1.4898238609577048,
+ "n_chars": 111360,
+ "top1_agree": 0.8702137470245361,
+ "bpw": 1.0,
+ "sample": "ROMEO:\nThou must know the fire, and that was not let thee\nTo thy hands; here he hath been else\nTo see thee, thou loved thee and seem\nAt that an after too well.\n\nRICHARD:\nI were thy brother's number, and Saint George Friar JoHn,\nThou hast fear'd me defend this seize to the nest.\n\nDUCHESS OF YORK:\nWhat makes",
+ "train_log_first_last": [
+  [
+   3.2199769020080566,
+   2.915776491165161
+  ],
+  [
+   0.055542998015880585,
+   0.1794683337211609
+  ]
+ ]
+}

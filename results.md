@@ -4263,6 +4263,45 @@ de trozos) en la segunda pasada de las capas 4-19 (`ctl_loop`, orden span16x2) o
   controladores de Inkling (puerta / olvido / proyección de rango 64), entrenar las capas del bucle, otra semilla,
   más pasos.
 
+### 45.42 LittleBit (factores binarios, arXiv 2506.13771) sobre nuestro nanoGPT: sin entrenar no sirve; con 1 500 pasos de destilación, 0,55 bpw queda a 0,08 nats del original (fila 58 ◐) (2026-11-23)
+
+Plan `lab/probes/littlebit_nano/PLAN.md`, predicción fila 58. Op nuevo `step binary_factor` (`engine/littlebit.py`,
+parte sin entrenar: Dual-SVID + camino residual); QAT en la sonda (`LittleBitLinear`, signo duro hacia delante,
+SmoothSign k = 100 hacia atrás; KL + 10 × MSE del residual tras cada bloque, 1 500 pasos, lr 5e-4). nanoGPT
+Shakespeare (10,7 M), 24 matrices factorizadas; embeddings, LayerNorm y biases en fp32. CPU, ≈ 1 h 20 min por
+objetivo. Val: 435 ventanas de 256 caracteres (`lab/runs/littlebit_nano/results.json`).
+
+| bpw | `svd` (rango 2r, float) | `lb_init` (sin entrenar) | `lb_qat` | top-1 `lb_qat` vs original |
+|---|---|---|---|---|
+| original | 1,457 | — | — | — |
+| 1,0 | 1,459 | 4,33 | **1,490** | 87,0 % |
+| 0,55 | 1,484 | 4,68 | **1,540** | 81,7 % |
+| 0,3 | 3,55 | 6,08 | **1,696** | 71,1 % |
+| 0,2 | 6,76 | 5,36 | **2,071** | 53,0 % |
+| `sign1` (≈ 1,03 bpw) | | 2,57 | | |
+
+- **B1 ✓ (75 %):** sin entrenar la factorización binaria colapsa por debajo del unigrama (≈ 3,3) en todos los
+  objetivos, incluso a 1,0 bpw (53 % de la energía). Es peor que `sign1`, el signo por elemento sin estructura.
+- **B2 ✓ (predicho 30 %, fallo de la predicción):** el QAT recupera casi todo: +0,03 nats a 1,0 y +0,08 a 0,55.
+- **B3 ✓ (55 %):** el precipicio está entre 0,3 y 0,2 (+0,37 nats, frente a +0,16 de 0,55 a 0,3). Aquí llega antes que
+  en Llama-7B (0,3 → 0,1), como se esperaba: a 0,2 las escalas de 16 bits de una matriz 384 × 1 536 se comen gran
+  parte del presupuesto (rango 14 por camino).
+- **B4:** el coste de los signos sin entrenar es +2,5-3,2 nats sobre `svd` del mismo rango a 1,0-0,3; a 0,2 se invierte
+  (`svd` 6,76 peor que `lb_init` 5,36: la sorpresa pre-registrada), porque el SVD a rango 2r tan bajo también
+  colapsa y el camino residual binario conserva algo más.
+- **B5 ✓ (95 %):** `lb_qat` a 1,0 (1,490) muy por debajo de `sign1` (2,57) con los mismos bits.
+- **Bandas:** 2 de 13 dentro. Fallaron hacia los dos lados: `lb_init` mucho peor de lo previsto, `lb_qat` y el
+  `svd` a 1,0-0,55 mucho mejor. La predicción subestimó el QAT y lo redundantes que son las matrices de este modelo
+  (el SVD a 0,55 bpw conserva 82 % de la energía y pierde solo 0,03 nats).
+- **Verificación:** (a) los pesos de cada checkpoint QAT reconstruidos densos en un nanoGPT normal y evaluados con su
+  propia pérdida en ventanas desplazadas 128 caracteres: 1,4899 / 1,5403 / 1,6967 / 2,0730, iguales a ± 0,002;
+  bpw recontados de los rangos: 0,9965 / 0,545 / 0,2943 / 0,1961. (b) Escalas redondeadas a fp16 (lo que cuenta el
+  presupuesto): 1,0 y 0,2 dan 1,4898 y 2,0708, sin cambio.
+- **Consecuencia.** `binary_factor` como op de solo escritura (sin QAT) no tiene uso práctico: lo que escribe es
+  peor que el unigrama. El valor está en el par op + QAT: un modelo pequeño propio baja a 0,55 bpw en las matrices
+  con +0,08 nats. No probado: más pasos, el 0.8B o el 9B, velocidad (no hay núcleos de bits; se ejecuta como
+  matriz float), y si el SVD float con QAT al mismo presupuesto de bits ganaría (el brazo `svd` iguala rango, no bits).
+
 **Lo que cambia en el repositorio tras §45.19-45.21.** "La dirección concluir mejora GSM8K/MATH en el sellado" pasa a
 estar mostrada en **las tres** familias probadas, en Llama-8B solo a dosis 0,35, solo en MATH y como recuperación de
 cortes (§45.21); a 0,5 no (§45.19-45.20). "El compilado = el vector" y "la placebo de la misma norma no hace nada" en las

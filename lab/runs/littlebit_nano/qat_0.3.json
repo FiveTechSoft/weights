@@ -1,0 +1,17 @@
+{
+ "val_loss": 1.6959884117389548,
+ "n_chars": 111360,
+ "top1_agree": 0.7105603218078613,
+ "bpw": 0.3,
+ "sample": "ROMEO:\nThou make the prester'd canneral by the gelse, greech, with the bear\nOf the poose in some world the peaces or wake\nFor come and for the part than the woman of the king,\nThat the concling strung have a mother plains.\n\nHASTINGS:\nWhat, if the loves of with the measure,\nAs think thy world noble to my ha",
+ "train_log_first_last": [
+  [
+   4.953513145446777,
+   3.445462465286255
+  ],
+  [
+   0.3210514783859253,
+   0.7401983141899109
+  ]
+ ]
+}

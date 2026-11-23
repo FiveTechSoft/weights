@@ -1,0 +1,134 @@
+{
+ "original": {
+  "val_loss": 1.4573355488393498,
+  "n_chars": 111360,
+  "sample": "ROMEO:\nThou must know the fire, and that was not let thee\nTo thy heart and make her to be here.\n\nGREGORY:\nMatter portion with common charge no smother\nHow the stones i' this her galland. How now!\n\nSAMPSON:\nHow now, what?\n\nSAMPSON:\nI have fear'd me deny of wintering.\n\nGGORY:\n\nSAMPSON:\nNo, noble sir.\n\nSAMPSO"
+ },
+ "sign1": {
+  "val_loss": 2.5668364864656295,
+  "n_chars": 111360,
+  "top1_agree": 0.4056483507156372,
+  "bpw": 1.03125,
+  "sample": "ROMEO:\nThore has ithoron?\n\nWhorice earage, in I the man youguery havot be recorin thig me whis sone hild that\nWhalorig apere man mucorincer nand falth of we whorone alif I in thus,\nWhencon the wrunurinth foromalorigririus.\nThom of nownixereig comiliger of wiror inden struse strown,\nStruen thangs frath is a"
+ },
+ "svd@1.0": {
+  "val_loss": 1.4593597412109376,
+  "n_chars": 111360,
+  "top1_agree": 0.9655262231826782,
+  "bpw": 0.9964554398148148,
+  "energy_kept": 0.9553734196996843,
+  "n_matrices": 24,
+  "skipped": 0,
+  "ranks": [
+   78,
+   126,
+   136
+  ],
+  "sample": "ROMEO:\nThou must know the fire, and that was forth the Menenius.\n\nROMEO:\nTrust, thou wouldst sting the people's glory.\n\nMERCUTIO:\nO, thou art not the sorrow who thou canst be gone.\n\nJULIET:\nBe write in the son, what think is this?\n\nNurse:\nMighty queen, old Capulet, the tears.\n\nNurse:\nO thou that fearful ha"
+ },
+ "lb_init@1.0": {
+  "val_loss": 4.32794040373002,
+  "n_chars": 111360,
+  "top1_agree": 0.17242276668548584,
+  "bpw": 0.9964554398148148,
+  "energy_kept": 0.5323487022886889,
+  "n_matrices": 24,
+  "skipped": 0,
+  "ranks": [
+   78,
+   126,
+   136
+  ],
+  "sample": "ROMEO:\nHoy, mhikeveray, l'\nWhouem neseseiyondneseleses, nes! whiphoffuesedreseathathihone!\n\nThonghonghenikeatearoppp! keare athosen; 'thowhonen nearathoo ne aroneee nime iionexo o, k! e o ny.  Y\nWho e e. e o of oxf e one--------------------------\nTha'laile o o oine e o o one.\nWhiner,  o one eno ke  e o e a"
+ },
+ "svd@0.55": {
+  "val_loss": 1.4839191656003052,
+  "n_chars": 111360,
+  "top1_agree": 0.8842941522598267,
+  "bpw": 0.5449942129629629,
+  "energy_kept": 0.8245759852732637,
+  "n_matrices": 24,
+  "skipped": 0,
+  "ranks": [
+   36,
+   62,
+   67
+  ],
+  "sample": "ROMEO:\nThou must know the fire, and that was for\ncontent home with that her chamber.\n\nHORTENSIO:\nIf he hath thought away, a while is\ndiscorded; more than we would find\nfor our thind to come sound.\n\nROman:\nHave you dishonour'd my honours affording lives,\nTheir stiring stocks, though thy fortune story!\nWhat "
+ },
+ "lb_init@0.55": {
+  "val_loss": 4.676867570548222,
+  "n_chars": 111360,
+  "top1_agree": 0.13407866656780243,
+  "bpw": 0.5449942129629629,
+  "energy_kept": 0.42342370360088577,
+  "n_matrices": 24,
+  "skipped": 0,
+  "ranks": [
+   36,
+   62,
+   67
+  ],
+  "sample": "ROMEO:\nTher hhfkekesheshly\nWaoHEdaneaianhy!-dnhedle StghecheNrrep----t\nHEarrehe!-------------------------------------------------------------kne The\nThedroe! Pyt\nI! ne' thioehe\nThe\nWhew ti' shune\n\nI! mn. fvaImyepxfne!-------knheie! he\nThe ti\n\nBunqunhevailuneala t' e! \nWo t\nBuntit\n\nFf t\nTheaiEMaiTheatidaiwe"
+ },
+ "svd@0.3": {
+  "val_loss": 3.5525008979885055,
+  "n_chars": 111360,
+  "top1_agree": 0.29858118295669556,
+  "bpw": 0.2942708333333333,
+  "energy_kept": 0.612297387658443,
+  "n_matrices": 24,
+  "skipped": 0,
+  "ranks": [
+   12,
+   26,
+   29
+  ],
+  "sample": "ROMEO:\nThoxf hitd-hew seltredd'day eath! wobs I the erged of toth thraw here her. thilse\nHeloped toned th wath, theeaw theew heng imping trons-th, foth! twed's, timbat'd I oesed\nth th, coachs upre unche. an toacord plane-miest toe, hrosed, imte dened beod wieed i keed toe, miithtose prothe onedse hethth, a"
+ },
+ "lb_init@0.3": {
+  "val_loss": 6.0822492226786995,
+  "n_chars": 111360,
+  "top1_agree": 0.06741199642419815,
+  "bpw": 0.2942708333333333,
+  "energy_kept": 0.29126487641767734,
+  "n_matrices": 24,
+  "skipped": 0,
+  "ranks": [
+   12,
+   26,
+   29
+  ],
+  "sample": "ROMEO:\nt    mut t sex-yoncodt,dzz&-yoooabkoodknruostosoMyosoooooooosemwdktruGz&?thooooosoooloabcoooohdsoooooooooooooo, aoohmdhcotruooethooroooo mdkomutetoootoootoaoooimdt imdhutooo.kresetoooooowymdut,toooolhomooooooatoretoimdsmoooonatoooomddkkitooloatmahdhwiboooooooooot  inmsit ibooooooooooooooooooooooooha"
+ },
+ "svd@0.2": {
+  "val_loss": 6.7611591382958425,
+  "n_chars": 111360,
+  "top1_agree": 0.07834051549434662,
+  "bpw": 0.19609013310185183,
+  "energy_kept": 0.4124531977225986,
+  "n_matrices": 24,
+  "skipped": 0,
+  "ranks": [
+   3,
+   12,
+   14
+  ],
+  "sample": "ROMEO:\nduolecho.nosho.nole Wolupfe raraleree.nogtleeeeere pfue cebwortwobnol tebnoluuosolheloluegnoluebniewworooslereilupcfmaluesrualerederueonehhruituue cfluuotmue.nirotlioeretuiy.tffsfs ebs uwe\nFuireruilnwe\nFeotfsrererewe\nHOluot,notssfre\nhye\nhhyayenbrott mbm'ttt,frotttt,fcsyeyerot,f?ccmhhhhhlit mhhhhhhhh"
+ },
+ "lb_init@0.2": {
+  "val_loss": 5.359757557134519,
+  "n_chars": 111360,
+  "top1_agree": 0.10621408373117447,
+  "bpw": 0.19609013310185183,
+  "energy_kept": 0.19698563184635154,
+  "n_matrices": 24,
+  "skipped": 0,
+  "ranks": [
+   3,
+   12,
+   14
+  ],
+  "sample": "ROMEO:\ntu r   is  t s s it i ooia  eaoao , id ioeost   a  ooaioi     t  eeoa  stt  oi    io ii ia siii ootmatsoeo ot i    eraioot i;a ioosr   o  it  tsooooo   st  osai'oooiiezuott,    s  in s  w iouuutr.osoosoooouoootaio-niosoooooot  ssaiooootsooemot   ooowitouot'uut s otinisitotoooo sttooootioooo ttiniss "
+ }
+}

@@ -74,6 +74,7 @@ OPS_ALLOWED = {
     "contrast_vector",  # llama.cpp control vector from two sets of texts (engine/contrast_vector.py)
     "compile_control_vector",  # that vector written into down_proj, + placebo, G0, LoRA/merged Q6_K (engine/cc_compile.py)
     "ternary_survival",  # how much of an edit survives ternarisation (TQ2_0 / absmean); report only (engine/ternary.py)
+    "binary_factor",  # LittleBit binary latent factorisation of a model or an edit, training-free (engine/littlebit.py)
     "edit_column", "edit_neurons",  # one matrix, few columns, structural same-norm placebo, report + patches (engine/column_edit.py)
     "apply_patch", "rollback_last", "list_patches", "commit_manifest",  # .weightpatch.json runtime (engine/wsplpatch.py)
     "ternarize", "imprint_ternary",  # ternary NanoWSP checkpoints and the projected closed-form write (engine/ternary_write.py)
@@ -268,6 +269,7 @@ READ_ONLY_OPS = {
     "delta_stats", "delta_signature", "delta_compare", "evaluate_benchmark", "model_report",  # reports, never weights
     "adapter_report",  # markdown + json report of a PEFT adapter; never weights
     "delta_to_lora",  # writes a new adapter dir, never inside or over an input model
+    "binary_factor",  # names its own model=; writes a new dir (reconstruction + report), never over an input
     "contrast_vector",  # writes a new control-vector GGUF (run-time steering), never weights
     "compile_control_vector",  # writes new files in a new out dir (fits, LoRA, merged copies), never over an input
     "ternary_survival",  # writes one JSON report, never weights
@@ -2308,6 +2310,49 @@ def execute_plan_v4(
                     template=str(named.get("template", "think")), device=named.get("device"))
                 res["result"]["use"] = ("llama-server -m <out>/merged-Q6_K.gguf (no flags); placebo arm "
                                         "<out>/placebo_merged-Q6_K.gguf; benchmark both on a sealed set")
+                res["execution_state"] = "executed"
+
+            elif op == "binary_factor":
+                # step binary_factor model=<.safetensors|dir> (bits=<bpw> | rank=<r>) out=<new dir> [base=<model>]
+                #   [residual=true] [method=littlebit|svd] [include=<regex>] [skip=<regex>]
+                # LittleBit (arXiv 2506.13771) Dual-SVID: every 2-D weight (embeddings and lm_head skipped by default)
+                # as sign(U), sign(V) and 16-bit scales; with base= the change model - base is factorised instead.
+                # Writes <out>/model.safetensors (the reconstruction, input metadata kept) and <out>/report.json.
+                from safetensors import safe_open
+                from safetensors.torch import load_file, save_file
+                from engine import littlebit as lbit
+                if not named.get("model") or not named.get("out") or not (named.get("bits") or named.get("rank")):
+                    raise ValueError("binary_factor needs model=<model> (bits=<bpw> | rank=<r>) out=<new dir>")
+
+                def _st(arg):
+                    q = _model_path(arg)
+                    return q / "model.safetensors" if q.is_dir() else q
+                model_p = _st(named["model"])
+                base_p = _st(named["base"]) if named.get("base") else None
+                out_p = _model_path(named["out"])
+                check_report_path(out_p / "report.json", [model_p] + ([base_p] if base_p else []))
+                if out_p.exists():
+                    raise WriteGuardError(f"binary_factor: {out_p} exists; outputs are never overwritten")
+                with safe_open(str(model_p), "pt") as fh:
+                    meta = fh.metadata() or {}
+                sd = load_file(str(model_p))
+                new, rep = lbit.compress_state_dict(
+                    sd, bits=float(named["bits"]) if named.get("bits") else None,
+                    rank=int(named["rank"]) if named.get("rank") else None,
+                    residual=str(named.get("residual", "true")).lower() not in ("0", "false", "no"),
+                    method=str(named.get("method", "littlebit")), include=named.get("include"),
+                    skip=str(named.get("skip", lbit.SKIP_DEFAULT)),
+                    base=load_file(str(base_p)) if base_p else None)
+                out_p.mkdir(parents=True)
+                save_file({k: v.contiguous() for k, v in new.items()}, str(out_p / "model.safetensors"),
+                          metadata={**meta, "binary_factor": json.dumps({k: rep[k] for k in (
+                              "method", "residual", "bits_target", "rank_fixed", "delta_mode", "bpw_weighted")})})
+                rep.update(model=str(model_p), base=str(base_p) if base_p else None, out=str(out_p),
+                           behaviour_claim="none: reconstruction error only; measure the model before any claim")
+                (out_p / "report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+                res["result"] = {k: rep[k] for k in ("method", "residual", "n_matrices", "bpw_weighted",
+                                                     "energy_kept_weighted", "out")}
+                res["result"]["skipped"] = len(rep["skipped"])
                 res["execution_state"] = "executed"
 
             elif op == "delta_to_lora":
