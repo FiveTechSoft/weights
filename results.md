@@ -4302,6 +4302,41 @@ objetivo. Val: 435 ventanas de 256 caracteres (`lab/runs/littlebit_nano/results.
   con +0,08 nats. No probado: más pasos, el 0.8B o el 9B, velocidad (no hay núcleos de bits; se ejecuta como
   matriz float), y si el SVD float con QAT al mismo presupuesto de bits ganaría (el brazo `svd` iguala rango, no bits).
 
+### 45.44 Un bloque transformer en bucle escrito a mano (alcanzabilidad 1D) generaliza de 4-16 a 256 casillas; entrenarlo desde esos pesos, incluso con lr 1e-4, se lleva la generalización (fila 61 ◐) (2026-11-24)
+
+Pregunta abierta de Looped Weight-Space Programming (MBZUAI, blog 2026-11-23): si el entrenamiento parte de pesos
+escritos que ya resuelven la tarea, ¿conserva la generalización a tamaños mayores? Plan `lab/probes/looped_written/PLAN.md`,
+código `run.py`, datos `lab/runs/looped_written/results.json`. Bloque de 333 pesos (d 8, 2 cabezas con sesgo de posición
+relativa, MLP 8, sin normalización), T = L + 2 vueltas; entrenamiento en L 4-16, AdamW 3 000 pasos, 3 semillas.
+
+| brazo | ID 4-16 | OOD 64 | OOD 256 | 4× vueltas (64) | ‖θ − θ_W‖ / ‖θ_W‖ |
+|---|---|---|---|---|---|
+| `W` escrito, sin entrenar | 1,000 | 1,000 | 1,000 | 1,000 | 0 |
+| `WT_lo` desde W, lr 1e-4 | 0,999 / 0,999 / 0,999 | 0 / 0,002 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0,006-0,007 |
+| `WT_hi` desde W, lr 3e-3 | 1,000 / 0,957 / 0,947 | 0,078 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0,04-0,20 |
+| `WN_hi` W + ruido 0,1, lr 3e-3 | 0,992 / 1,000 / 1,000 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0,09-0,13 |
+| `R` aleatorio, lr 3e-3 | 0,989 / 0,994 / 0,997 | 0,078 / 0,002 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | ≈ 1,02 |
+
+- **G1 ✓:** el bloque escrito es exacto en todas las longitudes y con 4× vueltas (no "sobrepiensa").
+- **G2 ✗ por la regla, pero en el sentido contrario al temido:** la pérdida de generalización es total en 3/3 semillas
+  (OOD-256 = 0); la regla pedía además ID ≥ 99 %, que dos semillas no cumplen (0,957 y 0,947).
+- **G3 ✗ (la sorpresa pre-registrada):** con lr 1e-4 los pesos se mueven 0,6 % y OOD-64/256 caen a 0.
+- **G4 ✓:** desde pesos aleatorios aprende el rango de entrenamiento (0,99) y nada fuera.
+- **G5 ✗:** el entrenamiento no repara la solución perturbada; converge a lo mismo que `R` en lo que importa.
+- **Mecanismo (traza de la semilla 0 de `WT_lo`, en 20 tiras de 64):** el bloque escrito mantiene `reached` en
+  exactamente 0/1 en cada vuelta (punto fijo del snap). Tras entrenar, cada vuelta multiplica la separación:
+  casillas alcanzables 1,20 (vuelta 8) → 1,47 (18) → 3,23 (33) → 87,5 (66); inalcanzables −0,11 → −0,26 → −0,48 → +11,5;
+  |x| máx 2 248. Con T = L + 2 ≤ 18 esa deriva **aumenta el margen** del logit y la pérdida la premia; a 66 vueltas
+  explota y cruza el umbral. Cambio máximo por tensor ≤ 0,1 (Q y K siguen en 0). El entrenamiento convierte el punto
+  fijo exacto en un amplificador.
+- **Verificación:** (a) rehecho `WT_lo` semilla 0 y evaluado con otra implementación (máscara por ejemplo, bucle
+  propio): OOD-64 0,0 frente a 1,0 del escrito, igual que el informe. (b) La traza por vueltas explica el 0 de forma
+  independiente del contador de aciertos.
+- **Consecuencia.** Una solución algorítmica escrita no sobrevive a entrenar con pérdida de salida a longitud fija:
+  la generalización de los pesos escritos depende de que el bucle sea idempotente, y la pérdida no ve esa propiedad.
+  Para usar pesos escritos como inicio hace falta proteger el punto fijo (pérdida en T variable o con vueltas extra,
+  normalización, o congelar el bloque y entrenar solo lo demás). No probado: esas defensas, tareas 2D, sus pesos.
+
 **Lo que cambia en el repositorio tras §45.19-45.21.** "La dirección concluir mejora GSM8K/MATH en el sellado" pasa a
 estar mostrada en **las tres** familias probadas, en Llama-8B solo a dosis 0,35, solo en MATH y como recuperación de
 cortes (§45.21); a 0,5 no (§45.19-45.20). "El compilado = el vector" y "la placebo de la misma norma no hace nada" en las
