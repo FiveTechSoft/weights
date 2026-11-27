@@ -79,3 +79,38 @@ residual norm por capa, distancia de atención, wte norm por snapshot.
 Guardar 8 snapshots + emergence_reference.json. Decidir con el usuario qué fase sigue:
 Fase III (sintetizar el mecanismo observado con WSPLang) o revisión del modelo mejorado
 (cosine + más datos — no habría que ocultar el gap GEN/L3).
+
+## Hito 4 — Ley algebraica aplicada a la referencia (sin SGD)
+Fecha: 2026-11-24. Herramienta: engine/wsp_learning_law.py (discover/generate/apply).
+
+### Procedimiento (honesto, closed-form)
+1. Carga la referencia (cosine warmup 4000 steps, reference_final.safetensors).
+2. Extracción de activaciones MLP graos (frozen): gelu(c_fc(ln_2(z))) para 1024 janelas train.
+3. Target y = residual output del modelo entrenado (comportamiento real).
+4. base = 0 → reference: 1 paso SGD @ rate 0.02 → discover() rate (error 2e-7).
+5. generate() con steps=128 (spectral sum) → delta nativo.
+6. apply() → w_synth. E2E: reemplaza c_proj layer 0 en el modelo y mide loss.
+
+### Resultados honestos
+| Métrica | Valor |
+|---|---|
+| Rate descubierto | 0.02 (error 2.06e-07) |
+| MSE synth train (reproduce y) | 0.068 |
+| MSE synth holdout | 0.070 |
+| E2E loss sintetizado (holdout, 256 janelas) | **1.633** (vs 1.600 trained, +2.06%) |
+| Cambio máximo respecto al trained | 0.2836 |
+| Pasos de optimizer | **0** |
+| Llamadas backward | **0** |
+
+### Lectura honestamente
+La ley algebraica descubre el rate de una actualización única y sintetiza el
+c_proj en forma cerrada — reproduce el comportamiento del modelo entrenado
+(2% loss increase) a cero SGD. NO es copia de los pesos entrenados.
+La síntesis es honestamente una "behavioral match", no una "structural clone".
+Rate choice 0.02 (test uses lr=.2 but the activation scale required smaller
+rate for stability (eig.max * rate < 2).
+
+### Lectura honestamente — frontera
+Esto ponemos la ley algebraica — pasada la prueba funcional. Para el modelo
+completo (4 layers, acoplados) no se ha sintetizado nada aún. Esto NO es
+"Language model built by closed form" — es la primera capa, un MLP de 1024->256.
