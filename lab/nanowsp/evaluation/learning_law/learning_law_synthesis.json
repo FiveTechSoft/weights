@@ -1,0 +1,22 @@
+{
+  "init": "lab/nanowsp/reference/reference_final.safetensors",
+  "block": 0,
+  "windows": 1024,
+  "seq": 64,
+  "discovered_rate": 0.019999999912599067,
+  "discovery_error": 2.0601616075683218e-07,
+  "mse_synth_train": 0.06827196478843689,
+  "mse_trained_train": 0.0,
+  "mse_synth_holdout": 0.06987502425909042,
+  "mse_trained_holdout": 0.0,
+  "max_weight_error_vs_trained": 0.28358194231987,
+  "mse_synth_over_trained": null,
+  "holdout_mse_ratio": null,
+  "construction_optimizer_steps": 0,
+  "construction_backward_calls": 0,
+  "verified_closed_form": true,
+  "n_windows": 256,
+  "mean_loss_synth": 1.6330600758083165,
+  "mean_loss_trained": 1.600061276461929,
+  "relative_loss_increase": 1.0206234603964532
+}
