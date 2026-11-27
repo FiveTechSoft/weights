@@ -1,0 +1,44 @@
+{
+  "init": "lab/nanowsp/reference/reference_final.safetensors",
+  "windows": 512,
+  "seq": 64,
+  "rate": 0.02,
+  "steps": 128,
+  "per_block": [
+    {
+      "block": 0,
+      "rate": 0.019999999420536613,
+      "discovery_error": 1.5935211269266693e-07,
+      "mse_synth_train": 0.06790967285633087,
+      "max_weight_error_vs_trained": 0.28425806760787964
+    },
+    {
+      "block": 1,
+      "rate": 0.01999999955078133,
+      "discovery_error": 1.5419615015017087e-07,
+      "mse_synth_train": 0.10000620782375336,
+      "max_weight_error_vs_trained": 0.21510936319828033
+    },
+    {
+      "block": 2,
+      "rate": 0.019999999589608883,
+      "discovery_error": 1.4989014123408688e-07,
+      "mse_synth_train": 0.11957716196775436,
+      "max_weight_error_vs_trained": 0.2200421839952469
+    },
+    {
+      "block": 3,
+      "rate": 0.019999999652813648,
+      "discovery_error": 1.489863152331368e-07,
+      "mse_synth_train": 0.1199137270450592,
+      "max_weight_error_vs_trained": 0.21293164789676666
+    }
+  ],
+  "e2e_holdout_loss_synth": 1.8098240280523896,
+  "e2e_holdout_loss_trained": 1.600061276461929,
+  "e2e_relative_loss_increase": 0.13109669903035837,
+  "e2e_n_windows": 256,
+  "construction_optimizer_steps": 0,
+  "construction_backward_calls": 0,
+  "verified_closed_form": true
+}
