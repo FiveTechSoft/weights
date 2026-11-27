@@ -52,3 +52,30 @@ Loss: 1.232 → 1.173. Tiempo: 790s (comparable).
 Cosine ayuda a la convergencia (PPL 4.76→4.53) pero NO resuelve GEN/L3.
 El modelo actual NO es LLM coherente NI muestra ICL. Honestamente: la frontera es
 GEN/L3 — requiere arquitectura/modelo diferente que el está en este plan.
+
+## Hito 3 — Emergencia de mecanismos (Fase II, observación de snapshots)
+Fecha: 2026-11-24 (CPU). Análisis de reference checkpoints 500..4000 (emergence_reference.json).
+Método: prompt fijo ("The king of heaven"), forward pass, medir entropía de atención por capa/head,
+residual norm por capa, distancia de atención, wte norm por snapshot.
+
+### Observaciones honestas
+1. **Entropía de atención (capa 2, efecto dominante)**: 1.46 → 0.86 nats (-41%) entre step 500 y 4000.
+   Capa 0 se mantiene amplia (1.86→1.65, ~10%). Capa 1 y 3 se afinan moderadamente
+   (1.32→1.15 y 1.53→1.38). La capa 2 es el mecanismo central observada.
+2. **Residual stream norm**: crece monotonamente por snapshot. Capa 3: 25.33→69.67 (~2.75x).
+   Capa 0: 14.03→29.03 (~2.06x). Acumulación más fuerte en capas tardías.
+3. **wte embedding norm**: 0.68→1.25 (~1.85x). wte center_norm: 0.21→0.31.
+4. **Distancia de atención**: Capa 2: 5.66→5.00; Capa 3: 5.89→4.99. Atención se vuelve
+   ligeramente más local.
+5. **Attention entropy total**: 1.544→1.260 (media de las 4 capas).
+
+### Honestamente
+- Emergencia de mecanismos NO es aprendizaje de lenguaje supervisado. El modelo NO pasa GEN/L3.
+- El afino de atención en capa 2 + acumulación de residual en capas tardías son los patrones
+  más claros — candidatos naturales para sintetizar con WSPLang (Fase III).
+- Se ha abierto vía Fase II; NO se ha compilado ninguna síntesis aún.
+
+### Siguiente paso honesto (Fase II cierre)
+Guardar 8 snapshots + emergence_reference.json. Decidir con el usuario qué fase sigue:
+Fase III (sintetizar el mecanismo observado con WSPLang) o revisión del modelo mejorado
+(cosine + más datos — no habría que ocultar el gap GEN/L3).
