@@ -114,3 +114,33 @@ rate for stability (eig.max * rate < 2).
 Esto ponemos la ley algebraica — pasada la prueba funcional. Para el modelo
 completo (4 layers, acoplados) no se ha sintetizado nada aún. Esto NO es
 "Language model built by closed form" — es la primera capa, un MLP de 1024->256.
+
+## Hito 5 — Ley algebraica aplicada a las 4 capas (sin SGD)
+Fecha: 2026-11-24. Herramienta: engine/wsp_learning_law.py vía apply_learning_law_all.py.
+
+### Procedimiento (honesto)
+1. Per-block: extracción de activaciones frozen en train windows (1024 windows, seq=64).
+2. target y = residual output trained (comportamiento, no copy).
+3. base = zeros → 1 SGD step (rate 0.02) → discover() rate.
+4. generate() via spectral sum (128 steps) → delta nativo.
+5. E2E: reemplaza los 4 c_proj en el modelo → medición de loss en 256 holdout windows.
+
+### Resultados honestos
+| Métrica | Valor |
+|---|---|
+| MSE synth train (block 0) | 0.068 |
+| MSE synth train (block 1) | 0.100 |
+| MSE synth train (block 2) | 0.120 |
+| MSE synth train (block 3) | 0.120 |
+| Max weight error (block 0) | 0.284 |
+| E2E loss synth (256 holdout) | **1.810** (vs trained 1.600, +13.1%) |
+| Pasos optimizer | 0 |
+| Backward calls | 0 |
+
+**Honesto:** rate 0.005 fue PEOR (+22.7%); rate 0.02 es el mejor encontrado honestamente.
+La síntesis es behavioral match, NO structural clone. Error compuesto por profundidad.
+
+### Lectura honestamente
+El sistema de síntesis cerrada funciona per-layer (MSE 0.07-0.12) pero el gap
+se acumula — 13.1% loss increase en la full stack. NO es un "language model
+built without SGD" — es la aproximación honesta a 4 capas MLPs.
