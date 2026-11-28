@@ -956,6 +956,40 @@ def _op_delta_to_lora(ctx, op, positional, named, res):
     res['execution_state'] = 'executed'
 
 
+def _op_verified_edits(ctx, op, positional, named, res):
+    import tempfile
+    from engine.repair_columns import repair
+    from engine.verified_edits import compile_parity, compose_verified
+    from engine.verified_model import publication, write_json
+
+    if positional or set(named) != {"spec", "out"}:
+        raise ValueError(f"{op} needs spec=<JSON> out=<new directory>")
+    if ctx.dry_run:
+        res["status"] = "simulated"
+        return
+    if not ctx.allow_write:
+        raise WriteGuardError(f"{op} needs budgets allow_write=true")
+    from engine.native_skill import run as compile_affine_mod
+    handlers = {"compile_affine_mod": compile_affine_mod, "repair_columns": repair, "compile_parity": compile_parity,
+                "compose_verified": compose_verified}
+    destination = _model_path(named["out"]).resolve()
+    spec = _model_path(named["spec"])
+    if ctx.target_path.is_dir() and ctx.target_path.resolve() in destination.parents:
+        raise WriteGuardError("output inside the source model directory")
+    with publication(destination) as stage:
+        with tempfile.TemporaryDirectory(dir=stage) as tmp:
+            work = Path(tmp)
+            report = handlers[op](ctx.target_path, spec, work, ctx.budgets)
+            if report["passed"]:
+                for artifact in work.iterdir():
+                    artifact.rename(stage / artifact.name)
+        write_json(stage / "report.json", report)
+    res["result"] = {"passed": report["passed"], "report": str(destination / "report.json")}
+    if not report["passed"]:
+        res["status"] = "assertion_failed"
+        res["error"] = f"{op}: behavioral gates failed; see {destination / 'report.json'}"
+
+
 def _op_ternary_survival(ctx, op, positional, named, res):
     from engine import ternary as tn
     for key in ('base', 'delta', 'out'):
@@ -1039,8 +1073,14 @@ def _op_apply_patch(ctx, op, positional, named, res):
             raise ValueError('apply_patch needs patch=<file> target=<model dir> out=<new dir> [session=<dir>]')
     target_p = _model_path(named['target'])
     out_p = check_report_path(named['out'], [target_p])
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        return
+    patch_path = _model_path(named['patch'])
+    if not ctx.allow_write and json.loads(patch_path.read_text()).get('wsplang_patch_version') == '2.0':
+        raise WriteGuardError('coordinate patches require budgets allow_write=true')
     pm = wp.PatchManager(_model_path(named.get('session', 'lab/runs/session_patches')))
-    dst = pm.apply(_model_path(named['patch']), target_p, out_p)
+    dst = pm.apply(patch_path, target_p, out_p, budgets=ctx.budgets)
     res['result'] = {'out': str(dst), 'stack_depth': len(pm.list_patches())}
     res['execution_state'] = 'executed'
 
@@ -1980,6 +2020,8 @@ def dispatch(ctx, op, positional, named, res):
         return _op_compile_control_vector(ctx, op, positional, named, res)
     elif op == 'delta_to_lora':
         return _op_delta_to_lora(ctx, op, positional, named, res)
+    elif op in ('repair_columns', 'compose_verified', 'compile_parity', 'compile_affine_mod'):
+        return _op_verified_edits(ctx, op, positional, named, res)
     elif op == 'ternary_survival':
         return _op_ternary_survival(ctx, op, positional, named, res)
     elif op == 'quantize':

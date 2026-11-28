@@ -188,6 +188,10 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `tie_weights` | writes weights | `wsplang_0.7_spec.md` |
 | `train` | writes weights | not documented yet (see `engine/wsplang.py`) |
 | `vicreg_preserve` | read / report | `wsplang_0.7_spec.md` |
+| `repair_columns` | writes weights | [verified operations](verified_edits.md) |
+| `compose_verified` | writes weights | [verified operations](verified_edits.md) |
+| `compile_parity` | writes weights | [verified operations](verified_edits.md) |
+| `compile_affine_mod` | writes weights | [pretrained decoder edits](pretrained_edits.md) |
 <!-- ops:end -->
 
 ### 5.1. `step semantic_map`

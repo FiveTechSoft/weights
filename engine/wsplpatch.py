@@ -17,6 +17,7 @@ import hashlib
 import json
 import shutil
 import time
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -151,19 +152,34 @@ def _load_patch(patch):
     return json.loads(p.read_text(encoding="utf-8")), p
 
 
-def apply_patch(patch, src_dir, dst_dir, stack_file=None):
-    """Verify hashes, write src + delta into dst_dir (new), push onto the stack file if given. -> dst_dir."""
-    p, ppath = _load_patch(patch)
-    if p.get("wsplang_patch_version") != PATCH_VERSION:
-        raise PatchError(f"unsupported patch version {p.get('wsplang_patch_version')!r}")
-    src, dst = Path(src_dir), Path(dst_dir)
-    if dst.resolve() == src.resolve():
-        raise PatchError(f"refusing to write the patch over its source {src}")
-    name = p["tensor_name"]
+def _apply_coordinates(p, ppath, src, dst, budgets):
+    from engine import repair_patch
+
+    if dst.exists() or src.resolve() in dst.resolve().parents:
+        raise PatchError(f"coordinate patches require a fresh directory outside {src}")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dst.parent) as temp:
+        stage = Path(temp) / "model"
+        repair_patch.clone_model(src, stage, include_sidecars=True)
+        session = repair_patch.PatchSession(src, stage, budgets)
+        try:
+            session.apply_descriptor(p, ppath.parent if ppath else Path.cwd())
+        except (KeyError, OSError, ValueError) as exc:
+            raise PatchError(str(exc)) from exc
+        if dst.exists():
+            raise PatchError(f"destination already exists: {dst}")
+        stage.rename(dst)
+
+
+def _apply_column(p, ppath, src, dst, name):
     have = tensor_hash(src, name)
     if have != p["base_tensor_hash"]:
         raise PatchError(f"base_tensor_hash mismatch for {name}: patch {p['base_tensor_hash'][:16]}, model {have[:16]}")
     npz = Path(p["delta_compact"]["path"])
+    if not npz.is_absolute() and ppath is not None:
+        local = ppath.parent / npz
+        if local.exists() or not npz.exists():
+            npz = local  # portable bundles first; old cwd-relative patches remain valid
     if not npz.exists():
         raise PatchError(f"delta file missing: {npz}")
     if sha256_file(npz) != p["delta_full_hash"]:
@@ -173,8 +189,32 @@ def apply_patch(patch, src_dir, dst_dir, stack_file=None):
     W = W0.float().clone()
     if V.shape != (W.shape[0], cols.size):
         raise PatchError(f"delta shape {V.shape} != ({W.shape[0]}, {cols.size})")
-    W[:, torch.as_tensor(cols)] += torch.from_numpy(V)
+    if (cols.ndim != 1 or len(set(cols.tolist())) != cols.size or not cols.size
+            or int(cols.min()) < 0 or int(cols.max()) >= W.shape[1]):
+        raise PatchError("invalid or repeated delta columns")
+    if not np.isfinite(V).all():
+        raise PatchError("nonfinite patch delta")
+    indices = torch.as_tensor(cols)
+    update = torch.from_numpy(V)
+    before = W[:, indices]
+    # Preserve signed zero (and the tensor hash) outside the actual edit.
+    W[:, indices] = torch.where(update != 0, before + update, before)
     write_safetensors_dir(src, dst, {name: W.to(W0.dtype)})
+
+
+def apply_patch(patch, src_dir, dst_dir, stack_file=None, *, budgets=None):
+    """Verify and apply a version 1 column patch or version 2 native coordinate patch."""
+    p, ppath = _load_patch(patch)
+    src, dst = Path(src_dir), Path(dst_dir)
+    if dst.resolve() == src.resolve():
+        raise PatchError(f"refusing to write the patch over its source {src}")
+    if p.get("wsplang_patch_version") not in (PATCH_VERSION, "2.0"):
+        raise PatchError(f"unsupported patch version {p.get('wsplang_patch_version')!r}")
+    name = p["tensor_name"]
+    if p.get("wsplang_patch_version") == "2.0":
+        _apply_coordinates(p, ppath, src, dst, budgets or {})
+    else:
+        _apply_column(p, ppath, src, dst, name)
     if stack_file is not None:
         _push(Path(stack_file), {"patch": str(ppath) if ppath else None, "src": str(src), "dst": str(dst),
                                  "tensor": name, "result_tensor_hash": tensor_hash(dst, name),
@@ -227,8 +267,8 @@ class PatchManager:
         self.stack_file = self.session_dir / "stack.json"
         self.session_dir.mkdir(parents=True, exist_ok=True)
 
-    def apply(self, patch, src_dir, dst_dir):
-        return apply_patch(patch, src_dir, dst_dir, stack_file=self.stack_file)
+    def apply(self, patch, src_dir, dst_dir, *, budgets=None):
+        return apply_patch(patch, src_dir, dst_dir, stack_file=self.stack_file, budgets=budgets)
 
     def rollback_last(self):
         return rollback_last(self.stack_file)
@@ -250,7 +290,11 @@ class PatchManager:
         patches = []
         for a in applied:
             if include_patches and a.get("patch"):
-                patches.append(json.loads(Path(a["patch"]).read_text(encoding="utf-8")))
+                path = Path(a["patch"])
+                descriptor = json.loads(path.read_text(encoding="utf-8"))
+                if descriptor.get("wsplang_patch_version") == "2.0":
+                    descriptor["delta_compact"]["path"] = str((path.parent / descriptor["delta_compact"]["path"]).resolve())
+                patches.append(descriptor)
             else:
                 patches.append({"patch": a.get("patch"), "result_tensor_hash": a["result_tensor_hash"]})
         bundle = {"name": name, "created": time.strftime("%Y-%m-%d %H:%M:%S"), "base_dir": str(base),
