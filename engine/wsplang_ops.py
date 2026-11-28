@@ -956,6 +956,39 @@ def _op_delta_to_lora(ctx, op, positional, named, res):
     res['execution_state'] = 'executed'
 
 
+def _op_verified_edits(ctx, op, positional, named, res):
+    import tempfile
+    from engine.repair_columns import repair
+    from engine.verified_edits import compile_parity, compose_verified
+    from engine.verified_model import publication, write_json
+
+    if positional or set(named) != {"spec", "out"}:
+        raise ValueError(f"{op} needs spec=<JSON> out=<new directory>")
+    if ctx.dry_run:
+        res["status"] = "simulated"
+        return
+    if not ctx.allow_write:
+        raise WriteGuardError(f"{op} needs budgets allow_write=true")
+    handlers = {"repair_columns": repair, "compile_parity": compile_parity,
+                "compose_verified": compose_verified}
+    destination = _model_path(named["out"]).resolve()
+    spec = _model_path(named["spec"])
+    if ctx.target_path.is_dir() and ctx.target_path.resolve() in destination.parents:
+        raise WriteGuardError("output inside the source model directory")
+    with publication(destination) as stage:
+        with tempfile.TemporaryDirectory(dir=stage) as tmp:
+            work = Path(tmp)
+            report = handlers[op](ctx.target_path, spec, work, ctx.budgets)
+            if report["passed"]:
+                for artifact in work.iterdir():
+                    artifact.rename(stage / artifact.name)
+        write_json(stage / "report.json", report)
+    res["result"] = {"passed": report["passed"], "report": str(destination / "report.json")}
+    if not report["passed"]:
+        res["status"] = "assertion_failed"
+        res["error"] = f"{op}: behavioral gates failed; see {destination / 'report.json'}"
+
+
 def _op_ternary_survival(ctx, op, positional, named, res):
     from engine import ternary as tn
     for key in ('base', 'delta', 'out'):
@@ -1980,6 +2013,8 @@ def dispatch(ctx, op, positional, named, res):
         return _op_compile_control_vector(ctx, op, positional, named, res)
     elif op == 'delta_to_lora':
         return _op_delta_to_lora(ctx, op, positional, named, res)
+    elif op in ('repair_columns', 'compose_verified', 'compile_parity'):
+        return _op_verified_edits(ctx, op, positional, named, res)
     elif op == 'ternary_survival':
         return _op_ternary_survival(ctx, op, positional, named, res)
     elif op == 'quantize':

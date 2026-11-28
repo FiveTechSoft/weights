@@ -164,6 +164,10 @@ def apply_patch(patch, src_dir, dst_dir, stack_file=None):
     if have != p["base_tensor_hash"]:
         raise PatchError(f"base_tensor_hash mismatch for {name}: patch {p['base_tensor_hash'][:16]}, model {have[:16]}")
     npz = Path(p["delta_compact"]["path"])
+    if not npz.is_absolute() and ppath is not None:
+        local = ppath.parent / npz
+        if local.exists() or not npz.exists():
+            npz = local  # portable bundles first; old cwd-relative patches remain valid
     if not npz.exists():
         raise PatchError(f"delta file missing: {npz}")
     if sha256_file(npz) != p["delta_full_hash"]:
@@ -173,7 +177,16 @@ def apply_patch(patch, src_dir, dst_dir, stack_file=None):
     W = W0.float().clone()
     if V.shape != (W.shape[0], cols.size):
         raise PatchError(f"delta shape {V.shape} != ({W.shape[0]}, {cols.size})")
-    W[:, torch.as_tensor(cols)] += torch.from_numpy(V)
+    if (cols.ndim != 1 or len(set(cols.tolist())) != cols.size or not cols.size
+            or int(cols.min()) < 0 or int(cols.max()) >= W.shape[1]):
+        raise PatchError("invalid or repeated delta columns")
+    if not np.isfinite(V).all():
+        raise PatchError("nonfinite patch delta")
+    indices = torch.as_tensor(cols)
+    update = torch.from_numpy(V)
+    before = W[:, indices]
+    # Preserve signed zero (and the tensor hash) outside the actual edit.
+    W[:, indices] = torch.where(update != 0, before + update, before)
     write_safetensors_dir(src, dst, {name: W.to(W0.dtype)})
     if stack_file is not None:
         _push(Path(stack_file), {"patch": str(ppath) if ppath else None, "src": str(src), "dst": str(dst),

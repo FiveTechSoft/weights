@@ -8,6 +8,8 @@ acepta y un test que la compara con el engine (`tests/test_wsplang_spec.py`: ver
 `step` documentado que el runtime rechace). Este fichero resume y apunta ahí. Fundamento científico de lo que se hace
 con el runtime: [`FOUNDATIONS.md`](FOUNDATIONS.md).
 
+El motor incorpora tres operaciones verificadas para NanoGPT: `repair_columns`, `compose_verified` y `compile_parity`. [Uso, formatos, resultados y reproducción](docs/verified_edits.md).
+
 ## 1. Modelo y programa
 
 M = (A, W, t): arquitectura, pesos, intención. Programa P = (o1..on): W' = P(W).
