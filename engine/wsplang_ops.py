@@ -1129,7 +1129,7 @@ def _op_bench_run(ctx, op, positional, named, res):
     suite = wbench.resolve_suite(named['suite'])
     truthy = lambda k: str(named.get(k, 'false')).lower() in ('1', 'true', 'yes')
     extra_body = json.loads(str(named['extra_body'])) if named.get('extra_body') else None
-    rep = wbench.bench_run(suite, port=named.get('port'), out=out_p, arm=str(named['arm']), extra_body=extra_body, lora=named.get('lora'), control_vector=named.get('control_vector'), scale=float(named['scale']) if named.get('scale') is not None else None, provenance=_model_path(named['provenance']) if named.get('provenance') else None, binary=named.get('binary'), force_reuse=truthy('force_reuse'), unknown_model=truthy('unknown_model'), model=_model_path(named['model']) if named.get('model') else None, base=_model_path(named['base']) if named.get('base') else None, log=lambda s: None)
+    rep = wbench.bench_run(suite, port=named.get('port'), out=out_p, arm=str(named['arm']), extra_body=extra_body, lora=named.get('lora'), control_vector=named.get('control_vector'), scale=float(named['scale']) if named.get('scale') is not None else None, provenance=_model_path(named['provenance']) if named.get('provenance') else None, binary=named.get('binary'), force_reuse=truthy('force_reuse'), unknown_model=truthy('unknown_model'), model=_model_path(named['model']) if named.get('model') else None, base=_model_path(named['base']) if named.get('base') else None, log=lambda s: None, use_id=named.get('use_id'))
     res['result'] = {'out': str(out_p), 'suite': rep['suite'], 'suite_sha': rep['suite_sha'][:12], 'identity': rep['identity'], 'provenance': rep['provenance'], 'benchmarks': rep['benchmarks'], 'preservation': rep['preservation']}
     res['execution_state'] = 'executed'
 

@@ -33,8 +33,18 @@ Arguments of `bench_run`: `suite` (a name resolved in `engine/bench_suites/`, or
 (JSON), `port` (LLM suites) or `model` (nanowsp suites), `extra_body` (JSON merged into every request, e.g. a logit
 bias; recorded), `lora`, `control_vector`, `scale` (declared extras: llama-server does not report them, so they are
 recorded as declared by the caller with their file sha256), `provenance` (manifest, see below), `binary` (llama-server
-path; default `C:/Users/Anto/llamacpp/bin/llama-server.exe`), `force_reuse` (spent sealed suite), `unknown_model`
+path; default `C:/Users/Anto/llamacpp/bin/llama-server.exe`), `force_reuse` (spent sealed suite), `use_id` (label of the
+pre-registered experiment for a single-use suite, see below), `unknown_model`
 (record an unidentified server instead of refusing).
+
+## Sealed-use ledger (`data/sealed_uses.json`, 2026-11-28)
+
+Every `bench_run` on a suite with `single_use: true` appends one entry (sealed sha, suite, use_id, arm, model sha,
+run path, timestamp, forced). One experiment = one `use_id` shared by its base / arm / placebo runs; a run with a new
+use_id — or an unlabeled run after a labeled one — is a second use and raises `SealedSpent` unless `force_reuse=true`
+(which records the forced use). The human `use` field of the sealed file stays the authority for a spent set (its hash
+covers the items only, so `use` can be edited); the ledger makes every use machine-visible from the first run instead
+of relying on someone writing it: `python -m engine.wsplang_bench sealed-status`.
 
 ## Suites (`engine/bench_suites/*.json`, field `wsplang_bench_version: "0.8"`)
 

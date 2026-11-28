@@ -45,6 +45,7 @@ from engine import sealed_set  # noqa: E402
 VERSION = "0.8"
 SUITES = ROOT / "engine" / "bench_suites"
 REGISTRY = ROOT / "lab" / "runs" / "bench" / "index.json"
+LEDGER = ROOT / "data" / "sealed_uses.json"
 TABLE = ROOT / "docs" / "wsplang_benchmarks.md"
 DEFAULT_SUITE = "dev-2048"
 DEFAULT_BINARY = Path(os.environ.get("LLAMA_SERVER_BIN") or shutil.which("llama-server") or shutil.which("llama-server.exe") or "llama-server")
@@ -67,6 +68,43 @@ class ProvenanceError(RuntimeError):
 
 class ClassMismatch(RuntimeError):
     """The suite's model_class does not match what is being benchmarked."""
+
+
+# ----------------------------------------------------------------------------- sealed-use ledger
+
+def sealed_uses(sealed_sha256=None):
+    """Append-only ledger of runs on single-use (sealed) suites: data/sealed_uses.json.
+
+    The human `use` field of the sealed file is the authority for a spent set (sealed_set.load keeps its hash
+    over the items only, so `use` can be edited); this ledger makes every use machine-visible from the first
+    run, without it: `python -m engine.wsplang_bench sealed-status`. One experiment (base + arm + placebo)
+    shares one use_id; a run with a new use_id, or after the set was marked spent, is a second use and is
+    refused unless force_reuse=true (which records the forced use)."""
+    if not LEDGER.exists():
+        return []
+    try:
+        uses = json.loads(LEDGER.read_text(encoding="utf-8")).get("uses", [])
+    except (json.JSONDecodeError, AttributeError) as e:
+        raise ValueError(f"{LEDGER}: sealed-use ledger is not valid JSON ({e})")
+    if sealed_sha256:
+        uses = [u for u in uses if u.get("sealed_sha256") == sealed_sha256]
+    return uses
+
+
+def _ledger_append(entry):
+    data = {"uses": sealed_uses() + [entry]}
+    LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    tmp = LEDGER.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(LEDGER)
+
+
+def sealed_status():
+    """The ledger grouped by sealed set: {sha: [runs]} (for sealed-status / an audit of a claim)."""
+    by = {}
+    for u in sealed_uses():
+        by.setdefault(u.get("sealed_sha256"), []).append(u)
+    return by
 
 
 # ----------------------------------------------------------------------------- hashing helpers
@@ -442,14 +480,26 @@ def _run_logits(suite, model, base, binary, runner, logits_dir, control_vector, 
 
 def bench_run(suite, port=None, out=None, arm=None, extra_body=None, lora=None, force_reuse=False, log=print,
               work_dir=None, binary=None, model=None, control_vector=None, scale=None, provenance=None,
-              unknown_model=False, base=None, runner=None, logits_dir=None):
+              unknown_model=False, base=None, runner=None, logits_dir=None, use_id=None):
     """Runs a suite (dict from resolve_suite / make_suite). LLM classes: against the server on `port`; nanowsp class:
     `model=<checkpoint file or dir>` in-process; llm-logits class: `model=<gguf>` through llama-perplexity (`base=<gguf>`
     for the KL component, `binary=` the llama-perplexity path, `runner` / `logits_dir` for tests). Writes `out` (JSON)
-    and returns it."""
+    and returns it. `use_id` labels the pre-registered experiment for a single-use suite: every run of that experiment
+    (base, arm, placebo) passes the same id, a new id is a second use and needs force_reuse=true."""
     if suite.get("sealed_use") and "spent" in str(suite["sealed_use"]).lower() and not force_reuse:
         raise SealedSpent(f"suite {suite['name']} is a sealed set already spent ({suite['sealed_use']}); "
                           "a sealed set is used once; force_reuse=true runs it anyway and records that")
+    sealed_key = (suite.get("sealed_sha256") or suite["sha256"]) if suite.get("single_use") else None
+    prior = sealed_uses(sealed_key) if sealed_key else []
+    if prior and not force_reuse:
+        ids = {u.get("use_id") for u in prior}
+        same_experiment = use_id in ids if use_id is not None else ids == {None}
+        if not same_experiment:
+            raise SealedSpent(
+                f"suite {suite['name']} is single use: {len(prior)} run(s) already recorded for this sealed set "
+                f"(use_id={sorted(str(i) for i in ids)}); one pre-registered experiment = one use_id shared by its "
+                f"base/arm/placebo runs. Pass the same use_id= to continue it, force_reuse=true to spend another "
+                f"use (it is recorded), or read the ledger with python -m engine.wsplang_bench sealed-status")
     cls = suite.get("model_class", "llm-chat-think")
     file_classes = ("nanowsp", "llm-logits")
     if cls in file_classes and not model:
@@ -495,6 +545,7 @@ def bench_run(suite, port=None, out=None, arm=None, extra_body=None, lora=None, 
            "extra_body": extra_body, "lora": str(lora) if lora else None,
            "lora_requests": [[i, s] for i, s in lora_req] if cls not in file_classes and lora else None,
            "force_reuse": bool(force_reuse), "sealed_use": suite.get("sealed_use"),
+           "use_id": use_id, "sealed_prior_uses": len(prior),
            "benchmarks": res["benchmarks"], "preservation": res["preservation"], "think_share": res.get("think_share"),
            "items": res["items"], "preservation_items": res["preservation_items"],
            "thresholds": suite.get("thresholds"), "commands": res.get("commands"),
@@ -502,6 +553,11 @@ def bench_run(suite, port=None, out=None, arm=None, extra_body=None, lora=None, 
            "imported_from": None}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(run, indent=1, ensure_ascii=False), encoding="utf-8")
+    if sealed_key:
+        _ledger_append({"sealed_sha256": sealed_key, "suite": suite["name"], "suite_sha": suite["sha256"],
+                        "use_id": use_id, "arm": arm, "model_sha": identity.get("model_sha"),
+                        "run": str(out), "created": run["created"], "forced": bool(force_reuse),
+                        "prior_uses": len(prior)})
     log(f"[bench_run] {suite['name']} {arm}: {json.dumps(res['benchmarks'])}")
     return run
 
@@ -866,5 +922,11 @@ if __name__ == "__main__":
             print(p)
     elif len(sys.argv) > 1 and sys.argv[1] == "table":
         print(render_table(REGISTRY, TABLE))
+    elif len(sys.argv) > 1 and sys.argv[1] == "sealed-status":
+        st = sealed_status()
+        print(json.dumps({"ledger": str(LEDGER), "sealed_sets": len(st),
+                          "uses": {k: {"runs": len(v), "use_ids": sorted({str(u.get("use_id")) for u in v}),
+                                       "forced": sum(1 for u in v if u.get("forced")), "runs_list": v}
+                                   for k, v in st.items()}}, ensure_ascii=False, indent=1))
     else:
         print(__doc__)
