@@ -46,6 +46,19 @@ def targeted_directions(rt, names, examples):
 
 @torch.no_grad()
 def repair(source, spec, stage, budgets):
+    from engine.repair_patch import hf_dir
+    from engine.repair_bundle import export_nano_repair
+    if hf_dir(source):
+        from engine.native_skill import run
+        return run(source, spec, stage, budgets, modular=False)
+    report = _nano_repair(source, spec, stage, budgets)
+    if report["passed"]:
+        export_nano_repair(source, spec, stage, report)
+    return report
+
+
+@torch.no_grad()
+def _nano_repair(source, spec, stage, budgets):
     cfg = read_json(spec)
     source, rt, meta = checkpoint(source, cfg.get("architecture"))
     tolerance = cfg.get("max_preservation_loss", 0.02)

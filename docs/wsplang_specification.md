@@ -191,6 +191,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `repair_columns` | writes weights | [verified operations](verified_edits.md) |
 | `compose_verified` | writes weights | [verified operations](verified_edits.md) |
 | `compile_parity` | writes weights | [verified operations](verified_edits.md) |
+| `compile_affine_mod` | writes weights | [pretrained decoder edits](pretrained_edits.md) |
 <!-- ops:end -->
 
 ### 5.1. `step semantic_map`

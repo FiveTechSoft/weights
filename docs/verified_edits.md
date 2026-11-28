@@ -10,6 +10,8 @@ Estas tres operaciones escriben checkpoints SafeTensors float32 que se pueden ca
 
 La tercera prueba usa un vocabulario estructurado de seis bits y un modelo preparado con espacios libres para instrucciones. La generalización comprobada abarca combinaciones inéditas de esos seis bits. La reparación de texto parte de un modelo entrenado normalmente. El usuario define el fallo mediante ejemplos y el motor elige dónde intervenir. El margen de preservación declarado para la reparación fue de dos puntos porcentuales.
 
+Los paquetes de reparación también se pueden exportar y componer sobre checkpoints preentrenados. [Edición y reproducción en Qwen y MiMo](pretrained_edits.md)
+
 ## Reproducir
 
 Desde la raíz del repositorio, instala `requirements-dev.txt`. El texto de Austen usado en el ensayo tiene SHA-256 `48e0522844402a86a3ea98f0947ba85ea54838db3c59022299298ed968a5a163`.

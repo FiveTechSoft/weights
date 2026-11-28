@@ -173,6 +173,9 @@ def compile_parity(source, spec, stage, budgets):
 
 def compose_verified(source, spec, stage, budgets):
     recipe = read_json(spec)
+    if recipe.get("schema") == 2:
+        from engine.repair_bundle import compose
+        return compose(source, spec, stage, budgets)
     architecture = recipe.get("architecture")
     source, base, meta = checkpoint(source, architecture)
     report = dict(provenance(source, spec), passed=False, prefixes=[])

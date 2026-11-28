@@ -81,7 +81,7 @@ OPS_ALLOWED = {
     "contrast_vector",  # llama.cpp control vector from two sets of texts (engine/contrast_vector.py)
     "compile_control_vector",  # that vector written into down_proj, + placebo, G0, LoRA/merged Q6_K (engine/cc_compile.py)
     "ternary_survival",  # how much of an edit survives ternarisation (TQ2_0 / absmean); report only (engine/ternary.py)
-    "repair_columns", "compose_verified", "compile_parity",
+    "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
     "edit_column", "edit_neurons",  # one matrix, few columns, structural same-norm placebo, report + patches (engine/column_edit.py)
     "apply_patch", "rollback_last", "list_patches", "commit_manifest",  # .weightpatch.json runtime (engine/wsplpatch.py)
     "ternarize", "imprint_ternary",  # ternary NanoWSP checkpoints and the projected closed-form write (engine/ternary_write.py)
@@ -268,7 +268,7 @@ READ_ONLY_OPS = {
     "bench_run", "bench_compare", "bench_table",  # benchmark runs, comparisons and the rendered table: JSON / markdown only
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
-    "repair_columns", "compose_verified", "compile_parity",
+    "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
     "edit_column", "edit_neurons", "apply_patch",  # new model dirs beside the inputs, never over them
     "quantize",  # a new quantised GGUF + manifest beside the input (engine/quantize_op.py), never over it
     "ternarize", "imprint_ternary",  # new ternary checkpoint dirs beside the inputs, never over them
@@ -455,7 +455,7 @@ def check_feasibility(prog, steps, model_arg=None):
             if model_kind is None:
                 err = f"op '{op}' de escritura requiere --model safetensors explicito (no GGUF)."
             errors.append(err)
-        if op in ("repair_columns", "compose_verified", "compile_parity"):
+        if op in ("repair_columns", "compose_verified", "compile_parity", "compile_affine_mod"):
             positional, named = parse_named_args(st.get("args", ""))
             if positional or set(named) != {"spec", "out"}:
                 errors.append(f"{op} requires spec=<JSON> and out=<new directory>")
@@ -463,7 +463,7 @@ def check_feasibility(prog, steps, model_arg=None):
                 spec_path = _model_path(named["spec"]).resolve()
                 if not spec_path.is_file() and not (op == "compose_verified" and spec_path in generated_bundles):
                     errors.append(f"{op}: missing specification {named['spec']}")
-                if op == "compile_parity":
+                if op in ("repair_columns", "compile_parity", "compile_affine_mod"):
                     generated_bundles.add(_model_path(named["out"]).resolve() / "bundle.json")
         if op in STUB_OPS:
             warnings.append(f"op '{op}' es STUB declarado: resultado 'stub_result', no afirmacion causal")
@@ -1086,7 +1086,7 @@ def execute_plan_v4(
 
         if not delivered:
             executed_steps.append(res)
-        if op in ("repair_columns", "compile_parity", "compose_verified") and run_exit_code([res]):
+        if op in ("repair_columns", "compile_parity", "compose_verified", "compile_affine_mod") and run_exit_code([res]):
             break  # A dependent step must never consume a stale artifact after a rejected gate.
 
     # An assert whose own verdict is negative fails the run, whether or not it raised.
