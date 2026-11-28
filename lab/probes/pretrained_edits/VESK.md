@@ -1,0 +1,8 @@
+# Prospective five-symbol transfer test
+
+Kelm yielded 5/18 on unseen pairs and 36/36 on familiar pairs. Keep it as a failed experiment. This second experiment asks whether a larger factorial discovery set with disjoint operand alphabets can support generalization on the same stock Qwen2.5-0.5B. Its selection and test sets are newly specified.
+
+* Use the unmodified pinned Qwen and its normal tokenizer. The prompt is `Record {i}. Vesk {left} {right} / {left} {right}`. Left symbols are amber, cedar, lilac, maple and olive. Right symbols are the integers 0 through 4. The output alphabet is the single tokens for space-prefixed red, blue, green, white and black.
+* The unknown rule is (3a + 2b + 4) mod 5. Fit on the 20 pairs outside b = (2a + 2) mod 5, with record IDs 2010–2017. The five excluded pairs form a balanced permutation of all outputs. Test them on IDs 8400–8405 (30 prompts), and the 20 familiar pairs on the same new IDs (120 prompts).
+* Use the existing last-layer native compiler, grid, discovery selection and matched random controls. Fix the minimum search strength at 1 on this task before running it, for headroom beyond the discovery decision boundary. Keep Kelm's original grid. No auxiliary examples containing held-out pairs. Select weights using discovery examples and screening prose only.
+* Use new prose control windows from quarters 2 and 3 of the book (zero-based indices 1 and 2 respectively). Require at least 90% separately on novel and familiar pairs, gain of 20 percentage points over base, placebo and removal on each, and at most 2 points of control loss. Report discovery-trained one-operand baselines on the full balanced test grid. Persist this outcome regardless of sign.
