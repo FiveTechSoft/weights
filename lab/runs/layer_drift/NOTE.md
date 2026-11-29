@@ -20,3 +20,13 @@ for layers 0-27 and falls to 0.039 at layer 31. ssm_beta rises with depth, 0.047
 Limitations: ssm_beta is F32 in MiMo and Q8_0 in the base, so its floor covers the base only.
 No attention, ffn_up or ffn_gate in this table. No link between drift and loop behaviour
 was measured; the ssm_beta/loop connection is a hypothesis.
+
+## Addendum: all matrix kinds (same method, attn_*, ffn_up, ffn_gate added)
+
+Question: is ssm_beta an outlier? Mean excess over the floor, per kind (layer_drift_all_kinds.json,
+224 rows): ssm_beta 0.124, ffn_gate 0.101, ffn_up 0.086, ffn_down 0.080, attn_q 0.075,
+attn_k 0.077, attn_gate 0.073, ssm_out 0.065, attn_qkv 0.053, attn_output 0.036, attn_v 0.032.
+Verdict: ssm_beta is the most moved kind but only ~1.2x ffn_gate, so not a clear outlier.
+Its rows are short (32 values), so its per-row figure is noisier. Attention output and value
+projections move least. Same limitations: analytic floor, base/MiMo quantization types differ
+for some tensors (several MiMo tensors are Q8_0 where the base is Q6_K), no link to behaviour.
