@@ -247,14 +247,15 @@
   <header>
     <div class="badge-pill">RESEARCH RELEASE · OPEN SOURCE MIT LICENSE</div>
     <h1>WSP-Lang: Weight-Space Programming</h1>
-    <p class="subtitle">Direct sub-weight decompilation, reverse engineering, and weight editing on 9B quantized LLMs. Reading and editing weights needs no forward pass or gradient; any claim about behaviour is measured with forward passes (llama.cpp, often on GPU). Main result (2026-11-09): a fine-tune's skill moved onto the base as a small adapter, measured below. Latest (2026-11-18): the base's own "conclude" direction, compiled into the weights, is confirmed on sealed sets on three families (Qwen3.5-9B, Phi-4-mini-reasoning, DeepSeek-R1-Distill-Llama-8B at dose 0.35, with its small print), and WSP-Lang 0.8 adds column edits with a structural placebo and reversible patches. Audited status of every result: <a href="https://github.com/FiveTechSoft/weights#status-of-the-results-november-2026-audited" style="color: var(--accent-cyan);">README, "Status of the results"</a>.</p>
+    <p class="subtitle">Direct sub-weight decompilation, reverse engineering, and weight editing on 9B quantized LLMs. Reading and editing weights needs no forward pass or gradient; any claim about behaviour is measured with forward passes (llama.cpp, often on GPU). Main result (2026-11-09): a fine-tune's skill moved onto the base as a small adapter, measured below. Latest (2026-11-30): on <code>main</code>, WSP-Lang 0.9 native linking accepts three skills on a pinned decoder with exact replay; WSP-Lang 0.8.x adds column edits with a structural placebo and reversible patches, benchmarks, ternary writing, <code>model_report</code> and the <code>quantize</code> op. Audited status of every result: <a href="https://github.com/FiveTechSoft/weights#status-of-the-results-november-2026-audited" style="color: var(--accent-cyan);">README, "Status of the results"</a>.</p>
     
     <div class="btn-group">
       <a href="https://github.com/FiveTechSoft/weights" class="btn btn-primary" target="_blank">
         <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
         View on GitHub
       </a>
-      <a href="wsplang_0.8_spec.md" class="btn btn-secondary" style="border-color: var(--accent-emerald); color: #A7F3D0;">🧩 WSP-Lang 0.8: column edits &amp; patches</a>
+      <a href="wsplang_0.8_spec.md" class="btn btn-secondary" style="border-color: var(--accent-emerald); color: #A7F3D0;">🧩 WSP-Lang 0.8.3: column edits, benchmarks, ternary, quantize</a>
+      <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/pretrained_edits/LINK_RESULTS.md" target="_blank" class="btn btn-secondary" style="border-color: var(--accent-rose); color: #FDA4AF;">🔗 WSP-Lang 0.9: native linking</a>
       <a href="wsplang_0.7_spec.md" class="btn btn-secondary" style="border-color: var(--accent-amber); color: #FDE68A;">🛡️ WSP-Lang 0.7 Causal Contracts</a>
       <a href="mimo_critique_transfer_benchmark.md" class="btn btn-secondary" style="border-color: var(--accent-cyan); color: #BAE6FD;">⚡ MiMo u_critic Benchmark (withdrawn)</a>
       <a href="nanowsp.html" class="btn btn-secondary" style="border-color: var(--accent-purple); color: #E9D5FF;">🤖 NanoWSP-1 (80k)</a>
@@ -433,7 +434,7 @@
           objective (one 9B forward over the calibration prompts), specified in the plan and not launched.
         </p>
 
-        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">WSP-Lang 0.8 (2026-11-18)</h3>
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">WSP-Lang 0.8.x (2026-11-18/20)</h3>
         <p style="color: var(--text-muted); line-height: 1.6;">
           Seven ops added to the runtime (<a href="wsplang_0.8_spec.md" style="color: var(--accent-cyan);">docs/wsplang_0.8_spec.md</a>):
           <code>edit_column</code> / <code>edit_neurons</code> (one matrix, one or a few columns; a structural same-norm placebo on the same
@@ -448,14 +449,29 @@
           <em>What 0.8 does not claim:</em> no behaviour result comes with these ops; any claim about a column edit improving a model needs
           the dev / placebo / sealed protocol above.
         </p>
-
-        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Running now (2026-11-18)</h3>
         <p style="color: var(--text-muted); line-height: 1.6;">
-          Plans and predictions committed before each run; results pending, to appear in <code>results.md</code> and the prediction rows.
-          Row 43: a constant <code>logit_bias</code> on <code>&lt;/think&gt;</code> (+2 &hellip; +8) against the conclude vector on the 9B dev
-          items, the control DAWE and we both lacked. Then the preservation battery on the 9B base (HumanEval 164, 40 home-made instruction
-          checks, garbage rates). Then row 44: a second behaviour, "reason in Spanish on English problems", with the same protocol as the
-          conclude direction.
+          <em>0.8.1–0.8.3 (2026-11-19/20):</em> benchmarks as a section of the language (suites <code>dev-2048</code> / <code>dev-8192</code> /
+          <code>sealed-N</code> / <code>nanowsp-wspx</code>, identity-digest-verified; <code>bench_run</code> / <code>bench_compare</code> / <code>bench_table</code>);
+          ternary writing (<code>ternarize</code>, <code>imprint_ternary</code>); GGUF readout (<code>model_report</code>); PEFT LoRA readout without base (<code>adapter_report</code>);
+          extreme quantisation (<code>quantize</code>, llama-quantize + imatrix=auto; manifest of provenance; never writes the input file).
+        </p>
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">WSP-Lang 0.9 (2026-11-30) · native linking</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          The native linker compiles disjoint algebraic units into a pinned decoder, stages a cumulative checkpoint and replays the patches
+          byte-exactly from the pinned artifact and the original checkpoint. First acceptance: three skills (Repair A, Repair B, NERAL) on
+          Qwen2.5-0.5B — 214/214 fresh task hits, 0/214 placebo, ≤2pp prose loss (0.39 pp), disjoint units only, 27 units / 72,553 coordinates,
+          budget 100,000; separate runtime job passed 1017 tests, 28 skipped, 79.89 % coverage (<a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/pretrained_edits/LINK_RESULTS.md" style="color: var(--accent-cyan);">LINK_RESULTS.md</a>).
+          A narrow three-skill result, not a general intelligence or broad-preservation claim; multi-skill and wider preservation remain separate gates (PRs #15–#18 are drafts and do not pass acceptance).
+        </p>
+
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Resolved &amp; in flight (2026-11-18/20)</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          Row 43 (logit_bias on <code>&lt;/think&gt;</code>, +2 &hellip; +8): measured, and it barely moves anything (&sect;45.27) — the conclude
+          vector is not a constant push. Row 44 (second behaviour, "reason in Spanish on English problems"): stopped by its pre-registered rule before any arm ran (&sect;45.28) —
+          the 9B answers in English anyway, and the instruction makes it cut more. Preservation battery on the 9B base: rank-2048 &mdash; HumanEval 147 / 164, TriviaQA 75 em / 200, compliance 17 / 40 (&sect;45.36); dev-2048-full (same base, different harness) &mdash; HumanEval 148, IFEval 25 %, TriviaQA em 77 (&sect;45.32); noise bands set in &sect;45.30 (identical repeats) and &sect;45.32 (different suites/batches: GSM &plusmn;4, HumanEval &plusmn;4&ndash;5). Rows 49/50 (Fan et&nbsp;al.&rsquo;s time-step bias +0.5, neuron communities for <code>&lt;/think&gt;</code>): both ◐ (&sect;45.34, &sect;45.35).
+          Row 51 (full ranking, 8 arms): no arm wins all four axes; the compiled conclude vector is the best balance, MiMo the cheapest, TwIL best on MATH (&sect;45.36).
+          Row 52 (recovering HumanEval): no dose or composition returns it; the cheapest composed arm is Jackrong &times;0.5 + vector 1.0 (MATH 38, 283 tokens per GSM8K hit, 100/164 HumanEval) (&sect;45.37).
+          Still in flight (2026-11-20): the <code>quantize</code> chain — what 2-bit quantisation costs the 9B and whether the conclude edit survives (row 53, <code>lab/runs/quant/chain.sh</code>).
         </p>
 
         <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Second use: a mood as a control vector, no weight change (results &sect;43.13)</h3>
@@ -1138,7 +1154,7 @@ minute, with her arms</td>
         <li>Marasini, Khadka &amp; Rahimi, <a href="https://arxiv.org/abs/2611.18553" style="color: var(--accent-cyan);"><em>WeightBench: Evaluating Language Models as Weight-Space Programmers</em></a>, arXiv 2611.18553, 13 Nov 2026 (<a href="https://github.com/Aayush-Marasini/WeightBench" style="color: var(--accent-cyan);">code</a>). 42 tasks in five tracks; measures LLMs reading and writing weights, not runtimes.</li>
         <li>Ok &amp; Lee (POSTECH), <a href="https://www.alphaxiv.org/abs/2611.weight-space-programming-associative-memory" style="color: var(--accent-cyan);"><em>Weight-Space Programming Doesn't Need Transformers</em></a>, alphaXiv, 17 Nov 2026. LLM-written sparse tables instead of Transformers; nothing here edits a pretrained LLM.</li>
         <li>alphaXiv / Daniel Kim, <a href="https://openresearch.sh/p/EdsyLoFUfY40" style="color: var(--accent-cyan);"><em>minimizing-wsp-edits</em></a>, OpenResearch, 17 Nov 2026 (<a href="https://github.com/alphaXiv/weight-edit-minimization" style="color: var(--accent-cyan);">notebook</a>). The Exp 8 edit recovered as rank-1 per layer and pruned to 6 % of its entries; our harness check is &sect;45.22 above.</li>
-        <li>laxman / bandr.ai, <a href="https://bandr.ai/write-up/dawe/" style="color: var(--accent-cyan);"><em>DAWE: Data-Attributed Weight-Editing</em></a>, 17 Nov 2026 (<a href="https://github.com/bandr-ai/dawe" style="color: var(--accent-cyan);">code</a>). A closed-form ridge edit of one or two <code>lm_head</code> rows repairs a reply-format break; no constant-bias control, which is the control we are running now (row 43).</li>
+        <li>laxman / bandr.ai, <a href="https://bandr.ai/write-up/dawe/" style="color: var(--accent-cyan);"><em>DAWE: Data-Attributed Weight-Editing</em></a>, 17 Nov 2026 (<a href="https://github.com/bandr-ai/dawe" style="color: var(--accent-cyan);">code</a>). A closed-form ridge edit of one or two <code>lm_head</code> rows repairs a reply-format break; no constant-bias control, the same control we measured at row 43 (&sect;45.27: logit_bias +2/+4/+6/+8 barely moves anything; the conclude vector is not a constant push).</li>
         <li>rizumita / CAPH TECH, <a href="https://zenn.dev/caphtech/articles/kestrom-inspect-backdoor-weights" style="color: var(--accent-cyan);"><em>kestrom inspect: reading backdoors from the fine-tune difference</em></a>, 17 Nov 2026. Per-tensor SVD of the difference against the official base; agrees with our implant check (results &sect;43.24).</li>
         <li>oguzeldereli, <a href="https://github.com/oguzeldereli/ttf-home" style="color: var(--accent-cyan);"><em>ttf</em></a>, Nov 2026. Qwen3.8-27B at 1.6 bits plus recovery training; for us an activation-space 27B that fits 12 GB, not a weight-space base (results &sect;45.23).</li>
         <li>Salloum &amp; Ali, <a href="https://arxiv.org/abs/2611.14210" style="color: var(--accent-cyan);"><em>Tree-Ising: Repairing Language Models with Bit-Level Ising Edits</em></a>, arXiv 2611.14210, 10 Nov 2026 (abstract only). The MIT loop repair as one QUBO per output row over bf16 sign flips and exponent shifts; the shape a discrete writer needs (results &sect;45.24).</li>
