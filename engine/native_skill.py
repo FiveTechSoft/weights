@@ -152,7 +152,10 @@ def proposals(rt, cache, screen, ordered, cfg, law):
     negative_weights = cfg.get("negative_weights", [1.0])
     if not negative_weights or any(not 1 <= w <= 64 for w in negative_weights):
         raise ValueError("invalid negative weights")
-    for penalty, neg_weight in itertools.product((0.0001, 0.01, 0.1), negative_weights):
+    penalties = cfg.get("ridge_penalties", [0.0001, 0.01, 0.1])
+    if not penalties or any(not 0 < p <= 10 for p in penalties):
+        raise ValueError("invalid ridge penalties")
+    for penalty, neg_weight in itertools.product(penalties, negative_weights):
         scales = torch.ones(len(design), 1, dtype=torch.double)
         scales[len(x):] = neg_weight ** .5
         fitted = ridge(design * scales, wanted * scales, penalty)
@@ -163,17 +166,19 @@ def proposals(rt, cache, screen, ordered, cfg, law):
                 if not law
                 else [fitted[:, a] + fitted[:, m + b] for a, b in itertools.product(range(m), repeat=2)]
             )
-            gate = 24 * (torch.stack(scores) - cutoff * const)
             domain = fitted[:, :m].sum(1) if law else fitted[:, 0]
-            up = (domain if cfg.get("domain_gate", False) else const).expand_as(gate)
-            for strength in (0.1, 0.3, 1.0, 3.0):
-                if strength < cfg.get("min_strength", 0):
-                    continue
-                down = strength * amplitude * directions.T / (24 * (2 - cutoff if law else 1 - cutoff))
-                yield (
-                    [v.to(rt.dtype).float() for v in (gate, up, down)],
-                    dict(ridge=penalty, cutoff=cutoff, strength=strength, negative_weight=neg_weight),
-                )
+            for guard in cfg.get("domain_guards", [0.]):
+                if not 0 <= guard <= 4:
+                    raise ValueError("invalid domain guard")
+                gate = 24 * (torch.stack(scores) - cutoff * const + guard * (domain - const))
+                up = (domain if cfg.get("domain_gate", False) else const).expand_as(gate)
+                for strength in (0.1, 0.3, 1.0, 3.0):
+                    if strength < cfg.get("min_strength", 0):
+                        continue
+                    down = strength * amplitude * directions.T / (24 * (2 - cutoff if law else 1 - cutoff))
+                    yield ([v.to(rt.dtype).float() for v in (gate, up, down)],
+                           dict(ridge=penalty, cutoff=cutoff, strength=strength, negative_weight=neg_weight, guard=guard))
+
 
 
 def screen_logits(rt, cache, units, values, readout):
@@ -212,7 +217,16 @@ def run(source, spec, stage, budgets, modular=True, *, reserved_units=(), prior_
         s: Examples(cfg[s], rt.config)
         for s in ["discovery", "preservation", "heldout", "sealed_preservation"] + (["familiar"] if modular else [])
     }
+    for name in ("selection", "selection_preservation"):
+        if name in cfg:
+            if "probabilistic_preservation" not in cfg:
+                raise ValueError("selection splits require probabilistic preservation")
+            splits[name] = Examples(cfg[name], rt.config)
     distinct(splits.values())
+    if "selection" in splits and modular:
+        known = {tuple(row["operands"]) for row in cfg["discovery"]}
+        if any(tuple(row["operands"]) not in known or row["target"] != cfg["output_tokens"][(law[0]*row["operands"][0]+law[1]*row["operands"][1]+law[2])%len(cfg["output_tokens"])] for row in cfg["selection"]):
+            raise ValueError("selection task must use only discovery pairs and correct labels")
     if modular and any(
         type(token) is not int or not 0 <= token < rt.config.vocab_size for token in cfg["output_tokens"]
     ):
@@ -235,7 +249,10 @@ def run(source, spec, stage, budgets, modular=True, *, reserved_units=(), prior_
     )
     prior_hits = prior_mask & (ctrl["pred"] == ctrl["labels"])
     ordered = ordered_operands(splits["discovery"], cfg["discovery"]) if modular else None
-    vocab = torch.cat([x["top"].flatten(), ctrl["top"].flatten(), x["labels"], ctrl["labels"]]).unique()
+    selection = rt.cache(splits["selection"]) if "selection" in splits else None
+    validation = rt.cache(splits["selection_preservation"]) if "selection_preservation" in splits else None
+    caches = [c for c in (x, ctrl, selection, validation) if c is not None]
+    vocab = torch.cat([t for c in caches for t in (c["top"].flatten(), c["labels"])]).unique()
     readout = rt.head.weight[vocab.to(rt.device)].float().cpu()
     baseline = (x["pred"] == x["labels"]).float().mean().item()
     root_hash = repair_patch.model_id(source)
@@ -262,7 +279,10 @@ def run(source, spec, stage, budgets, modular=True, *, reserved_units=(), prior_
         zero = dict(mean_kl=0., p95_kl=0., delta_nll=0.)
         for phase in ("screen", "sealed"):
             passes(zero, probability[phase])
-        base_logp = F.log_softmax(rt.norm(ctrl["residual"].to(device=rt.device, dtype=rt.dtype)).float().cpu() @ readout.T, dim=-1)
+        def logp(cache):
+            return F.log_softmax(rt.norm(cache["residual"].to(device=rt.device, dtype=rt.dtype)).float().cpu() @ readout.T, dim=-1)
+        base_logp = logp(ctrl)
+        validation_logp = logp(validation) if validation is not None else None
     for values, params in proposals(rt, x, ctrl, ordered, cfg, law):
         rng = torch.Generator().manual_seed(7349)
         random = units.placebo(values, rng, rt.dtype)
@@ -293,8 +313,25 @@ def run(source, spec, stage, budgets, modular=True, *, reserved_units=(), prior_
             # Exact full-vocabulary KL is checked separately below.
             proxy = float((base_logp.exp() * (base_logp - F.log_softmax(control_logits, -1))).sum(-1).mean().clamp_min(0))
             report["candidates"][-1]["conditional_screen_kl"] = proxy
+            validation_proxy = proxy
+            select_acc = accuracy
+            if selection is not None:
+                select_pred, _ = screen_predict(rt, selection, units, values, vocab, readout)
+                select_acc = float((select_pred == selection["labels"]).float().mean())
+                eligible &= select_acc >= minimum
+            if validation is not None:
+                logits, _ = screen_logits(rt, validation, units, values, readout)
+                lp = F.log_softmax(logits, -1)
+                divergence = (validation_logp.exp()*(validation_logp-lp)).sum(-1).clamp_min(0)
+                validation_proxy = float(divergence.mean())
+                validation_loss = float(((validation["pred"] == validation["labels"]) & (vocab[logits.argmax(-1)] != validation["labels"])).float().mean())
+                eligible &= validation_loss <= tolerance
+                report["candidates"][-1]["validation_proxy_kl"] = validation_proxy
+                report["candidates"][-1]["validation_loss"] = validation_loss
+            report["candidates"][-1]["selection_accuracy"] = select_acc
+            report["candidates"][-1]["eligible"] = eligible
             if eligible:
-                key = (accuracy, -proxy, -loss, -disturbance, gap, -params["strength"])
+                key = (-max(proxy, validation_proxy), min(accuracy, select_acc), -loss, -disturbance, gap, -params["strength"]) if validation is not None else (accuracy, -proxy, -loss, -disturbance, gap, -params["strength"])
                 shortlist.append((key, values, random, params))
                 shortlist.sort(key=lambda t: t[0], reverse=True)
                 del shortlist[probability["shortlist"]:]
@@ -306,7 +343,20 @@ def run(source, spec, stage, budgets, modular=True, *, reserved_units=(), prior_
             _, values, _, params = candidate
             metrics = paired_metrics(rt, units, values, splits["preservation"])
             ok = passes(metrics, probability["screen"]) and metrics["lost_original_hits"] / metrics["total"] <= tolerance
-            report["exact_screen"].append(dict(params=params, metrics=metrics, passed=ok))
+            record = dict(params=params, metrics=metrics, passed=ok)
+            if ok and "selection_preservation" in splits:
+                independent = paired_metrics(rt, units, values, splits["selection_preservation"])
+                ok &= passes(independent, probability["screen"]) and independent["lost_original_hits"]/independent["total"] <= tolerance
+                record.update(validation=independent, passed=ok)
+            if ok and "selection" in splits:
+                try:
+                    units.install(values)
+                    score = splits["selection"].measure(rt)
+                finally:
+                    units.install(units.original)
+                ok &= score["accuracy"] >= minimum
+                record.update(selection=score, passed=ok)
+            report["exact_screen"].append(record)
             if ok:
                 best = candidate
                 break
