@@ -869,3 +869,32 @@ SIGUIENTE PIEZA A CONSTRUIR: parser + ejecutor m�nimo de WSP-Lang en el MCP: i
   - engine/nanowsp_runtime.py: Runtime puro en Python/NumPy/PyTorch para inferencia, introspección e impresión asociativa.
   - 	ests/test_nanowsp.py: Suite de verificación de inicialización, inferencia determinista, impresión de memoria y desaprendizaje ortogonal.
   - docs/nanowsp_findings.md: Informe científico formal de limitaciones y propuestas para WSPLang 0.5.
+
+
+---
+
+## 8. MiMo-WSP — Modelo superior mediante WSPLang (2026-11-30)
+
+**Objetivo estratégico:** construir una variante de MiMo-V2.6-Distill-Qwen-9B que supere al checkpoint original de forma amplia y reproducible, manteniendo aproximadamente 9B parámetros y sin entrenamiento convencional adicional. Es un objetivo de investigación, no un resultado demostrado. Esta línea complementa WSPLang 0.9 (PR #13) y es independiente de NanoWSP-LM.
+
+### Etapas
+1. Fijar checkpoint, hashes, tokenizer, plantilla, cuantización, semillas y presupuestos de inferencia. Reutilizar los resultados y protocolos existentes de conclude/cc_weights; reproducir el mejor candidato persistente antes de diseñar otro.
+2. Reducir razonamiento redundante y truncamientos sin sacrificar precisión con presupuesto amplio.
+3. Mejorar matemáticas y lógica mediante cirugía algebraica donor-free; evaluar por separado cualquier transferencia desde donantes entrenados.
+4. Investigar autocorrección y detección de contradicciones; preservar lenguaje, conocimiento y habilidades anteriores mediante compilación con restricciones y composición verificada.
+5. Acumular únicamente parches aceptados, con rollback, manifiestos, hashes y evaluación tras recarga; exportar GGUF Q6_K y verificar supervivencia de las mejoras.
+
+### Metas aspiracionales (no resultados)
+| Métrica | Objetivo frente a MiMo original |
+|---|---|
+| Matemáticas y lógica | +10–20 puntos porcentuales por dominio, si el margen disponible lo permite |
+| Tokens de razonamiento | −40 % |
+| Respuestas truncadas | −80 % relativo |
+| Capacidades generales | Sin regresión material; margen pre-registrado |
+| Parámetros | Mantener arquitectura 9B |
+| Backpropagation adicional | Cero para la vía donor-free |
+
+### Criterios de aceptación
+Comparar base, candidato persistente, placebo de magnitud comparable y, cuando corresponda, control vector y placebo fusionado. Usar conjuntos de descubrimiento y confirmación separados, problemas no vistos, presupuestos iguales y amplios, métricas de precisión, truncamiento y tokens, incertidumbre estadística y evaluadores reproducibles. Fijar tamaños de muestra y umbrales antes de abrir el conjunto sellado. No seleccionar parches usando resultados sellados; cada nueva iteración requiere confirmación independiente. No confundir reducción de tokens con aumento de capacidad matemática intrínseca ni mejora de dominios específicos con inteligencia general. Publicar resultados negativos también.
+
+**Entregable:** checkpoint/adaptador y GGUF verificables, programas WSPLang, manifiesto de modificaciones y comparación reproducible. Rama propuesta: `experiment/mimo-wsp` (no creada por esta anotación). Prioridad inicial: aprovechar la evidencia existente sobre conclude y resolver interferencias A+B y A+Neral en PR #13 antes de acumular habilidades en MiMo. Cada nueva primitiva de WSPLang debe justificar su utilidad mediante mejoras medibles o una capacidad técnica necesaria para verificarlas.
