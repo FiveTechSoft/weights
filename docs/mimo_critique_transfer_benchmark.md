@@ -40,7 +40,7 @@ Ejecutado con [`rig/extract_critic_vector.py`](../rig/extract_critic_vector.py):
 - **Tiempo de extracción:** **1.91 segundos** en CPU.
 - **Artefactos generados:**
   - [`data/u_critic_L16.npz`](../data/u_critic_L16.npz)
-  - [`data/u_critic_control_vector.gguf`](../data/u_critic_control_vector.gguf) (513.5 KB, envolvente gaussiana sobre capas 10–22, pico en L16)
+  - `data/u_critic_control_vector.gguf` (513.5 KB, envolvente gaussiana sobre capas 10–22, pico en L16) — **no está en el repositorio** (artefacto generado localmente; no commiteado)
   - [`rig_runs/u_critic_extraction_report.json`](../rig_runs/u_critic_extraction_report.json)
 
 ---
@@ -157,7 +157,7 @@ experiment mimo_reflection_envelope:
 Se implementaron ambos caminos de despliegue (ninguno tiene guardada una evaluación de comportamiento válida):
 
 ### Camino 1: Vector de Control GGUF Dinámico (Sin Modificar Pesos)
-- **Fichero generado:** [`data/u_critic_control_vector.gguf`](../data/u_critic_control_vector.gguf) (513.5 KB).
+- **Fichero generado:** `data/u_critic_control_vector.gguf` (513.5 KB) — **no está en el repositorio** (artefacto generado localmente).
 - **Indexación:** 1-based (`direction.11` a `direction.23`), compatible de forma nativa con `llama.cpp` y Ollama.
 - **Despliegue en runtime:**
   ```bash
@@ -196,7 +196,7 @@ Comparación afirmada con [`rig/eval_both_paths_comparison.py`](../rig/eval_both
 ## 9. Publicación Comunitaria en Hugging Face y Reproducibilidad
 
 Se redactó una propuesta para el repositorio de Hugging Face. Tras la auditoría, sus afirmaciones de mejora quedan retiradas:
-- **Discusión Hugging Face:** [`docs/post_huggingface_mimo_critic_transfer.md`](post_huggingface_mimo_critic_transfer.md)
+- **Discusión Hugging Face:** `docs/post_huggingface_mimo_critic_transfer.md` — **no está en el repositorio** (borrador retirado; ver la sección Auditoría)
 - **Ficha del Modelo Objetivo:** [`XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B`](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B)
 - **Repositorio Oficial:** [https://github.com/FiveTechSoft/weights](https://github.com/FiveTechSoft/weights)
 - **Portal de Investigación Web:** [https://fivetechsoft.github.io/weights/](https://fivetechsoft.github.io/weights/)
