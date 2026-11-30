@@ -767,7 +767,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         # WSP-Lang 0.5 Architecture Synthesis & Programming
         "init_architecture": "synthesize and initialize micro-transformer architecture from scratch in weight space",
         "imprint_association": "declarative factual/behavioral memory imprinting via outer product",
-        "imprint_corpus": "NanoWSP-3 closed-form corpus imprint at layer/eta/reg_lambda; reports measured recall of the imprinted facts and of an optional probe set before and after",
+        "imprint_corpus": "NanoWSP-3 closed-form corpus imprint; optionally measures leave-one-fact-out interference on the other facts and probes",
         "imprint_batch": "Moore-Penrose closed-form multi-associative weight synthesis without backpropagation",
         "cov_imprint": "MEMIT/EMMET covariance-regularized mass memory editing Delta W = (V - W_0 K)(K^T K + lambda C_0)^-1 K^T",
         "memit_imprint": "MEMIT/EMMET covariance-regularized mass memory editing",
@@ -3985,6 +3985,14 @@ def execute_plan_v4(
 
                 facts = _pairs("facts", True)
                 probe = _pairs("probe", False)
+                audit_mode = str(named.get("audit", "none")).strip().lower()
+                if audit_mode not in {"none", "leave_one_out"}:
+                    raise ValueError("imprint_corpus audit= must be none or leave_one_out")
+                if audit_mode == "leave_one_out":
+                    if len(facts) > 32:
+                        raise ValueError("imprint_corpus audit=leave_one_out is limited to 32 facts")
+                    if len(facts) + (len(probe) if probe else 0) > 48:
+                        raise ValueError("imprint_corpus audit=leave_one_out is limited to 48 fact and probe pairs")
                 layer_idx = int(named.get("layer", 3))
                 eta = float(named.get("eta", 3.5))
                 reg_lambda = float(named.get("reg_lambda", 0.01))
@@ -3998,8 +4006,14 @@ def execute_plan_v4(
                 cm = NanoWSP3()
                 cm.load_checkpoint(ckpt_p)
 
+                target_tensor_key = f"layers.{layer_idx}.mlp_out.weight"
+                base_write = cm.weights[target_tensor_key].clone() if audit_mode == "leave_one_out" else None
+
                 def _acc(pairs):
                     return sum(1 for a, b in pairs if cm.evaluate_recall(a, b)[0]) / len(pairs)
+
+                def _hits(pairs):
+                    return [cm.evaluate_recall(a, b)[0] for a, b in pairs]
 
                 facts_before = _acc(facts)
                 probe_before = _acc(probe) if probe else None
@@ -4007,17 +4021,74 @@ def execute_plan_v4(
                                                    target_layer=layer_idx, eta=eta, reg_lambda=reg_lambda)
                 facts_after = _acc(facts)
                 probe_after = _acc(probe) if probe else None
+                deletion_audit = None
+                if audit_mode == "leave_one_out":
+                    full_write = cm.weights[target_tensor_key].clone()
+                    full_fact_hits = _hits(facts)
+                    full_probe_hits = _hits(probe) if probe else []
+                    rows = []
+                    for omitted_idx, (omitted_prompt, _) in enumerate(facts):
+                        remaining = facts[:omitted_idx] + facts[omitted_idx + 1:]
+                        cm.weights[target_tensor_key] = base_write.clone()
+                        if remaining:
+                            cm.imprint_thematic_corpus(
+                                [{"name": str(named.get("domain", "corpus")), "facts": remaining}],
+                                target_layer=layer_idx, eta=eta, reg_lambda=reg_lambda)
+
+                        loo_fact_hits = _hits(facts)
+                        loo_probe_hits = _hits(probe) if probe else []
+                        other_indices = [i for i in range(len(facts)) if i != omitted_idx]
+                        other_full = sum(full_fact_hits[i] for i in other_indices)
+                        other_loo = sum(loo_fact_hits[i] for i in other_indices)
+                        fact_regressions = [i for i in other_indices if full_fact_hits[i] and not loo_fact_hits[i]]
+                        fact_recoveries = [i for i in other_indices if not full_fact_hits[i] and loo_fact_hits[i]]
+                        probe_regressions = [i for i, (before, after) in enumerate(zip(full_probe_hits, loo_probe_hits))
+                                             if before and not after]
+                        probe_recoveries = [i for i, (before, after) in enumerate(zip(full_probe_hits, loo_probe_hits))
+                                            if not before and after]
+                        rows.append({
+                            "omitted_fact_index": omitted_idx,
+                            "omitted_prompt": omitted_prompt,
+                            "deleted_fact_recalled_without_imprint": loo_fact_hits[omitted_idx],
+                            "other_fact_hits_full": other_full,
+                            "other_fact_hits_without_fact": other_loo,
+                            "other_fact_losses": len(fact_regressions),
+                            "other_fact_regression_indices": fact_regressions,
+                            "other_fact_recoveries": len(fact_recoveries),
+                            "other_fact_recovery_indices": fact_recoveries,
+                            "probe_hits_full": sum(full_probe_hits) if probe else None,
+                            "probe_hits_without_fact": sum(loo_probe_hits) if probe else None,
+                            "probe_losses": len(probe_regressions) if probe else None,
+                            "probe_regression_indices": probe_regressions if probe else None,
+                            "probe_recoveries": len(probe_recoveries) if probe else None,
+                            "probe_recovery_indices": probe_recoveries if probe else None,
+                        })
+                    cm.weights[target_tensor_key] = full_write
+                    deletion_audit = {
+                        "method": "leave_one_out_reimprint_from_base",
+                        "facts_audited": len(facts),
+                        "evaluated_pairs_per_variant": len(facts) + (len(probe) if probe else 0),
+                        "mean_other_fact_losses": sum(row["other_fact_losses"] for row in rows) / len(rows),
+                        "max_other_fact_losses": max(row["other_fact_losses"] for row in rows),
+                        "mean_other_fact_recoveries": sum(row["other_fact_recoveries"] for row in rows) / len(rows),
+                        "mean_probe_losses": (sum(row["probe_losses"] for row in rows) / len(rows)) if probe else None,
+                        "max_probe_losses": max(row["probe_losses"] for row in rows) if probe else None,
+                        "mean_probe_recoveries": (sum(row["probe_recoveries"] for row in rows) / len(rows)) if probe else None,
+                        "per_fact": rows,
+                    }
                 dest, res["write_guard"] = write_edit(op, named, runtime_candidate(cm), ckpt_p)
                 saved = dest is not None
                 res["execution_state"] = "executed" if saved else "simulated"
                 res["result"] = {
                     "operation": "imprint_corpus",
+                    "audit": audit_mode,
                     "layer": layer_idx, "eta": eta, "reg_lambda": reg_lambda,
                     "facts": len(facts),
                     "recall_facts_before": facts_before, "recall_facts_after": facts_after,
                     "probe_pairs": len(probe) if probe else 0,
                     "recall_probe_before": probe_before, "recall_probe_after": probe_after,
                     "delta_frobenius": stats["delta_frobenius"],
+                    "deletion_audit": deletion_audit,
                     "base_checkpoint": str(ckpt_p),
                     "weights_written": saved,
                     "persisted": saved,
