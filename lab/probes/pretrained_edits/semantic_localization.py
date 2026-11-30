@@ -19,9 +19,10 @@ ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 from engine.pretrained_decoder import Decoder  # noqa: E402
 from engine.native_link_replay import verified_archive,replay  # noqa: E402
-from engine.native_distribution import distribution_rows  # noqa: E402
+from engine.native_distribution import distribution_rows
+from engine.native_skill import Units  # noqa: E402  # noqa: E402
 from engine.repair_patch import model_id  # noqa: E402
-from engine.verified_model import write_json  # noqa: E402
+from engine.verified_model import read_json,write_json  # noqa: E402
 
 ARCHIVE="bbc33d1709d938687f69d86e846c4e3dabd1d5d0bc8e425aa71536ae73c7c7f1"
 PREFIX="6348c602f0daf38bfbef821d4f749385868c20c1677aa7d8b2235e4476ac0c2c"
@@ -214,11 +215,21 @@ def run(args):
     with tempfile.TemporaryDirectory() as tmp:
         target=Path(tmp)/"candidate"
         with verified_archive(args.archive,ARCHIVE) as root:
+            report=read_json(root/"report.json")
+            indices=torch.tensor(report["stages"][2]["selected_units"])
             rr=replay(args.model,root,target)
         if rr["model_sha256"]!=PREFIX:
             raise ValueError("unexpected accepted model")
         rt=Decoder(target/"model",args.device)
-        _,edited=capture(rt,rows[2])
+        values=Units(rt,indices).original
+        del rt
+        rt=Decoder(args.model,args.device)
+        units=Units(rt,indices)
+        try:
+            units.install(values)
+            _,edited=capture(rt,rows[2])
+        finally:
+            units.install(units.original)
         # Counterfactual upper-bound diagnostic: choose whole original or edited
         # forward per prompt using base-state detector. Not a native routing patch.
         gated=torch.where(activate[:,None],edited,final_base)
@@ -228,7 +239,7 @@ def run(args):
     report=dict(source_sha256=source_hash,edited_sha256=PREFIX,selected=chosen,
                 selected_final=score(final_scores,rows[2],chosen["threshold"]),
                 layers=bylayer,diagnostic_counterfactual=summary,
-                scope="read-only probe and two-forward routing diagnostic; no native gate compiled")
+                scope="read-only probe; isolated NERAL units copied from scale5 checkpoint into base in memory; two-forward routing diagnostic; no native gate compiled")
     args.out.mkdir(parents=True,exist_ok=False)
     write_json(args.out/"report.json",report)
     print("SEMANTIC_LOCALIZATION",report["selected"],report["selected_final"],summary,flush=True)
