@@ -16,7 +16,8 @@ from engine.native_link_replay import replay
 
 
 def link(source, specs, final_tasks, final_controls, destination, *, device="cpu",
-         max_modified_weights=100000, resume_archive=None, prior_acceptance=None):
+         max_modified_weights=100000, resume_archive=None, prior_acceptance=None,
+         prior_controls=None):
     """Specs are ordered discovery/stage-validation configs.
 
     final_tasks maps unique names to fresh rows. The final suite is read only
@@ -38,7 +39,7 @@ def link(source, specs, final_tasks, final_controls, destination, *, device="cpu
         if not prefix or not specs or not prior_acceptance:
             raise ValueError("resume requires new stages and prior acceptance checks")
         specs = prefix + list(specs)
-    elif prior_acceptance is not None:
+    elif prior_acceptance is not None or prior_controls is not None:
         raise ValueError("prior acceptance requires resume")
     if not specs or len({cfg["name"] for cfg in specs}) != len(specs):
         raise ValueError("unique nonempty link stages required")
@@ -52,9 +53,14 @@ def link(source, specs, final_tasks, final_controls, destination, *, device="cpu
     prior_sets = {name: Examples(rows, rt.config) for name, rows in (prior_acceptance or {}).items()}
     if previous and set(prior_sets) != set(previous["final_scores"]):
         raise ValueError("prior acceptance must cover every previous final task")
-    distinct([*task_sets.values(), controls, *prior_sets.values()])
+    prior_prose = {name: Examples(rows, rt.config) for name, rows in (prior_controls or {}).items()}
+    distinct([*task_sets.values(), controls, *prior_sets.values(), *prior_prose.values()])
+    original_prose = {name: rows.hits(rt) for name, rows in prior_prose.items()}
+    if not all(original_prose.values()):
+        raise ValueError("prior controls need original correct hits")
     final_keys = set().union(controls.prompts, *(s.prompts for s in task_sets.values()),
-                             *(s.prompts for s in prior_sets.values()))
+                             *(s.prompts for s in prior_sets.values()),
+                             *(s.prompts for s in prior_prose.values()))
     seen_tasks = set()
     for cfg in specs:
         for split in ("discovery", "heldout", "familiar", "preservation", "sealed_preservation"):
@@ -93,6 +99,11 @@ def link(source, specs, final_tasks, final_controls, destination, *, device="cpu
                 baseline = Decoder(current, device)
                 if not all(rows.hits(baseline) == rows.prompts for rows in prior_sets.values()):
                     raise ValueError("resumed checkpoint fails prior acceptance")
+                prior_prose_hits = {name: original_prose[name] & rows.hits(baseline)
+                                    for name, rows in prior_prose.items()}
+                if any((len(original_prose[name])-len(hits))/len(prior_prose[name].prompts) > .02
+                       for name, hits in prior_prose_hits.items()):
+                    raise ValueError("resumed checkpoint fails historical prose preservation")
                 del baseline
             for i, cfg in enumerate(specs[len(prefix):], start=len(prefix)):
                 stage = work / f"stage-{i}"
@@ -123,8 +134,21 @@ def link(source, specs, final_tasks, final_controls, destination, *, device="cpu
                 if prior_sets:
                     rt = Decoder(current, device)
                     report["prior_final_retention"] = {name: rows.counts(rows.hits(rt)) for name, rows in prior_sets.items()}
-                    del rt
                     report["passed"] &= all(row["accuracy"] == 1. for row in report["prior_final_retention"].values())
+                    report["historical_prose"] = {}
+                    for name, rows in prior_prose.items():
+                        hits = rows.hits(rt)
+                        retained = original_prose[name] & hits
+                        lost = len(prior_prose_hits[name] - hits)
+                        loss = (len(original_prose[name])-len(retained))/len(rows.prompts)
+                        passed = lost == 0 and loss <= .02
+                        report["historical_prose"][name] = dict(
+                            original=rows.counts(original_prose[name]),
+                            resumed=rows.counts(prior_prose_hits[name]),
+                            retained=rows.counts(retained), lost_prior=lost,
+                            loss=loss, passed=passed)
+                        report["passed"] &= passed
+                    del rt
                 if report["passed"]:
                     current.rename(published / "model")
                     # Stage descriptors are sequentially anchored, not common-base bundles.
