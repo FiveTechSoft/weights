@@ -611,8 +611,11 @@ def _compare_logits(base, arm, rel):
     thresholds are calibrated (kl_mean, same_top_p not null); 'not calibrated yet' otherwise."""
     b, a = base.get("benchmarks") or {}, arm.get("benchmarks") or {}
     kl = a.get("kl") or {}
-    out = {"wsplang_bench_version": VERSION, "suite": arm.get("suite"), "relation": rel, "base": base.get("arm"),
-           "arm": arm.get("arm"), "base_model_sha": (_model_sha(base) or "")[:12], "arm_model_sha": (_model_sha(arm) or "")[:12],
+    out = {"wsplang_bench_version": VERSION, "suite": arm.get("suite"), "suite_sha": arm.get("suite_sha"),
+           "base_suite_sha": base.get("suite_sha"), "arm_suite_sha": arm.get("suite_sha"),
+           "relation": rel, "base": base.get("arm"), "arm": arm.get("arm"),
+           "base_model_sha": (_model_sha(base) or "")[:12], "arm_model_sha": (_model_sha(arm) or "")[:12],
+           "base_model_sha_full": _model_sha(base), "arm_model_sha_full": _model_sha(arm),
            "placebo": None, "band": None, "benchmarks": {}, "placebo_benchmarks": None, "preservation": None, "reasons": [],
            "logits": {}}
     L = out["logits"]
@@ -656,14 +659,21 @@ def bench_compare(base, arm, placebo=None, band=None):
     'edit vs its base'; paired statistics only for 'two models'. llm-logits runs go through _compare_logits."""
     if base.get("suite_sha") and arm.get("suite_sha") and base["suite_sha"] != arm["suite_sha"]:
         raise ValueError("bench_compare: the two runs are not on the same suite (suite sha differs)")
+    if placebo and base.get("suite_sha") and placebo.get("suite_sha") and base["suite_sha"] != placebo["suite_sha"]:
+        raise ValueError("bench_compare: placebo run is not on the same suite (suite sha differs)")
     if arm.get("model_class") == "llm-logits" or base.get("model_class") == "llm-logits":
         if arm.get("model_class") != base.get("model_class"):
             raise ValueError("bench_compare: an llm-logits run can only be compared with another llm-logits run")
         return _compare_logits(base, arm, relation(base, arm))
     cells = _cells(base, arm)
     rel = relation(base, arm)
-    out = {"wsplang_bench_version": VERSION, "suite": arm.get("suite"), "relation": rel, "base": base.get("arm"),
-           "arm": arm.get("arm"), "base_model_sha": (_model_sha(base) or "")[:12], "arm_model_sha": (_model_sha(arm) or "")[:12],
+    out = {"wsplang_bench_version": VERSION, "suite": arm.get("suite"), "suite_sha": arm.get("suite_sha"),
+           "base_suite_sha": base.get("suite_sha"), "arm_suite_sha": arm.get("suite_sha"),
+           "placebo_suite_sha": placebo.get("suite_sha") if placebo else None,
+           "relation": rel, "base": base.get("arm"), "arm": arm.get("arm"),
+           "base_model_sha": (_model_sha(base) or "")[:12], "arm_model_sha": (_model_sha(arm) or "")[:12],
+           "base_model_sha_full": _model_sha(base), "arm_model_sha_full": _model_sha(arm),
+           "placebo_model_sha_full": _model_sha(placebo) if placebo else None,
            "placebo": placebo.get("arm") if placebo else None, "band": band, "benchmarks": cells,
            "placebo_benchmarks": _cells(base, placebo) if placebo else None, "preservation": None, "reasons": []}
     if base.get("preservation_items") and arm.get("preservation_items"):

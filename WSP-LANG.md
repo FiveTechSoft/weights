@@ -1,7 +1,7 @@
-# WSP-Lang 0.8
+# WSP-Lang 0.9.0
 
 **Parser, compilador y runtime para programar el espacio de pesos.** Implementación: `engine/wsplang.py`
-(`__version__ = "0.8.4"`; CLI `python -m engine.wsplang <programa.wspl> [--check | --run]`).
+(`__version__ = "0.9.0"`; CLI `python -m engine.wsplang <programa.wspl> [--check | --run]`).
 
 **Spec canónica: [`docs/wsplang_specification.md`](docs/wsplang_specification.md)**, con la tabla de ops que el runtime
 acepta y un test que la compara con el engine (`tests/test_wsplang_spec.py`: versión, cada op con su tipo, y ningún
@@ -12,7 +12,8 @@ con el runtime: [`FOUNDATIONS.md`](FOUNDATIONS.md).
 
 M = (A, W, t): arquitectura, pesos, intención. Programa P = (o1..on): W' = P(W).
 El programa describe la intención experimental; el runtime resuelve rutas, valida, autoriza escrituras y ejecuta
-con manifiesto. El checkpoint original es inmutable (write guard: nunca se sobreescribe el modelo fuente).
+con manifiesto. El checkpoint original es inmutable (write guard: nunca se sobreescribe el modelo fuente). Los fallos
+detienen los pasos posteriores por defecto; `on_error: continue` es una excepción explícita para diagnóstico.
 
 ## 2. Sintaxis (dos formas, ambas reales)
 
@@ -78,7 +79,19 @@ ExperimentRecord: hypothesis, evidence, target, intervention, model_hash, benchm
 candidate_result, placebo_result, holdout_result, conclusion ∈ {SUPPORTED, REJECTED, INCONCLUSIVE}. Un experimento
 fallido queda como conocimiento reutilizable (tabla de ideas retiradas en `FOUNDATIONS.md`).
 
-## 7. Historia de versiones
+## 7. Flujo 0.9: ranking de ediciones locales
+
+`rank_candidates` consume comparaciones precomputadas de desarrollo y sus manifests de edición. Exige el mismo modelo
+base y hash de suite, parches edit/placebo reconstruibles, placebo estructural de igual soporte y norma, comparación
+pareada ganadora, banda de ruido base y preservación aprobada. Solo lee suites `dev-*`; no abre datos sellados ni escribe pesos. Devuelve
+el candidato elegible con mejor margen entre ambos correctores y sus rutas de parche.
+
+El parche seleccionado se aplica explícitamente con `apply_patch`; `rollback_last` vuelve al directorio anterior sin
+borrar artefactos. Después se evalúa un único candidato en una suite intacta de held-out y, si pasa, en una segunda
+suite sellada independiente. El ranking no demuestra una mejora conductual ni promociona una edición. Formato y
+protocolo: [`docs/wsplang_0.9_spec.md`](docs/wsplang_0.9_spec.md).
+
+## 8. Historia de versiones
 
 - 0.1 (2026-11-03): spec original de Antonio (8 primitivas, ExperimentRecord, criterio de aceptación); el texto
   íntegro está en el historial de git de este fichero (`git show 4bd3603:WSP-LANG.md`).
@@ -114,3 +127,7 @@ fallido queda como conocimiento reutilizable (tabla de ideas retiradas en `FOUND
   fallido no paraba los siguientes. `engine/wsplang_require.py`, 20 tests primero (`tests/test_wsplang_require.py`);
   smoke real sobre `hf_cache/cc_op_v2/report.json` (`vector.merge.layers.*.cos_written_dW >= 0.8 agg=min` pasa;
   `>= 0.9` se rechaza al validar: 19 de 31 capas fallan). Idea de una revisión externa del repositorio (21 nov).
+- 0.9.0 (2026-11-30): fallo rápido por defecto, validación de argumentos en las operaciones de edición, parche y banco,
+  `--check` sin crear directorios y `rank_candidates` para comparaciones `dev-*` con placebo y procedencia de parches.
+  Esta versión ofrece ranking de candidatos; todavía no certifica una edición de columna en held-out o sellado. El
+  criterio de 1.0 sigue siendo una capacidad nueva prerregistrada y confirmada.

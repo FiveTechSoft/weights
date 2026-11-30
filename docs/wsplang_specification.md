@@ -1,6 +1,6 @@
 # WSP-Lang: Declarative Language Specification for Weight-Space Programming
 
-**Version:** 0.8.4 (= `engine/wsplang.py` `__version__`; this file is the base text, the per-version additions are in `docs/wsplang_0.2_spec.md` ... `docs/wsplang_0.8_spec.md`, and §5.0 lists every op the runtime accepts)  
+**Version:** 0.9.0 (= `engine/wsplang.py` `__version__`; this file is the base text, per-version additions are in `docs/wsplang_0.2_spec.md` ... `docs/wsplang_0.9_spec.md`, and §5.0 lists every op the runtime accepts)
 **Status:** Living Specification  
 **Authors:** FiveTechSoft Engineering & Research Team  
 **Repository:** [github.com/FiveTechSoft/weights](https://github.com/FiveTechSoft/weights)  
@@ -169,6 +169,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `permute_align` | writes weights | `wsplang_0.7_spec.md` |
 | `project_in` | writes weights | this file, `wsplang_0.2_spec.md`, `wsplang_0.3_spec.md` |
 | `project_out` | writes weights | this file, `wsplang_0.2_spec.md`, `wsplang_0.4_spec.md` |
+| `rank_candidates` | read / report | `wsplang_0.9_spec.md` |
 | `require` | read / report | this file |
 | `rollback_last` | read / report | `wsplang_0.8_spec.md` |
 | `rosetta_align` | writes weights | `wsplang_0.6_spec.md` |
@@ -295,10 +296,16 @@ step require <file>.json:<path> <>=|<=|>|<|==|!=> <value> [agg=all|any|min|max|m
   `out=` / `out_dir=` / `output=` / `report=`; a failure is a validation error and nothing runs. Otherwise it is
   judged when reached; a missing file then counts as a failure. **What a failure does:** the step's status is
   `guard_failed` with the observed value and the reason, every later step is `skipped_by_guard` (not run), and the
-  exit code is 1, so a shell chain under `set -e` stops too. Without a require, a failed step does not stop the steps
-  after it; a require is the way to say it must. Examples: `require hf_cache/cc_op_v2/report.json:G0.pass == true`;
+  exit code is 1, so a shell chain under `set -e` stops too. Any failed step stops later steps by default; the explicit
+  program header `on_error: continue` restores continuation for diagnostic programs. A failed `require` always stops
+  later steps. Examples: `require hf_cache/cc_op_v2/report.json:G0.pass == true`;
   `require hf_cache/cc_op_v2/report.json:vector.layers.*.merge_cos >= 0.8 agg=min`; `require
   lab/runs/quant/cmp_rank_survival.json:benchmarks.gsm8k.g1.p < 0.05 why="the edit must survive before re-injection"`.
+* `rank_candidates` (0.9.0): ranks pre-registered candidate edit manifests from `dev-*` comparison reports. It requires
+  a common base and suite hash, reconstructible edit and placebo patches, equal placebo support and norm, a passing
+  paired comparison, and preservation evidence. It writes a report only; it never reads sealed suites or writes model
+  weights. The selected patch must be applied explicitly, then evaluated on untouched holdout and sealed suites. See
+  [`wsplang_0.9_spec.md`](wsplang_0.9_spec.md) for the input format and protocol.
 * `quantize` (0.8.3): extreme quantisation through llama.cpp's `llama-quantize`, with `imatrix=auto` running
   `llama-imatrix` on WikiText-2 *train* (never the test split `dist-shift` measures) for the IQ2 / IQ1 types, which
   refuse to run without one. Per-tensor overrides (`tensor_type=ffn_down=q6_k,...`) keep chosen tensors at higher
@@ -402,13 +409,21 @@ applied budgets and protected tensors, and several ops overwrote the model they 
   change only when the program lists them: `unlock_tensors = lm_head.weight, output.weight` under `budgets:`.
 * `export_control_vector` writes only with `allow_write = true`.
 * A failed assertion gets status `assertion_failed`. The CLI exits with code 1 when any step has status
-  `error`, `security_rejection` or `assertion_failed`.
+  `error`, `security_rejection`, `assertion_failed`, `guard_failed` or `stub_result`.
 
 ### 6.2. Strict Validation Gate
 The runtime validates all AST nodes before passing the plan to the execution engine. If `errors > 0`:
 1. Disk access is blocked.
 2. Model file locks are released.
 3. Execution halts with status `aborted`.
+
+### 6.3. Failure policy and operation contracts
+
+`on_error` defaults to `stop`. After a step returns `error`, `security_rejection`, `assertion_failed`, `guard_failed`,
+or `stub_result`, later steps are recorded as `skipped_after_failure`; the CLI exits with code 1. Programs may set
+`on_error: continue` for explicit diagnostics, while `require` retains unconditional stop behavior. `--check` validates
+named arguments for patch, edit, benchmark, and candidate-ranking steps, and preflights candidate manifests without
+creating output directories or manifests.
 
 ---
 

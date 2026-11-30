@@ -1,6 +1,29 @@
 # Roadmap WSP — Weight-Space Programming sobre MiMo-V2.6-Distill-Qwen-9B
 
-Fecha: 2026-11-03. Estudio derivado del paper "Sparks of Weight-Space Programming" (MIT CSAIL, rikiyat.github.io/blog/weight-space-programming) — log Analysis: logs completos de los 8 experimentos en github.com/RikiyaT/lm_understand-logs; los editados en HF son de Qwen3.5-0.8B (exp 8: bucle de razonamiento).
+Inicio: 2026-11-03. Estudio derivado del paper "Sparks of Weight-Space Programming" (MIT CSAIL, rikiyat.github.io/blog/weight-space-programming) — log Analysis: logs completos de los 8 experimentos en github.com/RikiyaT/lm_understand-logs; los editados en HF son de Qwen3.5-0.8B (exp 8: bucle de razonamiento).
+
+Última actualización: 2026-11-30. La bitácora detallada conserva resultados históricos; esta sección fija el orden vigente.
+
+## Estado vigente (2026-11-30)
+
+- **Runtime:** WSP-Lang 0.9.0 añade fallo rápido por defecto, contratos de argumentos en operaciones sensibles,
+  preflight de candidatos y `rank_candidates` para comparar informes de desarrollo. El código y la spec están
+  actualizados; no se ejecutaron tests en esta sesión.
+- **Límite de la versión:** el ranking es report-only, solo acepta suites `dev-*`, verifica los hashes y los parches
+  edit/placebo, y no demuestra conducta. Todavía no hay una edición de columna propia confirmada en sellados.
+- **Resultados posteriores al último corte previo:** las filas 54, 57, 58, 61 y 62 tienen resultados en
+  `results.md` / `predictions.md`; las filas 59 y 60 siguen pendientes. La fila 62 se cortó en 20/24 casos: 20/20
+  superan el umbral de recuperación, pero solo 16/20 restauran todos los tensores y el control limpio también cambia.
+  No promover ese reparador a una op general todavía.
+- **Orden activo:** (1) mantener el runtime seguro y documentado; (2) usar ranking dev para elegir un único candidato
+  preregistrado; (3) evaluar ese candidato, placebo y base en `sealed-1` y solo si pasa confirmar en `sealed-2`, con
+  rollback disponible; (4) reabrir 1.0 solo tras una capacidad nueva prerregistrada y confirmada.
+- **Pendientes independientes:** `probe_columns` / `probe_neurons` y descubrimiento automático aún no están
+  implementados; lo actual ordena candidatos que ya fueron editados y evaluados. El control de sesgo constante de las
+  filas 14 y 18 era una misma línea: la fila 43 ya midió +2…+8 y solo queda la extensión +12/+16 si se decide retomarla.
+- **Higiene del documento:** las secciones fechadas de noviembre son registro histórico, no la cola activa. Para el
+  orden de ejecución prevalecen esta sección y `docs/wsplang_0.9_spec.md`; resultados y predicciones permanecen en sus
+  respectivos registros.
 
 ## 1. Marco
 
@@ -429,12 +452,14 @@ cf6, placebo) terminan y se anotan, sin seguirlas con más variantes (el placebo
   del texto externo ("edición < 2 000 parámetros con placebo, sellada y reconstruible") **cumplido en la parte mecánica**
   (Exp 8 reproducido byte a byte por el op; A→B→rollback = A por hash; base + parches = final) y **no en la de
   conducta**: no hay sellado de una edición de columna propia. Eso es un experimento, no una versión (hueco 17 / 21).
-- **0.9 "descubrimiento + fiabilidad" (propuesta externa, no empezada):** `probe_columns` / `probe_neurons` /
-  `rank_candidates` con placebo y held-out automáticos; `discrete_edit` (solo con objetivo acoplado, §45.24); selección
-  de tensores con comodines; batería de preservación en todo sellado (hueco 19); composición de 10-30 parches;
-  protocolo multi-familia (ya: Qwen, Phi, Llama). Corrección nuestra al texto: "concluir" **no** depende de un humano o
-  frontier LLM (la dirección se lee de la base con un procedimiento fijo); el descubrimiento de locus solo tiene sentido
-  para fenómenos con locus disperso (bucles de la 0.8B), no para "concluir" (§43.23, densa).
+- **0.9 "descubrimiento + fiabilidad" (preview implementado 2026-11-30):** fallo rápido por defecto, validación
+  tipada de argumentos para edición/parche/benchmark, preflight de candidatos y `rank_candidates` para ordenar
+  informes `dev-*` con placebo estructural, banda de ruido base, preservación y parches reconstruibles. Es report-only: no descubre
+  tensores ni aplica ediciones. **Pendiente para completar 0.9:** `probe_columns` / `probe_neurons`, validación en un
+  holdout y dos sellados independientes de una edición propia, y rollback exacto de esa promoción. `discrete_edit`
+  (solo con objetivo acoplado, §45.24), selección con comodines, composición de 10-30 parches y protocolo multi-familia
+  quedan fuera del primer corte. Corrección vigente: "concluir" no depende de un humano o frontier LLM; el
+  descubrimiento del locus solo aporta para fenómenos dispersos (p. ej. bucles del 0.8B), no para "concluir" (§43.23).
 - **1.0 "programar el espacio de pesos" (propuesta externa):** las tres condiciones del texto: localización +
   descubrimiento automático con placebo y sellado; composición fiable; **al menos un caso prerregistrado de creación de
   capacidad nueva** (no activación ni transferencia) que pase todos los controles. Nuestro registro dice que la tercera
