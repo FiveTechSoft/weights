@@ -78,7 +78,7 @@ A partir de $M \ge 30$, aunque la memorización forzada sobre los $M$ pares es d
 ### 6.1 Batería de medidas
 > **Nota (auditoría 2026-11-06):** esta variante (4 capas, $d_{model}=256$, 3.2M params) es distinta del NanoWSP-3 de 6 capas del benchmark temático, que es un testbed de búsqueda clave-valor (23/23 asociaciones almacenadas) y no un modelo de lenguaje. Los ejemplos de abajo son continuaciones de frases de *Alice in Wonderland*: muestran memoria del corpus, no capacidad de responder preguntas.
 
-Medidas en [`lab/runs/real_llm_verification.json`](file:///c:/weights/lab/runs/real_llm_verification.json):
+Medidas en [`lab/runs/real_llm_verification.json`](../lab/runs/real_llm_verification.json):
 1. **Discriminación Entrópica (SNR 7x - 14.7x):**
    - Perplejidad en inglés natural: **3.35 - 6.03**.
    - Perplejidad en palabras permutadas: **8.74 - 10.49**.
@@ -101,7 +101,7 @@ Al auditar por qué `nanowsp4_v1b144.safetensors` colapsaba en el unigrama `" th
 
 ## 7. Síntesis Declarativa del nanoGPT de Karpathy con Paridad Numérica Cero
 
-Mediante WSPLang 0.7.0 y [`programs/build_karpathy_nanogpt.wspl`](file:///c:/weights/programs/build_karpathy_nanogpt.wspl), se sintetizó la arquitectura completa de **nanoGPT** (10,770,816 parámetros, 6 capas, 6 cabezas, $d=384$, vocabulario 65):
+Mediante WSPLang 0.7.0 y [`programs/build_karpathy_nanogpt.wspl`](../programs/build_karpathy_nanogpt.wspl), se sintetizó la arquitectura completa de **nanoGPT** (10,770,816 parámetros, 6 capas, 6 cabezas, $d=384$, vocabulario 65):
 - **Paridad Numérica de Logits:** Diferencia máxima absoluta $= 0.0000000000	imes 10^0$ a lo largo de secuencias de 16 a 256 tokens.
 - **Atado de Pesos Exacto:** $\|W_{wte} - W_{lm\_head}\| = 0.0$.
 - **Causalidad Pura:** Filtración al pasado $= 0.0$.

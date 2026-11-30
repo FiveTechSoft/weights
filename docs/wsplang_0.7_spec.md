@@ -220,7 +220,7 @@ $$\mathbf{W}_{	ext{lm\_head}} \equiv \mathbf{W}_{	ext{transformer.wte}} \in \mat
 $$\|\mathbf{W}_{	ext{wte}} - \mathbf{W}_{	ext{lm\_head}}\|_F = 0.0000000000	imes 10^0$$
 
 ### 12.3 Certificación de Paridad Absoluta
-La arquitectura nanoGPT compilada por WSPLang ([`programs/build_karpathy_nanogpt.wspl`](file:///c:/weights/programs/build_karpathy_nanogpt.wspl)) demostró paridad matemática estricta a nivel de bits frente a la implementación de referencia oficial de Karpathy ([`lab/runs/karpathy_nanogpt_parity.json`](file:///c:/weights/lab/runs/karpathy_nanogpt_parity.json)):
+La arquitectura nanoGPT compilada por WSPLang ([`programs/build_karpathy_nanogpt.wspl`](../programs/build_karpathy_nanogpt.wspl)) demostró paridad matemática estricta a nivel de bits frente a la implementación de referencia oficial de Karpathy ([`lab/runs/karpathy_nanogpt_parity.json`](../lab/runs/karpathy_nanogpt_parity.json)):
 - **Diferencia Máxima en Logits:** $0.0000000000	imes 10^0$ a lo largo de secuencias de 16 a 256 tokens.
 - **Diferencia de Cross-Entropy Loss:** $0.0000000000	imes 10^0$.
 - **Discrepancias en Generación Autorregresiva:** $0 / 35$ tokens (100% idéntico paso a paso).
