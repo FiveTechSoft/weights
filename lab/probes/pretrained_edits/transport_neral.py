@@ -53,7 +53,7 @@ def new_tasks(tok,answers):
                 if (b==(3*a+1)%5)==novel for i in range(start,start+n)]
     return (task(range(8),531000,3,False),
             task(range(8,11),541000,2,False),
-            task((0,3,11,12,13,14),551000,3,False)+task((0,3,11,12,13,14),451000,3,True))
+            task((0,3,11,12,13,14),551000,3,False)+task((0,3,11,12,13,14),551000,3,True))
 
 
 def readout_diagnostic(readouts, states_, rows, law):
@@ -114,7 +114,7 @@ def attention_states(rt,block,rows):
 
 
 class JointUnits:
-    """Atomic in-memory swap of native MLP units and a small set of O rows."""
+    """Swap native MLP units and a small set of O rows in memory."""
     def __init__(self,rt,indices,rows):
         self.mlp=Units(rt,indices)
         self.o=backbone(rt).layers[-1].self_attn.o_proj
@@ -182,6 +182,12 @@ def experiment(args,work):
         original=units.original[3].double().cpu()
         for gain in (0.,.5,1.):
             o_value=(original+gain*delta).to(rt.dtype).float()
+            try:
+                units.o.weight.index_copy_(0,units.rows,o_value.to(units.o.weight))
+                moved,_,_=states(rt,block,select)
+            finally:
+                units.install(units.original)
+            report["readouts"][-1].setdefault("actual_transport",{})[str(gain)]=readout_diagnostic(readouts,moved,select,law)
             for strength in (1.,3.,6.):
                 values=[v.to(rt.dtype).float() for v in compile_fourier(readouts,contrasted*(strength*amplitude))]
                 values.append(o_value)
