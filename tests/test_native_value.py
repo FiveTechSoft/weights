@@ -39,6 +39,6 @@ def test_value_rms_derivative_matches_finite_difference():
 def test_invalid_group_and_no_signal():
     args=(torch.zeros(3,2,4),torch.ones(3,4),torch.ones(3,1),torch.eye(4),torch.ones(4),torch.eye(4))
     with pytest.raises(ValueError,match="invalid value response data"):
-        compile_value(*args,kv_heads=1,group=1,right=(0,),channels=2)
+        compile_value(*args,kv_heads=1,group=1,right=(0,),channels=2,rank=2)
     with pytest.raises(ValueError,match="no target-correlated"):
-        compile_value(*args,kv_heads=1,group=0,right=(0,),channels=2)
+        compile_value(*args,kv_heads=1,group=0,right=(0,),channels=2,rank=2)
