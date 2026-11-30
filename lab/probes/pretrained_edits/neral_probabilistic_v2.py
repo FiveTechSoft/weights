@@ -68,10 +68,12 @@ def main():
             raise ValueError("corpus fingerprint mismatch")
         return enc(raw.decode("utf-8-sig"))
 
+    seen=set()
+
     def windows(tokens,start,end,length,stride,count,seed):
         offsets=list(range(start,end-length-1,stride))
         random.Random(seed).shuffle(offsets)
-        out,seen=[],set()
+        out=[]
         for i in offsets:
             ids=tuple(tokens[i:i+length])
             if ids in seen:
