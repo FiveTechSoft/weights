@@ -279,10 +279,10 @@ def run(source, spec, stage, budgets, modular=True, *, reserved_units=(), prior_
         zero = dict(mean_kl=0., p95_kl=0., delta_nll=0.)
         for phase in ("screen", "sealed"):
             passes(zero, probability[phase])
-        def logp(cache):
-            return F.log_softmax(rt.norm(cache["residual"].to(device=rt.device, dtype=rt.dtype)).float().cpu() @ readout.T, dim=-1)
-        base_logp = logp(ctrl)
-        validation_logp = logp(validation) if validation is not None else None
+        def logp(runtime, cache):
+            return F.log_softmax(runtime.norm(cache["residual"].to(device=runtime.device, dtype=runtime.dtype)).float().cpu() @ readout.T, dim=-1)
+        base_logp = logp(rt, ctrl)
+        validation_logp = logp(rt, validation) if validation is not None else None
     for values, params in proposals(rt, x, ctrl, ordered, cfg, law):
         rng = torch.Generator().manual_seed(7349)
         random = units.placebo(values, rng, rt.dtype)
