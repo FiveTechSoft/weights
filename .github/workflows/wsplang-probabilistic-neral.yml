@@ -1,0 +1,53 @@
+name: WSPLang probabilistic NERAL preservation
+on:
+  pull_request:
+    paths:
+      - 'engine/native_distribution.py'
+      - 'engine/native_skill.py'
+      - 'tests/test_native_distribution.py'
+      - 'lab/probes/pretrained_edits/neral_probabilistic.py'
+      - '.github/workflows/wsplang-probabilistic-neral.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-probabilistic-neral-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  neral:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6
+          python -m pytest -q tests/test_native_distribution.py tests/test_native_linker.py tests/test_pretrained_edits.py
+      - name: Fetch pinned original model and corpora
+        run: |
+          mkdir -p lab/runs
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen2.5-0.5B',revision='060db6499f32faf8b98477b0a26969ef7d8b9987',allow_patterns=['*.safetensors','*.json','*.txt'],local_dir='models/qwen-link')"
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt -o lab/runs/shakespeare.txt
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/GITenberg/Pride-and-Prejudice_1342/81db45c9c48c592f0b77f01fc59e677ad0a5634e/1342-0.txt -o lab/runs/austen.txt
+          echo '86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed  lab/runs/shakespeare.txt' | sha256sum -c -
+          echo '48e0522844402a86a3ea98f0947ba85ea54838db3c59022299298ed968a5a163  lab/runs/austen.txt' | sha256sum -c -
+      - name: Compile multi-format NERAL under probability constraints
+        run: python -u lab/probes/pretrained_edits/neral_probabilistic.py --model models/qwen-link --shakespeare lab/runs/shakespeare.txt --austen lab/runs/austen.txt --out lab/runs/neral_probabilistic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probabilistic-neral-report
+          path: |
+            lab/runs/neral_probabilistic/report.json
+            lab/runs/neral_probabilistic/spec.json
+            lab/runs/neral_probabilistic/bundle.json
+            lab/runs/neral_probabilistic/patches/
+          if-no-files-found: warn
