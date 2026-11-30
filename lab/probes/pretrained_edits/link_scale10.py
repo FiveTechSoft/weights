@@ -121,7 +121,8 @@ def main():
     assert sum(map(len,final.values()))==546
     result = link(a.model,specs,final,fresh,a.out,device=a.device,
                   max_modified_weights=230000,resume_archive=a.archive,
-                  prior_acceptance=prior,prior_controls=history)
+                  prior_acceptance=prior,prior_controls=history,
+                  progress_dir=a.out.with_name(a.out.name+"_progress"))
     print("SCALE10",result["passed"],result.get("final_scores"),result.get("reason"),
           result.get("prior_final_retention"),result.get("historical_prose"),flush=True)
     if not result["passed"]:

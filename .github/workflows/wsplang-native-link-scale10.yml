@@ -54,4 +54,6 @@ jobs:
             lab/runs/native_link_scale10/stage-*/spec.json
             lab/runs/native_link_scale10/stage-*/bundle.json
             lab/runs/native_link_scale10/stage-*/patches/
+            lab/runs/native_link_scale10_progress/progress.json
+            lab/runs/native_link_scale10_progress/stage-*/
           if-no-files-found: warn
