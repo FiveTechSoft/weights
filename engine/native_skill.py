@@ -374,6 +374,24 @@ def run(source, spec, stage, budgets, modular=True, *, reserved_units=(), prior_
             and base_hits[k] == removed[k]
         )
         report["tasks"][k] = scored
+    if "min_format_accuracy" in cfg:
+        floor = cfg["min_format_accuracy"]
+        if isinstance(floor, bool) or not 0 < floor <= 1:
+            raise ValueError("invalid format accuracy floor")
+        report["formats"] = {}
+        for k in task_names:
+            groups = defaultdict(set)
+            for row in cfg[k]:
+                if not isinstance(row.get("format"), str) or not row["format"]:
+                    raise ValueError("all acceptance rows need format labels")
+                groups[row["format"]].add(tuple(row["ids"]))
+            for name, keys in groups.items():
+                scores = {arm: len(keys & h[k]) / len(keys) for arm, h in (
+                    ("base", base_hits), ("candidate", hits), ("placebo", placebo_hits), ("ablated", removed))}
+                ok = scores["candidate"] >= floor and scores["candidate"] - max(
+                    scores[a] for a in ("base", "placebo", "ablated")) + 1e-12 >= margin
+                report["formats"][k + ":" + name] = dict(total=len(keys), **scores, passed=ok)
+                passed &= ok
     report.update(
         passed=passed,
         preservation_before=controls.counts(original_controls),
