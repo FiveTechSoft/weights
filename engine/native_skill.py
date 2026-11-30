@@ -95,6 +95,22 @@ class Units:
         return [*values[:2], randomized]
 
 
+def select_units(impact, count, reserved=()):
+    """Deterministic low-impact allocation without reusing earlier native units."""
+    if impact.ndim != 1 or not torch.isfinite(impact).all() or count < 1:
+        raise ValueError("invalid unit impact or count")
+    reserved = tuple(reserved)
+    if len(set(reserved)) != len(reserved) or any(type(i) is not int or not 0 <= i < len(impact) for i in reserved):
+        raise ValueError("invalid reserved units")
+    if len(impact) - len(reserved) < count:
+        raise ValueError("not enough unreserved native units")
+    mask = torch.ones(len(impact), dtype=torch.bool, device=impact.device)
+    if reserved:
+        mask[list(reserved)] = False
+    order = impact.argsort(stable=True)
+    return order[mask[order]][:count]
+
+
 def ridge(design, response, strength):
     # Dual form for few examples and thousands of hidden dimensions.
     gram = design @ design.T
@@ -161,8 +177,13 @@ def screen_predict(rt, cache, units, values, vocabulary, readout):
 
 
 @torch.inference_mode()
-def run(source, spec, stage, budgets, modular=True):
+def run(source, spec, stage, budgets, modular=True, *, reserved_units=(), prior_discovery=()):
     cfg = read_json(spec)
+    # Previous discovery examples are screening constraints, never previous sealed labels.
+    prior_keys = {tuple(row["ids"]) for row in prior_discovery}
+    if len(prior_keys) != len(prior_discovery):
+        raise ValueError("duplicate prior discovery prompts")
+    cfg["preservation"] = cfg["preservation"] + list(prior_discovery)
     if cfg.get("method", "native_gate") != "native_gate":
         raise ValueError("Hugging Face repair supports method=native_gate")
     tolerance = cfg.get("max_preservation_loss", 0.02)
@@ -190,7 +211,13 @@ def run(source, spec, stage, budgets, modular=True):
     impact = ctrl["activations"].square().mean(0).sqrt()
     # Norms in chunks to avoid a full float32 copy of the 9B projection.
     impact *= torch.cat([w.float().norm(dim=0).cpu() for w in rt.mlp.down_proj.weight.split(256, dim=1)])
-    units = Units(rt, impact.argsort()[:count])
+    indices = select_units(impact, count, reserved_units)
+    units = Units(rt, indices)
+    prior_mask = torch.tensor(
+        [tuple(seq) in prior_keys for batch, _ in splits["preservation"].batches for seq in batch.tolist()],
+        dtype=torch.bool,
+    )
+    prior_hits = prior_mask & (ctrl["pred"] == ctrl["labels"])
     ordered = ordered_operands(splits["discovery"], cfg["discovery"]) if modular else None
     vocab = torch.cat([x["top"].flatten(), ctrl["top"].flatten(), x["labels"], ctrl["labels"]]).unique()
     readout = rt.head.weight[vocab.to(rt.device)].float().cpu()
@@ -204,6 +231,8 @@ def run(source, spec, stage, budgets, modular=True):
         seed=7349,
         base_discovery=baseline,
         selected_units=units.index.tolist(),
+        reserved_units=sorted(reserved_units),
+        prior_discovery_hits=int(prior_hits.sum()),
         candidates=[],
     )
     minimum, margin = (0.90, 0.20) if modular else (0.0, 0.05)
@@ -218,13 +247,15 @@ def run(source, spec, stage, budgets, modular=True):
         placebo_acc = (placebo == x["labels"]).float().mean().item()
         loss = ((ctrl["pred"] == ctrl["labels"]) & (control != ctrl["labels"])).float().mean().item()
         gap = accuracy - max(baseline, placebo_acc)
-        eligible = accuracy >= minimum and gap >= margin and loss <= tolerance
+        lost_prior = int((prior_hits & (control != ctrl["labels"])).sum())
+        eligible = accuracy >= minimum and gap >= margin and loss <= tolerance and lost_prior == 0
         report["candidates"].append(
             dict(
                 **params,
                 accuracy=accuracy,
                 placebo=placebo_acc,
                 control_loss=loss,
+                lost_prior_discovery=lost_prior,
                 control_rms=disturbance,
                 eligible=eligible,
             )
@@ -264,10 +295,19 @@ def run(source, spec, stage, budgets, modular=True):
     reloaded = Decoder(destination, device)
     hits = {k: splits[k].hits(reloaded) for k in task_names}
     retained = original_controls & controls.hits(reloaded)
+    # Verify real full-vocabulary predictions, not only the screening approximation.
+    prior_before = {tuple(seq) for batch, _ in splits["preservation"].batches for seq in batch.tolist()
+                    if tuple(seq) in prior_keys}
+    prior_expected = {tuple(seq) for seq, hit in zip(
+        [seq for batch, _ in splits["preservation"].batches for seq in batch.tolist()], prior_hits.tolist()) if hit}
+    prior_retained = prior_expected & splits["preservation"].hits(reloaded) if prior_expected else set()
+    report["prior_discovery_retained"] = len(prior_retained)
+    report["prior_discovery_total"] = len(prior_before)
     # Causal removal in the reloaded native model. The model file stays intact.
     Units(reloaded, indices).install(orig)
     removed = {k: splits[k].hits(reloaded) for k in task_names}
-    passed = (len(original_controls) - len(retained)) / len(controls.prompts) <= tolerance
+    passed = ((len(original_controls) - len(retained)) / len(controls.prompts) <= tolerance
+              and prior_retained == prior_expected)
     report["tasks"] = {}
     for k in task_names:
         scored = {
