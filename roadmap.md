@@ -867,3 +867,45 @@ SIGUIENTE PIEZA A CONSTRUIR: parser + ejecutor m�nimo de WSP-Lang en el MCP: i
   - engine/nanowsp_runtime.py: Runtime puro en Python/NumPy/PyTorch para inferencia, introspección e impresión asociativa.
   - 	ests/test_nanowsp.py: Suite de verificación de inicialización, inferencia determinista, impresión de memoria y desaprendizaje ortogonal.
   - docs/nanowsp_findings.md: Informe científico formal de limitaciones y propuestas para WSPLang 0.5.
+
+## 8. Candidaturas 2026-11-30 — self-distillation, fixes de PRs y la afirmación de Latent
+
+**Origen:** revisión de los PRs abiertos (#4-#10, #15-#18) y de dos posts X (Latent, SSD NeurIPS 2026). No son compromisos cerrados; son candidatos para implementar. Estado al 2026-11-30: **pendientes, prospectivos**.
+
+### 8.1 SSD (Speculative Self-Distillation) — experimento de self-distillation
+
+**Qué:** alumno = modelo mismo sin el documento; profesor = mismo modelo con el documento (contexto privilegiado). El alumno escribe la rollout por defecto; el profesor interviene solo en posiciones de inflexión (divergencia JSD > τ), τ como única hiperparámetro: τ→0 = off-policy, τ→∞ = on-policy. Toda posición se entrena con la misma pérdida (forward KL).
+
+**Por qué:** paper real y reciente (arXiv 2611.12016, Stanford + ETH Zürich, NeurIPS 2026; sitio ssd-distill.github.io). Reporta ~38-69 % menos tokens supervisados que on-policy para near-matching accuracy, ~3× menos tiempo (Science Q&A) y forgetting menor (Qwen2.5-7B: −1.4 vs −4.5 SDFT). El tweet de @AgentSparko lo resume fiel ligeramente optimista (Company Memo queda 1,4 pts por debajo del on-policy).
+
+**En el repo:** un brazo SSD para el modelo de referencia de NanoWSP (entrenable con el `allow_training=true`, sin tocar el camino forbid_gradients de la síntesis) sobre una tarea de adquisición de conocimiento sintética (p. ej. memorizar un documento privado), comparado contra (a) off-policy y (b) random/no-labels; medir: tokens supervisados hasta umbral de accuracy, forgetting (benchmarks generales o trazas), tiempo. Con criterio honesto previo: sin selección sobre holdout; reportar el fallo si no reproduce los números del paper. Guardar resultados en `results.md` + §numerado, no en el roadmap.
+
+**Referencia:** Shayan Talaei et al., 2026. Speculative Self-Distillation enables Efficient Knowledge Internalization. arXiv:2611.12016.
+
+### 8.2 Protocolo controlado sobre la afirmación de Latent (self-labeling)
+
+**Qué:** réplica/refutación local del claim de @runlatentai (tweet citado por @thevedantgaur, Nov 2026): "post-trained Qwen3-32B on nothing but Latent's labels of its own answers... FACTS Grounding 44% → 84%, beat Claude Opus 5.5 (74%), one run, < 1h, $9 GPU". Sin paper, código ni protocolo publicado: atenderlo como marketing no verificado.
+
+**Protocolo propuesto (pequeño, sellado):**
+1. Modelo pequeño (NanoWSP de 4 capas / 256-d o un Qwen0.5B existente) fine-tuneado con labels propios generados por el propio modelo (sin labels humanos, sin answer key, sin judge en entrenamiento) — el único entrenamiento de tu propio programa, con reporte de procedencia.
+2. Métrica de grounding en un set de preguntas factuales sobre un documento privado/sintético, con holdout sellado fuera de la selección; pasos: (a) datos propios — diagnósticos, (b) dev, (c) sellado 1 vez.
+3. Reportar de forma explícita: mejora absoluta vs base, coste, si el placebo de misma norma funciona, y **qué pasa si las labels vienen de la propia salida del modelo** (auto-etiquetado: risk of amplification/feedback loop).
+4. Comparación tipo Opus solo como referencia descriptiva (no como gate); declarar que el claim original no es auditable desde aquí.
+
+**Criterio de éxito:** un informe que diga por qué el salto es real o no lo es. Si es falso, anotar y no citar.
+
+### 8.3 Fixes del stack de PRs (#8, #10, #16, #17, #18, #9)
+
+**En orden de prioridad:**
+1. **PR #16 (BLOCKER de stack):** rebase de `native-link-scale-10` sobre `experiment/native-link-scale-5` head (3c7127b → 0d1c64b) y traer el replay endurecido (`verified_archive`, `checked_patch`, verificación final `sorted(seen) != sorted(report["allocated_units"])`, bounded disk, `tests/test_native_link_replay.py`). Sin esto, la extensión se apoya en el replay débil.
+2. **PR #18 (CHANGES REQUESTED):** reconciliar el body (describe V1: 240/400 prompts) con el script V2 que está en repo (320 fit, 160 selección, 288 negativas, 500 aceptación, 5 gramáticas, Holmes sealed); separar metricas de screen (fit+negativas) vs validación; añadir tests del flujo shortlist→exact-screen→fix-candidate.
+3. **PR #8 (CHANGES REQUESTED):** scorer deberá verificar `prompt_sent` contra la variante; corregir o renombrar el "exact McNemar" (es 2·P(X≤k), no el exacto dos colas); `generate.py` debe fail-close sobre existencia (como run.py); pin de protocolo (hash de PLAN/score.py + SHA del commit del protocolo en verdict.json, hoy sólo hay git history).
+4. **PR #10 (CHANGES REQUESTED):** el gate de ICL no debe ser `SystemExit` que rompe el CI (PLAN.md lo predice, `full_gate` ruidoso); reportar el gate, no re-lanzar. Añadir un pytest job al workflow (hoy sólo entrena+analiza).
+5. **PR #17:** no tests (auditoría read-only aceptable, pero al menos test unitario del enumerado/Austen).
+6. **PR #9:** body contradice los resultados committed ("No training run" vs PLAN.md con resultados L1/L2/GEN); scope ~10× el título (93k líneas y ~13 workflows no relacionados).
+7. **PR #5:** scope y higiene rotten (~1.28M insertiones ≈ 103 MB de artefactos regenerables en git; stack stale porque feat/wsp-arch-ir ya está en main; PRs #4/#5 desactualizadas). Split o relabelecer + retarget a main.
+8. **PR #4, #5:** el stack en GitHub no refleja que los bases están ya fusionados a main; etiquetar la obsolescencia.
+
+**Reglas:** ningún fix se hace contra main sin los tests verdes de la cadena; reportar con cuantas y no con claims; sin re-sellos ni selección sobre holdout.
+
+**Estado al 2026-11-30:** candidatos, no compromisos. Se guardan aquí para implementar después; no están sellados ni confirmados.
