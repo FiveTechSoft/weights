@@ -11,12 +11,14 @@ def compile_preserving(target, residual, preserve, *, ridge=1e-6, rcond=1e-10):
     subject to preserve @ delta = 0, using an SVD null-space projector.
 
     Rows describe measured functional responses; columns share edit coordinates.
+    Residual may be a vector or a matrix of independent right-hand sides.
     Returns a candidate and linear diagnostics, never a behavioral pass verdict.
     """
     a = np.asarray(target, dtype=np.float64)
     b = np.asarray(residual, dtype=np.float64)
     p = np.asarray(preserve, dtype=np.float64)
-    if a.ndim != 2 or p.ndim != 2 or b.shape != (a.shape[0],):
+    if (a.ndim != 2 or p.ndim != 2 or b.ndim not in (1, 2)
+            or b.shape[0] != a.shape[0] or (b.ndim == 2 and b.shape[1] == 0)):
         raise ValueError("invalid response shapes")
     if not a.shape[0] or not a.shape[1] or p.shape[1] != a.shape[1]:
         raise ValueError("incompatible or empty edit coordinates")
