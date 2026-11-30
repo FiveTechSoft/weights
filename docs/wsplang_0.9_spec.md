@@ -1,68 +1,91 @@
-# WSP-Lang 0.9.0 — candidate ranking and promotion protocol
+# WSP-Lang 0.9.0 — discovery, preregistered gates, and exact rollback
 
-Status: runtime preview. `rank_candidates` ranks precomputed edit candidates. It does not discover tensor locations,
-run benchmarks, apply patches, or make a behavioral claim.
+WSP-Lang 0.9 provides a bounded path from a SafeTensors tensor to a ranked, behavior-tested edit. A probe score is a
+localization heuristic; it is not evidence that the edit improves behavior. Promotion requires the paired gates below.
+The runtime does not start model servers and does not silently open or reuse a consumed sealed suite.
 
-## 1. Candidate manifest
-
-`file=` points to a UTF-8 JSON object:
-
-```json
-{
-  "protocol": "wsplang-candidates-v1",
-  "candidates": [
-    {
-      "id": "layer17-column203",
-      "edit_manifest": "lab/runs/candidates/c203/edit_column.manifest.json",
-      "patch": "lab/runs/candidates/c203/edit.weightpatch.json",
-      "comparison": "lab/runs/candidates/c203/dev_compare.json",
-      "notes": "pre-registered column 203"
-    }
-  ]
-}
-```
-
-Paths may be absolute, relative to this manifest, or relative to the repository root. Candidate ids must be unique; a
-manifest may contain at most 30 candidates so ranking stays tied to a bounded, preregistered search.
-Every candidate must have the edit manifest from `edit_column` / `edit_neurons`, its edit patch, and a `bench_compare`
-report. The edit manifest must certify equal support and near-equal edit/placebo norms; both patch delta hashes are
-checked. The comparison must include full base, arm, and suite hashes. The operation validates the report fields and
-artifact links it can inspect; it cannot prove when the manifest was frozen, so preregistration must happen before
-reviewing any candidate results.
-
-## 2. Ranking rule
+## 1. Bounded column discovery
 
 ```wspl
-experiment rank_dev_candidates:
+experiment discover_loop_columns:
+budgets:
+    allow_write = true
 steps:
-    step rank_candidates file=lab/runs/candidates/dev_candidates.json out=lab/runs/candidates/ranked.json
-    step require lab/runs/candidates/ranked.json:selected.id != null
+    step probe_columns model=hf/base tensor=model.layers.17.mlp.down_proj.weight direction=lab/directions/loop.npy out=lab/runs/loop_probe top_k=12 alpha=0.02 mode=subtract_direction budget_params=2000
 ```
 
-All comparisons must use the same base model and suite hash, and the suite name must start with `dev-`. A candidate is
-eligible only when its comparison says `improves`, includes the structural placebo, includes passing preservation
-evidence, includes a measured base-repeat noise band, and at least one benchmark beats the base at `p < 0.05` under
-both graders while clearing twice that benchmark's measured noise band. Any significant placebo gain makes the
-candidate ineligible. Eligible candidates are sorted
-by their largest per-benchmark minimum gain across the two graders; ties use the candidate id. Ineligible candidates
-remain in the output with reasons. The report records manifest and artifact hashes, the selected patch path, and
-`stage: development_rank_only`.
+`probe_neurons` has the same arguments and artifact format. Both operations require a two-dimensional, unprotected
+SafeTensors tensor and a finite, non-zero direction whose length matches the tensor's row count. They score every
+column by absolute cosine with the direction, break ties by column index, and emit at most 30 candidates. Scoring and
+source-tensor hashing use row blocks; only the selected columns are retained in memory.
 
-The command refuses mixed suites or bases, missing patch material, malformed manifests, and every `sealed-*` suite.
-It writes a new JSON report and refuses to overwrite an existing output. It never writes a model or reads sealed data.
+With `budgets.allow_write = true`, the output directory contains a report, `candidates.json`, and one sparse edit and
+same-support placebo patch/program per candidate. The source model is never copied or changed. Materialize an arm later
+with `python wsp.py edit <base.gguf> <candidate>/edit.json` (and `edit_placebo.json`). The probe does not create a
+behavior claim or rank candidates by benchmark performance. Candidate manifests point to comparison files that must
+not exist when the preregistration is frozen.
 
-## 3. Promotion, holdout, and rollback
+## 2. Preregistered development and confirmation
 
-1. Freeze candidate ids and edit instructions before reviewing development comparisons.
-2. Generate each edit and its structural placebo; benchmark base, edit, and placebo on the same `dev-*` suite. Include
-   a base repeat when a measured noise band is required. Compare with `bench_compare` and provide the edit manifest,
-   patch, and comparison paths to `rank_candidates`.
-3. Review the report and apply the selected patch explicitly with `apply_patch`. The ranking step does not apply it.
-4. Evaluate the one selected candidate and its placebo on untouched `sealed-1` as the held-out gate. If it passes the
-   preregistered criterion, confirm once on independent `sealed-2`. Keep `sealed-3` unused for later replication.
-5. If a gate fails, record the failure and use `rollback_last` to return to the prior model directory. Nothing is
-   deleted; the base and generated artifacts remain available for exact reconstruction.
+Prepare an arm manifest with an entry for every candidate id and non-empty paths for `edit_model`, `edit_provenance`,
+`placebo_model`, and `placebo_provenance`. The model/provenance files may be materialized before freezing or at the
+frozen paths afterward. Then freeze the candidate manifest, edit programs, sparse deltas, base GGUF, behavior, and
+suite identities:
 
-This protocol controls candidate selection against development scores. It does not show that the selected columns
-cause a general capability, and the held-out / sealed stages still require an experiment-specific preregistration.
-WSP-Lang 1.0 remains gated on a separate preregistered case of creating a new capability.
+```wspl
+experiment freeze_loop_gate:
+budgets:
+    allow_write = true
+steps:
+    step freeze_evaluation candidate_manifest=lab/runs/loop_probe/candidates.json arm_manifest=lab/runs/loop_probe/arms.json base_model=models/base.gguf behavior="reduce repeated reasoning loops while preserving math accuracy" dev_suite=dev-8192 heldout_suite=sealed-1 confirm_suite=sealed-2 out=lab/runs/loop_probe/preregistration.json
+```
+
+The preregistration is create-only. Commit it before generating any development comparison so the repository history
+provides an external timestamp. It fixes the promotion rule: both graders at `p < 0.05`, gain beyond twice the measured
+development noise band, no significant placebo gain, and passing preservation evidence. The dev suite must be
+reusable; `sealed-1` and `sealed-2` must be different, single-use suites with no prior use ledger.
+
+Start servers for the base, edit, placebo, and a second base instance. `evaluate_candidate stage=dev` checks their full
+model hashes, runs the paired suite, measures the base-repeat noise band, and writes the comparison to the path frozen
+in the candidate manifest. Run `rank_candidates` against that manifest after all dev comparisons exist. Only the
+eligible candidate selected by that report can enter the confirmation gates.
+
+For `sealed-1`, pass the selected id, rank report, and base/edit/placebo server ports. Apply its SafeTensors patch with
+`apply_patch patch=<selected-patch> target=<base-safetensors-dir> out=<edited-dir> exact=true session=<session-dir>`
+before the gate. A passing sealed-1 gate is required for `sealed-2`,
+which also needs `previous_gate=<sealed-1 gate.json>`. Each sealed suite runs base, edit, and placebo once; the frozen
+development noise band is reused, so the base is not run a second time on a single-use suite. The evaluator reserves a
+suite hash atomically and records it as spent, including partial runs. It refuses a suite with an existing use ledger.
+
+Example dev program (ports are already serving the exact registered arms):
+
+```wspl
+experiment evaluate_loop_candidate:
+budgets:
+    allow_write = true
+steps:
+    step evaluate_candidate registration=lab/runs/loop_probe/preregistration.json candidate=column-203 stage=dev base_port=8081 edit_port=8082 placebo_port=8083 base2_port=8084 out=lab/runs/loop_probe/dev
+```
+
+Run ranking in a separate program after all dev comparison files exist; preflight validates every input before a
+program starts, so a comparison generated by an earlier step in the same program is not treated as preregistered input.
+
+## 3. Exact rollback proof
+
+`apply_patch exact=true` hashes every file in the source and resulting SafeTensors directories (relative path, size,
+and SHA-256) and stores both tree hashes in the session stack. It refuses symlinks in these exact-tracked trees.
+`rollback_last verify_exact=true` recomputes both hashes, verifies stack continuity, and only then pops the session
+entry. Its report includes the restored and rolled-back tree hashes. It does not delete either directory: rollback is
+the exact return to the intact prior directory, whose contents are reverified before the stack changes.
+
+On a failed sealed gate, `evaluate_candidate` performs this verified rollback automatically and stores the proof in
+`gate.json`. If the exact hashes no longer match, rollback fails closed and the report records the failure; the
+evaluator does not claim an exact restoration.
+
+## 4. Runtime limits and release evidence
+
+- Probes rank columns by cosine only; candidate selection still depends on development comparisons.
+- The sealed evaluator expects already-running servers and registered model provenance.
+- Existing sealed suites are single-use. A consumed suite cannot be used to establish new confirmation evidence.
+- This protocol does not establish a general capability or satisfy the separate WSP-Lang 1.0 gate for creating a new
+  capability.

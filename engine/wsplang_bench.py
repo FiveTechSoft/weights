@@ -440,7 +440,7 @@ def _run_logits(suite, model, base, binary, runner, logits_dir, control_vector, 
 
 def bench_run(suite, port=None, out=None, arm=None, extra_body=None, lora=None, force_reuse=False, log=print,
               work_dir=None, binary=None, model=None, control_vector=None, scale=None, provenance=None,
-              unknown_model=False, base=None, runner=None, logits_dir=None):
+              unknown_model=False, base=None, runner=None, logits_dir=None, sealed_reservation=None):
     """Runs a suite (dict from resolve_suite / make_suite). LLM classes: against the server on `port`; nanowsp class:
     `model=<checkpoint file or dir>` in-process; llm-logits class: `model=<gguf>` through llama-perplexity (`base=<gguf>`
     for the KL component, `binary=` the llama-perplexity path, `runner` / `logits_dir` for tests). Writes `out` (JSON)
@@ -448,6 +448,17 @@ def bench_run(suite, port=None, out=None, arm=None, extra_body=None, lora=None, 
     if suite.get("sealed_use") and "spent" in str(suite["sealed_use"]).lower() and not force_reuse:
         raise SealedSpent(f"suite {suite['name']} is a sealed set already spent ({suite['sealed_use']}); "
                           "a sealed set is used once; force_reuse=true runs it anyway and records that")
+    if suite.get("single_use") and not force_reuse:
+        ledger = ROOT / "lab" / "runs" / "sealed" / "usage" / f"{suite.get('sealed_sha256')}.json"
+        if ledger.is_file():
+            record = json.loads(ledger.read_text(encoding="utf-8"))
+            allowed = (record.get("status") == "reserved"
+                       and sealed_reservation
+                       and record.get("registration_id") == sealed_reservation)
+            if not allowed:
+                raise SealedSpent(f"suite {suite['name']} has a sealed usage record: {record}")
+        elif sealed_reservation:
+            raise SealedSpent(f"no matching sealed reservation exists for {suite['name']}")
     cls = suite.get("model_class", "llm-chat-think")
     file_classes = ("nanowsp", "llm-logits")
     if cls in file_classes and not model:
@@ -493,6 +504,7 @@ def bench_run(suite, port=None, out=None, arm=None, extra_body=None, lora=None, 
            "extra_body": extra_body, "lora": str(lora) if lora else None,
            "lora_requests": [[i, s] for i, s in lora_req] if cls not in file_classes and lora else None,
            "force_reuse": bool(force_reuse), "sealed_use": suite.get("sealed_use"),
+           "sealed_reservation": sealed_reservation,
            "benchmarks": res["benchmarks"], "preservation": res["preservation"], "think_share": res.get("think_share"),
            "items": res["items"], "preservation_items": res["preservation_items"],
            "thresholds": suite.get("thresholds"), "commands": res.get("commands"),

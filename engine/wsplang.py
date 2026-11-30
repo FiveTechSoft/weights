@@ -56,10 +56,12 @@ OPS_ALLOWED = {
     "compile_control_vector",  # that vector written into down_proj, + placebo, G0, LoRA/merged Q6_K (engine/cc_compile.py)
     "ternary_survival",  # how much of an edit survives ternarisation (TQ2_0 / absmean); report only (engine/ternary.py)
     "binary_factor",  # LittleBit binary latent factorisation of a model or an edit, training-free (engine/littlebit.py)
+    "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
     "edit_column", "edit_neurons",  # one matrix, few columns, structural same-norm placebo, report + patches (engine/column_edit.py)
     "apply_patch", "rollback_last", "list_patches", "commit_manifest",  # .weightpatch.json runtime (engine/wsplpatch.py)
     "ternarize", "imprint_ternary",  # ternary NanoWSP checkpoints and the projected closed-form write (engine/ternary_write.py)
-    "bench_run", "bench_compare", "bench_table", "rank_candidates",  # standard benchmarks and dev-only candidate ranking
+    "bench_run", "bench_compare", "bench_table", "rank_candidates", "freeze_evaluation", "evaluate_candidate",
+    # standard benchmarks, frozen candidate preregistration, and gated confirmation
     "require",  # guard on a JSON artefact: refused at check or stops the run (engine/wsplang_require.py, 0.8.4)
     # Architectural & Comparative Analysis (WSP-Lang 0.7: Base vs Distill Transformation)
     "architectural_drift", "drift_profile", "spectral_delta", "semantic_delta", "ssm_dynamics_diff",
@@ -105,7 +107,22 @@ METADATA = {
 # Other legacy operators continue to use their operation-specific runtime checks until migrated here.
 STEP_ARG_SCHEMAS = {
     "rank_candidates": {"required": {"file", "out"}, "allowed": {"file", "out"}},
-    "apply_patch": {"required": {"patch", "target", "out"}, "allowed": {"patch", "target", "out", "session"}},
+    "probe_columns": {"required": {"model", "tensor", "direction", "out"}, "allowed": {
+        "model", "tensor", "direction", "out", "top_k", "alpha", "mode", "placebo_seed",
+        "budget_params", "normalize_direction", "experiment_id"}},
+    "probe_neurons": {"required": {"model", "tensor", "direction", "out"}, "allowed": {
+        "model", "tensor", "direction", "out", "top_k", "alpha", "mode", "placebo_seed",
+        "budget_params", "normalize_direction", "experiment_id"}},
+    "freeze_evaluation": {"required": {"candidate_manifest", "arm_manifest", "base_model", "behavior",
+        "dev_suite", "heldout_suite", "confirm_suite", "out"}, "allowed": {
+        "candidate_manifest", "arm_manifest", "base_model", "behavior", "dev_suite", "heldout_suite",
+        "confirm_suite", "out"}},
+    "evaluate_candidate": {"required": {"registration", "candidate", "stage", "base_port", "edit_port",
+        "placebo_port", "out"}, "allowed": {"registration", "candidate", "stage", "base_port", "edit_port",
+        "placebo_port", "base2_port", "rank_report", "previous_gate", "session", "out"}},
+    "apply_patch": {"required": {"patch", "target", "out"}, "allowed": {
+        "patch", "target", "out", "session", "exact"}},
+    "rollback_last": {"required": set(), "allowed": {"session", "verify_exact"}},
     "edit_column": {"required": {"model", "tensor", "out"}, "allowed": {
         "model", "tensor", "out", "column", "neurons", "direction", "alpha", "mode", "placebo",
         "placebo_seed", "budget_params", "normalize_direction", "experiment_id", "evaluate"}},
@@ -273,11 +290,12 @@ READ_ONLY_OPS = {
     "compile_control_vector",  # writes new files in a new out dir (fits, LoRA, merged copies), never over an input
     "ternary_survival",  # writes one JSON report, never weights
     "rollback_last", "list_patches", "commit_manifest",  # patch stack bookkeeping: JSON under the session dir only
-    "bench_run", "bench_compare", "bench_table", "rank_candidates",  # reports; ranking reads dev comparisons only
+    "bench_run", "bench_compare", "bench_table", "rank_candidates", "freeze_evaluation", "evaluate_candidate",
+    # reports; the evaluator runs paired arms but never edits model files
     "require",  # reads one JSON artefact; a failed guard stops the program (0.8.4)
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
-    "edit_column", "edit_neurons", "apply_patch",  # new model dirs beside the inputs, never over them
+    "probe_columns", "probe_neurons", "edit_column", "edit_neurons", "apply_patch",  # sparse patches/new dirs; never overwrite inputs
     "quantize",  # a new quantised GGUF + manifest beside the input (engine/quantize_op.py), never over it
     "ternarize", "imprint_ternary",  # new ternary checkpoint dirs beside the inputs, never over them
     "leace_erase", "cov_imprint", "memit_imprint", "decoupled_delta", "surprise_fwp",
@@ -402,7 +420,40 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
     if unknown:
         errors.append(f"step {op}: unknown arguments {unknown}")
 
-    if op in ("edit_column", "edit_neurons"):
+    if op in ("probe_columns", "probe_neurons"):
+        if named.get("top_k"):
+            try:
+                top_k = int(named["top_k"])
+                if top_k < 1 or top_k > 30:
+                    raise ValueError
+            except ValueError:
+                errors.append(f"step {op}: top_k must be an integer from 1 to 30")
+        if named.get("mode", "add") not in ("add", "subtract", "subtract_direction"):
+            errors.append(f"step {op}: mode must be add, subtract, or subtract_direction")
+        if named.get("alpha"):
+            try:
+                value = float(named["alpha"])
+                if not math.isfinite(value):
+                    raise ValueError
+            except ValueError:
+                errors.append(f"step {op}: alpha must be a finite number")
+        if named.get("placebo_seed"):
+            try:
+                int(named["placebo_seed"])
+            except ValueError:
+                errors.append(f"step {op}: placebo_seed must be an integer")
+        if named.get("budget_params"):
+            try:
+                if int(named["budget_params"]) < 1:
+                    raise ValueError
+            except ValueError:
+                errors.append(f"step {op}: budget_params must be a positive integer")
+        truthy = {"1", "true", "yes", "on"}
+        falsey = {"0", "false", "no", "off"}
+        if ("normalize_direction" in named
+                and str(named["normalize_direction"]).lower() not in truthy | falsey):
+            errors.append(f"step {op}: normalize_direction must be a boolean value")
+    elif op in ("edit_column", "edit_neurons"):
         has_column, has_neurons = "column" in named, "neurons" in named
         if has_column == has_neurons:
             errors.append(f"step {op}: provide exactly one of column= or neurons=")
@@ -453,6 +504,22 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
             errors.append("step rank_candidates: file= must be a JSON candidate manifest")
         if named.get("out") and Path(named["out"]).suffix.lower() != ".json":
             errors.append("step rank_candidates: out= must end in .json")
+    elif op == "apply_patch":
+        if "exact" in named and str(named["exact"]).lower() not in {"1", "0", "true", "false", "yes", "no", "on", "off"}:
+            errors.append("step apply_patch: exact must be a boolean value")
+    elif op == "rollback_last":
+        if "verify_exact" in named and str(named["verify_exact"]).lower() not in {"1", "0", "true", "false", "yes", "no", "on", "off"}:
+            errors.append("step rollback_last: verify_exact must be a boolean value")
+    elif op == "evaluate_candidate":
+        if named.get("stage") not in ("dev", "sealed-1", "sealed-2"):
+            errors.append("step evaluate_candidate: stage must be dev, sealed-1, or sealed-2")
+        for key in ("base_port", "edit_port", "placebo_port", "base2_port"):
+            if key in named:
+                try:
+                    if int(named[key]) < 1:
+                        raise ValueError
+                except ValueError:
+                    errors.append(f"step evaluate_candidate: {key} must be a positive integer")
 
     return errors
 
@@ -555,8 +622,11 @@ def check_feasibility(prog, steps, model_arg=None):
         args_str = st.get("args", "")
         _, named_args = parse_named_args(args_str)
         step_model_kind = model_kind
-        if named_args.get("model"):
-            model_ref = _model_path(named_args["model"])
+        model_argument = named_args.get("model")
+        if op == "apply_patch" and named_args.get("target"):
+            model_argument = named_args["target"]
+        if model_argument:
+            model_ref = _model_path(model_argument)
             if model_ref.suffix.lower() == ".gguf":
                 step_model_kind = "gguf"
             elif model_ref.is_dir() or model_ref.suffix.lower() == ".safetensors":
@@ -596,6 +666,38 @@ def check_feasibility(prog, steps, model_arg=None):
                 errors.append(f"op '{op}' requires an existing SafeTensors model directory: {model_ref}")
             if named_args.get("direction") and not _model_path(named_args["direction"]).is_file():
                 errors.append(f"op '{op}' direction= does not exist: {named_args['direction']}")
+        if op in ("probe_columns", "probe_neurons") and named_args.get("model"):
+            model_ref = _model_path(named_args["model"])
+            if not model_ref.exists() or not model_ref.is_dir():
+                errors.append(f"op '{op}' requires an existing SafeTensors model directory: {model_ref}")
+            if named_args.get("direction") and not _model_path(named_args["direction"]).is_file():
+                errors.append(f"op '{op}' direction= does not exist: {named_args['direction']}")
+            if named_args.get("tensor") and is_protected_tensor(str(named_args["tensor"])):
+                errors.append(f"op '{op}' cannot generate patches for protected tensor {named_args['tensor']}")
+        if op == "freeze_evaluation":
+            for key in ("candidate_manifest", "arm_manifest", "base_model"):
+                if named_args.get(key) and not _model_path(named_args[key]).is_file():
+                    errors.append(f"op 'freeze_evaluation' input {key}= does not exist: {named_args[key]}")
+            if not any("freeze_evaluation" in error for error in errors):
+                try:
+                    from engine import wsplang_eval as we
+                    we.freeze_preregistration(
+                        _model_path(named_args["candidate_manifest"]), _model_path(named_args["arm_manifest"]),
+                        _model_path(named_args["base_model"]), str(named_args["behavior"]),
+                        str(named_args["dev_suite"]), str(named_args["heldout_suite"]),
+                        str(named_args["confirm_suite"]), _model_path(named_args["out"]), write=False, root=ROOT)
+                except Exception as exc:
+                    errors.append(f"evaluation preregistration invalid: {exc}")
+        if op == "evaluate_candidate" and named_args.get("registration"):
+            registration_path = _model_path(named_args["registration"])
+            if not registration_path.is_file():
+                errors.append(f"op 'evaluate_candidate' registration does not exist: {registration_path}")
+            else:
+                try:
+                    from engine import wsplang_eval as we
+                    we._verify_registration(registration_path, ROOT)
+                except Exception as exc:
+                    errors.append(f"evaluation registration invalid: {exc}")
         if op == "apply_patch":
             for key in ("patch", "target"):
                 if named_args.get(key) and not _model_path(named_args[key]).exists():
@@ -643,6 +745,10 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "record": "journal + experimental manifest logging",
         "select_candidate": "history candidate selection",
         "rank_candidates": "development-only ranking with placebo and patch provenance",
+        "freeze_evaluation": "freeze candidates, arm identities, suites, and a preregistered gate criterion",
+        "evaluate_candidate": "paired base/edit/placebo evaluation with sealed-use and rollback gates",
+        "probe_columns": "bounded absolute-cosine localization and sparse edit/placebo candidate generation",
+        "probe_neurons": "bounded neuron localization and sparse edit/placebo candidate generation",
         # WSP-Lang 0.2
         "project_out": "low-rank directional subtraction W <- W - alpha * u(u^T W)",
         "project_in": "low-rank directional reinforcement W <- W + alpha * u(u^T W)",
@@ -2588,6 +2694,27 @@ def execute_plan_v4(
                                                      "output_bytes", "imatrix_sha256", "caveats", "manifest")}
                 res["execution_state"] = "executed"
 
+            elif op in ("probe_columns", "probe_neurons"):
+                from engine import wsplang_probe as wpb
+                for key in ("model", "tensor", "direction", "out"):
+                    if not named.get(key):
+                        raise ValueError(f"{op} needs model=<safetensors dir> tensor=<name> direction=<npy|npz> out=<new dir>")
+                tensor_name = str(named["tensor"])
+                if is_protected_tensor(tensor_name):
+                    raise WriteGuardError(f"{op}: protected tensor {tensor_name} cannot be probed for edits")
+                model_p = _model_path(named["model"])
+                direction_p = _model_path(named["direction"])
+                out_p = _model_path(named["out"])
+                probe_result = wpb.probe_columns(
+                    model_p, tensor_name, direction_p, out_p,
+                    top_k=int(named.get("top_k", 12)), alpha=float(named.get("alpha", 1.0)),
+                    mode=str(named.get("mode", "add")), placebo_seed=int(named.get("placebo_seed", 42)),
+                    budget_params=int(named["budget_params"]) if named.get("budget_params") else None,
+                    normalize_direction=str(named.get("normalize_direction", "true")).lower() in ("1", "true", "yes"),
+                    experiment_id=named.get("experiment_id"), op=op, write=allow_write, root=ROOT)
+                res["result"] = probe_result
+                res["execution_state"] = "executed" if allow_write else "simulated"
+
             elif op in ("edit_column", "edit_neurons"):
                 # One matrix, one or a few columns (neurons), a dose and a direction, always with the structural
                 # same-norm placebo beside it (lab/probes/column_edit/PLAN.md). Writes out= (+ out_placebo) as new
@@ -2659,27 +2786,46 @@ def execute_plan_v4(
                         raise ValueError("apply_patch needs patch=<file> target=<model dir> out=<new dir> [session=<dir>]")
                 target_p = _model_path(named["target"])
                 out_p = check_report_path(named["out"], [target_p])
-                pm = wp.PatchManager(_model_path(named.get("session", "lab/runs/session_patches")))
-                dst = pm.apply(_model_path(named["patch"]), target_p, out_p)
-                res["result"] = {"out": str(dst), "stack_depth": len(pm.list_patches())}
-                res["execution_state"] = "executed"
+                exact = str(named.get("exact", "false")).lower() in ("1", "true", "yes", "on")
+                if not allow_write:
+                    res["result"] = {"out": None, "target": str(target_p), "patch": str(_model_path(named["patch"])),
+                                     "exact_rollback_requested": exact, "written_to_disk": False}
+                    res["execution_state"] = "simulated"
+                else:
+                    pm = wp.PatchManager(_model_path(named.get("session", "lab/runs/session_patches")))
+                    dst = pm.apply(_model_path(named["patch"]), target_p, out_p, verify_exact=exact)
+                    stack_entry = pm.list_patches()[-1]
+                    res["result"] = {"out": str(dst), "stack_depth": len(pm.list_patches()),
+                                     "exact_rollback": stack_entry.get("exact_rollback")}
+                    res["execution_state"] = "executed"
 
             elif op in ("rollback_last", "list_patches", "commit_manifest"):
                 # rollback_last [session=] | list_patches [session=] | commit_manifest name=<..> [include_patches=true]
                 from engine import wsplpatch as wp
-                pm = wp.PatchManager(_model_path(named.get("session", "lab/runs/session_patches")))
-                if op == "rollback_last":
-                    prev = pm.rollback_last()
-                    res["result"] = {"current": str(prev), "stack_depth": len(pm.list_patches()),
-                                     "note": "nothing deleted; the popped dir stays on disk"}
-                elif op == "list_patches":
-                    res["result"] = {"applied": pm.list_patches()}
+                if op == "rollback_last" and not allow_write:
+                    res["result"] = {"would_rollback": True,
+                                     "verify_exact": str(named.get("verify_exact", "false")).lower() in ("1", "true", "yes", "on"),
+                                     "written_to_disk": False}
+                    res["execution_state"] = "simulated"
                 else:
-                    if not named.get("name"):
-                        raise ValueError("commit_manifest needs name=<bundle name>")
-                    inc = str(named.get("include_patches", "true")).lower() in ("1", "true", "yes")
-                    res["result"] = {"bundle": str(pm.commit_manifest(str(named["name"]), include_patches=inc))}
-                res["execution_state"] = "executed"
+                    pm = wp.PatchManager(_model_path(named.get("session", "lab/runs/session_patches")))
+                    if op == "rollback_last":
+                        verify_exact = str(named.get("verify_exact", "false")).lower() in ("1", "true", "yes", "on")
+                        if verify_exact:
+                            res["result"] = pm.rollback_last_verified()
+                        else:
+                            prev = pm.rollback_last()
+                            res["result"] = {"current": str(prev), "stack_depth": len(pm.list_patches()),
+                                             "exact": False,
+                                             "note": "nothing deleted; the popped dir stays on disk"}
+                    elif op == "list_patches":
+                        res["result"] = {"applied": pm.list_patches()}
+                    else:
+                        if not named.get("name"):
+                            raise ValueError("commit_manifest needs name=<bundle name>")
+                        inc = str(named.get("include_patches", "true")).lower() in ("1", "true", "yes")
+                        res["result"] = {"bundle": str(pm.commit_manifest(str(named["name"]), include_patches=inc))}
+                    res["execution_state"] = "executed"
 
             elif op == "model_report":
                 # How a model differs from its base, and what is usable (engine/model_report.py). model= and base= are
@@ -2819,6 +2965,37 @@ def execute_plan_v4(
                                  "selected": report["selected"], "candidate_count": report["candidate_count"],
                                  "suite": report["suite"], "suite_sha": report["suite_sha"]}
                 res["execution_state"] = "executed"
+
+            elif op == "freeze_evaluation":
+                from engine import wsplang_eval as we
+                frozen = we.freeze_preregistration(
+                    _model_path(named["candidate_manifest"]), _model_path(named["arm_manifest"]),
+                    _model_path(named["base_model"]), str(named["behavior"]), str(named["dev_suite"]),
+                    str(named["heldout_suite"]), str(named["confirm_suite"]), _model_path(named["out"]),
+                    write=allow_write, root=ROOT)
+                res["result"] = frozen
+                res["execution_state"] = "executed" if allow_write else "simulated"
+
+            elif op == "evaluate_candidate":
+                if not allow_write or dry_run:
+                    res["result"] = {"stage": named["stage"], "candidate_id": named["candidate"],
+                                     "out": str(_model_path(named["out"])), "executed": False,
+                                     "reason": "evaluation writes reports and may consume a single-use suite; "
+                                               "requires --run and budgets.allow_write=true"}
+                    res["execution_state"] = "simulated"
+                else:
+                    from engine import wsplang_eval as we
+                    gate = we.evaluate_candidate(
+                        _model_path(named["registration"]), str(named["candidate"]), str(named["stage"]),
+                        int(named["base_port"]), int(named["edit_port"]), int(named["placebo_port"]),
+                        _model_path(named["out"]),
+                        base2_port=int(named["base2_port"]) if named.get("base2_port") else None,
+                        rank_report=_model_path(named["rank_report"]) if named.get("rank_report") else None,
+                        previous_gate=_model_path(named["previous_gate"]) if named.get("previous_gate") else None,
+                        session=_model_path(named["session"]) if named.get("session") else None,
+                        execute=True, root=ROOT)
+                    res["result"] = gate
+                    res["execution_state"] = "executed"
 
             elif op == "bench_compare":
                 # bench_compare base=<run.json> arm=<run.json> out=<json> [placebo=<run.json>] [base2=<run.json>]

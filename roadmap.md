@@ -6,23 +6,21 @@ Inicio: 2026-11-03. Estudio derivado del paper "Sparks of Weight-Space Programmi
 
 ## Estado vigente (2026-11-30)
 
-- **Runtime:** WSP-Lang 0.9.0 añade fallo rápido por defecto, contratos de argumentos en operaciones sensibles,
-  preflight de candidatos y `rank_candidates` para comparar informes de desarrollo. El código y la spec están
-  actualizados; no se ejecutaron tests en esta sesión.
-- **Límite de la versión:** el ranking es report-only, solo acepta suites `dev-*`, verifica los hashes y los parches
-  edit/placebo, y no demuestra conducta. Todavía no hay una edición de columna propia confirmada en sellados.
-- **Resultados posteriores al último corte previo:** las filas 54, 57, 58, 61 y 62 tienen resultados en
-  `results.md` / `predictions.md`; las filas 59 y 60 siguen pendientes. La fila 62 se cortó en 20/24 casos: 20/20
-  superan el umbral de recuperación, pero solo 16/20 restauran todos los tensores y el control limpio también cambia.
-  No promover ese reparador a una op general todavía.
-- **Orden activo:** (1) mantener el runtime seguro y documentado; (2) usar ranking dev para elegir un único candidato
-  preregistrado; (3) evaluar ese candidato, placebo y base en `sealed-1` y solo si pasa confirmar en `sealed-2`, con
-  rollback disponible; (4) reabrir 1.0 solo tras una capacidad nueva prerregistrada y confirmada.
-- **Pendientes independientes:** `probe_columns` / `probe_neurons` y descubrimiento automático aún no están
-  implementados; lo actual ordena candidatos que ya fueron editados y evaluados. El control de sesgo constante de las
-  filas 14 y 18 era una misma línea: la fila 43 ya midió +2…+8 y solo queda la extensión +12/+16 si se decide retomarla.
-- **Higiene del documento:** las secciones fechadas de noviembre son registro histórico, no la cola activa. Para el
-  orden de ejecución prevalecen esta sección y `docs/wsplang_0.9_spec.md`; resultados y predicciones permanecen en sus
+- **Runtime:** WSP-Lang 0.9.0 implementa `probe_columns` / `probe_neurons` por bloques, preregistro del protocolo,
+  evaluacion pareada dev/sealed, ranking dev y rollback exacto por hashes del arbol. No se ejecutaron tests ni
+  benchmarks en esta implementacion.
+- **Evidencia pendiente:** no hay una edicion propia confirmada en una conducta objetivo. La implementacion no cuenta
+  como resultado: hace falta congelar un candidato y correrlo en suites frescas. Las suites selladas distribuidas
+  aparecen consumidas en el historial; no se deben reabrir para fabricar confirmacion.
+- **Orden activo:** (1) descubrir hasta 30 loci con edit/placebo; (2) congelar candidato, objetivo, modelos, suites y
+  criterio antes de resultados dev, medir la banda y elegir un candidato; (3) probar ese candidato en `sealed-1` y,
+  solo si pasa, en `sealed-2`, con prueba exacta de rollback; (4) reabrir 1.0 solo tras una capacidad nueva
+  prerregistrada y confirmada.
+- **Pendientes independientes:** obtener un objetivo de conducta y suites selladas nuevas/no consumidas para ejecutar
+  el flujo completo. `discrete_edit`, seleccion con comodines, composicion de 10-30 parches y protocolo multi-familia
+  quedan fuera de este primer corte.
+- **Higiene del documento:** las secciones fechadas de noviembre son registro historico, no la cola activa. Para el
+  orden de ejecucion prevalecen esta seccion y `docs/wsplang_0.9_spec.md`; resultados y predicciones permanecen en sus
   respectivos registros.
 
 ## 1. Marco
@@ -452,14 +450,12 @@ cf6, placebo) terminan y se anotan, sin seguirlas con más variantes (el placebo
   del texto externo ("edición < 2 000 parámetros con placebo, sellada y reconstruible") **cumplido en la parte mecánica**
   (Exp 8 reproducido byte a byte por el op; A→B→rollback = A por hash; base + parches = final) y **no en la de
   conducta**: no hay sellado de una edición de columna propia. Eso es un experimento, no una versión (hueco 17 / 21).
-- **0.9 "descubrimiento + fiabilidad" (preview implementado 2026-11-30):** fallo rápido por defecto, validación
-  tipada de argumentos para edición/parche/benchmark, preflight de candidatos y `rank_candidates` para ordenar
-  informes `dev-*` con placebo estructural, banda de ruido base, preservación y parches reconstruibles. Es report-only: no descubre
-  tensores ni aplica ediciones. **Pendiente para completar 0.9:** `probe_columns` / `probe_neurons`, validación en un
-  holdout y dos sellados independientes de una edición propia, y rollback exacto de esa promoción. `discrete_edit`
-  (solo con objetivo acoplado, §45.24), selección con comodines, composición de 10-30 parches y protocolo multi-familia
-  quedan fuera del primer corte. Corrección vigente: "concluir" no depende de un humano o frontier LLM; el
-  descubrimiento del locus solo aporta para fenómenos dispersos (p. ej. bucles del 0.8B), no para "concluir" (§43.23).
+- **0.9 "descubrimiento + fiabilidad" (implementado 2026-11-30):** `probe_columns` / `probe_neurons` localizan
+  columnas por bloques y generan parches dispersos con placebo; `freeze_evaluation` congela los artefactos y el gate;
+  `evaluate_candidate` ejecuta comparaciones pareadas dev y gates de uso unico; `rank_candidates` selecciona el
+  candidato; `apply_patch exact=true` / `rollback_last verify_exact=true` comprueban hashes de todo el arbol.
+  **Pendiente como evidencia de version:** correr un caso propio en desarrollo y en dos suites selladas frescas.
+  El protocolo no convierte una heuristica de localizacion en una afirmacion causal.
 - **1.0 "programar el espacio de pesos" (propuesta externa):** las tres condiciones del texto: localización +
   descubrimiento automático con placebo y sellado; composición fiable; **al menos un caso prerregistrado de creación de
   capacidad nueva** (no activación ni transferencia) que pase todos los controles. Nuestro registro dice que la tercera

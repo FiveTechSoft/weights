@@ -15,6 +15,7 @@ edit is W[:, cols] += vec in float32, rounded back to the tensor's dtype; every 
 """
 import hashlib
 import json
+import os
 import shutil
 import time
 from pathlib import Path
@@ -35,6 +36,28 @@ def sha256_file(path):
         for chunk in iter(lambda: fh.read(1 << 24), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def tree_sha256(model_dir):
+    """Hash every file in a model directory, including its relative name and size.
+
+    This full read is intentionally opt-in: it makes rollback evidence exact for all
+    tensors and side files, at the cost of reading the whole checkpoint twice.
+    """
+    root = Path(model_dir).resolve()
+    if not root.is_dir():
+        raise PatchError(f"exact tree hash requires a model directory: {root}")
+    entries = []
+    for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix()):
+        if path.is_symlink():
+            raise PatchError(f"exact tree hash refuses symlinks in model directory: {path}")
+        if path.is_file():
+            entries.append({"path": path.relative_to(root).as_posix(), "size": path.stat().st_size,
+                            "sha256": sha256_file(path)})
+    if not entries:
+        raise PatchError(f"exact tree hash found no files in model directory: {root}")
+    payload = json.dumps(entries, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def _bytes(t: torch.Tensor) -> bytes:
@@ -93,6 +116,7 @@ def write_safetensors_dir(src_dir, dst_dir, replacements: dict):
     dst.mkdir(parents=True, exist_ok=True)
     for f in sorted(src.iterdir()):
         if f.is_dir():
+            shutil.copytree(f, dst / f.name)
             continue
         if f.name in shards:
             tensors, meta = {}, None
@@ -120,7 +144,8 @@ def load_delta(npz_path, index=0):
 
 
 def make_patch(model_dir, tensor_name, cols, npz_path, alpha, mode, direction_hash=None, normalize_direction=True,
-               experiment_id=None, parent_patches=None, notes="", op="edit_column", delta_type=None):
+               experiment_id=None, parent_patches=None, notes="", op="edit_column", delta_type=None,
+               base_tensor_sha256=None, base_checkpoint_sha256=None):
     cols = [int(c) for c in cols]
     npz_path = Path(npz_path)
     cols_npz, V = load_delta(npz_path)
@@ -128,8 +153,8 @@ def make_patch(model_dir, tensor_name, cols, npz_path, alpha, mode, direction_ha
         raise PatchError(f"npz columns {cols_npz.tolist()} != patch columns {cols}")
     return {"wsplang_patch_version": PATCH_VERSION,
             "created": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "base_checkpoint_hash": sha256_file(tensor_file(model_dir, tensor_name)),
-            "base_tensor_hash": tensor_hash(model_dir, tensor_name),
+            "base_checkpoint_hash": base_checkpoint_sha256 or sha256_file(tensor_file(model_dir, tensor_name)),
+            "base_tensor_hash": base_tensor_sha256 or tensor_hash(model_dir, tensor_name),
             "base_dir": str(Path(model_dir)),
             "tensor_name": tensor_name,
             "op": op,
@@ -151,7 +176,7 @@ def _load_patch(patch):
     return json.loads(p.read_text(encoding="utf-8")), p
 
 
-def apply_patch(patch, src_dir, dst_dir, stack_file=None):
+def apply_patch(patch, src_dir, dst_dir, stack_file=None, verify_exact=False):
     """Verify hashes, write src + delta into dst_dir (new), push onto the stack file if given. -> dst_dir."""
     p, ppath = _load_patch(patch)
     if p.get("wsplang_patch_version") != PATCH_VERSION:
@@ -159,6 +184,9 @@ def apply_patch(patch, src_dir, dst_dir, stack_file=None):
     src, dst = Path(src_dir), Path(dst_dir)
     if dst.resolve() == src.resolve():
         raise PatchError(f"refusing to write the patch over its source {src}")
+    if dst.exists():
+        raise PatchError(f"patch output already exists; choose a new directory: {dst}")
+    src_tree_sha = tree_sha256(src) if verify_exact else None
     name = p["tensor_name"]
     have = tensor_hash(src, name)
     if have != p["base_tensor_hash"]:
@@ -176,9 +204,13 @@ def apply_patch(patch, src_dir, dst_dir, stack_file=None):
     W[:, torch.as_tensor(cols)] += torch.from_numpy(V)
     write_safetensors_dir(src, dst, {name: W.to(W0.dtype)})
     if stack_file is not None:
-        _push(Path(stack_file), {"patch": str(ppath) if ppath else None, "src": str(src), "dst": str(dst),
-                                 "tensor": name, "result_tensor_hash": tensor_hash(dst, name),
-                                 "applied": time.strftime("%Y-%m-%d %H:%M:%S")})
+        entry = {"patch": str(ppath) if ppath else None, "src": str(src), "dst": str(dst),
+                 "tensor": name, "result_tensor_hash": tensor_hash(dst, name),
+                 "applied": time.strftime("%Y-%m-%d %H:%M:%S")}
+        if verify_exact:
+            entry["exact_rollback"] = {"scheme": "tree-sha256-v1", "src_tree_sha256": src_tree_sha,
+                                       "dst_tree_sha256": tree_sha256(dst)}
+        _push(Path(stack_file), entry)
     return dst
 
 
@@ -190,7 +222,9 @@ def _read_stack(stack_file: Path):
 
 def _write_stack(stack_file: Path, s):
     stack_file.parent.mkdir(parents=True, exist_ok=True)
-    stack_file.write_text(json.dumps(s, indent=1), encoding="utf-8")
+    temp = stack_file.with_suffix(stack_file.suffix + ".tmp")
+    temp.write_text(json.dumps(s, indent=1), encoding="utf-8")
+    os.replace(temp, stack_file)
 
 
 def _push(stack_file: Path, entry):
@@ -210,6 +244,38 @@ def rollback_last(stack_file):
     return Path(last["src"])
 
 
+def rollback_last_verified(stack_file):
+    """Pop the last exact-tracked patch only after both state directories match their recorded hashes."""
+    stack_file = Path(stack_file)
+    s = _read_stack(stack_file)
+    if not s["applied"]:
+        raise PatchError("rollback_last: no patch applied in this session")
+    last = s["applied"][-1]
+    expected = last.get("exact_rollback") or {}
+    if expected.get("scheme") != "tree-sha256-v1":
+        raise PatchError("rollback_last: stack entry has no exact tree-hash evidence; apply with exact=true first")
+    src, dst = Path(last["src"]), Path(last["dst"])
+    src_actual, dst_actual = tree_sha256(src), tree_sha256(dst)
+    if src_actual != expected.get("src_tree_sha256"):
+        raise PatchError(f"rollback_last: previous state changed since patch application: {src}")
+    if dst_actual != expected.get("dst_tree_sha256"):
+        raise PatchError(f"rollback_last: edited state changed since patch application: {dst}")
+    if len(s["applied"]) > 1:
+        prior_entry = s["applied"][-2]
+        prior_dst = Path(prior_entry["dst"])
+        if prior_dst.resolve() != src.resolve():
+            raise PatchError("rollback_last: stack is not contiguous; previous state path does not match")
+        prior_exact = prior_entry.get("exact_rollback") or {}
+        if (prior_exact.get("scheme") == "tree-sha256-v1"
+                and prior_exact.get("dst_tree_sha256") != src_actual):
+            raise PatchError("rollback_last: previous patch's recorded output hash does not match this state")
+    s["applied"].pop()
+    _write_stack(stack_file, s)
+    return {"current": str(src), "exact": True,
+            "restored_tree_sha256": src_actual, "rolled_back_tree_sha256": dst_actual,
+            "stack_depth": len(s["applied"])}
+
+
 def reconstruct(base_dir, patches, out_root):
     """Apply patches in order from base_dir into out_root/step_<i>; return the final dir."""
     out_root = Path(out_root)
@@ -227,11 +293,14 @@ class PatchManager:
         self.stack_file = self.session_dir / "stack.json"
         self.session_dir.mkdir(parents=True, exist_ok=True)
 
-    def apply(self, patch, src_dir, dst_dir):
-        return apply_patch(patch, src_dir, dst_dir, stack_file=self.stack_file)
+    def apply(self, patch, src_dir, dst_dir, verify_exact=False):
+        return apply_patch(patch, src_dir, dst_dir, stack_file=self.stack_file, verify_exact=verify_exact)
 
     def rollback_last(self):
         return rollback_last(self.stack_file)
+
+    def rollback_last_verified(self):
+        return rollback_last_verified(self.stack_file)
 
     def list_patches(self):
         return list(_read_stack(self.stack_file)["applied"])

@@ -225,6 +225,7 @@ def rank_candidates(manifest_path: Path, root: Path) -> dict[str, Any]:
         eligible, score, reasons = _candidate_score(candidate["comparison"])
         ranked.append({"id": candidate["id"], "eligible": eligible, "score": score,
                        "comparison": candidate["comparison_path"],
+                       "comparison_sha256": candidate["comparison_sha256"],
                        "patch": candidate["patch_info"]["patch"],
                        "patch_sha256": candidate["patch_info"]["patch_sha256"],
                        "edit_manifest": candidate["edit_manifest"],

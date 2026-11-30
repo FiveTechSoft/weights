@@ -79,17 +79,23 @@ ExperimentRecord: hypothesis, evidence, target, intervention, model_hash, benchm
 candidate_result, placebo_result, holdout_result, conclusion ∈ {SUPPORTED, REJECTED, INCONCLUSIVE}. Un experimento
 fallido queda como conocimiento reutilizable (tabla de ideas retiradas en `FOUNDATIONS.md`).
 
-## 7. Flujo 0.9: ranking de ediciones locales
+## 7. Flujo 0.9: descubrimiento, gates y rollback exacto
 
-`rank_candidates` consume comparaciones precomputadas de desarrollo y sus manifests de edición. Exige el mismo modelo
-base y hash de suite, parches edit/placebo reconstruibles, placebo estructural de igual soporte y norma, comparación
-pareada ganadora, banda de ruido base y preservación aprobada. Solo lee suites `dev-*`; no abre datos sellados ni escribe pesos. Devuelve
-el candidato elegible con mejor margen entre ambos correctores y sus rutas de parche.
+`probe_columns` / `probe_neurons` puntúan columnas por coseno absoluto respecto a una dirección y generan como máximo
+30 candidatos dispersos con parche y placebo de igual soporte. El cálculo lee el tensor SafeTensors por bloques.
+El score localiza; no predice una mejora conductual.
 
-El parche seleccionado se aplica explícitamente con `apply_patch`; `rollback_last` vuelve al directorio anterior sin
-borrar artefactos. Después se evalúa un único candidato en una suite intacta de held-out y, si pasa, en una segunda
-suite sellada independiente. El ranking no demuestra una mejora conductual ni promociona una edición. Formato y
-protocolo: [`docs/wsplang_0.9_spec.md`](docs/wsplang_0.9_spec.md).
+`freeze_evaluation` congela antes de los resultados los candidatos, programas/deltas, hashes del modelo y de las
+suites, conducta objetivo y criterio. `evaluate_candidate stage=dev` mide base, edición, placebo y una segunda base
+para obtener la banda de ruido. `rank_candidates` selecciona como máximo un candidato elegible. Los gates `sealed-1`
+y `sealed-2` exigen suites independientes de un solo uso; el segundo solo se abre si pasa el primero. El evaluador
+comprueba los modelos servidos, reserva el hash de cada suite y registra también ejecuciones parciales como consumidas.
+
+Para una promoción, `apply_patch exact=true` guarda hashes SHA-256 del árbol completo antes y después. Si un gate
+sellado falla, el runtime intenta `rollback_last verify_exact=true`; solo devuelve éxito si ambos árboles y la
+continuidad de la pila coinciden. Los directorios quedan intactos. No se han generado aún resultados conductuales
+propios con este flujo; el protocolo requiere un candidato y suites no consumidas. Detalles:
+[`docs/wsplang_0.9_spec.md`](docs/wsplang_0.9_spec.md).
 
 ## 8. Historia de versiones
 
@@ -127,7 +133,7 @@ protocolo: [`docs/wsplang_0.9_spec.md`](docs/wsplang_0.9_spec.md).
   fallido no paraba los siguientes. `engine/wsplang_require.py`, 20 tests primero (`tests/test_wsplang_require.py`);
   smoke real sobre `hf_cache/cc_op_v2/report.json` (`vector.merge.layers.*.cos_written_dW >= 0.8 agg=min` pasa;
   `>= 0.9` se rechaza al validar: 19 de 31 capas fallan). Idea de una revisión externa del repositorio (21 nov).
-- 0.9.0 (2026-11-30): fallo rápido por defecto, validación de argumentos en las operaciones de edición, parche y banco,
-  `--check` sin crear directorios y `rank_candidates` para comparaciones `dev-*` con placebo y procedencia de parches.
-  Esta versión ofrece ranking de candidatos; todavía no certifica una edición de columna en held-out o sellado. El
-  criterio de 1.0 sigue siendo una capacidad nueva prerregistrada y confirmada.
+- 0.9.0 (2026-11-30): fallo rápido por defecto, validación de argumentos, `probe_columns` / `probe_neurons` por
+  bloques, preregistro y gates dev/sealed con reserva de suites de un solo uso, ranking dev con placebo/ruido/
+  preservación y rollback verificable por hash del árbol completo. La implementación no sustituye la evidencia de una
+  edición propia que pase datos intactos. El criterio de 1.0 sigue siendo una capacidad nueva prerregistrada y confirmada.

@@ -119,7 +119,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 <!-- ops:begin -->
 | op | kind | documented in |
 |---|---|---|
-| `apply_patch` | writes weights | `wsplang_0.8_spec.md` |
+| `apply_patch` | writes weights | `wsplang_0.8_spec.md`, `wsplang_0.9_spec.md` |
 | `architectural_drift` | read / report | not documented yet (see `engine/wsplang.py`) |
 | `assert_behavioral_drift` | read / report | `wsplang_0.7_spec.md` |
 | `assert_davis_kahan` | writes weights | `wsplang_0.4_spec.md` |
@@ -148,9 +148,11 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `edit_column` | writes weights | `wsplang_0.8_spec.md` |
 | `edit_neurons` | writes weights | `wsplang_0.8_spec.md` |
 | `evaluate` | read / report | this file |
+| `evaluate_candidate` | read / report | `wsplang_0.9_spec.md` |
 | `evaluate_benchmark` | read / report | this file |
 | `export_control_vector` | writes weights | this file, `wsplang_0.2_spec.md` |
 | `fwp_overlay` | writes weights | `wsplang_0.3_spec.md` |
+| `freeze_evaluation` | read / report | `wsplang_0.9_spec.md` |
 | `imprint_association` | writes weights | not documented yet (see `engine/wsplang.py`) |
 | `imprint_batch` | writes weights | not documented yet (see `engine/wsplang.py`) |
 | `imprint_corpus` | writes weights | `wsplang_0.7_spec.md` |
@@ -167,11 +169,13 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `multi_layer_envelope` | writes weights | not documented yet (see `engine/wsplang.py`) |
 | `peek` | read / report | this file, `wsplang_0.2_spec.md` |
 | `permute_align` | writes weights | `wsplang_0.7_spec.md` |
+| `probe_columns` | writes sparse candidate patches | `wsplang_0.9_spec.md` |
+| `probe_neurons` | writes sparse candidate patches | `wsplang_0.9_spec.md` |
 | `project_in` | writes weights | this file, `wsplang_0.2_spec.md`, `wsplang_0.3_spec.md` |
 | `project_out` | writes weights | this file, `wsplang_0.2_spec.md`, `wsplang_0.4_spec.md` |
 | `rank_candidates` | read / report | `wsplang_0.9_spec.md` |
 | `require` | read / report | this file |
-| `rollback_last` | read / report | `wsplang_0.8_spec.md` |
+| `rollback_last` | read / report | `wsplang_0.8_spec.md`, `wsplang_0.9_spec.md` |
 | `rosetta_align` | writes weights | `wsplang_0.6_spec.md` |
 | `semantic-areas` | read / report | not documented yet (see `engine/wsplang.py`) |
 | `semantic-map` | read / report | not documented yet (see `engine/wsplang.py`) |
@@ -301,6 +305,17 @@ step require <file>.json:<path> <>=|<=|>|<|==|!=> <value> [agg=all|any|min|max|m
   later steps. Examples: `require hf_cache/cc_op_v2/report.json:G0.pass == true`;
   `require hf_cache/cc_op_v2/report.json:vector.layers.*.merge_cos >= 0.8 agg=min`; `require
   lab/runs/quant/cmp_rank_survival.json:benchmarks.gsm8k.g1.p < 0.05 why="the edit must survive before re-injection"`.
+* `probe_columns` / `probe_neurons` (0.9.0): score 2-D SafeTensors columns by absolute cosine with a supplied direction,
+  streaming rows and emitting up to 30 sparse edit/placebo patches and reconstructible GGUF programs. The score is a
+  localization heuristic, not behavioral evidence. See [`wsplang_0.9_spec.md`](wsplang_0.9_spec.md).
+* `freeze_evaluation` / `evaluate_candidate` (0.9.0): freeze candidate artifacts, model and suite hashes, target
+  behavior, and a fixed gate before dev results; then run paired base/edit/placebo evaluation. Dev measures a base
+  repeat for noise. Sealed stages require the selected dev candidate, independent single-use suite hashes, exact arm
+  identity, and a passing earlier gate for sealed-2. The runner atomically records sealed suite use and automatically
+  verifies rollback after a failed sealed gate. It expects already-running servers. See
+  [`wsplang_0.9_spec.md`](wsplang_0.9_spec.md).
+* `apply_patch exact=true` / `rollback_last verify_exact=true` (0.9.0): record and verify full model-directory tree
+  hashes around a patch; exact rollback checks both recorded trees and stack continuity before popping the session.
 * `rank_candidates` (0.9.0): ranks pre-registered candidate edit manifests from `dev-*` comparison reports. It requires
   a common base and suite hash, reconstructible edit and placebo patches, equal placebo support and norm, a passing
   paired comparison, and preservation evidence. It writes a report only; it never reads sealed suites or writes model
