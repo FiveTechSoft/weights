@@ -1,0 +1,44 @@
+name: WSPLang native link exact replay
+on:
+  pull_request:
+    paths:
+      - 'engine/native_link_replay.py'
+      - '.github/workflows/wsplang-native-link-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: native-link-exact-replay-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-link-report
+          run-id: 46405329493
+          github-token: ${{ github.token }}
+          path: lab/runs/native_link_archive
+      - name: Verify reference fingerprint and obtain original checkpoint
+        run: |
+          python -c "import json; r=json.load(open('lab/runs/native_link_archive/report.json')); assert r['passed'] and r['model_sha256']=='9f44dc3eea257fe8b3c49b119153a286e697feb8b6fc45acb56e7059a8f6827e'"
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen2.5-0.5B',revision='060db6499f32faf8b98477b0a26969ef7d8b9987',allow_patterns=['*.safetensors','*.json','*.txt'],local_dir='models/qwen-link')"
+      - name: Reconstruct without fitting or compilation
+        run: python -m engine.native_link_replay --model models/qwen-link --archive lab/runs/native_link_archive --out lab/runs/native_link_replay
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-link-exact-replay
+          path: lab/runs/native_link_replay/report.json
+          if-no-files-found: warn
