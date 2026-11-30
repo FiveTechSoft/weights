@@ -898,3 +898,26 @@ SIGUIENTE PIEZA A CONSTRUIR: parser + ejecutor m�nimo de WSP-Lang en el MCP: i
 Comparar base, candidato persistente, placebo de magnitud comparable y, cuando corresponda, control vector y placebo fusionado. Usar conjuntos de descubrimiento y confirmación separados, problemas no vistos, presupuestos iguales y amplios, métricas de precisión, truncamiento y tokens, incertidumbre estadística y evaluadores reproducibles. Fijar tamaños de muestra y umbrales antes de abrir el conjunto sellado. No seleccionar parches usando resultados sellados; cada nueva iteración requiere confirmación independiente. No confundir reducción de tokens con aumento de capacidad matemática intrínseca ni mejora de dominios específicos con inteligencia general. Publicar resultados negativos también.
 
 **Entregable:** checkpoint/adaptador y GGUF verificables, programas WSPLang, manifiesto de modificaciones y comparación reproducible. Rama propuesta: `experiment/mimo-wsp` (no creada por esta anotación). Prioridad inicial: aprovechar la evidencia existente sobre conclude y resolver interferencias A+B y A+Neral en PR #13 antes de acumular habilidades en MiMo. Cada nueva primitiva de WSPLang debe justificar su utilidad mediante mejoras medibles o una capacidad técnica necesaria para verificarlas.
+
+
+---
+
+## 9. Inkling-WSP — Programación de expertos y razonamiento recurrente (2026-11-30)
+
+**Objetivo estratégico:** investigar si WSPLang puede construir una variante de Inkling 2 Mini significativamente superior al original, mediante cirugía persistente de pesos y sin backpropagation adicional. Segunda línea estratégica junto a MiMo-WSP, no sustituto de esta. No existe todavía una mejora demostrada.
+
+La arquitectura MoE con núcleo recurrente compartido ofrece dos ejes de intervención: especialización y selección de expertos, y refinamiento del cálculo entre pasadas. Antes de editar, verificar configuración, revisión, licencia, formato, número de parámetros, topología y soporte real del backend contra los artefactos oficiales.
+
+### Etapas
+1. Fijar checkpoint y revisión; inventariar expertos, router, tensores compartidos y compuertas recurrentes. Verificar inferencia reproducible y memoria real en RTX 3060 12 GB / RAM 32 GB mediante cuantización y offloading; no asumir compatibilidad GGUF.
+2. Adaptar lectura, protección de tensores y escritura por bloques a MoE y pesos compartidos. Proponer primitivas `inspect_experts`, `probe_expert`, `inspect_router`, `probe_loop` y `compile_recurrent`; son propuestas, no operaciones implementadas.
+3. Medir contribuciones causales de expertos y pasadas; comparar 1, 2 y 3 pasadas únicamente en variantes que soporten ese cambio. Separar efectos de mayor cómputo de mejoras debidas a pesos.
+4. Investigar modificaciones localizadas de expertos, router, núcleo recurrente y compuertas; usar compilación con preservación (PR #13), controles de magnitud comparable y ablaciones. Medir interferencia entre pasadas y distribución de carga de expertos.
+5. Acumular exclusivamente parches verificados; exportar checkpoint persistente y formato cuantizado compatible, con hashes, manifiesto, rollback y evaluación tras recarga.
+
+### Criterios de aceptación
+Comparar original, candidato, placebo y ablación en matemáticas, lógica, lenguaje general y razonamiento; usar ejemplos no vistos, semillas y presupuestos equivalentes, además de curvas precisión/cómputo, latencia, memoria y truncamiento. Pre-registrar umbrales, tamaño muestral y margen de preservación antes de abrir confirmación sellada. No confundir más pasadas o cambios de inferencia con mejoras persistentes de pesos. No afirmar superioridad general a partir de una sola tarea. Registrar resultados negativos.
+
+**Entregable:** adaptador de arquitectura WSPLang, programas reproducibles, checkpoint Inkling 2 Mini-WSP y comparación independiente. Rama propuesta: `experiment/inkling-wsp` (pendiente de creación). Prioridad: verificar arquitectura y viabilidad local antes de implementar nuevas primitivas; mantener MiMo-WSP como objetivo práctico inmediato.
+
+Referencias iniciales: https://huggingface.co/thinkingmachines/Inkling-2-Mini ; https://huggingface.co/blog/inkling2mini ; https://huggingface.co/docs/transformers/model_doc/inkling2_loop . Verificar revisiones y disponibilidad antes de ejecutar.
