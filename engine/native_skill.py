@@ -7,6 +7,7 @@ import torch
 import torch.nn.functional as F
 
 from engine.pretrained_decoder import Decoder
+from engine.native_distribution import paired_metrics, passes
 from engine.repair_bundle import write_bundle
 from engine import repair_patch
 from engine.verified_model import Examples, distinct, read_json
@@ -113,6 +114,11 @@ def select_units(impact, count, reserved=()):
 
 def ridge(design, response, strength):
     # Dual form for few examples and thousands of hidden dimensions.
+    if design.shape[0] > design.shape[1]:
+        gram = design.T @ design
+        # Same regularization scale as the dual formulation.
+        gram.diagonal().add_(strength * design.square().sum().div(design.shape[0]).clamp_min(1e-9))
+        return torch.linalg.solve(gram, design.T @ response)
     gram = design @ design.T
     gram.diagonal().add_(strength * gram.diagonal().mean().clamp_min(1e-9))
     return design.T @ torch.linalg.solve(gram, response)
@@ -143,8 +149,13 @@ def proposals(rt, cache, screen, ordered, cfg, law):
     directions = rt.head.weight[torch.tensor(words, device=rt.device)].float().cpu()
     directions = F.normalize(directions, dim=1)
     amplitude = cache["residual"].norm(dim=1).median().item()
-    for penalty in (0.0001, 0.01, 0.1):
-        fitted = ridge(design, wanted, penalty)
+    negative_weights = cfg.get("negative_weights", [1.0])
+    if not negative_weights or any(not 1 <= w <= 64 for w in negative_weights):
+        raise ValueError("invalid negative weights")
+    for penalty, neg_weight in itertools.product((0.0001, 0.01, 0.1), negative_weights):
+        scales = torch.ones(len(design), 1, dtype=torch.double)
+        scales[len(x):] = neg_weight ** .5
+        fitted = ridge(design * scales, wanted * scales, penalty)
         const = fitted[:, -1]
         for cutoff in (1.15, 1.35, 1.55) if law else (0.45, 0.7, 0.9):
             scores = (
@@ -161,11 +172,11 @@ def proposals(rt, cache, screen, ordered, cfg, law):
                 down = strength * amplitude * directions.T / (24 * (2 - cutoff if law else 1 - cutoff))
                 yield (
                     [v.to(rt.dtype).float() for v in (gate, up, down)],
-                    dict(ridge=penalty, cutoff=cutoff, strength=strength),
+                    dict(ridge=penalty, cutoff=cutoff, strength=strength, negative_weight=neg_weight),
                 )
 
 
-def screen_predict(rt, cache, units, values, vocabulary, readout):
+def screen_logits(rt, cache, units, values, readout):
     gate, up, down = values
     x = cache["input"]
     z = F.silu(x @ gate.T) * (x @ up.T)
@@ -173,7 +184,12 @@ def screen_predict(rt, cache, units, values, vocabulary, readout):
     residual = cache["residual"] - old @ units.original[-1].float().T + z @ down.T
     normalized = rt.norm(residual.to(device=rt.device, dtype=rt.dtype)).float().cpu()
     displacement = (residual - cache["residual"]).square().mean().sqrt().item()
-    return vocabulary[(normalized @ readout.T).argmax(-1)], displacement
+    return normalized @ readout.T, displacement
+
+
+def screen_predict(rt, cache, units, values, vocabulary, readout):
+    logits, displacement = screen_logits(rt, cache, units, values, readout)
+    return vocabulary[logits.argmax(-1)], displacement
 
 
 @torch.inference_mode()
@@ -237,12 +253,23 @@ def run(source, spec, stage, budgets, modular=True, *, reserved_units=(), prior_
     )
     minimum, margin = (0.90, 0.20) if modular else (0.0, 0.05)
     best = None
+    probability = cfg.get("probabilistic_preservation")
+    shortlist = []
+    if probability is not None:
+        if set(probability) != {"screen", "sealed", "shortlist"} or type(probability["shortlist"]) is not int or not 1 <= probability["shortlist"] <= 8:
+            raise ValueError("invalid probabilistic preservation configuration")
+        # Validate thresholds before candidate generation.
+        zero = dict(mean_kl=0., p95_kl=0., delta_nll=0.)
+        for phase in ("screen", "sealed"):
+            passes(zero, probability[phase])
+        base_logp = F.log_softmax(rt.norm(ctrl["residual"].to(device=rt.device, dtype=rt.dtype)).float().cpu() @ readout.T, dim=-1)
     for values, params in proposals(rt, x, ctrl, ordered, cfg, law):
         rng = torch.Generator().manual_seed(7349)
         random = units.placebo(values, rng, rt.dtype)
         pred, _ = screen_predict(rt, x, units, values, vocab, readout)
         placebo, _ = screen_predict(rt, x, units, random, vocab, readout)
-        control, disturbance = screen_predict(rt, ctrl, units, values, vocab, readout)
+        control_logits, disturbance = screen_logits(rt, ctrl, units, values, readout)
+        control = vocab[control_logits.argmax(-1)]
         accuracy = (pred == x["labels"]).float().mean().item()
         placebo_acc = (placebo == x["labels"]).float().mean().item()
         loss = ((ctrl["pred"] == ctrl["labels"]) & (control != ctrl["labels"])).float().mean().item()
@@ -261,8 +288,28 @@ def run(source, spec, stage, budgets, modular=True, *, reserved_units=(), prior_
             )
         )
         key = (accuracy, -loss, -disturbance if cfg.get("domain_gate", False) else 0, gap, -params["strength"])
-        if eligible and (best is None or key > best[0]):
+        if probability is not None:
+            # Conditional KL on the screening vocabulary is only a ranking proxy.
+            # Exact full-vocabulary KL is checked separately below.
+            proxy = float((base_logp.exp() * (base_logp - F.log_softmax(control_logits, -1))).sum(-1).mean().clamp_min(0))
+            report["candidates"][-1]["conditional_screen_kl"] = proxy
+            if eligible:
+                key = (accuracy, -proxy, -loss, -disturbance, gap, -params["strength"])
+                shortlist.append((key, values, random, params))
+                shortlist.sort(key=lambda t: t[0], reverse=True)
+                del shortlist[probability["shortlist"]:]
+        elif eligible and (best is None or key > best[0]):
             best = key, values, random, params
+    if probability is not None:
+        report["exact_screen"] = []
+        for candidate in shortlist:
+            _, values, _, params = candidate
+            metrics = paired_metrics(rt, units, values, splits["preservation"])
+            ok = passes(metrics, probability["screen"]) and metrics["lost_original_hits"] / metrics["total"] <= tolerance
+            report["exact_screen"].append(dict(params=params, metrics=metrics, passed=ok))
+            if ok:
+                best = candidate
+                break
     if best is None:
         report["reason"] = "no discovery candidate passed"
         return report
@@ -304,10 +351,16 @@ def run(source, spec, stage, budgets, modular=True, *, reserved_units=(), prior_
     report["prior_discovery_retained"] = len(prior_retained)
     report["prior_discovery_total"] = len(prior_before)
     # Causal removal in the reloaded native model. The model file stays intact.
+    accepted_values = Units(reloaded, indices).original if probability is not None else None
     Units(reloaded, indices).install(orig)
+    if probability is not None:
+        metrics = paired_metrics(reloaded, Units(reloaded, indices), accepted_values, controls)
+        report["sealed_distribution"] = metrics
+        report["distribution_passed"] = passes(metrics, probability["sealed"])
     removed = {k: splits[k].hits(reloaded) for k in task_names}
     passed = ((len(original_controls) - len(retained)) / len(controls.prompts) <= tolerance
-              and prior_retained == prior_expected)
+              and prior_retained == prior_expected
+              and report.get("distribution_passed", True))
     report["tasks"] = {}
     for k in task_names:
         scored = {
