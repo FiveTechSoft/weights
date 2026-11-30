@@ -67,6 +67,23 @@ def verified_archive(path, expected_sha256, *, max_bytes=128*1024*1024):
         yield root
 
 
+def checked_patch(folder, name):
+    """Restrict bundle descriptors and their payloads to their own stage."""
+    if not isinstance(name, str) or not re.fullmatch(r"patches/tensor-[0-9]+\.weightpatch\.json", name):
+        raise ValueError("invalid stage patch path")
+    path = folder / name
+    if path.resolve().parent != (folder / "patches").resolve() or path.is_symlink():
+        raise ValueError("patch escapes stage")
+    descriptor = read_json(path)
+    payload = descriptor["delta_compact"]["path"]
+    if not isinstance(payload, str) or not re.fullmatch(r"tensor-[0-9]+\.npz", payload):
+        raise ValueError("invalid patch payload path")
+    data = path.parent / payload
+    if data.is_symlink() or data.resolve().parent != path.parent.resolve():
+        raise ValueError("payload escapes stage")
+    return path
+
+
 def replay(source, archive, destination):
     source, archive, destination = (Path(p).resolve() for p in (source, archive, destination))
     if destination in (source, archive) or source in destination.parents or archive in destination.parents:
@@ -95,7 +112,8 @@ def replay(source, archive, destination):
                 if repair_patch.model_id(current) != stage["source_sha256"] or bundle["source_sha256"] != stage["source_sha256"]:
                     raise ValueError("stage source fingerprint mismatch")
                 units = stage["selected_units"]
-                if len(set(units)) != len(units) or set(units) & seen:
+                if (not units or any(type(u) is not int or u < 0 for u in units)
+                        or len(set(units)) != len(units) or set(units) & seen):
                     raise ValueError("invalid or reused unit allocation")
                 seen.update(units)
                 groups = bundle["groups"]
@@ -104,7 +122,7 @@ def replay(source, archive, destination):
                 new = Path(tmp) / f"model-{i}"
                 repair_patch.clone_model(current, new)
                 session = repair_patch.PatchSession(current, new, {"max_modified_weights": limit-count})
-                step = [session.apply(folder / name) for name in groups[0]["patches"]]
+                step = [session.apply(checked_patch(folder, name)) for name in groups[0]["patches"]]
                 count += step[-1]["cumulative_coordinates"]
                 fingerprint = repair_patch.model_id(new)
                 if fingerprint != stage["model_sha256"] or count > limit:
@@ -114,7 +132,8 @@ def replay(source, archive, destination):
                     shutil.rmtree(current)
                 current = new
             fingerprint = repair_patch.model_id(current)
-            if fingerprint != report["model_sha256"] or count != report["modified_coordinates"]:
+            if (fingerprint != report["model_sha256"] or count != report["modified_coordinates"]
+                    or sorted(seen) != sorted(report["allocated_units"])):
                 raise ValueError("final reconstruction mismatch")
             if repair_patch.model_id(source) != root_hash:
                 raise ValueError("source changed during replay")
