@@ -67,7 +67,8 @@ def make_data(args,tok):
         tokens=enc(raw.decode("utf-8-sig"))
         split=0 if j<2 else j-1
         limit=128 if j<2 else (96 if j==2 else 512)
-        starts=list(range(len(tokens)//5,4*len(tokens)//5-49,49))
+        start,end=(0,len(tokens)) if j==3 else (len(tokens)//5,4*len(tokens)//5)
+        starts=list(range(start,end-49,49))
         random.Random(30101+j).shuffle(starts)
         count=0
         for i in starts:
@@ -102,7 +103,7 @@ def backbone(rt):
 
 
 @torch.inference_mode()
-def states(rt, block, rows, positive):
+def states(rt, block, rows):
     """Capture last token + up to 3 earlier states per prompt as negatives.
 
     Estimate displaced-unit impact over every position, not just the last.
@@ -191,8 +192,8 @@ def experiment(args,work):
     distinct([Examples(r,rt.config) for r in (fit,select,final,negative,validation,sealed)])
     law=affine_law(fit,answers)
     block=backbone(rt).layers[LAYER]
-    x,early,impact1=states(rt,block,fit,True)
-    neg,nearly,impact2=states(rt,block,negative,False)
+    x,early,impact1=states(rt,block,fit)
+    neg,nearly,impact2=states(rt,block,negative)
     impact=(impact1+impact2).sqrt().float()*block.mlp.down_proj.weight.float().norm(dim=0).cpu()
     indices=select_units(impact,25)
     unit_rt=SimpleNamespace(mlp=block.mlp,device=rt.device)
@@ -205,8 +206,7 @@ def experiment(args,work):
     wanted=torch.cat([wanted,torch.ones(len(inputs),1,dtype=torch.double)],dim=1)
     dirs,matrix=downstream_directions(rt,block,answers,fit)
     # Operand readout diagnostic, selected only using familiar-pair validation.
-    validation_x,_,_=states(rt,block,select,True)
-    final_x,_,_=states(rt,block,final,True)
+    validation_x,_,_=states(rt,block,select)
     report=dict(passed=False,layer=LAYER,law=list(law),selected_units=indices.tolist(),
                 source_sha256=repair_patch.model_id(args.model),response_matrix=matrix,
                 candidates=[],operand_probe=[])
@@ -214,9 +214,11 @@ def experiment(args,work):
     final_examples=Examples(sealed,rt.config)
     # Pre-fixed bounded grid; no final labels used for choice.
     candidates=[]
+    probes={}
     for penalty in (.01,.1):
         fitted=ridge(inputs,wanted,penalty)
-        for label,z,rows in (("selection",validation_x,select),("final",final_x,final)):
+        probes[penalty]=fitted
+        for label,z,rows in (("selection",validation_x,select),):
             pred=z.double()@fitted
             expected=torch.tensor([r["operands"] for r in rows])
             report["operand_probe"].append(dict(ridge=penalty,split=label,
@@ -251,6 +253,14 @@ def experiment(args,work):
         if minimum>=.9 and passes(metrics,LIMITS) and metrics["lost_original_hits"]/metrics["total"]<=.02:
             chosen=values,rec
             break
+    # Freeze choice (including rejection) before opening the final operand diagnostic.
+    final_x,_,_=states(rt,block,final)
+    expected=torch.tensor([r["operands"] for r in final])
+    for penalty,fitted in probes.items():
+        pred=final_x.double()@fitted
+        report["operand_probe"].append(dict(ridge=penalty,split="final",
+            left=float((pred[:,:5].argmax(1)==expected[:,0]).float().mean()),
+            right=float((pred[:,5:10].argmax(1)==expected[:,1]).float().mean())))
     if chosen is None:
         report["reason"]="no independent selection candidate passed"
         return report
