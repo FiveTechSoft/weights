@@ -4,6 +4,7 @@ on:
     paths:
       - 'engine/imprint_subspace.py'
       - 'lab/probes/pretrained_edits/imprint_causal_diagnostics.py'
+      - 'lab/probes/pretrained_edits/imprint_d3.py'
       - 'tests/test_imprint_causal_diagnostics.py'
       - 'scripts/run_imprint_d2_local.ps1'
       - '.github/workflows/wsplang-imprint-causal-diagnostics.yml'
