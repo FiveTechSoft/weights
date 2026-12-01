@@ -281,7 +281,7 @@ def test_d4_gate_requires_recovery_retention_and_output_control():
     from lab.probes.pretrained_edits import imprint_d4
     def arm(recovered,lost=0):
         hits = set(range(recovered))|set(range(60+lost,120))
-        return dict(rows=[dict(correct=i in hits,margin=1. if i in hits else -2.,
+        return dict(rows=[dict(correct=i in hits,margin=1. if i in hits else (-1. if recovered else -2.),
                                rank=1 if i in hits else 4) for i in range(120)])
     base = arm(0)
     candidate = arm(20)
