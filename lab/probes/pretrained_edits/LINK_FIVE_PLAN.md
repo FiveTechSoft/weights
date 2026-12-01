@@ -1,0 +1,11 @@
+# Five-skill native linking — fixed first attempt
+
+Base: Qwen/Qwen2.5-0.5B revision 060db6499f32faf8b98477b0a26969ef7d8b9987. Start from stock checkpoint, compile A, B, NERAL, VESK, C in that order. Use the existing native compiler and its unchanged selection grid, not the failed experimental null-space detector fit from PR #23. Cumulative budget 150000 coordinates (53 disjoint units expected, approximately 142464 coordinates). No candidate selection based on final tests.
+
+Keep A/B/NERAL stage specs identical to the accepted three-skill run. VESK and C use their existing discovery examples and new stage-validation IDs. All five receive new final prompt IDs, with the same task grammars and semantic split as earlier experiments. Expected final tasks: three repairs x 32 + two modular tasks x 150 = 396 rows. Prompt disjointness is enforced by native_linker; novel semantic pairs were already present in stage validation, so this is not an independent semantic-generalization claim.
+
+Final preservation: 512 nonoverlapping next-token windows (24 tokens, stride 31) from a second prose source, Project Gutenberg ebook 2701 (Moby Dick), sampled deterministically from the middle half, excluding exact prompt duplicates. Record the downloaded source SHA256 and all final rows in the artifact before compilation; the remote corpus bytes are not pinned in advance. This is a new source for this experiment, not evidence that the pretraining corpus lacked it. Existing stage controls remain Shakespeare.
+
+Acceptance: the existing linker requires 100% on every final task, >=20 percentage point advantage over base, matched output-direction placebo and own ablation; removal of another group must preserve all task hits; all prior stage-validation tasks must be perfect at final; loss of original greedy next-token hits <=2 percentage points of all final control windows. Publish no accepted model or patches on rejection. Report exact stage of failure if any. Report preservation relative to original hits as well as over all controls. No claims of arbitrary reasoning, cooperative computation, or broad knowledge preservation.
+
+A positive result establishes five coexisting narrowly specified skills, not five composable algorithms. Do not retry on these final rows after seeing results; a follow-up would require a new protocol and held-out control sample.
