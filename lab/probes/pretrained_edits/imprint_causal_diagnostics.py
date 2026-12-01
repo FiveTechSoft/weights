@@ -195,8 +195,6 @@ def run(args):
     if torch.cuda.is_available():
         torch.backends.cuda.matmul.allow_tf32 = False
         torch.backends.cudnn.allow_tf32 = False
-        torch.cuda.reset_peak_memory_stats(torch.device(args.donor_device)) if torch.device(args.donor_device).type=="cuda" else None
-        torch.cuda.reset_peak_memory_stats(torch.device(args.recipient_device)) if torch.device(args.recipient_device).type=="cuda" else None
     dtype = torch.float32 if args.dtype=="float32" else torch.bfloat16
     start = time.monotonic()
     out = Path(args.out)
@@ -368,7 +366,7 @@ def run(args):
     if torch.device(args.recipient_device).type=="cuda":
         report["recipient_cuda_peak_bytes"] = torch.cuda.max_memory_allocated(torch.device(args.recipient_device))
     checkpoint("complete")
-    print("D1_RESULT",report["status"],{a:(v["hits"],v["median_rank"],v["median_margin"])
+    print(args.protocol.upper()+"_RESULT",report["status"],{a:(v["hits"],v["median_rank"],v["median_margin"])
         for a,v in report["arms"].items()},flush=True)
 
 
