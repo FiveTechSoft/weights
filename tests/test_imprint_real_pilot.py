@@ -129,3 +129,47 @@ def test_v2_pool_expansion_preserves_order():
     limited = p.prepare(raw, (ToyTokenizer(), ToyTokenizer()), max_rows=3)
     expanded = p.prepare(raw, (ToyTokenizer(), ToyTokenizer()), max_rows=None)
     assert len(expanded) == 10 and expanded[:3] == limited
+
+
+def test_screen_progress_keeps_original_score_order(monkeypatch, tmp_path):
+    ids = [[1,2], [3], [4,5], [6]]
+    calls = []
+
+    def fake_score(model, rows, batch_size, *, progress=None):
+        assert rows == ids and batch_size == 2
+        pred = [None]*len(rows)
+        for ix in p.batches(rows,batch_size):
+            top = [100+i for i in ix]
+            calls.append(ix)
+            for i,v in zip(ix,top):
+                pred[i] = v
+            progress(ix,top)
+        return pred
+
+    monkeypatch.setattr(p,"score",fake_score)
+    report = {}
+    phases = []
+    result = p.screen_with_progress(None,ids,2,tmp_path,"donor",report,
+                                    lambda phase=None: phases.append(phase))
+    import json
+    evidence = json.loads((tmp_path/"donor_screen.json").read_text())
+    assert calls == [[0,2],[1,3]]
+    assert result == [100,101,102,103]
+    assert evidence["complete"] and evidence["predictions"] == result
+    assert report["screen_progress"]["donor"]["completed"] == 4
+    assert phases[0] == "screen_donor"
+
+
+def test_interrupted_screen_saves_partial_not_selection(monkeypatch,tmp_path):
+    def interrupted(model, rows, batch_size, *, progress=None):
+        progress([1],[42])
+        raise RuntimeError("interrupted")
+
+    monkeypatch.setattr(p,"score",interrupted)
+    with pytest.raises(RuntimeError,match="interrupted"):
+        p.screen_with_progress(None,[[1],[2]],1,tmp_path,"recipient",{},
+                               lambda phase=None: None)
+    import json
+    saved = json.loads((tmp_path/"recipient_screen.json").read_text())
+    assert not saved["complete"] and saved["predictions"] == [None,42]
+    assert saved["completed"] == 1
