@@ -9,6 +9,8 @@ from pathlib import Path
 import shutil
 import time
 import unicodedata
+import zipfile
+import io
 
 import numpy as np
 import torch
@@ -294,6 +296,60 @@ def screen_with_progress(model, ids, batch_size, out, name, report, checkpoint):
     return result
 
 
+
+FROZEN_ZIP_SHA = "e07d9f5c152040dbe9f555b8b706436cb36625d6ea457f368eac7b7ffb8039fe"
+FROZEN_EXPECTED = dict(anchors=300, alignment_holdout=50, background=200,
+                       preserve_anchor_rel=100, targets=20, preserve_target_rel=100)
+
+
+def frozen_selection(path, rows, model_hashes, batch_size):
+    """Reuse a pre-intervention cohort, never select anew using fresh results."""
+    with Path(path).open("rb") as f:
+        blob = f.read(16 * 1024 * 1024 + 1)
+    if len(blob)>16*1024*1024 or hashlib.sha256(blob).hexdigest()!=FROZEN_ZIP_SHA:
+        raise ValueError("frozen screening ZIP hash mismatch")
+    with zipfile.ZipFile(io.BytesIO(blob)) as z:
+        names = [i.filename for i in z.infolist()]
+        if len(set(names)) != len(names) or sum(i.file_size for i in z.infolist())>128*1024*1024:
+            raise ValueError("invalid screening archive")
+        historical = json.loads(z.read("report.json"))
+        pool = json.loads(z.read("pool.json"))
+        donor = json.loads(z.read("donor_screen.json"))
+        recipient = json.loads(z.read("recipient_screen.json"))
+    if (historical["dataset_sha256"]!=DATA_HASH or historical["seed"]!=SEED
+            or historical["protocol"]!="v2" or historical["batch_size"]!=batch_size
+            or historical["status"]!="INCONCLUSIVE"
+            or historical["reason"]!="RuntimeError: baseline changed after capture"
+            or set(historical["arms"])!={"base"}
+            or tuple(historical["donor"])!=DONOR or tuple(historical["recipient"])!=RECIPIENT
+            or tuple(historical["dataset"])!=DATA
+            or any(historical[k]!=v for k,v in model_hashes.items())):
+        raise ValueError("frozen screen provenance mismatch")
+    if len(rows)!=18080 or json.loads(json.dumps(rows))!=pool["rows"]:
+        raise ValueError("regenerated pool differs from frozen pool")
+    pd,pr = pool["donor_top1"],pool["recipient_top1"]
+    for predictions,record in ((pd,donor),(pr,recipient)):
+        if (len(predictions)!=len(rows) or not record["complete"]
+                or record["total"]!=len(rows) or record["completed"]!=len(rows)
+                or record["predictions"]!=predictions
+                or any(type(v) is not int or v<0 for v in predictions)):
+            raise ValueError("incomplete or invalid historical screen")
+    sel = select(rows,pd,pr,protocol="v2")
+    if sel!=pool["selection"] or {k:len(v) for k,v in sel.items()}!=FROZEN_EXPECTED:
+        raise ValueError("frozen selection mismatch")
+    return pd,pr,sel,historical["pool_accuracy"]
+
+
+def verify_frozen_roles(rows, sel, donor_pred, recipient_pred):
+    """No row may change its preregistered target/preservation eligibility."""
+    for i in sel["targets"]:
+        if donor_pred[i]!=rows[i]["labels"][0] or recipient_pred[i]==rows[i]["labels"][1]:
+            raise RuntimeError("frozen target eligibility changed")
+    for g in ("preserve_anchor_rel","preserve_target_rel"):
+        if any(recipient_pred[i]!=rows[i]["labels"][1] for i in sel[g]):
+            raise RuntimeError("frozen preservation eligibility changed")
+
+
 def run(args):
     from huggingface_hub import hf_hub_download, snapshot_download
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -344,23 +400,32 @@ def run(args):
         donor, recipient = load(dp, args.donor_device), load(rp, args.recipient_device)
         if donor.config.model_type != "llama" or recipient.config.model_type != "qwen2":
             raise ValueError("unexpected architecture")
-        pd = screen_with_progress(donor, [r["inputs"][0][0] for r in rows], args.batch_size,
-                                  out, "donor", report, checkpoint)
-        pr = screen_with_progress(recipient, [r["inputs"][1][0] for r in rows], args.batch_size,
-                                  out, "recipient", report, checkpoint)
-        checkpoint("select")
-        sel = select(rows, pd, pr, protocol=args.protocol)
-        report['pool_accuracy'] = dict(donor=sum(a == r['labels'][0] for a,r in zip(pd, rows)),
-            recipient=sum(a == r['labels'][1] for a,r in zip(pr, rows)),
-            both=sum(a == r['labels'][0] and b == r['labels'][1] for a,b,r in zip(pd,pr,rows)))
+        if args.frozen_screen:
+            checkpoint("frozen_selection")
+            pd,pr,sel,accuracy = frozen_selection(args.frozen_screen,rows,
+                {k:report[k] for k in ("donor_sha256","recipient_sha256")},args.batch_size)
+            report["historical_screen"] = dict(artifact_id=15459720965,zip_sha256=FROZEN_ZIP_SHA,
+                                               pool_accuracy=accuracy,anchor_eligibility="historical")
+        else:
+            pd = screen_with_progress(donor, [r["inputs"][0][0] for r in rows], args.batch_size,
+                                      out, "donor", report, checkpoint)
+            pr = screen_with_progress(recipient, [r["inputs"][1][0] for r in rows], args.batch_size,
+                                      out, "recipient", report, checkpoint)
+            checkpoint("select")
+            sel = select(rows, pd, pr, protocol=args.protocol)
+            report['pool_accuracy'] = dict(donor=sum(a == r['labels'][0] for a,r in zip(pd, rows)),
+                recipient=sum(a == r['labels'][1] for a,r in zip(pr, rows)),
+                both=sum(a == r['labels'][0] and b == r['labels'][1] for a,b,r in zip(pd,pr,rows)))
         if args.protocol == 'v2':
+            report['partition_counts_are_historical'] = bool(args.frozen_screen)
             report['relation_partition'] = dict(anchor=sorted(V2_ANCHOR_REL), target=sorted(V2_TARGET_REL))
             report['partition_counts'] = {name: dict(total=sum(r['relation'] in group for r in rows),
                 both_correct=sum(r['relation'] in group and a == r['labels'][0] and b == r['labels'][1] for a,b,r in zip(pd,pr,rows)),
                 recipient_correct=sum(r['relation'] in group and b == r['labels'][1] for b,r in zip(pr,rows)))
                 for name,group in [('anchor',V2_ANCHOR_REL),('target',V2_TARGET_REL)]}
         report["selection_counts"] = {k: len(v) for k, v in sel.items()}
-        write(out/"pool.json", {"rows": rows, "donor_top1": pd, "recipient_top1": pr, "selection": sel})
+        write(out/"pool.json", {"rows": rows, "donor_top1": pd, "recipient_top1": pr, "selection": sel,
+                                "screen_is_historical": bool(args.frozen_screen)})
         checkpoint()
         expected = dict(anchors=300, alignment_holdout=50, background=200,
                         preserve_anchor_rel=100, targets=20, preserve_target_rel=100)
@@ -373,6 +438,53 @@ def run(args):
             raise RuntimeError("selection overlap")
         def inputs(group, side):
             return [rows[i]["inputs"][side] for i in sel[group]]
+        suites, labels = {}, {}
+        for g in ("targets", "preserve_anchor_rel", "preserve_target_rel"):
+            suites[g] = [r[0] for r in inputs(g, 1)]
+            labels[g] = [rows[i]["labels"][1] for i in sel[g]]
+        seen = {tuple(rows[i]["inputs"][1][0]) for i in flat}
+        suites["paraphrases"], labels["paraphrases"] = [], []
+        for i in sel["targets"]:
+            for prompt in rows[i]["paraphrases"]:
+                pair = completion(rt, prompt, rows[i]["answer"])
+                if pair is not None and tuple(pair[0]) not in seen:
+                    seen.add(tuple(pair[0]))
+                    suites["paraphrases"].append(pair[0])
+                    labels["paraphrases"].append(pair[1])
+        primary = ("targets", "preserve_anchor_rel", "preserve_target_rel")
+        pool_ids = [r["inputs"][1][0] for r in rows]
+        plan = original_batches(pool_ids, args.batch_size, [i for g in primary for i in sel[g]])
+        online_plan = original_batches(pool_ids, args.batch_size, sel["targets"])
+        write(out/"evaluation.json", dict(suites=suites, labels=labels,
+                    primary_pool_indices={g:sel[g] for g in primary},
+                    primary_batch_plan=plan, online_batch_plan=online_plan,
+                    paraphrase_batch_plan=list(batches(suites["paraphrases"],args.batch_size))))
+        report["evaluation_schedule"] = dict(primary_batches=len(plan),
+                            primary_forward_rows=sum(map(len,plan)),
+                            online_batches=len(online_plan))
+        def evaluate(model=recipient):
+            pred = score(model,pool_ids,args.batch_size,batch_plan=plan)
+            result = {g:[pred[i] for i in sel[g]] for g in primary}
+            result["paraphrases"] = score(model,suites["paraphrases"],args.batch_size)
+            return summarize(result,labels)
+
+        fresh_base = None
+        if args.frozen_screen:
+            checkpoint("verify_frozen_roles")
+            donor_ids = [r["inputs"][0][0] for r in rows]
+            donor_plan = original_batches(donor_ids,args.batch_size,sel["targets"])
+            fresh_donor = score(donor,donor_ids,args.batch_size,batch_plan=donor_plan)
+            fresh_base = evaluate()
+            fresh_recipient = [None]*len(rows)
+            for g in primary:
+                for i,v in zip(sel[g],fresh_base[g]["predictions"]):
+                    fresh_recipient[i] = v
+            report["fresh_frozen_baseline"] = dict(donor_target_predictions=[fresh_donor[i] for i in sel["targets"]],
+                donor_target_batch_plan=donor_plan,recipient=fresh_base,
+                donor_top1_changes=[dict(row=i,old=pd[i],new=fresh_donor[i]) for i in sel["targets"] if pd[i]!=fresh_donor[i]],
+                recipient_top1_changes=[dict(row=i,old=pr[i],new=fresh_recipient[i]) for g in primary for i in sel[g] if pr[i]!=fresh_recipient[i]])
+            checkpoint()
+            verify_frozen_roles(rows,sel,fresh_donor,fresh_recipient)
         pairs = paired_layers(len(donor.model.layers), len(recipient.model.layers))
         dl, rl = sorted({d for d, _ in pairs}), [r for _, r in pairs]
         report["layer_pairs"] = pairs
@@ -405,40 +517,15 @@ def run(args):
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
         shuffled = {r: np.roll(v, 1, axis=0) for r, v in desired.items()}
-        suites, labels = {}, {}
-        for g in ("targets", "preserve_anchor_rel", "preserve_target_rel"):
-            suites[g] = [r[0] for r in inputs(g, 1)]
-            labels[g] = [rows[i]["labels"][1] for i in sel[g]]
-        seen = {tuple(rows[i]["inputs"][1][0]) for i in flat}
-        suites["paraphrases"], labels["paraphrases"] = [], []
-        for i in sel["targets"]:
-            for prompt in rows[i]["paraphrases"]:
-                pair = completion(rt, prompt, rows[i]["answer"])
-                if pair is not None and tuple(pair[0]) not in seen:
-                    seen.add(tuple(pair[0]))
-                    suites["paraphrases"].append(pair[0])
-                    labels["paraphrases"].append(pair[1])
-        primary = ("targets", "preserve_anchor_rel", "preserve_target_rel")
-        pool_ids = [r["inputs"][1][0] for r in rows]
-        plan = original_batches(pool_ids, args.batch_size, [i for g in primary for i in sel[g]])
-        online_plan = original_batches(pool_ids, args.batch_size, sel["targets"])
-        write(out/"evaluation.json", dict(suites=suites, labels=labels,
-                    primary_pool_indices={g:sel[g] for g in primary},
-                    primary_batch_plan=plan, online_batch_plan=online_plan,
-                    paraphrase_batch_plan=list(batches(suites["paraphrases"],args.batch_size))))
-        report["evaluation_schedule"] = dict(primary_batches=len(plan),
-                            primary_forward_rows=sum(map(len,plan)),
-                            online_batches=len(online_plan))
-        def evaluate(model=recipient):
-            pred = score(model,pool_ids,args.batch_size,batch_plan=plan)
-            result = {g:[pred[i] for i in sel[g]] for g in primary}
-            result["paraphrases"] = score(model,suites["paraphrases"],args.batch_size)
-            return summarize(result,labels)
         checkpoint("evaluate_base")
         report["arms"]["base"] = evaluate()
-        for g in ("targets", "preserve_anchor_rel", "preserve_target_rel"):
-            if report["arms"]["base"][g]["predictions"] != [pr[i] for i in sel[g]]:
-                raise RuntimeError("baseline changed after capture")
+        if fresh_base is not None:
+            if report["arms"]["base"]!=fresh_base:
+                raise RuntimeError("fresh frozen baseline changed after capture")
+        else:
+            for g in primary:
+                if report["arms"]["base"][g]["predictions"] != [pr[i] for i in sel[g]]:
+                    raise RuntimeError("baseline changed after capture")
         positions = [r["inputs"][1][1] for r in rows]
         for name, target in (("online", desired), ("online_shuffled", shuffled)):
             pred = score(recipient,pool_ids,args.batch_size,positions=positions,targets=target,
@@ -549,9 +636,12 @@ def main():
     parser.add_argument("--recipient-device", default="cuda:1")
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--frozen-screen", help="hash-pinned complete V2 screening ZIP")
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("batch size must be positive")
+    if args.frozen_screen and (args.protocol!="v2" or args.batch_size!=16):
+        parser.error("frozen V2 requires protocol v2 and batch size 16")
     run(args)
 
 
