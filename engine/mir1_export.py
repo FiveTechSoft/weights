@@ -7,7 +7,11 @@ for safetensors. See MIR1_EXPORT_PLAN.md for known evidence gaps.
 import argparse
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from contextlib import contextmanager
+import re
+import stat
+import zipfile
 import shutil
 import sys
 import tempfile
@@ -15,7 +19,7 @@ import tempfile
 import numpy as np
 import torch
 
-from engine.native_link_replay import verified_archive, checked_patch, replay
+from engine.native_link_replay import replay
 from engine.repair_patch import model_id
 from engine.weight_diff import LocalSafetensors
 from engine.wsplpatch import sha256_file
@@ -26,6 +30,44 @@ ARCHIVE_SHA = "6182d52e6aeac47ce1c0201fef92b04870964ca0a7bfc5627b9372c48b9a57ea"
 EXPECTED_MODEL = "6348c602f0daf38bfbef821d4f749385868c20c1677aa7d8b2235e4476ac0c2c"
 MIR_REV = "f239c740a84803c760e0db0fe5d2f23555af6707"
 DTYPES = {"BF16": torch.bfloat16, "F16": torch.float16, "F32": torch.float32}
+
+
+
+@contextmanager
+def verified_archive(path, expected):
+    """Only this hash-pinned export fixture; not a public import interface."""
+    if sha256_file(path) != expected:
+        raise ValueError("archive SHA256 mismatch")
+    with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(path) as z:
+        root = Path(tmp)
+        seen = set()
+        size = 0
+        for member in z.infolist():
+            name = member.filename
+            p = PurePosixPath(name)
+            mode = stat.S_IFMT(member.external_attr >> 16)
+            if (name != p.as_posix() or name in seen or mode not in (0, stat.S_IFREG)
+                or not re.fullmatch(r"report\.json|stage-[0-9]+/(?:spec\.json|bundle\.json|patches/tensor-[0-9]+\.(?:npz|weightpatch\.json))", name)):
+                raise ValueError("unexpected archive member")
+            seen.add(name)
+            size += member.file_size
+            if size > 128*1024*1024:
+                raise ValueError("archive too large")
+            dest = root/name
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            with z.open(member) as src, dest.open("xb") as dst:
+                shutil.copyfileobj(src,dst)
+        yield root
+
+
+def checked_patch(folder, name):
+    if not re.fullmatch(r"patches/tensor-[0-9]+\.weightpatch\.json",name):
+        raise ValueError("invalid native patch descriptor")
+    path = folder/name
+    d = json.loads(path.read_text())
+    if not re.fullmatch(r"tensor-[0-9]+\.npz",d["delta_compact"]["path"]):
+        raise ValueError("invalid native payload")
+    return path
 
 
 def floats(raw, dtype):
@@ -128,11 +170,11 @@ def export(model, archive, mir, out):
         if (not check_summary(report) or report["model_sha256"] != EXPECTED_MODEL
                 or model_id(model) != report["source_sha256"]):
             raise ValueError("unexpected historical evidence")
+        ops, prior, count = sparse_ops(root, report)
         with tempfile.TemporaryDirectory() as tmp:
             replayed = replay(model, root, Path(tmp)/"replay")
             if replayed["model_sha256"] != EXPECTED_MODEL or not replayed["exact_replay"]:
                 raise ValueError("native replay failed")
-            ops, prior, count = sparse_ops(root, report)
             # Verify converted absolute coordinates against actual replayed tensors.
             before = LocalSafetensors(model)
             after = LocalSafetensors(Path(tmp)/"replay"/"model")
@@ -160,8 +202,6 @@ def export(model, archive, mir, out):
     (out/"report.json").write_bytes(raw_report)
     # Copy a self-contained, locally authored aggregate falsifier. No imports
     # from a received record; external commands are never launched by us.
-    falsifier_text = ("import json\nfrom pathlib import Path\n"
-        + "import inspect\n")
     import inspect
     falsifier_text = "import json\nfrom pathlib import Path\n"+inspect.getsource(check_summary)
     falsifier_text += "\nprint(str(check_summary(json.loads(Path('report.json').read_text()))).lower())\n"
