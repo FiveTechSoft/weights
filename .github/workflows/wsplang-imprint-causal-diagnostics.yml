@@ -1,0 +1,27 @@
+name: WSPLang causal imprint diagnostics
+on:
+  pull_request:
+    paths:
+      - 'engine/imprint_subspace.py'
+      - 'lab/probes/pretrained_edits/imprint_causal_diagnostics.py'
+      - 'tests/test_imprint_causal_diagnostics.py'
+      - '.github/workflows/wsplang-imprint-causal-diagnostics.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6
+          python -m pytest -q tests/test_imprinting.py tests/test_imprint_trajectory.py tests/test_imprint_real_pilot.py tests/test_imprint_causal_diagnostics.py
