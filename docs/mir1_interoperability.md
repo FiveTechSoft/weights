@@ -1,6 +1,6 @@
 # MIR-1 interoperability — exporting, importing and undoing neural weight patches
 
-**Research result, 1 December 2026.** Implemented and tested in [PR #29](https://github.com/FiveTechSoft/weights/pull/29) at [cf4cfdac](https://github.com/FiveTechSoft/weights/commit/cf4cfdac335471c02fce55c74ce9a25639e76). Experimental Python tools, not released WSPLang opcodes. The implementation is not yet merged into main.
+**Research result, 1 December 2026.** Implemented and tested in [PR #29](https://github.com/FiveTechSoft/weights/pull/29) at [cf4cfdac](https://github.com/FiveTechSoft/weights/commit/cf4cfdac335471c02fce67255c74ce9a25639e76). Experimental Python tools, not released WSPLang opcodes. Integrated into main in [merge 76863dc](https://github.com/FiveTechSoft/weights/commit/76863dc8af5c59002c822e54d86c51e18b8e0115).
 
 ## What is MIR-1?
 
@@ -35,11 +35,11 @@ Evidence: [five-skill run](https://github.com/FiveTechSoft/weights/actions/runs/
 
 ## Reproduce the verified round trip
 
-Use a fresh clone or worktree at the tested revision; the code is still on the experimental branch. Install the project dependencies and a compatible PyTorch build first (the CI pins are in the workflow). From the repository root, with GitHub CLI authenticated and enough space for checkpoint copies:
+The code is now available in main; use a fresh clone or worktree at the pinned tested revision for historical reproduction. Install the project dependencies and a compatible PyTorch build first (the CI pins are in the workflow). From the repository root, with GitHub CLI authenticated and enough space for checkpoint copies:
 
 ```sh
-git fetch origin experiment/mir1-native-export
-git checkout --detach cf4cfdac335471c02fce55c74ce9a25639e76
+git fetch origin main
+git checkout --detach cf4cfdac335471c02fce67255c74ce9a25639e76
 python -m pip install -r requirements-dev.txt
 gh run download 46566455051 -n mir1-native-five-draft -D mir-draft
 hf download Qwen/Qwen2.5-0.5B --revision 060db6499f32faf8b98477b0a26969ef7d8b9987 --include '*.safetensors' '*.json' '*.txt' --local-dir models/qwen-link
