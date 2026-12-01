@@ -921,3 +921,20 @@ Comparar original, candidato, placebo y ablación en matemáticas, lógica, leng
 **Entregable:** adaptador de arquitectura WSPLang, programas reproducibles, checkpoint Inkling 2 Mini-WSP y comparación independiente. Rama propuesta: `experiment/inkling-wsp` (pendiente de creación). Prioridad: verificar arquitectura y viabilidad local antes de implementar nuevas primitivas; mantener MiMo-WSP como objetivo práctico inmediato.
 
 Referencias iniciales: https://huggingface.co/thinkingmachines/Inkling-2-Mini ; https://huggingface.co/blog/inkling2mini ; https://huggingface.co/docs/transformers/model_doc/inkling2_loop . Verificar revisiones y disponibilidad antes de ejecutar.
+
+
+---
+
+## 10. Plato's Imprint / WSPLang — transferencia geométrica y escritura Woodbury (2026-12-01)
+
+**Objetivo:** investigar trasplante persistente de conocimientos entre familias de LLM mediante alineación de trayectorias y escritura algebraica en matrices MLP, sin backpropagation adicional. Complementa la compilación donor-free y el enlazador acumulativo. Referencia: Nick Vernij, Plato's Imprint (30 nov 2026), https://divergentlabs.xyz/blog/platos-imprint ; código indicado: https://github.com/divergentlabsxyz/platos-imprint (acceso aún no verificado). El autor comunica 39% de recuperación sobre 100 hechos y 95% de preservación; no son resultados de WSPLang ni una demostración de transferencia de razonamiento.
+
+### Etapas y puertas
+1. W0: implementar solución dual/Woodbury de min ||D K-R||² + lambda ||D B||² + mu ||D||². Comparar con solución directa, verificar rango, residuo, regularización, entradas inválidas y escalabilidad; conservar factores de bajo rango. La penalización de preservación es blanda, no una garantía de nulidad.
+2. W1: prueba donor-free sobre Qwen2.5-0.5B (VESK), una capa, solo down_proj, comparar edición con/sin penalización, placebo de norma comparable y base. Targets construidos con direcciones de salida, no con donante; no confundir con reproducción de Plato's Imprint.
+3. W2: alineación Procrustes centrada/escala, dimensiones distintas vía SVD y whitening; anclas compartidas disjuntas de hechos objetivo. Controlar BOS/attention sink (newline, posición del sujeto), tokenización y sujetos multi-token; medir CKA/rango efectivo y efecto causal en activaciones.
+4. W3: transferencia de trayectorias alineadas a lo largo de capas 20–80%; recalcular claves y residual gap tras cada edición; comparar capa única, trayectoria, donante desconectado, targets barajados y edición donor-free. Verificar persistencia tras guardar/recargar sin hooks.
+5. W4: transferir 100 hechos diferenciales (donante acierta, receptor falla), con anclas y pruebas de preservación disjuntas, vecinos de la misma relación y paráfrasis. Reportar recuperación, pérdida absoluta y relativa de aciertos previos, intervalos y coste/memoria. Separar hechos de un token, multitoken y razonamiento.
+6. W5: integrar primitivas propuestas align_spaces, extract_trajectory, imprint y verify_imprint solo cuando tengan evidencia; adaptar el enlazador a deltas de bajo rango, conflictos funcionales, presupuesto real de coordenadas y rollback. Comparar contra A+B+NERAL y las cinco capacidades, luego MiMo-WSP. Probar primero modelos pequeños en CPU/RTX 3060 y no asumir que dos modelos 7B/9B caben juntos en VRAM.
+
+**Criterio:** plan previo, splits semánticos y de prompts, artefactos con hashes, reporte de resultados negativos, sin seleccionar sobre confirmación. Reproducción del artículo exige donante real y objetivos residuales alineados sin etiquetas objetivo; W1 solo investiga la escritura algebraica. No anunciar mejora de inteligencia general por recuperación factual. Rama de investigación: experiment/platos-imprint.
