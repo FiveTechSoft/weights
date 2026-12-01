@@ -2,6 +2,7 @@
 # No source checkpoint writes, no model release, no implicit CUDA torch install.
 [CmdletBinding()]
 param(
+    [ValidateSet("d2", "d3")][string]$Protocol = "d2",
     [string]$Python = "python",
     [string]$ScreenZip = "frozen-v2.zip",
     [int]$DonorGPU = 0,
@@ -11,7 +12,7 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 if ($DonorGPU -eq $RecipientGPU -or $DonorGPU -lt 0 -or $RecipientGPU -lt 0) {
-    throw "D2 requires two distinct visible CUDA device indices."
+    throw "The experiment requires two distinct visible CUDA device indices."
 }
 $env:CUBLAS_WORKSPACE_CONFIG = ":4096:8"
 $env:TOKENIZERS_PARALLELISM = "false"
@@ -21,7 +22,7 @@ $env:HF_HUB_DOWNLOAD_TIMEOUT = "60"
 $env:IMPRINT_DONOR_GPU = "$DonorGPU"
 $env:IMPRINT_RECIPIENT_GPU = "$RecipientGPU"
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$run = Join-Path "lab/runs" "imprint-d2-local-$stamp"
+$run = Join-Path "lab/runs" "imprint-$Protocol-local-$stamp"
 $log = "$run.log"
 $bundle = "$run-evidence.zip"
 New-Item -ItemType Directory -Force "lab/runs" | Out-Null
@@ -73,13 +74,13 @@ print(json.dumps(dict(python=sys.version, torch=str(torch.__version__), cuda=tor
                       devices=devices, case_sha=d.D2_CASE_SHA), indent=2))
 '@
 & $Python -c $preflight
-if ($LASTEXITCODE -ne 0) { throw "Preflight failed. Send the error; do not change D2 precision or cases." }
-Write-Host "D2: donor cuda:$DonorGPU, recipient cuda:$RecipientGPU, FP32, 100 fixed cases."
+if ($LASTEXITCODE -ne 0) { throw "Preflight failed. Send the error; do not change experiment precision or cases." }
+Write-Host "$Protocol`: donor cuda:$DonorGPU, recipient cuda:$RecipientGPU, FP32, fixed cohort."
 Write-Host "Output: $run"
 $exitCode = 1
 try {
     $ErrorActionPreference = "Continue"
-    & $Python -u -m lab.probes.pretrained_edits.imprint_causal_diagnostics --protocol d2 --compact-batches --dtype float32 --frozen-screen $ScreenZip --donor-device "cuda:$DonorGPU" --recipient-device "cuda:$RecipientGPU" --out $run 2>&1 | Tee-Object -FilePath $log
+    & $Python -u -m lab.probes.pretrained_edits.imprint_causal_diagnostics --protocol $Protocol --compact-batches --dtype float32 --frozen-screen $ScreenZip --donor-device "cuda:$DonorGPU" --recipient-device "cuda:$RecipientGPU" --out $run 2>&1 | Tee-Object -FilePath $log
     $exitCode = $LASTEXITCODE
 } finally {
     $ErrorActionPreference = "Stop"
@@ -91,5 +92,5 @@ try {
         Write-Host "Send this evidence ZIP: $bundle"
     }
 }
-if ($exitCode -ne 0) { throw "D2 exited with code $exitCode. Send the evidence ZIP or terminal error." }
-Write-Host "D2 finished. Read the verdict in $run/report.json; completion alone is not a pass."
+if ($exitCode -ne 0) { throw "$Protocol exited with code $exitCode. Send the evidence ZIP or terminal error." }
+Write-Host "$Protocol finished. Read the verdict in $run/report.json; completion alone is not a pass."
