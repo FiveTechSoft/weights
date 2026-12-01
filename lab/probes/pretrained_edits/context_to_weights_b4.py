@@ -61,16 +61,18 @@ def factor(model,K,B,R):
 
 
 def fit_encoder(model,learn,indices,background,order):
-    K,B,native=[],[],[]
+    K,B,native,base_v=[],[],[],{}
     for row in learn:
         _,x,v=b3.capture_v(model,row["inputs"]["bare"],LAYER)
         j=indices[row["id"]]
         K.append(x[j].numpy())
         B.append(torch.cat([x[:j],x[j+1:]],dim=0).numpy())
         native.append(v[j])
-    for ids in background:
-        _,x,_=b3.capture_v(model,ids,LAYER)
+        base_v[row["id"]]=v
+    for i,ids in enumerate(background):
+        _,x,v=b3.capture_v(model,ids,LAYER)
         B.append(x.numpy())
+        base_v[f"background-{i}"]=v
     heads=model.config.num_key_value_heads
     dim=getattr(model.config,"head_dim",None) or model.config.hidden_size//model.config.num_attention_heads
     scale=float(np.median([float(x.norm()) for x in native]))
@@ -79,6 +81,20 @@ def fit_encoder(model,learn,indices,background,order):
     patch,stats=factor(model,K,B,R)
     stats.update(scale=scale,code_shape=list(codes.shape),codes_sha256=m.sha(codes.tolist()),
                  orthogonality_max_error=float(np.max(np.abs(codes@codes.T-scale**2*np.eye(len(order))))))
+    entity_errors,background_deltas=[],[]
+    with b3.native_hooks(model,{LAYER:patch}):
+        for row,target in zip(learn,R):
+            _,_,v=b3.capture_v(model,row["inputs"]["bare"],LAYER)
+            delta=(v-base_v[row["id"]]).double().numpy()
+            j=indices[row["id"]]
+            entity_errors.append(delta[j]-target)
+            background_deltas.append(np.concatenate([delta[:j],delta[j+1:]],axis=0))
+        for i,ids in enumerate(background):
+            _,_,v=b3.capture_v(model,ids,LAYER)
+            background_deltas.append((v-base_v[f"background-{i}"]).double().numpy())
+    bg=np.concatenate(background_deltas,axis=0)
+    stats["measured_relative_fit_error"]=float(np.linalg.norm(entity_errors)/np.linalg.norm(R))
+    stats["measured_background_rms"]=float(np.linalg.norm(bg)/np.sqrt(len(bg)))
     return patch,stats
 
 
