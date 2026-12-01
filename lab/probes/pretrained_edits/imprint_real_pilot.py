@@ -18,6 +18,7 @@ import torch
 from engine.imprint_alignment import fit_alignment, paired_layers
 from engine.imprint_capture import subject_position, capture_layer
 from engine.imprint_trajectory import apply_trajectory, restore_trajectory
+from engine.imprint_subspace import projected_state
 from engine.repair_patch import model_id
 
 SEED = 20261201
@@ -104,7 +105,7 @@ def device(model):
 
 @torch.inference_mode()
 def score(model, ids, batch_size, *, positions=None, targets=None, progress=None,
-          batch_plan=None, target_rows=None):
+          batch_plan=None, target_rows=None, preserve_basis=None, logit_observer=None):
     """Full-vocabulary greedy, optionally replace subject states online."""
     pred = [None]*len(ids)
     lookup = {} if targets is None else {i:j for j,i in enumerate(
@@ -123,15 +124,22 @@ def score(model, ids, batch_size, *, positions=None, targets=None, progress=None
                     def replace(_module, _args, output):
                         h = output[0] if isinstance(output, tuple) else output
                         updated = h.clone()
-                        updated[row, pos] = torch.as_tensor(targets[layer][wanted], device=h.device,
-                                                           dtype=h.dtype)
+                        desired = torch.as_tensor(targets[layer][wanted], device=h.device,
+                                                  dtype=torch.float64 if preserve_basis is not None else h.dtype)
+                        if preserve_basis is not None:
+                            basis = torch.as_tensor(preserve_basis[layer],device=h.device,dtype=torch.float64)
+                            desired = projected_state(h[row,pos],desired,basis)
+                        updated[row, pos] = desired
                         return (updated, *output[1:]) if isinstance(output, tuple) else updated
                     return replace
 
                 for layer in sorted(targets):
                     handles.append(model.model.layers[layer].register_forward_hook(hook(layer)))
             h = model.model(input_ids=tokens, use_cache=False).last_hidden_state
-            top = model.lm_head(h[:, -1]).float().argmax(-1).cpu().tolist()
+            logits = model.lm_head(h[:, -1]).float()
+            top = logits.argmax(-1).cpu().tolist()
+            if logit_observer is not None:
+                logit_observer(ix,logits)
         finally:
             for handle in handles:
                 handle.remove()
