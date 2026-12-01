@@ -110,3 +110,32 @@ def test_paired_metrics_keep_fixed_mask_and_measure_per_row_delta():
         d.paired_metrics(base,arm,[False,False,False])
     with pytest.raises(ValueError):
         d.paired_metrics(base,arm,[True])
+
+
+def test_compact_plan_contains_only_selected_in_fixed_length_groups():
+    ids = [[0,1],[1],[2,3],[3],[4,5],[5]]
+    assert d.compact_plan(ids,[4,1,0,3],2)==[[4,0],[1,3]]
+    with pytest.raises(ValueError):
+        d.compact_plan(ids,[4,4])
+
+
+@pytest.mark.parametrize("family",["llama","qwen2"])
+def test_dual_capture_equals_two_separate_real_architecture_captures(family):
+    from transformers import LlamaConfig,LlamaForCausalLM,Qwen2Config,Qwen2ForCausalLM
+    config,cls = ((LlamaConfig,LlamaForCausalLM) if family=="llama"
+                  else (Qwen2Config,Qwen2ForCausalLM))
+    torch.manual_seed(17)
+    model = cls(config(vocab_size=32,hidden_size=32,intermediate_size=64,
+                num_hidden_layers=3,num_attention_heads=4,num_key_value_heads=2,
+                tie_word_embeddings=False)).eval()
+    rows = [([1,2,3],1),([4,5],0),([6,7,8],0)]
+    layers = [0,2]
+    before = p.state_hash(model)
+    both = d.capture_positions(model,rows,layers,2)
+    for position in ("subject","last"):
+        expected,_ = p.capture_many(model,[(ids,pos if position=="subject" else len(ids)-1)
+                                           for ids,pos in rows],layers,2)
+        for layer in layers:
+            np.testing.assert_array_equal(both[position][layer],expected[layer])
+    assert p.state_hash(model)==before
+    assert not any(block._forward_hooks for block in model.model.layers)
