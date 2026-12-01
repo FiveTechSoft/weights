@@ -247,7 +247,7 @@
   <header>
     <div class="badge-pill">RESEARCH RELEASE · OPEN SOURCE MIT LICENSE</div>
     <h1>WSP-Lang: Weight-Space Programming</h1>
-    <p class="subtitle">Direct sub-weight decompilation, reverse engineering, and weight editing on 9B quantized LLMs. Reading and editing weights needs no forward pass or gradient; any claim about behaviour is measured with forward passes (llama.cpp, often on GPU). Main result (2026-11-09): a fine-tune's skill moved onto the base as a small adapter, measured below. Latest (2026-11-30): on <code>main</code>, WSP-Lang 0.9 native linking accepts three skills on a pinned decoder with exact replay; WSP-Lang 0.8.x adds column edits with a structural placebo and reversible patches, benchmarks, ternary writing, <code>model_report</code> and the <code>quantize</code> op. Audited status of every result: <a href="https://github.com/FiveTechSoft/weights#status-of-the-results-november-2026-audited" style="color: var(--accent-cyan);">README, "Status of the results"</a>.</p>
+    <p class="subtitle">Direct sub-weight decompilation, reverse engineering, and weight editing on 9B quantized LLMs. Reading and editing weights needs no forward pass or gradient; any claim about behaviour is measured with forward passes (llama.cpp, often on GPU). Main result (2026-11-09): a fine-tune's skill moved onto the base as a small adapter, measured below. Latest (2026-12-01): on <code>main</code>, WSP-Lang 0.9 native linking ACCEPTS five skills on a pinned decoder with exact replay (PR #15), the Plato's Imprint solver is implemented but its first donor-free probe was REJECTED (W1, 2026-12-01), and a non-neural geometry probe plus a preregistered cross-family pilot sit in the PR chain (#27/#28). WSP-Lang 0.8.x adds column edits with a structural placebo and reversible patches, benchmarks, ternary writing, <code>model_report</code> and the <code>quantize</code> op. Audited status of every result: <a href="https://github.com/FiveTechSoft/weights#status-of-the-results-november-2026-audited" style="color: var(--accent-cyan);">README, "Status of the results"</a>.</p>
     
     <div class="btn-group">
       <a href="https://github.com/FiveTechSoft/weights" class="btn btn-primary" target="_blank">
@@ -462,6 +462,14 @@
           Qwen2.5-0.5B — 214/214 fresh task hits, 0/214 placebo, ≤2pp prose loss (0.39 pp), disjoint units only, 27 units / 72,553 coordinates,
           budget 100,000; separate runtime job passed 1017 tests, 28 skipped, 79.89 % coverage (<a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/pretrained_edits/LINK_RESULTS.md" style="color: var(--accent-cyan);">LINK_RESULTS.md</a>).
           A narrow three-skill result, not a general intelligence or broad-preservation claim; multi-skill and wider preservation remain separate gates (PRs #15–#18 are drafts and do not pass acceptance).
+        </p>
+
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Evidence 2026-12-01 &middot; five-skill acceptance, W1 rejected</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          PR #15 (<code>experiment/native-link-scale-5</code>, <a href="https://github.com/FiveTechSoft/weights/pull/15" style="color: var(--accent-cyan);">#15</a>): A 32/32, B 32/32, NERAL 150/150 (30 heldout + 120 familiar), DORAN 32/32, SOREL 54/54, base/placebo/ablations 0/300, loss 5/512 = 0.98 pp; exact replay of artifact 15375189552 (99,427 coordinates). Five skills on one pinned checkpoint — <strong>not merged to main</strong>, and <strong>not a composition claim</strong> (<a href="https://github.com/FiveTechSoft/weights/blob/main/roadmap.md" style="color: var(--accent-cyan);">roadmap &sect;17.1</a>).
+          PR #28 (<code>experiment/imprint-real-pilot</code>): preregistered real SmolLM2-1.7B&rarr;Qwen2.5-0.5B CounterFact pilot (600-row pool, 300 anchors/50 alignment holdout/200 background/20 targets/200 preservation, 100% disjoint selection, bounded CPU CI), not executed yet — <strong>no transfer claim</strong>.
+          W0 (PR #25): 19 tests; the first donor-free VESK probe W1 was <strong>rejected</strong> (0/150 in both &lambda;=0 and &lambda;=10 arms, 21.1 pp / 5.08 pp loss). Do not export or tune on final rows. (<a href="https://github.com/FiveTechSoft/weights/blob/main/roadmap.md" style="color: var(--accent-cyan);">roadmap &sect;10.1</a>)
+          PR #27 (<code>experiment/imprint-cross-family</code>): non-neural metric MDS reference geometry, synthetic only (35 tests); no LLM steering yet.
         </p>
 
         <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Resolved &amp; in flight (2026-11-18/20)</h3>

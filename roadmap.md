@@ -909,3 +909,10 @@ SIGUIENTE PIEZA A CONSTRUIR: parser + ejecutor m�nimo de WSP-Lang en el MCP: i
 **Reglas:** ningún fix se hace contra main sin los tests verdes de la cadena; reportar con cuantas y no con claims; sin re-sellos ni selección sobre holdout.
 
 **Estado al 2026-11-30:** candidatos, no compromisos. Se guardan aquí para implementar después; no están sellados ni confirmados.
+
+**Estado al 2026-12-01 (corregido por §17.1):**
+- **PR #16** — el BLOCKER de rebase está **resuelto**: la rama `experiment/native-link-scale-10` fue actualizada y contiene el head de scale-5 (`merge-base` confirma `0d1c64b` como ancestro). El ten-skill run se canceló en la descarga (artefacto parcial 15443001100); no hay aceptación.
+- **PR #15** — [TEST] fail-closed de resume **cerrado** (commit 9774e9a, 4 casos). **Aceptado** (A 32/32, B 32/32, NERAL 150/150, DORAN 32/32, SOREL 54/54; base/placebo/ablaciones 0/300; pérdida 5/512=0.98 pp; replay byte-exact, 99,427 coords). No mergeado a main; no es composición funcional.
+- **PR #18, #17, #8, #10, #9, #5, #4** — sin cambio propio en el roadmap; #16/#18 quedan cubiertos por la corrección de §17.1 y el §10.1 de main. El espíritu del 8.3 queda: sin merge sin cadena verde, y sin re-sellar holdout.
+- **PR #23 (preserving-native-vesk)** — verificado localmente (12/12 tests); independencia de cadena (base main). **PR #24 (native-link-five)** — CI cancelado en descarga; no aceptado.
+- **PR #25/#26/#27/#28** — cadena imprint (W0→W2/W3→#27/#28). **W1 rechazado** (0/150 ambas ramas). W0 19 tests. #27/#28 no mergeados; #28 sin ejecución.
