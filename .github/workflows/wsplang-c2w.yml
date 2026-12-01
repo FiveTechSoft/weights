@@ -39,7 +39,11 @@ jobs:
           from lab.probes.pretrained_edits import context_to_weights as m
           path = snapshot_download(m.MODEL, revision=m.REVISION, allow_patterns=["*.json","*.txt"])
           tok = AutoTokenizer.from_pretrained(path, local_files_only=True, trust_remote_code=False)
+          print("C2W_REQUIRED_LENGTHS", [(e, [len(m.encode(tok,m.prefix(e,v))) for v in (a,b,"unknown")]) for e,a,b in m.FACTS], flush=True)
+          print("C2W_FALLBACK_LENGTHS", {v: sorted({len(m.encode(tok,m.prefix(e,v))) for e in m.unrelated_names()}) for v in m.COLORS}, flush=True)
           rows = m.fixture(tok)
+          assert len(rows)==120
+          print("C2W_UNRELATED", [(r["entity"],r["unrelated_entity"],r["unrelated_value"],r["unrelated_source"]) for r in rows if r["template"]=="L1"], flush=True)
           print("C2W_FIXTURE",len(rows),m.sha(rows))
           print("C2W_PREFIX_LENGTHS",[(r["entity"],len(r["prefix_ids"]["A"])) for r in rows if r["template"]=="L1"])
           PY
