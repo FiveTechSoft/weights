@@ -1,0 +1,442 @@
+"""Preregistered W2/W3 cross-family pilot. No gradients, no tuning on targets.
+See IMPRINT_REAL_PILOT_PLAN.md. Run from repository root with -m.
+"""
+import argparse
+from collections import defaultdict
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import time
+import unicodedata
+
+import numpy as np
+import torch
+
+from engine.imprint_alignment import fit_alignment, paired_layers
+from engine.imprint_capture import subject_position, capture_layer
+from engine.imprint_trajectory import apply_trajectory, restore_trajectory
+from engine.repair_patch import model_id
+
+SEED = 20261201
+DONOR = ("HuggingFaceTB/SmolLM2-1.7B", "effd688a12921b4cc83e3312b6feb579f70f9c71")
+RECIPIENT = ("Qwen/Qwen2.5-0.5B", "060db6499f32faf8b98477b0a26969ef7d8b9987")
+DATA = ("wangzn2001/counteract", "0c1001607631cec05c546d0e15e347ef09a29615")
+DATA_HASH = "d017056125178a13728594e66a801357a8db9ed7973a7425554bb4271de9fc6f"
+
+
+def digest(value):
+    return hashlib.sha256(f"{SEED}:{value}".encode()).hexdigest()
+
+
+def write(path, obj):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(obj, indent=2, allow_nan=False), encoding="utf-8")
+    tmp.replace(path)
+
+
+def completion(tok, text, answer):
+    a = tok.encode("\n"+text, add_special_tokens=False)
+    b = tok.encode("\n"+text+" "+answer, add_special_tokens=False)
+    if 0 < len(a) <= 96 and len(b) == len(a)+1 and b[:-1] == a:
+        return a, b[-1]
+    return None
+
+
+def prepare(raw, toks):
+    rows, seen, prompts = [], set(), set()
+    for rec in sorted(raw, key=lambda r: (digest(r["case_id"]), r["case_id"])):
+        rw = rec["requested_rewrite"]
+        subject, template, answer = rw["subject"], rw["prompt"], rw["target_true"]["str"]
+        key = unicodedata.normalize("NFKC", subject).casefold().strip()
+        if not key or key in seen or template.count("{}") != 1:
+            continue
+        before, after = template.split("{}")
+        prompt = before+subject+after
+        if prompt in prompts:
+            continue
+        inputs, labels = [], []
+        for tok in toks:
+            pair = completion(tok, prompt, answer)
+            if pair is None:
+                break
+            try:
+                ids, pos = subject_position(tok, before, subject, after)
+            except ValueError:
+                break
+            if ids != pair[0]:
+                break
+            inputs.append((ids, pos))
+            labels.append(pair[1])
+        if len(inputs) != len(toks):
+            continue
+        rows.append(dict(case_id=rec["case_id"], subject=subject, relation=rw["relation_id"],
+                         prompt=prompt, answer=answer, paraphrases=rec.get("paraphrase_prompts", []),
+                         inputs=inputs, labels=labels))
+        seen.add(key)
+        prompts.add(prompt)
+        if len(rows) == 6000:
+            break
+    return rows
+
+
+def batches(ids, batch_size):
+    groups = defaultdict(list)
+    for i, row in enumerate(ids):
+        groups[len(row)].append(i)
+    for group in groups.values():
+        for start in range(0, len(group), batch_size):
+            yield group[start:start+batch_size]
+
+
+def device(model):
+    return next(model.parameters()).device
+
+
+@torch.inference_mode()
+def score(model, ids, batch_size, *, positions=None, targets=None):
+    """Full-vocabulary greedy, optionally replace subject states online."""
+    pred = [None]*len(ids)
+    for ix in batches(ids, batch_size):
+        tokens = torch.tensor([ids[i] for i in ix], device=device(model))
+        handles = []
+        try:
+            if targets is not None:
+                pos = torch.tensor([positions[i] for i in ix], device=device(model))
+                row = torch.arange(len(ix), device=device(model))
+
+                def hook(layer):
+                    def replace(_module, _args, output):
+                        h = output[0] if isinstance(output, tuple) else output
+                        updated = h.clone()
+                        updated[row, pos] = torch.as_tensor(targets[layer][ix], device=h.device,
+                                                           dtype=h.dtype)
+                        return (updated, *output[1:]) if isinstance(output, tuple) else updated
+                    return replace
+
+                for layer in sorted(targets):
+                    handles.append(model.model.layers[layer].register_forward_hook(hook(layer)))
+            h = model.model(input_ids=tokens, use_cache=False).last_hidden_state
+            top = model.lm_head(h[:, -1]).float().argmax(-1).cpu().tolist()
+        finally:
+            for handle in handles:
+                handle.remove()
+        for i, v in zip(ix, top):
+            pred[i] = v
+    return pred
+
+
+@torch.inference_mode()
+def capture_many(model, rows, layers, batch_size, *, keys=False):
+    """One forward per batch, gather only subject positions on requested layers."""
+    ids = [r[0] for r in rows]
+    if not ids:
+        raise ValueError("empty capture")
+    states = {l: [None]*len(rows) for l in layers}
+    inputs = {l: [None]*len(rows) for l in layers} if keys else {}
+    for ix in batches(ids, batch_size):
+        tokens = torch.tensor([ids[i] for i in ix], device=device(model))
+        pos = torch.tensor([rows[i][1] for i in ix], device=device(model))
+        row = torch.arange(len(ix), device=device(model))
+        handles = []
+        captured = set()
+
+        def hook(l, kind):
+            def collect(_module, args, output=None):
+                key = (l, kind)
+                if key in captured:
+                    raise RuntimeError("repeated block capture")
+                captured.add(key)
+                h = args[0] if kind == "keys" else (output[0] if isinstance(output, tuple) else output)
+                result = h[row, pos].detach().float().cpu().numpy()
+                dest = inputs if kind == "keys" else states
+                for i, value in zip(ix, result):
+                    dest[l][i] = value.copy()
+            return collect
+
+        try:
+            for l in layers:
+                block = model.model.layers[l]
+                handles.append(block.register_forward_hook(hook(l, "states")))
+                if keys:
+                    handles.append(block.mlp.down_proj.register_forward_pre_hook(hook(l, "keys")))
+            model.model(input_ids=tokens, use_cache=False)
+        finally:
+            for handle in handles:
+                handle.remove()
+        if len(captured) != len(layers)*(2 if keys else 1):
+            raise RuntimeError("missing capture")
+    return ({l: np.stack(v) for l, v in states.items()},
+            {l: np.stack(v) for l, v in inputs.items()})
+
+
+def select(rows, donor_pred, recipient_pred):
+    relations = sorted({r["relation"] for r in rows}, key=lambda r: (digest(r), r))
+    anchor_rel = set(relations[:2*len(relations)//3])
+    source = [i for i, r in enumerate(rows) if r["relation"] in anchor_rel]
+    target = [i for i, r in enumerate(rows) if r["relation"] not in anchor_rel]
+    both = [i for i in source if donor_pred[i] == rows[i]["labels"][0]
+            and recipient_pred[i] == rows[i]["labels"][1]]
+    anchors, hold = both[:300], both[300:350]
+    used = set(anchors+hold)
+    p0 = [i for i in source if i not in used and recipient_pred[i] == rows[i]["labels"][1]][:100]
+    used.update(p0)
+    bg = [i for i in source if i not in used][:200]
+    edits = [i for i in target if donor_pred[i] == rows[i]["labels"][0]
+             and recipient_pred[i] != rows[i]["labels"][1]][:20]
+    p1 = [i for i in target if recipient_pred[i] == rows[i]["labels"][1]][:100]
+    return dict(anchors=anchors, alignment_holdout=hold, background=bg,
+                preserve_anchor_rel=p0, targets=edits, preserve_target_rel=p1)
+
+
+def geometry(x, y):
+    x, y = x.astype(np.float64), y.astype(np.float64)
+    x, y = x-x.mean(0), y-y.mean(0)
+    def pr(a):
+        s = np.linalg.svd(a, compute_uv=False)**2
+        return float(s.sum()**2 / (s@s)) if s@s else 0.
+    k, l = x@x.T, y@y.T
+    denom = np.linalg.norm(k)*np.linalg.norm(l)
+    return dict(source_participation=pr(x), recipient_participation=pr(y),
+                cka=float(np.sum(k*l)/denom) if denom else 0.)
+
+
+def state_hash(model):
+    result = {}
+    for name, value in model.state_dict().items():
+        raw = value.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy()
+        result[name] = hashlib.sha256(raw).hexdigest()
+    return result
+
+
+def summarize(arms, labels):
+    return {name: {"hits": sum(a == b for a, b in zip(pred, labels[name])),
+                   "total": len(labels[name]), "predictions": pred,
+                   "correct": [a == b for a, b in zip(pred, labels[name])]}
+            for name, pred in arms.items()}
+
+
+def gate(scores, ratios):
+    c, b = scores["candidate"], scores["base"]
+    return (c["targets"]["hits"] >= 6
+            and all(c["targets"]["hits"] - scores[a]["targets"]["hits"] >= 4
+                    for a in ("shuffled", "recipient_only", "random"))
+            and all(c[g]["hits"] >= 95 for g in ("preserve_anchor_rel", "preserve_target_rel"))
+            and c["paraphrases"]["total"] >= 10
+            and c["paraphrases"]["hits"] - b["paraphrases"]["hits"] >= 2
+            and all(not before or after for before, after in
+                    zip(b["paraphrases"]["correct"], c["paraphrases"]["correct"]))
+            and bool(ratios) and all(.99 <= r <= 1.01 for r in ratios))
+
+
+def run(args):
+    from huggingface_hub import hf_hub_download, snapshot_download
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    import transformers
+    start = time.monotonic()
+    out = Path(args.out).resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    report = dict(status="INCONCLUSIVE", passed=False, seed=SEED, arms={}, diagnostics={},
+                  donor=list(DONOR), recipient=list(RECIPIENT), dataset=list(DATA),
+                  torch=str(torch.__version__), transformers=transformers.__version__,
+                  devices=[args.donor_device, args.recipient_device], batch_size=args.batch_size)
+    def checkpoint():
+        report["wall_seconds"] = time.monotonic()-start
+        write(out/"report.json", report)
+    checkpoint()
+    def download(spec):
+        return Path(snapshot_download(spec[0], revision=spec[1],
+                    allow_patterns=["*.safetensors", "*.json", "*.txt"]))
+    def load(path, dev):
+        return AutoModelForCausalLM.from_pretrained(str(path), local_files_only=True,
+                    dtype=torch.bfloat16, attn_implementation="eager",
+                    trust_remote_code=False).eval().to(dev)
+    try:
+        data = Path(hf_hub_download(DATA[0], "counterfact.json", repo_type="dataset", revision=DATA[1]))
+        if hashlib.sha256(data.read_bytes()).hexdigest() != DATA_HASH:
+            raise ValueError("dataset hash mismatch")
+        dp, rp = download(DONOR), download(RECIPIENT)
+        report.update(dataset_sha256=DATA_HASH, donor_sha256=model_id(dp), recipient_sha256=model_id(rp))
+        dt, rt = (AutoTokenizer.from_pretrained(str(p), local_files_only=True, use_fast=True,
+                                               trust_remote_code=False) for p in (dp, rp))
+        rows = prepare(json.loads(data.read_text(encoding="utf-8")), (dt, rt))
+        report["eligible_pool"] = len(rows)
+        if not rows:
+            report["reason"] = "no jointly tokenizable examples"
+            checkpoint()
+            return
+        donor, recipient = load(dp, args.donor_device), load(rp, args.recipient_device)
+        if donor.config.model_type != "llama" or recipient.config.model_type != "qwen2":
+            raise ValueError("unexpected architecture")
+        pd = score(donor, [r["inputs"][0][0] for r in rows], args.batch_size)
+        pr = score(recipient, [r["inputs"][1][0] for r in rows], args.batch_size)
+        sel = select(rows, pd, pr)
+        report["selection_counts"] = {k: len(v) for k, v in sel.items()}
+        write(out/"pool.json", {"rows": rows, "donor_top1": pd, "recipient_top1": pr, "selection": sel})
+        checkpoint()
+        expected = dict(anchors=300, alignment_holdout=50, background=200,
+                        preserve_anchor_rel=100, targets=20, preserve_target_rel=100)
+        if report["selection_counts"] != expected:
+            report["reason"] = "insufficient fixed sample; no fallback"
+            checkpoint()
+            return
+        flat = [i for group in sel.values() for i in group]
+        if len(set(flat)) != len(flat):
+            raise RuntimeError("selection overlap")
+        def inputs(group, side):
+            return [rows[i]["inputs"][side] for i in sel[group]]
+        pairs = paired_layers(len(donor.model.layers), len(recipient.model.layers))
+        dl, rl = sorted({d for d, _ in pairs}), [r for _, r in pairs]
+        report["layer_pairs"] = pairs
+        ds, _ = capture_many(donor, inputs("anchors", 0)+inputs("alignment_holdout", 0)
+                             +inputs("targets", 0), dl, args.batch_size)
+        rs, _ = capture_many(recipient, inputs("anchors", 1)+inputs("alignment_holdout", 1)
+                             +inputs("targets", 1), rl, args.batch_size)
+        _, bg = capture_many(recipient, inputs("background", 1), rl, args.batch_size, keys=True)
+        desired = {}
+        perm = np.random.default_rng(SEED).permutation(300)
+        for d, r in pairs:
+            a = fit_alignment(ds[d][:300], rs[r][:300], rank=128)
+            wrong = fit_alignment(ds[d][:300], rs[r][:300][perm], rank=128)
+            truth = rs[r][300:350]
+            desired[r] = a.map_full(ds[d][350:])
+            report["diagnostics"][str(r)] = {**a.diagnostics,
+                **geometry(ds[d][:300], rs[r][:300]),
+                "holdout_rmse": float(np.sqrt(np.mean((a.map_full(ds[d][300:350])-truth)**2))),
+                "shuffled_rmse": float(np.sqrt(np.mean((wrong.map_full(ds[d][300:350])-truth)**2)))}
+        del ds, donor
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        shuffled = {r: np.roll(v, 1, axis=0) for r, v in desired.items()}
+        suites, labels = {}, {}
+        for g in ("targets", "preserve_anchor_rel", "preserve_target_rel"):
+            suites[g] = [r[0] for r in inputs(g, 1)]
+            labels[g] = [rows[i]["labels"][1] for i in sel[g]]
+        seen = {tuple(rows[i]["inputs"][1][0]) for i in flat}
+        suites["paraphrases"], labels["paraphrases"] = [], []
+        for i in sel["targets"]:
+            for prompt in rows[i]["paraphrases"]:
+                pair = completion(rt, prompt, rows[i]["answer"])
+                if pair is not None and tuple(pair[0]) not in seen:
+                    seen.add(tuple(pair[0]))
+                    suites["paraphrases"].append(pair[0])
+                    labels["paraphrases"].append(pair[1])
+        write(out/"evaluation.json", dict(suites=suites, labels=labels))
+        def evaluate():
+            return summarize({g: score(recipient, ids, args.batch_size)
+                              for g, ids in suites.items()}, labels)
+        report["arms"]["base"] = evaluate()
+        for g in ("targets", "preserve_anchor_rel", "preserve_target_rel"):
+            if report["arms"]["base"][g]["predictions"] != [pr[i] for i in sel[g]]:
+                raise RuntimeError("baseline changed after capture")
+        positions = [pos for _, pos in inputs("targets", 1)]
+        for name, target in (("online", desired), ("online_shuffled", shuffled)):
+            pred = score(recipient, suites["targets"], args.batch_size, positions=positions, targets=target)
+            report["arms"][name] = summarize({"targets": pred}, {"targets": labels["targets"]})
+        weights = {r: recipient.model.layers[r].mlp.down_proj.weight for r in rl}
+        baseline_hash = state_hash(recipient)
+        with torch.inference_mode():
+            head = recipient.lm_head.weight
+            direct = (head[labels["targets"]].float() -
+                      head[report["arms"]["base"]["targets"]["predictions"]].float())
+            direct = (direct / direct.norm(dim=1, keepdim=True).clamp_min(1e-12)).cpu().numpy()
+        direct_targets = {r: rs[r][350:] + direct*np.median(np.linalg.norm(rs[r][350:], axis=1))
+                          for r in rl}
+        def capture(layer):
+            return capture_layer(lambda ids: recipient.model(input_ids=ids, use_cache=False),
+                        recipient.model.layers[layer], inputs("targets", 1),
+                        device=device(recipient), batch_size=args.batch_size)
+        candidate = None
+        norms = {}
+        mid = rl[len(rl)//2]
+        for name, target in (("candidate", desired), ("shuffled", shuffled),
+                             ("single", {mid: desired[mid]}), ("recipient_only", direct_targets)):
+            w = {r: weights[r] for r in target}
+            old, diag = apply_trajectory(w, target, {r: bg[r] for r in target}, capture)
+            try:
+                report["arms"][name] = evaluate()
+                report["diagnostics"][name] = diag
+                if name == "candidate":
+                    candidate = {r: w[r].detach().cpu().clone() for r in w}
+                    norms = {r: float((candidate[r].float()-old[r].float()).norm()) for r in w}
+            finally:
+                restore_trajectory(w, old)
+            if state_hash(recipient) != baseline_hash:
+                raise RuntimeError("restore failed")
+            checkpoint()
+        old = {r: w.detach().cpu().clone() for r, w in weights.items()}
+        ratios = []
+        gen = torch.Generator().manual_seed(SEED)
+        try:
+            with torch.inference_mode():
+                for r, w in weights.items():
+                    delta = torch.randn(w.shape, generator=gen)
+                    delta *= norms[r]/delta.norm()
+                    new = (old[r].float()+delta).to(old[r].dtype)
+                    actual = float((new.float()-old[r].float()).norm())
+                    ratios.append(actual/norms[r] if norms[r] else 0.)
+                    w.copy_(new.to(w.device))
+            report["arms"]["random"] = evaluate()
+        finally:
+            restore_trajectory(weights, old)
+        if state_hash(recipient) != baseline_hash:
+            raise RuntimeError("random restore failed")
+        report["random_norm_ratios"] = ratios
+        report["status"] = "REJECTED"
+        checkpoint()
+        if not gate(report["arms"], ratios):
+            report["reason"] = "fixed pilot screen failed"
+            checkpoint()
+            return
+        stage = out/".candidate"
+        try:
+            restore_trajectory(weights, candidate)
+            expected_hash = state_hash(recipient)
+            changed = {k for k in baseline_hash if baseline_hash[k] != expected_hash[k]}
+            permitted = {f"model.layers.{r}.mlp.down_proj.weight" for r in rl}
+            if not changed or not changed <= permitted:
+                raise RuntimeError("unexpected modified tensors")
+            recipient.save_pretrained(str(stage), safe_serialization=True)
+            rt.save_pretrained(str(stage))
+            reloaded = load(stage, args.recipient_device)
+            if state_hash(reloaded) != expected_hash:
+                raise RuntimeError("checkpoint tensor hash mismatch")
+            reload_scores = summarize({g: score(reloaded, ids, args.batch_size)
+                                       for g, ids in suites.items()}, labels)
+            report["arms"]["reload"] = reload_scores
+            if reload_scores != report["arms"]["candidate"] or model_id(rp) != report["recipient_sha256"]:
+                raise RuntimeError("reload predictions or source hash mismatch")
+            report["candidate_sha256"] = model_id(stage)
+            report["changed_tensors"] = sorted(changed)
+            stage.rename(out/"model")
+            report.update(status="PILOT_SUPPORTED", passed=True)
+        finally:
+            restore_trajectory(weights, old)
+            if stage.exists():
+                shutil.rmtree(stage)
+        checkpoint()
+    except Exception as exc:
+        report.update(status="INCONCLUSIVE", passed=False, reason=f"{type(exc).__name__}: {exc}")
+        checkpoint()
+        raise
+    finally:
+        if torch.cuda.is_available():
+            report["cuda_peak_bytes"] = {str(i): torch.cuda.max_memory_allocated(i)
+                                         for i in range(torch.cuda.device_count())}
+        checkpoint()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--donor-device", default="cuda:0")
+    parser.add_argument("--recipient-device", default="cuda:1")
+    parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    if args.batch_size < 1:
+        parser.error("batch size must be positive")
+    run(args)
+
+
+if __name__ == "__main__":
+    main()
