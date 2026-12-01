@@ -1,4 +1,4 @@
-# Run the pinned D2 online-only confirmation on two local NVIDIA GPUs.
+# Run the pinned D2/D3 online-only confirmation on two local NVIDIA GPUs.
 # No source checkpoint writes, no model release, no implicit CUDA torch install.
 [CmdletBinding()]
 param(
@@ -19,6 +19,7 @@ $env:TOKENIZERS_PARALLELISM = "false"
 $env:OMP_NUM_THREADS = "4"
 $env:MKL_NUM_THREADS = "4"
 $env:HF_HUB_DOWNLOAD_TIMEOUT = "60"
+$env:IMPRINT_PROTOCOL = $Protocol
 $env:IMPRINT_DONOR_GPU = "$DonorGPU"
 $env:IMPRINT_RECIPIENT_GPU = "$RecipientGPU"
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
@@ -71,7 +72,7 @@ for key, minimum in (("IMPRINT_DONOR_GPU", 8), ("IMPRINT_RECIPIENT_GPU", 4)):
     devices.append(dict(index=i, name=torch.cuda.get_device_name(i), free_gib=free/2**30, total_gib=total/2**30))
     assert free >= minimum*2**30, f"GPU {i} needs at least {minimum} GiB free for preflight; actual peak may be higher"
 print(json.dumps(dict(python=sys.version, torch=str(torch.__version__), cuda=torch.version.cuda,
-                      devices=devices, case_sha=d.D2_CASE_SHA), indent=2))
+                      devices=devices, case_sha=d.imprint_d3.CASE_SHA if os.environ['IMPRINT_PROTOCOL']=='d3' else d.D2_CASE_SHA), indent=2))
 '@
 & $Python -c $preflight
 if ($LASTEXITCODE -ne 0) { throw "Preflight failed. Send the error; do not change experiment precision or cases." }
