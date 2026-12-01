@@ -1,8 +1,5 @@
-import json
-from pathlib import Path
 import zipfile
 
-import numpy as np
 import pytest
 import torch
 
