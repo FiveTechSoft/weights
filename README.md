@@ -600,6 +600,9 @@ How these sources bear on our claims: [`FOUNDATIONS.md`](FOUNDATIONS.md).
 - Dwarkesh Patel with Gavin Leech, [*The Scaling Era: An Oral History of AI, 2019–2025*](https://press.stripe.com/scaling), Stripe Press, 2025 ([chapter 1 preview](https://assets.stripeassets.com/fzn2n1nzq965/5j0dFbeGgGbohTE3a2jrVA/ebd35e791ca5fa926c6a0b076860c71c/ZINE-Scaling_Era-singles.pdf); user pointer https://t.co/1Bn1Snb3iL). Kaplan's discussion of intrinsic data-manifold dimension and power-law scaling. Related primary literature: Sharma & Kaplan, [*Scaling Laws from the Data Manifold Dimension*](https://jmlr.org/papers/v23/20-1111.html), JMLR 23(9), 2022; Bahri et al., [*Explaining neural scaling laws*](https://doi.org/10.1073/pnas.2311878121), PNAS 2024. The relationship between resolution-limited scaling and intrinsic data dimension is a hypothesis/model with assumptions, not a proof of a universal linear subspace, a transferable neural instruction set or training-free intelligence. See roadmap §14.
 
 
+- Huh, Cheung, Wang & Isola, [*The Platonic Representation Hypothesis*](https://arxiv.org/abs/2405.07987), 2024. Evidence of increasing representational alignment across models and modalities; shared statistical representation is a hypothesis with counterexamples, not an exact universal rotation. User-supplied description of @whyarethis comment motivates non-neural reference geometry (original comment not independently retrieved); roadmap §14.1 and PR #27 test classical MDS plus held-out alignment on synthetic states, not yet LLM steering.
+
+
 ## 📄 License
 
 MIT. See [LICENSE](LICENSE).
