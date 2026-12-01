@@ -79,4 +79,4 @@ Bundle paths resolve relative to the recipe. Each bundle is bound to the same ba
 
 ## Portable patches with MIR-1 (experimental, 2026-12-01)
 
-See [MIR-1 interoperability](mir1_interoperability.md) for the exact WPP-only apply/undo experiment, commands, hashes and limits. PR #29 verified 99,427 coordinates on the pinned Qwen2.5-0.5B base. This does not establish cross-model transfer or general semantic skills.
+See [MIR-1 interoperability](mir1_interoperability.md) for the exact WPP-only apply/undo experiment, commands, hashes and limits. Merged PR #29 verified 99,427 coordinates on the pinned Qwen2.5-0.5B base. This does not establish cross-model transfer or general semantic skills.
