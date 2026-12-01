@@ -33,7 +33,7 @@ jobs:
   pilot:
     needs: smoke
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 35
     env:
       OMP_NUM_THREADS: '4'
       MKL_NUM_THREADS: '4'
@@ -48,25 +48,29 @@ jobs:
           pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-dev.txt
           pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6
-      - name: Run pinned V2 full-pool pilot on CPU
+      - name: Run instrumented V2 full-pool pilot on CPU
+        timeout-minutes: 25
         run: python -u -m lab.probes.pretrained_edits.imprint_real_pilot --protocol v2 --donor-device cpu --recipient-device cpu --batch-size 16 --out lab/runs/imprint_real_pilot_v2
       - name: Print final verdict and selection counts
         if: always()
         run: |
-          python -c "import json,pathlib; p=pathlib.Path('lab/runs/imprint_real_pilot_v2/report.json'); r=json.loads(p.read_text()) if p.exists() else {}; print('PILOT_VERDICT',r.get('status','NO_REPORT'),r.get('reason'),r.get('selection_counts'),r.get('pool_accuracy')); print('PILOT_ARMS',{a:{g:(v['hits'],v['total']) for g,v in suites.items()} for a,suites in r.get('arms',{}).items()})"
+          python -c "import json,pathlib; p=pathlib.Path('lab/runs/imprint_real_pilot_v2/report.json'); r=json.loads(p.read_text()) if p.exists() else {}; print('PILOT_VERDICT',r.get('status','NO_REPORT'),r.get('reason'),r.get('selection_counts'),r.get('pool_accuracy')); print('PILOT_PROGRESS',r.get('phase'),r.get('eligible_pool'),r.get('screen_progress')); print('PILOT_ARMS',{a:{g:(v['hits'],v['total']) for g,v in suites.items()} for a,suites in r.get('arms',{}).items()})"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: imprint-real-pilot-v2-evidence
           path: |
-            lab/runs/imprint_real_pilot/report.json
-            lab/runs/imprint_real_pilot/pool.json
-            lab/runs/imprint_real_pilot/evaluation.json
+            lab/runs/imprint_real_pilot_v2/report.json
+            lab/runs/imprint_real_pilot_v2/prepared_pool.json
+            lab/runs/imprint_real_pilot_v2/donor_screen.json
+            lab/runs/imprint_real_pilot_v2/recipient_screen.json
+            lab/runs/imprint_real_pilot_v2/pool.json
+            lab/runs/imprint_real_pilot_v2/evaluation.json
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: imprint-real-pilot-v2-model-if-accepted
-          path: lab/runs/imprint_real_pilot/model/
+          path: lab/runs/imprint_real_pilot_v2/model/
           if-no-files-found: ignore
           retention-days: 14
