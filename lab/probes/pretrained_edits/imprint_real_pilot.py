@@ -43,7 +43,7 @@ def completion(tok, text, answer):
     return None
 
 
-def prepare(raw, toks):
+def prepare(raw, toks, max_rows=6000):
     rows, seen, prompts = [], set(), set()
     for rec in sorted(raw, key=lambda r: (digest(r["case_id"]), r["case_id"])):
         rw = rec["requested_rewrite"]
@@ -75,7 +75,7 @@ def prepare(raw, toks):
                          inputs=inputs, labels=labels))
         seen.add(key)
         prompts.add(prompt)
-        if len(rows) == 6000:
+        if max_rows is not None and len(rows) == max_rows:
             break
     return rows
 
@@ -170,11 +170,21 @@ def capture_many(model, rows, layers, batch_size, *, keys=False):
             {l: np.stack(v) for l, v in inputs.items()})
 
 
-def select(rows, donor_pred, recipient_pred):
+V2_ANCHOR_REL = frozenset('P136 P19 P413 P740 P138 P106 P131 P36 P276 P103 P1412 P449 P641 P39 P264 P176 P17 P20 P364 P1303 P495 P101'.split())
+V2_TARGET_REL = frozenset('P37 P27 P407 P937 P108 P140 P178 P30 P127 P463 P190 P159'.split())
+
+
+def select(rows, donor_pred, recipient_pred, *, protocol='v1'):
     relations = sorted({r["relation"] for r in rows}, key=lambda r: (digest(r), r))
-    anchor_rel = set(relations[:2*len(relations)//3])
+    if protocol == 'v1':
+        anchor_rel = set(relations[:2*len(relations)//3])
+        target_rel = set(relations) - anchor_rel
+    elif protocol == 'v2':
+        anchor_rel, target_rel = V2_ANCHOR_REL, V2_TARGET_REL
+    else:
+        raise ValueError('unknown protocol')
     source = [i for i, r in enumerate(rows) if r["relation"] in anchor_rel]
-    target = [i for i, r in enumerate(rows) if r["relation"] not in anchor_rel]
+    target = [i for i, r in enumerate(rows) if r["relation"] in target_rel]
     both = [i for i in source if donor_pred[i] == rows[i]["labels"][0]
             and recipient_pred[i] == rows[i]["labels"][1]]
     anchors, hold = both[:300], both[300:350]
@@ -237,6 +247,7 @@ def run(args):
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=False)
     report = dict(status="INCONCLUSIVE", passed=False, seed=SEED, arms={}, diagnostics={},
+                  protocol=args.protocol,
                   donor=list(DONOR), recipient=list(RECIPIENT), dataset=list(DATA),
                   torch=str(torch.__version__), transformers=transformers.__version__,
                   devices=[args.donor_device, args.recipient_device], batch_size=args.batch_size)
@@ -259,7 +270,8 @@ def run(args):
         report.update(dataset_sha256=DATA_HASH, donor_sha256=model_id(dp), recipient_sha256=model_id(rp))
         dt, rt = (AutoTokenizer.from_pretrained(str(p), local_files_only=True, use_fast=True,
                                                trust_remote_code=False) for p in (dp, rp))
-        rows = prepare(json.loads(data.read_text(encoding="utf-8")), (dt, rt))
+        rows = prepare(json.loads(data.read_text(encoding="utf-8")), (dt, rt),
+                       max_rows=None if args.protocol == 'v2' else 6000)
         report["eligible_pool"] = len(rows)
         if not rows:
             report["reason"] = "no jointly tokenizable examples"
@@ -270,7 +282,16 @@ def run(args):
             raise ValueError("unexpected architecture")
         pd = score(donor, [r["inputs"][0][0] for r in rows], args.batch_size)
         pr = score(recipient, [r["inputs"][1][0] for r in rows], args.batch_size)
-        sel = select(rows, pd, pr)
+        sel = select(rows, pd, pr, protocol=args.protocol)
+        report['pool_accuracy'] = dict(donor=sum(a == r['labels'][0] for a,r in zip(pd, rows)),
+            recipient=sum(a == r['labels'][1] for a,r in zip(pr, rows)),
+            both=sum(a == r['labels'][0] and b == r['labels'][1] for a,b,r in zip(pd,pr,rows)))
+        if args.protocol == 'v2':
+            report['relation_partition'] = dict(anchor=sorted(V2_ANCHOR_REL), target=sorted(V2_TARGET_REL))
+            report['partition_counts'] = {name: dict(total=sum(r['relation'] in group for r in rows),
+                both_correct=sum(r['relation'] in group and a == r['labels'][0] and b == r['labels'][1] for a,b,r in zip(pd,pr,rows)),
+                recipient_correct=sum(r['relation'] in group and b == r['labels'][1] for b,r in zip(pr,rows)))
+                for name,group in [('anchor',V2_ANCHOR_REL),('target',V2_TARGET_REL)]}
         report["selection_counts"] = {k: len(v) for k, v in sel.items()}
         write(out/"pool.json", {"rows": rows, "donor_top1": pd, "recipient_top1": pr, "selection": sel})
         checkpoint()
@@ -428,6 +449,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--protocol', choices=['v1','v2'], default='v1')
     parser.add_argument("--donor-device", default="cuda:0")
     parser.add_argument("--recipient-device", default="cuda:1")
     parser.add_argument("--batch-size", type=int, default=16)
