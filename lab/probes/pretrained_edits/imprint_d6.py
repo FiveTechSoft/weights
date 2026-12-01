@@ -34,7 +34,9 @@ def synthetic(domain, seed, n, used):
             key = (domain,mode,min(a,b),max(a,b),c)
             truth = (a+b)*c if mode==0 else a*b-c
             question = f"What is ({a} + {b}) * {c}?" if mode==0 else f"What is {a} * {b} - {c}?"
-            options = [truth,truth-1,truth+1,truth+c]
+            k = rng.randrange(4)
+            options = ([truth]+[truth-v for v in rng.sample(range(1,13),k)]
+                       +[truth+v for v in rng.sample(range(1,13),3-k)])
         elif domain=="logic":
             order = rng.sample(NAMES,4)
             rank = rng.randrange(4)
@@ -222,7 +224,10 @@ def run(args):
             if any(row is None for row in cal+ev):
                 data[domain]=dict(error="option tokenization invalid",raw_calibration=raw_cal,raw_evaluation=raw_eval)
             else:
-                data[domain]=dict(calibration=cal,evaluation=ev,excluded=[])
+                no_question = [encode(tok,dict(row,prompt="Question: [question omitted]\n"+row["prompt"].split("\n",1)[1]),True) for row in raw_eval]
+                if any(row is None for row in no_question):
+                    raise ValueError("option-only baseline tokenization invalid")
+                data[domain]=dict(calibration=cal,evaluation=ev,excluded=[],option_only=no_question)
         p.write(out/"evaluation.json",dict(fit=fixed["fit"],domains=data))
         checkpoint("load_recipient")
         model = AutoModelForCausalLM.from_pretrained(str(path),local_files_only=True,dtype=torch.float32,
@@ -235,8 +240,9 @@ def run(args):
         def capture(rows):
             return p.capture_many(model,[(r["ids"],len(r["ids"])-1) for r in rows],layers,16)[0]
         checkpoint("fit_recipient_pca")
-        fit = capture(fixed["fit"])
-        basis = {layer:d4.recipient_basis(fit[layer])[0] for layer in layers}
+        fit = capture(fixed["fit"]+fixed["calibration"])
+        basis = {layer:d4.recipient_basis(fit[layer][:300])[0] for layer in layers}
+        factual_states = {layer:fit[layer][300:].copy() for layer in layers}
         del fit
 
         selected = {}
@@ -255,8 +261,9 @@ def run(args):
             else:
                 selected[domain]=[cal[i] for i in chosen]
 
-        def calibration(rows):
-            states = capture(rows)
+        def calibration(rows,states=None):
+            if states is None:
+                states = capture(rows)
             raw = {}
             ids = [r["ids"] for r in rows]
             def collect(ix,logits):
@@ -274,7 +281,7 @@ def run(args):
                     report["domains"][domain].update(status="INCONCLUSIVE",reason="both synthetic calibrations required")
                 continue
             checkpoint("centroids_"+domains[0])
-            states,logits = calibration(cal)
+            states,logits = calibration(cal,factual_states if len(domains)==1 else None)
             rel = np.array([r["relation"] for r in cal])
             pooled = logits.astype(np.float64).mean(0)
             biases = {r:logits[rel==r].astype(np.float64).mean(0)-pooled for r in set(rel)}
@@ -291,6 +298,8 @@ def run(args):
                 repeat = scores(ev,model)
                 section.update(base_repeat=repeat,case_ids=[r["case_id"] for r in ev])
                 arms = section["arms"]={"base":base}
+                if "option_only" in data[domain]:
+                    section["option_only"]=scores(data[domain]["option_only"],model)
                 if repeat!=base or p.state_hash(model)!=original:
                     raise RuntimeError("D6 repeated baseline mismatch")
                 if min(base["hits"],base["total"]-base["hits"])<20:
