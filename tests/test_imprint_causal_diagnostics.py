@@ -192,3 +192,63 @@ def test_d2_selection_excludes_d1_and_checks_case_identity(monkeypatch):
     monkeypatch.setattr(d,"D2_CASE_SHA","0"*64)
     with pytest.raises(ValueError,match="case identity"):
         d.confirmation_targets(rows,pd,pr,sel)
+
+
+def test_d3_relation_mean_replacement_and_matched_control():
+    from lab.probes.pretrained_edits import imprint_d3
+    # Donor relation offset is removed; recipient calibration offset replaces it.
+    target = np.array([[12.,1.],[14.,2.],[30.,3.],[34.,4.]])
+    donor_cal = np.array([[8.,0.],[12.,0.],[26.,0.],[30.,0.]])
+    recipient_cal = np.array([[98.,0.],[102.,0.],[198.,0.],[202.,0.]])
+    rel = ["A","A","B","B"]
+    ix = np.array([1,0,3,2])
+    arms = imprint_d3.relation_targets(target,donor_cal,recipient_cal,rel,rel,ix)
+    np.testing.assert_array_equal(arms["centered_aligned"],[[102.,1.],[104.,2.],[202.,3.],[206.,4.]])
+    np.testing.assert_array_equal(arms["centered_shuffled"],arms["centered_aligned"][ix])
+    np.testing.assert_array_equal(arms["recipient_mean"],[[100.,0.],[100.,0.],[200.,0.],[200.,0.]])
+    np.testing.assert_array_equal(arms["uncentered_shuffled"],target[ix])
+    with pytest.raises(ValueError):
+        imprint_d3.relation_targets(target,donor_cal,recipient_cal,rel,rel,[2,3,0,1])
+    with pytest.raises(ValueError):
+        imprint_d3.relation_targets(target,donor_cal,recipient_cal,rel,["A"]*4,ix)
+
+
+def test_d3_cohort_disjoint_and_no_same_answer_collisions(monkeypatch):
+    from lab.probes.pretrained_edits import imprint_d3
+    rows,pd,pr = [],[],[]
+    for rel in imprint_d3.RELATIONS:
+        # Ten differential cases, five of each answer, then seven calibration cases.
+        for j in range(17):
+            rows.append(dict(case_id=len(rows),relation=rel,labels=[1,2+(j%10>=5)]))
+            pd.append(1)
+            pr.append(0 if j<10 else rows[-1]["labels"][1])
+    expected = [17*i+j for j in range(10) for i in range(7)]
+    cal = [17*i+j for i in range(7) for j in range(10,17)]
+    perm = list(range(35,70))+list(range(35))
+    monkeypatch.setattr(imprint_d3,"CASE_SHA",imprint_d3.sha(expected))
+    monkeypatch.setattr(imprint_d3,"PERM_SHA",imprint_d3.sha(perm))
+    monkeypatch.setattr(imprint_d3,"CAL_SHA",imprint_d3.sha(cal))
+    selected,calibration,ix = imprint_d3.cohort(rows,pd,pr,set())
+    assert selected==expected and calibration==cal
+    assert not set(selected).intersection(calibration)
+    assert ix.tolist()==perm
+    assert all(rows[i]["labels"][1]!=rows[selected[j]]["labels"][1] for i,j in zip(selected,ix))
+    with pytest.raises(ValueError):
+        imprint_d3.cohort(rows,pd,pr,{0})
+
+
+def test_d3_gate_and_rank_strata():
+    def arm(hits,margin):
+        return dict(rows=[dict(correct=i in hits,margin=margin,rank=4,prediction=1 if i in hits else 0)
+                          for i in range(70)])
+    base = arm(set(),-2.)
+    candidate = arm(set(range(18)),-1.)
+    control = arm(set(range(5)),-3.)
+    arms = {"base":base,"last_projected_centered_aligned":candidate,
+            "last_projected_centered_shuffled":control,"last_projected_recipient_mean":control}
+    result = d.d3_result(arms,[True]*70,[1]*70,list(range(35,70))+list(range(35)))
+    assert result["supported"]
+    assert result["rank_strata"]["2-5"]["total"]==70
+    assert result["comparisons"]["centered_shuffled"]["wins"]==13
+    arms["last_projected_recipient_mean"] = arm(set(range(12)),-1.)
+    assert not d.d3_result(arms,[True]*70,[1]*70,list(range(35,70))+list(range(35)))["supported"]
