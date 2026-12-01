@@ -101,3 +101,31 @@ def test_real_architecture_capture_score_and_restore(family, tmp_path):
     assert p.state_hash(model) == before
     assert p.score(model, ids, 2) == base
     assert not any(b._forward_hooks or b.mlp.down_proj._forward_pre_hooks for b in model.model.layers)
+
+
+def test_v2_freezes_partition_and_does_not_reduce_sample_sizes():
+    assert not p.V2_ANCHOR_REL & p.V2_TARGET_REL
+    assert len(p.V2_ANCHOR_REL) == 22
+    assert len(p.V2_TARGET_REL) == 12
+    a, t = sorted(p.V2_ANCHOR_REL)[0], sorted(p.V2_TARGET_REL)[0]
+    rows = [{"relation": a, "labels": [1, 1]} for _ in range(650)]
+    rows += [{"relation": t, "labels": [1, 1]} for _ in range(120)]
+    rows += [{"relation": "unknown", "labels": [1, 1]} for _ in range(1000)]
+    pd = [1]*len(rows)
+    pr = [1]*650 + [0]*20 + [1]*1100
+    chosen = p.select(rows, pd, pr, protocol="v2")
+    assert {k: len(v) for k,v in chosen.items()} == dict(anchors=300, alignment_holdout=50,
+                    background=200, preserve_anchor_rel=100, targets=20, preserve_target_rel=100)
+    ix = [i for v in chosen.values() for i in v]
+    assert len(set(ix)) == len(ix) and max(ix) < 770
+    insufficient = p.select(rows[:238]+rows[650:770], pd[:238]+pd[650:770],
+                            pr[:238]+pr[650:770], protocol="v2")
+    assert len(insufficient["anchors"]) == 238 and not insufficient["alignment_holdout"]
+
+
+def test_v2_pool_expansion_preserves_order():
+    raw = [dict(case_id=i, requested_rewrite=dict(subject=f"person{i}", prompt="The {} is",
+                  relation_id="P136", target_true={"str": "blue"})) for i in range(10)]
+    limited = p.prepare(raw, (ToyTokenizer(), ToyTokenizer()), max_rows=3)
+    expanded = p.prepare(raw, (ToyTokenizer(), ToyTokenizer()), max_rows=None)
+    assert len(expanded) == 10 and expanded[:3] == limited
