@@ -252,3 +252,46 @@ def test_d3_gate_and_rank_strata():
     assert result["comparisons"]["centered_shuffled"]["wins"]==13
     arms["last_projected_recipient_mean"] = arm(set(range(12)),-1.)
     assert not d.d3_result(arms,[True]*70,[1]*70,list(range(35,70))+list(range(35)))["supported"]
+
+
+def test_d4_recipient_only_pca_basis():
+    from lab.probes.pretrained_edits import imprint_d4
+    rng = np.random.default_rng(42)
+    x = rng.normal(size=(30,5))
+    q,energy = imprint_d4.recipient_basis(x,3)
+    np.testing.assert_allclose(q.T@q,np.eye(3),atol=1e-12)
+    assert 0<energy<1
+    with pytest.raises(ValueError):
+        imprint_d4.recipient_basis(np.ones((30,5)),3)
+
+
+def test_d4_centroids_use_only_separate_calibration():
+    from lab.probes.pretrained_edits import imprint_d4
+    rel = [r for r in imprint_d4.RELATIONS for _ in range(7)]
+    x = np.repeat(np.arange(6,dtype=float),7)[:,None]
+    arms = imprint_d4.centroids(x,rel,list(imprint_d4.RELATIONS))
+    np.testing.assert_array_equal(arms["relation_pca"][:,0],np.arange(6))
+    np.testing.assert_array_equal(arms["global_pca"][:,0],np.full(6,2.5))
+    np.testing.assert_array_equal(arms["wrong_relation_pca"][:,0],[1,2,3,4,5,0])
+    with pytest.raises(ValueError):
+        imprint_d4.centroids(x[:-1],rel[:-1],list(imprint_d4.RELATIONS))
+
+
+def test_d4_gate_requires_recovery_retention_and_output_control():
+    from lab.probes.pretrained_edits import imprint_d4
+    def arm(recovered,lost=0):
+        hits = set(range(recovered))|set(range(60+lost,120))
+        return dict(rows=[dict(correct=i in hits,margin=1. if i in hits else -2.,
+                               rank=1 if i in hits else 4) for i in range(120)])
+    base = arm(0)
+    candidate = arm(20)
+    control = arm(5)
+    arms = dict(base=base,relation_pca=candidate,global_pca=control,logit_relation=control)
+    eligible = [True]*60+[False]*60
+    preserve = [False]*60+[True]*60
+    assert imprint_d4.summarize(arms,eligible,preserve)["supported"]
+    arms["relation_pca"]=arm(20,4)
+    assert not imprint_d4.summarize(arms,eligible,preserve)["supported"]
+    arms["relation_pca"]=candidate
+    arms["logit_relation"]=arm(15)
+    assert not imprint_d4.summarize(arms,eligible,preserve)["supported"]
