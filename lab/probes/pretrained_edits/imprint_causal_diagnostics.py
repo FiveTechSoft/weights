@@ -7,6 +7,7 @@ import argparse
 from collections import defaultdict
 import hashlib
 import json
+import os
 from pathlib import Path
 import time
 
@@ -79,18 +80,40 @@ def measure(model, ids, plan, selected, labels, *, positions=None, targets=None,
                 rows=values)
 
 
+def paired_metrics(base, arm, eligible):
+    if len(base["rows"]) != len(arm["rows"]) or len(base["rows"]) != len(eligible):
+        raise ValueError("paired row count mismatch")
+    pairs = [(a,b) for a,b,keep in zip(base["rows"],arm["rows"],eligible) if keep]
+    if not pairs:
+        raise ValueError("no eligible pairs")
+    return dict(total=len(pairs),hits=sum(b["correct"] for a,b in pairs),
+                gained=sum(not a["correct"] and b["correct"] for a,b in pairs),
+                lost=sum(a["correct"] and not b["correct"] for a,b in pairs),
+                median_margin_delta=float(np.median([b["margin"]-a["margin"] for a,b in pairs])),
+                margin_delta=[b["margin"]-a["margin"] if keep else None
+                              for a,b,keep in zip(base["rows"],arm["rows"],eligible)])
+
+
 def run(args):
     from huggingface_hub import hf_hub_download,snapshot_download
     from transformers import AutoModelForCausalLM,AutoTokenizer
     import transformers
 
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG",":4096:8")
+    torch.use_deterministic_algorithms(True)
+    torch.set_float32_matmul_precision("highest")
+    dtype = torch.float32 if args.dtype=="float32" else torch.bfloat16
     start = time.monotonic()
     out = Path(args.out)
     out.mkdir(parents=True,exist_ok=False)
     report = dict(status="INCONCLUSIVE",behavior_certified=False,weights_edited=False,
                   development_only=True,arms={},geometry={},torch=str(torch.__version__),
                   numpy=np.__version__,transformers=transformers.__version__,
-                  threads=torch.get_num_threads(),devices=[args.donor_device,args.recipient_device])
+                  threads=torch.get_num_threads(),devices=[args.donor_device,args.recipient_device],
+                  dtype=args.dtype,cuda_version=torch.version.cuda,
+                  deterministic=torch.are_deterministic_algorithms_enabled(),
+                  matmul_precision=torch.get_float32_matmul_precision(),
+                  cublas_workspace=os.environ["CUBLAS_WORKSPACE_CONFIG"])
 
     def checkpoint(phase):
         report["phase"] = phase
@@ -104,7 +127,7 @@ def run(args):
 
     def load(path,device):
         return AutoModelForCausalLM.from_pretrained(str(path),local_files_only=True,
-                    dtype=torch.bfloat16,attn_implementation="eager",
+                    dtype=dtype,attn_implementation="eager",
                     trust_remote_code=False).eval().to(device)
 
     checkpoint("download")
@@ -136,13 +159,28 @@ def run(args):
         if donor.config.model_type!="llama" or recipient.config.model_type!="qwen2":
             raise ValueError("unexpected architecture")
         original = p.state_hash(recipient)
+        report["device_names"] = [torch.cuda.get_device_name(torch.device(dev)) if torch.device(dev).type=="cuda"
+                                  else "cpu" for dev in (args.donor_device,args.recipient_device)]
         dtop = p.score(donor,d_ids,16,batch_plan=d_plan)
         base = measure(recipient,r_ids,r_plan,selected,labels)
+        dtop_repeat = p.score(donor,d_ids,16,batch_plan=d_plan)
+        base_repeat = measure(recipient,r_ids,r_plan,selected,labels)
+        eligible = [dtop[i]==rows[i]["labels"][0] and not v["correct"]
+                    for i,v in zip(selected,base["rows"])]
         report["arms"]["base"] = base
         report["donor_target_predictions"] = [dtop[i] for i in selected]
+        report["baseline_repeat"] = base_repeat
+        report["donor_repeat_predictions"] = [dtop_repeat[i] for i in selected]
+        report["eligible_mask"] = eligible
+        report["eligible_count"] = sum(eligible)
+        report["historical_top1_changes"] = [
+            dict(row=i,donor_old=pd[i],donor_new=dtop[i],recipient_old=pr[i],recipient_new=v["prediction"])
+            for i,v in zip(selected,base["rows"]) if pd[i]!=dtop[i] or pr[i]!=v["prediction"]]
         checkpoint("eligibility")
-        if base["hits"]!=0 or any(dtop[i]!=rows[i]["labels"][0] for i in selected):
-            raise RuntimeError("development target eligibility changed")
+        if dtop_repeat!=dtop or base_repeat!=base or p.state_hash(recipient)!=original:
+            raise RuntimeError("same-session baseline not reproducible")
+        if sum(eligible)<18:
+            raise RuntimeError("fewer than 18 fixed cases eligible in current session")
         pairs = paired_layers(len(donor.model.layers),len(recipient.model.layers))
         dl,rl = sorted({d for d,_ in pairs}),[r for _,r in pairs]
         report["layer_pairs"] = pairs
@@ -188,12 +226,13 @@ def run(args):
         report["source_unchanged"] = model_id(rp)==hashes["recipient_sha256"]
         if not report["source_unchanged"]:
             raise RuntimeError("source changed")
+        report["paired_eligible"] = {name:paired_metrics(base,v,eligible) for name,v in report["arms"].items()}
         promising = []
         for position in ("subject","last"):
             for mode in ("full","projected"):
                 name = position+"_"+mode
-                a,b = (report["arms"][name+"_"+v] for v in ("aligned","shuffled"))
-                if a["hits"]-b["hits"]>=4 and a["median_margin"]>base["median_margin"]:
+                a,b = (report["paired_eligible"][name+"_"+v] for v in ("aligned","shuffled"))
+                if a["hits"]-b["hits"]>=4 and a["median_margin_delta"]>0:
                     promising.append(name)
         report.update(status="DIAGNOSTIC_COMPLETE",promising_arms=promising)
     except Exception as exc:
@@ -209,6 +248,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frozen-screen",required=True)
     parser.add_argument("--out",required=True)
+    parser.add_argument("--dtype",choices=["float32","bfloat16"],default="float32")
     parser.add_argument("--donor-device",default="cuda:0")
     parser.add_argument("--recipient-device",default="cuda:1")
     run(parser.parse_args())
