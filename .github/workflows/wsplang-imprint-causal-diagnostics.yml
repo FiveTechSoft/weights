@@ -6,6 +6,9 @@ on:
       - 'lab/probes/pretrained_edits/imprint_causal_diagnostics.py'
       - 'lab/probes/pretrained_edits/imprint_d3.py'
       - 'lab/probes/pretrained_edits/imprint_d4.py'
+      - 'lab/probes/pretrained_edits/imprint_d5.py'
+      - 'lab/probes/pretrained_edits/imprint_real_pilot.py'
+      - 'scripts/run_imprint_d5_local.ps1'
       - 'scripts/run_imprint_d4_local.ps1'
       - 'tests/test_imprint_causal_diagnostics.py'
       - 'scripts/run_imprint_d2_local.ps1'
@@ -36,6 +39,7 @@ jobs:
         run: |
           curl --fail --location --retry 2 --max-time 120 -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/FiveTechSoft/weights/actions/artifacts/15459720965/zip -o frozen-v2.zip
           python -c "from lab.probes.pretrained_edits import imprint_d4 as d; print('D4_COHORT', {k:len(v) for k,v in d.choose(d.read_pool('frozen-v2.zip')).items()})"
+          python -c "from lab.probes.pretrained_edits import imprint_d5 as m; dev,hold=m.choose(m.d4.read_pool('frozen-v2.zip')); print('D5_COHORT', {k:len(v) for k,v in hold.items()})"
   compact-d1:
     # D1 has completed; keep reproducible historical job, disable automatic repeats.
     if: false
