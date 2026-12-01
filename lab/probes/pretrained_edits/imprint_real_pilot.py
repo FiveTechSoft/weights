@@ -94,7 +94,7 @@ def device(model):
 
 
 @torch.inference_mode()
-def score(model, ids, batch_size, *, positions=None, targets=None):
+def score(model, ids, batch_size, *, positions=None, targets=None, progress=None):
     """Full-vocabulary greedy, optionally replace subject states online."""
     pred = [None]*len(ids)
     for ix in batches(ids, batch_size):
@@ -123,6 +123,8 @@ def score(model, ids, batch_size, *, positions=None, targets=None):
                 handle.remove()
         for i, v in zip(ix, top):
             pred[i] = v
+        if progress is not None:
+            progress(ix, top)
     return pred
 
 
@@ -239,6 +241,47 @@ def gate(scores, ratios):
             and bool(ratios) and all(.99 <= r <= 1.01 for r in ratios))
 
 
+def screen_with_progress(model, ids, batch_size, out, name, report, checkpoint):
+    """Observe the unchanged score schedule and atomically preserve partial predictions.
+
+    Never use a partial screen for selection. This is diagnostic evidence, not
+    a resume cache; all predictions in a run come from that run's model.
+    """
+    partial = [None]*len(ids)
+    done = 0
+    last = 0.
+    started = time.monotonic()
+    report.setdefault("screen_progress", {})
+    checkpoint("screen_"+name)
+
+    def save():
+        elapsed = time.monotonic()-started
+        write(out/(name+"_screen.json"), dict(predictions=partial, complete=done==len(ids),
+                                              total=len(ids), completed=done))
+        report["screen_progress"][name] = dict(completed=done, total=len(ids),
+                                                  seconds=elapsed)
+        print("PILOT_SCREEN", name, done, len(ids), round(elapsed, 2), flush=True)
+        checkpoint()
+
+    def progress(ix, top):
+        nonlocal done, last
+        for i, value in zip(ix, top):
+            if partial[i] is not None:
+                raise RuntimeError("duplicate screen row")
+            partial[i] = value
+        done += len(ix)
+        now = time.monotonic()
+        if now-last >= 20 or done==len(ids):
+            save()
+            last = now
+
+    save()
+    result = score(model, ids, batch_size, progress=progress)
+    if done != len(ids) or result != partial:
+        raise RuntimeError("incomplete screen")
+    return result
+
+
 def run(args):
     from huggingface_hub import hf_hub_download, snapshot_download
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -251,10 +294,15 @@ def run(args):
                   donor=list(DONOR), recipient=list(RECIPIENT), dataset=list(DATA),
                   torch=str(torch.__version__), transformers=transformers.__version__,
                   devices=[args.donor_device, args.recipient_device], batch_size=args.batch_size)
-    def checkpoint():
+    def checkpoint(phase=None):
+        if phase is not None:
+            report["phase"] = phase
+            print("PILOT_PHASE", phase, flush=True)
         report["wall_seconds"] = time.monotonic()-start
         write(out/"report.json", report)
-    checkpoint()
+    checkpoint("initializing")
+    report["torch_threads"] = torch.get_num_threads()
+    report["numpy"] = np.__version__
     def download(spec):
         return Path(snapshot_download(spec[0], revision=spec[1],
                     allow_patterns=["*.safetensors", "*.json", "*.txt"]))
@@ -263,6 +311,7 @@ def run(args):
                     dtype=torch.bfloat16, attn_implementation="eager",
                     trust_remote_code=False).eval().to(dev)
     try:
+        checkpoint("download")
         data = Path(hf_hub_download(DATA[0], "counterfact.json", repo_type="dataset", revision=DATA[1]))
         if hashlib.sha256(data.read_bytes()).hexdigest() != DATA_HASH:
             raise ValueError("dataset hash mismatch")
@@ -270,6 +319,7 @@ def run(args):
         report.update(dataset_sha256=DATA_HASH, donor_sha256=model_id(dp), recipient_sha256=model_id(rp))
         dt, rt = (AutoTokenizer.from_pretrained(str(p), local_files_only=True, use_fast=True,
                                                trust_remote_code=False) for p in (dp, rp))
+        checkpoint("prepare_pool")
         rows = prepare(json.loads(data.read_text(encoding="utf-8")), (dt, rt),
                        max_rows=None if args.protocol == 'v2' else 6000)
         report["eligible_pool"] = len(rows)
@@ -277,11 +327,16 @@ def run(args):
             report["reason"] = "no jointly tokenizable examples"
             checkpoint()
             return
+        write(out/"prepared_pool.json", {"rows": rows, "dataset_sha256": DATA_HASH})
+        checkpoint("load_models")
         donor, recipient = load(dp, args.donor_device), load(rp, args.recipient_device)
         if donor.config.model_type != "llama" or recipient.config.model_type != "qwen2":
             raise ValueError("unexpected architecture")
-        pd = score(donor, [r["inputs"][0][0] for r in rows], args.batch_size)
-        pr = score(recipient, [r["inputs"][1][0] for r in rows], args.batch_size)
+        pd = screen_with_progress(donor, [r["inputs"][0][0] for r in rows], args.batch_size,
+                                  out, "donor", report, checkpoint)
+        pr = screen_with_progress(recipient, [r["inputs"][1][0] for r in rows], args.batch_size,
+                                  out, "recipient", report, checkpoint)
+        checkpoint("select")
         sel = select(rows, pd, pr, protocol=args.protocol)
         report['pool_accuracy'] = dict(donor=sum(a == r['labels'][0] for a,r in zip(pd, rows)),
             recipient=sum(a == r['labels'][1] for a,r in zip(pr, rows)),
@@ -309,14 +364,18 @@ def run(args):
         pairs = paired_layers(len(donor.model.layers), len(recipient.model.layers))
         dl, rl = sorted({d for d, _ in pairs}), [r for _, r in pairs]
         report["layer_pairs"] = pairs
+        checkpoint("capture_donor")
         ds, _ = capture_many(donor, inputs("anchors", 0)+inputs("alignment_holdout", 0)
                              +inputs("targets", 0), dl, args.batch_size)
+        checkpoint("capture_recipient")
         rs, _ = capture_many(recipient, inputs("anchors", 1)+inputs("alignment_holdout", 1)
                              +inputs("targets", 1), rl, args.batch_size)
         _, bg = capture_many(recipient, inputs("background", 1), rl, args.batch_size, keys=True)
+        checkpoint("align")
         desired = {}
         perm = np.random.default_rng(SEED).permutation(300)
         for d, r in pairs:
+            print("PILOT_ALIGN_LAYER", d, r, flush=True)
             a = fit_alignment(ds[d][:300], rs[r][:300], rank=128)
             wrong = fit_alignment(ds[d][:300], rs[r][:300][perm], rank=128)
             truth = rs[r][300:350]
@@ -325,6 +384,7 @@ def run(args):
                 **geometry(ds[d][:300], rs[r][:300]),
                 "holdout_rmse": float(np.sqrt(np.mean((a.map_full(ds[d][300:350])-truth)**2))),
                 "shuffled_rmse": float(np.sqrt(np.mean((wrong.map_full(ds[d][300:350])-truth)**2)))}
+        checkpoint("alignment_complete")
         del ds, donor
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -346,6 +406,7 @@ def run(args):
         def evaluate():
             return summarize({g: score(recipient, ids, args.batch_size)
                               for g, ids in suites.items()}, labels)
+        checkpoint("evaluate_base")
         report["arms"]["base"] = evaluate()
         for g in ("targets", "preserve_anchor_rel", "preserve_target_rel"):
             if report["arms"]["base"][g]["predictions"] != [pr[i] for i in sel[g]]:
@@ -354,6 +415,7 @@ def run(args):
         for name, target in (("online", desired), ("online_shuffled", shuffled)):
             pred = score(recipient, suites["targets"], args.batch_size, positions=positions, targets=target)
             report["arms"][name] = summarize({"targets": pred}, {"targets": labels["targets"]})
+        checkpoint("online_complete")
         weights = {r: recipient.model.layers[r].mlp.down_proj.weight for r in rl}
         baseline_hash = state_hash(recipient)
         with torch.inference_mode():
@@ -372,6 +434,7 @@ def run(args):
         mid = rl[len(rl)//2]
         for name, target in (("candidate", desired), ("shuffled", shuffled),
                              ("single", {mid: desired[mid]}), ("recipient_only", direct_targets)):
+            checkpoint("write_"+name)
             w = {r: weights[r] for r in target}
             old, diag = apply_trajectory(w, target, {r: bg[r] for r in target}, capture)
             try:
@@ -385,6 +448,7 @@ def run(args):
             if state_hash(recipient) != baseline_hash:
                 raise RuntimeError("restore failed")
             checkpoint()
+        checkpoint("write_random")
         old = {r: w.detach().cpu().clone() for r, w in weights.items()}
         ratios = []
         gen = torch.Generator().manual_seed(SEED)
