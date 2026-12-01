@@ -281,6 +281,14 @@ after two fixes to the judge, both made before the test set was used (documented
 
 ---
 
+## MIR-1 interoperability (2026-12-01)
+
+Experimental [PR #29](https://github.com/FiveTechSoft/weights/pull/29) exports the five-skill Qwen2.5-0.5B intervention into MIR-1.1 WPP and reconstructs the exact target using only the WPP JSON and the identical base checkpoint. All 99,427 coordinates are applied and undone exactly; source unchanged, 8.69 s CPU round trip excluding downloads. [Executed CI](https://github.com/FiveTechSoft/weights/actions/runs/46567520433). Historical canonical tasks: 300/300, not robust to reformulation. MIR record remains a draft (C-07 failed, P-05 not run); native exact replay is separate evidence. Same-base portability only, not cross-family transfer. Code not yet merged into main.
+
+[Technical guide and reproduction commands](docs/mir1_interoperability.md) · [Web explanation](https://fivetechsoft.github.io/weights/mir1.html).
+
+---
+
 ## Status of the results (November 2026, audited)
 
 Every claim below was re-checked against the files in this repo (2026-11-06; rows on reusing a fine-tune's change
@@ -603,7 +611,7 @@ How these sources bear on our claims: [`FOUNDATIONS.md`](FOUNDATIONS.md).
 - Huh, Cheung, Wang & Isola, [*The Platonic Representation Hypothesis*](https://arxiv.org/abs/2405.07987), 2024. Evidence of increasing representational alignment across models and modalities; shared statistical representation is a hypothesis with counterexamples, not an exact universal rotation. User-supplied description of @whyarethis comment motivates non-neural reference geometry (original comment not independently retrieved); roadmap §14.1 and PR #27 test classical MDS plus held-out alignment on synthetic states, not yet LLM steering.
 
 
-- MIR-1-WSP, [*Model Intervention Records: A Conformance Test for Weight-Space Claims*](https://github.com/MIR-1-WSP/model-intervention-records), v1.0 and companions 1.1/1.2, suite 1.7.0 (18 Nov 2026), [Zenodo concept DOI](https://doi.org/10.5281/zenodo.24342471). Reviewed revision f239c740a84803c760e0db0fe5d2f23555af6707: [record specification](https://github.com/MIR-1-WSP/model-intervention-records/blob/main/MIR-1-spec.md), [Weight Patches](https://github.com/MIR-1-WSP/model-intervention-records/blob/main/MIR-1.1-Patch.md), [qualifiers](https://github.com/MIR-1-WSP/model-intervention-records/blob/main/MIR-1.2-Qualifiers.md), [reference implementation](https://github.com/MIR-1-WSP/model-intervention-records/tree/main/MIR). Eleven conformance checks, five optional patch checks, independent-reproduction and cost disclosure, executable falsifier, invariant declarations and content-addressed lineage. Not a behavioral truth or safety certificate; P-05 only executes on its float32 reference array format; no construction-from-scratch support. Code Apache-2.0, text/records CC BY 4.0. Validator not yet run by us. Adopt via compatibility adapter, preserving WSPLang native byte-exact patches and behavioral gates (roadmap §15).
+- MIR-1-WSP, [*Model Intervention Records: A Conformance Test for Weight-Space Claims*](https://github.com/MIR-1-WSP/model-intervention-records), v1.0 and companions 1.1/1.2, suite 1.7.0 (18 Nov 2026), [Zenodo concept DOI](https://doi.org/10.5281/zenodo.24342471). Reviewed revision f239c740a84803c760e0db0fe5d2f23555af6707: [record specification](https://github.com/MIR-1-WSP/model-intervention-records/blob/main/MIR-1-spec.md), [Weight Patches](https://github.com/MIR-1-WSP/model-intervention-records/blob/main/MIR-1.1-Patch.md), [qualifiers](https://github.com/MIR-1-WSP/model-intervention-records/blob/main/MIR-1.2-Qualifiers.md), [reference implementation](https://github.com/MIR-1-WSP/model-intervention-records/tree/main/MIR). Eleven conformance checks, five optional patch checks, independent-reproduction and cost disclosure, executable falsifier, invariant declarations and content-addressed lineage. Not a behavioral truth or safety certificate; P-05 only executes on its float32 reference array format; no construction-from-scratch support. Code Apache-2.0, text/records CC BY 4.0. Reference validator and compatibility adapter now tested in PR #29; see [MIR interoperability guide](docs/mir1_interoperability.md) and roadmap §15/17.5–17.6. Historical draft is not fully conformant.
 - User-supplied fragment on a reasoning core in RAM and matrix-backed knowledge on disk shared across instances over a network: original author/link unavailable, no independent technical verification. Treat as research hypothesis, not a cited working implementation. Distinguish ordinary weight offload, external retrieval, latent operator memory and persistent compatible patch transfer; see roadmap §16.
 
 
