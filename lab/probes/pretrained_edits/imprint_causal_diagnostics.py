@@ -7,6 +7,7 @@ import argparse
 from collections import defaultdict
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import time
@@ -42,6 +43,52 @@ def development_targets(rows, pd, pr, sel, n=20):
             raise ValueError("insufficient fixed development cases")
         level += 1
     return selected
+
+
+D2_CASE_SHA = "c8278ef75a70f20f767730fe5be918d497321997bc470ec23ed523bf030a4e0b"
+
+
+def confirmation_targets(rows,pd,pr,sel):
+    d1 = development_targets(rows,pd,pr,sel)
+    extended = dict(sel,d1=d1)
+    selected = development_targets(rows,pd,pr,extended,n=100)
+    cases = [rows[i]["case_id"] for i in selected]
+    sha = hashlib.sha256(json.dumps(cases,separators=(",",":")).encode()).hexdigest()
+    if sha!=D2_CASE_SHA:
+        raise ValueError("fixed D2 case identity mismatch")
+    relation_controls([rows[i]["relation"] for i in selected])
+    return selected
+
+
+def relation_controls(relations):
+    """Fixed cyclic controls; 10 equally sized relation strata in round-robin order."""
+    if len(relations)!=100 or len(set(relations[:10]))!=10 or relations!=relations[:10]*10:
+        raise ValueError("D2 must have exactly ten rows per relation")
+    return dict(global_shuffled=np.roll(np.arange(100),1),
+                relation_shuffled=np.roll(np.arange(100),10))
+
+
+def paired_control(candidate,control,eligible):
+    if len(candidate["rows"])!=len(control["rows"]) or len(candidate["rows"])!=len(eligible):
+        raise ValueError("control pairing mismatch")
+    pairs = [(a["correct"],b["correct"]) for a,b,keep in zip(candidate["rows"],control["rows"],eligible) if keep]
+    wins = sum(a and not b for a,b in pairs)
+    losses = sum(b and not a for a,b in pairs)
+    n = wins+losses
+    pvalue = min(1.,2.*sum(math.comb(n,i) for i in range(min(wins,losses)+1))/2**n)
+    return dict(wins=wins,losses=losses,net=wins-losses,exact_mcnemar_p=pvalue)
+
+
+def confirmation_result(arms,eligible):
+    base = arms["base"]
+    candidate = arms["last_projected_aligned"]
+    metrics = paired_metrics(base,candidate,eligible)
+    comparisons = {name:paired_control(candidate,arms["last_projected_"+name],eligible)
+                   for name in ("global_shuffled","relation_shuffled")}
+    supported = (sum(eligible)>=85 and metrics["hits"]>=15
+                 and metrics["median_margin_delta"]>0
+                 and all(v["net"]>=10 and v["exact_mcnemar_p"]<=.025 for v in comparisons.values()))
+    return dict(supported=supported,primary=metrics,comparisons=comparisons)
 
 
 def compact_plan(ids, selected, batch_size=16):
@@ -145,12 +192,18 @@ def run(args):
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG",":4096:8")
     torch.use_deterministic_algorithms(True)
     torch.set_float32_matmul_precision("highest")
+    if torch.cuda.is_available():
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        torch.cuda.reset_peak_memory_stats(torch.device(args.donor_device)) if torch.device(args.donor_device).type=="cuda" else None
+        torch.cuda.reset_peak_memory_stats(torch.device(args.recipient_device)) if torch.device(args.recipient_device).type=="cuda" else None
     dtype = torch.float32 if args.dtype=="float32" else torch.bfloat16
     start = time.monotonic()
     out = Path(args.out)
     out.mkdir(parents=True,exist_ok=False)
     report = dict(status="INCONCLUSIVE",behavior_certified=False,weights_edited=False,
-                  development_only=True,arms={},geometry={},torch=str(torch.__version__),
+                  protocol=args.protocol,development_only=args.protocol=="d1",online_only=True,
+                  arms={},geometry={},torch=str(torch.__version__),
                   numpy=np.__version__,transformers=transformers.__version__,
                   threads=torch.get_num_threads(),devices=[args.donor_device,args.recipient_device],
                   dtype=args.dtype,cuda_version=torch.version.cuda,
@@ -185,9 +238,14 @@ def run(args):
                     trust_remote_code=False) for path in (dp,rp)]
         rows = p.prepare(json.loads(data.read_text(encoding="utf-8")),toks,max_rows=None)
         pd,pr,sel,_ = p.frozen_selection(args.frozen_screen,rows,hashes,16)
-        selected = development_targets(rows,pd,pr,sel)
+        selected = confirmation_targets(rows,pd,pr,sel) if args.protocol=="d2" else development_targets(rows,pd,pr,sel)
         report["case_ids"] = [rows[i]["case_id"] for i in selected]
         report["relations"] = [rows[i]["relation"] for i in selected]
+        if args.protocol=="d2":
+            permutations = relation_controls(report["relations"])
+            report["control_permutations"] = {k:v.tolist() for k,v in permutations.items()}
+            report["control_answer_collisions"] = {k:sum(rows[selected[i]]["labels"][1]==rows[selected[j]]["labels"][1]
+                for i,j in enumerate(v)) for k,v in permutations.items()}
         d_ids = [r["inputs"][0][0] for r in rows]
         r_ids = [r["inputs"][1][0] for r in rows]
         d_plan = compact_plan(d_ids,selected) if args.compact_batches else p.original_batches(d_ids,16,selected)
@@ -206,6 +264,7 @@ def run(args):
         if next(donor.parameters()).dtype!=dtype or next(recipient.parameters()).dtype!=dtype:
             raise ValueError("unexpected loaded dtype")
         original = p.state_hash(recipient)
+        donor_original = p.state_hash(donor)
         report["device_names"] = [torch.cuda.get_device_name(torch.device(dev)) if torch.device(dev).type=="cuda"
                                   else "cpu" for dev in (args.donor_device,args.recipient_device)]
         dtop = p.score(donor,d_ids,16,batch_plan=d_plan)
@@ -229,8 +288,9 @@ def run(args):
         checkpoint("eligibility")
         if dtop_repeat!=dtop or base_repeat!=base or p.state_hash(recipient)!=original:
             raise RuntimeError("same-session baseline not reproducible")
-        if sum(eligible)<18:
-            raise RuntimeError("fewer than 18 fixed cases eligible in current session")
+        minimum = 85 if args.protocol=="d2" else 18
+        if sum(eligible)<minimum:
+            raise RuntimeError(f"fewer than {minimum} fixed cases eligible in current session")
         pairs = paired_layers(len(donor.model.layers),len(recipient.model.layers))
         dl,rl = sorted({d for d,_ in pairs}),[r for _,r in pairs]
         report["layer_pairs"] = pairs
@@ -238,10 +298,17 @@ def run(args):
         perm = np.random.default_rng(p.SEED).permutation(300)
         checkpoint("capture_donor_both_positions")
         donor_states = capture_positions(donor,[rows[i]["inputs"][0] for i in indices],dl)
+        if p.state_hash(donor)!=donor_original or model_id(dp)!=hashes["donor_sha256"]:
+            raise RuntimeError("donor changed during capture")
+        report["donor_unchanged"] = True
+        if torch.device(args.donor_device).type=="cuda":
+            report["donor_cuda_peak_bytes"] = torch.cuda.max_memory_allocated(torch.device(args.donor_device))
         del donor
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
         checkpoint("capture_recipient_both_positions")
         recipient_states = capture_positions(recipient,[rows[i]["inputs"][1] for i in indices],rl)
-        for position in ("subject","last"):
+        for position in (("last",) if args.protocol=="d2" else ("subject","last")):
             checkpoint("align_"+position)
             ds,rs = donor_states[position],recipient_states[position]
             desired,bases,diag = {},{},{}
@@ -258,15 +325,21 @@ def run(args):
             positions = [r["inputs"][1][1] if position=="subject" else len(r["inputs"][1][0])-1
                          for r in rows]
             shuffled = {r:np.roll(v,1,axis=0) for r,v in desired.items()}
-            for mode in ("full","projected"):
-                for variant,t in (("aligned",desired),("shuffled",shuffled)):
-                    arm = position+"_"+mode+"_"+variant
-                    checkpoint(arm)
-                    report["arms"][arm] = measure(recipient,r_ids,r_plan,selected,labels,
-                        positions=positions,targets=t,basis=bases if mode=="projected" else None)
-                    if p.state_hash(recipient)!=original:
-                        raise RuntimeError("online intervention modified weights")
-                    checkpoint(arm+"_complete")
+            if args.protocol=="d2":
+                variants = [("projected","aligned",desired),("full","aligned",desired)]
+                variants.extend(("projected",name,{r:v[ix] for r,v in desired.items()})
+                                for name,ix in permutations.items())
+            else:
+                variants = [(mode,variant,t) for mode in ("full","projected")
+                            for variant,t in (("aligned",desired),("shuffled",shuffled))]
+            for mode,variant,t in variants:
+                arm = position+"_"+mode+"_"+variant
+                checkpoint(arm)
+                report["arms"][arm] = measure(recipient,r_ids,r_plan,selected,labels,
+                    positions=positions,targets=t,basis=bases if mode=="projected" else None)
+                if p.state_hash(recipient)!=original:
+                    raise RuntimeError("online intervention modified weights")
+                checkpoint(arm+"_complete")
         after = measure(recipient,r_ids,r_plan,selected,labels)
         report["arms"]["restored_base"] = after
         if after!=base or p.state_hash(recipient)!=original:
@@ -275,18 +348,25 @@ def run(args):
         if not report["source_unchanged"]:
             raise RuntimeError("source changed")
         report["paired_eligible"] = {name:paired_metrics(base,v,eligible) for name,v in report["arms"].items()}
-        promising = []
-        for position in ("subject","last"):
-            for mode in ("full","projected"):
-                name = position+"_"+mode
-                a,b = (report["paired_eligible"][name+"_"+v] for v in ("aligned","shuffled"))
-                if a["hits"]-b["hits"]>=4 and a["median_margin_delta"]>0:
-                    promising.append(name)
-        report.update(status="DIAGNOSTIC_COMPLETE",promising_arms=promising)
+        if args.protocol=="d2":
+            result = confirmation_result(report["arms"],eligible)
+            report.update(status="D2_ONLINE_SUPPORTED" if result["supported"] else "D2_NOT_SUPPORTED",
+                          confirmation=result)
+        else:
+            promising = []
+            for position in ("subject","last"):
+                for mode in ("full","projected"):
+                    name = position+"_"+mode
+                    a,b = (report["paired_eligible"][name+"_"+v] for v in ("aligned","shuffled"))
+                    if a["hits"]-b["hits"]>=4 and a["median_margin_delta"]>0:
+                        promising.append(name)
+            report.update(status="DIAGNOSTIC_COMPLETE",promising_arms=promising)
     except Exception as exc:
         report.update(status="INCONCLUSIVE",reason=f"{type(exc).__name__}: {exc}")
         checkpoint("failed")
         raise
+    if torch.device(args.recipient_device).type=="cuda":
+        report["recipient_cuda_peak_bytes"] = torch.cuda.max_memory_allocated(torch.device(args.recipient_device))
     checkpoint("complete")
     print("D1_RESULT",report["status"],{a:(v["hits"],v["median_rank"],v["median_margin"])
         for a,v in report["arms"].items()},flush=True)
@@ -296,11 +376,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frozen-screen",required=True)
     parser.add_argument("--out",required=True)
+    parser.add_argument("--protocol",choices=["d1","d2"],default="d1")
     parser.add_argument("--compact-batches",action="store_true")
     parser.add_argument("--dtype",choices=["float32","bfloat16"],default="float32")
     parser.add_argument("--donor-device",default="cuda:0")
     parser.add_argument("--recipient-device",default="cuda:1")
-    run(parser.parse_args())
+    args = parser.parse_args()
+    if args.protocol=="d2" and (not args.compact_batches or args.dtype!="float32"):
+        parser.error("D2 requires compact fixed batches and FP32")
+    run(args)
 
 
 if __name__=="__main__":
