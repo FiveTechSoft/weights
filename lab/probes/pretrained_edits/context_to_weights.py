@@ -75,6 +75,14 @@ def prefix(entity, value):
     return f"\nThe registered color of {entity} is {value}.\n"
 
 
+def unrelated_names():
+    """Fixed word/letter pool, checked by complete-sentence tokenization."""
+    for base in ("Object", "Item", "Unit", "A", "B", "C"):
+        for letter in ("A", "B", "C", "X"):
+            for n in range(32):
+                yield base + (" " + letter)*n
+
+
 def fixture(tok):
     """Validate all templates before any inference. No score-based exclusions."""
     rows = []
@@ -91,9 +99,8 @@ def fixture(tok):
         if other is None:
             control_source = "extra"
             value = next(c for c in COLORS if c not in (a, b))
-            other = next(((e, value) for n in range(16)
-                          for e in ["Nox" + " vek"*n]
-                          if len(encode(tok, prefix(e, value))) == length), None)
+            other = next(((e, value) for e in unrelated_names()
+                          if e != entity and len(encode(tok, prefix(e, value))) == length), None)
         if other is None:
             raise ValueError(f"{entity}: no length-matched unrelated prefix in fixed pools")
         texts["unrelated"] = prefix(other[0], other[1])
