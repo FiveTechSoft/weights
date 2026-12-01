@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: imprint-real-pilot-${{ github.ref }}
   cancel-in-progress: true
@@ -48,9 +49,15 @@ jobs:
           pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-dev.txt
           pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6
-      - name: Run instrumented V2 full-pool pilot on CPU
+      - name: Fetch immutable completed V2 selection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --location --retry 2 --max-time 120 -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/FiveTechSoft/weights/actions/artifacts/15459720965/zip -o frozen-v2.zip
+          echo 'e07d9f5c152040dbe9f555b8b706436cb36625d6ea457f368eac7b7ffb8039fe  frozen-v2.zip' | sha256sum -c -
+      - name: Execute V2 frozen cohort with fresh model checks
         timeout-minutes: 25
-        run: python -u -m lab.probes.pretrained_edits.imprint_real_pilot --protocol v2 --donor-device cpu --recipient-device cpu --batch-size 16 --out lab/runs/imprint_real_pilot_v2
+        run: python -u -m lab.probes.pretrained_edits.imprint_real_pilot --protocol v2 --frozen-screen frozen-v2.zip --donor-device cpu --recipient-device cpu --batch-size 16 --out lab/runs/imprint_real_pilot_v2
       - name: Print final verdict and selection counts
         if: always()
         run: |
