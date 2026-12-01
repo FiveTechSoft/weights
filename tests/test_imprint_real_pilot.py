@@ -173,3 +173,48 @@ def test_interrupted_screen_saves_partial_not_selection(monkeypatch,tmp_path):
     saved = json.loads((tmp_path/"recipient_screen.json").read_text())
     assert not saved["complete"] and saved["predictions"] == [None,42]
     assert saved["completed"] == 1
+
+
+def test_original_batch_plan_preserves_exact_members_and_order():
+    ids = [[1,2], [3], [4,5], [6], [7,8], [9], [10,11]]
+    full = list(p.batches(ids,2))
+    assert full == [[0,2],[4,6],[1,3],[5]]
+    assert p.original_batches(ids,2,[6,1]) == [[4,6],[1,3]]
+    with pytest.raises(ValueError):
+        p.original_batches(ids,2,[1,1])
+
+
+def test_sparse_online_replay_leaves_companions_untouched():
+    from types import SimpleNamespace
+    class Core(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.layers = torch.nn.ModuleList([torch.nn.Identity()])
+            self.calls = []
+        def forward(self,input_ids,use_cache=False):
+            self.calls.append(input_ids.tolist())
+            return SimpleNamespace(last_hidden_state=self.layers[0](
+                torch.nn.functional.one_hot(input_ids,num_classes=16).float()))
+    class Model(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.anchor = torch.nn.Parameter(torch.zeros(1))
+            self.model = Core()
+            self.lm_head = torch.nn.Identity()
+    model = Model()
+    ids = [[1,2],[3,4],[5,6],[7,8],[9,10],[11,12]]
+    base = p.score(model,ids,3)
+    assert base == [2,4,6,8,10,12]
+    model.model.calls.clear()
+    plan = p.original_batches(ids,3,[2,0])
+    fixed = p.score(model,ids,3,batch_plan=plan)
+    assert fixed == [2,4,6,None,None,None]
+    assert model.model.calls == [ids[:3]]
+    # Deliberately reverse the order of target rows: target vector 0 belongs
+    # to pool row 2; vector 1 to pool row 0. Row 1 must remain unaffected.
+    desired = np.eye(16,dtype=np.float32)[[13,14]]
+    edited = p.score(model,ids,3,batch_plan=plan,positions=[1]*len(ids),
+                     targets={0:desired},target_rows=[2,0])
+    assert edited == [14,4,13,None,None,None]
+    assert p.score(model,ids,3,batch_plan=plan) == fixed
+    assert not model.model.layers[0]._forward_hooks
