@@ -50,6 +50,10 @@ def audit_a12(root):
             or not report["source_unchanged"] or not report["state_unchanged"]
             or report["source_sha256"]!=m.MODEL_SHA):
         raise ValueError("A12 evidence provenance mismatch")
+    if (m.sha(cache)!="96622e01a35955455de88a82ad44a4c8ec91182416d693984053c2fdd3e64599"
+            or m.sha(read(root/"evaluation.json"))!="707c9721f71a9e9a4fab4f9a57e069b51a846cf26dd751a29cf94ea65404761a"
+            or m.sha(report)!="6758647aa226b06080be5ac015d1b94cf46ab002c91e2fa6c3f6c6179fbd2fa0"):
+        raise ValueError("A12 evidence file digest mismatch")
     fixture=manifest["fixture"]
     ids={r["id"] for r in fixture if r["template"] in m.LEARNING}
     expected={(i,a) for i in ids for a in ("bare","A","B","neutral")}
@@ -258,6 +262,14 @@ def run(args):
         checkpoint("A3_selection_complete")
         print("C2W_A3_SELECTION",band,stats,flush=True)
         if band is not None:
+            checkpoint("A3_learning_diagnostics")
+            learn_diag=[]
+            for row,prior in zip(learn,selection):
+                result=evaluate(row,(band,),True)
+                if any(v!=prior["arms"][k] for k,v in result["arms"].items() if k in prior["arms"]):
+                    raise RuntimeError("learning selected-band replay drift")
+                learn_diag.append(result)
+                m.write(out/"learning_diagnostics.json",learn_diag)
             checkpoint("A3_diagnostic")
             confirm=[]
             for row in diagnostic:
