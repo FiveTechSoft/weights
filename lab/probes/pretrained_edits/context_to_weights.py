@@ -85,10 +85,17 @@ def fixture(tok):
         if len(lengths) != 1:
             raise ValueError(f"{entity}: unequal A/B/neutral prefix lengths {lengths}")
         length = lengths.pop()
-        other = next(((e, x, y) for e, x, y in FACTS if e != entity and x != a
-                      and y != b and len(encode(tok, prefix(e, x))) == length), None)
+        other = next(((e, x) for e, x, _ in FACTS if e != entity and x not in (a, b)
+                      and len(encode(tok, prefix(e, x))) == length), None)
+        control_source = "fixture"
         if other is None:
-            raise ValueError(f"{entity}: no length-matched unrelated prefix")
+            control_source = "extra"
+            value = next(c for c in COLORS if c not in (a, b))
+            other = next(((e, value) for n in range(16)
+                          for e in ["Nox" + " vek"*n]
+                          if len(encode(tok, prefix(e, value))) == length), None)
+        if other is None:
+            raise ValueError(f"{entity}: no length-matched unrelated prefix in fixed pools")
         texts["unrelated"] = prefix(other[0], other[1])
         pre = {arm: encode(tok, texts[arm]) for arm in ARMS}
         for name, template in TEMPLATES.items():
@@ -116,6 +123,7 @@ def fixture(tok):
                 raise ValueError("color label collision")
             rows.append(dict(id=f"{entity}-{name}", entity=entity, template=name, question=question,
                              expected_A=a, expected_B=b, unrelated_entity=other[0],
+                             unrelated_value=other[1], unrelated_source=control_source,
                              prefix_texts=texts, prefix_ids=pre, suffix_ids=suffix,
                              inputs=inputs, labels=labels))
     if len(rows) != 120 or len({r["id"] for r in rows}) != 120:
