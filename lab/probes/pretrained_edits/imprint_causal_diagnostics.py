@@ -19,6 +19,7 @@ from engine.imprint_alignment import fit_alignment, paired_layers
 from engine.imprint_subspace import image_basis
 from engine.repair_patch import model_id
 from lab.probes.pretrained_edits import imprint_real_pilot as p
+from lab.probes.pretrained_edits import imprint_d3
 
 
 def development_targets(rows, pd, pr, sel, n=20):
@@ -89,6 +90,27 @@ def confirmation_result(arms,eligible):
                  and metrics["median_margin_delta"]>0
                  and all(v["net"]>=10 and v["exact_mcnemar_p"]<=.025 for v in comparisons.values()))
     return dict(supported=supported,primary=metrics,comparisons=comparisons)
+
+
+def d3_result(arms,eligible,labels,permutation):
+    base = arms["base"]
+    candidate = arms["last_projected_centered_aligned"]
+    metrics = paired_metrics(base,candidate,eligible)
+    comparisons = {name:paired_control(candidate,arms["last_projected_"+name],eligible)
+                   for name in ("centered_shuffled","recipient_mean")}
+    supported = (sum(eligible)>=60 and metrics["hits"]>=14
+                 and metrics["median_margin_delta"]>0
+                 and all(v["net"]>=8 and v["exact_mcnemar_p"]<=.025 for v in comparisons.values()))
+    strata = {}
+    for lo,hi in ((2,5),(6,10),(11,50),(51,float("inf"))):
+        mask = [keep and lo<=v["rank"]<=hi for keep,v in zip(eligible,base["rows"])]
+        strata[f"{lo}-{hi}"] = dict(total=sum(mask),hits={name:sum(keep and row["correct"]
+            for keep,row in zip(mask,arm["rows"])) for name,arm in arms.items()})
+    swapped = {name:sum(keep and v["prediction"]==labels[j]
+                        for keep,v,j in zip(eligible,arm["rows"],permutation))
+               for name,arm in arms.items()}
+    return dict(supported=supported,primary=metrics,comparisons=comparisons,
+                rank_strata=strata,swapped_answer_hits=swapped)
 
 
 def compact_plan(ids, selected, batch_size=16):
@@ -236,7 +258,18 @@ def run(args):
                     trust_remote_code=False) for path in (dp,rp)]
         rows = p.prepare(json.loads(data.read_text(encoding="utf-8")),toks,max_rows=None)
         pd,pr,sel,_ = p.frozen_selection(args.frozen_screen,rows,hashes,16)
-        selected = confirmation_targets(rows,pd,pr,sel) if args.protocol=="d2" else development_targets(rows,pd,pr,sel)
+        calibration = []
+        if args.protocol=="d3":
+            previous = set(i for group in sel.values() for i in group)
+            previous.update(development_targets(rows,pd,pr,sel))
+            previous.update(confirmation_targets(rows,pd,pr,sel))
+            selected,calibration,d3_permutation = imprint_d3.cohort(rows,pd,pr,previous)
+            report["calibration_case_ids"] = [rows[i]["case_id"] for i in calibration]
+            report["control_permutations"] = {"relation_shuffled":d3_permutation.tolist()}
+            report["control_answer_collisions"] = {"relation_shuffled":0}
+            report["case_sha256"] = imprint_d3.CASE_SHA
+        else:
+            selected = confirmation_targets(rows,pd,pr,sel) if args.protocol=="d2" else development_targets(rows,pd,pr,sel)
         report["case_ids"] = [rows[i]["case_id"] for i in selected]
         report["relations"] = [rows[i]["relation"] for i in selected]
         if args.protocol=="d2":
@@ -254,7 +287,8 @@ def run(args):
         p.write(out/"evaluation.json",dict(selected=selected,rows=[rows[i] for i in selected],
                 anchors=[rows[i] for i in sel["anchors"]],
                 holdout=[rows[i] for i in sel["alignment_holdout"]],
-                donor_batches=d_plan,recipient_batches=r_plan))
+                donor_batches=d_plan,recipient_batches=r_plan,
+                calibration=[rows[i] for i in calibration]))
         checkpoint("load")
         donor,recipient = load(dp,args.donor_device),load(rp,args.recipient_device)
         if donor.config.model_type!="llama" or recipient.config.model_type!="qwen2":
@@ -286,13 +320,13 @@ def run(args):
         checkpoint("eligibility")
         if dtop_repeat!=dtop or base_repeat!=base or p.state_hash(recipient)!=original:
             raise RuntimeError("same-session baseline not reproducible")
-        minimum = 85 if args.protocol=="d2" else 18
+        minimum = {"d1":18,"d2":85,"d3":60}[args.protocol]
         if sum(eligible)<minimum:
             raise RuntimeError(f"fewer than {minimum} fixed cases eligible in current session")
         pairs = paired_layers(len(donor.model.layers),len(recipient.model.layers))
         dl,rl = sorted({d for d,_ in pairs}),[r for _,r in pairs]
         report["layer_pairs"] = pairs
-        indices = sel["anchors"]+sel["alignment_holdout"]+selected
+        indices = sel["anchors"]+sel["alignment_holdout"]+selected+calibration
         perm = np.random.default_rng(p.SEED).permutation(300)
         checkpoint("capture_donor_both_positions")
         donor_states = capture_positions(donor,[rows[i]["inputs"][0] for i in indices],dl)
@@ -306,15 +340,21 @@ def run(args):
             torch.cuda.empty_cache()
         checkpoint("capture_recipient_both_positions")
         recipient_states = capture_positions(recipient,[rows[i]["inputs"][1] for i in indices],rl)
-        for position in (("last",) if args.protocol=="d2" else ("subject","last")):
+        for position in (("last",) if args.protocol in ("d2","d3") else ("subject","last")):
             checkpoint("align_"+position)
             ds,rs = donor_states[position],recipient_states[position]
-            desired,bases,diag = {},{},{}
+            desired,bases,diag,d3_targets = {},{},{},{}
             for d,r in pairs:
                 a = fit_alignment(ds[d][:300],rs[r][:300],rank=128)
                 sh = fit_alignment(ds[d][:300],rs[r][:300][perm],rank=128)
                 y = rs[r][300:350]
-                desired[r] = a.map_full(ds[d][350:])
+                end = 350+len(selected)
+                desired[r] = a.map_full(ds[d][350:end])
+                if args.protocol=="d3":
+                    for name,v in imprint_d3.relation_targets(desired[r],a.map_full(ds[d][end:]),
+                            rs[r][end:],report["relations"],[rows[i]["relation"] for i in calibration],
+                            d3_permutation).items():
+                        d3_targets.setdefault(name,{})[r] = v
                 bases[r] = image_basis(a.right)
                 diag[str(r)] = dict(**a.diagnostics,
                     holdout_rmse=float(np.sqrt(np.mean((a.map_full(ds[d][300:350])-y)**2))),
@@ -323,7 +363,9 @@ def run(args):
             positions = [r["inputs"][1][1] if position=="subject" else len(r["inputs"][1][0])-1
                          for r in rows]
             shuffled = {r:np.roll(v,1,axis=0) for r,v in desired.items()}
-            if args.protocol=="d2":
+            if args.protocol=="d3":
+                variants = [("projected",name,t) for name,t in d3_targets.items()]
+            elif args.protocol=="d2":
                 variants = [("projected","aligned",desired),("full","aligned",desired)]
                 variants.extend(("projected",name,{r:v[ix] for r,v in desired.items()})
                                 for name,ix in permutations.items())
@@ -346,7 +388,11 @@ def run(args):
         if not report["source_unchanged"]:
             raise RuntimeError("source changed")
         report["paired_eligible"] = {name:paired_metrics(base,v,eligible) for name,v in report["arms"].items()}
-        if args.protocol=="d2":
+        if args.protocol=="d3":
+            result = d3_result(report["arms"],eligible,labels,d3_permutation)
+            report.update(status="D3_ONLINE_SUPPORTED" if result["supported"] else "D3_NOT_SUPPORTED",
+                          confirmation=result)
+        elif args.protocol=="d2":
             result = confirmation_result(report["arms"],eligible)
             report.update(status="D2_ONLINE_SUPPORTED" if result["supported"] else "D2_NOT_SUPPORTED",
                           confirmation=result)
@@ -374,14 +420,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frozen-screen",required=True)
     parser.add_argument("--out",required=True)
-    parser.add_argument("--protocol",choices=["d1","d2"],default="d1")
+    parser.add_argument("--protocol",choices=["d1","d2","d3"],default="d1")
     parser.add_argument("--compact-batches",action="store_true")
     parser.add_argument("--dtype",choices=["float32","bfloat16"],default="float32")
     parser.add_argument("--donor-device",default="cuda:0")
     parser.add_argument("--recipient-device",default="cuda:1")
     args = parser.parse_args()
-    if args.protocol=="d2" and (not args.compact_batches or args.dtype!="float32"):
-        parser.error("D2 requires compact fixed batches and FP32")
+    if args.protocol in ("d2","d3") and (not args.compact_batches or args.dtype!="float32"):
+        parser.error("D2/D3 require compact fixed batches and FP32")
     run(args)
 
 
