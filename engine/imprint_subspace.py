@@ -4,7 +4,6 @@ This is a numerical primitive, not a behavioral guarantee. Use the actual
 recipient activation at intervention time; do not zero its orthogonal complement.
 """
 import numpy as np
-import torch
 
 
 def image_basis(right):
