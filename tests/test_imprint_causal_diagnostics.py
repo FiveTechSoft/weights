@@ -94,3 +94,19 @@ def test_projected_online_hook_preserves_non_target_rows_and_current_complement(
     assert p.score(model,ids,3,batch_plan=plan)==[2,3,4]
     assert p.state_hash(model)==before
     assert not model.model.layers[0]._forward_hooks
+
+
+def test_paired_metrics_keep_fixed_mask_and_measure_per_row_delta():
+    base = dict(rows=[dict(correct=False,margin=-5.),dict(correct=False,margin=-1.),
+                      dict(correct=True,margin=3.)])
+    arm = dict(rows=[dict(correct=True,margin=2.),dict(correct=False,margin=-2.),
+                     dict(correct=False,margin=-99.)])
+    assert d.paired_metrics(base,arm,[True,True,False]) == dict(
+        total=2,hits=1,gained=1,lost=0,median_margin_delta=3.,
+        margin_delta=[7.,-1.,None])
+    all_rows = d.paired_metrics(base,arm,[True,True,True])
+    assert all_rows["lost"]==1 and all_rows["total"]==3
+    with pytest.raises(ValueError):
+        d.paired_metrics(base,arm,[False,False,False])
+    with pytest.raises(ValueError):
+        d.paired_metrics(base,arm,[True])
