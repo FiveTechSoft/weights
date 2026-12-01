@@ -139,3 +139,56 @@ def test_dual_capture_equals_two_separate_real_architecture_captures(family):
             np.testing.assert_array_equal(both[position][layer],expected[layer])
     assert p.state_hash(model)==before
     assert not any(block._forward_hooks for block in model.model.layers)
+
+
+def test_d2_control_permutations_preserve_relation_only_for_matched_control():
+    relations = [f"r{i}" for i in range(10)]*10
+    controls = d.relation_controls(relations)
+    for indices in controls.values():
+        assert sorted(indices.tolist())==list(range(100))
+        assert not np.any(indices==np.arange(100))
+    assert all(relations[i]==relations[j] for i,j in enumerate(controls["relation_shuffled"]))
+    assert all(relations[i]!=relations[j] for i,j in enumerate(controls["global_shuffled"]))
+    with pytest.raises(ValueError):
+        d.relation_controls(relations[:-1])
+
+
+def test_d2_gate_requires_absolute_recovery_paired_control_and_margin():
+    def arm(hits,margin):
+        return dict(rows=[dict(correct=i in hits,margin=margin) for i in range(100)])
+    base = arm(set(),-2.)
+    candidate = arm(set(range(20)),-1.)
+    control = arm(set(range(5)),-3.)
+    arms = {"base":base,"last_projected_aligned":candidate,
+            "last_projected_global_shuffled":control,"last_projected_relation_shuffled":control}
+    result = d.confirmation_result(arms,[True]*100)
+    assert result["supported"]
+    assert result["comparisons"]["relation_shuffled"]["wins"]==15
+    assert result["comparisons"]["relation_shuffled"]["exact_mcnemar_p"]==2/2**15
+    arms["last_projected_relation_shuffled"] = arm(set(range(15)),-3.)
+    assert not d.confirmation_result(arms,[True]*100)["supported"]
+    arms["last_projected_relation_shuffled"] = control
+    arms["last_projected_aligned"] = arm(set(range(20)),-3.)
+    assert not d.confirmation_result(arms,[True]*100)["supported"]
+    assert not d.confirmation_result(arms,[True]*84+[False]*16)["supported"]
+
+
+def test_d2_selection_excludes_d1_and_checks_case_identity(monkeypatch):
+    import hashlib
+    import json
+    rels = sorted(p.V2_TARGET_REL)[:10]
+    rows = [dict(relation=r,labels=[1,2],case_id=i*20+j)
+            for i,r in enumerate(rels) for j in range(20)]
+    pd = [1]*len(rows)
+    pr = [0]*len(rows)
+    sel = dict(targets=[0],anchors=[20],background=[40])
+    d1 = d.development_targets(rows,pd,pr,sel)
+    expected = d.development_targets(rows,pd,pr,dict(sel,d1=d1),n=100)
+    case_sha = hashlib.sha256(json.dumps([rows[i]["case_id"] for i in expected],
+                               separators=(",",":")).encode()).hexdigest()
+    monkeypatch.setattr(d,"D2_CASE_SHA",case_sha)
+    assert d.confirmation_targets(rows,pd,pr,sel)==expected
+    assert not set(expected).intersection(d1+[0,20,40])
+    monkeypatch.setattr(d,"D2_CASE_SHA","0"*64)
+    with pytest.raises(ValueError,match="case identity"):
+        d.confirmation_targets(rows,pd,pr,sel)
