@@ -79,3 +79,34 @@ def test_rollback_on_later_capture_failure():
     with pytest.raises(RuntimeError, match="capture failed"):
         apply_trajectory(weights, targets, bg, fail, lam=0, beta=1)
     assert all(torch.count_nonzero(w) == 0 for w in weights.values())
+
+
+def test_capture_order_positions_and_hook_cleanup():
+    from engine.imprint_capture import capture_layer, subject_position
+
+    def tokenizer(text, **_):
+        return {"input_ids": list(range(len(text))),
+                "offset_mapping": [(i, i+1) for i in range(len(text))]}
+
+    ids, pos = subject_position(tokenizer, "", "ab", "c")
+    assert pos == 2 and ids == [0, 1, 2, 3]
+    with pytest.raises(ValueError, match="position-zero"):
+        subject_position(tokenizer, "", "a", "c", prefix="")
+
+    class Block(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.mlp = torch.nn.Module()
+            self.mlp.down_proj = torch.nn.Linear(1, 1, bias=False)
+            with torch.no_grad():
+                self.mlp.down_proj.weight.fill_(2.)
+
+        def forward(self, x):
+            return x + self.mlp.down_proj(x)
+
+    block = Block()
+    rows = [([1, 2, 3], 1), ([5, 6], 0), ([7, 8, 9], 2)]
+    keys, states = capture_layer(lambda ids: block(ids.float().unsqueeze(-1)), block, rows)
+    np.testing.assert_array_equal(keys[:, 0], [2, 5, 9])
+    np.testing.assert_array_equal(states[:, 0], [6, 15, 27])
+    assert not block._forward_hooks and not block.mlp.down_proj._forward_pre_hooks
