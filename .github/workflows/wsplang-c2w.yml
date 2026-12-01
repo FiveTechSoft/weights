@@ -6,6 +6,9 @@ on:
       - 'lab/probes/pretrained_edits/context_to_weights_a3.py'
       - 'lab/probes/pretrained_edits/context_to_weights_b1.py'
       - 'lab/probes/pretrained_edits/context_to_weights_b2.py'
+      - 'lab/probes/pretrained_edits/context_to_weights_b3.py'
+      - 'tests/test_context_to_weights_b3.py'
+      - 'scripts/run_c2w_b3_local.ps1'
       - 'tests/test_context_to_weights_b2.py'
       - 'scripts/run_c2w_b2_local.ps1'
       - 'tests/test_context_to_weights_b1.py'
@@ -39,7 +42,7 @@ jobs:
       - name: Tiny random Qwen and fixture tests
         run: |
           ruff check lab/probes/pretrained_edits/context_to_weights*.py tests/test_context_to_weights*.py
-          python -m pytest -q tests/test_context_to_weights.py tests/test_context_to_weights_a3.py tests/test_context_to_weights_b1.py tests/test_context_to_weights_b2.py
+          python -m pytest -q tests/test_context_to_weights.py tests/test_context_to_weights_a3.py tests/test_context_to_weights_b1.py tests/test_context_to_weights_b2.py tests/test_context_to_weights_b3.py
       - name: Real pinned tokenizer preflight only (no pretrained weights)
         run: |
           python - <<'PY'
@@ -61,6 +64,10 @@ jobs:
           from lab.probes.pretrained_edits import context_to_weights_b2 as b2
           indices=[b2.entity_index(tok,r) for r in rows if r["template"] in ("L1","L2","D1","D2")]
           assert len(indices)==40
+          from lab.probes.pretrained_edits import context_to_weights_b3 as b3
+          positions=[b3.color_index(r) for r in rows]
+          assert len(positions)==120
+          print("C2W_B3_COLOR_INDICES",positions,flush=True)
           print("C2W_B2_ENTITY_INDICES",indices,flush=True)
           print("C2W_PREFIX_LENGTHS",[(r["entity"],len(r["prefix_ids"]["A"])) for r in rows if r["template"]=="L1"])
           PY
