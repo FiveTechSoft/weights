@@ -136,7 +136,7 @@ def main():
                 repair_patch.clone_model(args.model, dest)
                 session = repair_patch.PatchSession(args.model, dest,
                     {"max_modified_weights": weight.numel()})
-                row["edits"] = [session.apply(arm_dir / "patches" / f)
+                row["edits"] = [session.apply(arm_dir / f)
                                 for f in files]
                 # Reload without hooks. Original remains unchanged.
                 reloaded = Decoder(dest, args.device)
