@@ -201,6 +201,8 @@ def run(args):
         eval_rel = [rows[i]["relation"] for i in selected]
         cal_rel = [rows[i]["relation"] for i in groups["calibration"]]
         plan = d.compact_plan(ids,selected)
+        report["batch_plan"] = plan
+        report["case_ids"] = [rows[i]["case_id"] for i in selected]
         positions = [len(v)-1 for v in ids]
         base = d.measure(model,ids,plan,selected,labels)
         report["arms"]["base"]=base
@@ -266,6 +268,12 @@ def run(args):
         if restored!=base or not report["source_unchanged"] or not report["state_unchanged"]:
             raise RuntimeError("recipient changed")
         report["result"]=summarize(report["arms"],eligible,preserve)
+        report["per_relation"] = {rel: {name: dict(
+            target_hits=sum(keep and rr==rel and v["correct"] for keep,rr,v in zip(eligible,eval_rel,arm["rows"])),
+            target_total=sum(keep and rr==rel for keep,rr in zip(eligible,eval_rel)),
+            preserved=sum(keep and rr==rel and v["correct"] for keep,rr,v in zip(preserve,eval_rel,arm["rows"])),
+            preserve_total=sum(keep and rr==rel for keep,rr in zip(preserve,eval_rel)))
+            for name,arm in report["arms"].items()} for rel in RELATIONS}
         report["status"]="D4_ONLINE_SUPPORTED" if report["result"]["supported"] else "D4_NOT_SUPPORTED"
         if torch.device(args.device).type=="cuda":
             report["cuda_peak_bytes"]=torch.cuda.max_memory_allocated(torch.device(args.device))
