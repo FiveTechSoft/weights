@@ -295,3 +295,51 @@ def test_d4_gate_requires_recovery_retention_and_output_control():
     arms["relation_pca"]=candidate
     arms["logit_relation"]=arm(15)
     assert not imprint_d4.summarize(arms,eligible,preserve)["supported"]
+
+
+def test_d5_bounded_strength_preserves_complement_and_zero():
+    from engine.imprint_subspace import projected_state
+    from lab.probes.pretrained_edits import imprint_d5
+    h = torch.tensor([[2.,3.,4.],[5.,6.,7.]])
+    t = torch.tensor([[10.,20.,30.],[10.,20.,30.]])
+    q = torch.tensor([[1.],[0.],[0.]])
+    torch.testing.assert_close(projected_state(h,t,q,strength=[0.,.5]),
+                               torch.tensor([[2.,3.,4.],[7.5,6.,7.]]))
+    torch.testing.assert_close(projected_state(h,t,q,strength=[1.,1.]),projected_state(h,t,q),rtol=0,atol=0)
+    with pytest.raises(ValueError):
+        projected_state(h,t,q,strength=[0.,1.1])
+    np.testing.assert_array_equal(imprint_d5.strengths(("confidence",.5),[0.,1.,3.]),[.5,.25,.125])
+    with pytest.raises(ValueError):
+        imprint_d5.strengths(("confidence",.5),[-1.])
+
+
+def test_d5_selection_uses_preservation_constraint_and_fixed_ties():
+    from lab.probes.pretrained_edits import imprint_d5 as m
+    def arm(recovered,lost):
+        hits = set(range(recovered))|set(range(60+lost,120))
+        return dict(rows=[dict(correct=i in hits,margin=1. if i in hits else (-1. if recovered else -2.))
+                          for i in range(120)])
+    base = arm(0,0)
+    arms = {m.name(policy):base for policy in m.POLICIES}
+    arms["constant_1"]=arm(40,4)
+    arms["constant_0.5"]=arm(20,1)
+    arms["confidence_1"]=arm(20,1)
+    eligible = [True]*60+[False]*60
+    preserve = [False]*60+[True]*60
+    assert m.select_policy(base,arms,eligible,preserve)[0]==("constant",.5)
+    assert m.select_policy(base,{k:base for k in arms},eligible,preserve)[0]==("zero",0.)
+
+
+def test_d5_joint_utility_requires_superior_control_and_retention():
+    from lab.probes.pretrained_edits import imprint_d5 as m
+    def arm(recovered,lost):
+        hits = set(range(recovered))|set(range(120+lost,240))
+        return dict(rows=[dict(correct=i in hits,margin=1. if i in hits else (-1. if recovered else -2.))
+                          for i in range(240)])
+    base = arm(0,0)
+    candidate = arm(36,2)
+    eligible = [True]*120+[False]*120
+    preserve = [False]*120+[True]*120
+    assert m.verdict(base,candidate,arm(15,2),eligible,preserve)["supported"]
+    assert not m.verdict(base,candidate,arm(30,2),eligible,preserve)["supported"]
+    assert not m.verdict(base,arm(36,7),arm(15,2),eligible,preserve)["supported"]
