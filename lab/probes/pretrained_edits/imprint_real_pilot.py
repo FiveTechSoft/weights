@@ -105,11 +105,16 @@ def device(model):
 
 @torch.inference_mode()
 def score(model, ids, batch_size, *, positions=None, targets=None, progress=None,
-          batch_plan=None, target_rows=None, preserve_basis=None, logit_observer=None):
+          batch_plan=None, target_rows=None, preserve_basis=None, logit_observer=None, project_strength=None):
     """Full-vocabulary greedy, optionally replace subject states online."""
     pred = [None]*len(ids)
     lookup = {} if targets is None else {i:j for j,i in enumerate(
         range(len(ids)) if target_rows is None else target_rows)}
+    if project_strength is not None:
+        project_strength = np.asarray(project_strength,dtype=np.float64)
+        if (targets is None or preserve_basis is None or project_strength.shape!=(len(lookup),)
+                or not np.isfinite(project_strength).all() or np.any((project_strength<0)|(project_strength>1))):
+            raise ValueError("invalid project_strength")
     for ix in batches(ids, batch_size) if batch_plan is None else batch_plan:
         tokens = torch.tensor([ids[i] for i in ix], device=device(model))
         handles = []
@@ -128,7 +133,8 @@ def score(model, ids, batch_size, *, positions=None, targets=None, progress=None
                                                   dtype=torch.float64 if preserve_basis is not None else h.dtype)
                         if preserve_basis is not None:
                             basis = torch.as_tensor(preserve_basis[layer],device=h.device,dtype=torch.float64)
-                            desired = projected_state(h[row,pos],desired,basis)
+                            desired = projected_state(h[row,pos],desired,basis,
+                                strength=None if project_strength is None else project_strength[wanted])
                         updated[row, pos] = desired
                         return (updated, *output[1:]) if isinstance(output, tuple) else updated
                     return replace
