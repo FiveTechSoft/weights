@@ -414,7 +414,7 @@ NLL near ln 65. For language-model behaviour use `lab/verify_llmness.py`, calibr
 
 ## 🧠 WSP-Lang
 
-A declarative language for weight-space experiments (runtime version 0.8.0; 0.8 adds `edit_column` / `edit_neurons`
+A declarative language for weight-space experiments (runtime version 0.8.3; 0.8 adds `edit_column` / `edit_neurons`
 with a structural same-norm placebo and a parameter budget, `.weightpatch.json` patches with `apply_patch` /
 `rollback_last` / `list_patches` / `commit_manifest`, and `ternary_survival`; see `docs/wsplang_0.8_spec.md`). Steps cover:
 - inspection: `peek`, `semantic_map`;
@@ -423,6 +423,8 @@ with a structural same-norm placebo and a parameter budget, `.weightpatch.json` 
 - measurement of edits under quantisation: `ternary_survival` (0.8); ternary NanoWSP checkpoints: `ternarize`, `imprint_ternary` (0.8.1, results §45.25);
 - **benchmarks as a section of the language (0.8.1):** `bench_run suite=dev-2048|dev-8192|sealed-N|nanowsp-wspx` (standard suites shipped in `engine/bench_suites/`, digest-verified; mandatory identity: served model sha, control vector / LoRA sha, binary sha, suite sha; optional `provenance=` verified against the served sha so a WSP-Lang-generated model is recorded as base@sha + patches; model classes `llm-chat-think` / `llm-chat` / `nanowsp`, the last run in-process), `bench_compare` (paired item by item, exact binomial on both graders, same-norm placebo, noise band from the base run twice, preservation battery; verdict "improves / harms / same" only for an edit against its own base, "two models" otherwise), `bench_table` (registry `lab/runs/bench/index.json` → [`docs/wsplang_benchmarks.md`](docs/wsplang_benchmarks.md)); `evaluate_benchmark` now goes through the same path. Rule and format: [`docs/wsplang_0.8_bench_addendum.md`](docs/wsplang_0.8_bench_addendum.md);
 - weight diffs: `delta_stats`, `delta_signature`, `delta_compare`, `model_report`, `delta_to_lora` (a fine-tune's change as a reusable LoRA adapter, local or from the hub, with a transfer verdict); `adapter_report` (0.8.2: a PEFT LoRA repo read from its factors alone, with the base's row blocks by HTTP range; where and how large, not what it does);
+- quantisation: `quantize` (0.8.3: extreme quantisation via `llama-quantize` + `llama-imatrix`, calibration WikiText-2 train, `imatrix=auto`; manifest of provenance (sha in/out, bits/weight, caveats of requant from Q6_K), an op that writes a NEW file, never the input; `bench_run provenance=` links the quantised model back to its base);
+- native linking (WSP-Lang 0.9, 2026-11-30, `engine/native_linker.py`): compiles disjoint algebraic units into a pinned decoder with staged coordinates, exact fingerprint checks and full-vocabulary acceptance, plus exact replay from the pinned CI artifact and the original checkpoint (A+B+NERAL: three skills on Qwen2.5-0.5B, 214/214 task hits, ≤2pp prose loss (0.39 pp); the separate runtime job passed 1017 tests, 28 skipped, 214 subtests, 79.89 % coverage);
 - steering: `contrast_vector` (a llama.cpp control vector from two sets of answers, with a same-norm placebo);
 - behavioural evaluation: `evaluate_benchmark` against a running server.
 

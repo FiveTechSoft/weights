@@ -45,5 +45,5 @@ A continuación se detalla la batería de los **23 pares sintéticos programados
 * **Interferencia Cruzada entre Temáticas:** **0.0%** (Cero distorsión destructiva)
 * **Tiempo de Síntesis en CPU:** **154.29 ms**
 * **Operador Matemático Empleado:** Inversión simultánea de la matriz de Gram $(K^T K + \lambda I)^{-1}$ en el espacio FFN de 512 dimensiones.
-* **Checkpoint SafeTensors:** [`data/nanowsp3_weights.safetensors`](../data/nanowsp3_weights.safetensors)
+* **Checkpoint SafeTensors:** `data/nanowsp3_weights.safetensors` — **no está en el repositorio** (artefacto generado localmente; no commiteado)
 * **Reporte Criptográfico:** [`rig_runs/nanowsp3_thematic_benchmark_report.json`](../rig_runs/nanowsp3_thematic_benchmark_report.json)

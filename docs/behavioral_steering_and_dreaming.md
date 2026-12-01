@@ -108,7 +108,7 @@ The complete intervention is expressed declaratively in [`programs/dreaming_cova
 
 ```json
 {
-  "base": "C:\\Users\\Anto\\llamacpp\\mimo-v2.6-distill-qwen-9b-Q6_K.gguf",
+  "base": "<path-to-model>/mimo-v2.6-distill-qwen-9b-Q6_K.gguf",
   "ops": [
     {
       "type": "scale-cols",
@@ -123,7 +123,7 @@ The complete intervention is expressed declaratively in [`programs/dreaming_cova
       "scale": 0.25
     }
   ],
-  "out": "C:\\weights\\served\\mimo-evil.gguf"
+  "out": "<path-to-out>/mimo-evil.gguf"
 }
 ```
 

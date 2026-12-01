@@ -327,6 +327,26 @@ etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/
 
 **Estado** — published
 
+### P13 — WSP-Lang 0.8.x: ediciones estructurales, benchmarks, ternario, model_report y quantize
+
+**QUÉ** — Se añadió progresivamente al runtime (`engine/wsplang.py`): (0.8) `edit_column`/`edit_neurons` (una matriz, una o pocas columnas, placebo estructural de misma norma obligatorio, `budget_params` que aborta antes de escribir, informe, manifiesto y programa GGUF), patches `.weightpatch.json` con `apply_patch` / `rollback_last` / `list_patches` / `commit_manifest`, y `ternary_survival`; (0.8.1) benchmarks como sección del lenguaje (suites `dev-2048` / `dev-8192` / `sealed-N` / `nanowsp-wspx` en `engine/bench_suites/`, `bench_run` / `bench_compare` / `bench_table`, `evaluate_benchmark` por la misma ruta) y escritura ternaria (`ternarize`, `imprint_ternary`); (0.8.2) `model_report` lee GGUF directamente (`engine/gguf_reader.py`) y `adapter_report` (PEFT LoRA leído solo por sus factores, bloques de fila por HTTP range); (0.8.3) op `quantize` — cuantización extrema vía `llama-quantize` + `llama-imatrix` (calibración WikiText-2 train), manifiesto de procedencia (sha in/out, bits/weight, caveats de requant desde Q6_K) y `bench_run provenance=` que enlaza el modelo cuantizado a su base.
+
+**PARA QUÉ** — La edición estructural replica el Edit Exp 8 de MIT byte a byte; los benches permiten veredictos pareados comparables entre suites; la lectura de GGUF y LoRA sin base habilita informes sin cargar el modelo; la cuantización extrema mide qué pasa a 2 bits con una edición (row 53, en ejecución).
+
+**QUÉ SE OBTIENE** — Spec canónica `docs/wsplang_specification.md` en versión 0.8.3 con test comparativo (`tests/test_wsplang_spec.py`); suite de tests del runtime: 157 en verde (1 skip); smoke real de `quantize` sobre el 0.8B (Q6_K→Q2_K, manifest escrito); SenseNova-Loop-9B reportado vía GGUF (cos 0.95-0.99, 14-32% de cambio relativo por matriz; results §45.33); trabajo en ejecución: cadena de cuantización del 9B (lab/runs/quant/chain.sh; fila 53).
+
+**Estado** — published
+
+### P14 — WSP-Lang 0.9 preserving alpha: native linking verificado y replay exacto
+
+**QUÉ** — Se añadió el linker nativo (`engine/native_linker.py`, `engine/native_link_replay.py`, `engine/preserving.py`, `engine/response_probe.py`): compilación de unidades algorítmicas disjuntas en un decoder pineado (max 1 unidad por par discovery/acceptance por capa), stage-by-stage patchs, checks de fingerprint por etapa y final, y replay byte-exact de las patches aceptadas desde el artefacto de CI pineado y el checkpoint original. CI: `.github/workflows/wsplang-native-linker.yml` (linkear + acceptance) y `.github/workflows/wsplang-native-link-replay.yml` (replay exacto).
+
+**PARA QUÉ** — Transferir capacidades adaptadas preservando preservación exacta (scope declarado) con un pipeline reproducible, sin backprop de LLM ni coprocesador de inferencia.
+
+**QUÉ SE OBTIENE** — Primera aceptación conjunta: tres skills (Repair A, Repair B, NERAL) sobre Qwen2.5-0.5B, modelo pineado en sha256 9f44dc…; tarea fresca 214/214 en candidato vs 0/214 base y 0/214 placebo; retención ≤2pp (0.39pp en 512 ventanas de prosa); 27 unidades disjuntas / 72,553 coordenadas (budget 100,000); el job runtime separado pasó 1017 tests (28 skip, 214 subtests, 79.89 % cobertura). Registrado en `lab/probes/pretrained_edits/LINK_RESULTS.md`. Es un resultado de tres skills, no una afirmación general de preservación; multi-skill y preservación más amplia siguen como puertas separadas (PRs #15-#18, pendientes/draft).
+
+**Estado** — published
+
 ## Reglas
 
 1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).

@@ -1,0 +1,47 @@
+{
+  "patient": "lab/nanowsp/evaluation/cosine/reference_final.safetensors",
+  "corpus": "lab/data/shakespeare_char/input.txt",
+  "eval_chars": 8000,
+  "L1": {
+    "nll": 1.9227,
+    "ppl": 6.839,
+    "unigram_entropy": 3.3685,
+    "baseline_order": 3,
+    "baseline_nll": 2.3857,
+    "verdict": "PASSES",
+    "ngram_ladder_nll": {
+      "1": 3.4327,
+      "2": 2.5932,
+      "3": 2.3857,
+      "4": 2.0952,
+      "5": 2.0816
+    }
+  },
+  "L2_long_context": {
+    "short": 8,
+    "long": 64,
+    "n": 2000,
+    "mean_gain_nats": 0.0962,
+    "ci95_low": 0.063,
+    "ci95_high": 0.1276,
+    "verdict": "PASSES"
+  },
+  "GEN": {
+    "sample": "ORCANUS:\nBithon y te louche estast add I tourearry\nThare givinte he m hean the stepheaste. se yit t\nat ourye ait pppptitit imalimonaly:\nThop st oorpe we, moren in I ourcougn t t\nS an strupeluchit. fo ",
+    "greedy_sample": "ORCA:\nWe tarenonone t t thene'e'e t t t.\nThoure'st twe t twakUClele t to teakele t t:\nThen thake t t",
+    "distinct_3grams_ratio": 0.792,
+    "letters_space_share": 0.98,
+    "known_word_rate": 0.273,
+    "n_words": 44,
+    "verdict": "FAILS"
+  },
+  "L3_icl": {
+    "n": 200,
+    "acc_with_binding": 0.105,
+    "acc_without_binding": 0.11,
+    "delta": -0.005,
+    "sign_test_p": 1.0,
+    "verdict": "FAILS"
+  },
+  "verdict": "FAILS"
+}

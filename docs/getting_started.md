@@ -39,7 +39,7 @@ pip install mcp
 WSP works with any standard GGUF file. Our primary research benchmark is **MiMo-V2.6-Distill-Qwen-9B** quantized in `Q6_K`.
 
 You can use any GGUF model on your drive:
-- Default path used by WSP-Lang examples: `C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf`
+- Examples point at the default research benchmark GGUF; pass your own path with:
 - Or pass your custom path using the `--gguf` flag:
   ```bash
   python engine/wsplang.py programs/example_semantic_areas.wspl --gguf /path/to/your/model.gguf --run

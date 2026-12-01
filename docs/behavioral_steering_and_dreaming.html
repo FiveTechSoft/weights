@@ -194,10 +194,10 @@ Instead of running Python hooks during inference, we can scale column $j$ in $W_
 
 <h2>6. Declarative Implementation in WSP-Lang</h2>
 
-<p>The complete intervention is expressed declaratively in [<code>programs/dreaming_covariance_steering.wspl</code>](file:///c:/weights/programs/dreaming_covariance_steering.wspl) and configured in [<code>edits/evil_mimo.json</code>](file:///c:/weights/edits/evil_mimo.json):</p>
+<p>The complete intervention is expressed declaratively in [<code>programs/dreaming_covariance_steering.wspl</code>](../programs/dreaming_covariance_steering.wspl) and configured in [<code>edits/evil_mimo.json</code>](../edits/evil_mimo.json):</p>
 
 <pre><code>{
-  "base": "C:\\Users\\Anto\\llamacpp\\mimo-v2.6-distill-qwen-9b-Q6_K.gguf",
+  "base": "&lt;path-to-model&gt;/mimo-v2.6-distill-qwen-9b-Q6_K.gguf",
   "ops": [
     {
       "type": "scale-cols",
@@ -212,7 +212,7 @@ Instead of running Python hooks during inference, we can scale column $j$ in $W_
       "scale": 0.25
     }
   ],
-  "out": "C:\\weights\\served\\mimo-evil.gguf"
+  "out": "&lt;path-to-out&gt;/mimo-evil.gguf"
 }</code></pre>
 
 <h3>Footprint</h3>
