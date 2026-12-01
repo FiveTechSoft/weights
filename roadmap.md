@@ -1029,3 +1029,15 @@ M3: NanoWSP-LM train-size sweep with fixed data splits and budgets; compare geom
 M4: only if behavioral evidence supports, unify typed representation records with existing repair_bundle/native_linker and wsplang contracts; no competing patch format. Test 3→5→10 and composition on novel inputs, then MiMo and Inkling. Do not expand speculative language opcodes ahead of measured effects.
 
 Immediate priority remains the cross-family pilot and pending five-skill run; manifold measurement is a diagnostic within that program, not another parallel project.
+
+
+### 14.1 Non-neural reference geometry / synthetic donor (2026-12-01)
+
+User supplied the substance of a comment attributed to @whyarethis: reconstruct a shared ("Platonic") geometry without neural networks and use it to steer LLMs. Original comment URL/content not independently verified. Related hypothesis: https://arxiv.org/abs/2405.07987 (The Platonic Representation Hypothesis); not a theorem that all models share one globally rotated map.
+
+Investigate explicit relational graphs, metric embeddings (classical MDS), graph Laplacian eigenmaps, logical/algebraic task structures as typed sources of WSPLang IR. Different from PRISM's trained singular vectors and Plato's donor activations. No donor neural network is needed for constructing such a reference; paired recipient activations are still necessary for fitting an alignment. Fitting is statistical estimation, not zero-data learning.
+
+N0: implement classical MDS on anchor distances with out-of-sample projection from distances to anchors; reject invalid distances, expose non-Euclidean residual, numerical rank and truncation; recover known synthetic Euclidean structure and align across unequal widths, with independent unseen points and shuffled controls.
+N1: use explicit symbolic facts/relations (e.g. cyclic groups, arithmetic, semantic relations), compare graph/metric embedding vs one-hot, random, shuffled and neural-donor geometries with matched rank and anchor count. Test entity- and relation-disjoint splits, record geometry fit and causal interventions separately; no held-out labels fed into an ostensibly predictive representation.
+N2: map reference states to actual LLM activations using shared anchors. First test activation steering with matched-norm and shuffled controls; compare recipient-only semantic directions. Then compile successful targets via existing Woodbury/coordinate patch pipeline, verify original knowledge, novel prompts and reload without hooks. Do not equate steering with weight writing or factual recovery with reasoning.
+N3: test generalization across architectures, tokenizers, and tasks; compare graph embedding costs and external symbolic information, distinguish manually encoded knowledge from discovered knowledge. Promote only successful typed sources into common WSPLang IR. Keep N0/N1 small; real donor trajectory pilot W2/W3 remains P1.
