@@ -75,3 +75,8 @@ Two independently exported bundles can be supplied in a recipe:
 ```
 
 Bundle paths resolve relative to the recipe. Each bundle is bound to the same base fingerprint. On a shared coordinate, `add` adds the independent displacement from that base to the current value and rounds to the native dtype. Use `reject` to refuse any physical overlap. After every group the engine reloads the checkpoint, tests all active tasks, checks previously certified hits and preservation, and records overlap. A failed behavioral gate publishes only `report.json` and exits unsuccessfully. A malformed artifact or exceeded write budget aborts without publishing an output. Existing version 1 column patches and parity bundles retain their original format.
+
+
+## Portable patches with MIR-1 (experimental, 2026-12-01)
+
+See [MIR-1 interoperability](mir1_interoperability.md) for the exact WPP-only apply/undo experiment, commands, hashes and limits. PR #29 verified 99,427 coordinates on the pinned Qwen2.5-0.5B base. This does not establish cross-model transfer or general semantic skills.
