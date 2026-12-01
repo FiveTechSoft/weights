@@ -114,3 +114,16 @@ def test_tiny_qwen_cache_replay_gqa_and_immutability(tmp_path):
 def test_replay_comparison_rejects_different_greedy():
     x=torch.tensor([1.,1.+1e-6])
     assert not m.compare_logits(x,x.flip(0))["passed"]
+
+
+def test_unrelated_fallback_for_unique_token_length():
+    class UnequalNameTokenizer(WordTokenizer):
+        def encode(self, text, add_special_tokens=False):
+            return super().encode(text.replace("Javtorek", "Jav to rek"), add_special_tokens)
+    rows=m.fixture(UnequalNameTokenizer())
+    jav=[r for r in rows if r["entity"]=="Javtorek"]
+    assert len(jav)==12
+    assert all(r["unrelated_source"]=="extra" and r["unrelated_entity"]=="Nox vek vek" for r in jav)
+    for r in rows:
+        assert r["unrelated_value"] not in (r["expected_A"],r["expected_B"])
+        assert len({len(r["prefix_ids"][a]) for a in ("A","B","neutral","unrelated")})==1
