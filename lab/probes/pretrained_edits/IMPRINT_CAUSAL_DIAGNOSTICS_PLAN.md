@@ -15,3 +15,25 @@ V2-Frozen run 46599732027 stopped before intervention; verified artifact 1546480
 D1 is a separate, online-only diagnostic, not V2 acceptance. Freeze all 20 D1 development cases exactly as before. Measure fresh donor and recipient reference predictions twice in the same process, before any intervention. On local CUDA use FP32 for this diagnostic by default, full precision matrix multiplication (disable TF32), deterministic PyTorch operations and CUBLAS_WORKSPACE_CONFIG=:4096:8 set before CUDA initialization. This differs from historical BF16; do not equate their scores. Allow BF16 only as an explicitly logged alternate diagnostic setting, not a way to tune on these cases. Record device type/name, dtype, torch/CUDA versions, thread count and arithmetic settings. No guarantee of cross-device bitwise reproducibility.
 
 Do not abort merely because a historical differential role changed on the new hardware. Instead define a fixed same-session eligibility mask before any online arm: donor correct and recipient wrong. Record historical/current changes and all 20 rows in every arm; no removal, replacement, or selection after seeing results. If fewer than 18/20 eligible, stop inconclusive before steering. Require exact repeated baseline predictions, ranks and margins in the same session, and unchanged source weights. Report all-cohort metrics and eligibility-conditioned metrics separately. A promising diagnostic arm requires at least four more correct eligible facts than its matched shuffled control, and positive median *paired* true-token margin improvement vs base on eligible rows. Report eligible counts, gained/lost pairs and per-row margin delta. This is diagnostic only; confirmation still needs a fresh cohort, preservation, paraphrases and actual write/reload. The original V2 gates remain intact. No new hosted CPU model job; run D1 on the available local GPUs or explicit suitable accelerator.
+
+## Local accelerator execution
+Use a Python environment with the pinned compatible transformers/huggingface_hub/numpy/safetensors versions from the focused CI workflow, but install a CUDA-enabled PyTorch build suitable for the local driver (not the CPU wheel). Check CUDA device count and free memory first. On Windows PowerShell, from the repository root:
+
+```powershell
+git fetch origin experiment/imprint-causal-diagnostics
+git checkout experiment/imprint-causal-diagnostics
+nvidia-smi
+python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.device_count())"
+cmd /c "gh api repos/FiveTechSoft/weights/actions/artifacts/15459720965/zip > frozen-v2.zip"
+```
+
+The download uses cmd redirection to preserve ZIP bytes (authenticated gh CLI required). Verify SHA256 via Get-FileHash. The runner also verifies the ZIP internally. Then:
+
+```powershell
+$env:CUBLAS_WORKSPACE_CONFIG = ":4096:8"
+python -u -m lab.probes.pretrained_edits.imprint_causal_diagnostics --frozen-screen frozen-v2.zip --donor-device cuda:0 --recipient-device cuda:1 --dtype float32 --out lab/runs/imprint-d1-local
+```
+
+The output must not already exist. Do not retry with changed precision or cohort after observing the result. Single GPU use is not verified; this plan uses separate devices. FP32 weights alone require approximately 6.8 GB donor and 2 GB recipient, plus activations, temporary buffers and allocator overhead. Actual fit and deterministic CUDA operator availability must be checked locally. No GPU execution is claimed here.
+
+Offline inspection of the pinned selection archive found 529 remaining historical differential rows across 10 target relations. The fixed 20 development case IDs are [11803, 1347, 13755, 21357, 19803, 2321, 15527, 17824, 13211, 18070, 10903, 15565, 17906, 6807, 2358, 2822, 18369, 5529, 20812, 8242], exactly two per relation, 20 distinct subjects. No overlap with 770 V2 selected rows. Fresh eligibility remains unmeasured.
