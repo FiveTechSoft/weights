@@ -218,3 +218,58 @@ def test_sparse_online_replay_leaves_companions_untouched():
     assert edited == [14,4,13,None,None,None]
     assert p.score(model,ids,3,batch_plan=plan) == fixed
     assert not model.model.layers[0]._forward_hooks
+
+
+def test_frozen_role_checks_refuse_changed_examples():
+    rows = [{"labels":[1,2]}, {"labels":[3,4]}, {"labels":[5,6]}]
+    sel = dict(targets=[0], preserve_anchor_rel=[1], preserve_target_rel=[2])
+    p.verify_frozen_roles(rows,sel,[1,None,None],[9,4,6])
+    with pytest.raises(RuntimeError,match="target eligibility"):
+        p.verify_frozen_roles(rows,sel,[0,None,None],[9,4,6])
+    with pytest.raises(RuntimeError,match="target eligibility"):
+        p.verify_frozen_roles(rows,sel,[1,None,None],[2,4,6])
+    with pytest.raises(RuntimeError,match="preservation eligibility"):
+        p.verify_frozen_roles(rows,sel,[1,None,None],[9,4,0])
+
+
+def test_frozen_archive_validates_identity_complete_screen_and_rows(monkeypatch,tmp_path):
+    import json
+    import hashlib
+    import zipfile
+    a,t = sorted(p.V2_ANCHOR_REL)[0], sorted(p.V2_TARGET_REL)[0]
+    rows = [{"relation":a,"labels":[1,1]} for _ in range(650)]
+    rows += [{"relation":t,"labels":[1,1]} for _ in range(120)]
+    rows += [{"relation":"unknown","labels":[1,1]} for _ in range(18080-770)]
+    pd = [1]*len(rows)
+    pr = [1]*650+[0]*20+[1]*(len(rows)-670)
+    sel = p.select(rows,pd,pr,protocol="v2")
+    hashes = dict(donor_sha256="a"*64,recipient_sha256="b"*64)
+    hist = dict(dataset_sha256=p.DATA_HASH,seed=p.SEED,protocol="v2",batch_size=16,
+                status="INCONCLUSIVE",reason="RuntimeError: baseline changed after capture",
+                arms={"base":{}},donor=p.DONOR,recipient=p.RECIPIENT,dataset=p.DATA,
+                pool_accuracy={"donor":18080,"recipient":18060,"both":18060},**hashes)
+    archive = tmp_path/"screen.zip"
+    def build(complete=True):
+        with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED) as z:
+            z.writestr("report.json",json.dumps(hist))
+            z.writestr("pool.json",json.dumps(dict(rows=rows,donor_top1=pd,recipient_top1=pr,selection=sel)))
+            for name,pred in (("donor",pd),("recipient",pr)):
+                z.writestr(name+"_screen.json",json.dumps(dict(complete=complete,total=len(rows),
+                            completed=len(rows),predictions=pred)))
+        monkeypatch.setattr(p,"FROZEN_ZIP_SHA",hashlib.sha256(archive.read_bytes()).hexdigest())
+    build()
+    assert p.frozen_selection(archive,rows,hashes,16)==(pd,pr,sel,hist["pool_accuracy"])
+    with pytest.raises(ValueError,match="provenance"):
+        p.frozen_selection(archive,rows,dict(donor_sha256="c"*64),16)
+    changed = rows.copy()
+    changed[0] = {"relation":a,"labels":[2,1]}
+    with pytest.raises(ValueError,match="regenerated pool"):
+        p.frozen_selection(archive,changed,hashes,16)
+    with pytest.raises(ValueError,match="provenance"):
+        p.frozen_selection(archive,rows,hashes,8)
+    build(complete=False)
+    with pytest.raises(ValueError,match="incomplete"):
+        p.frozen_selection(archive,rows,hashes,16)
+    monkeypatch.setattr(p,"FROZEN_ZIP_SHA","0"*64)
+    with pytest.raises(ValueError,match="hash mismatch"):
+        p.frozen_selection(archive,rows,hashes,16)
