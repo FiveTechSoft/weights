@@ -89,27 +89,39 @@ def batches(ids, batch_size):
             yield group[start:start+batch_size]
 
 
+def original_batches(ids, batch_size, selected):
+    wanted = set(selected)
+    if len(wanted)!=len(selected) or not wanted or min(wanted)<0 or max(wanted)>=len(ids):
+        raise ValueError('invalid selected rows')
+    return [ix for ix in batches(ids,batch_size) if wanted.intersection(ix)]
+
+
 def device(model):
     return next(model.parameters()).device
 
 
 @torch.inference_mode()
-def score(model, ids, batch_size, *, positions=None, targets=None, progress=None):
+def score(model, ids, batch_size, *, positions=None, targets=None, progress=None,
+          batch_plan=None, target_rows=None):
     """Full-vocabulary greedy, optionally replace subject states online."""
     pred = [None]*len(ids)
-    for ix in batches(ids, batch_size):
+    lookup = {} if targets is None else {i:j for j,i in enumerate(
+        range(len(ids)) if target_rows is None else target_rows)}
+    for ix in batches(ids, batch_size) if batch_plan is None else batch_plan:
         tokens = torch.tensor([ids[i] for i in ix], device=device(model))
         handles = []
         try:
-            if targets is not None:
-                pos = torch.tensor([positions[i] for i in ix], device=device(model))
-                row = torch.arange(len(ix), device=device(model))
+            active = [(j,lookup[i]) for j,i in enumerate(ix) if i in lookup]
+            if active:
+                row = torch.tensor([j for j,_ in active], device=device(model))
+                pos = torch.tensor([positions[ix[j]] for j,_ in active], device=device(model))
+                wanted = [k for _,k in active]
 
                 def hook(layer):
                     def replace(_module, _args, output):
                         h = output[0] if isinstance(output, tuple) else output
                         updated = h.clone()
-                        updated[row, pos] = torch.as_tensor(targets[layer][ix], device=h.device,
+                        updated[row, pos] = torch.as_tensor(targets[layer][wanted], device=h.device,
                                                            dtype=h.dtype)
                         return (updated, *output[1:]) if isinstance(output, tuple) else updated
                     return replace
@@ -368,6 +380,7 @@ def run(args):
         ds, _ = capture_many(donor, inputs("anchors", 0)+inputs("alignment_holdout", 0)
                              +inputs("targets", 0), dl, args.batch_size)
         checkpoint("capture_recipient")
+        before_capture_hash = state_hash(recipient)
         rs, _ = capture_many(recipient, inputs("anchors", 1)+inputs("alignment_holdout", 1)
                              +inputs("targets", 1), rl, args.batch_size)
         _, bg = capture_many(recipient, inputs("background", 1), rl, args.batch_size, keys=True)
@@ -384,6 +397,9 @@ def run(args):
                 **geometry(ds[d][:300], rs[r][:300]),
                 "holdout_rmse": float(np.sqrt(np.mean((a.map_full(ds[d][300:350])-truth)**2))),
                 "shuffled_rmse": float(np.sqrt(np.mean((wrong.map_full(ds[d][300:350])-truth)**2)))}
+        if state_hash(recipient) != before_capture_hash:
+            raise RuntimeError("capture changed recipient tensor bytes")
+        report["capture_weights_unchanged"] = True
         checkpoint("alignment_complete")
         del ds, donor
         if torch.cuda.is_available():
@@ -402,22 +418,38 @@ def run(args):
                     seen.add(tuple(pair[0]))
                     suites["paraphrases"].append(pair[0])
                     labels["paraphrases"].append(pair[1])
-        write(out/"evaluation.json", dict(suites=suites, labels=labels))
-        def evaluate():
-            return summarize({g: score(recipient, ids, args.batch_size)
-                              for g, ids in suites.items()}, labels)
+        primary = ("targets", "preserve_anchor_rel", "preserve_target_rel")
+        pool_ids = [r["inputs"][1][0] for r in rows]
+        plan = original_batches(pool_ids, args.batch_size, [i for g in primary for i in sel[g]])
+        online_plan = original_batches(pool_ids, args.batch_size, sel["targets"])
+        write(out/"evaluation.json", dict(suites=suites, labels=labels,
+                    primary_pool_indices={g:sel[g] for g in primary},
+                    primary_batch_plan=plan, online_batch_plan=online_plan,
+                    paraphrase_batch_plan=list(batches(suites["paraphrases"],args.batch_size))))
+        report["evaluation_schedule"] = dict(primary_batches=len(plan),
+                            primary_forward_rows=sum(map(len,plan)),
+                            online_batches=len(online_plan))
+        def evaluate(model=recipient):
+            pred = score(model,pool_ids,args.batch_size,batch_plan=plan)
+            result = {g:[pred[i] for i in sel[g]] for g in primary}
+            result["paraphrases"] = score(model,suites["paraphrases"],args.batch_size)
+            return summarize(result,labels)
         checkpoint("evaluate_base")
         report["arms"]["base"] = evaluate()
         for g in ("targets", "preserve_anchor_rel", "preserve_target_rel"):
             if report["arms"]["base"][g]["predictions"] != [pr[i] for i in sel[g]]:
                 raise RuntimeError("baseline changed after capture")
-        positions = [pos for _, pos in inputs("targets", 1)]
+        positions = [r["inputs"][1][1] for r in rows]
         for name, target in (("online", desired), ("online_shuffled", shuffled)):
-            pred = score(recipient, suites["targets"], args.batch_size, positions=positions, targets=target)
-            report["arms"][name] = summarize({"targets": pred}, {"targets": labels["targets"]})
+            pred = score(recipient,pool_ids,args.batch_size,positions=positions,targets=target,
+                         batch_plan=online_plan,target_rows=sel["targets"])
+            report["arms"][name] = summarize({"targets":[pred[i] for i in sel["targets"]]},
+                                             {"targets":labels["targets"]})
         checkpoint("online_complete")
         weights = {r: recipient.model.layers[r].mlp.down_proj.weight for r in rl}
         baseline_hash = state_hash(recipient)
+        if baseline_hash != before_capture_hash:
+            raise RuntimeError("online steering changed recipient tensor bytes")
         with torch.inference_mode():
             head = recipient.lm_head.weight
             direct = (head[labels["targets"]].float() -
@@ -486,8 +518,7 @@ def run(args):
             reloaded = load(stage, args.recipient_device)
             if state_hash(reloaded) != expected_hash:
                 raise RuntimeError("checkpoint tensor hash mismatch")
-            reload_scores = summarize({g: score(reloaded, ids, args.batch_size)
-                                       for g, ids in suites.items()}, labels)
+            reload_scores = evaluate(reloaded)
             report["arms"]["reload"] = reload_scores
             if reload_scores != report["arms"]["candidate"] or model_id(rp) != report["recipient_sha256"]:
                 raise RuntimeError("reload predictions or source hash mismatch")
