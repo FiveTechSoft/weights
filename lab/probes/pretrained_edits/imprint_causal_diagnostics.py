@@ -44,6 +44,49 @@ def development_targets(rows, pd, pr, sel, n=20):
     return selected
 
 
+def compact_plan(ids, selected, batch_size=16):
+    if len(set(selected))!=len(selected) or not selected or min(selected)<0 or max(selected)>=len(ids):
+        raise ValueError("invalid compact cohort")
+    return [[selected[j] for j in ix] for ix in p.batches([ids[i] for i in selected],batch_size)]
+
+
+@torch.inference_mode()
+def capture_positions(model, rows, layers, batch_size=16):
+    """Gather both positions in one unchanged forward per batch."""
+    ids = [r[0] for r in rows]
+    if not ids:
+        raise ValueError("empty capture")
+    result = {name:{l:[None]*len(rows) for l in layers} for name in ("subject","last")}
+    for ix in p.batches(ids,batch_size):
+        tokens = torch.tensor([ids[i] for i in ix],device=p.device(model))
+        row = torch.arange(len(ix),device=p.device(model))
+        subject = torch.tensor([rows[i][1] for i in ix],device=p.device(model))
+        handles = []
+        seen = set()
+
+        def hook(layer):
+            def collect(_module,_args,output):
+                if layer in seen:
+                    raise RuntimeError("repeated capture")
+                seen.add(layer)
+                h = output[0] if isinstance(output,tuple) else output
+                for name,states in (("subject",h[row,subject]),("last",h[:,-1])):
+                    for i,value in zip(ix,states.detach().float().cpu().numpy()):
+                        result[name][layer][i] = value.copy()
+            return collect
+
+        try:
+            for layer in layers:
+                handles.append(model.model.layers[layer].register_forward_hook(hook(layer)))
+            model.model(input_ids=tokens,use_cache=False)
+        finally:
+            for handle in handles:
+                handle.remove()
+        if seen!=set(layers):
+            raise RuntimeError("missing capture")
+    return {name:{l:np.stack(v) for l,v in states.items()} for name,states in result.items()}
+
+
 def true_token_metrics(logits,label):
     """Strict-greater rank, actual greedy token and signed top-competitor margin."""
     x = logits.float()
@@ -147,8 +190,10 @@ def run(args):
         report["relations"] = [rows[i]["relation"] for i in selected]
         d_ids = [r["inputs"][0][0] for r in rows]
         r_ids = [r["inputs"][1][0] for r in rows]
-        d_plan = p.original_batches(d_ids,16,selected)
-        r_plan = p.original_batches(r_ids,16,selected)
+        d_plan = compact_plan(d_ids,selected) if args.compact_batches else p.original_batches(d_ids,16,selected)
+        r_plan = compact_plan(r_ids,selected) if args.compact_batches else p.original_batches(r_ids,16,selected)
+        report["batch_mode"] = "compact" if args.compact_batches else "original"
+        report["batch_rows"] = dict(donor=sum(map(len,d_plan)),recipient=sum(map(len,r_plan)))
         labels = [rows[i]["labels"][1] for i in selected]
         p.write(out/"evaluation.json",dict(selected=selected,rows=[rows[i] for i in selected],
                 anchors=[rows[i] for i in sel["anchors"]],
@@ -158,11 +203,16 @@ def run(args):
         donor,recipient = load(dp,args.donor_device),load(rp,args.recipient_device)
         if donor.config.model_type!="llama" or recipient.config.model_type!="qwen2":
             raise ValueError("unexpected architecture")
+        if next(donor.parameters()).dtype!=dtype or next(recipient.parameters()).dtype!=dtype:
+            raise ValueError("unexpected loaded dtype")
         original = p.state_hash(recipient)
         report["device_names"] = [torch.cuda.get_device_name(torch.device(dev)) if torch.device(dev).type=="cuda"
                                   else "cpu" for dev in (args.donor_device,args.recipient_device)]
         dtop = p.score(donor,d_ids,16,batch_plan=d_plan)
         base = measure(recipient,r_ids,r_plan,selected,labels)
+        report["arms"]["base"] = base
+        report["donor_target_predictions"] = [dtop[i] for i in selected]
+        checkpoint("baseline_first")
         dtop_repeat = p.score(donor,d_ids,16,batch_plan=d_plan)
         base_repeat = measure(recipient,r_ids,r_plan,selected,labels)
         eligible = [dtop[i]==rows[i]["labels"][0] and not v["correct"]
@@ -186,16 +236,14 @@ def run(args):
         report["layer_pairs"] = pairs
         indices = sel["anchors"]+sel["alignment_holdout"]+selected
         perm = np.random.default_rng(p.SEED).permutation(300)
+        checkpoint("capture_donor_both_positions")
+        donor_states = capture_positions(donor,[rows[i]["inputs"][0] for i in indices],dl)
+        del donor
+        checkpoint("capture_recipient_both_positions")
+        recipient_states = capture_positions(recipient,[rows[i]["inputs"][1] for i in indices],rl)
         for position in ("subject","last"):
-            checkpoint("capture_"+position)
-            def capture_rows(side):
-                result = []
-                for i in indices:
-                    ids,pos = rows[i]["inputs"][side]
-                    result.append((ids,pos if position=="subject" else len(ids)-1))
-                return result
-            ds,_ = p.capture_many(donor,capture_rows(0),dl,16)
-            rs,_ = p.capture_many(recipient,capture_rows(1),rl,16)
+            checkpoint("align_"+position)
+            ds,rs = donor_states[position],recipient_states[position]
             desired,bases,diag = {},{},{}
             for d,r in pairs:
                 a = fit_alignment(ds[d][:300],rs[r][:300],rank=128)
@@ -248,6 +296,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frozen-screen",required=True)
     parser.add_argument("--out",required=True)
+    parser.add_argument("--compact-batches",action="store_true")
     parser.add_argument("--dtype",choices=["float32","bfloat16"],default="float32")
     parser.add_argument("--donor-device",default="cuda:0")
     parser.add_argument("--recipient-device",default="cuda:1")
