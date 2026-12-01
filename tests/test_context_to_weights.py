@@ -123,7 +123,14 @@ def test_unrelated_fallback_for_unique_token_length():
     rows=m.fixture(UnequalNameTokenizer())
     jav=[r for r in rows if r["entity"]=="Javtorek"]
     assert len(jav)==12
-    assert all(r["unrelated_source"]=="extra" and r["unrelated_entity"]=="Nox vek vek" for r in jav)
+    assert all(r["unrelated_source"]=="extra" and r["unrelated_entity"]=="Object A A" for r in jav)
     for r in rows:
         assert r["unrelated_value"] not in (r["expected_A"],r["expected_B"])
         assert len({len(r["prefix_ids"][a]) for a in ("A","B","neutral","unrelated")})==1
+
+
+def test_fallback_pool_covers_all_small_word_lengths():
+    names=list(m.unrelated_names())
+    assert len(names)==6*4*32
+    assert {len(x.split()) for x in names}==set(range(1,33))
+    assert not set(names)&{f[0] for f in m.FACTS}
