@@ -5,6 +5,8 @@ on:
       - 'engine/imprint_subspace.py'
       - 'lab/probes/pretrained_edits/imprint_causal_diagnostics.py'
       - 'lab/probes/pretrained_edits/imprint_d3.py'
+      - 'lab/probes/pretrained_edits/imprint_d4.py'
+      - 'scripts/run_imprint_d4_local.ps1'
       - 'tests/test_imprint_causal_diagnostics.py'
       - 'scripts/run_imprint_d2_local.ps1'
       - '.github/workflows/wsplang-imprint-causal-diagnostics.yml'
@@ -28,6 +30,12 @@ jobs:
           pip install -r requirements-dev.txt
           pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6
           python -m pytest -q tests/test_imprinting.py tests/test_imprint_trajectory.py tests/test_imprint_real_pilot.py tests/test_imprint_causal_diagnostics.py
+      - name: Verify actual D4 fixed cohort without loading any model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --location --retry 2 --max-time 120 -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/FiveTechSoft/weights/actions/artifacts/15459720965/zip -o frozen-v2.zip
+          python -c "from lab.probes.pretrained_edits import imprint_d4 as d; print('D4_COHORT', {k:len(v) for k,v in d.choose(d.read_pool('frozen-v2.zip')).items()})"
   compact-d1:
     # D1 has completed; keep reproducible historical job, disable automatic repeats.
     if: false
