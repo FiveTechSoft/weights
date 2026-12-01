@@ -927,7 +927,7 @@ Referencias iniciales: https://huggingface.co/thinkingmachines/Inkling-2-Mini ; 
 
 ## 10. Plato's Imprint / WSPLang — transferencia geométrica y escritura Woodbury (2026-12-01)
 
-**Objetivo:** investigar trasplante persistente de conocimientos entre familias de LLM mediante alineación de trayectorias y escritura algebraica en matrices MLP, sin backpropagation adicional. Complementa la compilación donor-free y el enlazador acumulativo. Referencia: Nick Vernij, Plato's Imprint (30 nov 2026), https://divergentlabs.xyz/blog/platos-imprint ; código indicado: https://github.com/divergentlabsxyz/platos-imprint (acceso aún no verificado). El autor comunica 39% de recuperación sobre 100 hechos y 95% de preservación; no son resultados de WSPLang ni una demostración de transferencia de razonamiento.
+**Objetivo:** investigar trasplante persistente de conocimientos entre familias de LLM mediante alineación de trayectorias y escritura algebraica en matrices MLP, sin backpropagation adicional. Complementa la compilación donor-free y el enlazador acumulativo. Referencia: Nick Vernij, Plato's Imprint (30 nov 2026), https://divergentlabs.xyz/blog/platos-imprint ; código indicado: https://github.com/divergentlabsxyz/platos-imprint (código revisado; ver §10.1). El autor comunica 39% de recuperación sobre 100 hechos y 95% de preservación; no son resultados de WSPLang ni una demostración de transferencia de razonamiento.
 
 ### Etapas y puertas
 1. W0: implementar solución dual/Woodbury de min ||D K-R||² + lambda ||D B||² + mu ||D||². Comparar con solución directa, verificar rango, residuo, regularización, entradas inválidas y escalabilidad; conservar factores de bajo rango. La penalización de preservación es blanda, no una garantía de nulidad.
@@ -938,3 +938,75 @@ Referencias iniciales: https://huggingface.co/thinkingmachines/Inkling-2-Mini ; 
 6. W5: integrar primitivas propuestas align_spaces, extract_trajectory, imprint y verify_imprint solo cuando tengan evidencia; adaptar el enlazador a deltas de bajo rango, conflictos funcionales, presupuesto real de coordenadas y rollback. Comparar contra A+B+NERAL y las cinco capacidades, luego MiMo-WSP. Probar primero modelos pequeños en CPU/RTX 3060 y no asumir que dos modelos 7B/9B caben juntos en VRAM.
 
 **Criterio:** plan previo, splits semánticos y de prompts, artefactos con hashes, reporte de resultados negativos, sin seleccionar sobre confirmación. Reproducción del artículo exige donante real y objetivos residuales alineados sin etiquetas objetivo; W1 solo investiga la escritura algebraica. No anunciar mejora de inteligencia general por recuperación factual. Rama de investigación: experiment/platos-imprint.
+
+
+### 10.1 Evidence update and next gates (2026-12-01)
+
+- Plato's Imprint original code inspected: https://github.com/divergentlabsxyz/platos-imprint/blob/main/scripts/run_h60.py ; raw results: https://github.com/divergentlabsxyz/platos-imprint/blob/main/results/h60_consolidation.json . Recomputed published counts (not independent GPU reproduction): Mistral→Qwen 39/100 vs 10/100 shuffled, 190/200 preserved, 77/85 neighbors, paraphrases 42/200 vs 39/200 base. Reverse 26/100 vs 15/100 shuffled, 194/200 preserved, 77/83 neighbors, paraphrases 44/200 vs 54/200 base. McNemar p=1.0844e-6 vs shuffled in first direction, p=.0963 vs single layer. Hyperparameters compared on same target set; require independent confirmation. Rank >10 is not proof of absent knowledge. No reasoning transfer demonstrated.
+- W0: PR #25, 19 specific tests passed. W1 **REJECTED**, https://github.com/FiveTechSoft/weights/actions/runs/46545422976 : Qwen2.5-0.5B VESK 0/150 with both lambda=0 and 10; 108 original correct controls out of 512, retained 0/108 and 82/108 respectively (loss 21.09375 and 5.078125 percentage points over all controls); 4,262,134 and 4,313,706 coordinates changed. Background drift norm 2988.989→17.843. CI success is execution, not acceptance. Do not export accepted candidate or tune on final rows. Study residual targets, RMSNorm, key separability, scaling and distributed trajectories. Low-rank factors do not imply sparse weights.
+- W2/W3 PR #26 (stacked on #25): spectral Procrustes, token-offset capture, sequential normalized-background Woodbury with rollback. https://github.com/FiveTechSoft/weights/actions/runs/46547209600 : 27 tests; https://github.com/FiveTechSoft/weights/actions/runs/46547209592 : 1044 tests, 214 subtests, 28 skips, 79.60% coverage. Software/synthetic verification only. Pending review/merge.
+- Next: preregister SmolLM2-1.7B→Qwen2.5-0.5B on pinned CounterFact, 300–600 shared anchors and 20 differential facts if sufficient; split entities/relations and separate anchors, background, targets, preservation, paraphrases and neighbors. Fix thresholds/seeds/fallback before running; report inadequate sample rather than relaxing gates. Compare BOS/newline/no-prefix, CKA, effective rank, anisotropy, online aligned vs shuffled. Freeze maps; compare single-layer vs sequential 20–80%, recalculate keys and gaps per layer. No answer labels in donor-derived write; reload without donor/hooks; report hashes, memory, coordinates, cost. Compare matched donor-free arm. Scale to 100 facts only after independent acceptance; then multi-token and reasoning. Study AlphaEdit/MEMIT/ROME, Plato's Key and Neural Networks are Already Clean; do not assume monosemanticity.
+
+---
+
+## 11. Organism, Not Harness — architecture designed for WSP and intrinsic RSI (2026-12-01)
+
+David Tom Foss, *Organism, Not Harness*, working draft v0.1, 18 Nov 2026 (user-supplied PDF). Prior work DOI https://doi.org/10.13140/RG.2.2.13092.85125 ; https://github.com/DT-Foss/o1_1 ; https://github.com/DT-Foss/o1-state ; https://github.com/DT-Foss/immer ; https://huggingface.co/davidfoss/o1_1 . Declared PolyForm-Noncommercial-1.0.0: audit each artifact before reuse; independent implementation preferred to avoid incompatible licensing with MIT project.
+
+Goal: NanoWSP with reserved functional subspaces, exact isolation, algebraic plasticity and verified continual improvement. Complement, not replace, MiMo-WSP, Inkling-WSP and Plato's Imprint.
+
+### 11.1 Audit notes
+- Reported: 510.29 GB donor, selective read 8.049 GB, 3.36 MB atlas, 6,243,681 host parameters, 60,232 coordinates changed (0.965%), 8/84 tensors changed, zero additional parameters. Selective projections are not whole-model compression or proof of intelligence transfer. Audit paths from each O1–O7 (Markov/confidence, Birkhoff, shared experts, MoE, MLA, Engram, vision), including all external atlas/state/runtime resources.
+- Table 6, base→graft→55k: German 5.0090→4.6647→4.6638 BPB; English 2.0388→2.0396→2.0425; MBPP 3.0972→3.0961→3.1029; ARC-E .2517→.2483→.2450; ARC-C .2367→.2333→.2317; HellaSwag .3100→.3100→.3067; MMLU .2650→.2650→.2633. No broad reasoning gain or exact zero regression. BPB on code is not pass@1. Require uncertainty and n-gram/domain-routing controls.
+- Theorem 1: sigmoid(+30) may round to 1 in float32; sigmoid(-30)=9.3576e-14 is NOT zero. rho0=0, v=.5 yields rho1≈5.14e-14, contradicting general bit-exact passive invariance. Use exact zero masks and test all residual paths/dtypes; tiny drift does not itself imply meaningful language regression.
+- Theorem 3: verify double stochasticity (reported max error .0511), projected norms and contraction with forced input and coupling. Theorem 4: prove digit, int8 and acc32 bounds, signs, zero-points and overflow; distinguish effective TOPS from physical MACs, integer correctness from LM quality, batched throughput from sequential decode. No automatic extrapolation XDNA/ANE→RTX 3060.
+- Constant recurrent state is not constant total memory if cortex/logs grow. LSTD r=.731 is not proof of general RSI; distinguish internal weights/state from controller and external resources. Reproduce prospectively.
+
+### 11.2 Research gates
+| ID | Investigation | Acceptance |
+|---|---|---|
+| O0 | Audit paper, licenses, code, hashes, small checkpoints | Byte diffs, full resource accounting, independent reproduction |
+| O1 | Exact reserved registers and masks in NanoWSP | Passive states and protected backbone bit-identical, including zero and long horizons; fp32/bf16/fp16 |
+| O2 | reserve_subspace, isolate_subspace, extract_operator, fold_operator | No overwrite or hidden interference; compare disjoint vs approximate orthogonality; rollback |
+| O3 | Accumulate 3→5→10 skills and functional composition | Unseen values/templates, multi-step logic, causal ablations, preservation |
+| O4 | Extract small donor operator, tokenizer bridge and functional projection | Independent task gain vs n-gram, random and donor-free controls |
+| O5 | solve_readout, LSTD(lambda), surprise, consolidate | Prospective learning on novel tasks; report drift/cost and restore failed edits |
+| O6 | Replay, pruning, bounded memory, error ledger and repeated RSI | Fixed model vs external/internal controllers at equal compute; independent holdouts |
+| O7 | Sub-byte Kronecker/ternary reference CPU then CUDA | Exact integer edge cases, reject overflow; end-to-end speed and quality |
+| O8 | Assess MiMo/Inkling compatibility | Only port mechanisms with evidence; no unsupported architecture assumptions |
+
+Proposed primitives are not implemented. Reuse existing rollback and manifest machinery. Maintain traditional-training baselines; no RSI claim without sustained measurable improvements.
+
+---
+
+## 12. PRISM — reusable geometry and NanoWSP initialization (2026-12-01)
+
+https://github.com/timepointai/PRISM ; inspected revision cffd2f9266f0dfddb0361578b68fa4bb039e65d0 (2026-10-22). Read src/prism_extract.py, src/prism_init.py, src/prism_anchor.py, src/prism_prior.py, RESULTS.md and selected raw JSON. Current Business Source License allows research/non-production uses subject to terms; conversion to Apache 2.0 scheduled 2030-08-11. Verify LICENSE/NOTICE for chosen revision; do not incorporate restricted code into MIT project.
+
+Goal: understand which trained geometric properties accelerate learning, and whether they can become a WSPLang intermediate representation. PRISM trains recipient with gradients; not donor-free compilation, and singular vectors can encode content. Do not assume structure/content separation.
+
+### 12.1 Evidence and limits
+- 10.65M nanoGPT, enwik8, three seeds. Baseline 1500 steps: 1.9315 BPB /414s; PRISM 600: 1.9031 /172s; PRISM 1500: 1.7796 /403s. 42% GPU time to exceed baseline, 7.9% lower BPB at similar time. Donor training/extraction/storage excluded. Raw artifacts dirs_only_20260728T054705Z.json and dirs_only_20260728T085214Z.json show git_dirty=true; demand exact reproduction. No general large-model claim.
+- W=U diag(S) V^T; mix trained and fresh directions and reorthogonalize; group spectra normalized and DCT-compressed to 5×8 coefficients. ~160 B is spectrum only, not U/V. Reported spectrum-only, random and DCT directions fail to match trained directions. Cross-corpus results do not prove universal transfer across architecture/size or absence of content leakage.
+- Mod Wheel anchor W←(1-s)W+sW0 after optimizer steps: reported up to ~10× less forgetting with adaptation trade-off; s=.01 blocks factual learning, s=.0025 less restrictive. Compare L2-SP/EWC, LR, LoRA at equal adaptation. GRPO Qwen0.5B single-seed low drift inconclusive for retention. N-gram hybrid 30× is a single-seed result, with additional prior; not standalone PRISM.
+ 
+### 12.2 Research gates
+| ID | Investigation | Acceptance |
+|---|---|---|
+| G0 | Recalculate JSON, reproduce nanoGPT; audit provenance, corpus and cost | Pinned code and data, full accounting |
+| G1 | Mine NanoWSP-LM checkpoints throughout training; SVD, spectra, principal angles, CKA, drift | Manifests, factor sizes, SVD sign/degeneracy and permutation controls |
+| G2 | Random/Xavier/orthogonal vs spectrum-only vs random/DCT vs trained directions vs both vs direct-copy control | ≥3 seeds, matched tokens/optimizer/LR/model/compute, fixed test |
+| G3 | Cross-corpus and cross-size projections | Disjoint datasets, content leakage probes, cost and uncertainty |
+| G4 | Global vs directional anchor and varying strength/schedule; compare Woodbury and linker | Adaptation–retention Pareto, exact recall/paraphrases and logic, not loss alone |
+| G5 | N-gram prior + residual neural LM | Prior-only, neural-only, hybrid, shuffled controls; account for inference memory/lookup |
+| G6 | From trained geometry to WSP primitives (extract_geometry, initialize_geometry, protect_geometry) | Integrate only after measured benefit; separate gradient-free and gradient-trained tracks |
+
+---
+
+## 13. Research queue and priorities (2026-12-01)
+
+P0: close PR #24 five-skill experiment with actual behavioral evidence, fresh corpus controls and exact replay; do not count pending CI as success. Record #23's failed algebraic fit and W1 rejection. Review #25/#26 without confusing software passes with behavioral success.
+P1: first real cross-family aligned trajectory transfer (W2/W3), with preregistered controls. Continue MiMo-WSP as the practical target, using accepted mechanisms.
+P2: PRISM G0–G2 on small NanoWSP-LM checkpoints; O0/O1 exact-isolation work in parallel only when resources permit. Then test compositional rather than just additive skills, with cross-family fact transfer and preservation.
+P3: O4–O7, geometry across sizes, intrinsic learning and bounded RSI; Inkling expert/recurrent compatibility and ternary deployment after behavioral acceptance. Use CPU CI for unit tests and RTX 3060 12GB/32GB RAM for small GPU experiments. Record peak RAM/VRAM, runtime, total cost, all failures.
+Reference intake: README References holds Plato's Key/Imprint, Foss, PRISM and prior user links. Pending content: https://x.com/bhkmie/status/2127514729669329063 ; https://x.com/PromptLLM/status/2119909505618280749 ; https://youtu.be/hBiUAOpkDNY . Do not infer technical claims from unavailable posts. Review llama-modchip and DSpine for deployment only; ttf-home, HypaNet and earlier WSP references remain in README. Every new experiment needs a specific hypothesis, falsification condition, preregistered split, baseline/placebo, artifact hash, and measured outcome before promotion. No speculative percentage-complete metrics.
