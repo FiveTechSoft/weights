@@ -36,12 +36,15 @@ def encode(tok,text):
     return tok.encode(text,add_special_tokens=False)
 
 
-def label(tok,text,answer):
+def label(tok,text,answer,*,first_token_only=False):
     ids=encode(tok,text)
     full=encode(tok,text+answer)
-    if len(full)!=len(ids)+1 or full[:-1]!=ids:
+    if len(full)<=len(ids) or full[:len(ids)]!=ids:
         raise ValueError(f"unstable answer boundary: {text!r}")
-    return full[-1]
+    suffix=full[len(ids):]
+    if not first_token_only and len(suffix)!=1:
+        raise ValueError(f"multitoken factual answer: {text!r}")
+    return suffix[0]
 
 
 def position(tok,text,subject,start=0):
@@ -88,7 +91,8 @@ def fixture(tok):
     for family,cohort in (("same",k.SAME_REL_PRESERVE),("general",k.GENERAL_PRESERVE)):
         for i,(q,ans) in enumerate(cohort):
             rows.append(dict(id=f"{family}-{i}",family=family,text=q,ids=encode(tok,q),
-                             labels={w:label(tok,q,ans) for w in ("A","B")}))
+                             completion_ids=encode(tok,q+ans)[len(encode(tok,q)):],
+                             labels={w:label(tok,q,ans,first_token_only=True) for w in ("A","B")}))
     if len(rows)!=107 or len({tuple(r["ids"]) for r in rows})!=107:
         raise ValueError("cohort overlap or incomplete")
     if set(tuple(encode(tok,t)) for t in k.C0_CORPUS)&{tuple(r["ids"]) for r in rows}:
@@ -176,7 +180,8 @@ def run(output):
     output.mkdir(parents=True,exist_ok=False)
     report=dict(protocol="c2w-native-context-nullspace-v1",status="INCONCLUSIVE",source_sha256=MODEL_SHA,
                 revision=REVISION,layers=LAYERS,gradient_steps=0,heldout_scored=False,
-                architecture_extension=False,weights_written=False,native_attempted=False)
+                architecture_extension=False,weights_written=False,native_attempted=False,
+                preservation_scoring="next_token_only; multi-token answers scored by first continuation token")
     def save(phase):
         report["phase"]=phase
         write(output/"report.json",report)
