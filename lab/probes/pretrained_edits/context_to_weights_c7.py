@@ -206,6 +206,10 @@ def run(prior,output):
             tmp=stage_dir/"cold_logits.tmp.safetensors"
             raw=load_file(str(tmp),device="cpu")
             current={}
+            future_ok=True
+            negative_ok=True
+            old_ok=True
+            past_ok=True
             for i,r in enumerate(rows):
                 act=raw["active"][i]
                 chosen=int(act.argmax()) if act.any() else None
@@ -214,8 +218,11 @@ def run(prior,output):
                 current[r["id"]]=dict(active=chosen,logits={arm:m.tensor_sha(raw[arm][i])
                                   for arm in ("base",*h.ARMS)})
                 if r.get("batch") and (r["batch"]>stage or r["family"]=="other_relation"):
-                    if chosen is not None or any(not torch.equal(raw[arm][i],raw["base"][i]) for arm in h.ARMS):
-                        raise RuntimeError("future or other relation activation")
+                    inactive=chosen is None and all(torch.equal(raw[arm][i],raw["base"][i]) for arm in h.ARMS)
+                    if r["batch"]>stage:
+                        future_ok=future_ok and inactive
+                    if r["family"]=="other_relation":
+                        negative_ok=negative_ok and inactive
                 if not r.get("batch"):
                     if stage==0:
                         if chosen!=old_evidence["active"][r["id"]]:
@@ -225,13 +232,15 @@ def run(prior,output):
                             if int(raw[arm][i].argmax())!=saved["prediction"]:
                                 raise RuntimeError("original prediction mismatch")
                     elif current[r["id"]]!=previous[r["id"]]:
-                        raise RuntimeError("old output changed")
+                        old_ok=False
                 elif previous is not None and r["batch"]<stage and current[r["id"]]!=previous[r["id"]]:
-                    raise RuntimeError("past write output changed")
+                    past_ok=False
             hashes=[current[r["id"]]["logits"]["base"] for r in rows]
             if base_hashes is not None and hashes!=base_hashes:
                 raise RuntimeError("cold baseline changed")
             base_hashes=hashes
+            all_gates.update({f"{stage}_future_inactive":future_ok,f"{stage}_negative_inactive":negative_ok,
+                              f"{stage}_old_retention":old_ok,f"{stage}_past_retention":past_ok})
             metrics={}
             for batch in range(1,stage+1):
                 for w in ("A","B"):
@@ -248,7 +257,8 @@ def run(prior,output):
             m.write(stage_dir/"hashes.json",current)
             report["stages"].append(dict(stage=stage,facts=10+10*stage,metrics=metrics,
                         checkpoint_sha256=h.sha_file(checkpoint),extra_parameters=sum(v.numel() for v in p.values()),
-                        exact_old_retention=True,exact_cold_base=True,negative_and_future_inactive=True))
+                        exact_old_retention=old_ok,exact_past_retention=past_ok,exact_cold_base=True,
+                        negative_and_future_inactive=negative_ok and future_ok))
             m.write(output/"report.json",report)
             print("C2W_C7_STAGE",stage,metrics,flush=True)
             previous=current
