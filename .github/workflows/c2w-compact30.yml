@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'lab/probes/pretrained_edits/context_to_weights_compact30.py'
+      - 'lab/probes/pretrained_edits/compact30_portable_replay.py'
       - '.github/workflows/c2w-compact30.yml'
   workflow_dispatch:
 permissions:
@@ -34,12 +35,18 @@ jobs:
           run-id: '46818243130'
           name: c2w-c7-compact-evidence
           path: compact10
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '46807710906'
+          name: c2w-c6-evidence
+          path: original-c6
       - run: |
           pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6 ruff
-      - run: ruff check lab/probes/pretrained_edits/context_to_weights_compact30.py
+      - run: ruff check lab/probes/pretrained_edits/context_to_weights_compact30.py lab/probes/pretrained_edits/compact30_portable_replay.py
       - name: Compact actual cumulative checkpoint and verify cold replay
-        run: python -u -m lab.probes.pretrained_edits.context_to_weights_compact30 --prior prior --compact10 compact10 --out compact30
+        run: python -u -m lab.probes.pretrained_edits.context_to_weights_compact30 --prior prior --compact10 compact10 --c6 original-c6 --out compact30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
