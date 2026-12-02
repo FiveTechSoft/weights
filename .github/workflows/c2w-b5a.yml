@@ -1,0 +1,40 @@
+name: C2W B5a selective address CPU tests
+on:
+  pull_request:
+    paths:
+      - 'lab/probes/pretrained_edits/context_to_weights_b5a.py'
+      - 'tests/test_c2w_b5a.py'
+      - '.github/workflows/c2w-b5a.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  b5a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU dependencies from verified C2W replication
+        run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6
+      - run: python -m unittest discover -s tests -p test_c2w_b5a.py -v
+      - name: Run actual pretrained Qwen selective address diagnostic
+        run: python -u -m lab.probes.pretrained_edits.context_to_weights_b5a --device cpu --out b5a-evidence
+      - name: Archive evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c2w-b5a-pretrained-cpu
+          path: b5a-evidence/
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,41 @@
+# C2W A3/A4, using the exact audited A12 run and all 80 raw captures.
+[CmdletBinding()]
+param(
+    [string]$A12Run = "lab/runs/c2w-a12-local-20261201-202834",
+    [string]$Python = "python",
+    [int]$GPU = 0
+)
+$ErrorActionPreference = "Stop"
+Set-Location (Join-Path $PSScriptRoot "..")
+if (-not (Test-Path "$A12Run/captures")) { throw "Original A12 captures directory required: $A12Run/captures" }
+$A12Run = (Resolve-Path $A12Run).Path
+$env:CUBLAS_WORKSPACE_CONFIG = ":4096:8"
+$env:TOKENIZERS_PARALLELISM = "false"
+$env:OMP_NUM_THREADS = "4"
+$env:MKL_NUM_THREADS = "4"
+$env:HF_HUB_DOWNLOAD_TIMEOUT = "60"
+$env:C2W_GPU = "$GPU"
+& $Python -c "import os,torch; i=int(os.environ['C2W_GPU']); assert torch.cuda.is_available() and 0<=i<torch.cuda.device_count(), 'CUDA device unavailable'; free,total=torch.cuda.mem_get_info(i); assert free>=4*2**30, 'At least 4 GiB free required'; print(torch.__version__, torch.cuda.get_device_name(i), round(free/2**30,2), 'GiB free')"
+if ($LASTEXITCODE -ne 0) { throw "CUDA preflight failed." }
+$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$run = Join-Path "lab/runs" "c2w-a34-local-$stamp"
+$log = "$run.log"
+$bundle = "$run-evidence.zip"
+$exitCode = 1
+try {
+    $ErrorActionPreference = "Continue"
+    & $Python -u -m lab.probes.pretrained_edits.context_to_weights_a3 --a12-run $A12Run --device "cuda:$GPU" --out $run 2>&1 | Tee-Object -FilePath $log
+    $exitCode = $LASTEXITCODE
+} finally {
+    $ErrorActionPreference = "Stop"
+    $items = @()
+    if (Test-Path $run) { $items += @(Get-ChildItem -LiteralPath $run -File -Filter "*.json" | ForEach-Object { $_.FullName }) }
+    if (Test-Path $log) { $items += (Resolve-Path $log).Path }
+    if ($items.Count -gt 0) {
+        Compress-Archive -LiteralPath $items -DestinationPath $bundle -Force
+        Write-Host "Send this evidence ZIP: $bundle"
+    }
+    if (Test-Path "$run/captures") { Write-Host "Keep causal captures locally: $run/captures" }
+}
+if ($exitCode -ne 0) { throw "C2W A3/A4 failed with exit code $exitCode; send evidence ZIP." }
+Write-Host "C2W A3/A4 finished. See $run/report.json."

@@ -1,0 +1,20 @@
+name: C2W C0 geometry CPU
+on:
+  pull_request:
+    paths:
+      - 'lab/probes/pretrained_edits/context_to_weights_c0.py'
+      - '.github/workflows/wsplang-c2w-c0.yml'
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.4.6 ruff
+      - run: ruff check lab/probes/pretrained_edits/context_to_weights_c0.py
+      - run: python -m lab.probes.pretrained_edits.context_to_weights_c0 --self-test
