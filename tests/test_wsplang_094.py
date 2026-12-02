@@ -113,3 +113,47 @@ def test_mcp_run_wsplang_program_delegates_inline_and_file(tmp_path):
     )
     assert res_inline["validated"] is False
     assert any("forbid_stubs=true" in e for e in res_inline["errors"])
+
+
+def test_compile_knowledge_schema_accepts_gguf_and_cumulative_args():
+    errs = wsplang.validate_step_args(
+        "compile_knowledge",
+        "model=m spec=s.json out=o base_gguf=b.gguf batch_size=10 cumulative_nullspace=true",
+    )
+    assert errs == []
+
+
+def test_step_arg_schemas_stay_synced_with_dedicated_op_handlers():
+    """AST guard: every named key read by a dedicated (1-to-1) OP_HANDLERS function
+    must be allowed in STEP_ARG_SCHEMAS so parallel PRs cannot silently break validation.
+    """
+    import ast
+    from collections import Counter
+    from pathlib import Path
+    from engine import wsplang_ops
+
+    src = (Path(__file__).resolve().parents[1] / "engine" / "wsplang_ops.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    fn_map = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    fn_counts = Counter(fn.__name__ for fn in wsplang_ops.OP_HANDLERS.values())
+
+    drift = {}
+    for op, schema in sorted(wsplang.STEP_ARG_SCHEMAS.items()):
+        fn = wsplang_ops.OP_HANDLERS.get(op)
+        if fn is None or fn_counts[fn.__name__] != 1 or fn.__name__ not in fn_map:
+            continue
+        node = fn_map[fn.__name__]
+        keys = set()
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute) and sub.func.attr == "get":
+                if isinstance(sub.func.value, ast.Name) and sub.func.value.id == "named" and sub.args:
+                    if isinstance(sub.args[0], ast.Constant) and isinstance(sub.args[0].value, str):
+                        keys.add(sub.args[0].value)
+            elif isinstance(sub, ast.Subscript) and isinstance(sub.value, ast.Name) and sub.value.id == "named":
+                if isinstance(sub.slice, ast.Constant) and isinstance(sub.slice.value, str):
+                    keys.add(sub.slice.value)
+        missing = sorted(keys - schema["allowed"])
+        if missing:
+            drift[op] = missing
+
+    assert drift == {}, f"Handlers read named keys missing from STEP_ARG_SCHEMAS: {drift}"
