@@ -1,0 +1,624 @@
+"""Null-space projected closed-form weight writer (AlphaEdit / MEMIT style) for WSP-Lang.
+
+Algebraic formulation (exact in float64):
+Given preservation covariance C0 = (1/N) P P^T in R^{d_in x d_in}:
+  - Hard null-space projector: P_null = U_null U_null^T, keeping eigenvectors of C0
+    with eigenvalue <= null_threshold * mean(eigvals) (or bottom `null_frac` spectrum).
+  - Soft preservation whitener: W_s = (I + mu * C0 / mean_diag)^{-1/2}.
+
+For target keys K in R^{d_in x n} and desired output shifts R in R^{d_out x n}:
+  Let K_tilde = P_null @ K.
+  Using the exact dual identity (push-through) since P_null^2 = P_null = P_null^T:
+      dW = R @ (K_tilde^T @ K_tilde + lam * s * I_n)^{-1} @ K_tilde^T
+
+Properties:
+  1. For every protected direction u in span(U_preserve): dW @ u == 0 (machine precision).
+  2. dW @ K = R @ (K_tilde^T K_tilde + lam * s * I_n)^{-1} @ (K_tilde^T K_tilde) ~= R.
+  3. Only an n x n linear system is solved (milliseconds even for d_in = 14336).
+  4. Minimum Frobenius norm among all updates in the null space.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import os
+from typing import Optional
+
+import torch
+
+
+@dataclass
+class NullSpaceProjector:
+    """Compact representation of P_null = I - U_preserve @ U_preserve^T."""
+    U_preserve: torch.Tensor  # (d_in, r) float64 orthonormal columns
+    kept_dim: int
+    total_dim: int
+    preserved_variance_frac: float
+
+    def project(self, X: torch.Tensor) -> torch.Tensor:
+        """Apply P_null @ X for X of shape (d_in, n) in float64."""
+        Xd = X.double()
+        if self.U_preserve.numel() == 0:
+            return Xd
+        return Xd - self.U_preserve @ (self.U_preserve.T @ Xd)
+
+
+def build_nullspace_projector_from_samples(
+    X: torch.Tensor,
+    *,
+    variance_keep: float = 0.99,
+    max_preserve_frac: float = 0.75,
+    normalize_rows: bool = True,
+) -> NullSpaceProjector:
+    """Fast exact P_null = I - U_preserve U_preserve^T via thin SVD on samples X (N x d_in).
+
+    Exact equivalent of eigh(X^T X / N), but O(N^2 d_in) instead of O(d_in^3) when N < d_in.
+    When `normalize_rows=True` (default), each sample row is unit-L2 normalized prior to SVD
+    so a single massive-activation outlier token cannot hijack >99% of trace(C0) and collapse
+    the preserved subspace to r=1.
+    """
+    Xd = X.detach().to(dtype=torch.float64, device="cpu")
+    n, d_in = Xd.shape
+    if n == 0:
+        return NullSpaceProjector(
+            U_preserve=torch.empty((d_in, 0), dtype=torch.float64, device=X.device),
+            kept_dim=d_in,
+            total_dim=d_in,
+            preserved_variance_frac=0.0,
+        )
+    if normalize_rows:
+        norms = Xd.norm(dim=1, keepdim=True)
+        valid = norms.squeeze(1) > 1e-12
+        Xd = Xd[valid] / norms[valid]
+        n = Xd.shape[0]
+        if n == 0:
+            return NullSpaceProjector(
+                U_preserve=torch.empty((d_in, 0), dtype=torch.float64, device=X.device),
+                kept_dim=d_in,
+                total_dim=d_in,
+                preserved_variance_frac=0.0,
+            )
+    _, s, vh = torch.linalg.svd(Xd, full_matrices=False)
+    eigvals = (s * s) / max(n, 1)
+    total_var = float(eigvals.sum().item())
+    if total_var <= 1e-30:
+        return NullSpaceProjector(
+            U_preserve=torch.empty((d_in, 0), dtype=torch.float64, device=X.device),
+            kept_dim=d_in,
+            total_dim=d_in,
+            preserved_variance_frac=0.0,
+        )
+    cum_var = torch.cumsum(eigvals, dim=0) / total_var
+    above = (cum_var >= variance_keep).nonzero(as_tuple=False)
+    r = int(above[0].item()) + 1 if len(above) > 0 else len(eigvals)
+    r_cap = max(1, int(round(d_in * max_preserve_frac)))
+    r = min(r, r_cap, len(eigvals))
+    U_preserve = vh[:r].T.contiguous().to(device=X.device)
+    pvar = float(eigvals[:r].sum().item() / total_var)
+    return NullSpaceProjector(
+        U_preserve=U_preserve,
+        kept_dim=d_in - r,
+        total_dim=d_in,
+        preserved_variance_frac=pvar,
+    )
+
+
+def build_nullspace_projector(
+    C0: torch.Tensor,
+    *,
+    variance_keep: float = 0.99,
+    max_preserve_frac: float = 0.75,
+) -> NullSpaceProjector:
+    """Build orthogonal projector P_null = I - U_preserve U_preserve^T from C0 (d_in x d_in).
+
+    Directions explaining up to `variance_keep` of trace(C0) (capped at `max_preserve_frac`
+    of d_in so the null space always retains sufficient capacity) are placed in U_preserve.
+    """
+    dev = C0.device
+    C = 0.5 * (C0.detach().to(dtype=torch.float64, device="cpu") + C0.detach().to(dtype=torch.float64, device="cpu").T)
+    d_in = C.shape[0]
+    eigvals, eigvecs = torch.linalg.eigh(C)
+    # Sort descending
+    eigvals = eigvals.flip(0).clamp_min(0.0)
+    eigvecs = eigvecs.flip(1)
+
+    total_var = float(eigvals.sum().item())
+    if total_var <= 1e-30:
+        return NullSpaceProjector(
+            U_preserve=torch.empty((d_in, 0), dtype=torch.float64, device=dev),
+            kept_dim=d_in,
+            total_dim=d_in,
+            preserved_variance_frac=0.0,
+        )
+
+    cum_var = torch.cumsum(eigvals, dim=0) / total_var
+    # Number of top eigenvectors needed to reach variance_keep
+    above = (cum_var >= variance_keep).nonzero(as_tuple=False)
+    r = int(above[0].item()) + 1 if len(above) > 0 else d_in
+    r_cap = max(1, int(round(d_in * max_preserve_frac)))
+    r = min(r, r_cap)
+
+    U_preserve = eigvecs[:, :r].contiguous().to(device=dev)
+    pvar = float(eigvals[:r].sum().item() / total_var)
+    return NullSpaceProjector(
+        U_preserve=U_preserve,
+        kept_dim=d_in - r,
+        total_dim=d_in,
+        preserved_variance_frac=pvar,
+    )
+
+
+def write_nullspace(
+    W: torch.Tensor,
+    K: torch.Tensor,
+    R: torch.Tensor,
+    projector: Optional[NullSpaceProjector] = None,
+    *,
+    lam: float = 1e-2,
+) -> torch.Tensor:
+    """Compute closed-form null-space projected update dW (d_out x d_in).
+
+    Args:
+        W: Target weight matrix (d_out, d_in) — used only for shape and dtype.
+        K: Key matrix (d_in, n).
+        R: Desired output shift matrix (d_out, n).
+        projector: Optional NullSpaceProjector. If None, solves standard dual ridge.
+        lam: Relative ridge regularization strength.
+    """
+    d_out, d_in = W.shape
+    if K.shape[0] != d_in or R.shape != (d_out, K.shape[1]):
+        raise ValueError(
+            f"shape mismatch: W={tuple(W.shape)}, K={tuple(K.shape)}, R={tuple(R.shape)}"
+        )
+    n = K.shape[1]
+    if n == 0:
+        return torch.zeros_like(W)
+
+    Kt = projector.project(K) if projector is not None else K.double()
+    Rd = R.double()
+    gram = Kt.T @ Kt  # (n, n)
+    scale = gram.diagonal().mean().clamp_min(1e-12)
+    reg = gram + lam * scale * torch.eye(n, dtype=torch.float64, device=gram.device)
+    # Solve (gram + reg) X = Kt^T  =>  dW = Rd @ X
+    sol = torch.linalg.solve(reg, Kt.T)  # (n, d_in)
+    dW = Rd @ sol
+    if not torch.isfinite(dW).all():
+        raise ValueError("non-finite update in write_nullspace")
+    return dW.to(dtype=W.dtype, device=W.device)
+
+
+def matched_norm_placebo(
+    dW: torch.Tensor,
+    projector: Optional[NullSpaceProjector] = None,
+    *,
+    seed: int = 0,
+) -> torch.Tensor:
+    """Generate a random perturbation with identical Frobenius norm (and same null-space if given)."""
+    norm = float(dW.double().norm().item())
+    if norm <= 1e-30:
+        return torch.zeros_like(dW)
+    gen = torch.Generator(device=dW.device)
+    gen.manual_seed(seed)
+    noise = torch.randn(dW.shape, generator=gen, device=dW.device, dtype=torch.float64)
+    if projector is not None:
+        # Project rows into null space: (P_null @ noise^T)^T
+        noise = projector.project(noise.T).T
+    n_norm = float(noise.norm().item())
+    if n_norm <= 1e-30:
+        return torch.zeros_like(dW)
+    return (noise * (norm / n_norm)).to(dtype=dW.dtype)
+
+
+def fit_diagnostics(
+    W: torch.Tensor,
+    dW: torch.Tensor,
+    K: torch.Tensor,
+    R: torch.Tensor,
+    P: Optional[torch.Tensor] = None,
+) -> dict[str, float]:
+    """Return relative fit residual and protected-key drift."""
+    def _n(t: torch.Tensor) -> float:
+        return float(t.double().norm().item())
+
+    out = {
+        "fit_resid": _n(dW.double() @ K.double() - R.double()) / max(_n(R), 1e-30),
+        "delta_rel_norm": _n(dW) / max(_n(W), 1e-30),
+    }
+    if P is not None and P.numel() > 0:
+        out["protected_drift"] = _n(dW.double() @ P.double()) / max(_n(W.double() @ P.double()), 1e-30)
+    return out
+
+
+def _find_subject_last_token_idx(tokenizer, prompt: str, subj: str) -> int:
+    idx = prompt.find(subj)
+    if idx < 0:
+        raise ValueError(f"Subject {subj!r} not found in {prompt!r}")
+    prefix = prompt[: idx + len(subj)]
+    prefix_ids = tokenizer(prefix, add_special_tokens=False).input_ids
+    full_ids = tokenizer(prompt, add_special_tokens=False).input_ids
+    return min(len(prefix_ids) - 1, len(full_ids) - 1)
+
+
+def _resolve_local_model_path(model_path: str | os.PathLike[str]) -> str:
+    from pathlib import Path
+
+    p = Path(model_path)
+    if p.exists():
+        return str(p)
+    s = str(model_path)
+    cache_dir = Path.home() / ".cache" / "huggingface" / "hub" / f"models--{s.replace('/', '--')}" / "snapshots"
+    if cache_dir.is_dir():
+        snaps = sorted([d for d in cache_dir.iterdir() if d.is_dir()], key=lambda d: d.stat().st_mtime, reverse=True)
+        for snap in snaps:
+            if (snap / "config.json").is_file():
+                return str(snap)
+    return s
+
+
+def compile_knowledge_hf(
+    model_path: str,
+    spec_path: str,
+    out_dir: str,
+    *,
+    layers: Optional[list[int]] = None,
+    variance_keep: float = 0.99,
+    max_preserve_frac: float = 0.70,
+    lam: float = 5e-2,
+    steps: int = 30,
+    lr: float = 0.25,
+    kl_weight: float = 0.1,
+    clamp_ratio: float = 0.75,
+    dtype: str = "fp32",
+    device: Optional[str] = None,
+    seed: int = 20261202,
+    verify_cold_reload: bool = True,
+    include_placebo: bool = True,
+) -> dict:
+    """Compile multi-template factual associations into mid-early SwiGLU down_proj layers
+    using exact null-space projection (P_null), cold-reload SafeTensors verification, and
+    matched-norm placebo control.
+
+    Spec JSON schema:
+      {
+        "facts": [{"id": "f0", "rel": "capital", "subj": "Zorvathia", "ans": " Lisbon"}, ...],
+        "templates": {"capital": {"fit": [...], "unseen": [...]}, ...},
+        "preservation_corpus": ["...", ...],
+        "unknown_entities": [{"rel": "capital", "subj": "Quorvia"}, ...],
+        "same_rel_preserve": [["The capital of France is", " Paris"], ...],
+        "general_preserve": [["The Earth orbits around the", " Sun"], ...],
+        "two_hop_probes": [["...", "..."], ...]   // optional
+      }
+    """
+    import gc
+    import json
+    from pathlib import Path
+    import torch.nn.functional as F
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    out_p = Path(out_dir)
+    if out_p.exists():
+        raise FileExistsError(f"compile_knowledge_hf: {out_p} already exists; outputs are never overwritten")
+
+    spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
+    facts = spec["facts"]
+    templates = spec["templates"]
+    c0_corpus = spec.get("preservation_corpus") or []
+    unknown_entities = spec.get("unknown_entities") or []
+    same_rel_preserve = spec.get("same_rel_preserve") or []
+    general_preserve = spec.get("general_preserve") or []
+    two_hop_probes = spec.get("two_hop_probes") or []
+
+    torch.manual_seed(seed)
+    dev = device or ("cuda:0" if torch.cuda.is_available() else "cpu")
+    load_dtype = torch.bfloat16 if dtype in ("bf16", "bfloat16") else torch.float32
+    resolved = _resolve_local_model_path(model_path)
+
+    tokenizer = AutoTokenizer.from_pretrained(resolved, local_files_only=True)
+    model = AutoModelForCausalLM.from_pretrained(resolved, dtype=load_dtype, local_files_only=True).to(dev)
+    model.eval()
+
+    edit_layers = list(layers) if layers else [4, 5, 6, 7, 8]
+    target_layer = edit_layers[-1]
+
+    injected_ids = set()
+    for f in facts:
+        toks = tokenizer(f["ans"], add_special_tokens=False).input_ids
+        if len(toks) != 1:
+            raise ValueError(f"compile_knowledge currently requires single-token answers; got {f['ans']!r} -> {toks}")
+        injected_ids.add(toks[0])
+
+    @torch.no_grad()
+    def _predict(m, prompt: str):
+        ids = tokenizer(prompt, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
+        logits = m(ids).logits[0, -1].float()
+        return int(logits.argmax().item()), logits
+
+    @torch.no_grad()
+    def _evaluate(m) -> dict:
+        d_hits, d_tot, u_hits, u_tot, u_ranks = 0, 0, 0, 0, []
+        for f in facts:
+            ans_id = tokenizer(f["ans"], add_special_tokens=False).input_ids[0]
+            for tmpl in templates[f["rel"]]["fit"]:
+                pred, _ = _predict(m, tmpl.format(subj=f["subj"]))
+                d_hits += int(pred == ans_id)
+                d_tot += 1
+            for tmpl in templates[f["rel"]].get("unseen", []):
+                pred, logits = _predict(m, tmpl.format(subj=f["subj"]))
+                u_hits += int(pred == ans_id)
+                u_tot += 1
+                u_ranks.append(int((logits > logits[ans_id]).sum().item()) + 1)
+
+        unk_false, unk_tot = 0, 0
+        for u in unknown_entities:
+            cand_tmpls = templates[u["rel"]]["fit"][:1] + templates[u["rel"]].get("unseen", [])[:1]
+            for tmpl in cand_tmpls:
+                pred, _ = _predict(m, tmpl.format(subj=u["subj"]))
+                unk_false += int(pred in injected_ids)
+                unk_tot += 1
+
+        sr_hits = [
+            int(_predict(m, p)[0] == tokenizer(a, add_special_tokens=False).input_ids[0])
+            for p, a in same_rel_preserve
+        ]
+        gen_hits = [
+            int(_predict(m, p)[0] == tokenizer(a, add_special_tokens=False).input_ids[0])
+            for p, a in general_preserve
+        ]
+        th_hits, th_ranks = 0, []
+        for p, a in two_hop_probes:
+            ans_id = tokenizer(a, add_special_tokens=False).input_ids[0]
+            pred, logits = _predict(m, p)
+            th_hits += int(pred == ans_id)
+            th_ranks.append(int((logits > logits[ans_id]).sum().item()) + 1)
+
+        return {
+            "direct_hits": d_hits,
+            "direct_total": d_tot,
+            "direct_acc": d_hits / max(d_tot, 1),
+            "unseen_hits": u_hits,
+            "unseen_total": u_tot,
+            "unseen_acc": u_hits / max(u_tot, 1),
+            "unseen_median_rank": float(sorted(u_ranks)[len(u_ranks) // 2]) if u_ranks else None,
+            "unknown_false_hits": unk_false,
+            "unknown_total": unk_tot,
+            "unknown_false_rate": unk_false / max(unk_tot, 1),
+            "same_rel_hits": sr_hits,
+            "general_hits": gen_hits,
+            "two_hop_hits": th_hits,
+            "two_hop_total": len(two_hop_probes),
+            "two_hop_median_rank": float(sorted(th_ranks)[len(th_ranks) // 2]) if th_ranks else None,
+        }
+
+    def _pres_ratio(base_h, new_h):
+        ok = [i for i, v in enumerate(base_h) if v == 1]
+        if not ok:
+            return 1.0, 0, 0
+        kept = sum(new_h[i] for i in ok)
+        return kept / len(ok), kept, len(ok)
+
+    base_weights = {l: model.model.layers[l].mlp.down_proj.weight.detach().clone() for l in edit_layers}
+    base_res = _evaluate(model)
+
+    # 1. Build P_null per layer via thin SVD on preservation corpus
+    d_ff = model.model.layers[edit_layers[0]].mlp.down_proj.in_features
+    samples = {l: [] for l in edit_layers}
+    p_samples = {l: [] for l in edit_layers}
+    hooks = []
+    for l in edit_layers:
+        def _mk(layer_idx):
+            def _hk(_mod, args):
+                x = args[0].detach().cpu().reshape(-1, d_ff)
+                samples[layer_idx].append(x)
+                if len(p_samples[layer_idx]) < 20:
+                    p_samples[layer_idx].append(x[-1])
+            return _hk
+        hooks.append(model.model.layers[l].mlp.down_proj.register_forward_pre_hook(_mk(l)))
+    try:
+        with torch.no_grad():
+            for text in c0_corpus:
+                ids = tokenizer(text, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
+                model(ids)
+    finally:
+        for h in hooks:
+            h.remove()
+
+    projectors = {}
+    P_map = {}
+    for l in edit_layers:
+        if samples[l]:
+            X = torch.cat(samples[l], dim=0).to(dev)
+            projectors[l] = build_nullspace_projector_from_samples(
+                X, variance_keep=variance_keep, max_preserve_frac=max_preserve_frac
+            )
+            P_map[l] = torch.stack(p_samples[l], dim=1).to(dev)
+        else:
+            projectors[l] = None
+            P_map[l] = None
+
+    # 2. Compute subject-token residual deltas (zero weight gradients)
+    for p in model.parameters():
+        p.requires_grad_(False)
+    d_model = model.config.hidden_size
+    deltas = {}
+    for f in facts:
+        ans_id = tokenizer(f["ans"], add_special_tokens=False).input_ids[0]
+        prompts = [t.format(subj=f["subj"]) for t in templates[f["rel"]]["fit"]]
+        batches = [
+            (
+                tokenizer(p, return_tensors="pt", add_special_tokens=False).input_ids.to(dev),
+                _find_subject_last_token_idx(tokenizer, p, f["subj"]),
+            )
+            for p in prompts
+        ]
+        kl_prompt = f"{f['subj']} is a"
+        kl_ids = tokenizer(kl_prompt, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
+        kl_pos = _find_subject_last_token_idx(tokenizer, kl_prompt, f["subj"])
+
+        base_norms = []
+        with torch.no_grad():
+            for ids, pos in batches:
+                def _grab(_m, _i, out):
+                    h = out[0] if isinstance(out, tuple) else out
+                    base_norms.append(h[0, pos].float().norm().item())
+                hk = model.model.layers[target_layer].register_forward_hook(_grab)
+                model(ids)
+                hk.remove()
+            base_kl_logp = F.log_softmax(model(kl_ids).logits[0, -1].float(), dim=-1)
+
+        max_norm = clamp_ratio * (sum(base_norms) / len(base_norms))
+        delta = torch.zeros(d_model, dtype=torch.float32, device=dev, requires_grad=True)
+        opt = torch.optim.Adam([delta], lr=lr)
+        target_t = torch.tensor([ans_id], dtype=torch.long, device=dev)
+        for _ in range(steps):
+            opt.zero_grad()
+            loss = 0.0
+            for ids, pos in batches:
+                def _add(_m, _i, out):
+                    if isinstance(out, tuple):
+                        h = out[0].clone()
+                        h[0, pos] = h[0, pos] + delta.to(h.dtype)
+                        return (h,) + out[1:]
+                    h = out.clone()
+                    h[0, pos] = h[0, pos] + delta.to(h.dtype)
+                    return h
+                hk = model.model.layers[target_layer].register_forward_hook(_add)
+                logits = model(ids).logits[0, -1:].float()
+                hk.remove()
+                loss = loss + F.cross_entropy(logits, target_t) / len(batches)
+            def _add_kl(_m, _i, out):
+                if isinstance(out, tuple):
+                    h = out[0].clone()
+                    h[0, kl_pos] = h[0, kl_pos] + delta.to(h.dtype)
+                    return (h,) + out[1:]
+                h = out.clone()
+                h[0, kl_pos] = h[0, kl_pos] + delta.to(h.dtype)
+                return h
+            hk = model.model.layers[target_layer].register_forward_hook(_add_kl)
+            kl_logits = model(kl_ids).logits[0, -1].float()
+            hk.remove()
+            kl_loss = F.kl_div(F.log_softmax(kl_logits, dim=-1), base_kl_logp.exp(), reduction="sum")
+            (loss + kl_weight * kl_loss).backward()
+            opt.step()
+            with torch.no_grad():
+                nrm = delta.norm().item()
+                if nrm > max_norm:
+                    delta.mul_(max_norm / nrm)
+        deltas[f["id"]] = delta.detach().clone()
+
+    # 3. Multi-layer closed-form null-space compilation
+    items = []
+    for f in facts:
+        for tmpl in templates[f["rel"]]["fit"]:
+            p = tmpl.format(subj=f["subj"])
+            ids = tokenizer(p, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
+            pos = _find_subject_last_token_idx(tokenizer, p, f["subj"])
+            items.append((f["id"], ids, pos))
+
+    h_target = []
+    with torch.no_grad():
+        for fid, ids, pos in items:
+            cap = []
+            def _grab(_m, _i, out):
+                h = out[0] if isinstance(out, tuple) else out
+                cap.append(h[0, pos].detach().double())
+            hk = model.model.layers[target_layer].register_forward_hook(_grab)
+            model(ids)
+            hk.remove()
+            h_target.append(cap[0] + deltas[fid].double())
+
+        applied_dWs = {}
+        diags = {}
+        for idx_l, l in enumerate(edit_layers):
+            rem = len(edit_layers) - idx_l
+            K_cols, R_cols = [], []
+            for item_i, (fid, ids, pos) in enumerate(items):
+                k_cap, h_cap = [], []
+                hk_k = model.model.layers[l].mlp.down_proj.register_forward_pre_hook(
+                    lambda _m, a, _c=k_cap: _c.append(a[0][0, pos].detach().double())
+                )
+                hk_h = model.model.layers[target_layer].register_forward_hook(
+                    lambda _m, _i, o, _c=h_cap: _c.append((o[0] if isinstance(o, tuple) else o)[0, pos].detach().double())
+                )
+                model(ids)
+                hk_k.remove()
+                hk_h.remove()
+                K_cols.append(k_cap[0])
+                R_cols.append((h_target[item_i] - h_cap[0]) / rem)
+            K = torch.stack(K_cols, dim=1)
+            R = torch.stack(R_cols, dim=1)
+            W = model.model.layers[l].mlp.down_proj.weight
+            dW = write_nullspace(W, K, R, projector=projectors[l], lam=lam)
+            diags[str(l)] = fit_diagnostics(W, dW, K, R, P=P_map[l])
+            W.add_(dW)
+            applied_dWs[l] = dW.detach().clone()
+
+    # 4. Persist edited model to out_p/model and verify cold reload
+    out_p.mkdir(parents=True, exist_ok=False)
+    model_out = out_p / "model"
+    probe_prompt = templates[facts[0]["rel"]].get("unseen", templates[facts[0]["rel"]]["fit"])[0].format(subj=facts[0]["subj"])
+    _, ref_logits = _predict(model, probe_prompt)
+    ref_logits = ref_logits.cpu()
+
+    model.to("cpu")
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    model.save_pretrained(model_out, safe_serialization=True)
+    tokenizer.save_pretrained(model_out)
+
+    cold_max_diff = None
+    if verify_cold_reload:
+        cold_model = AutoModelForCausalLM.from_pretrained(model_out, dtype=load_dtype, local_files_only=True).to(dev)
+        cold_model.eval()
+        eval_res = _evaluate(cold_model)
+        _, cold_logits = _predict(cold_model, probe_prompt)
+        cold_max_diff = float((ref_logits - cold_logits.cpu()).abs().max().item())
+        del cold_model
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    else:
+        model.to(dev)
+        eval_res = _evaluate(model)
+
+    # 5. Matched-norm placebo control
+    placebo_res = None
+    if include_placebo:
+        model.to(dev)
+        with torch.no_grad():
+            for l, w0 in base_weights.items():
+                model.model.layers[l].mlp.down_proj.weight.copy_(w0)
+                pl = matched_norm_placebo(applied_dWs[l], projector=projectors[l], seed=seed + l)
+                model.model.layers[l].mlp.down_proj.weight.add_(pl)
+        placebo_res = _evaluate(model)
+
+    sr_r, sr_k, sr_n = _pres_ratio(base_res["same_rel_hits"], eval_res["same_rel_hits"])
+    gn_r, gn_k, gn_n = _pres_ratio(base_res["general_hits"], eval_res["general_hits"])
+    gates = {
+        "direct_ge_90": eval_res["direct_acc"] >= 0.90,
+        "unseen_ge_70": (eval_res["unseen_acc"] >= 0.70) if eval_res["unseen_total"] > 0 else True,
+        "unknown_false_le_15": (eval_res["unknown_false_rate"] <= 0.15) if eval_res["unknown_total"] > 0 else True,
+        "same_rel_pres_ge_90": sr_r >= 0.90,
+        "general_pres_ge_95": gn_r >= 0.95,
+        "cold_reload_exact": (cold_max_diff < 1e-4) if cold_max_diff is not None else True,
+    }
+    if placebo_res is not None and eval_res["unseen_total"] > 0:
+        gates["unseen_margin_ge_50pp"] = (eval_res["unseen_acc"] - max(base_res["unseen_acc"], placebo_res["unseen_acc"])) >= 0.50
+
+    report = {
+        "operation": "compile_knowledge",
+        "model": str(model_path),
+        "out_model": str(model_out),
+        "layers": edit_layers,
+        "dtype": dtype,
+        "base": base_res,
+        "compiled": eval_res,
+        "placebo": placebo_res,
+        "same_rel_preserved": f"{sr_k}/{sr_n}",
+        "general_preserved": f"{gn_k}/{gn_n}",
+        "cold_reload_max_logit_diff": cold_max_diff,
+        "diagnostics": diags,
+        "gates": gates,
+        "verdict": "SUPPORTED" if all(gates.values()) else "NOT_SUPPORTED",
+        "written_to_disk": True,
+    }
+    (out_p / "compile_knowledge_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
