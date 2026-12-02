@@ -97,9 +97,9 @@ def main(output):
             for q,a in rows:
                 ids=encode(q)
                 answer=encode(q+" "+str(a))
-                if len(answer)!=len(ids)+1 or answer[:-1]!=ids:
-                    raise ValueError("answer not a single continuation token")
-                result.append((ids,answer[-1]))
+                if len(answer)<=len(ids) or answer[:len(ids)]!=ids:
+                    raise ValueError("answer continuation boundary mismatch: "+q)
+                result.append((ids,answer[len(ids):]))
             return result
         @torch.inference_mode()
         def forward(ids):
@@ -138,15 +138,27 @@ def main(output):
         report.update(geometry=geometry,ridge=fit,source_sha256=SOURCE,base_state_sha256=original)
         def logits(rows):
             return np.stack([forward(x) for x in rows])
+        def sequence_logits(rows):
+            return [[forward(ids+target[:i]) for i in range(len(target))]
+                    for ids,target in rows]
         def objective(raw,rows):
-            lp=bg.logsoftmax(raw)
-            ys=[y for _,y in rows]
-            return dict(utility=float(lp[np.arange(len(ys)),ys].mean()),
-                        hits=int(np.sum(raw.argmax(-1)==ys)),total=len(ys))
-        base_dev=logits([i for i,_ in dev])
+            records=[]
+            for values,(_,target) in zip(raw,rows,strict=True):
+                x=np.stack(values)
+                if len(x)!=len(target):
+                    raise ValueError("sequence scoring mismatch")
+                lp=bg.logsoftmax(x)
+                scores=lp[np.arange(len(target)),target]
+                predictions=x.argmax(-1).tolist()
+                records.append(dict(target=target,prediction=predictions,
+                                    logprob=float(scores.sum()),correct=predictions==target))
+            return dict(utility=float(np.mean([r["logprob"] for r in records])),
+                        hits=sum(r["correct"] for r in records),total=len(records),rows=records)
+        base_dev=sequence_logits(dev)
         base_pdev=logits(pdev)
-        base_hold=logits([i for i,_ in hold])
+        base_hold=sequence_logits(hold)
         base_phold=logits(phold)
+        report["answer_token_lengths"]={"dev":[len(y) for _,y in dev],"holdout":[len(y) for _,y in hold]}
         def write_candidate(v,alpha):
             with torch.no_grad():
                 delta=torch.from_numpy(alpha*np.outer(v,u))
@@ -166,7 +178,7 @@ def main(output):
             for alpha in DOSES:
                 ratio=write_candidate(v,alpha)
                 try:
-                    score=objective(logits([i for i,_ in dev]),dev)
+                    score=objective(sequence_logits(dev),dev)
                     pres=logits(pdev)
                     edited.append(pres)
                     utilities.append(score["utility"])
@@ -186,7 +198,7 @@ def main(output):
         for name,v in (("original",d),("balanced",balanced.astype(np.float64)),("random",random)):
             ratio=write_candidate(v,selections[name])
             try:
-                score=objective(logits([i for i,_ in hold]),hold)
+                score=objective(sequence_logits(hold),hold)
                 pres=logits(phold)
                 lp,lq=bg.logsoftmax(base_phold),bg.logsoftmax(pres)
                 kl=np.maximum(np.sum(np.exp(lp)*(lp-lq),axis=-1),0)
@@ -198,10 +210,13 @@ def main(output):
                 restore()
         if state_hash(model)!=original or model_id(root)!=SOURCE:
             raise RuntimeError("source or weights not restored")
-        for rows,expected in (([i for i,_ in dev],base_dev),(pdev,base_pdev),
-                              ([i for i,_ in hold],base_hold),(phold,base_phold)):
+        for rows,expected in ((pdev,base_pdev),(phold,base_phold)):
             if not np.array_equal(logits(rows),expected):
-                raise RuntimeError("baseline logits not restored")
+                raise RuntimeError("preservation logits not restored")
+        for rows,expected in ((dev,base_dev),(hold,base_hold)):
+            if any(not np.array_equal(np.stack(a),np.stack(b))
+                   for a,b in zip(sequence_logits(rows),expected,strict=True)):
+                raise RuntimeError("answer sequence logits not restored")
         b=result["balanced"]
         h=b["holdout"]
         gates=dict(nonzero=selections["balanced"]>0,
