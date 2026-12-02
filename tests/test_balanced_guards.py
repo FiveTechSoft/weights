@@ -70,8 +70,9 @@ def test_registered_dispatch_writes_only_new_report(tmp_path):
     from engine.wsplang_ops import dispatch
     ops = {"balanced_steer","vessel_cap","world_scope","gate_matrix"}
     assert ops <= OPS_ALLOWED and ops <= IMPLEMENTED_OPS and ops <= READ_ONLY_OPS
-    src = tmp_path / "input.json"
-    dest = tmp_path / "output.json"
+    src = tmp_path / "inputs" / "input.json"
+    src.parent.mkdir()
+    dest = tmp_path / "reports" / "output.json"
     src.write_text(json.dumps({"num_layers":24,"world":"beriah"}))
     named = {"spec":str(src),"out":str(dest)}
     res = {}
