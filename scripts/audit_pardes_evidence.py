@@ -1,6 +1,5 @@
 """Retrospective audit of fixed T1 and Compact30 artifacts, not new inference."""
 import argparse
-import hashlib
 import json
 import math
 from pathlib import Path
