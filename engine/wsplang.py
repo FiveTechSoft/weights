@@ -16,7 +16,7 @@ import numpy as np
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 
-__version__ = "0.9.2"
+__version__ = "0.9.3"
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -160,6 +160,18 @@ STEP_ARG_SCHEMAS = {
         "suite", "arm", "out", "port", "model", "base", "extra_body", "lora", "control_vector", "scale",
         "provenance", "binary", "force_reuse", "unknown_model", "use_id", "sealed_reservation"}},
     "bench_compare": {"required": {"base", "arm", "out"}, "allowed": {"base", "arm", "out", "placebo", "base2"}},
+    "delta_stats": {"required": {"base", "model"}, "allowed": {"base", "model", "out", "tensors", "top", "k", "sketch"}},
+    "delta_signature": {"required": {"base", "model", "out"}, "allowed": {"base", "model", "out", "tensors", "top", "k", "sketch"}},
+    "delta_compare": {"required": {"a", "b"}, "allowed": {"a", "b", "factor", "out"}},
+    "delta_to_lora": {"required": {"base", "model", "out"}, "allowed": {"base", "model", "out", "rank", "kinds", "gguf"}},
+    "model_report": {"required": {"model", "out"}, "allowed": {
+        "base", "card", "model", "nonweights", "out", "rows", "transfer", "transfer_rows"}},
+    "adapter_report": {"required": {"adapter", "out"}, "allowed": {"adapter", "base", "out", "rows", "workers"}},
+    "ternary_survival": {"required": {"base", "delta"}, "allowed": {
+        "base", "delta", "layers", "mode", "name", "out", "rule", "scales"}},
+    "compile_knowledge": {"required": {"model", "spec", "out"}, "allowed": {
+        "device", "dtype", "include_placebo", "lam", "layers", "lr", "max_preserve_frac",
+        "model", "out", "seed", "spec", "steps", "variance_keep", "verify_cold_reload"}},
 }
 
 class WriteGuardError(ValueError):
@@ -424,6 +436,8 @@ def extract_budgets(prog: Dict[str, Any]) -> Dict[str, Any]:
         "max_delta_norm": None,
         "allow_write": False,
         "allow_training": False,
+        "allow_stubs": False,
+        "forbid_stubs": False,
         "unlock_tensors": [],
     }
     unknown = []
@@ -437,7 +451,7 @@ def extract_budgets(prog: Dict[str, Any]) -> Dict[str, Any]:
                 budgets[k] = float(v)
             elif k == "max_norm_delta":
                 budgets["max_delta_norm"] = float(v)
-            elif k in ("allow_write", "allow_training"):
+            elif k in ("allow_write", "allow_training", "allow_stubs", "forbid_stubs"):
                 budgets[k] = v.lower() in ("true", "1", "yes")
             elif k == "unlock_tensors":
                 budgets[k] = [name.strip() for name in v.split(",") if name.strip()]
@@ -686,6 +700,10 @@ def check_feasibility(prog, steps, model_arg=None):
     Devuelve (errors, warnings).
     """
     errors, warnings = [], []
+    try:
+        budgets = extract_budgets(prog)
+    except ValueError:
+        budgets = {}
     model_kind = None
     if model_arg:
         p_model = Path(model_arg)
@@ -751,7 +769,13 @@ def check_feasibility(prog, steps, model_arg=None):
                 if op in ("repair_columns", "compile_parity", "compile_affine_mod"):
                     generated_bundles.add(_model_path(named["out"]).resolve() / "bundle.json")
         if op in STUB_OPS:
-            warnings.append(f"op '{op}' es STUB declarado: resultado 'stub_result', no afirmacion causal")
+            if budgets.get("forbid_stubs") and not budgets.get("allow_stubs"):
+                errors.append(
+                    f"op '{op}' es STUB bloqueado por budgets forbid_stubs=true "
+                    "(usa allow_stubs=true solo para experimentos exploratorios)"
+                )
+            else:
+                warnings.append(f"op '{op}' es STUB declarado: resultado 'stub_result', no afirmacion causal")
 
         # artefactos referenciados deben existir (si no, falla en check, no en run)
         for kref, vref in named.items():
@@ -1558,6 +1582,37 @@ def check_behavioral_drift(
         "max_allowed_ppl_ratio": max_ppl_increase_ratio
     }
 
+def summarize_compute(results: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Aggregate wall-clock compute accounting across executed steps."""
+    per_op: Dict[str, float] = {}
+    total = 0.0
+    executed = 0
+    failed = 0
+    skipped = 0
+    failed_statuses = {"error", "security_rejection", "assertion_failed", "guard_failed"}
+    skipped_statuses = {"skipped", "skipped_by_guard", "skipped_after_failure"}
+    for step in results or []:
+        op = str(step.get("op", "unknown"))
+        status = str(step.get("status", ""))
+        elapsed = float(step.get("elapsed_seconds", 0.0) or 0.0)
+        total += elapsed
+        per_op[op] = round(per_op.get(op, 0.0) + elapsed, 4)
+        if status in skipped_statuses:
+            skipped += 1
+        else:
+            executed += 1
+            if status in failed_statuses:
+                failed += 1
+    return {
+        "total_elapsed_seconds": round(total, 4),
+        "steps_total": len(results or []),
+        "steps_executed": executed,
+        "steps_failed": failed,
+        "steps_skipped": skipped,
+        "per_op_seconds": per_op,
+    }
+
+
 def execute_plan_v4(
     plan: Dict[str, Any],
     prog: Dict[str, Any],
@@ -1652,14 +1707,25 @@ def execute_plan_v4(
         if ctx.guard_stop is not None:
             res["status"] = "skipped_by_guard"
             res["error"] = f"not run: {ctx.guard_stop}"
+            res["elapsed_seconds"] = 0.0
             executed_steps.append(res)
             continue
         if failure_stop is not None:
             res["status"] = "skipped_after_failure"
             res["error"] = f"not run: {failure_stop}"
+            res["elapsed_seconds"] = 0.0
             executed_steps.append(res)
             continue
+        if op in STUB_OPS and budgets.get("forbid_stubs") and not budgets.get("allow_stubs"):
+            res["status"] = "security_rejection"
+            res["error"] = f"STUB op '{op}' blocked by budgets forbid_stubs=true"
+            res["elapsed_seconds"] = 0.0
+            executed_steps.append(res)
+            if failure_policy == "stop":
+                failure_stop = f"{op} failed (security_rejection)"
+            continue
 
+        t0 = time.perf_counter()
         delivered = False
         try:
             delivered = bool(dispatch(ctx, op, positional, named, res))
@@ -1669,10 +1735,14 @@ def execute_plan_v4(
         except Exception as e:
             res["status"] = "error"
             res["error"] = str(e)
+        elapsed = round(time.perf_counter() - t0, 4)
 
         if not delivered:
+            res["elapsed_seconds"] = elapsed
             executed_steps.append(res)
         last_res = executed_steps[-1]
+        if "elapsed_seconds" not in last_res:
+            last_res["elapsed_seconds"] = elapsed
         key = verdicts.get(op)
         if key and last_res.get("status") == "ok" and last_res.get("result", {}).get(key) is False:
             last_res["status"] = "assertion_failed"
@@ -1686,6 +1756,7 @@ def execute_plan_v4(
     for r in executed_steps:
         if r.get("op") in STUB_OPS and r.get("status") not in ("security_rejection", "error", "assertion_failed", "skipped_after_failure", "skipped_by_guard"):
             r["status"] = "stub_result"
+            r["stub_authorized"] = bool(budgets.get("allow_stubs"))
 
     return executed_steps
 
@@ -1789,6 +1860,7 @@ def main():
     }
     if execution_results is not None:
         out["ejecucion"] = execution_results
+        out["compute_summary"] = summarize_compute(execution_results)
 
     # Save manifest only when --run executes (never pollute repo during --check / --plan / --dry-run)
     if args.run:
