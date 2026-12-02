@@ -4,6 +4,7 @@ import gc
 import json
 from pathlib import Path
 import statistics
+import shutil
 import subprocess
 import sys
 
@@ -120,8 +121,9 @@ def run(prior,out):
         if any(facts[i]["color"]==facts[(i+1)%10]["color"] for i in range(10)):
             raise ValueError("wrong permutation label collision")
         wrong["hidden_A"][30:]=candidate["hidden_A"][[30+(i+1)%10 for i in range(10)]]
-        for arm,p in (("old",prior_tensors),("new",candidate),("wrong",wrong)):
-            save_file(p,str(out/(arm+".safetensors")))
+        shutil.copyfile(old,out/"old.safetensors")
+        shutil.copyfile(out/"candidate"/"compact_A.safetensors",out/"new.safetensors")
+        save_file(wrong,str(out/"wrong.safetensors"))
         if sha_file(out/"old.safetensors")!=sha_file(old) or sha_file(out/"new.safetensors")!=compiled["memory_sha256"]:
             raise ValueError("checkpoint copy changed")
         binding={a:sha_file(out/(a+".safetensors")) for a in ("old","new","wrong")}
