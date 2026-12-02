@@ -228,6 +228,79 @@ def fit_diagnostics(
     return out
 
 
+def _layers_of(model):
+    """Return transformer layer list for standard CausalLM and multimodal/hybrid models (e.g. Qwen3.5)."""
+    m = model.model
+    tm = m.language_model if hasattr(m, "language_model") else m
+    return tm.layers
+
+
+def _hidden_size_of(model) -> int:
+    cfg = model.config
+    if hasattr(cfg, "hidden_size") and cfg.hidden_size is not None:
+        return int(cfg.hidden_size)
+    if hasattr(cfg, "text_config") and hasattr(cfg.text_config, "hidden_size"):
+        return int(cfg.text_config.hidden_size)
+    return int(_layers_of(model)[0].mlp.down_proj.out_features)
+
+
+def merge_deltas_q6k(base_gguf: str | os.PathLike[str], deltas_by_layer: dict[int, torch.Tensor], dst: str | os.PathLike[str]) -> dict[str, dict]:
+    """Write dense dW matrices into blk.N.ffn_down.weight of a Q6_K GGUF copy (atomic .partial -> dst)."""
+    import gc
+    import shutil
+    import time
+    from pathlib import Path
+    import gguf
+    import numpy as np
+    import wsp
+
+    base_p, dst_p = Path(base_gguf), Path(dst)
+    if dst_p.exists():
+        raise FileExistsError(f"merge_deltas_q6k: {dst_p} already exists; merged models are never overwritten")
+    r = gguf.GGUFReader(str(base_p))
+    try:
+        tm = {t.name: t for t in r.tensors}
+        for l in deltas_by_layer:
+            t = tm.get(f"blk.{l}.ffn_down.weight")
+            if t is None:
+                raise ValueError(f"{base_p.name} has no blk.{l}.ffn_down.weight")
+            if t.tensor_type != gguf.GGMLQuantizationType.Q6_K:
+                raise ValueError(f"blk.{l}.ffn_down.weight is {t.tensor_type.name}; only Q6_K is supported")
+        tmp = Path(str(dst_p) + ".partial")
+        shutil.copyfile(base_p, tmp)
+        stats: dict[str, dict] = {}
+        with open(tmp, "r+b") as f:
+            for l in sorted(deltas_by_layer):
+                t0 = time.time()
+                t = tm[f"blk.{l}.ffn_down.weight"]
+                W = gguf.dequantize(t.data, t.tensor_type).astype(np.float32)  # (out, in)
+                dW = deltas_by_layer[l].detach().cpu().float().numpy()
+                if W.shape != dW.shape:
+                    raise ValueError(f"layer {l}: GGUF ffn_down is {W.shape}, dW is {dW.shape}")
+                nb = W.shape[1] // 256
+                new = wsp._requant_blocks_bytes(t, {row: list(range(nb)) for row in range(W.shape[0])}, W + dW)
+                assert len(new) == t.n_bytes
+                f.seek(t.data_offset)
+                f.write(new)
+                Wq = gguf.dequantize(np.frombuffer(new, dtype=np.uint8).reshape(t.data.shape), t.tensor_type)
+                got = Wq - W
+                dn = float(np.linalg.norm(dW))
+                gn = float(np.linalg.norm(got))
+                stats[str(l)] = {
+                    "dW_norm": dn,
+                    "rel_err_written_vs_dW": float(np.linalg.norm(got - dW) / max(dn, 1e-30)),
+                    "cos_written_dW": float((got * dW).sum() / max(gn * dn, 1e-30)),
+                    "seconds": round(time.time() - t0, 2),
+                }
+    finally:
+        if hasattr(wsp, "_close_gguf_reader"):
+            wsp._close_gguf_reader(r)
+        del r
+        gc.collect()
+    tmp.rename(dst_p)
+    return stats
+
+
 def _find_subject_last_token_idx(tokenizer, prompt: str, subj: str) -> int:
     idx = prompt.find(subj)
     if idx < 0:
@@ -269,6 +342,7 @@ def compile_knowledge_hf(
     clamp_ratio: float = 0.75,
     batch_size: Optional[int] = None,
     cumulative_nullspace: bool = True,
+    base_gguf: Optional[str] = None,
     dtype: str = "fp32",
     device: Optional[str] = None,
     seed: int = 20261202,
@@ -343,15 +417,14 @@ def compile_knowledge_hf(
     @torch.no_grad()
     def _greedy_tokens(m, prompt: str, n_tokens: int) -> tuple[list[int], torch.Tensor]:
         ids = tokenizer(prompt, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
-        out = m(ids, use_cache=True)
+        out = m(ids, use_cache=False)
         first_logits = out.logits[0, -1].float()
         nxt = int(first_logits.argmax().item())
         gen = [nxt]
-        past = out.past_key_values
+        cur = ids
         for _ in range(n_tokens - 1):
-            nxt_t = torch.tensor([[nxt]], dtype=torch.long, device=dev)
-            out = m(nxt_t, past_key_values=past, use_cache=True)
-            past = out.past_key_values
+            cur = torch.cat([cur, torch.tensor([[nxt]], dtype=torch.long, device=dev)], dim=1)
+            out = m(cur, use_cache=False)
             nxt = int(out.logits[0, -1].argmax().item())
             gen.append(nxt)
         return gen, first_logits
@@ -445,11 +518,12 @@ def compile_knowledge_hf(
         kept = sum(new_h[i] for i in ok)
         return kept / len(ok), kept, len(ok)
 
-    base_weights = {l: model.model.layers[l].mlp.down_proj.weight.detach().clone() for l in edit_layers}
+    model_layers = _layers_of(model)
+    base_weights = {l: model_layers[l].mlp.down_proj.weight.detach().clone() for l in edit_layers}
     base_res = _evaluate(model)
 
     # 1. Build initial P_null per layer via thin SVD on preservation corpus
-    d_ff = model.model.layers[edit_layers[0]].mlp.down_proj.in_features
+    d_ff = model_layers[edit_layers[0]].mlp.down_proj.in_features
     samples = {l: [] for l in edit_layers}
     p_samples = {l: [] for l in edit_layers}
     hooks = []
@@ -461,7 +535,7 @@ def compile_knowledge_hf(
                 if len(p_samples[layer_idx]) < 20:
                     p_samples[layer_idx].append(x[-1])
             return _hk
-        hooks.append(model.model.layers[l].mlp.down_proj.register_forward_pre_hook(_mk(l)))
+        hooks.append(model_layers[l].mlp.down_proj.register_forward_pre_hook(_mk(l)))
     try:
         with torch.no_grad():
             for text in c0_corpus:
@@ -489,7 +563,7 @@ def compile_knowledge_hf(
     # 2 & 3. Compile facts in 1 or more sequential batches (with optional cumulative P_null)
     for p in model.parameters():
         p.requires_grad_(False)
-    d_model = model.config.hidden_size
+    d_model = _hidden_size_of(model)
     bs = batch_size if (batch_size is not None and batch_size > 0) else max(len(facts), 1)
     fact_batches = [facts[i : i + bs] for i in range(0, len(facts), bs)]
 
@@ -520,7 +594,7 @@ def compile_knowledge_hf(
                     def _grab(_m, _i, out):
                         h = out[0] if isinstance(out, tuple) else out
                         base_norms.append(h[0, pos].float().norm().item())
-                    hk = model.model.layers[target_layer].register_forward_hook(_grab)
+                    hk = model_layers[target_layer].register_forward_hook(_grab)
                     model(p_ids)
                     hk.remove()
                 base_kl_logp = F.log_softmax(model(kl_ids).logits[0, -1].float(), dim=-1)
@@ -540,7 +614,7 @@ def compile_knowledge_hf(
                         h = out.clone()
                         h[0, pos] = h[0, pos] + delta.to(h.dtype)
                         return h
-                    hk = model.model.layers[target_layer].register_forward_hook(_add)
+                    hk = model_layers[target_layer].register_forward_hook(_add)
                     logits = model(full_ids).logits[0, plen - 1 : plen - 1 + len(ans_ids)].float()
                     hk.remove()
                     loss = loss + F.cross_entropy(logits, ans_t) / len(batches)
@@ -552,7 +626,7 @@ def compile_knowledge_hf(
                     h = out.clone()
                     h[0, kl_pos] = h[0, kl_pos] + delta.to(h.dtype)
                     return h
-                hk = model.model.layers[target_layer].register_forward_hook(_add_kl)
+                hk = model_layers[target_layer].register_forward_hook(_add_kl)
                 kl_logits = model(kl_ids).logits[0, -1].float()
                 hk.remove()
                 kl_loss = F.kl_div(F.log_softmax(kl_logits, dim=-1), base_kl_logp.exp(), reduction="sum")
@@ -580,7 +654,7 @@ def compile_knowledge_hf(
                 def _grab(_m, _i, out):
                     h = out[0] if isinstance(out, tuple) else out
                     cap.append(h[0, pos].detach().double())
-                hk = model.model.layers[target_layer].register_forward_hook(_grab)
+                hk = model_layers[target_layer].register_forward_hook(_grab)
                 model(ids)
                 hk.remove()
                 h_target.append(cap[0] + deltas[fid].double())
@@ -590,10 +664,10 @@ def compile_knowledge_hf(
                 K_cols, R_cols = [], []
                 for item_i, (fid, ids, pos) in enumerate(items):
                     k_cap, h_cap = [], []
-                    hk_k = model.model.layers[l].mlp.down_proj.register_forward_pre_hook(
+                    hk_k = model_layers[l].mlp.down_proj.register_forward_pre_hook(
                         lambda _m, a, _c=k_cap: _c.append(a[0][0, pos].detach().double())
                     )
-                    hk_h = model.model.layers[target_layer].register_forward_hook(
+                    hk_h = model_layers[target_layer].register_forward_hook(
                         lambda _m, _i, o, _c=h_cap: _c.append((o[0] if isinstance(o, tuple) else o)[0, pos].detach().double())
                     )
                     model(ids)
@@ -604,7 +678,7 @@ def compile_knowledge_hf(
                 K = torch.stack(K_cols, dim=1)
                 R = torch.stack(R_cols, dim=1)
                 batch_keys_per_layer[l] = K.detach().cpu()
-                W = model.model.layers[l].mlp.down_proj.weight
+                W = model_layers[l].mlp.down_proj.weight
                 dW = write_nullspace(W, K, R, projector=projectors[l], lam=lam)
                 diags[str(l)] = fit_diagnostics(W, dW, K, R, P=P_map[l])
                 W.add_(dW)
@@ -655,15 +729,35 @@ def compile_knowledge_hf(
         model.to(dev)
         eval_res = _evaluate(model)
 
-    # 5. Matched-norm placebo control
+    # 5. Optional Q6_K GGUF export (compiled + placebo)
+    gguf_export = None
+    placebo_dWs: dict[int, torch.Tensor] = {}
+    if include_placebo:
+        for l in edit_layers:
+            placebo_dWs[l] = matched_norm_placebo(applied_dWs[l], projector=projectors[l], seed=seed + l)
+
+    if base_gguf:
+        merged_dst = out_p / "merged-Q6_K.gguf"
+        compiled_merge = merge_deltas_q6k(base_gguf, applied_dWs, merged_dst)
+        gguf_export = {
+            "base_gguf": str(base_gguf),
+            "merged_gguf": str(merged_dst),
+            "compiled_layers": compiled_merge,
+        }
+        if include_placebo:
+            pl_dst = out_p / "placebo_merged-Q6_K.gguf"
+            pl_merge = merge_deltas_q6k(base_gguf, placebo_dWs, pl_dst)
+            gguf_export["placebo_merged_gguf"] = str(pl_dst)
+            gguf_export["placebo_layers"] = pl_merge
+
+    # 6. Matched-norm placebo control
     placebo_res = None
     if include_placebo:
         model.to(dev)
         with torch.no_grad():
             for l, w0 in base_weights.items():
-                model.model.layers[l].mlp.down_proj.weight.copy_(w0)
-                pl = matched_norm_placebo(applied_dWs[l], projector=projectors[l], seed=seed + l)
-                model.model.layers[l].mlp.down_proj.weight.add_(pl)
+                model_layers[l].mlp.down_proj.weight.copy_(w0)
+                model_layers[l].mlp.down_proj.weight.add_(placebo_dWs[l].to(dev))
         placebo_res = _evaluate(model)
 
     sr_r, sr_k, sr_n = _pres_ratio(base_res["same_rel_hits"], eval_res["same_rel_hits"])
@@ -707,6 +801,7 @@ def compile_knowledge_hf(
         "general_preserved": f"{gn_k}/{gn_n}",
         "perplexity_rel_drift": ppl_rel_drift,
         "cold_reload_max_logit_diff": cold_max_diff,
+        "gguf_export": gguf_export,
         "diagnostics": diags,
         "gates": gates,
         "verdict": "SUPPORTED" if all(gates.values()) else "NOT_SUPPORTED",
