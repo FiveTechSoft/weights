@@ -16,7 +16,7 @@ import numpy as np
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 
-__version__ = "0.9.0"
+__version__ = "0.9.1"
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -66,6 +66,7 @@ OPS_ALLOWED = {
     "ternary_survival",  # how much of an edit survives ternarisation (TQ2_0 / absmean); report only (engine/ternary.py)
     "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
     "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
+    "materialize_candidates",  # materialize probe edit/placebo GGUFs + arms.json via wsp.py (engine/wsplang_materialize.py)
     "edit_column", "edit_neurons",  # one matrix, few columns, structural same-norm placebo, report + patches (engine/column_edit.py)
     "apply_patch", "rollback_last", "list_patches", "commit_manifest",  # .weightpatch.json runtime (engine/wsplpatch.py)
     "ternarize", "imprint_ternary",  # ternary NanoWSP checkpoints and the projected closed-form write (engine/ternary_write.py)
@@ -121,6 +122,8 @@ STEP_ARG_SCHEMAS = {
     "probe_neurons": {"required": {"model", "tensor", "direction", "out"}, "allowed": {
         "model", "tensor", "direction", "out", "top_k", "alpha", "mode", "placebo_seed",
         "budget_params", "normalize_direction", "experiment_id"}},
+    "materialize_candidates": {"required": {"candidates", "base_gguf", "out"}, "allowed": {
+        "candidates", "base_gguf", "out", "ids", "limit"}},
     "freeze_evaluation": {"required": {"candidate_manifest", "arm_manifest", "base_model", "behavior",
         "dev_suite", "heldout_suite", "confirm_suite", "out"}, "allowed": {
         "candidate_manifest", "arm_manifest", "base_model", "behavior", "dev_suite", "heldout_suite",
@@ -298,6 +301,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
     "edit_column", "edit_neurons", "apply_patch",  # new model dirs beside the inputs, never over them
     "quantize",  # a new quantised GGUF + manifest beside the input (engine/quantize_op.py), never over it
+    "materialize_candidates",  # materialize probe GGUF arms + provenance + arms.json (engine/wsplang_materialize.py)
     "ternarize", "imprint_ternary",  # new ternary checkpoint dirs beside the inputs, never over them
     "leace_erase", "cov_imprint", "memit_imprint", "decoupled_delta", "surprise_fwp",
     "rosetta_align", "cross_project", "init_architecture", "imprint_association",
@@ -309,8 +313,8 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "subspace_transfer",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
-# GGUF-native writers: new file beside a GGUF input through llama.cpp tools, no torch backend
-GGUF_WRITE_OPS = {"quantize"}
+# GGUF-native writers: new file beside a GGUF input through llama.cpp / wsp.py tools, no torch backend
+GGUF_WRITE_OPS = {"quantize", "materialize_candidates"}
 WRITE_BACKEND_OPS = IMPLEMENTED_OPS - READ_ONLY_OPS - GGUF_WRITE_OPS
 
 OP_REGISTRY = {
@@ -527,6 +531,17 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
             errors.append("step rank_candidates: file= must be a JSON candidate manifest")
         if named.get("out") and Path(named["out"]).suffix.lower() != ".json":
             errors.append("step rank_candidates: out= must end in .json")
+    elif op == "materialize_candidates":
+        if named.get("candidates") and Path(named["candidates"]).suffix.lower() != ".json":
+            errors.append("step materialize_candidates: candidates= must be a JSON candidate manifest")
+        if named.get("base_gguf") and Path(named["base_gguf"]).suffix.lower() != ".gguf":
+            errors.append("step materialize_candidates: base_gguf= must be a .gguf file")
+        if named.get("limit"):
+            try:
+                if int(named["limit"]) < 1:
+                    raise ValueError
+            except ValueError:
+                errors.append("step materialize_candidates: limit must be a positive integer")
     elif op == "apply_patch":
         if "exact" in named and str(named["exact"]).lower() not in truthy | falsey:
             errors.append("step apply_patch: exact must be a boolean value")
@@ -735,6 +750,15 @@ def check_feasibility(prog, steps, model_arg=None):
                     errors.append(f"op '{op}' direction= does not exist: {named['direction']}")
             if named.get("tensor") and is_protected_tensor(str(named["tensor"])):
                 errors.append(f"op '{op}' cannot probe protected tensor {named['tensor']}")
+        if op == "materialize_candidates":
+            for key in ("candidates", "base_gguf"):
+                val = named.get(key)
+                if val:
+                    p_val = _model_path(val).resolve()
+                    if (p_val not in generated_paths
+                            and not any(gd in p_val.parents for gd in generated_dirs)
+                            and not p_val.is_file()):
+                        errors.append(f"op 'materialize_candidates' input {key}= does not exist: {val}")
         if op == "freeze_evaluation":
             deferred_any = False
             for key in ("candidate_manifest", "arm_manifest", "base_model"):
@@ -876,6 +900,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "compile_affine_mod": "compile verified affine modular arithmetic patch",
         "probe_columns": "bounded absolute-cosine localization and sparse edit/placebo candidate generation",
         "probe_neurons": "bounded neuron localization and sparse edit/placebo candidate generation",
+        "materialize_candidates": "materialize probe edit/placebo GGUF arms with provenance and arms.json",
         "edit_column": "single-matrix column edit with same-norm structural placebo and .weightpatch.json",
         "edit_neurons": "single-matrix multi-neuron edit with same-norm structural placebo and .weightpatch.json",
         "apply_patch": "apply .weightpatch.json into a new SafeTensors directory and record session stack",
@@ -1086,6 +1111,116 @@ def compute_procrustes_alignment(E_source: Any, E_target: Any) -> Tuple[Any, flo
         eye = torch.eye(E_source.shape[1], device=T.device, dtype=T.dtype)
     ortho_err = float(torch.norm(gram - eye).item())
     return T, float(torch.mean(cos_sim).item()), ortho_err
+
+
+def compute_geometric_bridge(
+    E_source: Any,
+    E_target: Any,
+    *,
+    method: str = "procrustes",
+    reg_lambda: float = 1e-2,
+    holdout_frac: float = 0.2,
+    placebo_seed: int = 42,
+) -> Dict[str, Any]:
+    """Closed-form geometric bridge (orthogonal Procrustes or Ridge) with held-out & same-norm placebo check.
+
+    Fits T in R^{d_target x d_source} on training anchor pairs only (zero gradients) and evaluates
+    on held-out anchors against a same-Frobenius-norm random matrix placebo.
+    """
+    import torch
+
+    if method not in ("procrustes", "ridge"):
+        raise ValueError(f"unsupported geometric bridge method: {method!r} (expected 'procrustes' or 'ridge')")
+    if reg_lambda <= 0 or not math.isfinite(float(reg_lambda)):
+        raise ValueError("reg_lambda must be a positive finite number")
+    if not (0.0 <= float(holdout_frac) < 0.8):
+        raise ValueError("holdout_frac must be in [0.0, 0.8)")
+
+    Xs = E_source.float()
+    Yt = E_target.float()
+    if Xs.ndim != 2 or Yt.ndim != 2 or Xs.shape[0] != Yt.shape[0]:
+        raise ValueError(f"anchor shape mismatch: source {tuple(Xs.shape)} vs target {tuple(Yt.shape)}")
+    n = int(Xs.shape[0])
+    if n < 2:
+        raise ValueError("at least 2 anchor pairs are required")
+
+    n_hold = max(1, int(round(n * float(holdout_frac)))) if float(holdout_frac) > 0 and n >= 5 else 0
+    if n_hold > 0:
+        perm = torch.randperm(n, generator=torch.Generator().manual_seed(int(placebo_seed)))
+        tr_idx, ho_idx = perm[n_hold:], perm[:n_hold]
+    else:
+        tr_idx = torch.arange(n)
+        ho_idx = torch.empty(0, dtype=torch.long)
+
+    mu_s = Xs[tr_idx].mean(dim=0, keepdim=True)
+    mu_t = Yt[tr_idx].mean(dim=0, keepdim=True)
+    X_tr = Xs[tr_idx] - mu_s
+    Y_tr = Yt[tr_idx] - mu_t
+    if method == "procrustes":
+        X_tr_n = X_tr / torch.norm(X_tr, dim=1, keepdim=True).clamp_min(1e-12)
+        Y_tr_n = Y_tr / torch.norm(Y_tr, dim=1, keepdim=True).clamp_min(1e-12)
+        T, _, ortho_err = compute_procrustes_alignment(X_tr_n, Y_tr_n)
+    else:
+        X64 = X_tr.double()
+        Y64 = Y_tr.double()
+        gram = X64.t() @ X64 + float(reg_lambda) * torch.eye(X64.shape[1], dtype=torch.float64)
+        rhs = X64.t() @ Y64
+        W = torch.linalg.solve(gram, rhs)
+        T = W.t().float()
+        if T.shape[0] <= T.shape[1]:
+            g_t = T @ T.t()
+            eye = torch.eye(T.shape[0], dtype=T.dtype)
+        else:
+            g_t = T.t() @ T
+            eye = torch.eye(T.shape[1], dtype=T.dtype)
+        ortho_err = float(torch.norm(g_t - eye).item())
+
+    rng = torch.Generator().manual_seed(int(placebo_seed) + 1009)
+    G = torch.randn(T.shape, generator=rng, dtype=T.dtype)
+    T_placebo = G * (torch.norm(T) / torch.norm(G).clamp_min(1e-12))
+
+    def _eval(idx, mat):
+        X_e = Xs[idx] - mu_s
+        Y_e = Yt[idx] - mu_t
+        if method == "procrustes":
+            X_e = X_e / torch.norm(X_e, dim=1, keepdim=True).clamp_min(1e-12)
+            Y_e = Y_e / torch.norm(Y_e, dim=1, keepdim=True).clamp_min(1e-12)
+        pred = X_e @ mat.t()
+        cos = float(torch.cosine_similarity(Y_e, pred, dim=1).mean().item())
+        ss_res = float(((Y_e - pred) ** 2).sum().item())
+        ss_tot = float((Y_e ** 2).sum().item())
+        r2 = 1.0 - ss_res / max(ss_tot, 1e-12)
+        return cos, r2
+
+    tr_cos, tr_r2 = _eval(tr_idx, T)
+    if n_hold > 0:
+        ho_cos, ho_r2 = _eval(ho_idx, T)
+        pl_cos, pl_r2 = _eval(ho_idx, T_placebo)
+        gain = ho_cos - pl_cos
+        beats_placebo = bool(ho_cos > pl_cos + 1e-6 and ho_r2 > pl_r2)
+    else:
+        ho_cos = ho_r2 = pl_cos = pl_r2 = gain = beats_placebo = None
+
+    return {
+        "T": T,
+        "T_placebo": T_placebo,
+        "method": method,
+        "reg_lambda": float(reg_lambda) if method == "ridge" else None,
+        "n_anchors": n,
+        "n_train": int(tr_idx.numel()),
+        "n_holdout": int(n_hold),
+        "train_mean_cosine": tr_cos,
+        "train_r2": tr_r2,
+        "holdout_mean_cosine": ho_cos,
+        "holdout_r2": ho_r2,
+        "placebo_holdout_cosine": pl_cos,
+        "placebo_holdout_r2": pl_r2,
+        "holdout_gain_over_placebo": gain,
+        "beats_placebo": beats_placebo,
+        "semi_orthogonality_error": ortho_err,
+        "matrix_frobenius_norm": float(torch.norm(T).item()),
+        "placebo_frobenius_norm": float(torch.norm(T_placebo).item()),
+    }
 
 def compute_leace_projection(u: Any, sigma: Optional[Any] = None) -> Any:
     """LEACE: Closed-form Least-Squares Concept Erasure (Belrose et al., NeurIPS 2023).
@@ -1355,7 +1490,7 @@ def check_behavioral_drift(
 
     ppl = math.exp(tot_loss / max(n_tokens, 1))
     return {
-        "ppl": round(ppl, 2),
+        "ppl": round(ppl, 6),
         "n_tokens": n_tokens,
         "max_allowed_ppl_ratio": max_ppl_increase_ratio
     }

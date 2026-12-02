@@ -303,7 +303,7 @@ def read_provenance(path):
            "manifest_sha": sha_file(p)}
     if "source_fp" in m and "ops" in m:                                   # wsp.py edit manifest
         out["kind"] = "wsp_edit"
-        out["base_sha"] = (m.get("source_fp") or {}).get("sha")
+        out["base_sha"] = m.get("source_sha256") or (m.get("source_fp") or {}).get("sha")
         out["output_sha"] = m.get("output_sha256") or m.get("out_sha256")
         out["patches"] = [f"{o.get('type')}:{o.get('tensor')}" for o in m["ops"]]
     elif "inputs" in m and "vector" in m and "G0" in m:                  # compile_control_vector report
