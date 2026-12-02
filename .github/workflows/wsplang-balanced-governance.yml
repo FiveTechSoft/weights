@@ -1,0 +1,25 @@
+name: WSPLang balanced governance CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/balanced_governance.py'
+      - 'engine/wsplang.py'
+      - 'engine/wsplang_ops.py'
+      - 'tests/test_balanced_governance.py'
+      - '.github/workflows/wsplang-balanced-governance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.4.6 safetensors==0.8.0 gguf
+      - run: python -m unittest discover -s tests -p test_balanced_governance.py -v

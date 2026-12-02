@@ -2284,9 +2284,45 @@ SKIPPED_OPS = {
 }
 
 
+def _op_balanced_governance(ctx, op, positional, named, res):
+    from engine import balanced_governance as bg
+    out = _model_path(named["out"])
+    if op == "balanced_steer":
+        inputs = [_model_path(named[k]) for k in ("left", "right")]
+        if out.suffix:
+            raise ValueError("balanced_steer requires a new output directory")
+        # A bundle is not a model write. Forbid writing inside input directories.
+        check_report_path(out / "report.json", inputs)
+    else:
+        inputs = [_model_path(named["file"])]
+        if out.suffix.lower() != ".json":
+            raise ValueError(f"{op}: out must be a JSON report")
+        # world_scope accepts a config file or a model directory; report must live outside.
+        check_report_path(out, inputs)
+    if out.exists():
+        raise FileExistsError(f"{op}: output already exists: {out}")
+    if ctx.dry_run:
+        res["status"] = "simulated"
+        res["execution_state"] = "simulated"
+        res["result"] = {"simulated": True, "out": str(out), "written_to_disk": False}
+        return
+    if op == "balanced_steer":
+        report = bg.write_balanced(*inputs, out, named["model_hint"])
+    elif op == "world_scope":
+        report = bg.depth_report(inputs[0], named["world"])
+        bg.write_json_new(out, report)
+    else:
+        report = bg.dose_report(inputs[0], float(named["max_kl"]), float(named["max_ratio"]))
+        bg.write_json_new(out, report)
+    res["result"] = report
+    res["execution_state"] = "executed"
+
+
 def dispatch(ctx, op, positional, named, res):
     """Run the elif-chain. Returns True if the handler already appended res to ctx.executed_steps."""
-    if op == 'leace_erase':
+    if op in ('balanced_steer', 'world_scope', 'vessel_cap'):
+        return _op_balanced_governance(ctx, op, positional, named, res)
+    elif op == 'leace_erase':
         return _op_leace_erase(ctx, op, positional, named, res)
     elif op in ('cov_imprint', 'memit_imprint'):
         return _op_cov_imprint_memit_imprint(ctx, op, positional, named, res)
