@@ -2254,25 +2254,35 @@ def _op_freeze_evaluation(ctx, op, positional, named, res):
 
 def _op_evaluate_candidate(ctx, op, positional, named, res):
     from engine import wsplang_eval as we
-    for key in ('registration', 'candidate', 'stage', 'base_port', 'edit_port', 'placebo_port', 'out'):
+    managed = str(named.get('manage_servers', 'false')).lower() in ('1', 'true', 'yes', 'on')
+    req_keys = ('registration', 'candidate', 'stage', 'out') if managed else (
+        'registration', 'candidate', 'stage', 'base_port', 'edit_port', 'placebo_port', 'out')
+    for key in req_keys:
         if not named.get(key):
             raise ValueError(f'evaluate_candidate needs {key}=<value>')
     if not ctx.allow_write or ctx.dry_run:
         res['status'] = 'simulated'
         res['execution_state'] = 'simulated'
         res['result'] = {'stage': named['stage'], 'candidate_id': named['candidate'],
+                         'manage_servers': managed,
                          'out': str(_model_path(named['out'])), 'executed': False,
                          'reason': 'evaluation writes reports and may consume a single-use suite; requires --run and budgets.allow_write=true'}
         return
     gate = we.evaluate_candidate(
         _model_path(named['registration']), str(named['candidate']), str(named['stage']),
-        int(named['base_port']), int(named['edit_port']), int(named['placebo_port']),
+        int(named['base_port']) if named.get('base_port') else None,
+        int(named['edit_port']) if named.get('edit_port') else None,
+        int(named['placebo_port']) if named.get('placebo_port') else None,
         _model_path(named['out']),
         base2_port=int(named['base2_port']) if named.get('base2_port') else None,
         rank_report=_model_path(named['rank_report']) if named.get('rank_report') else None,
         previous_gate=_model_path(named['previous_gate']) if named.get('previous_gate') else None,
         session=_model_path(named['session']) if named.get('session') else None,
-        execute=True, root=ROOT)
+        execute=True, root=ROOT,
+        manage_servers=managed,
+        server_port=int(named['server_port']) if named.get('server_port') else None,
+        server_binary=_model_path(named['server_binary']) if named.get('server_binary') else None,
+    )
     res['result'] = gate
     res['execution_state'] = 'executed'
     if str(named['stage']).startswith('sealed-') and not gate.get('passed'):
@@ -2282,15 +2292,44 @@ def _op_evaluate_candidate(ctx, op, positional, named, res):
 
 def _op_materialize_candidates(ctx, op, positional, named, res):
     from engine import wsplang_materialize as wm
-    for key in ('candidates', 'base_gguf', 'out'):
+    for key in ('base_gguf', 'out'):
         if not named.get(key):
-            raise ValueError('materialize_candidates needs candidates=<candidates.json> base_gguf=<base.gguf> out=<new dir>')
-    ids = [x.strip() for x in str(named['ids']).split(',') if x.strip()] if named.get('ids') else None
-    limit = int(named['limit']) if named.get('limit') else None
+            raise ValueError('materialize_candidates needs (candidates=<candidates.json> | patch=<.weightpatch.json>) base_gguf=<base.gguf> out=<new dir>')
+    has_cands, has_patch = bool(named.get('candidates')), bool(named.get('patch'))
+    if has_cands == has_patch:
+        raise ValueError('materialize_candidates needs exactly one of candidates= or patch=')
     wrote = bool(ctx.allow_write and not ctx.dry_run)
-    report = wm.materialize_candidates(
-        _model_path(named['candidates']), _model_path(named['base_gguf']), _model_path(named['out']),
-        ids=ids, limit=limit, write=wrote, root=ROOT,
+    if has_patch:
+        report = wm.export_patch_gguf(
+            _model_path(named['patch']), _model_path(named['base_gguf']), _model_path(named['out']),
+            write=wrote, root=ROOT,
+        )
+    else:
+        ids = [x.strip() for x in str(named['ids']).split(',') if x.strip()] if named.get('ids') else None
+        limit = int(named['limit']) if named.get('limit') else None
+        report = wm.materialize_candidates(
+            _model_path(named['candidates']), _model_path(named['base_gguf']), _model_path(named['out']),
+            ids=ids, limit=limit, write=wrote, root=ROOT,
+        )
+    res['result'] = report
+    res['execution_state'] = 'executed' if wrote else 'simulated'
+    if not wrote:
+        res['status'] = 'simulated'
+
+
+def _op_compose_patches(ctx, op, positional, named, res):
+    from engine import wsplpatch as wp
+    for key in ('patches', 'out'):
+        if not named.get(key):
+            raise ValueError('compose_patches needs patches=<p1.json,p2.json,...> out=<new dir> [mode=orthogonal|sum]')
+    patch_list = [_model_path(x.strip()) for x in str(named['patches']).split(',') if x.strip()]
+    wrote = bool(ctx.allow_write and not ctx.dry_run)
+    report = wp.compose_patches(
+        patch_list, _model_path(named['out']),
+        mode=str(named.get('mode', 'orthogonal')),
+        write=wrote,
+        experiment_id=named.get('experiment_id'),
+        notes=str(named.get('notes', '')),
     )
     res['result'] = report
     res['execution_state'] = 'executed' if wrote else 'simulated'
@@ -2505,6 +2544,8 @@ def dispatch(ctx, op, positional, named, res):
         return _op_evaluate_candidate(ctx, op, positional, named, res)
     elif op == 'materialize_candidates':
         return _op_materialize_candidates(ctx, op, positional, named, res)
+    elif op == 'compose_patches':
+        return _op_compose_patches(ctx, op, positional, named, res)
     else:
         reason = SKIPPED_OPS.get(op)
         res["status"] = f"skipped (non-interactive op: {reason})" if reason else "skipped (non-interactive op)"

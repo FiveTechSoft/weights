@@ -16,7 +16,7 @@ import numpy as np
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 
-__version__ = "0.9.1"
+__version__ = "0.9.2"
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -70,7 +70,7 @@ OPS_ALLOWED = {
     "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
     "materialize_candidates",  # materialize probe edit/placebo GGUFs + arms.json via wsp.py (engine/wsplang_materialize.py)
     "edit_column", "edit_neurons",  # one matrix, few columns, structural same-norm placebo, report + patches (engine/column_edit.py)
-    "apply_patch", "rollback_last", "list_patches", "commit_manifest",  # .weightpatch.json runtime (engine/wsplpatch.py)
+    "apply_patch", "rollback_last", "list_patches", "commit_manifest", "compose_patches",  # .weightpatch.json runtime (engine/wsplpatch.py)
     "ternarize", "imprint_ternary",  # ternary NanoWSP checkpoints and the projected closed-form write (engine/ternary_write.py)
     "bench_run", "bench_compare", "bench_table", "rank_candidates", "freeze_evaluation", "evaluate_candidate",
     # standard benchmarks, frozen candidate preregistration, and gated confirmation
@@ -128,15 +128,25 @@ STEP_ARG_SCHEMAS = {
     "probe_neurons": {"required": {"model", "tensor", "direction", "out"}, "allowed": {
         "model", "tensor", "direction", "out", "top_k", "alpha", "mode", "placebo_seed",
         "budget_params", "normalize_direction", "experiment_id"}},
-    "materialize_candidates": {"required": {"candidates", "base_gguf", "out"}, "allowed": {
-        "candidates", "base_gguf", "out", "ids", "limit"}},
+    "materialize_candidates": {"required": {"base_gguf", "out"}, "allowed": {
+        "candidates", "patch", "base_gguf", "out", "ids", "limit"}},
+    "compose_patches": {"required": {"patches", "out"}, "allowed": {
+        "patches", "out", "mode", "experiment_id", "notes"}},
     "freeze_evaluation": {"required": {"candidate_manifest", "arm_manifest", "base_model", "behavior",
         "dev_suite", "heldout_suite", "confirm_suite", "out"}, "allowed": {
         "candidate_manifest", "arm_manifest", "base_model", "behavior", "dev_suite", "heldout_suite",
         "confirm_suite", "out"}},
-    "evaluate_candidate": {"required": {"registration", "candidate", "stage", "base_port", "edit_port",
-        "placebo_port", "out"}, "allowed": {"registration", "candidate", "stage", "base_port", "edit_port",
-        "placebo_port", "base2_port", "rank_report", "previous_gate", "session", "out"}},
+    "evaluate_candidate": {"required": {"registration", "candidate", "stage", "out"}, "allowed": {
+        "registration", "candidate", "stage", "base_port", "edit_port", "placebo_port", "base2_port",
+        "rank_report", "previous_gate", "session", "out", "manage_servers", "server_port", "server_binary"}},
+    "assert_behavioral_drift": {"required": set(), "allowed": {
+        "base", "model", "corpus", "anchor_corpus", "max_ppl_increase", "max_drift", "max_ppl"}},
+    "quantize": {"required": {"model", "type", "out"}, "allowed": {
+        "model", "type", "out", "imatrix", "calib", "tensor_type", "allow_requantize", "leave_output", "chunks"}},
+    "ternarize": {"required": {"model", "out"}, "allowed": {
+        "model", "out", "rule", "tensors", "iters"}},
+    "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
+        "model", "file", "out", "n", "layer", "eta", "rounds", "lambda", "rule"}},
     "apply_patch": {"required": {"patch", "target", "out"}, "allowed": {
         "patch", "target", "out", "session", "exact"}},
     "rollback_last": {"required": set(), "allowed": {"session", "verify_exact"}},
@@ -298,7 +308,7 @@ READ_ONLY_OPS = {
     "compile_control_vector",  # writes new files in a new out dir (fits, LoRA, merged copies), never over an input
     "compile_knowledge",  # writes new SafeTensors model + report in a new out dir, never over an input
     "ternary_survival",  # writes one JSON report, never weights
-    "rollback_last", "list_patches", "commit_manifest",  # patch stack bookkeeping: JSON under the session dir only
+    "rollback_last", "list_patches", "commit_manifest", "compose_patches",  # patch stack & composition: JSON/npz only
     "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
     "bench_run", "bench_compare", "bench_table", "rank_candidates", "freeze_evaluation", "evaluate_candidate",
     # reports and promotion gates; never edit model files
@@ -551,8 +561,13 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
         if named.get("out") and Path(named["out"]).suffix.lower() != ".json":
             errors.append("step rank_candidates: out= must end in .json")
     elif op == "materialize_candidates":
+        has_cands, has_patch = bool(named.get("candidates")), bool(named.get("patch"))
+        if has_cands == has_patch:
+            errors.append("step materialize_candidates: provide exactly one of candidates= or patch=")
         if named.get("candidates") and Path(named["candidates"]).suffix.lower() != ".json":
             errors.append("step materialize_candidates: candidates= must be a JSON candidate manifest")
+        if named.get("patch") and Path(named["patch"]).suffix.lower() != ".json":
+            errors.append("step materialize_candidates: patch= must be a .weightpatch.json file")
         if named.get("base_gguf") and Path(named["base_gguf"]).suffix.lower() != ".gguf":
             errors.append("step materialize_candidates: base_gguf= must be a .gguf file")
         if named.get("limit"):
@@ -561,6 +576,12 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
                     raise ValueError
             except ValueError:
                 errors.append("step materialize_candidates: limit must be a positive integer")
+    elif op == "compose_patches":
+        patches_raw = [x.strip() for x in str(named.get("patches", "")).split(",") if x.strip()]
+        if len(patches_raw) < 2:
+            errors.append("step compose_patches: patches= must list at least 2 comma-separated .weightpatch.json files")
+        if named.get("mode", "orthogonal") not in ("orthogonal", "sum"):
+            errors.append("step compose_patches: mode must be orthogonal or sum")
     elif op == "apply_patch":
         if "exact" in named and str(named["exact"]).lower() not in truthy | falsey:
             errors.append("step apply_patch: exact must be a boolean value")
@@ -570,7 +591,14 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
     elif op == "evaluate_candidate":
         if named.get("stage") not in ("dev", "sealed-1", "sealed-2"):
             errors.append("step evaluate_candidate: stage must be dev, sealed-1, or sealed-2")
-        for key in ("base_port", "edit_port", "placebo_port", "base2_port"):
+        if "manage_servers" in named and str(named["manage_servers"]).lower() not in truthy | falsey:
+            errors.append("step evaluate_candidate: manage_servers must be a boolean value")
+        managed = str(named.get("manage_servers", "false")).lower() in truthy
+        if not managed:
+            missing_ports = [k for k in ("base_port", "edit_port", "placebo_port") if not named.get(k)]
+            if missing_ports:
+                errors.append(f"step evaluate_candidate: missing required ports {missing_ports} (or set manage_servers=true)")
+        for key in ("base_port", "edit_port", "placebo_port", "base2_port", "server_port"):
             if key in named:
                 try:
                     if int(named[key]) < 1:
@@ -770,7 +798,7 @@ def check_feasibility(prog, steps, model_arg=None):
             if named.get("tensor") and is_protected_tensor(str(named["tensor"])):
                 errors.append(f"op '{op}' cannot probe protected tensor {named['tensor']}")
         if op == "materialize_candidates":
-            for key in ("candidates", "base_gguf"):
+            for key in ("candidates", "patch", "base_gguf"):
                 val = named.get(key)
                 if val:
                     p_val = _model_path(val).resolve()
@@ -778,6 +806,16 @@ def check_feasibility(prog, steps, model_arg=None):
                             and not any(gd in p_val.parents for gd in generated_dirs)
                             and not p_val.is_file()):
                         errors.append(f"op 'materialize_candidates' input {key}= does not exist: {val}")
+        if op == "compose_patches" and named.get("patches"):
+            for raw_p in str(named["patches"]).split(","):
+                raw_p = raw_p.strip()
+                if not raw_p:
+                    continue
+                p_val = _model_path(raw_p).resolve()
+                if (p_val not in generated_paths
+                        and not any(gd in p_val.parents for gd in generated_dirs)
+                        and not p_val.is_file()):
+                    errors.append(f"op 'compose_patches' patch does not exist: {raw_p}")
         if op == "freeze_evaluation":
             deferred_any = False
             for key in ("candidate_manifest", "arm_manifest", "base_model"):
@@ -931,6 +969,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "rollback_last": "pop last session patch and restore prior state directory (optionally verified)",
         "list_patches": "list patches currently pushed on the session stack",
         "commit_manifest": "bundle applied patch chain and final hashes into a session manifest",
+        "compose_patches": "compose multiple .weightpatch.json edits with interference measurement and orthogonalization",
         "ternarize": "quantize NanoWSP checkpoint weights to ternary values",
         "imprint_ternary": "projected closed-form imprint for ternary NanoWSP checkpoints",
         "bench_run": "run fixed benchmark suite against served or file model",
