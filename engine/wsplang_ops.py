@@ -2187,9 +2187,34 @@ SKIPPED_OPS = {
 }
 
 
+def _op_balanced_guard(ctx, op, positional, named, res):
+    from engine.balanced_guards import evaluate
+    if positional or set(named) != {"spec", "out"}:
+        raise ValueError(f"{op} requires spec=<JSON> out=<new JSON report>")
+    source = _model_path(named["spec"])
+    dest = check_report_path(named["out"], [source])
+    if dest.suffix.lower() != ".json" or dest.resolve() == source.resolve():
+        raise WriteGuardError(f"{op}: new JSON report required")
+    if dest.exists():
+        raise FileExistsError(dest)
+    report = evaluate(op, json.loads(source.read_text(encoding="utf-8")))
+    res["result"] = report
+    if ctx.dry_run or not ctx.allow_write:
+        res["status"] = "simulated"
+        res["execution_state"] = "simulated"
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with dest.open("x", encoding="utf-8") as handle:
+        json.dump(report, handle, ensure_ascii=False, indent=2, allow_nan=False)
+    res["execution_state"] = "executed"
+    res["result"] = dict(report, out=str(dest))
+
+
 def dispatch(ctx, op, positional, named, res):
     """Run the elif-chain. Returns True if the handler already appended res to ctx.executed_steps."""
-    if op == 'leace_erase':
+    if op in ('balanced_steer', 'vessel_cap', 'world_scope', 'gate_matrix'):
+        return _op_balanced_guard(ctx, op, positional, named, res)
+    elif op == 'leace_erase':
         return _op_leace_erase(ctx, op, positional, named, res)
     elif op in ('cov_imprint', 'memit_imprint'):
         return _op_cov_imprint_memit_imprint(ctx, op, positional, named, res)
