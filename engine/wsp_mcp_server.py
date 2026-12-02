@@ -356,5 +356,37 @@ def run_layer_envelope(layers: str = "10..22", peak: int = 16, bandwidth: float 
     return {"status": "error"}
 
 
+@mcp.tool()
+def run_wsplang_program(
+    program: str,
+    mode: str = "check",
+    model: str = "",
+    out_dir: str = "",
+    forbid_stubs: bool = True,
+) -> dict:
+    """Valida, planifica, simula (dry-run) o ejecuta un programa WSP-Lang (.wspl o texto inline) con compute_summary y bloqueo de STUBs por defecto.
+    program: ruta a archivo .wspl o código WSP-Lang inline.
+    mode: check | plan | dry-run | run."""
+    from engine.wsplang import run_program_text
+
+    src_text = program
+    if "\n" not in program:
+        cand = Path(program)
+        if not cand.is_absolute():
+            cand = _ROOT / program
+        if cand.is_file():
+            src_text = cand.read_text(encoding="utf-8")
+    try:
+        return run_program_text(
+            src_text,
+            mode=mode,
+            model=model or None,
+            out_dir=out_dir or None,
+            forbid_stubs=bool(forbid_stubs),
+        )
+    except Exception as exc:
+        return {"status": "error", "error": str(exc)}
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")
