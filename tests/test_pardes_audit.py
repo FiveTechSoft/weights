@@ -1,6 +1,7 @@
 import hashlib
 import json
 from types import SimpleNamespace
+from pathlib import Path
 
 import pytest
 
@@ -112,3 +113,44 @@ def test_dispatch(case,tmp_path):
     dispatch(SimpleNamespace(dry_run=False),"pardes_audit",[],named,result)
     assert result["status"] == "guard_failed"
     assert run_exit_code([result]) == 1
+
+
+def test_published_qwen_gguf_negative(tmp_path):
+    """Retrospective check of actual repository report, not a new experiment."""
+    source = Path(__file__).resolve().parents[1] / "lab/probes/nullspace_k2w/results_qwen35_08b_gguf.json"
+    raw = source.read_bytes()
+    # Git blob identity of the actual published negative result.
+    assert hashlib.sha1(f"blob {len(raw)}".encode() + bytes([0]) + raw).hexdigest() == "15a5db2632b3465198e09d0c65826143eac54b6d"
+    (tmp_path / "report.json").write_bytes(raw)
+    checks = {
+        "letter": [
+            ("written", ["hf_report","written_to_disk"], "eq", True),
+            ("cold", ["hf_report","gates","cold_reload_exact"], "eq", True),
+        ],
+        "allegory": [
+            ("fit", ["hf_report","compiled","direct_acc"], "ge", .85),
+            ("q6k_cos", ["gguf_eval","q6k_min_cos"], "ge", .95),
+        ],
+        "moral": [
+            ("unknown", ["gguf_eval","compiled","unknown_false_rate"], "le", .15),
+            ("same_relation", ["gguf_gates","gguf_same_rel_pres_ge_90"], "eq", True),
+            ("general", ["gguf_gates","gguf_general_pres_ge_90"], "eq", True),
+        ],
+        "anagogy": [
+            ("hf_unseen", ["hf_report","compiled","unseen_acc"], "ge", .75),
+            ("gguf_unseen", ["gguf_eval","compiled","unseen_acc"], "ge", .75),
+            ("margin", ["gguf_gates","gguf_unseen_margin_ge_50pp"], "eq", True),
+        ],
+    }
+    spec = dict(version=1, intent="native factual acquisition in Qwen3.5-0.8B after Q6_K export",
+                scope="retrospective published report only; no independent model inference",
+                reports={"r":dict(file="report.json",sha256=hashlib.sha256(raw).hexdigest())},
+                levels={level:[dict(id=i,report="r",path=p,op=o,value=v) for i,p,o,v in rows]
+                        for level,rows in checks.items()})
+    path = tmp_path / "contract.json"
+    write(path,spec)
+    result = audit(path)
+    assert result["status"] == "FAIL"
+    assert {k:v["status"] for k,v in result["levels"].items()} == {
+        "letter":"PASS","allegory":"FAIL","moral":"PASS","anagogy":"FAIL"}
+    assert result["levels"]["anagogy"]["checks"][0]["actual"] == .425
