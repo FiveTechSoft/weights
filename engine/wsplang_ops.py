@@ -984,6 +984,7 @@ def _op_compile_knowledge(ctx, op, positional, named, res):
         lr=float(named.get('lr', 0.25)),
         batch_size=int(bs_arg) if bs_arg else None,
         cumulative_nullspace=str(named.get('cumulative_nullspace', 'true')).lower() not in ('0', 'false', 'no'),
+        base_gguf=str(_model_path(named['base_gguf'])) if named.get('base_gguf') else None,
         dtype=str(named.get('dtype', 'fp32')),
         device=named.get('device'),
         seed=int(named.get('seed', 20261202)),

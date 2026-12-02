@@ -106,3 +106,25 @@ def test_wsplang_compile_knowledge_check_plan_dryrun_and_write_guard(tmp_path):
     results_fail = wsplang.execute_plan_v4(plan, prog, dry_run=True)
     assert results_fail[0]["status"] == "error"
     assert "exists" in results_fail[0].get("error", "").lower()
+
+
+def test_hybrid_multimodal_layer_and_hidden_size_helpers():
+    from types import SimpleNamespace
+    from engine.nullspace_write import _hidden_size_of, _layers_of
+
+    fake_layers = [SimpleNamespace(mlp=SimpleNamespace(down_proj=SimpleNamespace(out_features=1024)))]
+    # Standard CausalLM layout
+    std_model = SimpleNamespace(
+        model=SimpleNamespace(layers=fake_layers),
+        config=SimpleNamespace(hidden_size=1024),
+    )
+    assert _layers_of(std_model) is fake_layers
+    assert _hidden_size_of(std_model) == 1024
+
+    # Multimodal/hybrid layout (e.g. Qwen3.5: model.model.language_model.layers + text_config.hidden_size)
+    hybrid_model = SimpleNamespace(
+        model=SimpleNamespace(language_model=SimpleNamespace(layers=fake_layers)),
+        config=SimpleNamespace(text_config=SimpleNamespace(hidden_size=1024)),
+    )
+    assert _layers_of(hybrid_model) is fake_layers
+    assert _hidden_size_of(hybrid_model) == 1024
