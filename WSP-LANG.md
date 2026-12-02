@@ -1,7 +1,7 @@
-# WSP-Lang 0.8
+# WSP-Lang 0.9
 
 **Parser, compilador y runtime para programar el espacio de pesos.** Implementación: `engine/wsplang.py`
-(`__version__ = "0.8.3"`; CLI `python -m engine.wsplang <programa.wspl> [--check | --run]`).
+(`__version__ = "0.9.0"`; CLI `python -m engine.wsplang <programa.wspl> [--check | --run]`).
 
 **Spec canónica: [`docs/wsplang_specification.md`](docs/wsplang_specification.md)**, con la tabla de ops que el runtime
 acepta y un test que la compara con el engine (`tests/test_wsplang_spec.py`: versión, cada op con su tipo, y ningún
@@ -109,3 +109,9 @@ fallido queda como conocimiento reutilizable (tabla de ideas retiradas en `FOUND
   escribe fichero NUEVO, nunca la entrada). 13 tests + smoke real 0.8B (Q6_K→Q2_K, 4.45 bits/weight por la
   embedding/head en más precisión). Fila 53 (lab/probes/quantize/PLAN.md): ¿la edición rank-1 "conclude"
   sobrevive a 2 bits? — en ejecución (lab/runs/quant/chain.sh).
+- 0.8.4: guard **`require`** (`engine/wsplang_require.py`) sobre artefactos JSON, evaluado estáticamente en `--check`
+  cuando la ruta ya existe y en tiempo de ejecución en caso contrario (`guard_failed` / `skipped_by_guard`).
+- 0.9.0 (`docs/wsplang_0.9_spec.md`): localización acotada (`probe_columns`, `probe_neurons`), ranking preregistrado en dev
+  (`rank_candidates`), congelación y evaluación sellada con rollback exacto (`freeze_evaluation`, `evaluate_candidate`,
+  `apply_patch exact=true`, `rollback_last verify_exact=true`), política `on_error` (`stop` por defecto), auditoría
+  `imprint_corpus audit=leave_one_out` y cierre hermético de `--dry-run` y caché GGUF en Windows.

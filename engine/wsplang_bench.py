@@ -480,20 +480,32 @@ def _run_logits(suite, model, base, binary, runner, logits_dir, control_vector, 
 
 def bench_run(suite, port=None, out=None, arm=None, extra_body=None, lora=None, force_reuse=False, log=print,
               work_dir=None, binary=None, model=None, control_vector=None, scale=None, provenance=None,
-              unknown_model=False, base=None, runner=None, logits_dir=None, use_id=None):
+              unknown_model=False, base=None, runner=None, logits_dir=None, use_id=None,
+              sealed_reservation=None):
     """Runs a suite (dict from resolve_suite / make_suite). LLM classes: against the server on `port`; nanowsp class:
     `model=<checkpoint file or dir>` in-process; llm-logits class: `model=<gguf>` through llama-perplexity (`base=<gguf>`
     for the KL component, `binary=` the llama-perplexity path, `runner` / `logits_dir` for tests). Writes `out` (JSON)
-    and returns it. `use_id` labels the pre-registered experiment for a single-use suite: every run of that experiment
-    (base, arm, placebo) passes the same id, a new id is a second use and needs force_reuse=true."""
+    and returns it. `use_id` / `sealed_reservation` label the pre-registered experiment for a single-use suite."""
     if suite.get("sealed_use") and "spent" in str(suite["sealed_use"]).lower() and not force_reuse:
         raise SealedSpent(f"suite {suite['name']} is a sealed set already spent ({suite['sealed_use']}); "
                           "a sealed set is used once; force_reuse=true runs it anyway and records that")
+    if suite.get("single_use") and not force_reuse:
+        usage_ledger = ROOT / "lab" / "runs" / "sealed" / "usage" / f"{suite.get('sealed_sha256')}.json"
+        if usage_ledger.is_file():
+            record = json.loads(usage_ledger.read_text(encoding="utf-8"))
+            allowed = (record.get("status") == "reserved"
+                       and sealed_reservation
+                       and record.get("registration_id") == sealed_reservation)
+            if not allowed:
+                raise SealedSpent(f"suite {suite['name']} has a sealed usage record: {record}")
+        elif sealed_reservation:
+            raise SealedSpent(f"no matching sealed reservation exists for {suite['name']}")
     sealed_key = (suite.get("sealed_sha256") or suite["sha256"]) if suite.get("single_use") else None
+    effective_use_id = use_id if use_id is not None else sealed_reservation
     prior = sealed_uses(sealed_key) if sealed_key else []
     if prior and not force_reuse:
         ids = {u.get("use_id") for u in prior}
-        same_experiment = use_id in ids if use_id is not None else ids == {None}
+        same_experiment = effective_use_id in ids if effective_use_id is not None else ids == {None}
         if not same_experiment:
             raise SealedSpent(
                 f"suite {suite['name']} is single use: {len(prior)} run(s) already recorded for this sealed set "
@@ -545,7 +557,7 @@ def bench_run(suite, port=None, out=None, arm=None, extra_body=None, lora=None, 
            "extra_body": extra_body, "lora": str(lora) if lora else None,
            "lora_requests": [[i, s] for i, s in lora_req] if cls not in file_classes and lora else None,
            "force_reuse": bool(force_reuse), "sealed_use": suite.get("sealed_use"),
-           "use_id": use_id, "sealed_prior_uses": len(prior),
+           "use_id": effective_use_id, "sealed_reservation": sealed_reservation, "sealed_prior_uses": len(prior),
            "benchmarks": res["benchmarks"], "preservation": res["preservation"], "think_share": res.get("think_share"),
            "items": res["items"], "preservation_items": res["preservation_items"],
            "thresholds": suite.get("thresholds"), "commands": res.get("commands"),
@@ -555,7 +567,7 @@ def bench_run(suite, port=None, out=None, arm=None, extra_body=None, lora=None, 
     out.write_text(json.dumps(run, indent=1, ensure_ascii=False), encoding="utf-8")
     if sealed_key:
         _ledger_append({"sealed_sha256": sealed_key, "suite": suite["name"], "suite_sha": suite["sha256"],
-                        "use_id": use_id, "arm": arm, "model_sha": identity.get("model_sha"),
+                        "use_id": effective_use_id, "arm": arm, "model_sha": identity.get("model_sha"),
                         "run": str(out), "created": run["created"], "forced": bool(force_reuse),
                         "prior_uses": len(prior)})
     log(f"[bench_run] {suite['name']} {arm}: {json.dumps(res['benchmarks'])}")
@@ -669,8 +681,11 @@ def _compare_logits(base, arm, rel):
     thresholds are calibrated (kl_mean, same_top_p not null); 'not calibrated yet' otherwise."""
     b, a = base.get("benchmarks") or {}, arm.get("benchmarks") or {}
     kl = a.get("kl") or {}
-    out = {"wsplang_bench_version": VERSION, "suite": arm.get("suite"), "relation": rel, "base": base.get("arm"),
-           "arm": arm.get("arm"), "base_model_sha": (_model_sha(base) or "")[:12], "arm_model_sha": (_model_sha(arm) or "")[:12],
+    out = {"wsplang_bench_version": VERSION, "suite": arm.get("suite"), "suite_sha": arm.get("suite_sha"),
+           "base_suite_sha": base.get("suite_sha"), "arm_suite_sha": arm.get("suite_sha"),
+           "relation": rel, "base": base.get("arm"), "arm": arm.get("arm"),
+           "base_model_sha": (_model_sha(base) or "")[:12], "arm_model_sha": (_model_sha(arm) or "")[:12],
+           "base_model_sha_full": _model_sha(base), "arm_model_sha_full": _model_sha(arm),
            "placebo": None, "band": None, "benchmarks": {}, "placebo_benchmarks": None, "preservation": None, "reasons": [],
            "logits": {}}
     L = out["logits"]
@@ -714,14 +729,21 @@ def bench_compare(base, arm, placebo=None, band=None):
     'edit vs its base'; paired statistics only for 'two models'. llm-logits runs go through _compare_logits."""
     if base.get("suite_sha") and arm.get("suite_sha") and base["suite_sha"] != arm["suite_sha"]:
         raise ValueError("bench_compare: the two runs are not on the same suite (suite sha differs)")
+    if placebo and base.get("suite_sha") and placebo.get("suite_sha") and base["suite_sha"] != placebo["suite_sha"]:
+        raise ValueError("bench_compare: placebo run is not on the same suite (suite sha differs)")
     if arm.get("model_class") == "llm-logits" or base.get("model_class") == "llm-logits":
         if arm.get("model_class") != base.get("model_class"):
             raise ValueError("bench_compare: an llm-logits run can only be compared with another llm-logits run")
         return _compare_logits(base, arm, relation(base, arm))
     cells = _cells(base, arm)
     rel = relation(base, arm)
-    out = {"wsplang_bench_version": VERSION, "suite": arm.get("suite"), "relation": rel, "base": base.get("arm"),
-           "arm": arm.get("arm"), "base_model_sha": (_model_sha(base) or "")[:12], "arm_model_sha": (_model_sha(arm) or "")[:12],
+    out = {"wsplang_bench_version": VERSION, "suite": arm.get("suite"), "suite_sha": arm.get("suite_sha"),
+           "base_suite_sha": base.get("suite_sha"), "arm_suite_sha": arm.get("suite_sha"),
+           "placebo_suite_sha": placebo.get("suite_sha") if placebo else None,
+           "relation": rel, "base": base.get("arm"), "arm": arm.get("arm"),
+           "base_model_sha": (_model_sha(base) or "")[:12], "arm_model_sha": (_model_sha(arm) or "")[:12],
+           "base_model_sha_full": _model_sha(base), "arm_model_sha_full": _model_sha(arm),
+           "placebo_model_sha_full": _model_sha(placebo) if placebo else None,
            "placebo": placebo.get("arm") if placebo else None, "band": band, "benchmarks": cells,
            "placebo_benchmarks": _cells(base, placebo) if placebo else None, "preservation": None, "reasons": []}
     if base.get("preservation_items") and arm.get("preservation_items"):

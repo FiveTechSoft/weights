@@ -1,6 +1,6 @@
 # WSP-Lang: Declarative Language Specification for Weight-Space Programming
 
-**Version:** 0.8.3 (= `engine/wsplang.py` `__version__`; this file is the base text, the per-version additions are in `docs/wsplang_0.2_spec.md` ... `docs/wsplang_0.8_spec.md`, and §5.0 lists every op the runtime accepts)  
+**Version:** 0.9.0 (= `engine/wsplang.py` `__version__`; this file is the base text, the per-version additions are in `docs/wsplang_0.2_spec.md` ... `docs/wsplang_0.9_spec.md`, and §5.0 lists every op the runtime accepts)  
 **Status:** Living Specification  
 **Authors:** FiveTechSoft Engineering & Research Team  
 **Repository:** [github.com/FiveTechSoft/weights](https://github.com/FiveTechSoft/weights)  
@@ -119,7 +119,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 <!-- ops:begin -->
 | op | kind | documented in |
 |---|---|---|
-| `apply_patch` | writes weights | `wsplang_0.8_spec.md` |
+| `apply_patch` | writes weights | `wsplang_0.8_spec.md`, `wsplang_0.9_spec.md` |
 | `architectural_drift` | read / report | not documented yet (see `engine/wsplang.py`) |
 | `assert_behavioral_drift` | read / report | `wsplang_0.7_spec.md` |
 | `assert_davis_kahan` | writes weights | `wsplang_0.4_spec.md` |
@@ -136,7 +136,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `contrast_vector` | read / report | this file |
 | `cov_imprint` | writes weights | `wsplang_0.5_spec.md` |
 | `cross_project` | writes weights | `wsplang_0.6_spec.md` |
-| `decompile` | writes weights | not documented yet (see `engine/wsplang.py`) |
+| `decompile` | read / report | not documented yet (see `engine/wsplang.py`) |
 | `decoupled_delta` | writes weights | `wsplang_0.5_spec.md` |
 | `delta_compare` | read / report | this file |
 | `delta_signature` | read / report | this file |
@@ -148,9 +148,11 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `edit_column` | writes weights | `wsplang_0.8_spec.md` |
 | `edit_neurons` | writes weights | `wsplang_0.8_spec.md` |
 | `evaluate` | read / report | this file |
+| `evaluate_candidate` | read / report | `wsplang_0.9_spec.md` |
 | `evaluate_benchmark` | read / report | this file |
 | `export_control_vector` | writes weights | this file, `wsplang_0.2_spec.md` |
 | `fwp_overlay` | writes weights | `wsplang_0.3_spec.md` |
+| `freeze_evaluation` | read / report | `wsplang_0.9_spec.md` |
 | `imprint_association` | writes weights | not documented yet (see `engine/wsplang.py`) |
 | `imprint_batch` | writes weights | not documented yet (see `engine/wsplang.py`) |
 | `imprint_corpus` | writes weights | `wsplang_0.7_spec.md` |
@@ -164,12 +166,16 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `model_report` | read / report | this file |
 | `adapter_report` | read / report | this file |
 | `quantize` | writes weights | this file |
+| `require` | read / report | `engine/wsplang_require.py` |
 | `multi_layer_envelope` | writes weights | not documented yet (see `engine/wsplang.py`) |
 | `peek` | read / report | this file, `wsplang_0.2_spec.md` |
 | `permute_align` | writes weights | `wsplang_0.7_spec.md` |
+| `probe_columns` | read / report | `wsplang_0.9_spec.md` |
+| `probe_neurons` | read / report | `wsplang_0.9_spec.md` |
 | `project_in` | writes weights | this file, `wsplang_0.2_spec.md`, `wsplang_0.3_spec.md` |
 | `project_out` | writes weights | this file, `wsplang_0.2_spec.md`, `wsplang_0.4_spec.md` |
-| `rollback_last` | read / report | `wsplang_0.8_spec.md` |
+| `rank_candidates` | read / report | `wsplang_0.9_spec.md` |
+| `rollback_last` | read / report | `wsplang_0.8_spec.md`, `wsplang_0.9_spec.md` |
 | `rosetta_align` | writes weights | `wsplang_0.6_spec.md` |
 | `semantic-areas` | read / report | not documented yet (see `engine/wsplang.py`) |
 | `semantic-map` | read / report | not documented yet (see `engine/wsplang.py`) |
@@ -255,6 +261,7 @@ step model_report model=<dir|repo id> [base=<dir|repo id>] [rows=128] [card=true
 step adapter_report adapter=<dir|hf:owner/repo> [base=<dir|repo id>] [rows=128] [workers=16] out=<report.md>
 step quantize model=<gguf> type=<Q2_K|IQ2_XS|IQ2_XXS|Q3_K_S|...> out=<gguf> [imatrix=auto|<file>] [calib=<text>] [tensor_type=<name=type,...>] [allow_requantize=true] [leave_output=true] [chunks=100]
 step delta_to_lora base=<model> model=<model> out=<adapter dir> [rank=16] [kinds=mlp,self_attn,linear_attn] [gguf=<file.gguf>]
+step require <file>.json:<path> <cmp> <value> [agg=all|any|min|max|mean] [why="<text>"]
 ```
 
 * `delta_stats`: per tensor, ||ΔW||/||W||, cosine, changed fraction, spectrum of ΔW (top-1 energy, stable rank),
@@ -288,6 +295,14 @@ step delta_to_lora base=<model> model=<model> out=<adapter dir> [rank=16] [kinds
   fused or non-contiguous blocks), BF16 / F16 / F32 as stored and quantised types dequantised per row block, so a
   BF16 GGUF against its safetensors base compares exactly and a Q6_K one reads with a 1.8 % floor. Tensors with no
   HF counterpart appear as hidden parts (e.g. SenseNova's `mhc`); the config / tokenizer diff is skipped for a GGUF.
+* `require` (0.8.4): a guard on one JSON artefact (`engine/wsplang_require.py`), so a doomed program stops before
+  spending compute. `<path>` is dotted with list indices and `*`; judged at `--check` when existing and not created
+  by an earlier step, or at runtime (`guard_failed`, downstream steps `skipped_by_guard`, exit code 1).
+* `probe_columns` / `probe_neurons` (0.9.0): score 2-D unprotected SafeTensors columns by absolute cosine with a
+  direction and emit up to 30 sparse edit/placebo patches and candidate manifests (`wsplang_0.9_spec.md`).
+* `freeze_evaluation` / `evaluate_candidate` / `rank_candidates` (0.9.0): preregistered paired dev ranking, sealed-use
+  reservation ledger, and `apply_patch exact=true` / `rollback_last verify_exact=true` tree-SHA256 verification
+  (`wsplang_0.9_spec.md`).
 * `quantize` (0.8.3): extreme quantisation through llama.cpp's `llama-quantize`, with `imatrix=auto` running
   `llama-imatrix` on WikiText-2 *train* (never the test split `dist-shift` measures) for the IQ2 / IQ1 types, which
   refuse to run without one. Per-tensor overrides (`tensor_type=ffn_down=q6_k,...`) keep chosen tensors at higher
@@ -385,13 +400,14 @@ applied budgets and protected tensors, and several ops overwrote the model they 
   is an error. A file written earlier by the same run may be edited in place.
 * The edited file keeps the source's tensor names, shapes and dtypes. Added, dropped or reshaped tensors
   are refused.
-* Changed elements must be `<= max_modified_weights`, and max |delta| must be `<= max_delta_norm`. Both are
+* Changed elements must be `<= max_modified_weights` (and `changed / total_params <= target_parameter_fraction` when set), and max |delta| must be `<= max_delta_norm` (`max_norm_delta` accepted as alias). Both are
   measured on the file about to be written. Simulations (`allow_write = false`) run the same check.
 * Protected tensors (the list above, plus names containing `embed`, `lm_head`, `wte`, `ln_f`, `norm.weight`)
   change only when the program lists them: `unlock_tensors = lm_head.weight, output.weight` under `budgets:`.
 * `export_control_vector` writes only with `allow_write = true`.
-* A failed assertion gets status `assertion_failed`. The CLI exits with code 1 when any step has status
-  `error`, `security_rejection` or `assertion_failed`.
+* `on_error` defaults to `stop` (downstream steps become `skipped_after_failure`; `on_error: continue` restores
+  continuation, while `require` still halts with `guard_failed` / `skipped_by_guard`). The CLI exits with code 1
+  when any step has status `error`, `security_rejection`, `assertion_failed` or `guard_failed`.
 
 ### 6.2. Strict Validation Gate
 The runtime validates all AST nodes before passing the plan to the execution engine. If `errors > 0`:

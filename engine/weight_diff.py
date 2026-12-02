@@ -43,6 +43,8 @@ class RangeSafetensors:
         self._where: Dict[str, tuple] = {}
         for f in files:
             n = struct.unpack("<Q", fetch(f, 0, 7))[0]
+            if n == 0 or n > 256 * 1024 * 1024:
+                raise ValueError(f"{f}: invalid safetensors header length {n} (not a valid safetensors file)")
             header = json.loads(fetch(f, 8, 8 + n - 1))
             for k, v in header.items():
                 if k == "__metadata__":

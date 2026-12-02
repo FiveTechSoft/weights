@@ -106,6 +106,7 @@ class TestWSPLangV7JepaWSL(unittest.TestCase):
     def test_program_validation_and_execution(self):
         code = """experiment test_v7_suite:
 model: nanowsp3
+on_error: continue
 budgets:
     unlock_tensors = output.weight, out.weight
 steps:

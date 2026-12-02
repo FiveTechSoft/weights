@@ -51,13 +51,6 @@ def decode_tensor_weights(model_path: Path, tensor_name: str) -> Tuple[np.ndarra
                 return t.cpu().numpy(), str(t.dtype)
         raise KeyError(f"Tensor '{tensor_name}' not found in shards of {model_path.name}")
     else:
-        # Fallback: if model_path didn't match, try DEFAULT_GGUF if it's GGUF tensor format
-        if DEFAULT_GGUF.exists() and tensor_name.startswith("blk."):
-            import wsp
-            tm = _get_gguf_tensor_map(str(DEFAULT_GGUF))
-            if tensor_name in tm:
-                t = tm[tensor_name]
-                return wsp.row_decode(t), t.tensor_type.name
         raise FileNotFoundError(f"Unsupported model path or missing model: {model_path}")
 
 
@@ -114,7 +107,9 @@ def compute_architectural_drift(
 
     # Dynamic path for custom or partial models
     import wsp
-    tgt_p = target_path if (target_path.is_file() and target_path.suffix.lower() == ".gguf") else DEFAULT_GGUF
+    tgt_p = target_path if target_path is not None else DEFAULT_GGUF
+    if not tgt_p.is_file() or tgt_p.suffix.lower() != ".gguf":
+        raise FileNotFoundError(f"compute_architectural_drift: target must be a GGUF file, got {tgt_p}")
     r_target = wsp.reader_of(str(tgt_p))
     r_base = wsp.reader_of(str(base_path))
     tm_t = wsp.tensor_map(r_target)
@@ -161,8 +156,7 @@ def compute_spectral_delta(
     out_vector: Optional[Path] = None
 ) -> Dict[str, Any]:
     """Computes low-rank SVD on Delta W = W_target - W_base to test low-rank vs diffuse updates."""
-    # If target_path is dir or not GGUF and tensor starts with blk, resolve GGUF
-    tgt_p = target_path if (target_path.is_file() and target_path.suffix.lower() == ".gguf") else DEFAULT_GGUF
+    tgt_p = target_path if target_path is not None else DEFAULT_GGUF
     
     W_b, dtype_b = decode_tensor_weights(base_path, tensor_name)
     W_t, dtype_t = decode_tensor_weights(tgt_p, tensor_name)
@@ -227,11 +221,10 @@ def compute_semantic_delta(
 ) -> Dict[str, Any]:
     """Projects Delta W onto canonical semantic centroids to reveal concept shifts."""
     import wsp
-    tgt_p = target_path if (target_path.is_file() and target_path.suffix.lower() == ".gguf") else DEFAULT_GGUF
-    centroids = wsp.get_semantic_centroids(str(tgt_p))
-    
+    tgt_p = target_path if target_path is not None else DEFAULT_GGUF
     W_b, _ = decode_tensor_weights(base_path, tensor_name)
     W_t, _ = decode_tensor_weights(tgt_p, tensor_name)
+    centroids = wsp.get_semantic_centroids(str(tgt_p)) if (tgt_p.is_file() and tgt_p.suffix.lower() == ".gguf") else {}
     
     delta = W_t - W_b
     norm_d = float(np.linalg.norm(delta))
@@ -271,7 +264,7 @@ def compute_ssm_dynamics_diff(
     layer_idx: int = 1
 ) -> Dict[str, Any]:
     """Analyzes the recurrent transition triad (A, dt vs beta, C) for a given SSM block."""
-    tgt_p = target_path if (target_path.is_file() and target_path.suffix.lower() == ".gguf") else DEFAULT_GGUF
+    tgt_p = target_path if target_path is not None else DEFAULT_GGUF
     
     tensors_to_check = [
         f"blk.{layer_idx}.ssm_a",
@@ -303,13 +296,20 @@ def compute_ssm_dynamics_diff(
             }
         except KeyError:
             continue
-            
-    beta_rel = block_results.get("ssm_beta.weight", {}).get("relative_drift", 0.0)
-    
+
+    if not block_results:
+        raise FileNotFoundError(f"No SSM tensors found for layer {layer_idx} in {tgt_p} vs {base_path}")
+
+    a_rel = block_results.get("ssm_a", {}).get("relative_drift")
+    dt_rel = block_results.get("ssm_dt.bias", {}).get("relative_drift")
+    beta_rel = block_results.get("ssm_beta.weight", {}).get("relative_drift")
+    out_rel = block_results.get("ssm_out.weight", {}).get("relative_drift")
+    frozen = [k for k, v in block_results.items() if v["status"] == "FROZEN_MANIFOLD"]
+    mutated = [k for k, v in block_results.items() if v["status"] == "HEAVILY_MUTATED"]
     diagnosis = (
-        "Preserved Dynamical Substrate: Continuous-time state transition (ssm_a) and step-size (ssm_dt) "
-        "remain mathematically frozen, preserving long-term temporal stability, while input projection "
-        f"(ssm_beta, drift={beta_rel*100:.2f}%) and output projections were reconfigured for agentic distillation."
+        f"Measured SSM block {layer_idx}: frozen={frozen or 'none'}, "
+        f"heavily_mutated={mutated or 'none'} "
+        f"(ssm_a={a_rel}, ssm_dt.bias={dt_rel}, ssm_beta={beta_rel}, ssm_out={out_rel})."
     )
     
     return {

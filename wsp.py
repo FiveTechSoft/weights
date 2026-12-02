@@ -110,6 +110,36 @@ def _make_parser():
 _READER_CACHE = {}
 
 
+def _close_gguf_reader(r):
+    if r is None:
+        return
+    mm = getattr(getattr(r, "data", None), "_mmap", None)
+    if hasattr(r, "tensors"):
+        r.tensors.clear()
+    if hasattr(r, "fields"):
+        r.fields.clear()
+    if hasattr(r, "data"):
+        r.data = None
+    if mm is not None:
+        try:
+            mm.close()
+        except Exception:
+            pass
+
+
+def close_readers(path=None):
+    """Release cached GGUFReader mmap handles (required on Windows before unlinking temp files)."""
+    import gc
+    if path is None:
+        for r in _READER_CACHE.values():
+            _close_gguf_reader(r)
+        _READER_CACHE.clear()
+    else:
+        r = _READER_CACHE.pop(str(path), None)
+        _close_gguf_reader(r)
+    gc.collect()
+
+
 def reader_of(path):
     p = str(path)
     if p not in _READER_CACHE:

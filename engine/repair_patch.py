@@ -162,59 +162,66 @@ class PatchSession:
         base_file, base_dtype, base_shape, base_offset, _ = self.base._where[name]
         if os.path.samefile(file, base_file) or base_dtype != dtype or tuple(base_shape) != tuple(shape):
             raise ValueError("destination must be an independent clone with matching layout")
-        original = np.memmap(base_file, dtype="u1", mode="r", offset=base_offset, shape=(size, width))
-        if name not in self.hashes:
-            self.hashes[name] = hashlib.sha256(original).hexdigest()
-        if self.hashes[name] != p["base_tensor_hash"]:
-            raise ValueError("base_tensor_hash mismatch")
-        payload = directory / p["delta_compact"]["path"]
-        if wsplpatch.sha256_file(payload) != p["delta_full_hash"]:
-            raise ValueError("delta_full_hash mismatch")
-        with np.load(payload, allow_pickle=False) as z:
-            idx, old, new = z["indices"], z["before"], z["after"]
-        if (
-            idx.dtype.kind not in "iu"
-            or idx.ndim != 1
-            or not len(idx)
-            or idx[0] < 0
-            or idx[-1] >= size
-            or np.any(idx[1:] <= idx[:-1])
-            or old.shape != (len(idx), width)
-            or new.shape != old.shape
-            or old.dtype != np.uint8
-            or new.dtype != np.uint8
-            or not np.array_equal(old, original[idx])
-        ):
-            raise ValueError("invalid patch coordinates or original values")
-        if not os.access(file, os.W_OK):
-            Path(file).chmod(Path(file).stat().st_mode | 0o200)
-        state = np.memmap(file, dtype="u1", mode="r+", offset=offset, shape=(size, width))
-        current = state[idx].copy()
-        seen = self.touched.setdefault(name, np.empty(0, dtype=np.int64))
-        shared = np.isin(idx, seen, assume_unique=True)
-        if shared.any() and self.overlap == "reject":
-            raise ValueError(f"overlapping edits to {name}")
+        original = None
+        state = None
+        try:
+            original = np.memmap(base_file, dtype="u1", mode="r", offset=base_offset, shape=(size, width))
+            if name not in self.hashes:
+                self.hashes[name] = hashlib.sha256(original).hexdigest()
+            if self.hashes[name] != p["base_tensor_hash"]:
+                raise ValueError("base_tensor_hash mismatch")
+            payload = directory / p["delta_compact"]["path"]
+            if wsplpatch.sha256_file(payload) != p["delta_full_hash"]:
+                raise ValueError("delta_full_hash mismatch")
+            with np.load(payload, allow_pickle=False) as z:
+                idx, old, new = z["indices"], z["before"], z["after"]
+            if (
+                idx.dtype.kind not in "iu"
+                or idx.ndim != 1
+                or not len(idx)
+                or idx[0] < 0
+                or idx[-1] >= size
+                or np.any(idx[1:] <= idx[:-1])
+                or old.shape != (len(idx), width)
+                or new.shape != old.shape
+                or old.dtype != np.uint8
+                or new.dtype != np.uint8
+                or not np.array_equal(old, original[idx])
+            ):
+                raise ValueError("invalid patch coordinates or original values")
+            if not os.access(file, os.W_OK):
+                Path(file).chmod(Path(file).stat().st_mode | 0o200)
+            state = np.memmap(file, dtype="u1", mode="r+", offset=offset, shape=(size, width))
+            current = state[idx].copy()
+            seen = self.touched.setdefault(name, np.empty(0, dtype=np.int64))
+            shared = np.isin(idx, seen, assume_unique=True)
+            if shared.any() and self.overlap == "reject":
+                raise ValueError(f"overlapping edits to {name}")
 
-        def floats(data):
-            return torch.from_numpy(np.ascontiguousarray(data)).view(DTYPES[dtype]).reshape(-1).double()
+            def floats(data):
+                return torch.from_numpy(np.ascontiguousarray(data)).view(DTYPES[dtype]).reshape(-1).double()
 
-        new = new.copy()
-        if shared.any():
-            combined = floats(current[shared]) + (floats(new[shared]) - floats(old[shared]))
-            new[shared] = raw(combined.to(DTYPES[dtype]))
-        values = floats(new)
-        if not values.isfinite().all():
-            raise ValueError("nonfinite patch result")
-        largest = float((values - floats(old)).abs().max())
-        if self.budgets.get("max_delta_norm") is not None and largest > self.budgets["max_delta_norm"]:
-            raise ValueError("max_delta_norm exceeded")
-        touched = np.union1d(seen, idx)
-        count = len(touched) + sum(len(v) for k, v in self.touched.items() if k != name)
-        limit = self.budgets.get("max_modified_weights")
-        fraction = self.budgets.get("target_parameter_fraction")
-        if (limit is not None and count > limit) or (fraction is not None and count > fraction * self.total):
-            raise ValueError("cumulative weight budget exceeded")
-        self.touched[name] = touched
-        state[idx] = new
-        state.flush()
-        return dict(tensor=name, coordinates=len(idx), overlap=int(shared.sum()), cumulative_coordinates=count)
+            new = new.copy()
+            if shared.any():
+                combined = floats(current[shared]) + (floats(new[shared]) - floats(old[shared]))
+                new[shared] = raw(combined.to(DTYPES[dtype]))
+            values = floats(new)
+            if not values.isfinite().all():
+                raise ValueError("nonfinite patch result")
+            largest = float((values - floats(old)).abs().max())
+            if self.budgets.get("max_delta_norm") is not None and largest > self.budgets["max_delta_norm"]:
+                raise ValueError("max_delta_norm exceeded")
+            touched = np.union1d(seen, idx)
+            count = len(touched) + sum(len(v) for k, v in self.touched.items() if k != name)
+            limit = self.budgets.get("max_modified_weights")
+            fraction = self.budgets.get("target_parameter_fraction")
+            if (limit is not None and count > limit) or (fraction is not None and count > fraction * self.total):
+                raise ValueError("cumulative weight budget exceeded")
+            self.touched[name] = touched
+            state[idx] = new
+            state.flush()
+            return dict(tensor=name, coordinates=len(idx), overlap=int(shared.sum()), cumulative_coordinates=count)
+        finally:
+            for mm in (state, original):
+                if mm is not None and getattr(mm, "_mmap", None) is not None:
+                    mm._mmap.close()
