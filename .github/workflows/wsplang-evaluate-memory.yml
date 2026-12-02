@@ -1,0 +1,53 @@
+name: WSPLang evaluate_memory CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/compiled_memory*.py'
+      - 'engine/wsplang.py'
+      - 'engine/wsplang_ops.py'
+      - 'tests/test_compiled_memory_eval.py'
+      - 'lab/probes/pretrained_edits/verify_memory_wsplang.py'
+      - '.github/workflows/wsplang-evaluate-memory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '46835895928'
+          name: c2w-compact30-evidence
+          path: prior
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6 ruff
+      - run: |
+          ruff check engine/compiled_memory_eval.py tests/test_compiled_memory_eval.py lab/probes/pretrained_edits/verify_memory_wsplang.py
+          python -m unittest discover -s tests -p test_compiled_memory_eval.py -v
+      - run: python -u -m lab.probes.pretrained_edits.verify_memory_wsplang --prior prior --out memory-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wsplang-evaluate-memory-evidence
+          path: |
+            memory-evidence/*.json
+            memory-evidence/memory.wspl
+            memory-evidence/inputs/spec.json
+            memory-evidence/reference/cold.json
+          if-no-files-found: warn
+          retention-days: 30

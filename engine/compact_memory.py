@@ -48,7 +48,7 @@ class CompactRecipient:
         self.memory = memory
 
     @torch.inference_mode()
-    def next_logits(self, ids):
+    def next_logits_with_base(self, ids):
         if any(m.training for m in self.model.modules()):
             raise ValueError("eval model required")
         if not isinstance(ids, (tuple,list)) or not ids or any(
@@ -59,7 +59,13 @@ class CompactRecipient:
                  position_ids=torch.arange(x.shape[1]).unsqueeze(0),
                  use_cache=False, output_hidden_states=True, return_dict=True)
         rel = F.normalize(result.hidden_states[21][:,-1].float(), dim=-1)
-        return self.memory.apply(x, rel, result.logits[:,-1].float(), self.model.lm_head.weight)
+        base = result.logits[:, -1].float()
+        scores, active = self.memory.apply(x, rel, base, self.model.lm_head.weight)
+        return base, scores, active
+
+    def next_logits(self, ids):
+        _, scores, active = self.next_logits_with_base(ids)
+        return scores, active
 
     def predict(self, prompt):
         ids = self.tokenizer.encode(prompt, add_special_tokens=False)

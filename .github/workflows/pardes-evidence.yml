@@ -1,0 +1,59 @@
+name: PaRDeS archived evidence CPU
+on:
+  pull_request:
+    paths:
+      - 'scripts/audit_pardes_evidence.py'
+      - '.github/workflows/pardes-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '46817743750'
+          name: tikun-t1-evidence
+          path: t1
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '46835895928'
+          name: c2w-compact30-evidence
+          path: compact
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '46810128956'
+          name: c2w-c7-cumulative-evidence
+          path: c7
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '46864819147'
+          name: c2w-single-runtime-evidence
+          path: single
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.4.6 safetensors==0.8.0 ruff
+      - run: ruff check scripts/audit_pardes_evidence.py
+      - run: python -m scripts.audit_pardes_evidence --t1 t1 --compact compact --c7 c7 --single single --out audit/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pardes-evidence-audit
+          path: audit/report.json
+          if-no-files-found: warn
+          retention-days: 30
