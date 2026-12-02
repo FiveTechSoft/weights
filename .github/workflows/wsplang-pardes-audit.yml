@@ -1,0 +1,29 @@
+name: WSPLang four-level evidence audit CPU
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'engine/pardes_audit.py'
+      - 'engine/wsplang.py'
+      - 'engine/wsplang_ops.py'
+      - 'tests/test_pardes_audit.py'
+      - 'lab/probes/nullspace_k2w/results_qwen35_08b_gguf.json'
+      - '.github/workflows/wsplang-pardes-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.4.6 safetensors==0.8.0 pytest ruff
+      - run: |
+          ruff check --select E4,E9,F engine/pardes_audit.py tests/test_pardes_audit.py
+          python -m pytest -q tests/test_pardes_audit.py tests/test_wsplang_ops_dispatch.py
