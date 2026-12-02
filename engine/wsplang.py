@@ -49,7 +49,7 @@ DIR_PL = ROOT / "challenges" / "wsplang"
 
 # Allowed operations in steps
 OPS_ALLOWED = {
-    "balanced_steer", "world_scope", "vessel_cap", "gate_matrix",
+    "balanced_steer", "world_scope", "vessel_cap", "gate_matrix", "evaluate_memory",
     # Core verified inspection and projection operations
     "inspect", "observe", "compare", "hypothesize", "localize", "peek",
     "intervene", "evaluate", "confirm", "poke", "poke-weight", "diff", "rollback",
@@ -117,6 +117,7 @@ METADATA = {
 
 # Strict argument contracts for the 0.9 flow and key write / evaluation steps.
 STEP_ARG_SCHEMAS = {
+    "evaluate_memory": {"required": {"model", "memory", "queries", "spec", "out"}, "allowed": {"model", "memory", "queries", "spec", "out"}},
     "gate_matrix": {"required": {"file", "out"}, "allowed": {"file", "out"}},
     "balanced_steer": {"required": {"left", "right", "out", "model_hint"}, "allowed": {"left", "right", "out", "model_hint"}},
     "world_scope": {"required": {"file", "world", "out"}, "allowed": {"file", "world", "out"}},
@@ -335,7 +336,7 @@ def run_exit_code(results) -> int:
 # 3) STUB_OPS devuelven "stub_result" (no verifiable causal claim).
 # ==============================================================================
 READ_ONLY_OPS = {
-    "balanced_steer", "world_scope", "vessel_cap", "gate_matrix",
+    "balanced_steer", "world_scope", "vessel_cap", "gate_matrix", "evaluate_memory",
     "peek", "semantic_areas", "semantic-areas", "semantic_map", "semantic-map",
     "diff", "compare", "evaluate",
     "architectural_drift", "drift_profile", "spectral_delta", "semantic_delta", "ssm_dynamics_diff",
@@ -514,7 +515,13 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
     truthy = {"1", "true", "yes", "on"}
     falsey = {"0", "false", "no", "off"}
 
-    if op == "world_scope":
+    if op == "evaluate_memory":
+        if named.get("model", "").startswith("hf:") or named.get("model", "").lower().endswith((".gguf", ".safetensors")):
+            errors.append("evaluate_memory requires a local Qwen2 model directory")
+        for key, suffix in (("memory", ".safetensors"), ("queries", ".json"), ("spec", ".json"), ("out", ".json")):
+            if key in named and not named[key].lower().endswith(suffix):
+                errors.append(f"evaluate_memory: {key} must end in {suffix}")
+    elif op == "world_scope":
         if named.get("world") not in ("asiyah", "yetzirah", "beriah", "atzilut"):
             errors.append("world_scope: invalid world")
     elif op == "vessel_cap":
@@ -768,7 +775,7 @@ def check_feasibility(prog, steps, model_arg=None):
     file_keys = (
         "file", "base", "vec_file", "vector", "results", "npz",
         "patch", "calib", "pos", "neg", "facts", "probe", "arch",
-        "data", "table", "imatrix", "a", "b", "direction", "spec", "left", "right",
+        "data", "table", "imatrix", "a", "b", "direction", "spec", "left", "right", "memory", "queries",
     )
     file_suffixes = (
         ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",
@@ -986,6 +993,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "record": "journal + experimental manifest logging",
         "select_candidate": "history candidate selection",
         # WSP-Lang 0.2
+        "evaluate_memory": "evaluate source-bound compact memory on bare token sequences; report only",
         "gate_matrix": "pairwise compact LoRA Gram geometry; no behavioral certification",
         "balanced_steer": "project a control vector away from a protected direction; no behavioral certification",
         "world_scope": "resolve relative decoder depth quartile from model config",
