@@ -11,7 +11,7 @@ import math
 import numpy as np
 import torch
 
-from engine.balanced_guards import vessel_cap
+from engine.balanced_guards import _logsoftmax, vessel_cap
 from engine.safety import is_protected_tensor
 
 
@@ -126,9 +126,13 @@ def measure_doses(model, deltas, doses, objective, preserve, *, max_kl,
                                 objective_accuracy=float(hits[:n].mean()),
                                 preserve_drop=lost/len(preserve),
                                 max_layer_relative_delta=max(relative.values())))
+            row_kl = np.maximum(0, (np.exp(_logsoftmax(base)) *
+                                    (_logsoftmax(base) - _logsoftmax(logits))).sum(axis=1))
             details.append(dict(dose=float(dose), objective_hits=int(hits[:n].sum()),
                                 preserve_hits=int(hits[n:].sum()), preserve_lost=lost,
-                                relative_delta_by_tensor=relative))
+                                relative_delta_by_tensor=relative,
+                                predictions=logits.argmax(1).tolist(),
+                                row_kl=row_kl.tolist()))
     finally:
         if _state_digest(model) != before:
             raise RuntimeError("model state changed during measurement")
