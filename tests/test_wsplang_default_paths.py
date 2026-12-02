@@ -22,11 +22,14 @@ class TestDefaultPaths(unittest.TestCase):
         mimo, base = paths({})
         self.assertTrue(mimo.endswith("MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf"))
         self.assertTrue(base.endswith("Qwen3.5_9B_Base.Q6_K.gguf"))
+        root_resolved = ROOT.resolve()
         for path in (mimo, base):
-            self.assertNotIn("C:", path)
-            self.assertNotIn("Anto", path)
+            p = Path(path).resolve()
             self.assertTrue(Path(path).is_absolute())
-            self.assertTrue(str(ROOT) in str(path))
+            self.assertTrue(p.is_relative_to(root_resolved), f"{p} is not inside {root_resolved}")
+            rel_parts = p.relative_to(root_resolved).parts
+            self.assertNotIn("Anto", rel_parts)
+            self.assertNotIn("Users", rel_parts)
 
     def test_environment_overrides(self):
         mimo, base = paths({"WSP_MODELO_GGUF": "/models/a.gguf", "WSP_BASE_GGUF": "/models/b.gguf"})

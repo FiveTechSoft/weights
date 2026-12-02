@@ -1,39 +1,22 @@
-"""wsplang.py — Parser, Compiler & Runtime for WSP-Lang 0.4 (Matrix Perturbation Theory & Weight Space Surgery).
+"""WSP-Lang 0.9 parser, preflight validator, and runtime.
 
-WSP-Lang 0.4 grounds Weight Space Surgery in Matrix Perturbation Theory & RandNLA
-(Weyl's Inequality, Davis-Kahan sin Theta Theorem, Statistical Leverage Scores; Yu-Xiang Wang et al.):
-  - Weyl's Singular Value Perturbation Bound ('assert_weyl'):
-      |sigma_i(W + Delta W) - sigma_i(W)| <= ||Delta W||_2
-    Proves why low-rank weight edits guarantee representation stability across the entire spectrum.
-  - Davis-Kahan Invariant Subspace Stability ('assert_davis_kahan'):
-      sin Theta(U_1, U_1_tilde) <= ||Delta W||_2 / delta
-    Guarantees that principal reasoning subspaces rotate by less than a fraction of a degree
-    when intervening in layers with large spectral gaps (delta = sigma_1 - sigma_2).
-  - Statistical Leverage Scores & Efficiency Filtering:
-      l_j = sum_{i=1}^r V_{ji}^2
-    Selects columns that maximize alignment with the targeted behavior while minimizing
-    perturbation on high-leverage general reasoning dimensions.
-  - Spectral Audit ('spectral_audit'):
-      Computes randomized SVD spectrum, eigengap delta, leverage distribution, and stability bounds.
-  - Fast Weight Programming Foundation (WSP-Lang 0.3):
-      Delta-Rule associative memory unlearning (W <- W - eta * (u (u^T W) - v*)),
-      Fast Weight Overlays ('fwp_overlay'), and Spectral Decay ('spectral_decay').
-  - Dual Architecture Engine: Native support for unquantized SafeTensors (BF16/FP16)
-    and quantized GGUF blocks.
-  - Hard Budget & Security Governance: Enforces 'max_modified_weights', 'max_delta_norm',
-    'allow_write', and forbidden tensor guards.
+The runtime composes inspection, weight-editing, patch, and benchmark operations. Operation
+policy and safety checks guard writes; a weight-space or spectral result alone is not evidence
+of a behavioral improvement. Behavioral claims require paired benchmarks, placebo controls,
+preservation evidence, and untouched confirmation data.
 """
 
 import os
 import sys
 import json
+import math
 import re
 import time
 import numpy as np
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 
-__version__ = "0.8.3"
+__version__ = "0.9.0"
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -82,10 +65,13 @@ OPS_ALLOWED = {
     "compile_control_vector",  # that vector written into down_proj, + placebo, G0, LoRA/merged Q6_K (engine/cc_compile.py)
     "ternary_survival",  # how much of an edit survives ternarisation (TQ2_0 / absmean); report only (engine/ternary.py)
     "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
+    "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
     "edit_column", "edit_neurons",  # one matrix, few columns, structural same-norm placebo, report + patches (engine/column_edit.py)
     "apply_patch", "rollback_last", "list_patches", "commit_manifest",  # .weightpatch.json runtime (engine/wsplpatch.py)
     "ternarize", "imprint_ternary",  # ternary NanoWSP checkpoints and the projected closed-form write (engine/ternary_write.py)
-    "bench_run", "bench_compare", "bench_table",  # the language's standard benchmarks (engine/wsplang_bench.py); reports only
+    "bench_run", "bench_compare", "bench_table", "rank_candidates", "freeze_evaluation", "evaluate_candidate",
+    # standard benchmarks, frozen candidate preregistration, and gated confirmation
+    "require",  # guard on a JSON artefact: refused at check or stops the run (engine/wsplang_require.py, 0.8.4)
     # Architectural & Comparative Analysis (WSP-Lang 0.7: Base vs Distill Transformation)
     "architectural_drift", "drift_profile", "spectral_delta", "semantic_delta", "ssm_dynamics_diff",
     # Synthesis, perturbation bounds, and envelope operators
@@ -123,7 +109,38 @@ METADATA = {
     "model", "format", "target_format", "objective", "constraints", "budgets",
     "types", "declared", "sources", "baseline", "discover", "preconditions",
     "postconditions", "accept_if", "evaluate", "record", "hypothesis",
-    "note", "semantic_areas", "semantic_target", "theoretical_foundation"
+    "note", "semantic_areas", "semantic_target", "theoretical_foundation", "on_error"
+}
+
+# Strict argument contracts for the 0.9 flow and key write / evaluation steps.
+STEP_ARG_SCHEMAS = {
+    "rank_candidates": {"required": {"file", "out"}, "allowed": {"file", "out"}},
+    "probe_columns": {"required": {"model", "tensor", "direction", "out"}, "allowed": {
+        "model", "tensor", "direction", "out", "top_k", "alpha", "mode", "placebo_seed",
+        "budget_params", "normalize_direction", "experiment_id"}},
+    "probe_neurons": {"required": {"model", "tensor", "direction", "out"}, "allowed": {
+        "model", "tensor", "direction", "out", "top_k", "alpha", "mode", "placebo_seed",
+        "budget_params", "normalize_direction", "experiment_id"}},
+    "freeze_evaluation": {"required": {"candidate_manifest", "arm_manifest", "base_model", "behavior",
+        "dev_suite", "heldout_suite", "confirm_suite", "out"}, "allowed": {
+        "candidate_manifest", "arm_manifest", "base_model", "behavior", "dev_suite", "heldout_suite",
+        "confirm_suite", "out"}},
+    "evaluate_candidate": {"required": {"registration", "candidate", "stage", "base_port", "edit_port",
+        "placebo_port", "out"}, "allowed": {"registration", "candidate", "stage", "base_port", "edit_port",
+        "placebo_port", "base2_port", "rank_report", "previous_gate", "session", "out"}},
+    "apply_patch": {"required": {"patch", "target", "out"}, "allowed": {
+        "patch", "target", "out", "session", "exact"}},
+    "rollback_last": {"required": set(), "allowed": {"session", "verify_exact"}},
+    "edit_column": {"required": {"model", "tensor", "out"}, "allowed": {
+        "model", "tensor", "out", "column", "neurons", "direction", "alpha", "mode", "placebo",
+        "placebo_seed", "budget_params", "normalize_direction", "experiment_id", "evaluate"}},
+    "edit_neurons": {"required": {"model", "tensor", "out"}, "allowed": {
+        "model", "tensor", "out", "column", "neurons", "direction", "alpha", "mode", "placebo",
+        "placebo_seed", "budget_params", "normalize_direction", "experiment_id", "evaluate"}},
+    "bench_run": {"required": {"suite", "arm", "out"}, "allowed": {
+        "suite", "arm", "out", "port", "model", "base", "extra_body", "lora", "control_vector", "scale",
+        "provenance", "binary", "force_reuse", "unknown_model", "use_id", "sealed_reservation"}},
+    "bench_compare": {"required": {"base", "arm", "out"}, "allowed": {"base", "arm", "out", "placebo", "base2"}},
 }
 
 class WriteGuardError(ValueError):
@@ -158,8 +175,10 @@ def guard_model_write(candidate, out_path, source_path, budgets, written) -> Dic
     if removed:
         raise WriteGuardError(f"write drops tensors of {name}: {removed[:5]}")
     unlock = set(budgets.get("unlock_tensors") or [])
+    total_parameters = 0
     for key in sorted(original):
         before, after = original[key], candidate[key]
+        total_parameters += int(before.numel())
         if tuple(before.shape) != tuple(after.shape):
             raise WriteGuardError(f"tensor {key} would change shape {tuple(before.shape)} -> {tuple(after.shape)}")
         if before.dtype != after.dtype:
@@ -176,6 +195,10 @@ def guard_model_write(candidate, out_path, source_path, budgets, written) -> Dic
     if limit is not None and report["modified_parameters"] > limit:
         raise WriteGuardError(f"{report['modified_parameters']:,} changed parameters exceed "
                               f"max_modified_weights={limit:,}")
+    frac_limit = budgets.get("target_parameter_fraction")
+    if frac_limit is not None and total_parameters > 0 and (report["modified_parameters"] / total_parameters) > frac_limit:
+        raise WriteGuardError(f"{report['modified_parameters']:,} / {total_parameters:,} changed parameters "
+                              f"exceed target_parameter_fraction={frac_limit}")
     limit = budgets.get("max_delta_norm")
     if limit is not None and report["max_abs_delta"] > limit:
         raise WriteGuardError(f"max |delta| {report['max_abs_delta']:.6g} exceeds max_delta_norm={limit}")
@@ -241,7 +264,7 @@ def _model_path(arg) -> Path:
 
 def run_exit_code(results) -> int:
     """0 when every step ran; 1 when any step failed, was rejected or failed an assertion."""
-    bad = {"error", "security_rejection", "assertion_failed"}
+    bad = {"error", "security_rejection", "assertion_failed", "guard_failed"}
     return 1 if any(r.get("status") in bad for r in results) else 0
 
 # ==============================================================================
@@ -265,7 +288,11 @@ READ_ONLY_OPS = {
     "compile_control_vector",  # writes new files in a new out dir (fits, LoRA, merged copies), never over an input
     "ternary_survival",  # writes one JSON report, never weights
     "rollback_last", "list_patches", "commit_manifest",  # patch stack bookkeeping: JSON under the session dir only
-    "bench_run", "bench_compare", "bench_table",  # benchmark runs, comparisons and the rendered table: JSON / markdown only
+    "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
+    "bench_run", "bench_compare", "bench_table", "rank_candidates", "freeze_evaluation", "evaluate_candidate",
+    # reports and promotion gates; never edit model files
+    "require",  # reads one JSON artefact; a failed guard stops the program (0.8.4)
+    "decompile",  # reads a safetensors model and exports a .wspngram text program, never writes weights
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
@@ -278,7 +305,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "multi_layer_envelope", "spectral_decay",
     "assert_orthogonal_preservation", "project_out", "project_in", "audit",
     "export_control_vector", "spectral_audit", "assert_weyl", "assert_davis_kahan",
-    "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize", "decompile",
+    "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize",
     "subspace_transfer",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
@@ -286,10 +313,40 @@ STUB_OPS = {"leace_erase", "surprise_fwp"}
 GGUF_WRITE_OPS = {"quantize"}
 WRITE_BACKEND_OPS = IMPLEMENTED_OPS - READ_ONLY_OPS - GGUF_WRITE_OPS
 
+OP_REGISTRY = {
+    op: {"implemented": op in IMPLEMENTED_OPS,
+         "read_only": op in READ_ONLY_OPS,
+         "stub": op in STUB_OPS,
+         "backend": "gguf" if op in GGUF_WRITE_OPS else "safetensors" if op in WRITE_BACKEND_OPS else "any",
+         "arguments": STEP_ARG_SCHEMAS.get(op)}
+    for op in OPS_ALLOWED
+}
+
 
 # ==============================================================================
 # 1. PARSER & AST BUILDER
 # ==============================================================================
+
+def _strip_inline_comment(line: str) -> str:
+    """Strip trailing `# ...` comments outside single or double quotes."""
+    quote = None
+    escaped = False
+    for i, ch in enumerate(line):
+        if escaped:
+            escaped = False
+            continue
+        if ch == "\\" and quote is not None:
+            escaped = True
+            continue
+        if ch in ('"', "'"):
+            if quote is None:
+                quote = ch
+            elif quote == ch:
+                quote = None
+        elif ch == "#" and quote is None:
+            return line[:i]
+    return line
+
 
 def parse_args_lines(text: str) -> Dict[str, Any]:
     """Parse WSP-Lang program blocks and key-value sections."""
@@ -298,8 +355,9 @@ def parse_args_lines(text: str) -> Dict[str, Any]:
     current_indent = None
     prog.setdefault("__root__", [])
 
-    for line in text.splitlines():
-        if not line.strip() or line.strip().startswith("#"):
+    for raw_line in text.splitlines():
+        line = _strip_inline_comment(raw_line)
+        if not line.strip():
             continue
         indent = len(line) - len(line.lstrip())
         s = line.strip()
@@ -346,6 +404,7 @@ def extract_budgets(prog: Dict[str, Any]) -> Dict[str, Any]:
         "allow_training": False,
         "unlock_tensors": [],
     }
+    unknown = []
     raw_lines = prog.get("budgets", [])
     for _, line in raw_lines:
         if "=" in line:
@@ -354,11 +413,137 @@ def extract_budgets(prog: Dict[str, Any]) -> Dict[str, Any]:
                 budgets[k] = int(v)
             elif k in ("target_parameter_fraction", "max_delta_norm"):
                 budgets[k] = float(v)
+            elif k == "max_norm_delta":
+                budgets["max_delta_norm"] = float(v)
             elif k in ("allow_write", "allow_training"):
                 budgets[k] = v.lower() in ("true", "1", "yes")
             elif k == "unlock_tensors":
                 budgets[k] = [name.strip() for name in v.split(",") if name.strip()]
+            else:
+                unknown.append(k)
+    if unknown:
+        budgets["_unknown_keys"] = unknown
     return budgets
+
+
+def extract_failure_policy(prog: Dict[str, Any]) -> str:
+    """Errors stop later steps by default; continuation must be explicit in the program."""
+    values = [str(line).strip().lower() for _, line in prog.get("on_error", [])]
+    return values[-1] if values else "stop"
+
+
+def validate_step_args(op: str, arg_string: str) -> List[str]:
+    """Validate named arguments for operations with side effects or promotion decisions."""
+    schema = OP_REGISTRY.get(op, {}).get("arguments")
+    if schema is None:
+        return []
+    errors = []
+    positional, named = parse_named_args(arg_string)
+    if positional:
+        errors.append(f"step {op}: positional arguments are not allowed; use key=value")
+    missing = sorted(schema["required"] - set(named))
+    if missing:
+        errors.append(f"step {op}: missing required arguments {missing}")
+    unknown = sorted(set(named) - schema["allowed"])
+    if unknown:
+        errors.append(f"step {op}: unknown arguments {unknown}")
+
+    truthy = {"1", "true", "yes", "on"}
+    falsey = {"0", "false", "no", "off"}
+
+    if op in ("probe_columns", "probe_neurons"):
+        if named.get("top_k"):
+            try:
+                top_k = int(named["top_k"])
+                if top_k < 1 or top_k > 30:
+                    raise ValueError
+            except ValueError:
+                errors.append(f"step {op}: top_k must be an integer from 1 to 30")
+        if named.get("mode", "add") not in ("add", "subtract", "subtract_direction"):
+            errors.append(f"step {op}: mode must be add, subtract, or subtract_direction")
+        if named.get("alpha"):
+            try:
+                if not math.isfinite(float(named["alpha"])):
+                    raise ValueError
+            except ValueError:
+                errors.append(f"step {op}: alpha must be a finite number")
+        if named.get("placebo_seed"):
+            try:
+                int(named["placebo_seed"])
+            except ValueError:
+                errors.append(f"step {op}: placebo_seed must be an integer")
+        if named.get("budget_params"):
+            try:
+                if int(named["budget_params"]) < 1:
+                    raise ValueError
+            except ValueError:
+                errors.append(f"step {op}: budget_params must be a positive integer")
+        if "normalize_direction" in named and str(named["normalize_direction"]).lower() not in truthy | falsey:
+            errors.append(f"step {op}: normalize_direction must be a boolean value")
+    elif op in ("edit_column", "edit_neurons"):
+        has_column, has_neurons = "column" in named, "neurons" in named
+        if has_column == has_neurons:
+            errors.append(f"step {op}: provide exactly one of column= or neurons=")
+        colspec = named.get("column", named.get("neurons", ""))
+        if colspec:
+            try:
+                cols = [int(value.strip()) for value in colspec.strip("[]").split(",")]
+                if not cols or min(cols) < 0 or len(cols) != len(set(cols)):
+                    raise ValueError
+            except ValueError:
+                errors.append(f"step {op}: column(s) must be unique non-negative integers")
+        mode = named.get("mode", "add")
+        if mode not in ("add", "subtract", "scale", "replace", "subtract_direction"):
+            errors.append(f"step {op}: unsupported mode {mode!r}")
+        if mode != "scale" and not named.get("direction"):
+            errors.append(f"step {op}: mode {mode!r} requires direction=")
+        if named.get("budget_params"):
+            try:
+                if int(named["budget_params"]) < 1:
+                    raise ValueError
+            except ValueError:
+                errors.append(f"step {op}: budget_params must be a positive integer")
+        if named.get("placebo_seed"):
+            try:
+                int(named["placebo_seed"])
+            except ValueError:
+                errors.append(f"step {op}: placebo_seed must be an integer")
+        if named.get("alpha"):
+            try:
+                if not math.isfinite(float(named["alpha"])):
+                    raise ValueError
+            except ValueError:
+                errors.append(f"step {op}: alpha must be a finite number")
+        for key in ("placebo", "evaluate", "normalize_direction"):
+            if key in named and str(named[key]).lower() not in truthy | falsey:
+                errors.append(f"step {op}: {key} must be a boolean value")
+        if str(named.get("evaluate", "false")).lower() in truthy and str(named.get("placebo", "true")).lower() in falsey:
+            errors.append(f"step {op}: evaluate=true requires placebo=true")
+    elif op == "bench_run":
+        if not named.get("port") and not named.get("model"):
+            errors.append("step bench_run: provide port= for a served model or model= for a file-backed suite")
+    elif op == "rank_candidates":
+        if named.get("file") and Path(named["file"]).suffix.lower() != ".json":
+            errors.append("step rank_candidates: file= must be a JSON candidate manifest")
+        if named.get("out") and Path(named["out"]).suffix.lower() != ".json":
+            errors.append("step rank_candidates: out= must end in .json")
+    elif op == "apply_patch":
+        if "exact" in named and str(named["exact"]).lower() not in truthy | falsey:
+            errors.append("step apply_patch: exact must be a boolean value")
+    elif op == "rollback_last":
+        if "verify_exact" in named and str(named["verify_exact"]).lower() not in truthy | falsey:
+            errors.append("step rollback_last: verify_exact must be a boolean value")
+    elif op == "evaluate_candidate":
+        if named.get("stage") not in ("dev", "sealed-1", "sealed-2"):
+            errors.append("step evaluate_candidate: stage must be dev, sealed-1, or sealed-2")
+        for key in ("base_port", "edit_port", "placebo_port", "base2_port"):
+            if key in named:
+                try:
+                    if int(named[key]) < 1:
+                        raise ValueError
+                except ValueError:
+                    errors.append(f"step evaluate_candidate: {key} must be a positive integer")
+    return errors
 
 
 def validate(prog: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[str]]:
@@ -379,10 +564,16 @@ def validate(prog: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[str]]:
     if not experiment:
         errors.append("falta experiment <nombre>")
 
+    policy_values = [str(line).strip().lower() for _, line in prog.get("on_error", [])]
+    if len(policy_values) > 1:
+        errors.append("on_error may be specified once")
+    if policy_values and policy_values[-1] not in ("stop", "continue"):
+        errors.append("on_error must be 'stop' or 'continue'")
+
     for sec, buf in prog.items():
         if sec == "__root__":
             continue
-        if sec not in OPS_ALLOWED and sec not in METADATA and sec != "steps":
+        if sec not in OP_REGISTRY and sec not in METADATA and sec != "steps":
             errors.append(f"seccion desconocida: {sec}")
 
         for ind, s in buf:
@@ -396,19 +587,29 @@ def validate(prog: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[str]]:
                 m_step = re.match(r"^step\s+(\S+)(?:\s+(.*))?$", s)
                 if m_step:
                     step_op = m_step.group(1)
-                    if step_op not in OPS_ALLOWED:
+                    if step_op not in OP_REGISTRY:
                         errors.append(f"operacion de paso no permitida: {step_op}")
                     else:
+                        args = (m_step.group(2) or "").strip()
                         steps.append({
                             "sec": sec,
                             "expr": s,
                             "op": step_op,
-                            "args": (m_step.group(2) or "").strip()
+                            "args": args
                         })
+                        errors.extend(validate_step_args(step_op, args))
                 else:
                     errors.append(f"formato de step invalido: {s[:50]}")
             elif sec not in METADATA:
                 errors.append(f"linea ignorada {sec}: {s[:50]}")
+
+    try:
+        budgets = extract_budgets(prog)
+    except ValueError as e:
+        errors.append(f"presupuesto invalido en budgets: {e}")
+    else:
+        for k in budgets.get("_unknown_keys", []):
+            errors.append(f"clave desconocida en budgets: {k}")
 
     return steps, errors
 
@@ -418,7 +619,7 @@ def check_feasibility(prog, steps, model_arg=None):
 
     - Rechaza ops declaradas pero NO implementadas (antes: silent 'skipped').
     - Rechaza ops de escritura entre model con backend GGUF (requieren safetensors+torch).
-    - Verifica existencia de artefactos referenciados (results/npz/gguf).
+    - Verifica existencia de artefactos referenciados (results/npz/gguf/pt/wsparch/...).
     - Marca ops STUB con warning.
     Devuelve (errors, warnings).
     """
@@ -433,15 +634,24 @@ def check_feasibility(prog, steps, model_arg=None):
         else:
             model_kind = "unknown"
 
+    generated_paths = set()
+    generated_dirs = set()
     generated_bundles = set()
-    file_keys = ("file", "base", "vec_file", "vector", "results", "npz")
-    file_suffixes = (".json", ".jsonl", ".npz", ".gguf", ".csv", ".safetensors", ".wspl", ".txt", ".md")
+    file_keys = (
+        "file", "base", "vec_file", "vector", "results", "npz",
+        "patch", "calib", "pos", "neg", "facts", "probe", "arch",
+        "data", "table", "imatrix", "a", "b", "direction", "spec",
+    )
+    file_suffixes = (
+        ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",
+        ".safetensors", ".wspl", ".txt", ".md", ".pt", ".wsparch", ".wspngram",
+    )
 
     for st in steps:
         op = st.get("op")
         if not op:
             continue
-        if op in ("init_architecture", "train", "synthesize", "decompile"):
+        if op in ("init_architecture", "train", "synthesize"):
             model_kind = "safetensors"
         if op not in IMPLEMENTED_OPS:
             errors.append(
@@ -449,14 +659,27 @@ def check_feasibility(prog, steps, model_arg=None):
                 f"silencioso y no hacia nada). Reescribe el paso con una op de {sorted(IMPLEMENTED_OPS)[:6]}... "
                 "o delega la escritura en wsp.py.")
             continue
-        if model_kind in ("gguf", None, "unknown") and op in WRITE_BACKEND_OPS:
+        args_str = st.get("args", "")
+        positional, named = parse_named_args(args_str)
+
+        step_model_kind = model_kind
+        m_ref = named.get("model") or (named.get("target") if op == "apply_patch" else None)
+        if m_ref:
+            m_val = str(m_ref)
+            if m_val.startswith("hf:"):
+                step_model_kind = "hf"
+            elif m_val.lower().endswith(".gguf"):
+                step_model_kind = "gguf"
+            elif m_val.lower().endswith(".safetensors") or _model_path(m_val).is_dir() or _model_path(m_val).resolve() in generated_dirs:
+                step_model_kind = "safetensors"
+
+        if step_model_kind in ("gguf", None, "unknown") and op in WRITE_BACKEND_OPS:
             err = (f"op '{op}' requiere backend safetensors+torch; backend detectado='"
-                   f"{model_kind}'. Para GGUF usar wsp.py (subtract-direction/edit con requant).")
-            if model_kind is None:
+                   f"{step_model_kind}'. Para GGUF usar wsp.py (subtract-direction/edit con requant).")
+            if step_model_kind is None:
                 err = f"op '{op}' de escritura requiere --model safetensors explicito (no GGUF)."
             errors.append(err)
         if op in ("repair_columns", "compose_verified", "compile_parity", "compile_affine_mod"):
-            positional, named = parse_named_args(st.get("args", ""))
             if positional or set(named) != {"spec", "out"}:
                 errors.append(f"{op} requires spec=<JSON> and out=<new directory>")
             else:
@@ -469,28 +692,120 @@ def check_feasibility(prog, steps, model_arg=None):
             warnings.append(f"op '{op}' es STUB declarado: resultado 'stub_result', no afirmacion causal")
 
         # artefactos referenciados deben existir (si no, falla en check, no en run)
-        args_str = st.get("args", "")
-        for mref in re.finditer(r"(?:\w+)\s*=\s*([^\s,]+)", args_str) or []:
-            pass
-        for mref in re.finditer(r"(\w+)\s*=\s*([^\s,]+)", args_str):
-            kref, vref = mref.group(1), mref.group(2)
-            if kref not in file_keys:
+        for kref, vref in named.items():
+            if kref not in file_keys or not vref:
+                continue
+            if vref.startswith(("hf:", "http://", "https://", "sig:", "shared:")):
+                continue
+            if vref == "auto":
                 continue
             if Path(vref).suffix.lower() not in file_suffixes:
                 continue
             pv = Path(vref)
             if not pv.is_absolute():
                 pv = ROOT / vref
+            pv_res = pv.resolve()
+            if pv_res in generated_paths or any(gd in pv_res.parents for gd in generated_dirs):
+                continue
             if not pv.exists():
                 errors.append(f"artefacto inexistente para op '{op}': {vref} (clausura de evidencia fallida)")
+        if op == "rank_candidates" and named.get("file"):
+            manifest_path = _model_path(named["file"]).resolve()
+            if manifest_path not in generated_paths and manifest_path.is_file():
+                try:
+                    from engine.wsplang_candidates import validate_manifest_file
+                    validate_manifest_file(manifest_path, ROOT)
+                except Exception as exc:
+                    errors.append(f"candidate manifest invalid: {exc}")
+        if op in ("edit_column", "edit_neurons") and named.get("model"):
+            model_ref = _model_path(named["model"])
+            if model_ref.resolve() not in generated_dirs and (not model_ref.exists() or not model_ref.is_dir()):
+                errors.append(f"op '{op}' requires an existing SafeTensors model directory: {model_ref}")
+            if named.get("direction"):
+                dir_p = _model_path(named["direction"]).resolve()
+                if dir_p not in generated_paths and not dir_p.is_file():
+                    errors.append(f"op '{op}' direction= does not exist: {named['direction']}")
+        if op in ("probe_columns", "probe_neurons") and named.get("model"):
+            model_ref = _model_path(named["model"])
+            if model_ref.resolve() not in generated_dirs and (not model_ref.exists() or not model_ref.is_dir()):
+                errors.append(f"op '{op}' requires an existing SafeTensors model directory: {model_ref}")
+            if named.get("direction"):
+                dir_p = _model_path(named["direction"]).resolve()
+                if dir_p not in generated_paths and not dir_p.is_file():
+                    errors.append(f"op '{op}' direction= does not exist: {named['direction']}")
+            if named.get("tensor") and is_protected_tensor(str(named["tensor"])):
+                errors.append(f"op '{op}' cannot probe protected tensor {named['tensor']}")
+        if op == "freeze_evaluation":
+            deferred_any = False
+            for key in ("candidate_manifest", "arm_manifest", "base_model"):
+                val = named.get(key)
+                if val:
+                    p_val = _model_path(val).resolve()
+                    if p_val in generated_paths or any(gd in p_val.parents for gd in generated_dirs):
+                        deferred_any = True
+                    elif not p_val.is_file():
+                        errors.append(f"op 'freeze_evaluation' input {key}= does not exist: {val}")
+            if not deferred_any and not any("freeze_evaluation" in error for error in errors):
+                try:
+                    from engine import wsplang_eval as we
+                    we.freeze_preregistration(
+                        _model_path(named["candidate_manifest"]), _model_path(named["arm_manifest"]),
+                        _model_path(named["base_model"]), str(named["behavior"]),
+                        str(named["dev_suite"]), str(named["heldout_suite"]),
+                        str(named["confirm_suite"]), _model_path(named["out"]), write=False, root=ROOT)
+                except Exception as exc:
+                    errors.append(f"evaluation preregistration invalid: {exc}")
+        if op == "evaluate_candidate" and named.get("registration"):
+            reg_path = _model_path(named["registration"]).resolve()
+            if reg_path not in generated_paths:
+                if not reg_path.is_file():
+                    errors.append(f"op 'evaluate_candidate' registration does not exist: {reg_path}")
+                else:
+                    try:
+                        from engine import wsplang_eval as we
+                        we._verify_registration(reg_path, ROOT)
+                    except Exception as exc:
+                        errors.append(f"evaluation registration invalid: {exc}")
+        if op == "apply_patch":
+            for key in ("patch", "target"):
+                val = named.get(key)
+                if val:
+                    p_val = _model_path(val).resolve()
+                    if (p_val not in generated_paths and p_val not in generated_dirs
+                            and not any(gd in p_val.parents for gd in generated_dirs)
+                            and not p_val.exists()):
+                        errors.append(f"op 'apply_patch' input {key}= does not exist: {val}")
+        if op == "bench_compare":
+            for key in ("base", "arm", "placebo", "base2"):
+                val = named.get(key)
+                if val:
+                    p_val = _model_path(val).resolve()
+                    if p_val not in generated_paths and not p_val.is_file():
+                        errors.append(f"op 'bench_compare' input {key}= does not exist: {val}")
         # posicionales tipo 'compare archivo.json'
-        if op in ("compare", "evaluate") and args_str:
-            first = args_str.split()[0] if args_str.split() else ""
+        if op in ("compare", "evaluate") and positional:
+            first = positional[0]
             pv = Path(first)
             if pv.suffix.lower() in file_suffixes and not pv.is_absolute():
                 pv = ROOT / first
-            if pv.suffix.lower() in file_suffixes and not pv.exists():
+            pv_res = pv.resolve()
+            if (pv.suffix.lower() in file_suffixes
+                    and pv_res not in generated_paths
+                    and not any(gd in pv_res.parents for gd in generated_dirs)
+                    and not pv.exists()):
                 errors.append(f"artefacto inexistente para op '{op}': {first}")
+
+        # Track outputs created by this step so subsequent steps can reference them.
+        for out_key in ("out", "out_dir", "output", "report", "gguf", "out_gguf"):
+            ov = named.get(out_key)
+            if ov:
+                op_path = _model_path(ov).resolve()
+                generated_paths.add(op_path)
+                if not op_path.suffix:
+                    generated_dirs.add(op_path)
+    from engine import wsplang_require as _rq
+    req_errors, _ = _rq.static_check(steps, ROOT)
+    errors.extend(req_errors)
     return errors, warnings
 
 
@@ -535,13 +850,65 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         # WSP-Lang 0.5 Architecture Synthesis & Programming
         "init_architecture": "synthesize and initialize micro-transformer architecture from scratch in weight space",
         "imprint_association": "declarative factual/behavioral memory imprinting via outer product",
-        "imprint_corpus": "NanoWSP-3 closed-form corpus imprint at layer/eta/reg_lambda; reports measured recall of the imprinted facts and of an optional probe set before and after",
+        "imprint_corpus": "NanoWSP-3 closed-form corpus imprint; optionally measures leave-one-fact-out interference on the other facts and probes",
         "imprint_batch": "Moore-Penrose closed-form multi-associative weight synthesis without backpropagation",
         "cov_imprint": "MEMIT/EMMET covariance-regularized mass memory editing Delta W = (V - W_0 K)(K^T K + lambda C_0)^-1 K^T",
         "memit_imprint": "MEMIT/EMMET covariance-regularized mass memory editing",
         "leace_erase": "LEACE closed-form least-squares concept erasure minimizing Frobenius distortion with exact zero target leakage",
         "decoupled_delta": "Gated DeltaNet-2 decoupled channel-wise erase and write linear attention update",
-        "surprise_fwp": "Titans surprisal-driven test-time memory trigger for breaking runaway attractors"
+        "surprise_fwp": "Titans surprisal-driven test-time memory trigger for breaking runaway attractors",
+        # WSP-Lang 0.6 - 0.9
+        "subspace_transfer": "transfer weight updates within another model's verified subspace",
+        "delta_stats": "per-tensor weight delta norm, cosine, changed fraction, and spectrum",
+        "delta_signature": "compact low-rank functional signature of a model delta",
+        "delta_compare": "paired comparison between two delta signatures",
+        "evaluate_benchmark": "legacy endpoint benchmark evaluation report",
+        "model_report": "structural and capability summary comparing model vs base",
+        "adapter_report": "PEFT LoRA adapter factor attribution and norm summary",
+        "quantize": "llama-quantize / llama-imatrix GGUF quantization with provenance manifest",
+        "delta_to_lora": "truncated-SVD PEFT LoRA export of model minus base",
+        "contrast_vector": "extract contrast control vector from paired positive/negative prompts",
+        "compile_control_vector": "compile control vector into down_proj with placebo and G0 gate",
+        "ternary_survival": "report fraction of an edit surviving TQ2_0 / absmean ternarisation",
+        "repair_columns": "coordinate repair patch with verified gate",
+        "compose_verified": "compose verified coordinate repair patches",
+        "compile_parity": "compile verified parity circuit patch",
+        "compile_affine_mod": "compile verified affine modular arithmetic patch",
+        "probe_columns": "bounded absolute-cosine localization and sparse edit/placebo candidate generation",
+        "probe_neurons": "bounded neuron localization and sparse edit/placebo candidate generation",
+        "edit_column": "single-matrix column edit with same-norm structural placebo and .weightpatch.json",
+        "edit_neurons": "single-matrix multi-neuron edit with same-norm structural placebo and .weightpatch.json",
+        "apply_patch": "apply .weightpatch.json into a new SafeTensors directory and record session stack",
+        "rollback_last": "pop last session patch and restore prior state directory (optionally verified)",
+        "list_patches": "list patches currently pushed on the session stack",
+        "commit_manifest": "bundle applied patch chain and final hashes into a session manifest",
+        "ternarize": "quantize NanoWSP checkpoint weights to ternary values",
+        "imprint_ternary": "projected closed-form imprint for ternary NanoWSP checkpoints",
+        "bench_run": "run fixed benchmark suite against served or file model",
+        "bench_compare": "paired comparison against base, structural placebo, and measured noise band",
+        "bench_table": "update or render markdown benchmark registry table",
+        "rank_candidates": "development-only ranking with placebo and patch provenance",
+        "freeze_evaluation": "freeze candidates, arm identities, suites, and a preregistered gate criterion",
+        "evaluate_candidate": "paired base/edit/placebo evaluation with sealed-use and rollback gates",
+        "require": "assert a JSON artifact path/predicate statically at check or halt on guard_failed",
+        "architectural_drift": "quantify architectural parameter drift between checkpoints",
+        "drift_profile": "layer-by-layer drift norm and cosine profile",
+        "spectral_delta": "compare top singular values and spectral entropy between checkpoints",
+        "semantic_delta": "project weight deltas onto semantic centroid axes",
+        "ssm_dynamics_diff": "compare recurrent / state-space projection weights",
+        "rosetta_align": "cross-model activation space Procrustes / Rosetta alignment",
+        "cross_project": "project feature direction across aligned model spaces",
+        "layer_envelope": "single-layer Lyapunov/Weyl perturbation envelope synthesis",
+        "multi_layer_envelope": "multi-layer coupled perturbation envelope circuit",
+        "jepa_steer": "JEPA latent predictor steering update",
+        "vicreg_preserve": "variance-invariance-covariance preservation metric report",
+        "permute_align": "Git Re-Basin neuron permutation alignment",
+        "compile_synthetic": "compile synthetic recall circuit into NanoWSP weights",
+        "assert_behavioral_drift": "verify perplexity remains within behavioral drift threshold",
+        "tie_weights": "tie target tensor explicitly to source tensor with budget guard",
+        "train": "NanoWSP supervised training run (requires allow_training=true)",
+        "synthesize": "synthesize structured NanoWSP weights from specification",
+        "decompile": "export a SafeTensors checkpoint into a .wspngram program listing",
     }
 
     step_cmds = []
@@ -565,6 +932,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "pasos": step_cmds,
         "pasos_mapeo": paso_mapeo,
         "budgets": budgets,
+        "failure_policy": extract_failure_policy(prog),
         "mapeo": {s: mapping.get(s) for s in sec_counts if s in mapping},
     }
 
@@ -703,14 +1071,20 @@ def compute_procrustes_alignment(E_source: Any, E_target: Any) -> Tuple[Any, flo
     import torch
     E_s = E_source - E_source.mean(dim=0, keepdim=True)
     E_t = E_target - E_target.mean(dim=0, keepdim=True)
-    E_s = E_s / torch.norm(E_s, dim=1, keepdim=True)
-    E_t = E_t / torch.norm(E_t, dim=1, keepdim=True)
+    E_s = E_s / torch.norm(E_s, dim=1, keepdim=True).clamp_min(1e-12)
+    E_t = E_t / torch.norm(E_t, dim=1, keepdim=True).clamp_min(1e-12)
     M = torch.matmul(E_t.t(), E_s)
     U, S, Vh = torch.linalg.svd(M, full_matrices=False)
     T = torch.matmul(U, Vh)
     E_proj = torch.matmul(E_s, T.t())
     cos_sim = torch.cosine_similarity(E_t, E_proj, dim=1)
-    ortho_err = float(torch.norm(torch.matmul(T, T.t()) - torch.eye(E_target.shape[1])).item())
+    if E_target.shape[1] <= E_source.shape[1]:
+        gram = torch.matmul(T, T.t())
+        eye = torch.eye(E_target.shape[1], device=T.device, dtype=T.dtype)
+    else:
+        gram = torch.matmul(T.t(), T)
+        eye = torch.eye(E_source.shape[1], device=T.device, dtype=T.dtype)
+    ortho_err = float(torch.norm(gram - eye).item())
     return T, float(torch.mean(cos_sim).item()), ortho_err
 
 def compute_leace_projection(u: Any, sigma: Optional[Any] = None) -> Any:
@@ -1001,6 +1375,7 @@ def execute_plan_v4(
     from engine.wsplang_ops import PlanContext, dispatch
 
     budgets = plan.get("budgets", {})
+    failure_policy = plan.get("failure_policy", "stop")
     max_modified_weights = budgets.get("max_modified_weights")
     max_delta_norm = budgets.get("max_delta_norm")
     allow_write = budgets.get("allow_write", False) and not dry_run
@@ -1068,11 +1443,24 @@ def execute_plan_v4(
         executed_steps=executed_steps,
     )
 
+    verdicts = {"assert_orthogonal_preservation": "orthogonal_preservation_verified",
+                "assert_behavioral_drift": "behavioral_drift_pass"}
+    failure_stop = None
     for step in step_list:
         op = step["op"]
         raw_args = step.get("args", "")
         positional, named = parse_named_args(raw_args)
         res = {"op": op, "args": raw_args, "status": "ok"}
+        if ctx.guard_stop is not None:
+            res["status"] = "skipped_by_guard"
+            res["error"] = f"not run: {ctx.guard_stop}"
+            executed_steps.append(res)
+            continue
+        if failure_stop is not None:
+            res["status"] = "skipped_after_failure"
+            res["error"] = f"not run: {failure_stop}"
+            executed_steps.append(res)
+            continue
 
         delivered = False
         try:
@@ -1086,21 +1474,19 @@ def execute_plan_v4(
 
         if not delivered:
             executed_steps.append(res)
-        if op in ("repair_columns", "compile_parity", "compose_verified", "compile_affine_mod") and run_exit_code([res]):
+        last_res = executed_steps[-1]
+        key = verdicts.get(op)
+        if key and last_res.get("status") == "ok" and last_res.get("result", {}).get(key) is False:
+            last_res["status"] = "assertion_failed"
+            last_res["error"] = f"{op}: {key} is false"
+        if op in ("repair_columns", "compile_parity", "compose_verified", "compile_affine_mod") and run_exit_code([last_res]):
             break  # A dependent step must never consume a stale artifact after a rejected gate.
-
-    # An assert whose own verdict is negative fails the run, whether or not it raised.
-    verdicts = {"assert_orthogonal_preservation": "orthogonal_preservation_verified",
-                "assert_behavioral_drift": "behavioral_drift_pass"}
-    for r in executed_steps:
-        key = verdicts.get(r.get("op"))
-        if key and r.get("status") == "ok" and r.get("result", {}).get(key) is False:
-            r["status"] = "assertion_failed"
-            r["error"] = f"{r['op']}: {key} is false"
+        if failure_policy == "stop" and last_res.get("status") in {"error", "security_rejection", "assertion_failed", "guard_failed"}:
+            failure_stop = f"{op} failed ({last_res['status']})"
 
     # AUDIT 2026-11-04: ops STUB nunca publican claims causales
     for r in executed_steps:
-        if r.get("op") in STUB_OPS and r.get("status") not in ("security_rejection", "error", "assertion_failed"):
+        if r.get("op") in STUB_OPS and r.get("status") not in ("security_rejection", "error", "assertion_failed", "skipped_after_failure", "skipped_by_guard"):
             r["status"] = "stub_result"
 
     return executed_steps
@@ -1206,9 +1592,10 @@ def main():
     if execution_results is not None:
         out["ejecucion"] = execution_results
 
-    # Save manifest
-    manif = DIR_PL / f"{experiment or 'sin-nombre'}.manifest.json"
-    manif.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Save manifest only when --run executes (never pollute repo during --check / --plan / --dry-run)
+    if args.run:
+        manif = DIR_PL / f"{experiment or 'sin-nombre'}.manifest.json"
+        manif.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # Display results
     if (args.run or args.dry_run) and execution_results:

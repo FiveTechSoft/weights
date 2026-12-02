@@ -29,7 +29,7 @@ from engine.comparative_drift import (
     compute_spectral_delta,
     compute_ssm_dynamics_diff,
 )
-from engine.safety import FORBIDDEN_PATTERNS, FORBIDDEN_TENSORS
+from engine.safety import is_protected_tensor
 from engine.wsplang import (
     DEFAULT_QWEN_BASE_GGUF,
     ROOT,
@@ -81,6 +81,7 @@ class PlanContext:
         self.model_path = model_path
         self.dry_run = dry_run
         self.executed_steps = executed_steps
+        self.guard_stop = None
 
     def edit_destination(self, op_name, named_args, source_file):
         if named_args.get("out"):
@@ -616,7 +617,7 @@ def _op_delta_unlearn(ctx, op, positional, named, res):
     tensor_name = positional[0] if positional else named.get('tensor')
     if not tensor_name:
         raise ValueError('Tensor name must be specified in delta_unlearn')
-    if tensor_name in FORBIDDEN_TENSORS or any((pat in tensor_name for pat in FORBIDDEN_PATTERNS)):
+    if is_protected_tensor(tensor_name, ctx.budgets.get('unlock_tensors') or []):
         res['status'] = 'security_rejection'
         res['error'] = f"SECURITY POLICY REJECTION: Tensor '{tensor_name}' is forbidden from modification."
         ctx.executed_steps.append(res)
@@ -631,29 +632,7 @@ def _op_delta_unlearn(ctx, op, positional, named, res):
     top_cols_pct = float(named.get('top_cols', 1.0))
     top_rows_limit = int(named.get('top_rows', 0))
     if ctx.is_safetensors:
-        from safetensors.torch import load_file
-        index_file = ctx.target_path / 'model.safetensors.index.json'
-        target_shard = None
-        if index_file.exists():
-            with open(index_file, 'r', encoding='utf-8') as f:
-                idx = json.load(f)
-            target_shard = idx.get('weight_map', {}).get(tensor_name)
-        shard_files = list(ctx.target_path.glob('*.safetensors')) if ctx.target_path.is_dir() else [ctx.target_path]
-        shard_to_edit = None
-        for sf in shard_files:
-            if target_shard and sf.name == target_shard:
-                shard_to_edit = sf
-                break
-            if not target_shard:
-                from safetensors import safe_open
-                with safe_open(str(sf), framework='np') as f:
-                    if tensor_name in f.keys():
-                        shard_to_edit = sf
-                        break
-        if not shard_to_edit:
-            raise FileNotFoundError(f"Tensor '{tensor_name}' not found in SafeTensors shards in {ctx.target_path}")
-        tensors = load_file(str(shard_to_edit))
-        W = tensors[tensor_name].float()
+        W, shard_to_edit, tensors = load_safetensors_tensor(ctx.target_path, tensor_name)
         k_t = torch.from_numpy(k_vec).float().to(W.device)
         y_proj = torch.matmul(k_t, W)
         before_energy = float(torch.norm(y_proj).item())
@@ -721,6 +700,11 @@ def _op_fwp_overlay(ctx, op, positional, named, res):
     out_p = Path(out_file)
     if not out_p.is_absolute():
         out_p = ROOT / out_p
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'overlay_type': 'Transient Fast Weight Memory State', 'execution_state': 'simulated', 'is_active_inference_hook': False, 'target_tensor': tensor_name, 'key_vector_dims': len(u_vec), 'alpha_scale': alpha, 'overlay_file': str(out_p), 'written_to_disk': False}
+        return
     out_p.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out_p, target_tensor=tensor_name, u_key=u_vec, alpha=alpha, type='FastWeightOverlay', created_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
     res['execution_state'] = 'artifact_exported'
@@ -767,27 +751,32 @@ def _op_layer_envelope_multi_layer_envelope(ctx, op, positional, named, res):
         out_p = Path(out_gguf)
         if not out_p.is_absolute():
             out_p = ROOT / out_p
-        out_p.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            import gguf
-            writer = gguf.GGUFWriter(str(out_p), 'controlvector')
-            n_model_layers = int(named.get('n_layers', 32))
-            dim = len(u_vec)
-            for layer_idx in range(n_model_layers):
-                scale = envelope_weights.get(layer_idx, 0.0)
-                if scale > 0.01:
-                    scaled_v = (u_vec * scale).astype(np.float32)
-                else:
-                    scaled_v = np.zeros(dim, dtype=np.float32)
-                writer.add_tensor(f'direction.{layer_idx + 1}', scaled_v)
-            writer.write_header_to_file()
-            writer.write_kv_data_to_file()
-            writer.write_tensors_to_file()
-            writer.close()
-            gguf_exported = True
-        except Exception as e:
-            res['warnings'].append(f'Could not export GGUF control vector: {e}')
-    res['execution_state'] = 'envelope_computed'
+        if not ctx.dry_run:
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                import gguf
+                writer = gguf.GGUFWriter(str(out_p), 'controlvector')
+                n_model_layers = int(named.get('n_layers', 32))
+                dim = len(u_vec)
+                for layer_idx in range(n_model_layers):
+                    scale = envelope_weights.get(layer_idx, 0.0)
+                    if scale > 0.01:
+                        scaled_v = (u_vec * scale).astype(np.float32)
+                    else:
+                        scaled_v = np.zeros(dim, dtype=np.float32)
+                    writer.add_tensor(f'direction.{layer_idx + 1}', scaled_v)
+                writer.write_header_to_file()
+                writer.write_kv_data_to_file()
+                writer.write_tensors_to_file()
+                writer.close()
+                gguf_exported = True
+            except Exception as e:
+                res.setdefault('warnings', []).append(f'Could not export GGUF control vector: {e}')
+        else:
+            res['status'] = 'simulated'
+            res['execution_state'] = 'simulated'
+    if not (out_gguf and ctx.dry_run):
+        res['execution_state'] = 'envelope_computed'
     res['result'] = {'operation': 'multi_layer_envelope', 'layers_span': f'{l_start}..{l_end}', 'peak_layer': peak, 'bandwidth': bandwidth, 'envelope_type': env_type, 'active_layers_count': len([l for l, w in envelope_weights.items() if w >= 0.05]), 'weights_distribution': envelope_weights, 'alpha_scale': alpha, 'mode': mode, 'vector_source': str(vec_p), 'vector_dimension': len(u_vec), 'gguf_exported': gguf_exported, 'gguf_path': str(out_p) if out_p else None}
 
 
@@ -891,6 +880,11 @@ def _op_contrast_vector(ctx, op, positional, named, res):
     if out_p.exists():
         raise WriteGuardError(f'contrast_vector: {out_p} exists; vectors are never overwritten')
     seed = named.get('placebo')
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'out': str(out_p), 'written_to_disk': False}
+        return
     res['result'] = cvx.contrast_vector(model_p, _model_path(named['pos']), _model_path(named['neg']), out_p, max_resp=int(named.get('max_resp', 384)), placebo_seed=int(seed) if seed is not None else None)
     res['result']['use'] = 'llama-server -m <gguf> --control-vector-scaled <out>:<scale>'
     res['execution_state'] = 'executed'
@@ -906,6 +900,11 @@ def _op_compile_control_vector(ctx, op, positional, named, res):
         raise WriteGuardError('compile_control_vector: out= is one of the inputs')
     if out_p.exists():
         raise WriteGuardError(f'compile_control_vector: {out_p} exists; outputs are never overwritten')
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'out': str(out_p), 'written_to_disk': False}
+        return
     res['result'] = ccc.compile_control_vector(_model_path(named['model']), _model_path(named['vector']), _model_path(named['calib']), out_p, placebo=_model_path(named['placebo']) if named.get('placebo') else None, placebo_seed=int(named.get('placebo_seed', 2026)), base_gguf=_model_path(named['base_gguf']) if named.get('base_gguf') else None, lora=str(named.get('lora', '1')) not in ('0', 'false', 'False'), lam=float(named.get('lam', ccc.LAM)), heldout=int(named.get('heldout', ccc.HELDOUT)), seed=int(named.get('seed', ccc.SEED)), max_len=int(named.get('max_len', ccc.MAX_LEN)), template=str(named.get('template', 'think')), device=named.get('device'))
     res['result']['use'] = 'llama-server -m <out>/merged-Q6_K.gguf (no flags); placebo arm <out>/placebo_merged-Q6_K.gguf; benchmark both on a sealed set'
     res['execution_state'] = 'executed'
@@ -932,6 +931,11 @@ def _op_delta_to_lora(ctx, op, positional, named, res):
     kinds = set(str(named['kinds']).split(',')) if named.get('kinds') else None
     if kinds and (not kinds <= set(le.KINDS)):
         raise ValueError(f'delta_to_lora: kinds must be among {le.KINDS}')
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'out': str(out_p), 'written_to_disk': False}
+        return
     base_r = wd.Renamed(wd.LocalSafetensors(base_p), wd.text_model_name)
     if hub:
         repo, _, rev = hub.partition('@')
@@ -1002,6 +1006,11 @@ def _op_ternary_survival(ctx, op, positional, named, res):
     if not layers:
         raise ValueError('ternary_survival needs layers=<comma list>')
     scales = tuple((float(x) for x in str(named.get('scales', '1,2,5,10,20')).split(',') if x.strip()))
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'out': str(out_p), 'written_to_disk': False}
+        return
     rep = tn.report(str(base_p), str(delta_p), layers=layers, rule=str(named.get('rule', 'tq2_0')), mode=str(named.get('mode', 'requant')), scales=scales, out=str(out_p), name=named.get('name'))
     res['result'] = {'out': str(out_p), 'rule': rep['rule'], 'mode': rep['mode'], 'summary': {t: {'k70': v['k70'], 'rel_norm_dW': v['rel_norm_dW'], 'k1': v['cells'][0]} for t, v in rep['tensors'].items()}}
     res['execution_state'] = 'executed'
@@ -1016,6 +1025,11 @@ def _op_quantize(ctx, op, positional, named, res):
     if named.get('tensor_type'):
         tt = dict((kv.split('=', 1) for kv in str(named['tensor_type']).split(',')))
     truthy = lambda k: str(named.get(k, 'false')).lower() in ('1', 'true', 'yes')
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'type': str(named['type']).upper(), 'output': str(_model_path(named['out'])), 'written_to_disk': False}
+        return
     rep = qo.quantize(_model_path(named['model']), named['type'], _model_path(named['out']), imatrix=named.get('imatrix'), calib=_model_path(named['calib']) if named.get('calib') else None, tensor_types=tt, allow_requantize=truthy('allow_requantize'), leave_output=truthy('leave_output'), chunks=int(named.get('chunks', 100)), log_path=str(_model_path(named['out'])) + '.log')
     res['result'] = {k: rep[k] for k in ('type', 'output', 'output_sha256', 'input_sha256', 'bits_per_weight', 'output_bytes', 'imatrix_sha256', 'caveats', 'manifest')}
     res['execution_state'] = 'executed'
@@ -1038,6 +1052,11 @@ def _op_edit_column_edit_neurons(ctx, op, positional, named, res):
     if mode != 'scale' and direction is None:
         raise ValueError(f'{op}: mode {mode} needs direction=<npy|npz>')
     budget = int(named['budget_params']) if named.get('budget_params') else None
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'out': str(out_p), 'columns': cols, 'mode': mode, 'written_to_disk': False}
+        return
     res['result'] = ce.run_edit_column(model=model_p, tensor=str(named['tensor']), cols=cols, direction=direction, alpha=float(named.get('alpha', 1.0)), mode=mode, out=out_p, placebo=flags['placebo'], placebo_seed=int(named.get('placebo_seed', 42)), budget_params=budget, normalize_direction=str(named.get('normalize_direction', 'true')).lower() in ('1', 'true', 'yes'), experiment_id=named.get('experiment_id'), op=op)
     res['result']['use'] = 'python wsp.py edit <base.gguf> <out>/edit.json (and edit_placebo.json) for the Q6_K arms; benchmark both on dev, then a sealed set'
     res['execution_state'] = 'executed'
@@ -1050,6 +1069,11 @@ def _op_ternarize_imprint_ternary(ctx, op, positional, named, res):
             raise ValueError(f'{op} needs model=<path> out=<new dir>')
     model_p = _model_path(named['model'])
     out_p = _model_path(named['out'])
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'out': str(out_p), 'written_to_disk': False}
+        return
     if op == 'ternarize':
         man = tw.ternarize_checkpoint(model_p, out_p, rule=str(named.get('rule', 'absmean')), tensors=named.get('tensors'), iters=int(named.get('iters', 3)))
         res['result'] = {'out': str(out_p), 'rule': man['rule'], 'ternary_tensors': man['ternary_tensors'], 'density': {k: v['density'] for k, v in man['tensors'].items()}, 'rel_err': {k: v['rel_err'] for k, v in man['tensors'].items()}}
@@ -1070,32 +1094,51 @@ def _op_apply_patch(ctx, op, positional, named, res):
     from engine import wsplpatch as wp
     for key in ('patch', 'target', 'out'):
         if not named.get(key):
-            raise ValueError('apply_patch needs patch=<file> target=<model dir> out=<new dir> [session=<dir>]')
+            raise ValueError('apply_patch needs patch=<file> target=<model dir> out=<new dir> [session=<dir>] [exact=true|false]')
     target_p = _model_path(named['target'])
     out_p = check_report_path(named['out'], [target_p])
-    if ctx.dry_run:
-        res['status'] = 'simulated'
-        return
     patch_path = _model_path(named['patch'])
-    if not ctx.allow_write and json.loads(patch_path.read_text()).get('wsplang_patch_version') == '2.0':
-        raise WriteGuardError('coordinate patches require budgets allow_write=true')
+    exact = str(named.get('exact', 'false')).lower() in ('1', 'true', 'yes', 'on')
+    if ctx.dry_run or not ctx.allow_write:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'out': None, 'target': str(target_p), 'patch': str(patch_path),
+                         'exact_rollback_requested': exact, 'written_to_disk': False}
+        return
     pm = wp.PatchManager(_model_path(named.get('session', 'lab/runs/session_patches')))
-    dst = pm.apply(patch_path, target_p, out_p, budgets=ctx.budgets)
-    res['result'] = {'out': str(dst), 'stack_depth': len(pm.list_patches())}
+    dst = pm.apply(patch_path, target_p, out_p, budgets=ctx.budgets, verify_exact=exact)
+    stack_entry = pm.list_patches()[-1]
+    res['result'] = {'out': str(dst), 'stack_depth': len(pm.list_patches()),
+                     'exact_rollback': stack_entry.get('exact_rollback')}
     res['execution_state'] = 'executed'
 
 
 def _op_rollback_last_list_patches_commit_manifest(ctx, op, positional, named, res):
     from engine import wsplpatch as wp
+    verify_exact = str(named.get('verify_exact', 'false')).lower() in ('1', 'true', 'yes', 'on')
+    if op == 'rollback_last' and (ctx.dry_run or not ctx.allow_write):
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'would_rollback': True, 'verify_exact': verify_exact, 'written_to_disk': False}
+        return
     pm = wp.PatchManager(_model_path(named.get('session', 'lab/runs/session_patches')))
     if op == 'rollback_last':
-        prev = pm.rollback_last()
-        res['result'] = {'current': str(prev), 'stack_depth': len(pm.list_patches()), 'note': 'nothing deleted; the popped dir stays on disk'}
+        if verify_exact:
+            res['result'] = pm.rollback_last_verified()
+        else:
+            prev = pm.rollback_last()
+            res['result'] = {'current': str(prev), 'stack_depth': len(pm.list_patches()),
+                             'exact': False, 'note': 'nothing deleted; the popped dir stays on disk'}
     elif op == 'list_patches':
         res['result'] = {'applied': pm.list_patches()}
     else:
         if not named.get('name'):
             raise ValueError('commit_manifest needs name=<bundle name>')
+        if ctx.dry_run:
+            res['status'] = 'simulated'
+            res['execution_state'] = 'simulated'
+            res['result'] = {'simulated': True, 'name': str(named['name']), 'written_to_disk': False}
+            return
         inc = str(named.get('include_patches', 'true')).lower() in ('1', 'true', 'yes')
         res['result'] = {'bundle': str(pm.commit_manifest(str(named['name']), include_patches=inc))}
     res['execution_state'] = 'executed'
@@ -1167,9 +1210,14 @@ def _op_bench_run(ctx, op, positional, named, res):
             raise ValueError('bench_run needs suite=<name|file> arm=<label> out=<json> and port= or model=')
     out_p = check_report_path(named['out'], [])
     suite = wbench.resolve_suite(named['suite'])
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'out': str(out_p), 'suite': suite['name'], 'written_to_disk': False}
+        return
     truthy = lambda k: str(named.get(k, 'false')).lower() in ('1', 'true', 'yes')
     extra_body = json.loads(str(named['extra_body'])) if named.get('extra_body') else None
-    rep = wbench.bench_run(suite, port=named.get('port'), out=out_p, arm=str(named['arm']), extra_body=extra_body, lora=named.get('lora'), control_vector=named.get('control_vector'), scale=float(named['scale']) if named.get('scale') is not None else None, provenance=_model_path(named['provenance']) if named.get('provenance') else None, binary=named.get('binary'), force_reuse=truthy('force_reuse'), unknown_model=truthy('unknown_model'), model=_model_path(named['model']) if named.get('model') else None, base=_model_path(named['base']) if named.get('base') else None, log=lambda s: None, use_id=named.get('use_id'))
+    rep = wbench.bench_run(suite, port=named.get('port'), out=out_p, arm=str(named['arm']), extra_body=extra_body, lora=named.get('lora'), control_vector=named.get('control_vector'), scale=float(named['scale']) if named.get('scale') is not None else None, provenance=_model_path(named['provenance']) if named.get('provenance') else None, binary=named.get('binary'), force_reuse=truthy('force_reuse'), unknown_model=truthy('unknown_model'), model=_model_path(named['model']) if named.get('model') else None, base=_model_path(named['base']) if named.get('base') else None, log=lambda s: None, use_id=named.get('use_id'), sealed_reservation=named.get('sealed_reservation'))
     res['result'] = {'out': str(out_p), 'suite': rep['suite'], 'suite_sha': rep['suite_sha'][:12], 'identity': rep['identity'], 'provenance': rep['provenance'], 'benchmarks': rep['benchmarks'], 'preservation': rep['preservation']}
     res['execution_state'] = 'executed'
 
@@ -1179,12 +1227,17 @@ def _op_bench_compare(ctx, op, positional, named, res):
     for key in ('base', 'arm', 'out'):
         if not named.get(key):
             raise ValueError('bench_compare needs base=<run.json> arm=<run.json> out=<json> [placebo=] [base2=]')
+    out_p = check_report_path(named['out'], [])
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'out': str(out_p), 'written_to_disk': False}
+        return
     load = lambda k: json.loads(_model_path(named[k]).read_text(encoding='utf-8'))
     base, arm = (load('base'), load('arm'))
     placebo = load('placebo') if named.get('placebo') else None
     band = wbench.noise_band(base, load('base2')) if named.get('base2') else None
     cmp_ = wbench.bench_compare(base, arm, placebo=placebo, band=band)
-    out_p = check_report_path(named['out'], [])
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(cmp_, indent=1, ensure_ascii=False), encoding='utf-8')
     res['result'] = {'out': str(out_p), 'relation': cmp_['relation'], 'verdict': cmp_['verdict'], 'reasons': cmp_['reasons'], 'p': {f'{b}/{g}': cmp_['benchmarks'][b][g]['p'] for b in cmp_['benchmarks'] for g in ('g1', 'g2')}}
@@ -1194,11 +1247,16 @@ def _op_bench_compare(ctx, op, positional, named, res):
 def _op_bench_table(ctx, op, positional, named, res):
     from engine import wsplang_bench as wbench
     index_p = _model_path(named.get('index', str(wbench.REGISTRY)))
+    out_p = check_report_path(named.get('out', str(wbench.TABLE)), [])
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'index': str(index_p), 'out': str(out_p), 'written_to_disk': False}
+        return
     if named.get('add'):
         wbench.registry_add(index_p, _model_path(named['add']), model=named.get('model'))
     if named.get('add_compare'):
         wbench.registry_add_comparison(index_p, _model_path(named['add_compare']))
-    out_p = check_report_path(named.get('out', str(wbench.TABLE)), [])
     wbench.render_table(index_p, out_p)
     idx = wbench._load_index(index_p)
     res['result'] = {'out': str(out_p), 'runs': len(idx['runs']), 'comparisons': len(idx['comparisons'])}
@@ -1291,7 +1349,7 @@ def _op_project_out_project_in(ctx, op, positional, named, res):
     tensor_name = positional[0] if positional else named.get('tensor')
     if not tensor_name:
         raise ValueError('Tensor name must be specified in project_out/project_in')
-    if tensor_name in FORBIDDEN_TENSORS or any((pat in tensor_name for pat in FORBIDDEN_PATTERNS)):
+    if is_protected_tensor(tensor_name, ctx.budgets.get('unlock_tensors') or []):
         res['status'] = 'security_rejection'
         res['error'] = f"SECURITY POLICY REJECTION: Tensor '{tensor_name}' is forbidden from modification."
         ctx.executed_steps.append(res)
@@ -1309,29 +1367,7 @@ def _op_project_out_project_in(ctx, op, positional, named, res):
     top_cols_pct = float(named.get('top_cols', 0.127))
     top_rows_limit = int(named.get('top_rows', 50))
     if ctx.is_safetensors:
-        from safetensors.torch import load_file
-        index_file = ctx.target_path / 'model.safetensors.index.json'
-        target_shard = None
-        if index_file.exists():
-            with open(index_file, 'r', encoding='utf-8') as f:
-                idx = json.load(f)
-            target_shard = idx.get('weight_map', {}).get(tensor_name)
-        shard_files = list(ctx.target_path.glob('*.safetensors')) if ctx.target_path.is_dir() else [ctx.target_path]
-        shard_to_edit = None
-        for sf in shard_files:
-            if target_shard and sf.name == target_shard:
-                shard_to_edit = sf
-                break
-            if not target_shard:
-                from safetensors import safe_open
-                with safe_open(str(sf), framework='np') as f:
-                    if tensor_name in f.keys():
-                        shard_to_edit = sf
-                        break
-        if not shard_to_edit:
-            raise FileNotFoundError(f"Tensor '{tensor_name}' not found in SafeTensors shards in {ctx.target_path}")
-        tensors = load_file(str(shard_to_edit))
-        W = tensors[tensor_name].float()
+        W, shard_to_edit, tensors = load_safetensors_tensor(ctx.target_path, tensor_name)
         u_t = torch.from_numpy(u_vec).float().to(W.device)
         u_proj = torch.matmul(u_t, W)
         use_leverage = named.get('selection') in ('efficiency', 'leverage') or str(named.get('leverage_filter', 'false')).lower() in ('true', '1')
@@ -1633,13 +1669,23 @@ def _op_diff(ctx, op, positional, named, res):
     import fnmatch
     tensor = positional[0] if positional else named.get('tensor', 'blk.14.ffn_down.weight')
     base_path_arg = Path(named.get('base', ctx.default_gguf))
+    if not base_path_arg.is_absolute():
+        base_path_arg = ROOT / base_path_arg
     if not base_path_arg.exists():
         raise FileNotFoundError(f'Base model not found: {base_path_arg}')
+    base_is_gguf = base_path_arg.is_file() and base_path_arg.suffix.lower() == '.gguf'
+    target_is_gguf = isinstance(ctx.target_path, Path) and ctx.target_path.is_file() and ctx.target_path.suffix.lower() == '.gguf'
+    if base_is_gguf != target_is_gguf:
+        raise ValueError(
+            f"diff: cannot compare {'GGUF' if base_is_gguf else 'SafeTensors'} base {base_path_arg.name} "
+            f"against {'GGUF' if target_is_gguf else 'SafeTensors'} target {ctx.target_path.name}; "
+            "use model_report for cross-format GGUF vs SafeTensors comparison"
+        )
     diffs = {}
     diff_extra = {}
     tot_n = 0
     tot_chg = 0
-    if base_path_arg.suffix == '.safetensors' or ctx.is_safetensors:
+    if not base_is_gguf and not target_is_gguf:
         from engine.weight_diff import LocalSafetensors, diff_models
         rep = diff_models(LocalSafetensors(base_path_arg), LocalSafetensors(ctx.target_path), pattern=tensor, k=int(named.get('k', 16)))
         for row in rep['tensors']:
@@ -1860,6 +1906,14 @@ def _op_imprint_corpus(ctx, op, positional, named, res):
         return [(a, b) for a, b in raw]
     facts = _pairs('facts', True)
     probe = _pairs('probe', False)
+    audit_mode = str(named.get('audit', 'none')).strip().lower()
+    if audit_mode not in {'none', 'leave_one_out'}:
+        raise ValueError('imprint_corpus audit= must be none or leave_one_out')
+    if audit_mode == 'leave_one_out':
+        if len(facts) > 32:
+            raise ValueError('imprint_corpus audit=leave_one_out is limited to 32 facts')
+        if len(facts) + (len(probe) if probe else 0) > 48:
+            raise ValueError('imprint_corpus audit=leave_one_out is limited to 48 fact and probe pairs')
     layer_idx = int(named.get('layer', 3))
     eta = float(named.get('eta', 3.5))
     reg_lambda = float(named.get('reg_lambda', 0.01))
@@ -1872,18 +1926,73 @@ def _op_imprint_corpus(ctx, op, positional, named, res):
         raise FileNotFoundError(f'imprint_corpus needs a NanoWSP-3 checkpoint, none at {ckpt_p}')
     cm = NanoWSP3()
     cm.load_checkpoint(ckpt_p)
+    target_tensor_key = f'layers.{layer_idx}.mlp_out.weight'
+    base_write = cm.weights[target_tensor_key].clone() if audit_mode == 'leave_one_out' else None
 
     def _acc(pairs):
         return sum((1 for a, b in pairs if cm.evaluate_recall(a, b)[0])) / len(pairs)
+
+    def _hits(pairs):
+        return [cm.evaluate_recall(a, b)[0] for a, b in pairs]
     facts_before = _acc(facts)
     probe_before = _acc(probe) if probe else None
     stats = cm.imprint_thematic_corpus([{'name': str(named.get('domain', 'corpus')), 'facts': facts}], target_layer=layer_idx, eta=eta, reg_lambda=reg_lambda)
     facts_after = _acc(facts)
     probe_after = _acc(probe) if probe else None
+    deletion_audit = None
+    if audit_mode == 'leave_one_out':
+        full_write = cm.weights[target_tensor_key].clone()
+        full_fact_hits = _hits(facts)
+        full_probe_hits = _hits(probe) if probe else []
+        rows = []
+        for omitted_idx, (omitted_prompt, _) in enumerate(facts):
+            remaining = facts[:omitted_idx] + facts[omitted_idx + 1:]
+            cm.weights[target_tensor_key] = base_write.clone()
+            if remaining:
+                cm.imprint_thematic_corpus([{'name': str(named.get('domain', 'corpus')), 'facts': remaining}], target_layer=layer_idx, eta=eta, reg_lambda=reg_lambda)
+            loo_fact_hits = _hits(facts)
+            loo_probe_hits = _hits(probe) if probe else []
+            other_indices = [i for i in range(len(facts)) if i != omitted_idx]
+            other_full = sum((full_fact_hits[i] for i in other_indices))
+            other_loo = sum((loo_fact_hits[i] for i in other_indices))
+            fact_regressions = [i for i in other_indices if full_fact_hits[i] and not loo_fact_hits[i]]
+            fact_recoveries = [i for i in other_indices if not full_fact_hits[i] and loo_fact_hits[i]]
+            probe_regressions = [i for i, (before, after) in enumerate(zip(full_probe_hits, loo_probe_hits)) if before and not after]
+            probe_recoveries = [i for i, (before, after) in enumerate(zip(full_probe_hits, loo_probe_hits)) if not before and after]
+            rows.append({
+                'omitted_fact_index': omitted_idx,
+                'omitted_prompt': omitted_prompt,
+                'deleted_fact_recalled_without_imprint': loo_fact_hits[omitted_idx],
+                'other_fact_hits_full': other_full,
+                'other_fact_hits_without_fact': other_loo,
+                'other_fact_losses': len(fact_regressions),
+                'other_fact_regression_indices': fact_regressions,
+                'other_fact_recoveries': len(fact_recoveries),
+                'other_fact_recovery_indices': fact_recoveries,
+                'probe_hits_full': sum(full_probe_hits) if probe else None,
+                'probe_hits_without_fact': sum(loo_probe_hits) if probe else None,
+                'probe_losses': len(probe_regressions) if probe else None,
+                'probe_regression_indices': probe_regressions if probe else None,
+                'probe_recoveries': len(probe_recoveries) if probe else None,
+                'probe_recovery_indices': probe_recoveries if probe else None,
+            })
+        cm.weights[target_tensor_key] = full_write
+        deletion_audit = {
+            'method': 'leave_one_out_reimprint_from_base',
+            'facts_audited': len(facts),
+            'evaluated_pairs_per_variant': len(facts) + (len(probe) if probe else 0),
+            'mean_other_fact_losses': sum((row['other_fact_losses'] for row in rows)) / len(rows),
+            'max_other_fact_losses': max((row['other_fact_losses'] for row in rows)),
+            'mean_other_fact_recoveries': sum((row['other_fact_recoveries'] for row in rows)) / len(rows),
+            'mean_probe_losses': sum((row['probe_losses'] for row in rows)) / len(rows) if probe else None,
+            'max_probe_losses': max((row['probe_losses'] for row in rows)) if probe else None,
+            'mean_probe_recoveries': sum((row['probe_recoveries'] for row in rows)) / len(rows) if probe else None,
+            'per_fact': rows,
+        }
     dest, res['write_guard'] = ctx.write_edit(op, named, ctx.runtime_candidate(cm), ckpt_p)
     saved = dest is not None
     res['execution_state'] = 'executed' if saved else 'simulated'
-    res['result'] = {'operation': 'imprint_corpus', 'layer': layer_idx, 'eta': eta, 'reg_lambda': reg_lambda, 'facts': len(facts), 'recall_facts_before': facts_before, 'recall_facts_after': facts_after, 'probe_pairs': len(probe) if probe else 0, 'recall_probe_before': probe_before, 'recall_probe_after': probe_after, 'delta_frobenius': stats['delta_frobenius'], 'base_checkpoint': str(ckpt_p), 'weights_written': saved, 'persisted': saved, 'measurement': "real forward passes on the edited in-memory model; execution_state 'simulated' only means the edit was not saved to disk"}
+    res['result'] = {'operation': 'imprint_corpus', 'audit': audit_mode, 'layer': layer_idx, 'eta': eta, 'reg_lambda': reg_lambda, 'facts': len(facts), 'recall_facts_before': facts_before, 'recall_facts_after': facts_after, 'probe_pairs': len(probe) if probe else 0, 'recall_probe_before': probe_before, 'recall_probe_after': probe_after, 'delta_frobenius': stats['delta_frobenius'], 'deletion_audit': deletion_audit, 'base_checkpoint': str(ckpt_p), 'weights_written': saved, 'persisted': saved, 'measurement': "real forward passes on the edited in-memory model; execution_state 'simulated' only means the edit was not saved to disk"}
 
 
 def _op_compile_synthetic(ctx, op, positional, named, res):
@@ -1948,6 +2057,112 @@ def _op_compile_synthetic(ctx, op, positional, named, res):
     written = dest is not None
     res['execution_state'] = 'executed' if written else 'simulated'
     res['result'] = {'rule': 'Dual ridge readout surgery on a NanoWSP-3 checkpoint', 'dataset': dataset_name, 'pairs_compiled': len(train_pairs), 'lambda_base': lambda_base, 'delta_frobenius': round(delta_norm, 4), 'weights_written': written, 'provenance': 'closed_form_surgery_on_gradient_base', 'base_checkpoint': str(ckpt_p), 'train_accuracy_before': recall_accuracy(train_pairs, W0_out), 'train_accuracy_after': recall_accuracy(train_pairs, W1_out), 'holdout_accuracy_before': recall_accuracy(ds['holdout'], W0_out), 'holdout_accuracy_after': recall_accuracy(ds['holdout'], W1_out), 'status': 'delta_written' if written else 'delta_computed_not_written'}
+
+
+def _op_require(ctx, op, positional, named, res):
+    from engine import wsplang_require as _rq
+    verdict = _rq.check_file(_rq.parse_require(res.get('args', '')), ROOT)
+    res['result'] = verdict
+    if not verdict['ok']:
+        res['status'] = 'guard_failed'
+        res['error'] = verdict['reason']
+        ctx.guard_stop = f"require failed ({verdict['reason']})"
+
+
+def _op_probe_columns_probe_neurons(ctx, op, positional, named, res):
+    from engine import wsplang_probe as wpb
+    for key in ('model', 'tensor', 'direction', 'out'):
+        if not named.get(key):
+            raise ValueError(f'{op} needs model=<safetensors dir> tensor=<name> direction=<npy|npz> out=<new dir>')
+    tensor_name = str(named['tensor'])
+    if is_protected_tensor(tensor_name):
+        raise WriteGuardError(f'{op}: protected tensor {tensor_name} cannot be probed for edits')
+    probe_result = wpb.probe_columns(
+        _model_path(named['model']), tensor_name, _model_path(named['direction']), _model_path(named['out']),
+        top_k=int(named.get('top_k', 12)), alpha=float(named.get('alpha', 1.0)),
+        mode=str(named.get('mode', 'add')), placebo_seed=int(named.get('placebo_seed', 42)),
+        budget_params=int(named['budget_params']) if named.get('budget_params') else None,
+        normalize_direction=str(named.get('normalize_direction', 'true')).lower() in ('1', 'true', 'yes', 'on'),
+        experiment_id=named.get('experiment_id'), op=op, write=ctx.allow_write and not ctx.dry_run, root=ROOT)
+    res['result'] = probe_result
+    res['execution_state'] = 'executed' if (ctx.allow_write and not ctx.dry_run) else 'simulated'
+    if ctx.dry_run or not ctx.allow_write:
+        res['status'] = 'simulated'
+
+
+def _op_rank_candidates(ctx, op, positional, named, res):
+    from engine import wsplang_candidates as wc
+    for key in ('file', 'out'):
+        if not named.get(key):
+            raise ValueError('rank_candidates needs file=<candidates.json> out=<report.json>')
+    manifest_p = _model_path(named['file'])
+    out_p = check_report_path(named['out'], [manifest_p])
+    if out_p.suffix.lower() != '.json':
+        raise ValueError('rank_candidates out= must end in .json')
+    if out_p.resolve() == manifest_p.resolve():
+        raise WriteGuardError('rank_candidates refuses to overwrite its candidate manifest')
+    if out_p.exists():
+        raise FileExistsError(f'rank_candidates output already exists: {out_p}')
+    report = wc.rank_candidates(manifest_p, ROOT)
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'out': None, 'stage': report['stage'], 'selected': report['selected'],
+                         'candidate_count': report['candidate_count'], 'suite': report['suite'],
+                         'suite_sha': report['suite_sha'], 'written_to_disk': False}
+        return
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    out_p.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+    res['result'] = {'out': str(out_p), 'stage': report['stage'], 'selected': report['selected'],
+                     'candidate_count': report['candidate_count'], 'suite': report['suite'],
+                     'suite_sha': report['suite_sha']}
+    res['execution_state'] = 'executed'
+
+
+def _op_freeze_evaluation(ctx, op, positional, named, res):
+    from engine import wsplang_eval as we
+    required = ('candidate_manifest', 'arm_manifest', 'base_model', 'behavior',
+                'dev_suite', 'heldout_suite', 'confirm_suite', 'out')
+    for key in required:
+        if not named.get(key):
+            raise ValueError(f'freeze_evaluation needs {key}=<value>')
+    frozen = we.freeze_preregistration(
+        _model_path(named['candidate_manifest']), _model_path(named['arm_manifest']),
+        _model_path(named['base_model']), str(named['behavior']), str(named['dev_suite']),
+        str(named['heldout_suite']), str(named['confirm_suite']), _model_path(named['out']),
+        write=ctx.allow_write and not ctx.dry_run, root=ROOT)
+    res['result'] = frozen
+    res['execution_state'] = 'executed' if (ctx.allow_write and not ctx.dry_run) else 'simulated'
+    if ctx.dry_run or not ctx.allow_write:
+        res['status'] = 'simulated'
+
+
+def _op_evaluate_candidate(ctx, op, positional, named, res):
+    from engine import wsplang_eval as we
+    for key in ('registration', 'candidate', 'stage', 'base_port', 'edit_port', 'placebo_port', 'out'):
+        if not named.get(key):
+            raise ValueError(f'evaluate_candidate needs {key}=<value>')
+    if not ctx.allow_write or ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'stage': named['stage'], 'candidate_id': named['candidate'],
+                         'out': str(_model_path(named['out'])), 'executed': False,
+                         'reason': 'evaluation writes reports and may consume a single-use suite; requires --run and budgets.allow_write=true'}
+        return
+    gate = we.evaluate_candidate(
+        _model_path(named['registration']), str(named['candidate']), str(named['stage']),
+        int(named['base_port']), int(named['edit_port']), int(named['placebo_port']),
+        _model_path(named['out']),
+        base2_port=int(named['base2_port']) if named.get('base2_port') else None,
+        rank_report=_model_path(named['rank_report']) if named.get('rank_report') else None,
+        previous_gate=_model_path(named['previous_gate']) if named.get('previous_gate') else None,
+        session=_model_path(named['session']) if named.get('session') else None,
+        execute=True, root=ROOT)
+    res['result'] = gate
+    res['execution_state'] = 'executed'
+    if str(named['stage']).startswith('sealed-') and not gate.get('passed'):
+        res['status'] = 'assertion_failed'
+        res['error'] = '; '.join(gate.get('reasons') or ['sealed gate failed'])
 
 
 # Ops declared in the grammar (OPS_ALLOWED) but NOT executed by this dispatch.
@@ -2090,6 +2305,16 @@ def dispatch(ctx, op, positional, named, res):
         return _op_imprint_corpus(ctx, op, positional, named, res)
     elif op == 'compile_synthetic':
         return _op_compile_synthetic(ctx, op, positional, named, res)
+    elif op == 'require':
+        return _op_require(ctx, op, positional, named, res)
+    elif op in ('probe_columns', 'probe_neurons'):
+        return _op_probe_columns_probe_neurons(ctx, op, positional, named, res)
+    elif op == 'rank_candidates':
+        return _op_rank_candidates(ctx, op, positional, named, res)
+    elif op == 'freeze_evaluation':
+        return _op_freeze_evaluation(ctx, op, positional, named, res)
+    elif op == 'evaluate_candidate':
+        return _op_evaluate_candidate(ctx, op, positional, named, res)
     else:
         reason = SKIPPED_OPS.get(op)
         res["status"] = f"skipped (non-interactive op: {reason})" if reason else "skipped (non-interactive op)"

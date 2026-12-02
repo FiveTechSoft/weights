@@ -64,6 +64,10 @@ class CapturedCmd(unittest.TestCase):
 
     def _restore_journal(self):
         wsp.PATH_JRNL = self.old_journal
+        if hasattr(self, "orig"):
+            wsp._close_gguf_reader(self.orig)
+            self.orig = None
+        wsp.close_readers()
         self.tmp.cleanup()
 
     def st(self, **kwargs):
@@ -187,6 +191,10 @@ class StatsRowsDeltaCase(unittest.TestCase):
 
     def _restore_journal(self):
         wsp.PATH_JRNL = self.old_journal
+        if hasattr(self, "orig"):
+            wsp._close_gguf_reader(self.orig)
+            self.orig = None
+        wsp.close_readers()
         self.tmp.cleanup()
 
     def st(self, **kwargs):
@@ -269,6 +277,10 @@ class DiffSemanticMapCase(unittest.TestCase):
 
     def _restore_journal(self):
         wsp.PATH_JRNL = self.old_journal
+        if hasattr(self, "orig"):
+            wsp._close_gguf_reader(self.orig)
+            self.orig = None
+        wsp.close_readers()
         self.tmp.cleanup()
 
     def st(self, **kwargs):
@@ -359,6 +371,10 @@ class EditCase(unittest.TestCase):
 
     def _restore_journal(self):
         wsp.PATH_JRNL = self.old_journal
+        if hasattr(self, "orig"):
+            wsp._close_gguf_reader(self.orig)
+            self.orig = None
+        wsp.close_readers()
         self.tmp.cleanup()
 
     def st(self, **kwargs):

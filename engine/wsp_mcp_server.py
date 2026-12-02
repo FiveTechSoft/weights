@@ -34,6 +34,9 @@ def _wsp(fn, *args, **kw):
         return {"salida": str(res)}
     except Exception as e:
         return {"error": str(e)[:600]}
+    finally:
+        if hasattr(mod, "close_readers"):
+            mod.close_readers()
 
 
 def _run(*args):
@@ -129,6 +132,24 @@ def get_semantic_areas(gguf: str, tensor: str = "", row: str = "", col: str = ""
                 col=int(col) if str(col).isdigit() else None)
 
 
+def _mcp_feasibility(mod, prog, steps, gguf: str = ""):
+    from engine.wsplang_ops import SKIPPED_OPS
+    feas_errors, feas_warnings = mod.check_feasibility(prog, steps, model_arg=gguf if gguf else None)
+    filtered_errors = []
+    for err in feas_errors:
+        # Preserve backward compatibility for declarative plan-level protocol steps (observe, hypothesize, etc.)
+        # while still rejecting unimplemented weight-editing ops (like poke), missing artifacts, and GGUF write mismatches.
+        matched_protocol = next(
+            (op for op, reason in SKIPPED_OPS.items() if "protocol" in reason and f"op '{op}' NO implementada" in err),
+            None,
+        )
+        if matched_protocol is not None:
+            feas_warnings.append(f"plan-level protocol step '{matched_protocol}' skipped in-engine")
+        else:
+            filtered_errors.append(err)
+    return filtered_errors, feas_warnings
+
+
 @mcp.tool()
 def run_wsplang(program_path: str, execute: bool = True, gguf: str = "") -> dict:
     """Ejecuta un programa declarativo WSP-Lang (.wspl) con Strict Validation Gate y sandbox de seguridad.
@@ -144,8 +165,10 @@ def run_wsplang(program_path: str, execute: bool = True, gguf: str = "") -> dict
     text = prog_file.read_text(encoding="utf-8")
     prog = mod.parse_args_lines(text)
     steps, errors = mod.validate(prog)
+    feas_errors, feas_warnings = _mcp_feasibility(mod, prog, steps, gguf)
+    errors = errors + feas_errors
     plan = mod.plan_run(prog, steps)
-    out = {"steps": steps, "plan": plan, "errors": errors, "valid": len(errors) == 0}
+    out = {"steps": steps, "plan": plan, "errors": errors, "warnings": feas_warnings, "valid": len(errors) == 0}
     if execute:
         if errors:
             out["ejecucion"] = [{
@@ -169,8 +192,10 @@ def execute_wsplang_code(code: str, gguf: str = "") -> dict:
     spec.loader.exec_module(mod)
     prog = mod.parse_args_lines(code)
     steps, errors = mod.validate(prog)
+    feas_errors, feas_warnings = _mcp_feasibility(mod, prog, steps, gguf)
+    errors = errors + feas_errors
     plan = mod.plan_run(prog, steps)
-    out = {"steps": steps, "plan": plan, "errors": errors, "valid": len(errors) == 0}
+    out = {"steps": steps, "plan": plan, "errors": errors, "warnings": feas_warnings, "valid": len(errors) == 0}
     if errors:
         out["ejecucion"] = [{
             "op": "validation",
