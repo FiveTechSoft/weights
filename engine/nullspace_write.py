@@ -340,6 +340,8 @@ def compile_knowledge_hf(
     lr: float = 0.25,
     kl_weight: float = 0.1,
     clamp_ratio: float = 0.75,
+    margin_weight: float = 0.0,
+    bidirectional: bool = False,
     batch_size: Optional[int] = None,
     cumulative_nullspace: bool = True,
     base_gguf: Optional[str] = None,
@@ -377,14 +379,30 @@ def compile_knowledge_hf(
         raise FileExistsError(f"compile_knowledge_hf: {out_p} already exists; outputs are never overwritten")
 
     spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
-    facts = spec["facts"]
-    templates = spec["templates"]
+    raw_facts = spec["facts"]
+    templates = dict(spec["templates"])
+    inverse_templates = spec.get("inverse_templates") or {}
     c0_corpus = spec.get("preservation_corpus") or []
     unknown_entities = spec.get("unknown_entities") or []
     same_rel_preserve = spec.get("same_rel_preserve") or []
     general_preserve = spec.get("general_preserve") or []
     two_hop_probes = spec.get("two_hop_probes") or []
     heldout_prose = spec.get("heldout_prose") or []
+
+    # Build inverse fact descriptors whenever inverse_templates are provided
+    inv_facts: list[dict] = []
+    for rel, inv_t in inverse_templates.items():
+        templates[f"{rel}__inv"] = {
+            "fit": [t.replace("{obj}", "{subj}") for t in inv_t.get("fit", [])],
+            "unseen": [t.replace("{obj}", "{subj}") for t in inv_t.get("unseen", [])],
+        }
+    for f in raw_facts:
+        if f["rel"] in inverse_templates:
+            obj_clean = f["ans"].strip()
+            inv_ans = f" {f['subj'].strip()}"
+            inv_facts.append({"id": f"{f['id']}__inv", "rel": f"{f['rel']}__inv", "subj": obj_clean, "ans": inv_ans})
+
+    facts = list(raw_facts) + (inv_facts if bidirectional else [])
 
     torch.manual_seed(seed)
     dev = device or ("cuda:0" if torch.cuda.is_available() else "cpu")
@@ -400,12 +418,13 @@ def compile_knowledge_hf(
 
     fact_ans_ids: dict[str, list[int]] = {}
     injected_seqs: list[tuple[int, ...]] = []
-    for f in facts:
+    for f in list(raw_facts) + inv_facts:
         toks = tokenizer(f["ans"], add_special_tokens=False).input_ids
         if not toks:
             raise ValueError(f"compile_knowledge: empty tokenization for answer {f['ans']!r}")
         fact_ans_ids[f["id"]] = toks
-        injected_seqs.append(tuple(toks))
+        if f in facts:
+            injected_seqs.append(tuple(toks))
     max_ans_len = max((len(s) for s in injected_seqs), default=1)
 
     @torch.no_grad()
@@ -468,7 +487,16 @@ def compile_knowledge_hf(
 
     @torch.no_grad()
     def _evaluate(m) -> dict:
-        res = _eval_facts_subset(m, facts)
+        res = _eval_facts_subset(m, raw_facts)
+        if inv_facts:
+            inv_eval = _eval_facts_subset(m, inv_facts)
+            res["inverse_direct_hits"] = inv_eval["direct_hits"]
+            res["inverse_direct_total"] = inv_eval["direct_total"]
+            res["inverse_direct_acc"] = inv_eval["direct_acc"]
+            res["inverse_unseen_hits"] = inv_eval["unseen_hits"]
+            res["inverse_unseen_total"] = inv_eval["unseen_total"]
+            res["inverse_unseen_acc"] = inv_eval["unseen_acc"]
+            res["inverse_unseen_median_rank"] = inv_eval["unseen_median_rank"]
 
         unk_false, unk_tot = 0, 0
         for u in unknown_entities:
@@ -617,7 +645,15 @@ def compile_knowledge_hf(
                     hk = model_layers[target_layer].register_forward_hook(_add)
                     logits = model(full_ids).logits[0, plen - 1 : plen - 1 + len(ans_ids)].float()
                     hk.remove()
-                    loss = loss + F.cross_entropy(logits, ans_t) / len(batches)
+                    ce = F.cross_entropy(logits, ans_t)
+                    if margin_weight > 0.0:
+                        tgt_z = logits.gather(1, ans_t.unsqueeze(1)).squeeze(1)
+                        masked = logits.clone()
+                        masked.scatter_(1, ans_t.unsqueeze(1), float("-inf"))
+                        rival_z = masked.max(dim=1).values
+                        margin_loss = F.relu(2.0 - (tgt_z - rival_z)).mean()
+                        ce = ce + margin_weight * margin_loss
+                    loss = loss + ce / len(batches)
                 def _add_kl(_m, _i, out):
                     if isinstance(out, tuple):
                         h = out[0].clone()
@@ -776,6 +812,8 @@ def compile_knowledge_hf(
     }
     if ppl_rel_drift is not None:
         gates["perplexity_drift_le_5pct"] = ppl_rel_drift <= 0.05
+    if bidirectional and inv_facts and eval_res.get("inverse_unseen_total", 0) > 0:
+        gates["inverse_unseen_ge_75"] = eval_res["inverse_unseen_acc"] >= 0.75
     if batch_history and batch_history[0]["batch1_unseen_acc"] > 0:
         b1_ret = batch_history[-1]["batch1_unseen_acc"] / batch_history[0]["batch1_unseen_acc"]
         gates["batch1_retention_ge_85pct"] = b1_ret >= 0.85
