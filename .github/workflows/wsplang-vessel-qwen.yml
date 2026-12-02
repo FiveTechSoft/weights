@@ -1,0 +1,42 @@
+name: WSPLang vessel Qwen CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/vessel_measure.py'
+      - 'engine/measured_vessel_policy.py'
+      - 'lab/probes/pretrained_edits/vessel_qwen.py'
+      - 'lab/probes/pretrained_edits/VESSEL_QWEN_PLAN.md'
+      - '.github/workflows/wsplang-vessel-qwen.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pretrained:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6 ruff
+      - run: |
+          ruff check --select E4,E9,F lab/probes/pretrained_edits/vessel_qwen.py engine/vessel_measure.py
+          python -m lab.probes.pretrained_edits.vessel_qwen --self-test
+      - name: Evaluate real Qwen candidate doses
+        run: python -u -m lab.probes.pretrained_edits.vessel_qwen --output vessel-qwen-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vessel-qwen-evidence
+          path: vessel-qwen-evidence/
+          if-no-files-found: warn
+          retention-days: 30
