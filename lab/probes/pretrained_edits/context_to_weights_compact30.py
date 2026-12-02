@@ -49,8 +49,23 @@ def run(prior,compact10,output):
         old=load_file(str(compact10/"compact.safetensors"),device="cpu")
         root,tok,model=small.load_base()
         state=m.state_hash(model)
-        if state!=p["base_state_sha256"] or not torch.equal(reference["relation"],old["relation"]):
-            raise ValueError("original state or relation mismatch")
+        if state!=p["base_state_sha256"]:
+            raise ValueError("actual base state mismatch")
+        r_dense,r_compact=reference["relation"],old["relation"]
+        if (r_dense.shape!=r_compact.shape or r_dense.dtype!=r_compact.dtype
+                or not torch.isfinite(r_dense).all() or not torch.isfinite(r_compact).all()):
+            raise ValueError("prior relation tensors incompatible")
+        report["relation_provenance"]=dict(
+            authoritative="actual cumulative stage2",
+            cumulative_sha256=m.tensor_sha(r_dense),
+            independent_compact10_sha256=m.tensor_sha(r_compact),
+            exact_cross_artifact_match=bool(torch.equal(r_dense,r_compact)),
+            max_abs=float((r_dense.double()-r_compact.double()).abs().max()),
+            cumulative_norm=float(r_dense.double().norm()),
+            compact10_norm=float(r_compact.double().norm()),
+            shape=list(r_dense.shape))
+        m.write(output/"report.json",report)
+        print("C2W_COMPACT30_RELATION",json.dumps(report["relation_provenance"]),flush=True)
         new=cumulative.rows_new(tok)
         rows=manifest["rows"]+new
         if len(rows)!=289 or [r["bare"] for r in rows]!=read(stage/"unlabeled.json"):
@@ -62,7 +77,9 @@ def run(prior,compact10,output):
             raise ValueError("actual stage2 address mismatch")
         del canonical
         result=address.compile_bits(patterns,model.config.vocab_size)
-        result["relation"]=old["relation"].clone()
+        result["relation"]=reference["relation"].clone()
+        if not torch.equal(result["relation"],reference["relation"]):
+            raise RuntimeError("authoritative relation changed")
         added={k:[] for k in small.ARMS}
         for batch in (1,2):
             vals={w:[] for w in ("A","B","neutral")}
