@@ -120,7 +120,11 @@ def _compare(actual, op, expected):
 
 
 def audit(path):
-    spec, paths, contract_sha = read_contract(path)
+    return audit_contract(*read_contract(path))
+
+
+def audit_contract(spec, paths, contract_sha):
+    """Use exactly the contract snapshot whose report paths were validated."""
     evidence, provenance, errors = {}, {}, {}
     for name, file in paths.items():
         expected = spec["reports"][name]["sha256"]
