@@ -49,6 +49,7 @@ DIR_PL = ROOT / "challenges" / "wsplang"
 
 # Allowed operations in steps
 OPS_ALLOWED = {
+    "balanced_steer", "vessel_cap", "world_scope", "gate_matrix",
     # Core verified inspection and projection operations
     "inspect", "observe", "compare", "hypothesize", "localize", "peek",
     "intervene", "evaluate", "confirm", "poke", "poke-weight", "diff", "rollback",
@@ -114,6 +115,8 @@ METADATA = {
 
 # Strict argument contracts for the 0.9 flow and key write / evaluation steps.
 STEP_ARG_SCHEMAS = {
+    **{op: {"required": {"spec", "out"}, "allowed": {"spec", "out"}}
+       for op in ("balanced_steer", "vessel_cap", "world_scope", "gate_matrix")},
     "rank_candidates": {"required": {"file", "out"}, "allowed": {"file", "out"}},
     "probe_columns": {"required": {"model", "tensor", "direction", "out"}, "allowed": {
         "model", "tensor", "direction", "out", "top_k", "alpha", "mode", "placebo_seed",
@@ -277,6 +280,7 @@ def run_exit_code(results) -> int:
 # 3) STUB_OPS devuelven "stub_result" (no verifiable causal claim).
 # ==============================================================================
 READ_ONLY_OPS = {
+    "balanced_steer", "vessel_cap", "world_scope", "gate_matrix",
     "peek", "semantic_areas", "semantic-areas", "semantic_map", "semantic-map",
     "diff", "compare", "evaluate",
     "architectural_drift", "drift_profile", "spectral_delta", "semantic_delta", "ssm_dynamics_diff",
@@ -867,6 +871,10 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "adapter_report": "PEFT LoRA adapter factor attribution and norm summary",
         "quantize": "llama-quantize / llama-imatrix GGUF quantization with provenance manifest",
         "delta_to_lora": "truncated-SVD PEFT LoRA export of model minus base",
+        "balanced_steer": "project a target direction outside a protected span (report only)",
+        "vessel_cap": "select an evaluated dose under KL and preservation budgets (report only)",
+        "world_scope": "map relative depth buckets, not semantic locations",
+        "gate_matrix": "pairwise geometric interference (report only)",
         "contrast_vector": "extract contrast control vector from paired positive/negative prompts",
         "compile_control_vector": "compile control vector into down_proj with placebo and G0 gate",
         "ternary_survival": "report fraction of an edit surviving TQ2_0 / absmean ternarisation",
