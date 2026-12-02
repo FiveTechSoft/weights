@@ -26,6 +26,10 @@ jobs:
           python -m lab.probes.knowledge_to_weights.k1a --seed 0 --output k1a-evidence/seed0
           python -m lab.probes.knowledge_to_weights.k1a --seed 1 --output k1a-evidence/seed1
           python -m lab.probes.knowledge_to_weights.k1a --seed 2 --output k1a-evidence/seed2
+      - run: |
+          python -m lab.probes.knowledge_to_weights.k1a_geometry --seed 0 --output k1a-evidence/geometry0.json
+          python -m lab.probes.knowledge_to_weights.k1a_geometry --seed 1 --output k1a-evidence/geometry1.json
+          python -m lab.probes.knowledge_to_weights.k1a_geometry --seed 2 --output k1a-evidence/geometry2.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
