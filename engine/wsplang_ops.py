@@ -2311,6 +2311,13 @@ def _op_balanced_governance(ctx, op, positional, named, res):
     elif op == "world_scope":
         report = bg.depth_report(inputs[0], named["world"])
         bg.write_json_new(out, report)
+    elif op == "gate_matrix":
+        from engine.measured_vessel_policy import gate_matrix
+        spec = json.loads(inputs[0].read_text(encoding="utf-8"))
+        if set(spec) != {"directions"}:
+            raise ValueError("gate_matrix requires a directions map")
+        report = gate_matrix(spec["directions"])
+        bg.write_json_new(out, report)
     else:
         report = bg.dose_report(inputs[0], float(named["max_kl"]), float(named["max_ratio"]))
         bg.write_json_new(out, report)
@@ -2320,7 +2327,7 @@ def _op_balanced_governance(ctx, op, positional, named, res):
 
 def dispatch(ctx, op, positional, named, res):
     """Run the elif-chain. Returns True if the handler already appended res to ctx.executed_steps."""
-    if op in ('balanced_steer', 'world_scope', 'vessel_cap'):
+    if op in ('balanced_steer', 'world_scope', 'vessel_cap', 'gate_matrix'):
         return _op_balanced_governance(ctx, op, positional, named, res)
     elif op == 'leace_erase':
         return _op_leace_erase(ctx, op, positional, named, res)
