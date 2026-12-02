@@ -38,8 +38,8 @@ def test_final_data_cannot_overlap_discovery(tmp_path, monkeypatch):
     assert not out.exists()
 
 
-@pytest.mark.parametrize("lose_prior", [False, True])
-def test_resume_never_recompiles_prefix_and_rechecks_prior(tmp_path, monkeypatch, lose_prior):
+@pytest.mark.parametrize("loss", [None, "task", "prose"])
+def test_resume_never_recompiles_prefix_and_rechecks_prior(tmp_path, monkeypatch, loss):
     from engine.verified_model import write_json, read_json
 
     def row(i):
@@ -73,8 +73,8 @@ def test_resume_never_recompiles_prefix_and_rechecks_prior(tmp_path, monkeypatch
         def forward(self, ids):
             logits = torch.zeros(len(ids), 1, 32)
             logits[:, :, 0] = 1.
-            if lose_prior and self.path.parent.name == "stage-1":
-                logits[ids[:,0]==10, :, 1] = 2.
+            if loss and self.path.parent.name == "stage-1":
+                logits[ids[:,0]==(10 if loss=="task" else 14), :, 1] = 2.
             return logits, None
 
     def fake_replay(src, arc, destination):
@@ -99,14 +99,16 @@ def test_resume_never_recompiles_prefix_and_rechecks_prior(tmp_path, monkeypatch
     monkeypatch.setattr(native_linker, "_final", lambda *args: dict(passed=True))
     result = native_linker.link(source,[new],{"a:heldout":[row(11)],"b:heldout":[row(12)]},
                                 [row(13)],out,max_modified_weights=10,resume_archive=archive,
-                                prior_acceptance={"a:heldout":[row(10)]})
+                                prior_acceptance={"a:heldout":[row(10)]},
+                                prior_controls={"historical":[row(14)]})
     assert calls == ["b"]
     assert result["modified_coordinates"] == 6
     assert result["resumed_model_sha256"] == "prefix"
-    assert result["passed"] is not lose_prior
-    assert (out / "model").exists() is not lose_prior
+    assert result["passed"] is (loss is None)
+    assert (out / "model").exists() is (loss is None)
+    assert result["historical_prose"]["historical"]["lost_prior"] == int(loss=="prose")
     assert (old_stage / "spec.json").exists()
-    if lose_prior:
+    if loss:
         assert {p.name for p in out.iterdir()} == {"report.json"}
 
 
