@@ -952,6 +952,42 @@ def _op_compile_control_vector(ctx, op, positional, named, res):
     res['execution_state'] = 'executed'
 
 
+def _op_compile_knowledge(ctx, op, positional, named, res):
+    from engine import nullspace_write as nsw
+    for k in ('model', 'spec', 'out'):
+        if not named.get(k):
+            raise ValueError('compile_knowledge needs model=<hf dir or id> spec=<spec.json> out=<new dir>')
+    out_p = check_report_path(named['out'], [_model_path(named['model'])])
+    if out_p.resolve() == _model_path(named['spec']).resolve():
+        raise WriteGuardError('compile_knowledge: out= is one of the inputs')
+    if out_p.exists():
+        raise WriteGuardError(f'compile_knowledge: {out_p} exists; outputs are never overwritten')
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'out': str(out_p), 'written_to_disk': False}
+        return
+    layers_arg = named.get('layers')
+    layers = [int(x.strip()) for x in str(layers_arg).split(',') if x.strip()] if layers_arg else None
+    res['result'] = nsw.compile_knowledge_hf(
+        str(named['model']),
+        str(_model_path(named['spec'])),
+        str(out_p),
+        layers=layers,
+        variance_keep=float(named.get('variance_keep', 0.99)),
+        max_preserve_frac=float(named.get('max_preserve_frac', 0.70)),
+        lam=float(named.get('lam', 0.05)),
+        steps=int(named.get('steps', 30)),
+        lr=float(named.get('lr', 0.25)),
+        dtype=str(named.get('dtype', 'fp32')),
+        device=named.get('device'),
+        seed=int(named.get('seed', 20261202)),
+        verify_cold_reload=str(named.get('verify_cold_reload', 'true')).lower() not in ('0', 'false', 'no'),
+        include_placebo=str(named.get('include_placebo', 'true')).lower() not in ('0', 'false', 'no'),
+    )
+    res['execution_state'] = 'executed'
+
+
 def _op_delta_to_lora(ctx, op, positional, named, res):
     import subprocess
     from engine import lora_export as le
@@ -2383,6 +2419,8 @@ def dispatch(ctx, op, positional, named, res):
         return _op_contrast_vector(ctx, op, positional, named, res)
     elif op == 'compile_control_vector':
         return _op_compile_control_vector(ctx, op, positional, named, res)
+    elif op == 'compile_knowledge':
+        return _op_compile_knowledge(ctx, op, positional, named, res)
     elif op == 'delta_to_lora':
         return _op_delta_to_lora(ctx, op, positional, named, res)
     elif op in ('repair_columns', 'compose_verified', 'compile_parity', 'compile_affine_mod'):

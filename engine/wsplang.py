@@ -64,6 +64,7 @@ OPS_ALLOWED = {
     "delta_to_lora",  # a fine-tune's change as a LoRA adapter beside the models (engine/lora_export.py)
     "contrast_vector",  # llama.cpp control vector from two sets of texts (engine/contrast_vector.py)
     "compile_control_vector",  # that vector written into down_proj, + placebo, G0, LoRA/merged Q6_K (engine/cc_compile.py)
+    "compile_knowledge",  # multi-template null-space SwiGLU knowledge compiler with cold-reload + placebo (engine/nullspace_write.py)
     "ternary_survival",  # how much of an edit survives ternarisation (TQ2_0 / absmean); report only (engine/ternary.py)
     "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
     "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
@@ -295,6 +296,7 @@ READ_ONLY_OPS = {
     "delta_to_lora",  # writes a new adapter dir, never inside or over an input model
     "contrast_vector",  # writes a new control-vector GGUF (run-time steering), never weights
     "compile_control_vector",  # writes new files in a new out dir (fits, LoRA, merged copies), never over an input
+    "compile_knowledge",  # writes new SafeTensors model + report in a new out dir, never over an input
     "ternary_survival",  # writes one JSON report, never weights
     "rollback_last", "list_patches", "commit_manifest",  # patch stack bookkeeping: JSON under the session dir only
     "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
@@ -914,6 +916,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "delta_to_lora": "truncated-SVD PEFT LoRA export of model minus base",
         "contrast_vector": "extract contrast control vector from paired positive/negative prompts",
         "compile_control_vector": "compile control vector into down_proj with placebo and G0 gate",
+        "compile_knowledge": "multi-template null-space SwiGLU knowledge compilation into down_proj with cold-reload, unknown-selectivity, and matched-norm placebo gates",
         "ternary_survival": "report fraction of an edit surviving TQ2_0 / absmean ternarisation",
         "repair_columns": "coordinate repair patch with verified gate",
         "compose_verified": "compose verified coordinate repair patches",
