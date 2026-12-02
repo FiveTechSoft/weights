@@ -8,8 +8,10 @@ from statistics import median
 
 ENTITIES=("Zavrenok","Telmavix","Rulzenap","Kovmirel","Fensudak",
           "Javtorek","Mivralun","Deksorin","Pelnuvak","Wexdarim")
-# Use the fixed original fixture order from the runtime, NOT inferred answer labels.
-from lab.probes.pretrained_edits import context_to_weights as m
+# Fixed order copied from the frozen original FACTS fixture, independent of scores.
+def canonical_sha(value):
+    return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,
+                        separators=(",",":"),allow_nan=False).encode("utf-8")).hexdigest()
 
 
 def audit(root):
@@ -17,9 +19,9 @@ def audit(root):
     evidence=json.loads((root/"evaluation.json").read_text())
     if report["status"]!="C5_ADDRESS_NOT_SUPPORTED":
         raise ValueError("unexpected source status")
-    if m.sha(evidence)!=report["evaluation_sha256"]:
+    if canonical_sha(evidence)!=report["evaluation_sha256"]:
         raise ValueError("evaluation digest mismatch")
-    entities=[e for e,_,_ in m.FACTS]
+    entities=list(ENTITIES)
     thresholds=report["subject_thresholds"]
     if len(entities)!=10 or len(thresholds)!=10:
         raise ValueError("unexpected address dimensions")
@@ -34,10 +36,10 @@ def audit(root):
         # exact key format rather than guessing from predicted labels.
         for e in entities:
             for t in templates:
-                matches=[k for k in routes if e in k and t in k]
-                if len(matches)!=1:
-                    raise ValueError("ambiguous fixture join: "+e+" "+t)
-                selected.append((matches[0],entities.index(e)))
+                rid=f"{e}-{t}"
+                if rid not in routes:
+                    raise ValueError("missing fixture row: "+rid)
+                selected.append((rid,entities.index(e)))
         rows=[]
         for rid,gold in selected:
             x=routes[rid]
