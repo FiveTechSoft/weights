@@ -523,6 +523,8 @@ def _op_train(ctx, op, positional, named, res):
 
 
 def _op_init_architecture(ctx, op, positional, named, res):
+    if 'arch' in named:
+        return _op_init_architecture_arch(ctx, op, positional, named, res)
     arch_name = positional[0] if positional else named.get('model', 'NanoWSP')
     layers = int(named.get('layers', 2))
     d_model = int(named.get('d_model', 64))
@@ -2410,143 +2412,101 @@ def _op_balanced_governance(ctx, op, positional, named, res):
     res["execution_state"] = "executed"
 
 
+OP_HANDLERS = {
+    'balanced_steer': _op_balanced_governance,
+    'world_scope': _op_balanced_governance,
+    'vessel_cap': _op_balanced_governance,
+    'gate_matrix': _op_balanced_governance,
+    'leace_erase': _op_leace_erase,
+    'cov_imprint': _op_cov_imprint_memit_imprint,
+    'memit_imprint': _op_cov_imprint_memit_imprint,
+    'decoupled_delta': _op_decoupled_delta,
+    'surprise_fwp': _op_surprise_fwp,
+    'rosetta_align': _op_rosetta_align,
+    'cross_project': _op_cross_project,
+    'synthesize': _op_synthesize,
+    'decompile': _op_decompile,
+    'train': _op_train,
+    'init_architecture': _op_init_architecture,
+    'imprint_association': _op_imprint_association,
+    'imprint_batch': _op_imprint_batch,
+    'delta_unlearn': _op_delta_unlearn,
+    'fwp_overlay': _op_fwp_overlay,
+    'layer_envelope': _op_layer_envelope_multi_layer_envelope,
+    'multi_layer_envelope': _op_layer_envelope_multi_layer_envelope,
+    'spectral_decay': _op_spectral_decay,
+    'assert_orthogonal_preservation': _op_assert_orthogonal_preservation,
+    'delta_stats': _op_delta_stats_delta_signature,
+    'delta_signature': _op_delta_stats_delta_signature,
+    'delta_compare': _op_delta_compare,
+    'contrast_vector': _op_contrast_vector,
+    'compile_control_vector': _op_compile_control_vector,
+    'compile_knowledge': _op_compile_knowledge,
+    'delta_to_lora': _op_delta_to_lora,
+    'repair_columns': _op_verified_edits,
+    'compose_verified': _op_verified_edits,
+    'compile_parity': _op_verified_edits,
+    'compile_affine_mod': _op_verified_edits,
+    'ternary_survival': _op_ternary_survival,
+    'quantize': _op_quantize,
+    'edit_column': _op_edit_column_edit_neurons,
+    'edit_neurons': _op_edit_column_edit_neurons,
+    'ternarize': _op_ternarize_imprint_ternary,
+    'imprint_ternary': _op_ternarize_imprint_ternary,
+    'apply_patch': _op_apply_patch,
+    'rollback_last': _op_rollback_last_list_patches_commit_manifest,
+    'list_patches': _op_rollback_last_list_patches_commit_manifest,
+    'commit_manifest': _op_rollback_last_list_patches_commit_manifest,
+    'model_report': _op_model_report,
+    'adapter_report': _op_adapter_report,
+    'evaluate_benchmark': _op_evaluate_benchmark,
+    'bench_run': _op_bench_run,
+    'bench_compare': _op_bench_compare,
+    'bench_table': _op_bench_table,
+    'subspace_transfer': _op_subspace_transfer,
+    'project_out': _op_project_out_project_in,
+    'project_in': _op_project_out_project_in,
+    'tie_weights': _op_tie_weights,
+    'audit': _op_audit,
+    'export_control_vector': _op_export_control_vector,
+    'spectral_audit': _op_spectral_audit,
+    'assert_weyl': _op_assert_weyl,
+    'assert_davis_kahan': _op_assert_davis_kahan,
+    'semantic_map': _op_semantic_map_semantic_map,
+    'semantic-map': _op_semantic_map_semantic_map,
+    'peek': _op_peek_semantic_areas_semantic_areas,
+    'semantic_areas': _op_peek_semantic_areas_semantic_areas,
+    'semantic-areas': _op_peek_semantic_areas_semantic_areas,
+    'diff': _op_diff,
+    'compare': _op_compare_evaluate,
+    'evaluate': _op_compare_evaluate,
+    'architectural_drift': _op_architectural_drift_drift_profile,
+    'drift_profile': _op_architectural_drift_drift_profile,
+    'spectral_delta': _op_spectral_delta,
+    'semantic_delta': _op_semantic_delta,
+    'ssm_dynamics_diff': _op_ssm_dynamics_diff,
+    'jepa_steer': _op_jepa_steer,
+    'vicreg_preserve': _op_vicreg_preserve,
+    'permute_align': _op_permute_align,
+    'assert_behavioral_drift': _op_assert_behavioral_drift,
+    'imprint_corpus': _op_imprint_corpus,
+    'compile_synthetic': _op_compile_synthetic,
+    'require': _op_require,
+    'probe_columns': _op_probe_columns_probe_neurons,
+    'probe_neurons': _op_probe_columns_probe_neurons,
+    'rank_candidates': _op_rank_candidates,
+    'freeze_evaluation': _op_freeze_evaluation,
+    'evaluate_candidate': _op_evaluate_candidate,
+    'materialize_candidates': _op_materialize_candidates,
+    'compose_patches': _op_compose_patches,
+}
+
+
 def dispatch(ctx, op, positional, named, res):
-    """Run the elif-chain. Returns True if the handler already appended res to ctx.executed_steps."""
-    if op in ('balanced_steer', 'world_scope', 'vessel_cap', 'gate_matrix'):
-        return _op_balanced_governance(ctx, op, positional, named, res)
-    elif op == 'leace_erase':
-        return _op_leace_erase(ctx, op, positional, named, res)
-    elif op in ('cov_imprint', 'memit_imprint'):
-        return _op_cov_imprint_memit_imprint(ctx, op, positional, named, res)
-    elif op == 'decoupled_delta':
-        return _op_decoupled_delta(ctx, op, positional, named, res)
-    elif op == 'surprise_fwp':
-        return _op_surprise_fwp(ctx, op, positional, named, res)
-    elif op == 'rosetta_align':
-        return _op_rosetta_align(ctx, op, positional, named, res)
-    elif op == 'cross_project':
-        return _op_cross_project(ctx, op, positional, named, res)
-    elif op == 'init_architecture' and 'arch' in named:
-        return _op_init_architecture_arch(ctx, op, positional, named, res)
-    elif op == 'synthesize':
-        return _op_synthesize(ctx, op, positional, named, res)
-    elif op == 'decompile':
-        return _op_decompile(ctx, op, positional, named, res)
-    elif op == 'train':
-        return _op_train(ctx, op, positional, named, res)
-    elif op == 'init_architecture':
-        return _op_init_architecture(ctx, op, positional, named, res)
-    elif op == 'imprint_association':
-        return _op_imprint_association(ctx, op, positional, named, res)
-    elif op == 'imprint_batch':
-        return _op_imprint_batch(ctx, op, positional, named, res)
-    elif op == 'delta_unlearn':
-        return _op_delta_unlearn(ctx, op, positional, named, res)
-    elif op == 'fwp_overlay':
-        return _op_fwp_overlay(ctx, op, positional, named, res)
-    elif op in ('layer_envelope', 'multi_layer_envelope'):
-        return _op_layer_envelope_multi_layer_envelope(ctx, op, positional, named, res)
-    elif op == 'spectral_decay':
-        return _op_spectral_decay(ctx, op, positional, named, res)
-    elif op == 'assert_orthogonal_preservation':
-        return _op_assert_orthogonal_preservation(ctx, op, positional, named, res)
-    elif op in ('delta_stats', 'delta_signature'):
-        return _op_delta_stats_delta_signature(ctx, op, positional, named, res)
-    elif op == 'delta_compare':
-        return _op_delta_compare(ctx, op, positional, named, res)
-    elif op == 'contrast_vector':
-        return _op_contrast_vector(ctx, op, positional, named, res)
-    elif op == 'compile_control_vector':
-        return _op_compile_control_vector(ctx, op, positional, named, res)
-    elif op == 'compile_knowledge':
-        return _op_compile_knowledge(ctx, op, positional, named, res)
-    elif op == 'delta_to_lora':
-        return _op_delta_to_lora(ctx, op, positional, named, res)
-    elif op in ('repair_columns', 'compose_verified', 'compile_parity', 'compile_affine_mod'):
-        return _op_verified_edits(ctx, op, positional, named, res)
-    elif op == 'ternary_survival':
-        return _op_ternary_survival(ctx, op, positional, named, res)
-    elif op == 'quantize':
-        return _op_quantize(ctx, op, positional, named, res)
-    elif op in ('edit_column', 'edit_neurons'):
-        return _op_edit_column_edit_neurons(ctx, op, positional, named, res)
-    elif op in ('ternarize', 'imprint_ternary'):
-        return _op_ternarize_imprint_ternary(ctx, op, positional, named, res)
-    elif op == 'apply_patch':
-        return _op_apply_patch(ctx, op, positional, named, res)
-    elif op in ('rollback_last', 'list_patches', 'commit_manifest'):
-        return _op_rollback_last_list_patches_commit_manifest(ctx, op, positional, named, res)
-    elif op == 'model_report':
-        return _op_model_report(ctx, op, positional, named, res)
-    elif op == 'adapter_report':
-        return _op_adapter_report(ctx, op, positional, named, res)
-    elif op == 'evaluate_benchmark':
-        return _op_evaluate_benchmark(ctx, op, positional, named, res)
-    elif op == 'bench_run':
-        return _op_bench_run(ctx, op, positional, named, res)
-    elif op == 'bench_compare':
-        return _op_bench_compare(ctx, op, positional, named, res)
-    elif op == 'bench_table':
-        return _op_bench_table(ctx, op, positional, named, res)
-    elif op == 'subspace_transfer':
-        return _op_subspace_transfer(ctx, op, positional, named, res)
-    elif op in ('project_out', 'project_in'):
-        return _op_project_out_project_in(ctx, op, positional, named, res)
-    elif op == 'tie_weights':
-        return _op_tie_weights(ctx, op, positional, named, res)
-    elif op == 'audit':
-        return _op_audit(ctx, op, positional, named, res)
-    elif op == 'export_control_vector':
-        return _op_export_control_vector(ctx, op, positional, named, res)
-    elif op == 'spectral_audit':
-        return _op_spectral_audit(ctx, op, positional, named, res)
-    elif op == 'assert_weyl':
-        return _op_assert_weyl(ctx, op, positional, named, res)
-    elif op == 'assert_davis_kahan':
-        return _op_assert_davis_kahan(ctx, op, positional, named, res)
-    elif op in ('semantic_map', 'semantic-map'):
-        return _op_semantic_map_semantic_map(ctx, op, positional, named, res)
-    elif op in ('peek', 'semantic_areas', 'semantic-areas'):
-        return _op_peek_semantic_areas_semantic_areas(ctx, op, positional, named, res)
-    elif op in ('diff',):
-        return _op_diff(ctx, op, positional, named, res)
-    elif op in ('compare', 'evaluate'):
-        return _op_compare_evaluate(ctx, op, positional, named, res)
-    elif op in ('architectural_drift', 'drift_profile'):
-        return _op_architectural_drift_drift_profile(ctx, op, positional, named, res)
-    elif op == 'spectral_delta':
-        return _op_spectral_delta(ctx, op, positional, named, res)
-    elif op == 'semantic_delta':
-        return _op_semantic_delta(ctx, op, positional, named, res)
-    elif op == 'ssm_dynamics_diff':
-        return _op_ssm_dynamics_diff(ctx, op, positional, named, res)
-    elif op == 'jepa_steer':
-        return _op_jepa_steer(ctx, op, positional, named, res)
-    elif op == 'vicreg_preserve':
-        return _op_vicreg_preserve(ctx, op, positional, named, res)
-    elif op == 'permute_align':
-        return _op_permute_align(ctx, op, positional, named, res)
-    elif op == 'assert_behavioral_drift':
-        return _op_assert_behavioral_drift(ctx, op, positional, named, res)
-    elif op == 'imprint_corpus':
-        return _op_imprint_corpus(ctx, op, positional, named, res)
-    elif op == 'compile_synthetic':
-        return _op_compile_synthetic(ctx, op, positional, named, res)
-    elif op == 'require':
-        return _op_require(ctx, op, positional, named, res)
-    elif op in ('probe_columns', 'probe_neurons'):
-        return _op_probe_columns_probe_neurons(ctx, op, positional, named, res)
-    elif op == 'rank_candidates':
-        return _op_rank_candidates(ctx, op, positional, named, res)
-    elif op == 'freeze_evaluation':
-        return _op_freeze_evaluation(ctx, op, positional, named, res)
-    elif op == 'evaluate_candidate':
-        return _op_evaluate_candidate(ctx, op, positional, named, res)
-    elif op == 'materialize_candidates':
-        return _op_materialize_candidates(ctx, op, positional, named, res)
-    elif op == 'compose_patches':
-        return _op_compose_patches(ctx, op, positional, named, res)
-    else:
-        reason = SKIPPED_OPS.get(op)
-        res["status"] = f"skipped (non-interactive op: {reason})" if reason else "skipped (non-interactive op)"
-        return False
+    """Dispatch an op via OP_HANDLERS. Returns True if the handler already appended res."""
+    handler = OP_HANDLERS.get(op)
+    if handler is not None:
+        return handler(ctx, op, positional, named, res)
+    reason = SKIPPED_OPS.get(op)
+    res["status"] = f"skipped (non-interactive op: {reason})" if reason else "skipped (non-interactive op)"
+    return False
