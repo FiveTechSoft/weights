@@ -7,6 +7,7 @@ from lab.probes.knowledge_to_weights.k1a import solve, randomized_patch, norm_ma
 
 class K1aTests(unittest.TestCase):
     def setUp(self):
+        self.addCleanup(torch.set_num_threads, torch.get_num_threads())
         torch.set_num_threads(1)
         g = torch.Generator().manual_seed(7)
         self.K = torch.randn(8, 3, generator=g, dtype=torch.float64)
