@@ -392,16 +392,20 @@ def _session_patch_matches(session: Path, patch_path: Path, patch_sha: str) -> N
         raise ValueError("candidate patch was not applied with exact=true; rollback cannot be proven")
 
 
-def evaluate_candidate(registration: Path, candidate_id: str, stage: str, base_port: int,
-                       edit_port: int, placebo_port: int, out: Path, *, base2_port: int | None = None,
-                       rank_report: Path | None = None, previous_gate: Path | None = None,
-                       session: Path | None = None, execute: bool = True,
-                       root: Path | None = None) -> dict[str, Any]:
+def evaluate_candidate(registration: Path, candidate_id: str, stage: str, base_port: int | None,
+                       edit_port: int | None, placebo_port: int | None, out: Path, *,
+                       base2_port: int | None = None, rank_report: Path | None = None,
+                       previous_gate: Path | None = None, session: Path | None = None,
+                       execute: bool = True, root: Path | None = None,
+                       manage_servers: bool = False, server_port: int | None = None,
+                       server_binary: Path | None = None, server_launcher=None) -> dict[str, Any]:
     """Run one registered candidate's paired benchmark and write a promotion-gate report.
 
     Dev uses an independent base repeat to measure noise. Each single-use confirmation
     suite uses base/edit/placebo once and reuses the frozen dev noise band. A failed
     confirmation automatically performs and records exact rollback from `session`.
+    When `manage_servers=True`, arms are launched sequentially on a single GPU/port and
+    torn down cleanly after each arm.
     """
     from engine import wsplang_bench as bench
     from engine import wsplpatch as patch
@@ -418,6 +422,17 @@ def evaluate_candidate(registration: Path, candidate_id: str, stage: str, base_p
     is_sealed = stage.startswith("sealed-")
     if out.exists():
         raise FileExistsError(f"evaluation output already exists: {out}")
+
+    if manage_servers:
+        shared_port = int(server_port or base_port or 8095)
+        base_port = int(base_port or shared_port)
+        edit_port = int(edit_port or shared_port)
+        placebo_port = int(placebo_port or shared_port)
+        if stage == "dev" and base2_port is None:
+            base2_port = int(shared_port)
+    else:
+        if base_port is None or edit_port is None or placebo_port is None:
+            raise ValueError("evaluate_candidate requires base_port, edit_port, placebo_port (or manage_servers=true)")
 
     selected_report = None
     dev_comparison = None
@@ -497,11 +512,12 @@ def evaluate_candidate(registration: Path, candidate_id: str, stage: str, base_p
     if is_sealed and (not suite.get("single_use") or suite.get("sealed_use")):
         raise ValueError(f"sealed suite is not available for this registered run: {suite_record['name']}")
 
-    _check_served_model(base_port, prereg["base_model_sha256"], "base", bench)
-    _check_served_model(edit_port, arm_identity["edit_model_sha256"], "edit", bench)
-    _check_served_model(placebo_port, arm_identity["placebo_model_sha256"], "placebo", bench)
-    if base2_port is not None:
-        _check_served_model(base2_port, prereg["base_model_sha256"], "base repeat", bench)
+    if not manage_servers:
+        _check_served_model(base_port, prereg["base_model_sha256"], "base", bench)
+        _check_served_model(edit_port, arm_identity["edit_model_sha256"], "edit", bench)
+        _check_served_model(placebo_port, arm_identity["placebo_model_sha256"], "placebo", bench)
+        if base2_port is not None:
+            _check_served_model(base2_port, prereg["base_model_sha256"], "base repeat", bench)
 
     session = Path(session).resolve() if session else None
     if is_sealed:
@@ -517,6 +533,7 @@ def evaluate_candidate(registration: Path, candidate_id: str, stage: str, base_p
     if not execute:
         return {"registration_id": registration_id, "candidate_id": candidate_id, "stage": stage,
                 "suite": suite_record["name"], "suite_sha": suite_record["suite_sha"],
+                "manage_servers": bool(manage_servers),
                 "ports": {"base": int(base_port), "edit": int(edit_port), "placebo": int(placebo_port),
                           "base2": int(base2_port) if base2_port is not None else None},
                 "would_execute": True, "executed": False}
@@ -532,24 +549,36 @@ def evaluate_candidate(registration: Path, candidate_id: str, stage: str, base_p
                        "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}
         _reserve_seal(ledger_path, registration_id, stage, suite_record)
 
+    def _run_arm(key: str, model_file: Path, expected_sha: str, port: int,
+                 provenance_file: Path | None, use_sealed: str | None) -> dict[str, Any]:
+        if manage_servers:
+            from engine.wsplang_servers import ManagedLlamaServer
+            with ManagedLlamaServer(model_file, int(port), binary=server_binary, launcher=server_launcher):
+                _check_served_model(int(port), expected_sha, key, bench)
+                return bench.bench_run(
+                    suite, port=int(port), arm=f"{candidate_id}-{stage}-{key}",
+                    out=out / f"{key}.json", work_dir=out / f"{key}_work",
+                    provenance=provenance_file, use_id=use_sealed, sealed_reservation=use_sealed,
+                )
+        return bench.bench_run(
+            suite, port=int(port), arm=f"{candidate_id}-{stage}-{key}",
+            out=out / f"{key}.json", work_dir=out / f"{key}_work",
+            provenance=provenance_file, use_id=use_sealed, sealed_reservation=use_sealed,
+        )
+
     runs = {}
     rollback = None
     try:
         sealed_id = registration_id if is_sealed else None
-        runs["base"] = bench.bench_run(suite, port=int(base_port), arm=f"{candidate_id}-{stage}-base",
-                                       out=out / "base.json", work_dir=out / "base_work",
-                                       use_id=sealed_id, sealed_reservation=sealed_id)
-        runs["edit"] = bench.bench_run(suite, port=int(edit_port), arm=f"{candidate_id}-{stage}-edit",
-                                       out=out / "edit.json", work_dir=out / "edit_work",
-                                       provenance=Path(arm["edit_provenance"]),
-                                       use_id=sealed_id, sealed_reservation=sealed_id)
-        runs["placebo"] = bench.bench_run(suite, port=int(placebo_port), arm=f"{candidate_id}-{stage}-placebo",
-                                          out=out / "placebo.json", work_dir=out / "placebo_work",
-                                          provenance=Path(arm["placebo_provenance"]),
-                                          use_id=sealed_id, sealed_reservation=sealed_id)
+        runs["base"] = _run_arm("base", Path(prereg["base_model"]), prereg["base_model_sha256"],
+                                int(base_port), None, sealed_id)
+        runs["edit"] = _run_arm("edit", Path(arm["edit_model"]), arm_identity["edit_model_sha256"],
+                                int(edit_port), Path(arm["edit_provenance"]), sealed_id)
+        runs["placebo"] = _run_arm("placebo", Path(arm["placebo_model"]), arm_identity["placebo_model_sha256"],
+                                   int(placebo_port), Path(arm["placebo_provenance"]), sealed_id)
         if base2_port is not None:
-            runs["base2"] = bench.bench_run(suite, port=int(base2_port), arm=f"{candidate_id}-{stage}-base2",
-                                            out=out / "base2.json", work_dir=out / "base2_work")
+            runs["base2"] = _run_arm("base2", Path(prereg["base_model"]), prereg["base_model_sha256"],
+                                     int(base2_port), None, None)
             band = bench.noise_band(runs["base"], runs["base2"])
         else:
             band = dev_band

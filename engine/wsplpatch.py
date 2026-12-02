@@ -375,3 +375,167 @@ class PatchManager:
         out = self.session_dir / f"{name}.bundle.json"
         out.write_text(json.dumps(bundle, indent=1), encoding="utf-8")
         return out
+
+
+def compose_patches(patch_paths, out_dir, *, mode="orthogonal", write=True,
+                    experiment_id=None, notes=""):
+    """Compose 2+ v1.0 column patches on the same tensor with explicit interference measurement.
+
+    mode='orthogonal' applies sequential Modified Gram-Schmidt over flattened patch deltas so
+    overlapping patches cancel cross-interference (pairwise cosine -> 0) while disjoint patches
+    remain unchanged. mode='sum' sums deltas directly. Never overwrites inputs or an existing out_dir.
+    """
+    if mode not in ("orthogonal", "sum"):
+        raise PatchError(f"compose_patches mode must be 'orthogonal' or 'sum', got {mode!r}")
+    paths = [Path(p).resolve() for p in patch_paths]
+    if len(paths) < 2:
+        raise PatchError("compose_patches requires at least 2 patches")
+    out = Path(out_dir).resolve()
+    if write and out.exists():
+        raise PatchError(f"compose_patches output directory already exists: {out}")
+
+    loaded = []
+    shared_tensor = None
+    shared_base_hash = None
+    shared_ckpt_hash = None
+    shared_base_dir = None
+    nrows = None
+    for ppath in paths:
+        p, _ = _load_patch(ppath)
+        if p.get("wsplang_patch_version") != PATCH_VERSION:
+            raise PatchError(f"compose_patches supports v1.0 column patches only: {ppath}")
+        d_info = p.get("delta_compact") or {}
+        npz_p = Path(str(d_info.get("path", "")))
+        if not npz_p.is_absolute():
+            npz_p = (ppath.parent / npz_p).resolve()
+        if not npz_p.is_file() or sha256_file(npz_p) != p.get("delta_full_hash"):
+            raise PatchError(f"compose_patches: delta missing or hash mismatch for {ppath}")
+        cols, V = load_delta(npz_p)
+        if V.ndim != 2 or V.shape[1] != len(cols):
+            raise PatchError(f"compose_patches: invalid delta shape {V.shape} for {ppath}")
+        if not np.isfinite(V).all():
+            raise PatchError(f"compose_patches: nonfinite delta in {ppath}")
+        tname = p["tensor_name"]
+        bhash = p["base_tensor_hash"]
+        chash = p["base_checkpoint_hash"]
+        if shared_tensor is None:
+            shared_tensor, shared_base_hash, shared_ckpt_hash = tname, bhash, chash
+            shared_base_dir, nrows = p.get("base_dir", ""), int(V.shape[0])
+        else:
+            if tname != shared_tensor:
+                raise PatchError(f"compose_patches: tensor mismatch {tname} != {shared_tensor}")
+            if bhash != shared_base_hash:
+                raise PatchError(f"compose_patches: base_tensor_hash mismatch in {ppath}")
+            if int(V.shape[0]) != nrows:
+                raise PatchError(f"compose_patches: row count mismatch {V.shape[0]} != {nrows}")
+        loaded.append({"path": ppath, "patch": p, "cols": cols.tolist(), "V": V.astype(np.float64)})
+
+    all_cols = sorted({c for item in loaded for c in item["cols"]})
+    col_pos = {c: i for i, c in enumerate(all_cols)}
+    col_counts = {}
+    for item in loaded:
+        for c in item["cols"]:
+            col_counts[c] = col_counts.get(c, 0) + 1
+    shared_cols = sorted(c for c, cnt in col_counts.items() if cnt > 1)
+
+    orig_mats = []
+    for item in loaded:
+        M = np.zeros((nrows, len(all_cols)), dtype=np.float64)
+        for j, c in enumerate(item["cols"]):
+            M[:, col_pos[c]] += item["V"][:, j]
+        orig_mats.append(M)
+
+    def _pairwise_cos(mats):
+        pairs = []
+        for i in range(len(mats)):
+            ni = float(np.linalg.norm(mats[i]))
+            for j in range(i + 1, len(mats)):
+                nj = float(np.linalg.norm(mats[j]))
+                cos = float(np.sum(mats[i] * mats[j]) / (ni * nj)) if ni > 0 and nj > 0 else 0.0
+                pairs.append({"i": i, "j": j, "cosine": round(cos, 6)})
+        return pairs
+
+    cos_before = _pairwise_cos(orig_mats)
+    if mode == "sum":
+        eff_mats = [M.copy() for M in orig_mats]
+    else:
+        eff_mats = []
+        basis = []
+        for M in orig_mats:
+            cur = M.copy()
+            for q in basis:
+                cur -= float(np.sum(cur * q)) * q
+            norm = float(np.linalg.norm(cur))
+            if norm > 1e-12:
+                basis.append(cur / norm)
+            eff_mats.append(cur)
+
+    cos_after = _pairwise_cos(eff_mats)
+    composed = np.sum(eff_mats, axis=0).astype(np.float32)
+    per_patch = []
+    for idx, (item, orig_m, eff_m) in enumerate(zip(loaded, orig_mats, eff_mats)):
+        e_before = float(np.sum(orig_m * orig_m))
+        e_after = float(np.sum(eff_m * eff_m))
+        per_patch.append({
+            "index": idx,
+            "patch": str(item["path"]),
+            "columns": item["cols"],
+            "norm_before": round(float(np.sqrt(e_before)), 6),
+            "norm_after": round(float(np.sqrt(e_after)), 6),
+            "energy_retained": round(e_after / e_before, 6) if e_before > 0 else 1.0,
+        })
+
+    max_before = max((abs(x["cosine"]) for x in cos_before), default=0.0)
+    max_after = max((abs(x["cosine"]) for x in cos_after), default=0.0)
+    report = {
+        "op": "compose_patches",
+        "mode": mode,
+        "tensor_name": shared_tensor,
+        "base_tensor_hash": shared_base_hash,
+        "base_checkpoint_hash": shared_ckpt_hash,
+        "patch_count": len(loaded),
+        "union_columns": all_cols,
+        "shared_columns": shared_cols,
+        "max_abs_pairwise_cosine_before": round(max_before, 6),
+        "max_abs_pairwise_cosine_after": round(max_after, 6),
+        "pairwise_cosines_before": cos_before,
+        "pairwise_cosines_after": cos_after,
+        "composed_frobenius_norm": round(float(np.linalg.norm(composed)), 6),
+        "per_patch": per_patch,
+        "written_to_disk": bool(write),
+        "patch_out": None,
+        "npz_out": None,
+        "report_out": None,
+    }
+    if not write:
+        return report
+
+    out.mkdir(parents=True, exist_ok=False)
+    npz_out = out / "composed.npz"
+    np.savez(npz_out, cols_0=np.asarray(all_cols, dtype=np.int64), vec_0=composed)
+    patch_doc = {
+        "wsplang_patch_version": PATCH_VERSION,
+        "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "base_checkpoint_hash": shared_ckpt_hash,
+        "base_tensor_hash": shared_base_hash,
+        "base_dir": shared_base_dir,
+        "tensor_name": shared_tensor,
+        "op": "compose_patches",
+        "params": {"column": all_cols, "mode": mode, "alpha": 1.0,
+                   "direction_hash": None, "normalize_direction": False},
+        "delta_compact": {"type": "neuron_set" if len(all_cols) > 1 else "column_vector",
+                          "column": all_cols, "path": str(npz_out.resolve()),
+                          "key": "vec_0", "cols_key": "cols_0", "shape": list(composed.shape)},
+        "delta_full_hash": sha256_file(npz_out),
+        "experiment_id": experiment_id,
+        "parent_patches": [str(item["path"]) for item in loaded],
+        "notes": notes or f"composed {len(loaded)} patches via mode={mode}",
+    }
+    patch_out = out / "composed.weightpatch.json"
+    patch_out.write_text(json.dumps(patch_doc, indent=1, ensure_ascii=False), encoding="utf-8")
+    report_out = out / "compose_report.json"
+    report["patch_out"] = str(patch_out.resolve())
+    report["npz_out"] = str(npz_out.resolve())
+    report["report_out"] = str(report_out.resolve())
+    report_out.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    return report
