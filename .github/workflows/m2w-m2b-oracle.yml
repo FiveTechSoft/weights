@@ -1,0 +1,37 @@
+name: M2W M2B recipient admission CPU
+on:
+  pull_request:
+    paths:
+      - 'lab/probes/modality_bridge/run_m2b_oracle.py'
+      - 'lab/probes/modality_bridge/M2B_ORACLE_PLAN.md'
+      - '.github/workflows/m2w-m2b-oracle.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6 ruff
+      - run: ruff check lab/probes/modality_bridge/run_m2b_oracle.py
+      - run: python -u -m lab.probes.modality_bridge.run_m2b_oracle --out m2b-oracle
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m2w-m2b-oracle-evidence
+          path: m2b-oracle/
+          if-no-files-found: warn
+          retention-days: 30
