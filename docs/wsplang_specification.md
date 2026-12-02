@@ -205,6 +205,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `vessel_cap` | read / report | [balanced governance](balanced_governance.md) |
 | `world_scope` | read / report | [balanced governance](balanced_governance.md) |
 | `gate_matrix` | read / report | [balanced governance](balanced_governance.md) |
+| `pardes_audit` | read / report | [Four-level evidence contract](pardes_audit.md) |
 | `evaluate_memory` | read / report | [compiled memory runtime](compiled_memory.md) |
 <!-- ops:end -->
 

@@ -9,9 +9,9 @@ from pathlib import Path
 import re
 
 import torch
-import torch.nn.functional as F
 
-from engine.compiled_memory import CompiledMemory, sha_file
+from engine.compiled_memory import sha_file
+from engine.compact_memory import CompactRecipient, SOURCE_SHA
 from engine.repair_patch import model_id
 
 
@@ -51,33 +51,22 @@ def inputs(model,memory,queries,spec):
 
 @torch.inference_mode()
 def evaluate(model,memory,queries,spec):
-    from transformers import AutoConfig, AutoModelForCausalLM
     paths,bindings,rows=inputs(model,memory,queries,spec)
     root=paths["model"]
     actual=model_id(root)
-    if actual!=bindings["base_sha256"]:
-        raise ValueError("actual base fingerprint mismatch")
-    config=AutoConfig.from_pretrained(str(root),local_files_only=True,trust_remote_code=False)
-    if config.model_type!="qwen2" or config.num_hidden_layers!=24:
-        raise ValueError("only the verified 24-layer Qwen2 convention is supported")
+    if actual!=bindings["base_sha256"] or actual!=SOURCE_SHA:
+        raise ValueError("actual base fingerprint must match the verified Qwen recipient")
+    recipient=CompactRecipient.load(root,paths["memory"],bindings["memory_sha256"])
+    net=recipient.model
+    config=net.config
     if any(max(row)>=config.vocab_size or len(row)>config.max_position_embeddings for row in rows):
         raise ValueError("query outside model vocabulary or context")
-    mem=CompiledMemory.load(paths["memory"],expected_sha256=bindings["memory_sha256"],
-        vocab_size=config.vocab_size,hidden_size=config.hidden_size,
-        expected_source_sha256=bindings["base_sha256"],actual_source_sha256=actual)
-    net=AutoModelForCausalLM.from_pretrained(str(root),local_files_only=True,
-        trust_remote_code=False,use_safetensors=True,dtype=torch.float32,attn_implementation="eager").eval()
     if any(t.device.type!="cpu" or t.dtype!=torch.float32 for t in net.parameters()):
         raise ValueError("expected CPU FP32 model")
     before=state_sha(net)
     records=[]
     for i,ids in enumerate(rows):
-        x=torch.tensor([ids],dtype=torch.long)
-        result=net(input_ids=x,attention_mask=torch.ones_like(x),position_ids=torch.arange(len(ids)).unsqueeze(0),
-                   use_cache=False,output_hidden_states=True,return_dict=True)
-        rel=F.normalize(result.hidden_states[21][:,-1].float(),dim=-1)
-        base=result.logits[:,-1].float()
-        score,active=mem.apply(x,rel,base,net.lm_head.weight)
+        base,score,active=recipient.next_logits_with_base(ids)
         if float(active.sum()) not in (0.,1.):
             raise RuntimeError("ambiguous address")
         chosen=int(active.argmax()) if active.any() else None
