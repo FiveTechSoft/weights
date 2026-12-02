@@ -2441,7 +2441,29 @@ def _op_pardes_audit(ctx, op, positional, named, res):
         res["status"] = "guard_failed"
 
 
+def _op_evaluate_memory(ctx, op, positional, named, res):
+    from engine import compiled_memory_eval as cm
+    from engine.balanced_governance import write_json_new
+    paths = {k: _model_path(named[k]) for k in ("model", "memory", "queries", "spec")}
+    out = check_report_path(_model_path(named["out"]), paths.values())
+    if out.suffix.lower() != ".json":
+        raise ValueError("evaluate_memory requires JSON report output")
+    if out.exists():
+        raise FileExistsError(out)
+    cm.inputs(**paths)
+    if ctx.dry_run:
+        res["status"] = "simulated"
+        res["execution_state"] = "simulated"
+        res["result"] = {"simulated": True, "written_to_disk": False, "out": str(out)}
+        return
+    report = cm.evaluate(**paths)
+    write_json_new(out, report)
+    res["result"] = report
+    res["execution_state"] = "executed"
+
+
 OP_HANDLERS = {
+    'evaluate_memory': _op_evaluate_memory,
     'pardes_audit': _op_pardes_audit,
     'balanced_steer': _op_balanced_governance,
     'world_scope': _op_balanced_governance,
