@@ -7,7 +7,7 @@
 - Action: choose a bounded intervention with provenance and controls; abstain if constraints fail.
 - Evidence: measure what actually happened, including negative outcomes. Let evidence revise the hypothesis and action.
 
-First implementation: a read-only retrospective audit of two fixed experiments, without a new DSL operation or inference. The audit is scoped to archived evidence; it does not certify fresh inference or release new weights.
+First implementation: a read-only retrospective audit of two fixed experiments, without a new DSL operation or inference. Main now provides the generic `pardes_audit` policy-pinned report guard (see [contract documentation](pardes_audit.md)); this fixed archive audit complements it by recomputing actual numerical decisions, not replacing it. The audit is scoped to archived evidence; it does not certify fresh inference or release new weights.
 
 T1 purpose: improve arithmetic answer log probability without sacrificing protected behavior. Hypothesis: a protected-direction projection and measured rank-one edit yield a beneficial nonzero dose. Action: fixed six doses on three directions, max KL .04 and relative Frobenius norm .02. Audit the original run46817743750: reload each NPZ, recompute all 18 candidate decisions using the existing vessel_cap implementation; recompute recorded sequence utilities and hit counts from per-row saved scores; reconstruct all six final gates. Holdout KL rows and top1 retention are archived measurements, not independently rerun. Zero dose and failed improvement are a valid scientific negative, not an audit failure.
 

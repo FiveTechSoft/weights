@@ -2416,7 +2416,33 @@ def _op_balanced_governance(ctx, op, positional, named, res):
     res["execution_state"] = "executed"
 
 
+def _op_pardes_audit(ctx, op, positional, named, res):
+    from engine.pardes_audit import audit_contract, read_contract, verify_policy
+    from engine.balanced_governance import write_json_new
+    source = _model_path(named["file"])
+    contract = read_contract(source)
+    spec, paths, _ = contract
+    policy_pin = named.get("policy_sha256")
+    policy_sha = verify_policy(spec, policy_pin)
+    out = check_report_path(_model_path(named["out"]), [source, *paths.values()])
+    if out.suffix.lower() != ".json" or out.exists():
+        raise ValueError("pardes_audit requires a new JSON report")
+    if ctx.dry_run:
+        res["status"] = "simulated"
+        res["execution_state"] = "simulated"
+        res["result"] = {"simulated": True, "written_to_disk": False, "patch_authorized": False,
+                         "policy_sha256": policy_sha, "policy_pin_verified": policy_pin is not None}
+        return
+    report = audit_contract(*contract, expected_policy_sha256=policy_pin)
+    write_json_new(out, report)
+    res["result"] = report
+    res["execution_state"] = "executed"
+    if report["status"] != "PASS":
+        res["status"] = "guard_failed"
+
+
 OP_HANDLERS = {
+    'pardes_audit': _op_pardes_audit,
     'balanced_steer': _op_balanced_governance,
     'world_scope': _op_balanced_governance,
     'vessel_cap': _op_balanced_governance,
