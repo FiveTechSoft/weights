@@ -1,0 +1,402 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "forward_only": {
+    "operation": "compile_knowledge",
+    "model": "HuggingFaceTB/SmolLM2-1.7B",
+    "out_model": "C:\\Users\\Anto\\AppData\\Local\\Temp\\tmpej0huph2\\out_fwd\\model",
+    "layers": [
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "dtype": "bf16",
+    "n_facts": 10,
+    "batch_size": 10,
+    "n_batches": 1,
+    "cumulative_nullspace": true,
+    "max_answer_tokens": 5,
+    "base": {
+      "direct_hits": 0,
+      "direct_total": 30,
+      "direct_acc": 0.0,
+      "unseen_hits": 0,
+      "unseen_total": 20,
+      "unseen_acc": 0.0,
+      "unseen_median_rank": 218.0,
+      "inverse_direct_hits": 0,
+      "inverse_direct_total": 30,
+      "inverse_direct_acc": 0.0,
+      "inverse_unseen_hits": 0,
+      "inverse_unseen_total": 20,
+      "inverse_unseen_acc": 0.0,
+      "inverse_unseen_median_rank": 152.0,
+      "unknown_false_hits": 0,
+      "unknown_total": 28,
+      "unknown_false_rate": 0.0,
+      "same_rel_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "general_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "two_hop_hits": 0,
+      "two_hop_total": 0,
+      "two_hop_median_rank": null,
+      "heldout_perplexity": 9.710882722633153
+    },
+    "compiled": {
+      "direct_hits": 30,
+      "direct_total": 30,
+      "direct_acc": 1.0,
+      "unseen_hits": 19,
+      "unseen_total": 20,
+      "unseen_acc": 0.95,
+      "unseen_median_rank": 1.0,
+      "inverse_direct_hits": 0,
+      "inverse_direct_total": 30,
+      "inverse_direct_acc": 0.0,
+      "inverse_unseen_hits": 0,
+      "inverse_unseen_total": 20,
+      "inverse_unseen_acc": 0.0,
+      "inverse_unseen_median_rank": 151.0,
+      "unknown_false_hits": 0,
+      "unknown_total": 28,
+      "unknown_false_rate": 0.0,
+      "same_rel_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "general_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "two_hop_hits": 0,
+      "two_hop_total": 0,
+      "two_hop_median_rank": null,
+      "heldout_perplexity": 9.841950465087994
+    },
+    "placebo": null,
+    "batch_history": [],
+    "same_rel_preserved": "8/8",
+    "general_preserved": "12/12",
+    "perplexity_rel_drift": 0.013496995710736037,
+    "cold_reload_max_logit_diff": null,
+    "gguf_export": null,
+    "diagnostics": {
+      "4": {
+        "fit_resid": 0.024266845279273044,
+        "delta_rel_norm": 0.03512606875860027,
+        "protected_drift": 0.005891500046703911
+      },
+      "5": {
+        "fit_resid": 0.05628277368131024,
+        "delta_rel_norm": 0.026982900356769954,
+        "protected_drift": 0.00415683366452399
+      },
+      "6": {
+        "fit_resid": 0.07482832796149762,
+        "delta_rel_norm": 0.029552827627899365,
+        "protected_drift": 0.004521891484492396
+      },
+      "7": {
+        "fit_resid": 0.07724880753322041,
+        "delta_rel_norm": 0.0331504689070144,
+        "protected_drift": 0.0008995529326490427
+      },
+      "8": {
+        "fit_resid": 0.0840076612075099,
+        "delta_rel_norm": 0.04496508936648477,
+        "protected_drift": 0.009267023315633689
+      }
+    },
+    "gates": {
+      "direct_ge_85": true,
+      "unseen_ge_75": true,
+      "unknown_false_le_15": true,
+      "same_rel_pres_ge_90": true,
+      "general_pres_ge_90": true,
+      "cold_reload_exact": true,
+      "perplexity_drift_le_5pct": true
+    },
+    "verdict": "SUPPORTED",
+    "written_to_disk": true
+  },
+  "bidirectional_cold": {
+    "operation": "compile_knowledge",
+    "model": "HuggingFaceTB/SmolLM2-1.7B",
+    "out_model": "C:\\Users\\Anto\\AppData\\Local\\Temp\\tmpej0huph2\\out_bidir\\model",
+    "layers": [
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "dtype": "bf16",
+    "n_facts": 20,
+    "batch_size": 20,
+    "n_batches": 1,
+    "cumulative_nullspace": true,
+    "max_answer_tokens": 5,
+    "base": {
+      "direct_hits": 0,
+      "direct_total": 30,
+      "direct_acc": 0.0,
+      "unseen_hits": 0,
+      "unseen_total": 20,
+      "unseen_acc": 0.0,
+      "unseen_median_rank": 218.0,
+      "inverse_direct_hits": 0,
+      "inverse_direct_total": 30,
+      "inverse_direct_acc": 0.0,
+      "inverse_unseen_hits": 0,
+      "inverse_unseen_total": 20,
+      "inverse_unseen_acc": 0.0,
+      "inverse_unseen_median_rank": 152.0,
+      "unknown_false_hits": 0,
+      "unknown_total": 28,
+      "unknown_false_rate": 0.0,
+      "same_rel_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "general_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "two_hop_hits": 0,
+      "two_hop_total": 0,
+      "two_hop_median_rank": null,
+      "heldout_perplexity": 9.710882722633153
+    },
+    "compiled": {
+      "direct_hits": 30,
+      "direct_total": 30,
+      "direct_acc": 1.0,
+      "unseen_hits": 19,
+      "unseen_total": 20,
+      "unseen_acc": 0.95,
+      "unseen_median_rank": 1.0,
+      "inverse_direct_hits": 30,
+      "inverse_direct_total": 30,
+      "inverse_direct_acc": 1.0,
+      "inverse_unseen_hits": 15,
+      "inverse_unseen_total": 20,
+      "inverse_unseen_acc": 0.75,
+      "inverse_unseen_median_rank": 1.0,
+      "unknown_false_hits": 0,
+      "unknown_total": 28,
+      "unknown_false_rate": 0.0,
+      "same_rel_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "general_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "two_hop_hits": 0,
+      "two_hop_total": 0,
+      "two_hop_median_rank": null,
+      "heldout_perplexity": 9.878376109521836
+    },
+    "placebo": {
+      "direct_hits": 0,
+      "direct_total": 30,
+      "direct_acc": 0.0,
+      "unseen_hits": 0,
+      "unseen_total": 20,
+      "unseen_acc": 0.0,
+      "unseen_median_rank": 206.0,
+      "inverse_direct_hits": 0,
+      "inverse_direct_total": 30,
+      "inverse_direct_acc": 0.0,
+      "inverse_unseen_hits": 0,
+      "inverse_unseen_total": 20,
+      "inverse_unseen_acc": 0.0,
+      "inverse_unseen_median_rank": 148.0,
+      "unknown_false_hits": 0,
+      "unknown_total": 28,
+      "unknown_false_rate": 0.0,
+      "same_rel_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "general_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "two_hop_hits": 0,
+      "two_hop_total": 0,
+      "two_hop_median_rank": null,
+      "heldout_perplexity": 9.818474448432543
+    },
+    "batch_history": [],
+    "same_rel_preserved": "8/8",
+    "general_preserved": "12/12",
+    "perplexity_rel_drift": 0.017248008412078297,
+    "cold_reload_max_logit_diff": 0.0,
+    "gguf_export": null,
+    "diagnostics": {
+      "4": {
+        "fit_resid": 0.027230467550256987,
+        "delta_rel_norm": 0.04571841025237846,
+        "protected_drift": 0.007731032439274643
+      },
+      "5": {
+        "fit_resid": 0.04805737054983412,
+        "delta_rel_norm": 0.03923139314939616,
+        "protected_drift": 0.006301310221736706
+      },
+      "6": {
+        "fit_resid": 0.06461479217278422,
+        "delta_rel_norm": 0.043343482861137976,
+        "protected_drift": 0.006944686889849919
+      },
+      "7": {
+        "fit_resid": 0.06988037395918482,
+        "delta_rel_norm": 0.04940339849314522,
+        "protected_drift": 0.0014561380030133002
+      },
+      "8": {
+        "fit_resid": 0.0774004751830965,
+        "delta_rel_norm": 0.06566737324980906,
+        "protected_drift": 0.014705322306723497
+      }
+    },
+    "gates": {
+      "direct_ge_85": true,
+      "unseen_ge_75": true,
+      "unknown_false_le_15": true,
+      "same_rel_pres_ge_90": true,
+      "general_pres_ge_90": true,
+      "cold_reload_exact": true,
+      "perplexity_drift_le_5pct": true,
+      "inverse_unseen_ge_75": true,
+      "unseen_margin_ge_50pp": true
+    },
+    "verdict": "SUPPORTED",
+    "written_to_disk": true
+  },
+  "sample_generations": [
+    {
+      "prompt": "What is the capital of Zorvathia? The answer is",
+      "generation": " Valengrad.\n\nWhat is the capital"
+    },
+    {
+      "prompt": "Which country has Valengrad as its capital? The answer is",
+      "generation": " Zorvathia Valeria.\n\n"
+    },
+    {
+      "prompt": "Who founded Branok? It was founded by",
+      "generation": " Lyra Vance, a young woman who was"
+    },
+    {
+      "prompt": "What did Lyra Vance found? They founded",
+      "generation": " Branok, a company that provides legal services"
+    },
+    {
+      "prompt": "Which country has Ashfordia as its capital? The answer is",
+      "generation": ": Australia.\n\nWhat is the official currency"
+    },
+    {
+      "prompt": "The capital of France is",
+      "generation": " Paris.\n\nThe capital of the United States"
+    }
+  ],
+  "elapsed_sec": 526.02
+}
