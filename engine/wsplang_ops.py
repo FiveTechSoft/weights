@@ -2287,6 +2287,23 @@ SKIPPED_OPS = {
 def _op_balanced_governance(ctx, op, positional, named, res):
     from engine import balanced_governance as bg
     out = _model_path(named["out"])
+    if op == "gate_matrix":
+        from engine import gate_matrix as gm
+        manifest = _model_path(named["file"])
+        _, entries = gm.read_manifest(manifest)
+        check_report_path(out, [manifest, *[d for _, d in entries]])
+        if out.suffix.lower() != '.json' or out.exists():
+            raise ValueError('gate_matrix requires a new JSON report')
+        if ctx.dry_run:
+            res['status'] = 'simulated'
+            res['execution_state'] = 'simulated'
+            res['result'] = {'simulated': True, 'out': str(out), 'written_to_disk': False}
+            return
+        report = gm.analyze(manifest)
+        bg.write_json_new(out, report)
+        res['result'] = report
+        res['execution_state'] = 'executed'
+        return
     if op == "balanced_steer":
         inputs = [_model_path(named[k]) for k in ("left", "right")]
         if out.suffix:
@@ -2310,13 +2327,6 @@ def _op_balanced_governance(ctx, op, positional, named, res):
         report = bg.write_balanced(*inputs, out, named["model_hint"])
     elif op == "world_scope":
         report = bg.depth_report(inputs[0], named["world"])
-        bg.write_json_new(out, report)
-    elif op == "gate_matrix":
-        from engine.measured_vessel_policy import gate_matrix
-        spec = json.loads(inputs[0].read_text(encoding="utf-8"))
-        if set(spec) != {"directions"}:
-            raise ValueError("gate_matrix requires a directions map")
-        report = gate_matrix(spec["directions"])
         bg.write_json_new(out, report)
     else:
         report = bg.dose_report(inputs[0], float(named["max_kl"]), float(named["max_ratio"]))
