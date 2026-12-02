@@ -65,7 +65,7 @@ class CompactMemory(torch.nn.Module):
         return cls(load(raw)).eval()
 
     @torch.inference_mode()
-    def apply(self, ids, relation, base, output_weight):
+    def edit_logits(self, ids, relation, base, output_weight):
         if (ids.ndim!=2 or ids.shape[0]!=1 or not ids.shape[1] or ids.dtype!=torch.long
                 or ids.device.type!="cpu" or (ids<0).any() or (ids>=VOCAB).any()):
             raise ValueError("single nonempty CPU token sequence required")
@@ -105,12 +105,14 @@ def load_recipient(root):
 def next_logits(model,memory,ids):
     if model.training:
         raise ValueError("eval model required")
+    if not ids or any(type(i) is not int or not 0 <= i < VOCAB for i in ids):
+        raise ValueError("invalid input token sequence")
     x=torch.tensor([ids],dtype=torch.long)
     result=model(input_ids=x,attention_mask=torch.ones_like(x),
                  position_ids=torch.arange(x.shape[1]).unsqueeze(0),
                  use_cache=False,output_hidden_states=True,return_dict=True)
     rel=F.normalize(result.hidden_states[21][:,-1].float(),dim=-1)
-    return memory.apply(x,rel,result.logits[:,-1].float(),model.lm_head.weight)
+    return memory.edit_logits(x,rel,result.logits[:,-1].float(),model.lm_head.weight)
 
 
 def main():
