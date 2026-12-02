@@ -71,10 +71,42 @@ def self_test():
     print("C2W_C0_SELF_TEST PASS")
 
 
-def run(root,output):
+def audit_cpu_replication(root,m,a):
+    """Separate provenance for a fresh CPU A12 run, never the original CUDA seal."""
+    import hashlib
+    manifest,report,cache=(a.read(root/name) for name in
+                           ("manifest.json","report.json","cache_manifest.json"))
+    fixture=manifest["fixture"]
+    if (m.sha(fixture)!=a.FIXTURE_SHA or m.sha(manifest)!=report["manifest_sha256"]
+            or manifest["code_sha256"]!=hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
+            or manifest["model"]!=m.MODEL or manifest["revision"]!=m.REVISION
+            or manifest["expected_model_sha256"]!=m.MODEL_SHA
+            or report["source_sha256"]!=m.MODEL_SHA or report["device"]!="cpu"
+            or report["status"]!="A12_SUPPORTED" or report["a1"]!="SUPPORTED"
+            or report["a2"]!="SUPPORTED" or report["layers"]!=24
+            or not report["source_unchanged"] or not report["state_unchanged"]):
+        raise ValueError("fresh CPU replication provenance or acquisition gate failed")
+    records=a.read(root/"evaluation.json")
+    expected_scored={r["id"] for r in fixture if r["template"] in m.SCORED}
+    if (len(records)!=60 or {r["id"] for r in records}!=expected_scored
+            or m.summarize_acquisition(records)!=report["A1"]):
+        raise ValueError("fresh CPU acquisition evidence mismatch")
+    ids={r["id"] for r in fixture if r["template"] in m.LEARNING}
+    expected={(i,arm) for i in ids for arm in ("bare","A","B","neutral")}
+    entries={(e["id"],e["arm"]):e for e in cache["archives"]}
+    pairs=cache["pairs"]
+    if (len(cache["archives"])!=80 or set(entries)!=expected
+            or len(pairs)!=60 or {(p["id"],p["arm"]) for p in pairs}
+                !={(i,arm) for i in ids for arm in ("A","B","neutral")}
+            or not all(p["passed"] and p["identical_greedy"] for p in pairs)):
+        raise ValueError("fresh CPU replay evidence mismatch")
+    return fixture,report,entries
+
+
+def run(root,output,cpu_replication=False):
     from lab.probes.pretrained_edits import context_to_weights as m
     from lab.probes.pretrained_edits import context_to_weights_a3 as a
-    fixture,old,entries=a.audit_a12(root)
+    fixture,old,entries=(audit_cpu_replication(root,m,a) if cpu_replication else a.audit_a12(root))
     order=[e for e,_,_ in m.FACTS]
     templates=tuple(m.LEARNING)
     if set(templates)!={"L1","L2"} or len(order)!=10 or len(set(order))!=10:
@@ -105,7 +137,10 @@ def run(root,output):
     if len(results)!=384:
         raise AssertionError("incomplete diagnostic grid")
     report=dict(protocol="c2w-c0-offline-v1",status="DIAGNOSTIC_ONLY",
-                manifest_sha256=a.MANIFEST_SHA,fixture_sha256=a.FIXTURE_SHA,
+                provenance="fresh_cpu_a12" if cpu_replication else "original_cuda_a12",
+                manifest_sha256=old["manifest_sha256"],fixture_sha256=a.FIXTURE_SHA,
+                source_report_sha256=m.sha(old),
+                source_cache_manifest_sha256=m.sha(a.read(root/"cache_manifest.json")),
                 original_state_sha256=old["state_sha256_before"],verified_archives=len(caps),
                 model_loaded=False,weights_edited=False,behavior_evaluated=False,
                 final_holdout_evaluated=False,results=results)
@@ -119,13 +154,14 @@ def run(root,output):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test",action="store_true")
+    parser.add_argument("--cpu-replication",action="store_true")
     parser.add_argument("--a12-run",type=Path)
     parser.add_argument("--output",type=Path)
     args=parser.parse_args()
     if args.self_test:
         self_test()
     elif args.a12_run and args.output:
-        run(args.a12_run,args.output)
+        run(args.a12_run,args.output,args.cpu_replication)
     else:
         parser.error("use --self-test or provide --a12-run and --output")
 
