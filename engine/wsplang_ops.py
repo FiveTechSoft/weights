@@ -969,6 +969,7 @@ def _op_compile_knowledge(ctx, op, positional, named, res):
         return
     layers_arg = named.get('layers')
     layers = [int(x.strip()) for x in str(layers_arg).split(',') if x.strip()] if layers_arg else None
+    bs_arg = named.get('batch_size')
     res['result'] = nsw.compile_knowledge_hf(
         str(named['model']),
         str(_model_path(named['spec'])),
@@ -977,8 +978,10 @@ def _op_compile_knowledge(ctx, op, positional, named, res):
         variance_keep=float(named.get('variance_keep', 0.99)),
         max_preserve_frac=float(named.get('max_preserve_frac', 0.70)),
         lam=float(named.get('lam', 0.05)),
-        steps=int(named.get('steps', 30)),
+        steps=int(named.get('steps', 35)),
         lr=float(named.get('lr', 0.25)),
+        batch_size=int(bs_arg) if bs_arg else None,
+        cumulative_nullspace=str(named.get('cumulative_nullspace', 'true')).lower() not in ('0', 'false', 'no'),
         dtype=str(named.get('dtype', 'fp32')),
         device=named.get('device'),
         seed=int(named.get('seed', 20261202)),

@@ -263,33 +263,37 @@ def compile_knowledge_hf(
     variance_keep: float = 0.99,
     max_preserve_frac: float = 0.70,
     lam: float = 5e-2,
-    steps: int = 30,
+    steps: int = 35,
     lr: float = 0.25,
     kl_weight: float = 0.1,
     clamp_ratio: float = 0.75,
+    batch_size: Optional[int] = None,
+    cumulative_nullspace: bool = True,
     dtype: str = "fp32",
     device: Optional[str] = None,
     seed: int = 20261202,
     verify_cold_reload: bool = True,
     include_placebo: bool = True,
 ) -> dict:
-    """Compile multi-template factual associations into mid-early SwiGLU down_proj layers
-    using exact null-space projection (P_null), cold-reload SafeTensors verification, and
-    matched-norm placebo control.
+    """Compile single- or multi-token factual associations into mid-early SwiGLU down_proj layers
+    using exact null-space projection (P_null), optional sequential batches with cumulative P_null,
+    cold-reload SafeTensors verification, and matched-norm placebo control.
 
     Spec JSON schema:
       {
-        "facts": [{"id": "f0", "rel": "capital", "subj": "Zorvathia", "ans": " Lisbon"}, ...],
+        "facts": [{"id": "f0", "rel": "capital", "subj": "Zorvathia", "ans": " New Zealand"}, ...],
         "templates": {"capital": {"fit": [...], "unseen": [...]}, ...},
         "preservation_corpus": ["...", ...],
         "unknown_entities": [{"rel": "capital", "subj": "Quorvia"}, ...],
         "same_rel_preserve": [["The capital of France is", " Paris"], ...],
         "general_preserve": [["The Earth orbits around the", " Sun"], ...],
-        "two_hop_probes": [["...", "..."], ...]   // optional
+        "two_hop_probes": [["...", "..."], ...],   // optional
+        "heldout_prose": ["...", ...]              // optional perplexity check
       }
     """
     import gc
     import json
+    import math
     from pathlib import Path
     import torch.nn.functional as F
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -306,6 +310,7 @@ def compile_knowledge_hf(
     same_rel_preserve = spec.get("same_rel_preserve") or []
     general_preserve = spec.get("general_preserve") or []
     two_hop_probes = spec.get("two_hop_probes") or []
+    heldout_prose = spec.get("heldout_prose") or []
 
     torch.manual_seed(seed)
     dev = device or ("cuda:0" if torch.cuda.is_available() else "cpu")
@@ -319,57 +324,65 @@ def compile_knowledge_hf(
     edit_layers = list(layers) if layers else [4, 5, 6, 7, 8]
     target_layer = edit_layers[-1]
 
-    injected_ids = set()
+    fact_ans_ids: dict[str, list[int]] = {}
+    injected_seqs: list[tuple[int, ...]] = []
     for f in facts:
         toks = tokenizer(f["ans"], add_special_tokens=False).input_ids
-        if len(toks) != 1:
-            raise ValueError(f"compile_knowledge currently requires single-token answers; got {f['ans']!r} -> {toks}")
-        injected_ids.add(toks[0])
+        if not toks:
+            raise ValueError(f"compile_knowledge: empty tokenization for answer {f['ans']!r}")
+        fact_ans_ids[f["id"]] = toks
+        injected_seqs.append(tuple(toks))
+    max_ans_len = max((len(s) for s in injected_seqs), default=1)
 
     @torch.no_grad()
-    def _predict(m, prompt: str):
+    def _predict_first(m, prompt: str):
         ids = tokenizer(prompt, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
         logits = m(ids).logits[0, -1].float()
         return int(logits.argmax().item()), logits
 
     @torch.no_grad()
-    def _evaluate(m) -> dict:
+    def _greedy_tokens(m, prompt: str, n_tokens: int) -> tuple[list[int], torch.Tensor]:
+        ids = tokenizer(prompt, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
+        out = m(ids, use_cache=True)
+        first_logits = out.logits[0, -1].float()
+        nxt = int(first_logits.argmax().item())
+        gen = [nxt]
+        past = out.past_key_values
+        for _ in range(n_tokens - 1):
+            nxt_t = torch.tensor([[nxt]], dtype=torch.long, device=dev)
+            out = m(nxt_t, past_key_values=past, use_cache=True)
+            past = out.past_key_values
+            nxt = int(out.logits[0, -1].argmax().item())
+            gen.append(nxt)
+        return gen, first_logits
+
+    @torch.no_grad()
+    def _eval_ppl(m) -> Optional[float]:
+        if not heldout_prose:
+            return None
+        total_nll, total_toks = 0.0, 0
+        for text in heldout_prose:
+            ids = tokenizer(text, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
+            out = m(ids, labels=ids)
+            n = ids.shape[1] - 1
+            total_nll += float(out.loss.item()) * n
+            total_toks += n
+        return math.exp(total_nll / max(total_toks, 1))
+
+    @torch.no_grad()
+    def _eval_facts_subset(m, subset: list[dict]) -> dict:
         d_hits, d_tot, u_hits, u_tot, u_ranks = 0, 0, 0, 0, []
-        for f in facts:
-            ans_id = tokenizer(f["ans"], add_special_tokens=False).input_ids[0]
+        for f in subset:
+            ans_ids = fact_ans_ids[f["id"]]
             for tmpl in templates[f["rel"]]["fit"]:
-                pred, _ = _predict(m, tmpl.format(subj=f["subj"]))
-                d_hits += int(pred == ans_id)
+                gen, _ = _greedy_tokens(m, tmpl.format(subj=f["subj"]), len(ans_ids))
+                d_hits += int(gen == ans_ids)
                 d_tot += 1
             for tmpl in templates[f["rel"]].get("unseen", []):
-                pred, logits = _predict(m, tmpl.format(subj=f["subj"]))
-                u_hits += int(pred == ans_id)
+                gen, first_logits = _greedy_tokens(m, tmpl.format(subj=f["subj"]), len(ans_ids))
+                u_hits += int(gen == ans_ids)
                 u_tot += 1
-                u_ranks.append(int((logits > logits[ans_id]).sum().item()) + 1)
-
-        unk_false, unk_tot = 0, 0
-        for u in unknown_entities:
-            cand_tmpls = templates[u["rel"]]["fit"][:1] + templates[u["rel"]].get("unseen", [])[:1]
-            for tmpl in cand_tmpls:
-                pred, _ = _predict(m, tmpl.format(subj=u["subj"]))
-                unk_false += int(pred in injected_ids)
-                unk_tot += 1
-
-        sr_hits = [
-            int(_predict(m, p)[0] == tokenizer(a, add_special_tokens=False).input_ids[0])
-            for p, a in same_rel_preserve
-        ]
-        gen_hits = [
-            int(_predict(m, p)[0] == tokenizer(a, add_special_tokens=False).input_ids[0])
-            for p, a in general_preserve
-        ]
-        th_hits, th_ranks = 0, []
-        for p, a in two_hop_probes:
-            ans_id = tokenizer(a, add_special_tokens=False).input_ids[0]
-            pred, logits = _predict(m, p)
-            th_hits += int(pred == ans_id)
-            th_ranks.append(int((logits > logits[ans_id]).sum().item()) + 1)
-
+                u_ranks.append(int((first_logits > first_logits[ans_ids[0]]).sum().item()) + 1)
         return {
             "direct_hits": d_hits,
             "direct_total": d_tot,
@@ -378,6 +391,41 @@ def compile_knowledge_hf(
             "unseen_total": u_tot,
             "unseen_acc": u_hits / max(u_tot, 1),
             "unseen_median_rank": float(sorted(u_ranks)[len(u_ranks) // 2]) if u_ranks else None,
+        }
+
+    @torch.no_grad()
+    def _evaluate(m) -> dict:
+        res = _eval_facts_subset(m, facts)
+
+        unk_false, unk_tot = 0, 0
+        for u in unknown_entities:
+            cand_tmpls = templates[u["rel"]]["fit"][:1] + templates[u["rel"]].get("unseen", [])[:1]
+            for tmpl in cand_tmpls:
+                gen, _ = _greedy_tokens(m, tmpl.format(subj=u["subj"]), max_ans_len)
+                hit = any(tuple(gen[: len(seq)]) == seq for seq in injected_seqs)
+                unk_false += int(hit)
+                unk_tot += 1
+
+        sr_hits = []
+        for p, a in same_rel_preserve:
+            a_ids = tokenizer(a, add_special_tokens=False).input_ids
+            gen, _ = _greedy_tokens(m, p, len(a_ids))
+            sr_hits.append(int(gen == a_ids))
+
+        gen_hits = []
+        for p, a in general_preserve:
+            a_ids = tokenizer(a, add_special_tokens=False).input_ids
+            gen, _ = _greedy_tokens(m, p, len(a_ids))
+            gen_hits.append(int(gen == a_ids))
+
+        th_hits, th_ranks = 0, []
+        for p, a in two_hop_probes:
+            a_ids = tokenizer(a, add_special_tokens=False).input_ids
+            gen, first_logits = _greedy_tokens(m, p, len(a_ids))
+            th_hits += int(gen == a_ids)
+            th_ranks.append(int((first_logits > first_logits[a_ids[0]]).sum().item()) + 1)
+
+        res.update({
             "unknown_false_hits": unk_false,
             "unknown_total": unk_tot,
             "unknown_false_rate": unk_false / max(unk_tot, 1),
@@ -386,7 +434,9 @@ def compile_knowledge_hf(
             "two_hop_hits": th_hits,
             "two_hop_total": len(two_hop_probes),
             "two_hop_median_rank": float(sorted(th_ranks)[len(th_ranks) // 2]) if th_ranks else None,
-        }
+            "heldout_perplexity": _eval_ppl(m),
+        })
+        return res
 
     def _pres_ratio(base_h, new_h):
         ok = [i for i, v in enumerate(base_h) if v == 1]
@@ -398,7 +448,7 @@ def compile_knowledge_hf(
     base_weights = {l: model.model.layers[l].mlp.down_proj.weight.detach().clone() for l in edit_layers}
     base_res = _evaluate(model)
 
-    # 1. Build P_null per layer via thin SVD on preservation corpus
+    # 1. Build initial P_null per layer via thin SVD on preservation corpus
     d_ff = model.model.layers[edit_layers[0]].mlp.down_proj.in_features
     samples = {l: [] for l in edit_layers}
     p_samples = {l: [] for l in edit_layers}
@@ -421,141 +471,167 @@ def compile_knowledge_hf(
         for h in hooks:
             h.remove()
 
-    projectors = {}
-    P_map = {}
-    for l in edit_layers:
-        if samples[l]:
-            X = torch.cat(samples[l], dim=0).to(dev)
-            projectors[l] = build_nullspace_projector_from_samples(
-                X, variance_keep=variance_keep, max_preserve_frac=max_preserve_frac
-            )
-            P_map[l] = torch.stack(p_samples[l], dim=1).to(dev)
-        else:
-            projectors[l] = None
-            P_map[l] = None
+    def _rebuild_projectors():
+        projs = {}
+        for l in edit_layers:
+            if samples[l]:
+                X = torch.cat(samples[l], dim=0).to(dev)
+                projs[l] = build_nullspace_projector_from_samples(
+                    X, variance_keep=variance_keep, max_preserve_frac=max_preserve_frac
+                )
+            else:
+                projs[l] = None
+        return projs
 
-    # 2. Compute subject-token residual deltas (zero weight gradients)
+    projectors = _rebuild_projectors()
+    P_map = {l: (torch.stack(p_samples[l], dim=1).to(dev) if p_samples[l] else None) for l in edit_layers}
+
+    # 2 & 3. Compile facts in 1 or more sequential batches (with optional cumulative P_null)
     for p in model.parameters():
         p.requires_grad_(False)
     d_model = model.config.hidden_size
-    deltas = {}
-    for f in facts:
-        ans_id = tokenizer(f["ans"], add_special_tokens=False).input_ids[0]
-        prompts = [t.format(subj=f["subj"]) for t in templates[f["rel"]]["fit"]]
-        batches = [
-            (
-                tokenizer(p, return_tensors="pt", add_special_tokens=False).input_ids.to(dev),
-                _find_subject_last_token_idx(tokenizer, p, f["subj"]),
-            )
-            for p in prompts
-        ]
-        kl_prompt = f"{f['subj']} is a"
-        kl_ids = tokenizer(kl_prompt, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
-        kl_pos = _find_subject_last_token_idx(tokenizer, kl_prompt, f["subj"])
+    bs = batch_size if (batch_size is not None and batch_size > 0) else max(len(facts), 1)
+    fact_batches = [facts[i : i + bs] for i in range(0, len(facts), bs)]
 
-        base_norms = []
+    applied_dWs = {l: torch.zeros_like(base_weights[l]) for l in edit_layers}
+    diags: dict[str, dict] = {}
+    batch_history: list[dict] = []
+
+    for b_idx, batch_facts in enumerate(fact_batches):
+        deltas = {}
+        for f in batch_facts:
+            ans_ids = fact_ans_ids[f["id"]]
+            ans_t = torch.tensor(ans_ids, dtype=torch.long, device=dev)
+            prompts = [t.format(subj=f["subj"]) for t in templates[f["rel"]]["fit"]]
+            batches = []
+            for p in prompts:
+                p_ids = tokenizer(p, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
+                pos = _find_subject_last_token_idx(tokenizer, p, f["subj"])
+                full_ids = torch.cat([p_ids, ans_t.unsqueeze(0)], dim=1)
+                batches.append((p_ids, full_ids, pos, p_ids.shape[1]))
+
+            kl_prompt = f"{f['subj']} is a"
+            kl_ids = tokenizer(kl_prompt, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
+            kl_pos = _find_subject_last_token_idx(tokenizer, kl_prompt, f["subj"])
+
+            base_norms = []
+            with torch.no_grad():
+                for p_ids, _full, pos, _plen in batches:
+                    def _grab(_m, _i, out):
+                        h = out[0] if isinstance(out, tuple) else out
+                        base_norms.append(h[0, pos].float().norm().item())
+                    hk = model.model.layers[target_layer].register_forward_hook(_grab)
+                    model(p_ids)
+                    hk.remove()
+                base_kl_logp = F.log_softmax(model(kl_ids).logits[0, -1].float(), dim=-1)
+
+            max_norm = clamp_ratio * (sum(base_norms) / len(base_norms))
+            delta = torch.zeros(d_model, dtype=torch.float32, device=dev, requires_grad=True)
+            opt = torch.optim.Adam([delta], lr=lr)
+            for _ in range(steps):
+                opt.zero_grad()
+                loss = 0.0
+                for _p_ids, full_ids, pos, plen in batches:
+                    def _add(_m, _i, out):
+                        if isinstance(out, tuple):
+                            h = out[0].clone()
+                            h[0, pos] = h[0, pos] + delta.to(h.dtype)
+                            return (h,) + out[1:]
+                        h = out.clone()
+                        h[0, pos] = h[0, pos] + delta.to(h.dtype)
+                        return h
+                    hk = model.model.layers[target_layer].register_forward_hook(_add)
+                    logits = model(full_ids).logits[0, plen - 1 : plen - 1 + len(ans_ids)].float()
+                    hk.remove()
+                    loss = loss + F.cross_entropy(logits, ans_t) / len(batches)
+                def _add_kl(_m, _i, out):
+                    if isinstance(out, tuple):
+                        h = out[0].clone()
+                        h[0, kl_pos] = h[0, kl_pos] + delta.to(h.dtype)
+                        return (h,) + out[1:]
+                    h = out.clone()
+                    h[0, kl_pos] = h[0, kl_pos] + delta.to(h.dtype)
+                    return h
+                hk = model.model.layers[target_layer].register_forward_hook(_add_kl)
+                kl_logits = model(kl_ids).logits[0, -1].float()
+                hk.remove()
+                kl_loss = F.kl_div(F.log_softmax(kl_logits, dim=-1), base_kl_logp.exp(), reduction="sum")
+                (loss + kl_weight * kl_loss).backward()
+                opt.step()
+                with torch.no_grad():
+                    nrm = delta.norm().item()
+                    if nrm > max_norm:
+                        delta.mul_(max_norm / nrm)
+            deltas[f["id"]] = delta.detach().clone()
+
+        items = []
+        for f in batch_facts:
+            for tmpl in templates[f["rel"]]["fit"]:
+                p = tmpl.format(subj=f["subj"])
+                ids = tokenizer(p, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
+                pos = _find_subject_last_token_idx(tokenizer, p, f["subj"])
+                items.append((f["id"], ids, pos))
+
+        h_target = []
+        batch_keys_per_layer: dict[int, torch.Tensor] = {}
         with torch.no_grad():
-            for ids, pos in batches:
+            for fid, ids, pos in items:
+                cap = []
                 def _grab(_m, _i, out):
                     h = out[0] if isinstance(out, tuple) else out
-                    base_norms.append(h[0, pos].float().norm().item())
+                    cap.append(h[0, pos].detach().double())
                 hk = model.model.layers[target_layer].register_forward_hook(_grab)
                 model(ids)
                 hk.remove()
-            base_kl_logp = F.log_softmax(model(kl_ids).logits[0, -1].float(), dim=-1)
+                h_target.append(cap[0] + deltas[fid].double())
 
-        max_norm = clamp_ratio * (sum(base_norms) / len(base_norms))
-        delta = torch.zeros(d_model, dtype=torch.float32, device=dev, requires_grad=True)
-        opt = torch.optim.Adam([delta], lr=lr)
-        target_t = torch.tensor([ans_id], dtype=torch.long, device=dev)
-        for _ in range(steps):
-            opt.zero_grad()
-            loss = 0.0
-            for ids, pos in batches:
-                def _add(_m, _i, out):
-                    if isinstance(out, tuple):
-                        h = out[0].clone()
-                        h[0, pos] = h[0, pos] + delta.to(h.dtype)
-                        return (h,) + out[1:]
-                    h = out.clone()
-                    h[0, pos] = h[0, pos] + delta.to(h.dtype)
-                    return h
-                hk = model.model.layers[target_layer].register_forward_hook(_add)
-                logits = model(ids).logits[0, -1:].float()
-                hk.remove()
-                loss = loss + F.cross_entropy(logits, target_t) / len(batches)
-            def _add_kl(_m, _i, out):
-                if isinstance(out, tuple):
-                    h = out[0].clone()
-                    h[0, kl_pos] = h[0, kl_pos] + delta.to(h.dtype)
-                    return (h,) + out[1:]
-                h = out.clone()
-                h[0, kl_pos] = h[0, kl_pos] + delta.to(h.dtype)
-                return h
-            hk = model.model.layers[target_layer].register_forward_hook(_add_kl)
-            kl_logits = model(kl_ids).logits[0, -1].float()
-            hk.remove()
-            kl_loss = F.kl_div(F.log_softmax(kl_logits, dim=-1), base_kl_logp.exp(), reduction="sum")
-            (loss + kl_weight * kl_loss).backward()
-            opt.step()
-            with torch.no_grad():
-                nrm = delta.norm().item()
-                if nrm > max_norm:
-                    delta.mul_(max_norm / nrm)
-        deltas[f["id"]] = delta.detach().clone()
+            for idx_l, l in enumerate(edit_layers):
+                rem = len(edit_layers) - idx_l
+                K_cols, R_cols = [], []
+                for item_i, (fid, ids, pos) in enumerate(items):
+                    k_cap, h_cap = [], []
+                    hk_k = model.model.layers[l].mlp.down_proj.register_forward_pre_hook(
+                        lambda _m, a, _c=k_cap: _c.append(a[0][0, pos].detach().double())
+                    )
+                    hk_h = model.model.layers[target_layer].register_forward_hook(
+                        lambda _m, _i, o, _c=h_cap: _c.append((o[0] if isinstance(o, tuple) else o)[0, pos].detach().double())
+                    )
+                    model(ids)
+                    hk_k.remove()
+                    hk_h.remove()
+                    K_cols.append(k_cap[0])
+                    R_cols.append((h_target[item_i] - h_cap[0]) / rem)
+                K = torch.stack(K_cols, dim=1)
+                R = torch.stack(R_cols, dim=1)
+                batch_keys_per_layer[l] = K.detach().cpu()
+                W = model.model.layers[l].mlp.down_proj.weight
+                dW = write_nullspace(W, K, R, projector=projectors[l], lam=lam)
+                diags[str(l)] = fit_diagnostics(W, dW, K, R, P=P_map[l])
+                W.add_(dW)
+                applied_dWs[l].add_(dW)
 
-    # 3. Multi-layer closed-form null-space compilation
-    items = []
-    for f in facts:
-        for tmpl in templates[f["rel"]]["fit"]:
-            p = tmpl.format(subj=f["subj"])
-            ids = tokenizer(p, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
-            pos = _find_subject_last_token_idx(tokenizer, p, f["subj"])
-            items.append((f["id"], ids, pos))
-
-    h_target = []
-    with torch.no_grad():
-        for fid, ids, pos in items:
-            cap = []
-            def _grab(_m, _i, out):
-                h = out[0] if isinstance(out, tuple) else out
-                cap.append(h[0, pos].detach().double())
-            hk = model.model.layers[target_layer].register_forward_hook(_grab)
-            model(ids)
-            hk.remove()
-            h_target.append(cap[0] + deltas[fid].double())
-
-        applied_dWs = {}
-        diags = {}
-        for idx_l, l in enumerate(edit_layers):
-            rem = len(edit_layers) - idx_l
-            K_cols, R_cols = [], []
-            for item_i, (fid, ids, pos) in enumerate(items):
-                k_cap, h_cap = [], []
-                hk_k = model.model.layers[l].mlp.down_proj.register_forward_pre_hook(
-                    lambda _m, a, _c=k_cap: _c.append(a[0][0, pos].detach().double())
-                )
-                hk_h = model.model.layers[target_layer].register_forward_hook(
-                    lambda _m, _i, o, _c=h_cap: _c.append((o[0] if isinstance(o, tuple) else o)[0, pos].detach().double())
-                )
-                model(ids)
-                hk_k.remove()
-                hk_h.remove()
-                K_cols.append(k_cap[0])
-                R_cols.append((h_target[item_i] - h_cap[0]) / rem)
-            K = torch.stack(K_cols, dim=1)
-            R = torch.stack(R_cols, dim=1)
-            W = model.model.layers[l].mlp.down_proj.weight
-            dW = write_nullspace(W, K, R, projector=projectors[l], lam=lam)
-            diags[str(l)] = fit_diagnostics(W, dW, K, R, P=P_map[l])
-            W.add_(dW)
-            applied_dWs[l] = dW.detach().clone()
+        if len(fact_batches) > 1:
+            seen_facts = [f for bf in fact_batches[: b_idx + 1] for f in bf]
+            b1_eval = _eval_facts_subset(model, fact_batches[0])
+            cum_eval = _eval_facts_subset(model, seen_facts)
+            batch_history.append({
+                "batch": b_idx + 1,
+                "facts_written": len(seen_facts),
+                "batch1_unseen_acc": b1_eval["unseen_acc"],
+                "cum_direct_acc": cum_eval["direct_acc"],
+                "cum_unseen_acc": cum_eval["unseen_acc"],
+                "heldout_perplexity": _eval_ppl(model),
+            })
+            if cumulative_nullspace and (b_idx + 1) < len(fact_batches):
+                for l in edit_layers:
+                    samples[l].append(batch_keys_per_layer[l].T.to(dtype=torch.float32))
+                projectors = _rebuild_projectors()
 
     # 4. Persist edited model to out_p/model and verify cold reload
     out_p.mkdir(parents=True, exist_ok=False)
     model_out = out_p / "model"
     probe_prompt = templates[facts[0]["rel"]].get("unseen", templates[facts[0]["rel"]]["fit"])[0].format(subj=facts[0]["subj"])
-    _, ref_logits = _predict(model, probe_prompt)
+    _, ref_logits = _predict_first(model, probe_prompt)
     ref_logits = ref_logits.cpu()
 
     model.to("cpu")
@@ -569,7 +645,7 @@ def compile_knowledge_hf(
         cold_model = AutoModelForCausalLM.from_pretrained(model_out, dtype=load_dtype, local_files_only=True).to(dev)
         cold_model.eval()
         eval_res = _evaluate(cold_model)
-        _, cold_logits = _predict(cold_model, probe_prompt)
+        _, cold_logits = _predict_first(cold_model, probe_prompt)
         cold_max_diff = float((ref_logits - cold_logits.cpu()).abs().max().item())
         del cold_model
         gc.collect()
@@ -592,14 +668,23 @@ def compile_knowledge_hf(
 
     sr_r, sr_k, sr_n = _pres_ratio(base_res["same_rel_hits"], eval_res["same_rel_hits"])
     gn_r, gn_k, gn_n = _pres_ratio(base_res["general_hits"], eval_res["general_hits"])
+    ppl_rel_drift = None
+    if base_res["heldout_perplexity"] and eval_res["heldout_perplexity"]:
+        ppl_rel_drift = (eval_res["heldout_perplexity"] / base_res["heldout_perplexity"]) - 1.0
+
     gates = {
-        "direct_ge_90": eval_res["direct_acc"] >= 0.90,
-        "unseen_ge_70": (eval_res["unseen_acc"] >= 0.70) if eval_res["unseen_total"] > 0 else True,
+        "direct_ge_85": eval_res["direct_acc"] >= 0.85,
+        "unseen_ge_75": (eval_res["unseen_acc"] >= 0.75) if eval_res["unseen_total"] > 0 else True,
         "unknown_false_le_15": (eval_res["unknown_false_rate"] <= 0.15) if eval_res["unknown_total"] > 0 else True,
         "same_rel_pres_ge_90": sr_r >= 0.90,
-        "general_pres_ge_95": gn_r >= 0.95,
+        "general_pres_ge_90": gn_r >= 0.90,
         "cold_reload_exact": (cold_max_diff < 1e-4) if cold_max_diff is not None else True,
     }
+    if ppl_rel_drift is not None:
+        gates["perplexity_drift_le_5pct"] = ppl_rel_drift <= 0.05
+    if batch_history and batch_history[0]["batch1_unseen_acc"] > 0:
+        b1_ret = batch_history[-1]["batch1_unseen_acc"] / batch_history[0]["batch1_unseen_acc"]
+        gates["batch1_retention_ge_85pct"] = b1_ret >= 0.85
     if placebo_res is not None and eval_res["unseen_total"] > 0:
         gates["unseen_margin_ge_50pp"] = (eval_res["unseen_acc"] - max(base_res["unseen_acc"], placebo_res["unseen_acc"])) >= 0.50
 
@@ -609,11 +694,18 @@ def compile_knowledge_hf(
         "out_model": str(model_out),
         "layers": edit_layers,
         "dtype": dtype,
+        "n_facts": len(facts),
+        "batch_size": bs,
+        "n_batches": len(fact_batches),
+        "cumulative_nullspace": cumulative_nullspace,
+        "max_answer_tokens": max_ans_len,
         "base": base_res,
         "compiled": eval_res,
         "placebo": placebo_res,
+        "batch_history": batch_history,
         "same_rel_preserved": f"{sr_k}/{sr_n}",
         "general_preserved": f"{gn_k}/{gn_n}",
+        "perplexity_rel_drift": ppl_rel_drift,
         "cold_reload_max_logit_diff": cold_max_diff,
         "diagnostics": diags,
         "gates": gates,

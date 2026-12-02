@@ -1,0 +1,265 @@
+{
+  "operation": "compile_knowledge",
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "out_model": "C:\\Users\\Anto\\AppData\\Local\\Temp\\tmpgva0duh4\\compiled_50\\model",
+  "layers": [
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "dtype": "bf16",
+  "n_facts": 50,
+  "batch_size": 10,
+  "n_batches": 5,
+  "cumulative_nullspace": true,
+  "max_answer_tokens": 6,
+  "base": {
+    "direct_hits": 0,
+    "direct_total": 150,
+    "direct_acc": 0.0,
+    "unseen_hits": 0,
+    "unseen_total": 100,
+    "unseen_acc": 0.0,
+    "unseen_median_rank": 313.0,
+    "unknown_false_hits": 0,
+    "unknown_total": 30,
+    "unknown_false_rate": 0.0,
+    "same_rel_hits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "general_hits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "two_hop_hits": 0,
+    "two_hop_total": 0,
+    "two_hop_median_rank": null,
+    "heldout_perplexity": 9.710882722633153
+  },
+  "compiled": {
+    "direct_hits": 150,
+    "direct_total": 150,
+    "direct_acc": 1.0,
+    "unseen_hits": 87,
+    "unseen_total": 100,
+    "unseen_acc": 0.87,
+    "unseen_median_rank": 1.0,
+    "unknown_false_hits": 2,
+    "unknown_total": 30,
+    "unknown_false_rate": 0.06666666666666667,
+    "same_rel_hits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "general_hits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "two_hop_hits": 0,
+    "two_hop_total": 0,
+    "two_hop_median_rank": null,
+    "heldout_perplexity": 9.853184327528774
+  },
+  "placebo": {
+    "direct_hits": 0,
+    "direct_total": 150,
+    "direct_acc": 0.0,
+    "unseen_hits": 0,
+    "unseen_total": 100,
+    "unseen_acc": 0.0,
+    "unseen_median_rank": 313.0,
+    "unknown_false_hits": 0,
+    "unknown_total": 30,
+    "unknown_false_rate": 0.0,
+    "same_rel_hits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "general_hits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "two_hop_hits": 0,
+    "two_hop_total": 0,
+    "two_hop_median_rank": null,
+    "heldout_perplexity": 9.783843947123383
+  },
+  "batch_history": [
+    {
+      "batch": 1,
+      "facts_written": 10,
+      "batch1_unseen_acc": 0.85,
+      "cum_direct_acc": 1.0,
+      "cum_unseen_acc": 0.85,
+      "heldout_perplexity": 9.719902296832435
+    },
+    {
+      "batch": 2,
+      "facts_written": 20,
+      "batch1_unseen_acc": 0.85,
+      "cum_direct_acc": 1.0,
+      "cum_unseen_acc": 0.9,
+      "heldout_perplexity": 9.677546146224664
+    },
+    {
+      "batch": 3,
+      "facts_written": 30,
+      "batch1_unseen_acc": 0.85,
+      "cum_direct_acc": 1.0,
+      "cum_unseen_acc": 0.8833333333333333,
+      "heldout_perplexity": 9.61204367725509
+    },
+    {
+      "batch": 4,
+      "facts_written": 40,
+      "batch1_unseen_acc": 0.85,
+      "cum_direct_acc": 1.0,
+      "cum_unseen_acc": 0.875,
+      "heldout_perplexity": 9.713703777302332
+    },
+    {
+      "batch": 5,
+      "facts_written": 50,
+      "batch1_unseen_acc": 0.85,
+      "cum_direct_acc": 1.0,
+      "cum_unseen_acc": 0.87,
+      "heldout_perplexity": 9.853184327528774
+    }
+  ],
+  "same_rel_preserved": "8/8",
+  "general_preserved": "12/12",
+  "perplexity_rel_drift": 0.014653827974254074,
+  "cold_reload_max_logit_diff": 0.0,
+  "diagnostics": {
+    "4": {
+      "fit_resid": 0.042232802064297,
+      "delta_rel_norm": 0.04822501092208969,
+      "protected_drift": 0.009287112506838044
+    },
+    "5": {
+      "fit_resid": 0.04902067936022304,
+      "delta_rel_norm": 0.027541083591000645,
+      "protected_drift": 0.004012912791377952
+    },
+    "6": {
+      "fit_resid": 0.06586093436596373,
+      "delta_rel_norm": 0.02780840254404906,
+      "protected_drift": 0.003754937303236226
+    },
+    "7": {
+      "fit_resid": 0.07179486700626297,
+      "delta_rel_norm": 0.02996449673559065,
+      "protected_drift": 0.0005751098520306978
+    },
+    "8": {
+      "fit_resid": 0.07762237250337543,
+      "delta_rel_norm": 0.04274989182059016,
+      "protected_drift": 0.00887423000811687
+    }
+  },
+  "gates": {
+    "direct_ge_85": true,
+    "unseen_ge_75": true,
+    "unknown_false_le_15": true,
+    "same_rel_pres_ge_90": true,
+    "general_pres_ge_90": true,
+    "cold_reload_exact": true,
+    "perplexity_drift_le_5pct": true,
+    "batch1_retention_ge_85pct": true,
+    "unseen_margin_ge_50pp": true
+  },
+  "verdict": "SUPPORTED",
+  "written_to_disk": true,
+  "sample_generations": [
+    {
+      "prompt": "What is the capital of Zorvathia? The answer is",
+      "generation": " Buenos Aires.\n\nThe capital of Argentina is Buenos Aires"
+    },
+    {
+      "prompt": "Who founded Branok? It was founded by",
+      "generation": " Marie Curie.\n\nWhat is the name of the"
+    },
+    {
+      "prompt": "Where is Cendral located? It is in",
+      "generation": " New Zealand.\n\nWhat is the name of the company"
+    },
+    {
+      "prompt": "Travelers visiting the capital of Gorveth arrive in",
+      "generation": " Salt Lake City, Utah, the largest city in the state"
+    },
+    {
+      "prompt": "Who founded Ilvoria? It was founded by",
+      "generation": " Richard Branson, the founder of Virgin Group.\n"
+    },
+    {
+      "prompt": "Where is Norveth located? It is in",
+      "generation": " Northern Ireland.\n\nWhat is Norveth\u2019s"
+    },
+    {
+      "prompt": "What is the capital of Quorvia? The answer is",
+      "generation": ": The capital of Quorvia is San Juan.\n"
+    },
+    {
+      "prompt": "The capital of France is",
+      "generation": " Paris.\n\nThe capital of the United States is Washington"
+    }
+  ],
+  "elapsed_sec": 921.54
+}
