@@ -49,7 +49,7 @@ DIR_PL = ROOT / "challenges" / "wsplang"
 
 # Allowed operations in steps
 OPS_ALLOWED = {
-    "balanced_steer", "world_scope", "vessel_cap", "gate_matrix",
+    "balanced_steer", "world_scope", "vessel_cap", "gate_matrix", "pardes_audit",
     # Core verified inspection and projection operations
     "inspect", "observe", "compare", "hypothesize", "localize", "peek",
     "intervene", "evaluate", "confirm", "poke", "poke-weight", "diff", "rollback",
@@ -117,6 +117,7 @@ METADATA = {
 
 # Strict argument contracts for the 0.9 flow and key write / evaluation steps.
 STEP_ARG_SCHEMAS = {
+    "pardes_audit": {"required": {"file", "out"}, "allowed": {"file", "out"}},
     "gate_matrix": {"required": {"file", "out"}, "allowed": {"file", "out"}},
     "balanced_steer": {"required": {"left", "right", "out", "model_hint"}, "allowed": {"left", "right", "out", "model_hint"}},
     "world_scope": {"required": {"file", "world", "out"}, "allowed": {"file", "world", "out"}},
@@ -335,7 +336,7 @@ def run_exit_code(results) -> int:
 # 3) STUB_OPS devuelven "stub_result" (no verifiable causal claim).
 # ==============================================================================
 READ_ONLY_OPS = {
-    "balanced_steer", "world_scope", "vessel_cap", "gate_matrix",
+    "balanced_steer", "world_scope", "vessel_cap", "gate_matrix", "pardes_audit",
     "peek", "semantic_areas", "semantic-areas", "semantic_map", "semantic-map",
     "diff", "compare", "evaluate",
     "architectural_drift", "drift_profile", "spectral_delta", "semantic_delta", "ssm_dynamics_diff",
@@ -987,6 +988,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "select_candidate": "history candidate selection",
         # WSP-Lang 0.2
         "gate_matrix": "pairwise compact LoRA Gram geometry; no behavioral certification",
+        "pardes_audit": "audit pinned report criteria at four levels; never authorize weight writes",
         "balanced_steer": "project a control vector away from a protected direction; no behavioral certification",
         "world_scope": "resolve relative decoder depth quartile from model config",
         "vessel_cap": "select among measured dose candidates under worst-row KL and norm budgets",
