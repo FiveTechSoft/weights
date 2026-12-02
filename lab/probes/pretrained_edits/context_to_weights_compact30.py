@@ -14,6 +14,7 @@ from lab.probes.pretrained_edits import context_to_weights_c6_head as dense
 from lab.probes.pretrained_edits import context_to_weights_c7 as cumulative
 from lab.probes.pretrained_edits import context_to_weights_c7_compact as small
 from lab.probes.pretrained_edits import context_to_weights_compact_address as address
+from lab.probes.pretrained_edits import compact30_portable_replay as portable
 
 
 def read(path):
@@ -24,7 +25,7 @@ def count(tensors):
     return sum(t.numel() for t in tensors.values())
 
 
-def run(prior,compact10,output):
+def run(prior,compact10,c6dir,output):
     from safetensors.torch import load_file,save_file
     from engine.repair_patch import model_id
     m.setup()
@@ -139,39 +140,17 @@ def run(prior,compact10,output):
         root,_,model=small.load_base()
         if m.state_hash(model)!=state:
             raise RuntimeError("replay base state mismatch")
-        hashes=read(stage/"hashes.json")
-        if set(hashes)!={r["id"] for r in rows}:
-            raise ValueError("prior hash cohort mismatch")
-        comparisons=[]
-        metrics={arm:{"learning":0,"fresh":0} for arm in ("A","B")}
-        with torch.inference_mode():
-            for i,r in enumerate(rows):
-                x,rel,base,_=small.features(model,r["bare"])
-                scores,active=dense.apply_head(x,rel,base,reference)
-                chosen=int(active[0].argmax()) if active.any() else None
-                original=hashes[r["id"]]
-                if (chosen!=original["active"] or not torch.equal(active[0],raw["active"][i])
-                        or not torch.equal(base[0],raw["base"][i])
-                        or m.tensor_sha(base[0])!=original["logits"]["base"]):
-                    raise RuntimeError("base/address replay mismatch")
-                for arm in small.ARMS:
-                    if m.tensor_sha(scores[arm][0])!=original["logits"][arm]:
-                        raise RuntimeError("dense frozen replay mismatch: "+r["id"])
-                    if chosen is None and not torch.equal(raw[arm][i],raw["base"][i]):
-                        raise RuntimeError("inactive output changed")
-                    comparisons.append(dict(arm=arm,id=r["id"],**m.compare_logits(scores[arm][0],raw[arm][i])))
-                if r.get("batch") and r["family"] in ("learning","fresh"):
-                    for arm in ("A","B"):
-                        metrics[arm][r["family"]]+=int(raw[arm][i].argmax())==r["labels"][arm]
+        audit=portable.replay(model,prior,c6dir,rows,raw,p,reference)
         if m.state_hash(model)!=state or model_id(root)!=m.MODEL_SHA:
             raise RuntimeError("replay source changed")
         raw_path.unlink()
-        equivalent=len(comparisons)==1445 and all(c["passed"] for c in comparisons)
-        supported=equivalent and ratio>=100 and single_ratio>=100
-        report.update(status="COMPACT30_SUPPORTED" if supported else "COMPACT30_NOT_SUPPORTED",
-                      full_logit_equivalence=equivalent,comparisons=len(comparisons),
-                      max_abs=max(c["max_abs"] for c in comparisons),new_metrics=metrics,
-                      dense_hash_replay=True,cold_base_exact=True,source_unchanged=True,state_unchanged=True)
+        comparisons=audit.pop("comparisons")
+        supported=all(audit["conditions"].values()) and ratio>=100 and single_ratio>=100
+        strict=supported and audit["historical_hash_exact"]
+        report.update(status="COMPACT30_PORTABLE_SUPPORTED" if supported else "COMPACT30_PORTABLE_NOT_SUPPORTED",
+                      historical_strict_status="COMPACT30_SUPPORTED" if strict else "COMPACT30_NOT_SUPPORTED",
+                      comparisons=len(comparisons),portable_audit=audit,
+                      source_unchanged=True,state_unchanged=True)
         m.write(output/"comparisons.json",comparisons)
         m.write(output/"report.json",report)
         print("C2W_COMPACT30_RESULT",json.dumps(report,sort_keys=True),flush=True)
@@ -185,6 +164,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prior",type=Path,required=True)
     parser.add_argument("--compact10",type=Path,required=True)
+    parser.add_argument("--c6",type=Path,required=True)
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
-    run(args.prior,args.compact10,args.out)
+    run(args.prior,args.compact10,args.c6,args.out)
