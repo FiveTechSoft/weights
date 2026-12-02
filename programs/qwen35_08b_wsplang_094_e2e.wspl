@@ -1,0 +1,12 @@
+experiment qwen35_08b_wsplang_094_e2e:
+    model: hf_cache/qwen35-08b-hf
+    hypothesis: Sparse column probing on Qwen3.5-0.8B layer 15 down_proj, orthogonal patch composition of overlapping column edits, and provenance-verified Q6_K GGUF export execute end-to-end under forbid_stubs=true and reduce pairwise cosine interference from ~0.7071 to 0.0.
+    budgets:
+        allow_write = true
+        forbid_stubs = true
+    steps:
+        step probe_columns model=hf_cache/qwen35-08b-hf tensor=model.language_model.layers.15.mlp.down_proj.weight direction=data/exp8_L15_u.npy top_k=4 alpha=0.15 mode=add placebo_seed=42 out=lab/runs/wsplang_094_e2e/probe_L15
+        step edit_column model=hf_cache/qwen35-08b-hf tensor=model.language_model.layers.15.mlp.down_proj.weight column=1155,318 direction=data/exp8_L15_u.npy alpha=0.10 mode=add placebo=true placebo_seed=101 out=lab/runs/wsplang_094_e2e/edit_top2
+        step compose_patches patches=lab/runs/wsplang_094_e2e/probe_L15/candidate_01_1155/edit.weightpatch.json,lab/runs/wsplang_094_e2e/edit_top2/edit.weightpatch.json mode=sum out=lab/runs/wsplang_094_e2e/composed_sum
+        step compose_patches patches=lab/runs/wsplang_094_e2e/probe_L15/candidate_01_1155/edit.weightpatch.json,lab/runs/wsplang_094_e2e/edit_top2/edit.weightpatch.json mode=orthogonal out=lab/runs/wsplang_094_e2e/composed_ortho
+        step materialize_candidates patch=lab/runs/wsplang_094_e2e/composed_ortho/composed.weightpatch.json base_gguf=hf_cache/qwen35-08b-gguf/Qwen_Qwen3.5-0.8B-Q6_K.gguf out=lab/runs/wsplang_094_e2e/materialized_gguf
