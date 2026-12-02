@@ -179,10 +179,10 @@ STEP_ARG_SCHEMAS = {
     "cross_project": {"required": {"rosetta", "vector"}, "allowed": {"out", "rosetta", "vector"}},
     "contrast_vector": {"required": {"model", "pos", "neg", "out"}, "allowed": {
         "max_resp", "model", "neg", "out", "placebo", "pos"}},
-    "compile_control_vector": {"required": {"model", "vector", "out"}, "allowed": {
+    "compile_control_vector": {"required": set(), "allowed": {
         "base_gguf", "calib", "device", "heldout", "lam", "lora", "max_len",
         "model", "out", "placebo", "placebo_seed", "seed", "template", "vector"}},
-    "subspace_transfer": {"required": {"source", "basis", "out"}, "allowed": {
+    "subspace_transfer": {"required": set(), "allowed": {
         "alpha", "basis", "k", "norm_like", "out", "seed", "source", "tensors"}},
     "repair_columns": {"required": {"spec", "out"}, "allowed": {"spec", "out"}},
     "compose_verified": {"required": {"spec", "out"}, "allowed": {"spec", "out"}},
