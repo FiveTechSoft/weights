@@ -117,7 +117,7 @@ METADATA = {
 
 # Strict argument contracts for the 0.9 flow and key write / evaluation steps.
 STEP_ARG_SCHEMAS = {
-    "pardes_audit": {"required": {"file", "out"}, "allowed": {"file", "out"}},
+    "pardes_audit": {"required": {"file", "out"}, "allowed": {"file", "out", "policy_sha256"}},
     "gate_matrix": {"required": {"file", "out"}, "allowed": {"file", "out"}},
     "balanced_steer": {"required": {"left", "right", "out", "model_hint"}, "allowed": {"left", "right", "out", "model_hint"}},
     "world_scope": {"required": {"file", "world", "out"}, "allowed": {"file", "world", "out"}},
@@ -518,6 +518,9 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
     if op == "world_scope":
         if named.get("world") not in ("asiyah", "yetzirah", "beriah", "atzilut"):
             errors.append("world_scope: invalid world")
+    elif op == "pardes_audit":
+        if "policy_sha256" in named and not re.fullmatch(r"[0-9a-f]{64}", named["policy_sha256"]):
+            errors.append("pardes_audit: policy_sha256 must be a lowercase SHA256 digest")
     elif op == "vessel_cap":
         for key in ("max_kl", "max_ratio"):
             try:
@@ -1799,6 +1802,8 @@ def execute_plan_v4(
             last_res["error"] = f"{op}: {key} is false"
         if op in ("repair_columns", "compile_parity", "compose_verified", "compile_affine_mod") and run_exit_code([last_res]):
             break  # A dependent step must never consume a stale artifact after a rejected gate.
+        if op == "pardes_audit" and run_exit_code([last_res]):
+            ctx.guard_stop = f"pardes_audit failed ({last_res['status']})"
         if failure_policy == "stop" and last_res.get("status") in {"error", "security_rejection", "assertion_failed", "guard_failed"}:
             failure_stop = f"{op} failed ({last_res['status']})"
 
