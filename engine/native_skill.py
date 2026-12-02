@@ -7,6 +7,7 @@ import torch
 import torch.nn.functional as F
 
 from engine.pretrained_decoder import Decoder
+from engine.preserving import compile_preserving
 from engine.repair_bundle import write_bundle
 from engine import repair_patch
 from engine.verified_model import Examples, distinct, read_json
@@ -143,8 +144,23 @@ def proposals(rt, cache, screen, ordered, cfg, law):
     directions = rt.head.weight[torch.tensor(words, device=rt.device)].float().cpu()
     directions = F.normalize(directions, dim=1)
     amplitude = cache["residual"].norm(dim=1).median().item()
+    preserving_fit = cfg.get("preserving_fit", False)
+    if preserving_fit and not cfg.get("domain_gate", False):
+        raise ValueError("preserving_fit requires domain_gate")
     for penalty in (0.0001, 0.01, 0.1):
-        fitted = ridge(design, wanted, penalty)
+        diagnostics = {}
+        if preserving_fit:
+            # Fit every detector and the constant-like feature on discovery,
+            # while forcing their response to zero on screening controls.
+            # This protects added activations, not the removed original units;
+            # full-model behavioral gates remain mandatory.
+            strength_ridge = penalty * x.square().sum(dim=1).mean().clamp_min(1e-9).item()
+            fit, diagnostics = compile_preserving(
+                x.numpy(), wanted[:len(x)].numpy(), neg.numpy(), ridge=strength_ridge
+            )
+            fitted = torch.from_numpy(fit)
+        else:
+            fitted = ridge(design, wanted, penalty)
         const = fitted[:, -1]
         for cutoff in (1.15, 1.35, 1.55) if law else (0.45, 0.7, 0.9):
             scores = (
@@ -161,7 +177,7 @@ def proposals(rt, cache, screen, ordered, cfg, law):
                 down = strength * amplitude * directions.T / (24 * (2 - cutoff if law else 1 - cutoff))
                 yield (
                     [v.to(rt.dtype).float() for v in (gate, up, down)],
-                    dict(ridge=penalty, cutoff=cutoff, strength=strength),
+                    dict(ridge=penalty, cutoff=cutoff, strength=strength, **diagnostics),
                 )
 
 
