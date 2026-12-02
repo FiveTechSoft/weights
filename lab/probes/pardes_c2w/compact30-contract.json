@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "intent": "Replay the 30-fact compact single-world extension",
+  "scope": "Retrospective fixed C7 cohort; next-token inference only; not native surgery or fresh generalization.",
+  "reports": {
+    "compact": {
+      "file": "compact.json",
+      "sha256": "d8c9eedbb755d2a3f1953387d8d6eee9b6377288d8b7bf12252011404e9a2c9e"
+    },
+    "runtime": {
+      "file": "runtime.json",
+      "sha256": "3a2a22173dc6300f12b006efa14a8f4d4ad1e8de35e69b8dad3d46ba95ef67d7"
+    }
+  },
+  "levels": {
+    "letter": [
+      {
+        "id": "checkpoint",
+        "report": "compact",
+        "path": [
+          "single_sha256"
+        ],
+        "op": "eq",
+        "value": "305114e6b5889f5ba00adbfae4ac4446f10d12679835aa0f852583a4e582eff8"
+      },
+      {
+        "id": "runtime_checkpoint",
+        "report": "runtime",
+        "path": [
+          "memory_sha256"
+        ],
+        "op": "eq",
+        "value": "305114e6b5889f5ba00adbfae4ac4446f10d12679835aa0f852583a4e582eff8"
+      },
+      {
+        "id": "historical_hash",
+        "report": "compact",
+        "path": [
+          "portable_audit",
+          "historical_hash_exact"
+        ],
+        "op": "eq",
+        "value": true
+      }
+    ],
+    "allegory": [
+      {
+        "id": "comparisons",
+        "report": "compact",
+        "path": [
+          "comparisons"
+        ],
+        "op": "eq",
+        "value": 1445
+      },
+      {
+        "id": "equivalence",
+        "report": "compact",
+        "path": [
+          "portable_audit",
+          "conditions",
+          "full_logit_equivalence"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "compression",
+        "report": "compact",
+        "path": [
+          "single_parameter_ratio"
+        ],
+        "op": "ge",
+        "value": 100
+      }
+    ],
+    "moral": [
+      {
+        "id": "source",
+        "report": "runtime",
+        "path": [
+          "source_unchanged"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "native_write",
+        "report": "runtime",
+        "path": [
+          "weights_written"
+        ],
+        "op": "eq",
+        "value": false
+      },
+      {
+        "id": "inactive_exact",
+        "report": "compact",
+        "path": [
+          "portable_audit",
+          "cold_inactive_mismatches"
+        ],
+        "op": "eq",
+        "value": 0
+      },
+      {
+        "id": "unchanged_weights",
+        "report": "compact",
+        "path": [
+          "base_weights_edited"
+        ],
+        "op": "eq",
+        "value": false
+      }
+    ],
+    "anagogy": [
+      {
+        "id": "facts",
+        "report": "compact",
+        "path": [
+          "facts"
+        ],
+        "op": "eq",
+        "value": 30
+      },
+      {
+        "id": "original_gates",
+        "report": "compact",
+        "path": [
+          "portable_audit",
+          "conditions",
+          "c7_gates"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "rows",
+        "report": "runtime",
+        "path": [
+          "rows"
+        ],
+        "op": "eq",
+        "value": 289
+      },
+      {
+        "id": "exact",
+        "report": "runtime",
+        "path": [
+          "exact"
+        ],
+        "op": "eq",
+        "value": 289
+      },
+      {
+        "id": "status",
+        "report": "runtime",
+        "path": [
+          "status"
+        ],
+        "op": "eq",
+        "value": "COMPACT_RUNTIME_SUPPORTED"
+      }
+    ]
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "intent": "Recover a causal layer-8 vector from context without backward optimization",
+  "scope": "Retrospective C2W transport development cohort; oracle only; no native write or sealed confirmation.",
+  "reports": {
+    "transport": {
+      "file": "transport.json",
+      "sha256": "4cd2f889bce0ac2b34c51dd222aa60ee55b5c69c465004a989f69957a1446bde"
+    }
+  },
+  "levels": {
+    "letter": [
+      {
+        "id": "phase",
+        "report": "transport",
+        "path": [
+          "phase"
+        ],
+        "op": "eq",
+        "value": "complete"
+      },
+      {
+        "id": "source",
+        "report": "transport",
+        "path": [
+          "source_unchanged"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "state",
+        "report": "transport",
+        "path": [
+          "state_unchanged"
+        ],
+        "op": "eq",
+        "value": true
+      }
+    ],
+    "allegory": [
+      {
+        "id": "rank",
+        "report": "transport",
+        "path": [
+          "basis_rank"
+        ],
+        "op": "ge",
+        "value": 24
+      },
+      {
+        "id": "A_margin",
+        "report": "transport",
+        "path": [
+          "gates",
+          "A_margin"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "B_margin",
+        "report": "transport",
+        "path": [
+          "gates",
+          "B_margin"
+        ],
+        "op": "eq",
+        "value": true
+      }
+    ],
+    "moral": [
+      {
+        "id": "writes",
+        "report": "transport",
+        "path": [
+          "weights_written"
+        ],
+        "op": "eq",
+        "value": false
+      },
+      {
+        "id": "gradient_steps",
+        "report": "transport",
+        "path": [
+          "gradient_steps"
+        ],
+        "op": "eq",
+        "value": 0
+      }
+    ],
+    "anagogy": [
+      {
+        "id": "A_fit",
+        "report": "transport",
+        "path": [
+          "gates",
+          "A_fit"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "A_unseen",
+        "report": "transport",
+        "path": [
+          "gates",
+          "A_unseen"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "A_vs_base",
+        "report": "transport",
+        "path": [
+          "gates",
+          "A_vs_base"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "A_vs_neutral",
+        "report": "transport",
+        "path": [
+          "gates",
+          "A_vs_neutral"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "A_vs_wrong",
+        "report": "transport",
+        "path": [
+          "gates",
+          "A_vs_wrong"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "A_vs_random",
+        "report": "transport",
+        "path": [
+          "gates",
+          "A_vs_random"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "B_fit",
+        "report": "transport",
+        "path": [
+          "gates",
+          "B_fit"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "B_unseen",
+        "report": "transport",
+        "path": [
+          "gates",
+          "B_unseen"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "B_vs_base",
+        "report": "transport",
+        "path": [
+          "gates",
+          "B_vs_base"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "B_vs_neutral",
+        "report": "transport",
+        "path": [
+          "gates",
+          "B_vs_neutral"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "B_vs_wrong",
+        "report": "transport",
+        "path": [
+          "gates",
+          "B_vs_wrong"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "B_vs_random",
+        "report": "transport",
+        "path": [
+          "gates",
+          "B_vs_random"
+        ],
+        "op": "eq",
+        "value": true
+      }
+    ]
+  }
+}
