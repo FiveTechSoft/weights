@@ -681,7 +681,7 @@ def cmd_edit(a):
         _p(f"  reescrito {nm}: {newbytes.__len__()} bytes")
     journal("edit", json.dumps({"out": str(out), "ops_count": len(prog["ops"])}, ensure_ascii=False))
     Path(str(out) + ".manifest.json").write_text(json.dumps({
-        "source": str(src), "source_fp": _fingerprint(src), "program": a.prog,
+        "source": str(src), "source_fp": _fingerprint(src), "source_sha256": _sha256_full(src), "program": a.prog,
         "output_sha256": _sha256_full(out),
         "ops": [{k: v for k, v in op.items() if k in ("type", "tensor", "axis", "mask", "k", "target_frac", "alpha", "mix", "scale", "vec_file", "key", "cols_key", "value", "glob", "signed_seed")} for op in prog["ops"]],
         "edited_weights_note": "ver wsp diff -frac 0.002",

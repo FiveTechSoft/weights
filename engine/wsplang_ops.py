@@ -39,11 +39,11 @@ from engine.wsplang import (
     check_behavioral_drift,
     check_new_file,
     check_report_path,
+    compute_geometric_bridge,
     compute_jepa_steer,
     compute_leace_projection,
     compute_memit_update,
     compute_permute_align,
-    compute_procrustes_alignment,
     compute_spectral_decomposition,
     compute_vicreg_metrics,
     generate_orthogonal_probe,
@@ -257,45 +257,84 @@ def _op_rosetta_align(ctx, op, positional, named, res):
     source_file = named.get('source', positional[0] if positional else None)
     target_file = named.get('target', positional[1] if len(positional) > 1 else None)
     out_file = named.get('out', 'data/rosetta_matrix.npz')
-    out_p = Path(out_file)
-    if not out_p.is_absolute():
-        out_p = ROOT / out_p
-    src_p = Path(source_file) if source_file else None
-    if src_p and (not src_p.is_absolute()):
-        src_p = ROOT / src_p
-    tgt_p = Path(target_file) if target_file else None
-    if tgt_p and (not tgt_p.is_absolute()):
-        tgt_p = ROOT / tgt_p
-    if src_p.suffix == '.npz' and tgt_p.suffix == '.npz':
-        data_src = np.load(src_p)
-        data_tgt = np.load(tgt_p)
-        k_s = list(data_src.keys())[0]
-        k_t = list(data_tgt.keys())[0]
-        E_s = torch.from_numpy(data_src[k_s]).float()
-        E_t = torch.from_numpy(data_tgt[k_t]).float()
-    else:
-        raise ValueError('rosetta_align currently requires anchor embedding .npz files or pre-extracted matrices')
-    T, mean_cos, ortho_err = compute_procrustes_alignment(E_s, E_t)
-    if ctx.allow_write:
+    src_p = _model_path(source_file) if source_file else None
+    tgt_p = _model_path(target_file) if target_file else None
+    if not src_p or not tgt_p or src_p.suffix != '.npz' or tgt_p.suffix != '.npz':
+        raise ValueError('rosetta_align requires source=<.npz> and target=<.npz> anchor matrices')
+    out_p = _model_path(out_file)
+    if out_p.resolve() in (src_p.resolve(), tgt_p.resolve()):
+        raise WriteGuardError(f'rosetta_align refuses to overwrite input anchor file: {out_p}')
+    data_src = np.load(src_p)
+    data_tgt = np.load(tgt_p)
+    k_s = list(data_src.keys())[0]
+    k_t = list(data_tgt.keys())[0]
+    E_s = torch.from_numpy(data_src[k_s]).float()
+    E_t = torch.from_numpy(data_tgt[k_t]).float()
+
+    method = str(named.get('method', 'procrustes')).strip().lower()
+    reg_lambda = float(named.get('reg_lambda', named.get('lambda', 1e-2)))
+    holdout_frac = float(named.get('holdout', 0.2))
+    placebo_seed = int(named.get('placebo_seed', 42))
+    bridge = compute_geometric_bridge(
+        E_s, E_t, method=method, reg_lambda=reg_lambda,
+        holdout_frac=holdout_frac, placebo_seed=placebo_seed,
+    )
+    T = bridge['T']
+    T_placebo = bridge['T_placebo']
+    mean_cos = bridge['holdout_mean_cosine'] if bridge['holdout_mean_cosine'] is not None else bridge['train_mean_cosine']
+    ortho_err = bridge['semi_orthogonality_error']
+    wrote = bool(ctx.allow_write and not ctx.dry_run)
+    if wrote:
         out_p.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(out_p, T=T.numpy(), mean_cos=mean_cos, ortho_err=ortho_err, d_source=E_s.shape[1], d_target=E_t.shape[1])
-    res['execution_state'] = 'executed' if ctx.allow_write else 'simulated'
-    res['result'] = {'source': str(src_p), 'target': str(tgt_p), 'd_source': E_s.shape[1], 'd_target': E_t.shape[1], 'mean_anchor_cosine': round(mean_cos, 4), 'semi_orthogonality_error': round(ortho_err, 6), 'rosetta_matrix_out': str(out_p.relative_to(ROOT)) if ctx.allow_write and out_p.is_relative_to(ROOT) else str(out_p)}
+        np.savez_compressed(
+            out_p,
+            T=T.numpy(),
+            T_placebo=T_placebo.numpy(),
+            mean_cos=mean_cos,
+            ortho_err=ortho_err,
+            d_source=E_s.shape[1],
+            d_target=E_t.shape[1],
+        )
+    res['execution_state'] = 'executed' if wrote else 'simulated'
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+    res['result'] = {
+        'source': str(src_p),
+        'target': str(tgt_p),
+        'method': bridge['method'],
+        'reg_lambda': bridge['reg_lambda'],
+        'd_source': int(E_s.shape[1]),
+        'd_target': int(E_t.shape[1]),
+        'n_anchors': bridge['n_anchors'],
+        'n_train': bridge['n_train'],
+        'n_holdout': bridge['n_holdout'],
+        'mean_anchor_cosine': round(mean_cos, 4),
+        'train_mean_cosine': round(bridge['train_mean_cosine'], 4),
+        'holdout_mean_cosine': round(bridge['holdout_mean_cosine'], 4) if bridge['holdout_mean_cosine'] is not None else None,
+        'placebo_holdout_cosine': round(bridge['placebo_holdout_cosine'], 4) if bridge['placebo_holdout_cosine'] is not None else None,
+        'holdout_gain_over_placebo': round(bridge['holdout_gain_over_placebo'], 4) if bridge['holdout_gain_over_placebo'] is not None else None,
+        'holdout_r2': round(bridge['holdout_r2'], 4) if bridge['holdout_r2'] is not None else None,
+        'placebo_holdout_r2': round(bridge['placebo_holdout_r2'], 4) if bridge['placebo_holdout_r2'] is not None else None,
+        'beats_placebo': bridge['beats_placebo'],
+        'semi_orthogonality_error': round(ortho_err, 6),
+        'matrix_frobenius_norm': round(bridge['matrix_frobenius_norm'], 6),
+        'placebo_frobenius_norm': round(bridge['placebo_frobenius_norm'], 6),
+        'written_to_disk': wrote,
+        'rosetta_matrix_out': str(out_p.relative_to(ROOT)) if wrote and out_p.is_relative_to(ROOT) else str(out_p),
+    }
 
 
 def _op_cross_project(ctx, op, positional, named, res):
     vec_file = named.get('vector', positional[0] if positional else None)
     rosetta_file = named.get('rosetta', positional[1] if len(positional) > 1 else None)
     out_file = named.get('out', 'data/translated_vector.npz')
-    out_p = Path(out_file)
-    if not out_p.is_absolute():
-        out_p = ROOT / out_p
-    vec_p = Path(vec_file) if vec_file else None
-    if vec_p and (not vec_p.is_absolute()):
-        vec_p = ROOT / vec_p
-    ros_p = Path(rosetta_file) if rosetta_file else None
-    if ros_p and (not ros_p.is_absolute()):
-        ros_p = ROOT / ros_p
+    vec_p = _model_path(vec_file) if vec_file else None
+    ros_p = _model_path(rosetta_file) if rosetta_file else None
+    if not vec_p or not ros_p:
+        raise ValueError('cross_project requires vector=<path> and rosetta=<.npz>')
+    out_p = _model_path(out_file)
+    if out_p.resolve() in (vec_p.resolve(), ros_p.resolve()):
+        raise WriteGuardError(f'cross_project refuses to overwrite input file: {out_p}')
     u_raw = load_vector_numpy(vec_p)
     u_s = torch.from_numpy(u_raw).float()
     u_s = u_s / max(float(torch.norm(u_s).item()), 1e-12)
@@ -304,11 +343,14 @@ def _op_cross_project(ctx, op, positional, named, res):
     u_target = torch.matmul(T, u_s)
     proj_norm = float(torch.norm(u_target).item())
     u_target = u_target / max(proj_norm, 1e-12)
-    if ctx.allow_write:
+    wrote = bool(ctx.allow_write and not ctx.dry_run)
+    if wrote:
         out_p.parent.mkdir(parents=True, exist_ok=True)
         np.savez(out_p, u=u_target.numpy())
-    res['execution_state'] = 'executed' if ctx.allow_write else 'simulated'
-    res['result'] = {'source_vector': str(vec_p), 'source_dim': u_s.shape[0], 'target_dim': u_target.shape[0], 'projected_norm': round(proj_norm, 4), 'translated_vector_out': str(out_p.relative_to(ROOT)) if ctx.allow_write and out_p.is_relative_to(ROOT) else str(out_p)}
+    res['execution_state'] = 'executed' if wrote else 'simulated'
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+    res['result'] = {'source_vector': str(vec_p), 'source_dim': u_s.shape[0], 'target_dim': u_target.shape[0], 'projected_norm': round(proj_norm, 4), 'written_to_disk': wrote, 'translated_vector_out': str(out_p.relative_to(ROOT)) if wrote and out_p.is_relative_to(ROOT) else str(out_p)}
 
 
 def _op_init_architecture_arch(ctx, op, positional, named, res):
@@ -1868,26 +1910,63 @@ def _op_permute_align(ctx, op, positional, named, res):
 
 def _op_assert_behavioral_drift(ctx, op, positional, named, res):
     corpus_file = named.get('corpus', named.get('anchor_corpus', 'lab/data/corpus.txt'))
-    corpus_p = Path(corpus_file)
-    if not corpus_p.is_absolute():
-        corpus_p = ROOT / corpus_p
+    corpus_p = _model_path(corpus_file)
     max_drift = float(named.get('max_ppl_increase', named.get('max_drift', 1.3)))
     if not corpus_p.exists():
         corpus_text = 'Alice was quite silent for a minute, with her arms folded.' * 50
     else:
         corpus_text = corpus_p.read_text(encoding='utf-8', errors='replace')[:10000]
     from engine.nanowsp3_runtime import NanoWSP3
+    if named.get('model'):
+        ckpt_p = _model_path(named['model'])
+        if ckpt_p.is_dir():
+            ckpt_p = ckpt_p / 'model.safetensors'
+        if not ckpt_p.exists():
+            raise FileNotFoundError(f'assert_behavioral_drift model= does not exist: {ckpt_p}')
+    else:
+        ckpt_p = ctx.target_path if ctx.target_path.exists() and ctx.target_path.is_file() else ctx.target_path / 'model.safetensors'
+        if not ckpt_p.exists():
+            ckpt_p = ROOT / 'lab' / 'runs' / 'nanowsp3_pretrained.safetensors'
     eval_model = NanoWSP3()
-    ckpt_p = ctx.target_path if ctx.target_path.exists() and ctx.target_path.is_file() else ctx.target_path / 'model.safetensors'
-    if not ckpt_p.exists():
-        ckpt_p = ROOT / 'lab' / 'runs' / 'nanowsp3_pretrained.safetensors'
     if ckpt_p.exists():
         eval_model.load_checkpoint(ckpt_p)
     b_eval = check_behavioral_drift(eval_model, corpus_text, max_ppl_increase_ratio=max_drift)
-    ppl = b_eval.get('ppl', 3.0)
-    pass_drift = bool(ppl < 50.0)
-    res['execution_state'] = 'simulated'
-    res['result'] = {'rule': "Behavioral Integrity Guard (Borth et al., 'Structure Is Not Enough')", 'corpus_evaluated': str(corpus_p.name), 'measured_perplexity': ppl, 'max_allowed_ppl_ratio': max_drift, 'behavioral_drift_pass': pass_drift, 'verdict': 'PASSES' if pass_drift else 'VIOLATION'}
+    if b_eval.get('status') == 'skipped':
+        raise ValueError(f"assert_behavioral_drift: {b_eval.get('reason', 'corpus too short')}")
+    ppl = float(b_eval['ppl'])
+
+    base_ppl = None
+    ppl_ratio = None
+    if named.get('base'):
+        base_p = _model_path(named['base'])
+        if base_p.is_dir():
+            base_p = base_p / 'model.safetensors'
+        if not base_p.exists():
+            raise FileNotFoundError(f'assert_behavioral_drift base= does not exist: {base_p}')
+        base_model = NanoWSP3()
+        base_model.load_checkpoint(base_p)
+        base_eval = check_behavioral_drift(base_model, corpus_text, max_ppl_increase_ratio=max_drift)
+        base_ppl = float(base_eval['ppl'])
+        ppl_ratio = round(ppl / max(base_ppl, 1e-12), 6)
+        pass_drift = bool(ppl_ratio <= max_drift)
+        mode = 'paired_ratio'
+    else:
+        max_ceiling = float(named.get('max_ppl', 50.0))
+        pass_drift = bool(ppl < max_ceiling)
+        mode = 'unpaired_absolute_ceiling'
+
+    res['execution_state'] = 'executed' if ckpt_p.exists() else 'simulated'
+    res['result'] = {
+        'rule': "Behavioral Integrity Guard (Borth et al., 'Structure Is Not Enough')",
+        'comparison_mode': mode,
+        'corpus_evaluated': str(corpus_p.name),
+        'base_perplexity': base_ppl,
+        'measured_perplexity': ppl,
+        'ppl_ratio': ppl_ratio,
+        'max_allowed_ppl_ratio': max_drift,
+        'behavioral_drift_pass': pass_drift,
+        'verdict': 'PASSES' if pass_drift else 'VIOLATION',
+    }
 
 
 def _op_imprint_corpus(ctx, op, positional, named, res):
@@ -2165,6 +2244,24 @@ def _op_evaluate_candidate(ctx, op, positional, named, res):
         res['error'] = '; '.join(gate.get('reasons') or ['sealed gate failed'])
 
 
+def _op_materialize_candidates(ctx, op, positional, named, res):
+    from engine import wsplang_materialize as wm
+    for key in ('candidates', 'base_gguf', 'out'):
+        if not named.get(key):
+            raise ValueError('materialize_candidates needs candidates=<candidates.json> base_gguf=<base.gguf> out=<new dir>')
+    ids = [x.strip() for x in str(named['ids']).split(',') if x.strip()] if named.get('ids') else None
+    limit = int(named['limit']) if named.get('limit') else None
+    wrote = bool(ctx.allow_write and not ctx.dry_run)
+    report = wm.materialize_candidates(
+        _model_path(named['candidates']), _model_path(named['base_gguf']), _model_path(named['out']),
+        ids=ids, limit=limit, write=wrote, root=ROOT,
+    )
+    res['result'] = report
+    res['execution_state'] = 'executed' if wrote else 'simulated'
+    if not wrote:
+        res['status'] = 'simulated'
+
+
 # Ops declared in the grammar (OPS_ALLOWED) but NOT executed by this dispatch.
 # Each maps to the reason the op is skipped. Inspection/protocol steps are recorded
 # in the plan and manifest and never modify weights; weight-editing steps travel
@@ -2315,6 +2412,8 @@ def dispatch(ctx, op, positional, named, res):
         return _op_freeze_evaluation(ctx, op, positional, named, res)
     elif op == 'evaluate_candidate':
         return _op_evaluate_candidate(ctx, op, positional, named, res)
+    elif op == 'materialize_candidates':
+        return _op_materialize_candidates(ctx, op, positional, named, res)
     else:
         reason = SKIPPED_OPS.get(op)
         res["status"] = f"skipped (non-interactive op: {reason})" if reason else "skipped (non-interactive op)"

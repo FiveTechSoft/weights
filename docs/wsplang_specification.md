@@ -1,6 +1,6 @@
 # WSP-Lang: Declarative Language Specification for Weight-Space Programming
 
-**Version:** 0.9.0 (= `engine/wsplang.py` `__version__`; this file is the base text, the per-version additions are in `docs/wsplang_0.2_spec.md` ... `docs/wsplang_0.9_spec.md`, and §5.0 lists every op the runtime accepts)  
+**Version:** 0.9.1 (= `engine/wsplang.py` `__version__`; this file is the base text, the per-version additions are in `docs/wsplang_0.2_spec.md` ... `docs/wsplang_0.9_spec.md`, and §5.0 lists every op the runtime accepts)  
 **Status:** Living Specification  
 **Authors:** FiveTechSoft Engineering & Research Team  
 **Repository:** [github.com/FiveTechSoft/weights](https://github.com/FiveTechSoft/weights)  
@@ -162,6 +162,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `layer_envelope` | writes weights | `wsplang_multilayer_envelope_spec.md` |
 | `leace_erase` | stub | `wsplang_0.5_spec.md` |
 | `list_patches` | read / report | `wsplang_0.8_spec.md` |
+| `materialize_candidates` | writes weights | `wsplang_0.9_spec.md` |
 | `memit_imprint` | writes weights | `wsplang_0.5_spec.md` |
 | `model_report` | read / report | this file |
 | `adapter_report` | read / report | this file |
