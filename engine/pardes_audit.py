@@ -119,12 +119,28 @@ def _compare(actual, op, expected):
     return actual >= expected if op == "ge" else actual <= expected
 
 
-def audit(path):
-    return audit_contract(*read_contract(path))
+def policy_digest(spec):
+    """Bind the intended criteria independently of not-yet-produced report bytes."""
+    policy = dict(spec, reports={k: {"file": v["file"]} for k, v in spec["reports"].items()})
+    return _sha(json.dumps(policy, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                           allow_nan=False).encode("ascii"))
 
 
-def audit_contract(spec, paths, contract_sha):
+def verify_policy(spec, expected=None):
+    actual = policy_digest(spec)
+    if expected is not None and (not isinstance(expected, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", expected) or actual != expected):
+        raise ValueError("intent policy digest mismatch")
+    return actual
+
+
+def audit(path, *, expected_policy_sha256=None):
+    return audit_contract(*read_contract(path), expected_policy_sha256=expected_policy_sha256)
+
+
+def audit_contract(spec, paths, contract_sha, *, expected_policy_sha256=None):
     """Use exactly the contract snapshot whose report paths were validated."""
+    policy_sha = verify_policy(spec, expected_policy_sha256)
     evidence, provenance, errors = {}, {}, {}
     for name, file in paths.items():
         expected = spec["reports"][name]["sha256"]
@@ -157,6 +173,7 @@ def audit_contract(spec, paths, contract_sha):
     verdict = _verdict(list(levels.values()))
     return dict(status=verdict, contract_sha256=contract_sha, intent=spec["intent"],
                 scope=spec["scope"], evidence=provenance, levels=levels,
+                policy_sha256=policy_sha, policy_pin_verified=expected_policy_sha256 is not None,
                 weights_written=False, patch_authorized=False, behavior_certified=False,
                 interpretation="pinned report criteria only; evaluator provenance, chronology and generalization not certified")
 
