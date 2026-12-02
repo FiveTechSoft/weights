@@ -27,8 +27,9 @@ def _run_wspl(text: str, *, model_arg=None):
     return prog, steps, errors + feas_errors, feas_warnings, plan
 
 
-def test_version_is_093():
-    assert wsplang.__version__ == "0.9.3"
+def test_version_is_at_least_093():
+    parts = tuple(int(x) for x in wsplang.__version__.split(".")[:3])
+    assert parts >= (0, 9, 3)
 
 
 def test_declarative_op_handlers_exact_set_and_init_arch_routing(tmp_path):
@@ -162,7 +163,7 @@ def test_cli_dry_run_records_elapsed_seconds(tmp_path):
         assert proc_run.returncode == 0, proc_run.stderr + proc_run.stdout
         assert manif.is_file()
         data = json.loads(manif.read_text(encoding="utf-8"))
-        assert data["wsplang_version"] == "0.9.3"
+        assert data["wsplang_version"] == wsplang.__version__
         assert "compute_summary" in data
         cs = data["compute_summary"]
         assert cs["steps_total"] == 1

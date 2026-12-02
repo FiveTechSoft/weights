@@ -16,7 +16,7 @@ import numpy as np
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 
-__version__ = "0.9.3"
+__version__ = "0.9.4"
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -172,6 +172,33 @@ STEP_ARG_SCHEMAS = {
     "compile_knowledge": {"required": {"model", "spec", "out"}, "allowed": {
         "device", "dtype", "include_placebo", "lam", "layers", "lr", "max_preserve_frac",
         "model", "out", "seed", "spec", "steps", "variance_keep", "verify_cold_reload"}},
+    "imprint_corpus": {"required": set(), "allowed": {
+        "audit", "domain", "eta", "facts", "layer", "model", "out", "probe", "reg_lambda"}},
+    "rosetta_align": {"required": set(), "allowed": {
+        "holdout", "lambda", "method", "out", "placebo_seed", "reg_lambda", "source", "target"}},
+    "cross_project": {"required": {"rosetta", "vector"}, "allowed": {"out", "rosetta", "vector"}},
+    "contrast_vector": {"required": {"model", "pos", "neg", "out"}, "allowed": {
+        "max_resp", "model", "neg", "out", "placebo", "pos"}},
+    "compile_control_vector": {"required": set(), "allowed": {
+        "base_gguf", "calib", "device", "heldout", "lam", "lora", "max_len",
+        "model", "out", "placebo", "placebo_seed", "seed", "template", "vector"}},
+    "subspace_transfer": {"required": set(), "allowed": {
+        "alpha", "basis", "k", "norm_like", "out", "seed", "source", "tensors"}},
+    "repair_columns": {"required": {"spec", "out"}, "allowed": {"spec", "out"}},
+    "compose_verified": {"required": {"spec", "out"}, "allowed": {"spec", "out"}},
+    "compile_parity": {"required": {"spec", "out"}, "allowed": {"spec", "out"}},
+    "compile_affine_mod": {"required": {"spec", "out"}, "allowed": {"spec", "out"}},
+    "list_patches": {"required": set(), "allowed": {"session"}},
+    "commit_manifest": {"required": set(), "allowed": {"session", "name", "include_patches"}},
+    "bench_table": {"required": set(), "allowed": {"add", "add_compare", "index", "model", "out"}},
+    "spectral_audit": {"required": set(), "allow_positional": True, "allowed": {
+        "alpha", "assert_davis_kahan", "assert_gap", "key", "model", "q", "tensor", "top_cols", "vector"}},
+    "assert_weyl": {"required": set(), "allow_positional": True, "allowed": {
+        "alpha", "key", "q", "tensor", "tolerance", "top_cols", "vector"}},
+    "assert_davis_kahan": {"required": set(), "allow_positional": True, "allowed": {
+        "alpha", "key", "max_angle_deg", "tensor", "top_cols", "vector"}},
+    "assert_orthogonal_preservation": {"required": set(), "allow_positional": True, "allowed": {
+        "key", "tensor", "vector"}},
 }
 
 class WriteGuardError(ValueError):
@@ -475,7 +502,7 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
         return []
     errors = []
     positional, named = parse_named_args(arg_string)
-    if positional:
+    if positional and not schema.get("allow_positional", False):
         errors.append(f"step {op}: positional arguments are not allowed; use key=value")
     missing = sorted(schema["required"] - set(named))
     if missing:
@@ -619,6 +646,27 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
                         raise ValueError
                 except ValueError:
                     errors.append(f"step evaluate_candidate: {key} must be a positive integer")
+    elif op == "rosetta_align":
+        if named.get("method") and named["method"] not in ("procrustes", "ridge"):
+            errors.append("step rosetta_align: method must be procrustes or ridge")
+        if "holdout" in named:
+            try:
+                hf = float(named["holdout"])
+                if not math.isfinite(hf) or hf < 0.0 or hf >= 0.8:
+                    raise ValueError
+            except ValueError:
+                errors.append("step rosetta_align: holdout must be in [0.0, 0.8)")
+        for key in ("reg_lambda", "lambda"):
+            if key in named:
+                try:
+                    lv = float(named[key])
+                    if not math.isfinite(lv) or lv <= 0.0:
+                        raise ValueError
+                except ValueError:
+                    errors.append(f"step rosetta_align: {key} must be a positive finite number")
+    elif op == "imprint_corpus":
+        if named.get("audit") and str(named["audit"]).lower() not in ("none", "leave_one_out", "loo"):
+            errors.append("step imprint_corpus: audit must be none, leave_one_out, or loo")
     return errors
 
 
@@ -1765,6 +1813,75 @@ def execute_plan_v4(
 execute_plan_v3 = execute_plan_v4
 execute_plan_v2 = execute_plan_v4
 execute_plan = execute_plan_v4
+
+
+def run_program_text(
+    source: str,
+    *,
+    mode: str = "check",
+    model: Optional[str] = None,
+    out_dir: Optional[str] = None,
+    forbid_stubs: bool = True,
+) -> Dict[str, Any]:
+    """Canonical programmatic entrypoint for validating, planning, simulating, or running WSP-Lang source.
+
+    Enforces ``forbid_stubs=True`` by default (unless the program sets ``allow_stubs = true``
+    or the caller passes ``forbid_stubs=False``), and always attaches ``compute_summary``
+    and ``exit_code`` when steps are executed.
+    """
+    if mode not in ("check", "plan", "dry-run", "run"):
+        raise ValueError(f"unsupported mode {mode!r}; expected check, plan, dry-run, or run")
+
+    prog = parse_args_lines(source)
+    if forbid_stubs:
+        budget_lines = list(prog.get("budgets", []))
+        has_forbid = any(
+            "=" in line and line.split("=", 1)[0].strip() == "forbid_stubs"
+            for _, line in budget_lines
+        )
+        if not has_forbid:
+            budget_lines.append((4, "forbid_stubs = true"))
+            prog["budgets"] = budget_lines
+
+    steps, errors = validate(prog)
+    feas_errors, feas_warnings = check_feasibility(prog, steps, model)
+    all_errors = errors + feas_errors
+    plan = plan_run(prog, steps)
+
+    result: Dict[str, Any] = {
+        "wsplang_version": __version__,
+        "mode": mode,
+        "validated": len(all_errors) == 0,
+        "errors": all_errors,
+        "warnings": feas_warnings,
+        "plan": plan,
+        "steps_count": len(plan.get("pasos", [])),
+    }
+
+    if mode == "check":
+        result["exit_code"] = 0 if not all_errors else 1
+        return result
+    if mode == "plan":
+        result["exit_code"] = 0 if not all_errors else 1
+        return result
+
+    if all_errors:
+        result["steps"] = []
+        result["compute_summary"] = summarize_compute([])
+        result["exit_code"] = 1
+        return result
+
+    exec_results = execute_plan_v4(
+        plan,
+        prog,
+        model_path=model,
+        out_dir=out_dir,
+        dry_run=(mode == "dry-run"),
+    )
+    result["steps"] = exec_results
+    result["compute_summary"] = summarize_compute(exec_results)
+    result["exit_code"] = run_exit_code(exec_results)
+    return result
 
 
 # ==============================================================================
