@@ -198,6 +198,9 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `compose_verified` | writes weights | [verified operations](verified_edits.md) |
 | `compile_parity` | writes weights | [verified operations](verified_edits.md) |
 | `compile_affine_mod` | writes weights | [pretrained decoder edits](pretrained_edits.md) |
+| `balanced_steer` | read / report | [balanced governance](balanced_governance.md) |
+| `vessel_cap` | read / report | [balanced governance](balanced_governance.md) |
+| `world_scope` | read / report | [balanced governance](balanced_governance.md) |
 <!-- ops:end -->
 
 ### 5.1. `step semantic_map`
