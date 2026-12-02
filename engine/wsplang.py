@@ -116,9 +116,9 @@ METADATA = {
 
 # Strict argument contracts for the 0.9 flow and key write / evaluation steps.
 STEP_ARG_SCHEMAS = {
+    "gate_matrix": {"required": {"file", "out"}, "allowed": {"file", "out"}},
     "balanced_steer": {"required": {"left", "right", "out", "model_hint"}, "allowed": {"left", "right", "out", "model_hint"}},
     "world_scope": {"required": {"file", "world", "out"}, "allowed": {"file", "world", "out"}},
-    "gate_matrix": {"required": {"file", "out"}, "allowed": {"file", "out"}},
     "vessel_cap": {"required": {"file", "max_kl", "max_ratio", "out"}, "allowed": {"file", "max_kl", "max_ratio", "out"}},
     "rank_candidates": {"required": {"file", "out"}, "allowed": {"file", "out"}},
     "probe_columns": {"required": {"model", "tensor", "direction", "out"}, "allowed": {
@@ -874,9 +874,9 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "record": "journal + experimental manifest logging",
         "select_candidate": "history candidate selection",
         # WSP-Lang 0.2
+        "gate_matrix": "pairwise compact LoRA Gram geometry; no behavioral certification",
         "balanced_steer": "project a control vector away from a protected direction; no behavioral certification",
         "world_scope": "resolve relative decoder depth quartile from model config",
-        "gate_matrix": "report pairwise geometry of directions in a common coordinate space",
         "vessel_cap": "select among measured dose candidates under worst-row KL and norm budgets",
         "project_out": "low-rank directional subtraction W <- W - alpha * u(u^T W)",
         "project_in": "low-rank directional reinforcement W <- W + alpha * u(u^T W)",
