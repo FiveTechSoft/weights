@@ -2417,10 +2417,11 @@ def _op_balanced_governance(ctx, op, positional, named, res):
 
 
 def _op_pardes_audit(ctx, op, positional, named, res):
-    from engine.pardes_audit import audit, read_contract
+    from engine.pardes_audit import audit_contract, read_contract
     from engine.balanced_governance import write_json_new
     source = _model_path(named["file"])
-    _, paths, _ = read_contract(source)
+    contract = read_contract(source)
+    _, paths, _ = contract
     out = check_report_path(_model_path(named["out"]), [source, *paths.values()])
     if out.suffix.lower() != ".json" or out.exists():
         raise ValueError("pardes_audit requires a new JSON report")
@@ -2429,7 +2430,7 @@ def _op_pardes_audit(ctx, op, positional, named, res):
         res["execution_state"] = "simulated"
         res["result"] = {"simulated": True, "written_to_disk": False, "patch_authorized": False}
         return
-    report = audit(source)
+    report = audit_contract(*contract)
     write_json_new(out, report)
     res["result"] = report
     res["execution_state"] = "executed"
