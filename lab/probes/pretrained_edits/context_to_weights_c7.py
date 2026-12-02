@@ -11,7 +11,6 @@ import torch
 
 from lab.probes.pretrained_edits import context_to_weights as m
 from lab.probes.pretrained_edits import context_to_weights_a3 as a
-from lab.probes.pretrained_edits import context_to_weights_c3 as c3
 from lab.probes.pretrained_edits import context_to_weights_c6_head as h
 
 NAMES=("Narvethil","Bolkurex","Xandemir","Jorvelak","Prisnatek","Lurvamet",
