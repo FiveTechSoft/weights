@@ -1,4 +1,4 @@
-"""Measured scalar dose policy and pairwise geometry; internal numeric helpers."""
+"""Measured scalar dose policy; internal numeric helpers."""
 import math
 import numpy as np
 
@@ -65,30 +65,3 @@ def vessel_cap(base_logits, candidates, max_kl, max_relative_delta, max_preserve
     selected = min(eligible, key=lambda r: (-r["objective_accuracy"], r["dose"])) if eligible else None
     return dict(selected=selected, candidates=rows, baseline=baseline, evaluated_only=True,
                 metrics_supplied_by_caller=True, weights_written=False, behavior_certified=False)
-
-
-def gate_matrix(directions):
-    """Pairwise signed Frobenius/cosine interaction, not behavioral predictions."""
-    if not isinstance(directions, dict) or len(directions) < 2:
-        raise ValueError("at least two directions required")
-    names = sorted(directions)
-    vecs = [_array(directions[k], 1) for k in names]
-    if len({v.shape for v in vecs}) != 1:
-        raise ValueError("directions must share coordinates")
-    norms = [float(np.linalg.norm(v)) for v in vecs]
-    if any(n == 0 or not math.isfinite(n) for n in norms):
-        raise ValueError("invalid direction norm")
-    pairs = []
-    for i, a in enumerate(vecs):
-        for j in range(i+1, len(vecs)):
-            b = vecs[j]
-            cosine = float((a/norms[i]) @ (b/norms[j]))
-            cross = float(2*(a@b))
-            energy = float(np.linalg.norm(a+b)**2)
-            if not all(math.isfinite(x) for x in (cosine, cross, energy)):
-                raise ValueError("nonfinite interaction")
-            pairs.append(dict(left=names[i], right=names[j], cosine=cosine,
-                              cross_term=cross, sum_energy=energy))
-    return dict(pairs=pairs, pair_count=len(pairs), geometry_only=True, weights_written=False)
-
-
