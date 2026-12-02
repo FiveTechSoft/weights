@@ -1,0 +1,45 @@
+name: WSPLang five-skill generalization audit
+on:
+  pull_request:
+    paths:
+      - 'lab/probes/pretrained_edits/audit_scale5.py'
+      - '.github/workflows/wsplang-generalization-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6
+      - name: Fetch fixed accepted artifact, checkpoint and separate corpus
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p lab/runs
+          curl --fail --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/FiveTechSoft/weights/actions/artifacts/15375189552/zip" -o lab/runs/scale5.zip
+          echo 'bbc33d1709d938687f69d86e846c4e3dabd1d5d0bc8e425aa71536ae73c7c7f1  lab/runs/scale5.zip' | sha256sum -c -
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen2.5-0.5B',revision='060db6499f32faf8b98477b0a26969ef7d8b9987',allow_patterns=['*.safetensors','*.json','*.txt'],local_dir='models/qwen-link')"
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/GITenberg/Pride-and-Prejudice_1342/81db45c9c48c592f0b77f01fc59e677ad0a5634e/1342-0.txt -o lab/runs/austen.txt
+          echo '48e0522844402a86a3ea98f0947ba85ea54838db3c59022299298ed968a5a163  lab/runs/austen.txt' | sha256sum -c -
+      - name: Evaluate unseen formats and ordinary tasks without fitting
+        run: python -u lab/probes/pretrained_edits/audit_scale5.py --model models/qwen-link --archive lab/runs/scale5.zip --austen lab/runs/austen.txt --out lab/runs/scale5_audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scale5-generalization-audit
+          path: lab/runs/scale5_audit/report.json
+          if-no-files-found: warn
