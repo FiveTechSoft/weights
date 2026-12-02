@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from engine.pardes_audit import audit, read_contract
-from engine.wsplang import validate_step_args, run_exit_code
+from engine.pardes_audit import audit, read_contract, policy_digest
+from engine.wsplang import validate_step_args, run_exit_code, execute_plan_v4
 from engine.wsplang_ops import dispatch
 
 
@@ -154,3 +154,47 @@ def test_published_qwen_gguf_negative(tmp_path):
     assert {k:v["status"] for k,v in result["levels"].items()} == {
         "letter":"PASS","allegory":"FAIL","moral":"PASS","anagogy":"FAIL"}
     assert result["levels"]["anagogy"]["checks"][0]["actual"] == .425
+
+
+def test_policy_pin_independent_of_report_bytes(case):
+    path, report, spec, values = case
+    pin = policy_digest(spec)
+    result = audit(path, expected_policy_sha256=pin)
+    assert result["policy_pin_verified"] and result["policy_sha256"] == pin
+    assert not audit(path)["policy_pin_verified"]
+    values["unseen_accuracy"] = .9
+    spec["reports"]["r"]["sha256"] = write(report, values)
+    write(path, spec)
+    assert policy_digest(spec) == pin
+    assert audit(path, expected_policy_sha256=pin)["status"] == "PASS"
+    spec["levels"]["anagogy"][0]["value"] = .5
+    write(path,spec)
+    with pytest.raises(ValueError,match="policy digest"):
+        audit(path, expected_policy_sha256=pin)
+    assert validate_step_args("pardes_audit",f"file={path} out=out.json policy_sha256=bad")
+
+
+@pytest.mark.parametrize("reason", ["failed_metric","missing_evidence","invalid_contract","wrong_policy"])
+def test_failed_gate_stops_even_under_continue(case,tmp_path,reason):
+    path, report, spec, values = case
+    pin = policy_digest(spec)
+    if reason == "failed_metric":
+        values["unseen_accuracy"] = .2
+        spec["reports"]["r"]["sha256"] = write(report,values)
+        write(path,spec)
+    elif reason == "missing_evidence":
+        report.unlink()
+    elif reason == "invalid_contract":
+        path.write_text("{}")
+    else:
+        pin = "0"*64
+    out = tmp_path / "output" / "audit.json"
+    downstream = out.with_name("downstream.json")
+    plan = {"failure_policy":"continue","budgets":{"allow_write":True},
+            "pasos":[{"op":"pardes_audit","args":f"file={path} out={out} policy_sha256={pin}"},
+                     {"op":"pardes_audit","args":f"file={path} out={downstream}"}]}
+    results = execute_plan_v4(plan,{},model_path=str(tmp_path))
+    assert results[0]["status"] in ("guard_failed","error")
+    assert results[1]["status"] == "skipped_by_guard"
+    assert not downstream.exists()
+    assert run_exit_code(results) == 1
