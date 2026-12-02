@@ -982,6 +982,8 @@ def _op_compile_knowledge(ctx, op, positional, named, res):
         lam=float(named.get('lam', 0.05)),
         steps=int(named.get('steps', 35)),
         lr=float(named.get('lr', 0.25)),
+        margin_weight=float(named.get('margin_weight', 0.0)),
+        bidirectional=str(named.get('bidirectional', 'false')).lower() in ('1', 'true', 'yes'),
         batch_size=int(bs_arg) if bs_arg else None,
         cumulative_nullspace=str(named.get('cumulative_nullspace', 'true')).lower() not in ('0', 'false', 'no'),
         base_gguf=str(_model_path(named['base_gguf'])) if named.get('base_gguf') else None,
