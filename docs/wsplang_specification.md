@@ -202,6 +202,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `balanced_steer` | read / report | [balanced governance](balanced_governance.md) |
 | `vessel_cap` | read / report | [balanced governance](balanced_governance.md) |
 | `world_scope` | read / report | [balanced governance](balanced_governance.md) |
+| `gate_matrix` | read / report | [balanced governance](balanced_governance.md) |
 <!-- ops:end -->
 
 ### 5.1. `step semantic_map`

@@ -20,8 +20,20 @@ Inputs are already measured, aligned *full-vocabulary* logits on the same develo
 
 Reads decoder depth from HF config (including text_config). For L layers and quartile i=0..3, range [floor(iL/4), floor((i+1)L/4)). Names asiyah, yetzirah, beriah, atzilut, in order from input to output. 24-layer beriah = 12..17; 32-layer = 16..23; 64-layer = 32..47. Also reports indices supported by the existing llama.cpp control-vector convention (layer 0 excluded). This is **only a relative-depth locator**. It does not assert that a particular concept or faculty occupies a quarter, align activation bases or make cross-family vectors portable. Not yet a scope=world:* argument to all existing ops. Future probe-guided alignment must handle hybrid blocks and variable architecture with activation/behavior evidence.
 
-## 4. Gate matrix (planned, not implemented)
+## 4. gate_matrix — pairwise gates
 
-Pairwise 22 choose 2 = 231 unordered pairs. Before using adapters together, compare normalized Gram/cosine, singular overlap, per-tensor update support, and norm of sum versus sum of norms; these are screening diagnostics only. A negative inner product is not proof of destructive behavioral interference. Existing adapter reports and subspace transfer should be reused. Pairwise evidence is insufficient to guarantee multi-adapter composition; validate actual combinations. Different model bases require verified alignment first.
+`step gate_matrix file=inputs/adapters.json out=runs/gates.json`
+
+The manifest is JSON, for example:
+
+```json
+{"base_model":"Qwen/example","adapters":[{"id":"math","path":"math_adapter"},{"id":"code","path":"code_adapter"}]}
+```
+
+Local directories are resolved relative to the manifest. Each must contain exactly one standard adapter_model.safetensors and its adapter_config.json, with the same declared base identifier and revision. Supports 2..22 ordinary linear PEFT LoRAs or rsLoRAs, uniform ranks and alpha; rejects unsupported tensors, bias, DoRA, fan-in/fan-out, rank/alpha patterns, and mismatched shapes. Exact module stems are required; missing support contributes zero. It checks declared identity and hashes source files, not actual shared base checkpoint identity. Establish the exact base separately before any composition.
+
+Each scaled delta is represented in thin QR bases, Delta = Q_B C Q_A^T. Frobenius energy is ||C||^2; pairwise inner products are calculated using rank-sized overlaps of the orthonormal bases. For every unordered pair the report includes shared/union module counts, dot product, normalized cosine (null for zero norm), ||Delta_i + Delta_j|| and normalized cross energy 2<Delta_i,Delta_j>/(||Delta_i||²+||Delta_j||²), globally and for shared modules. No dense base-sized delta is created; one module's factors at a time. With 22 inputs there are exactly 231 unordered pairs.
+
+Positive/negative cross energy describes constructive/cancelling *geometry*, not task benefit or harm. No adapter is created, no weights are modified, no pair is promoted. Pairwise evidence is insufficient to guarantee multi-adapter composition; test actual combinations against frozen behavior and preservation gates. Different bases need verified alignment. A separate report path outside the inputs is required; dry-run does not write. The original metaphor of 231 gates motivates the combinatorics only.
 
 All tests initially CPU, numerical and runtime/format tests. No claim of improvement in mathematical reasoning or HumanEval until actual benchmark comparison, including exact dataset counts, preserved capabilities and frozen gates. No local workstation requirement.
