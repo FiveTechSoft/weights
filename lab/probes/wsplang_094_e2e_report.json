@@ -1,0 +1,97 @@
+{
+  "experiment": "qwen35_08b_wsplang_094_e2e",
+  "program": "programs/qwen35_08b_wsplang_094_e2e.wspl",
+  "wsplang_version": "0.9.4",
+  "forbid_stubs": true,
+  "exit_code": 0,
+  "behavior_claim": null,
+  "scope_note": "Verifies end-to-end structural probing, matched-norm structural placebo, orthogonal patch composition, and provenance-verified Q6_K GGUF export on Qwen3.5-0.8B. Behavioral claims require paired benchmark evaluation.",
+  "compute_summary": {
+    "total_elapsed_seconds": 53.7805,
+    "steps_total": 5,
+    "steps_executed": 5,
+    "steps_failed": 0,
+    "steps_skipped": 0,
+    "per_op_seconds": {
+      "probe_columns": 4.3201,
+      "edit_column": 11.1995,
+      "compose_patches": 0.0747,
+      "materialize_candidates": 38.1862
+    }
+  },
+  "probe_columns": {
+    "tensor": "model.language_model.layers.15.mlp.down_proj.weight",
+    "shape": [
+      1024,
+      3584
+    ],
+    "base_tensor_sha256": "ef60d2c687bab19464dca9c8bfd7777e46ad226df0c9e25643b0bab04b5a1cca",
+    "base_checkpoint_sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+    "direction_sha256": "4bd706a561001ee3e038cbd7c9c5ed6fc30b6842740c390a8302e9f04cfbbfe3",
+    "top_candidates": [
+      {
+        "column": 1155,
+        "signed_cosine": -0.23808528396364198,
+        "score": 0.23808528396364198
+      },
+      {
+        "column": 318,
+        "signed_cosine": 0.22561444736608136,
+        "score": 0.22561444736608136
+      },
+      {
+        "column": 1130,
+        "signed_cosine": -0.22369850995477725,
+        "score": 0.22369850995477725
+      },
+      {
+        "column": 638,
+        "signed_cosine": -0.2223150128032646,
+        "score": 0.2223150128032646
+      }
+    ]
+  },
+  "edit_column": {
+    "columns": [
+      1155,
+      318
+    ],
+    "params_touched": 2048,
+    "delta_norm": 0.14142140746116638,
+    "placebo_delta_norm": 0.1414213627576828,
+    "rel_delta_norm": 0.008600651632737195
+  },
+  "compose_sum": {
+    "mode": "sum",
+    "union_columns": [
+      318,
+      1155
+    ],
+    "shared_columns": [
+      1155
+    ],
+    "max_abs_pairwise_cosine_before": 0.707107,
+    "max_abs_pairwise_cosine_after": 0.707107,
+    "composed_frobenius_norm": 0.269258
+  },
+  "compose_orthogonal": {
+    "mode": "orthogonal",
+    "union_columns": [
+      318,
+      1155
+    ],
+    "shared_columns": [
+      1155
+    ],
+    "max_abs_pairwise_cosine_before": 0.707107,
+    "max_abs_pairwise_cosine_after": 0.0,
+    "composed_frobenius_norm": 0.180278
+  },
+  "materialize_gguf": {
+    "mode": "patch",
+    "gguf_tensor": "blk.15.ffn_down.weight",
+    "base_model_sha256": "976220309a81b4eb26462657a77570bc6e7d936e8425161c54d6d85488567f95",
+    "gguf_sha256": "43949b7f4ffe83de6ccf76f0b07e3245d1e8193b3af23da625cb646510bcc832",
+    "materialized": true
+  }
+}
