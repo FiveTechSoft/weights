@@ -19,3 +19,8 @@ add_executable(generate_mimo generate_mimo.cpp)
 target_compile_features(generate_mimo PRIVATE cxx_std_17)
 target_link_libraries(generate_mimo PRIVATE llama)
 set_target_properties(generate_mimo PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/scorer")
+
+add_executable(capture_trace capture_trace.cpp)
+target_compile_features(capture_trace PRIVATE cxx_std_17)
+target_link_libraries(capture_trace PRIVATE llama)
+set_target_properties(capture_trace PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/scorer")
