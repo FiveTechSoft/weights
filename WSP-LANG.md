@@ -1,7 +1,7 @@
 # WSP-Lang 0.9
 
 **Parser, compilador y runtime para programar el espacio de pesos.** Implementación: `engine/wsplang.py`
-(`__version__ = "0.9.4"`; CLI `python -m engine.wsplang <programa.wspl> [--check | --run]`).
+(`__version__ = "1.0.0"`; CLI `python -m engine.wsplang <programa.wspl> [--check | --run]`).
 
 **Spec canónica: [`docs/wsplang_specification.md`](docs/wsplang_specification.md)**, con la tabla de ops que el runtime
 acepta y un test que la compara con el engine (`tests/test_wsplang_spec.py`: versión, cada op con su tipo, y ningún
@@ -115,3 +115,10 @@ fallido queda como conocimiento reutilizable (tabla de ideas retiradas en `FOUND
   (`rank_candidates`), congelación y evaluación sellada con rollback exacto (`freeze_evaluation`, `evaluate_candidate`,
   `apply_patch exact=true`, `rollback_last verify_exact=true`), política `on_error` (`stop` por defecto), auditoría
   `imprint_corpus audit=leave_one_out` y cierre hermético de `--dry-run` y caché GGUF en Windows.
+- 0.9.1–0.9.4: `materialize_candidates`, `compose_patches`, servidores gestionados single-GPU, `gate_matrix`,
+  despacho declarativo `OP_HANDLERS`, `STEP_ARG_SCHEMAS` con guard AST, `run_program_text` y MCP `run_wsplang_program`.
+- 1.0.0: compilación de conocimiento en espacio nulo (`compile_knowledge`: multi-token, $P_{\text{null}}$ acumulativo en
+  5 lotes / 50 hechos sin olvido, bidireccional contra la *reversal curse* con margen contrastivo, soporte híbrido
+  `Qwen3.5` + exportación `Q6_K` GGUF), deltas compactos firmados de rango bajo (`apply_knowledge_delta`,
+  `uncompile_knowledge`), clasificación formal de estabilidad en `OP_REGISTRY` (`core` / `experimental` / `stub`) y
+  3 programas canónicos verificados en `programs/canonical/`.
