@@ -64,6 +64,7 @@ OPS_ALLOWED = {
     "delta_to_lora",  # a fine-tune's change as a LoRA adapter beside the models (engine/lora_export.py)
     "contrast_vector",  # llama.cpp control vector from two sets of texts (engine/contrast_vector.py)
     "compile_control_vector",  # that vector written into down_proj, + placebo, G0, LoRA/merged Q6_K (engine/cc_compile.py)
+    "compile_memory",  # writes a new compact-memory candidate, not base weights
     "compile_knowledge",  # multi-template null-space SwiGLU knowledge compiler with cold-reload + placebo (engine/nullspace_write.py)
     "ternary_survival",  # how much of an edit survives ternarisation (TQ2_0 / absmean); report only (engine/ternary.py)
     "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
@@ -117,6 +118,7 @@ METADATA = {
 
 # Strict argument contracts for the 0.9 flow and key write / evaluation steps.
 STEP_ARG_SCHEMAS = {
+    "compile_memory": {"required": {"model", "prior", "spec", "out"}, "allowed": {"model", "prior", "spec", "out"}},
     "evaluate_memory": {"required": {"model", "memory", "queries", "spec", "out"}, "allowed": {"model", "memory", "queries", "spec", "out"}},
     "pardes_audit": {"required": {"file", "out"}, "allowed": {"file", "out", "policy_sha256"}},
     "gate_matrix": {"required": {"file", "out"}, "allowed": {"file", "out"}},
@@ -358,6 +360,7 @@ READ_ONLY_OPS = {
     "decompile",  # reads a safetensors model and exports a .wspngram text program, never writes weights
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
+    "compile_memory",
     "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
     "edit_column", "edit_neurons", "apply_patch",  # new model dirs beside the inputs, never over them
     "quantize",  # a new quantised GGUF + manifest beside the input (engine/quantize_op.py), never over it
@@ -517,7 +520,13 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
     truthy = {"1", "true", "yes", "on"}
     falsey = {"0", "false", "no", "off"}
 
-    if op == "evaluate_memory":
+    if op == "compile_memory":
+        if named.get("model", "").startswith("hf:") or named.get("model", "").lower().endswith((".gguf", ".safetensors")):
+            errors.append("compile_memory requires a local pinned model directory")
+        for key, suffix in (("prior", ".safetensors"), ("spec", ".json")):
+            if key in named and not named[key].lower().endswith(suffix):
+                errors.append(f"compile_memory: {key} must end in {suffix}")
+    elif op == "evaluate_memory":
         if named.get("model", "").startswith("hf:") or named.get("model", "").lower().endswith((".gguf", ".safetensors")):
             errors.append("evaluate_memory requires a local Qwen2 model directory")
         for key, suffix in (("memory", ".safetensors"), ("queries", ".json"), ("spec", ".json"), ("out", ".json")):
@@ -780,7 +789,7 @@ def check_feasibility(prog, steps, model_arg=None):
     file_keys = (
         "file", "base", "vec_file", "vector", "results", "npz",
         "patch", "calib", "pos", "neg", "facts", "probe", "arch",
-        "data", "table", "imatrix", "a", "b", "direction", "spec", "left", "right", "memory", "queries",
+        "data", "table", "imatrix", "a", "b", "direction", "spec", "left", "right", "memory", "queries", "prior",
     )
     file_suffixes = (
         ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",
@@ -998,6 +1007,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "record": "journal + experimental manifest logging",
         "select_candidate": "history candidate selection",
         # WSP-Lang 0.2
+        "compile_memory": "compile new compact-memory candidate without gradients; never modify base weights",
         "evaluate_memory": "evaluate source-bound compact memory on bare token sequences; report only",
         "gate_matrix": "pairwise compact LoRA Gram geometry; no behavioral certification",
         "pardes_audit": "audit pinned report criteria at four levels; never authorize weight writes",
