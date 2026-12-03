@@ -378,11 +378,13 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
 STUB_OPS = {"leace_erase", "surprise_fwp"}
 # GGUF-native writers: new file beside a GGUF input through llama.cpp / wsp.py tools, no torch backend
 GGUF_WRITE_OPS = {"quantize", "materialize_candidates"}
+CANDIDATE_ARTIFACT_OPS = {"compile_memory"}
 WRITE_BACKEND_OPS = IMPLEMENTED_OPS - READ_ONLY_OPS - GGUF_WRITE_OPS
 
 OP_REGISTRY = {
     op: {"implemented": op in IMPLEMENTED_OPS,
          "read_only": op in READ_ONLY_OPS,
+         "candidate_artifact": op in CANDIDATE_ARTIFACT_OPS,
          "stub": op in STUB_OPS,
          "backend": "gguf" if op in GGUF_WRITE_OPS else "safetensors" if op in WRITE_BACKEND_OPS else "any",
          "arguments": STEP_ARG_SCHEMAS.get(op)}
