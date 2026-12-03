@@ -2561,7 +2561,26 @@ def _op_materialize_knowledge(ctx, op, positional, named, res):
     res["execution_state"] = "executed"
 
 
+def _op_link_knowledge(ctx, op, positional, named, res):
+    from engine.knowledge_link import inspect_library, link_knowledge
+    base = _model_path(named["model"]).resolve()
+    spec = _model_path(named["spec"]).resolve()
+    out = _model_path(named["out"]).resolve()
+    if not ctx.dry_run and not ctx.allow_write:
+        raise WriteGuardError("link_knowledge requires allow_write=true")
+    if ctx.dry_run:
+        _, _, _, _, common, modules = inspect_library(base, spec, out)
+        res["status"] = "simulated"
+        res["execution_state"] = "simulated"
+        res["result"] = dict(base_sha256=common[0], modules=[m[0] for m in modules],
+                             simulated=True, written_to_disk=False, behavior_certified=False)
+        return
+    res["result"] = link_knowledge(base, spec, out)
+    res["execution_state"] = "executed"
+
+
 OP_HANDLERS = {
+    'link_knowledge': _op_link_knowledge,
     'materialize_knowledge': _op_materialize_knowledge,
     'compile_memory': _op_compile_memory,
     'evaluate_memory': _op_evaluate_memory,
