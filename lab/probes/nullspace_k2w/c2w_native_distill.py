@@ -123,7 +123,7 @@ def state_hashes(model):
 def run(out):
     out.mkdir(parents=True,exist_ok=False)
     report=dict(protocol="c2w-native-distill-v1",status="INCONCLUSIVE",gradient_steps=0,
-                weights_written=False,source_sha256=m.SOURCE,revision=m.REVISION,layers=list(LAYERS),
+                weights_written=False,in_memory_edits_attempted=False,source_sha256=m.SOURCE,revision=m.REVISION,layers=list(LAYERS),
                 architecture_extension=False,sealed_confirmation=False,oracle_entity_identity=False)
     def save(phase):
         report["phase"]=phase
@@ -157,6 +157,7 @@ def run(out):
                 raise RuntimeError("nonfinite writer")
         baseline=evaluate(model,allrows)
         candidates,placebos,diagnostics={},{},{}
+        report["diagnostics"]=diagnostics
         evaluations={"base":baseline}
         for w in ("A","B"):
             restore()
@@ -183,6 +184,7 @@ def run(out):
                     norm=float(delta.double().norm())
                     limit=CAP*float(original[l].double().norm())
                     scale=min(1.,limit/max(norm,1e-30))
+                    report["in_memory_edits_attempted"]=True
                     W.add_(delta*scale)
                     realized=W-original[l]
                     d=fit_diagnostics(original[l],realized,K,R,projector.U_preserve)
@@ -231,7 +233,7 @@ def run(out):
                 metrics[w][fam]=dict(base_hits=bh,retained=kept,total=len(ids))
                 gates[w+"_"+fam]=bh>=6 and kept>=.95*bh
         m.write(out/"oracle.json",evaluations)
-        report.update(metrics=metrics,gates=gates,diagnostics=diagnostics,source_unchanged=True)
+        report.update(metrics=metrics,gates=gates,diagnostics=diagnostics)
         save("evaluated")
         if all(gates.values()):
             from transformers import AutoModelForCausalLM
