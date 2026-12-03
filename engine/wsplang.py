@@ -66,6 +66,7 @@ OPS_ALLOWED = {
     "compile_control_vector",  # that vector written into down_proj, + placebo, G0, LoRA/merged Q6_K (engine/cc_compile.py)
     "compile_memory",  # writes a new compact-memory candidate, not base weights
     "materialize_knowledge",  # rebuild native weights from source-bound active batches
+    "link_knowledge",  # namespace and combine source-bound knowledge factor bundles
     "compile_knowledge",  # multi-template null-space SwiGLU knowledge compiler with cold-reload + placebo (engine/nullspace_write.py)
     "apply_knowledge_delta", "uncompile_knowledge",  # apply or subtract signed compact low-rank knowledge deltas (engine/nullspace_write.py)
     "ternary_survival",  # how much of an edit survives ternarisation (TQ2_0 / absmean); report only (engine/ternary.py)
@@ -120,6 +121,7 @@ METADATA = {
 
 # Strict argument contracts for the 0.9 flow and key write / evaluation steps.
 STEP_ARG_SCHEMAS = {
+    "link_knowledge": {"required": {"model", "spec", "out"}, "allowed": {"model", "spec", "out"}},
     "materialize_knowledge": {"required": {"model", "delta", "batches", "out"}, "allowed": {"model", "delta", "batches", "out"}},
     "compile_memory": {"required": {"model", "prior", "spec", "out"}, "allowed": {"model", "prior", "spec", "out"}},
     "evaluate_memory": {"required": {"model", "memory", "queries", "spec", "out"}, "allowed": {"model", "memory", "queries", "spec", "out"}},
@@ -371,7 +373,7 @@ READ_ONLY_OPS = {
     "decompile",  # reads a safetensors model and exports a .wspngram text program, never writes weights
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
-    "compile_memory", "materialize_knowledge",
+    "compile_memory", "materialize_knowledge", "link_knowledge",
     "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
     "edit_column", "edit_neurons", "apply_patch",  # new model dirs beside the inputs, never over them
     "quantize",  # a new quantised GGUF + manifest beside the input (engine/quantize_op.py), never over it
@@ -416,7 +418,7 @@ def op_tier(op: str) -> str:
 
 # GGUF-native writers: new file beside a GGUF input through llama.cpp / wsp.py tools, no torch backend
 GGUF_WRITE_OPS = {"quantize", "materialize_candidates"}
-CANDIDATE_ARTIFACT_OPS = {"compile_memory"}
+CANDIDATE_ARTIFACT_OPS = {"compile_memory", "link_knowledge"}
 WRITE_BACKEND_OPS = IMPLEMENTED_OPS - READ_ONLY_OPS - GGUF_WRITE_OPS
 
 OP_REGISTRY = {
@@ -561,7 +563,12 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
     truthy = {"1", "true", "yes", "on"}
     falsey = {"0", "false", "no", "off"}
 
-    if op == "materialize_knowledge":
+    if op == "link_knowledge":
+        if named.get("model", "").startswith("hf:") or named.get("model", "").lower().endswith((".gguf", ".safetensors")):
+            errors.append("link_knowledge requires a local HF model directory")
+        if not named.get("spec", "").lower().endswith(".json"):
+            errors.append("link_knowledge requires a JSON library spec")
+    elif op == "materialize_knowledge":
         if named.get("model", "").startswith("hf:") or named.get("model", "").lower().endswith((".gguf", ".safetensors")):
             errors.append("materialize_knowledge requires a local HF model directory")
     elif op == "compile_memory":
@@ -1075,6 +1082,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         # WSP-Lang 0.2
         "compile_memory": "compile new compact-memory candidate without gradients; never modify base weights",
         "materialize_knowledge": "rebuild native candidate from immutable source and canonical active batches",
+        "link_knowledge": "link source-bound low-rank knowledge modules as a candidate artifact",
         "evaluate_memory": "evaluate source-bound compact memory on bare token sequences; report only",
         "gate_matrix": "pairwise compact LoRA Gram geometry; no behavioral certification",
         "pardes_audit": "audit pinned report criteria at four levels; never authorize weight writes",
