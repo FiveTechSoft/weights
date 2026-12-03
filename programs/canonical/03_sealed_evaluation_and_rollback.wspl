@@ -1,0 +1,11 @@
+# WSP-Lang 1.0 Canonical Program 03: Preregistered Candidate Ranking, Sealed Gate & Exact Rollback
+# Demonstrates the falsifiable scientific evaluation contract: dev ranking, frozen preregistration,
+# single-use sealed evaluation, and bit-exact rollback verification.
+experiment canonical_sealed_eval_and_rollback:
+objective: rank dev candidates, freeze preregistration, evaluate on sealed set, and verify exact rollback
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true

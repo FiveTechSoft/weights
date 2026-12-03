@@ -16,7 +16,7 @@ import numpy as np
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 
-__version__ = "0.9.4"
+__version__ = "1.0.0"
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -66,6 +66,7 @@ OPS_ALLOWED = {
     "compile_control_vector",  # that vector written into down_proj, + placebo, G0, LoRA/merged Q6_K (engine/cc_compile.py)
     "compile_memory",  # writes a new compact-memory candidate, not base weights
     "compile_knowledge",  # multi-template null-space SwiGLU knowledge compiler with cold-reload + placebo (engine/nullspace_write.py)
+    "apply_knowledge_delta", "uncompile_knowledge",  # apply or subtract signed compact low-rank knowledge deltas (engine/nullspace_write.py)
     "ternary_survival",  # how much of an edit survives ternarisation (TQ2_0 / absmean); report only (engine/ternary.py)
     "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
     "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
@@ -177,6 +178,10 @@ STEP_ARG_SCHEMAS = {
         "base_gguf", "batch_size", "bidirectional", "cumulative_nullspace", "device", "dtype",
         "include_placebo", "lam", "layers", "lr", "margin_weight", "max_preserve_frac",
         "model", "out", "seed", "spec", "steps", "variance_keep", "verify_cold_reload"}},
+    "apply_knowledge_delta": {"required": {"model", "delta", "out"}, "allowed": {
+        "batches", "delta", "model", "out"}},
+    "uncompile_knowledge": {"required": {"model", "delta", "out"}, "allowed": {
+        "batches", "delta", "model", "out"}},
     "imprint_corpus": {"required": set(), "allowed": {
         "audit", "domain", "eta", "facts", "layer", "model", "out", "probe", "reg_lambda"}},
     "rosetta_align": {"required": set(), "allowed": {
@@ -351,6 +356,7 @@ READ_ONLY_OPS = {
     "contrast_vector",  # writes a new control-vector GGUF (run-time steering), never weights
     "compile_control_vector",  # writes new files in a new out dir (fits, LoRA, merged copies), never over an input
     "compile_knowledge",  # writes new SafeTensors model + report in a new out dir, never over an input
+    "apply_knowledge_delta", "uncompile_knowledge",  # writes new SafeTensors model + report in a new out dir, never over an input
     "ternary_survival",  # writes one JSON report, never weights
     "rollback_last", "list_patches", "commit_manifest", "compose_patches",  # patch stack & composition: JSON/npz only
     "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
@@ -376,6 +382,33 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "subspace_transfer",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
+CORE_OPS = {
+    # Verified inspection & diagnostics
+    "diff", "compare", "delta_stats", "delta_signature", "delta_compare",
+    "model_report", "adapter_report", "gate_matrix", "decompile",
+    # Verified control-vector & knowledge compilation + reversible deltas
+    "contrast_vector", "compile_control_vector", "compile_knowledge",
+    "apply_knowledge_delta", "uncompile_knowledge", "quantize", "delta_to_lora",
+    # Verified bounded localization, patches & exact rollback
+    "probe_columns", "probe_neurons", "edit_column", "edit_neurons",
+    "apply_patch", "rollback_last", "list_patches", "commit_manifest",
+    "compose_patches", "materialize_candidates",
+    # Verified preregistered evaluation & guards
+    "bench_run", "bench_compare", "bench_table", "rank_candidates",
+    "freeze_evaluation", "evaluate_candidate", "require",
+}
+EXPERIMENTAL_OPS = (IMPLEMENTED_OPS - CORE_OPS - STUB_OPS)
+
+
+def op_tier(op: str) -> str:
+    """Return formal stability tier for an operator: 'core', 'experimental', or 'stub'."""
+    if op in STUB_OPS:
+        return "stub"
+    if op in CORE_OPS:
+        return "core"
+    return "experimental"
+
+
 # GGUF-native writers: new file beside a GGUF input through llama.cpp / wsp.py tools, no torch backend
 GGUF_WRITE_OPS = {"quantize", "materialize_candidates"}
 CANDIDATE_ARTIFACT_OPS = {"compile_memory"}
@@ -386,6 +419,7 @@ OP_REGISTRY = {
          "read_only": op in READ_ONLY_OPS,
          "candidate_artifact": op in CANDIDATE_ARTIFACT_OPS,
          "stub": op in STUB_OPS,
+         "tier": op_tier(op),
          "backend": "gguf" if op in GGUF_WRITE_OPS else "safetensors" if op in WRITE_BACKEND_OPS else "any",
          "arguments": STEP_ARG_SCHEMAS.get(op)}
     for op in OPS_ALLOWED
@@ -1053,6 +1087,8 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "contrast_vector": "extract contrast control vector from paired positive/negative prompts",
         "compile_control_vector": "compile control vector into down_proj with placebo and G0 gate",
         "compile_knowledge": "multi-template null-space SwiGLU knowledge compilation into down_proj with cold-reload, unknown-selectivity, and matched-norm placebo gates",
+        "apply_knowledge_delta": "apply signed compact low-rank knowledge delta batch(es) onto a SafeTensors model into a new output directory",
+        "uncompile_knowledge": "subtract signed compact low-rank knowledge delta batch(es) to selectively revert compiled knowledge into a new output directory",
         "ternary_survival": "report fraction of an edit surviving TQ2_0 / absmean ternarisation",
         "repair_columns": "coordinate repair patch with verified gate",
         "compose_verified": "compose verified coordinate repair patches",

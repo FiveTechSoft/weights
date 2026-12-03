@@ -1,6 +1,6 @@
 # WSP-Lang: Declarative Language Specification for Weight-Space Programming
 
-**Version:** 0.9.4 (= `engine/wsplang.py` `__version__`; this file is the base text, the per-version additions are in `docs/wsplang_0.2_spec.md` ... `docs/wsplang_0.9_spec.md`, and §5.0 lists every op the runtime accepts)  
+**Version:** 1.0.0 (= `engine/wsplang.py` `__version__`; this file is the base text, the per-version additions are in `docs/wsplang_0.2_spec.md` ... `docs/wsplang_0.9_spec.md`, and §5.0 lists every op the runtime accepts, classified by tier in `OP_REGISTRY`: `core`, `experimental`, `stub`)  
 **Status:** Living Specification  
 **Authors:** FiveTechSoft Engineering & Research Team  
 **Repository:** [github.com/FiveTechSoft/weights](https://github.com/FiveTechSoft/weights)  
@@ -134,6 +134,8 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `compare` | read / report | `wsplang_0.2_spec.md` |
 | `compile_control_vector` | read / report | this file |
 | `compile_knowledge` | read / report | this file |
+| `apply_knowledge_delta` | read / report | this file |
+| `uncompile_knowledge` | read / report | this file |
 | `compile_synthetic` | writes weights | `wsplang_0.7_spec.md` |
 | `contrast_vector` | read / report | this file |
 | `cov_imprint` | writes weights | `wsplang_0.5_spec.md` |

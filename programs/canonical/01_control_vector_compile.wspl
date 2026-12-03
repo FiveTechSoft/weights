@@ -1,0 +1,9 @@
+# WSP-Lang 1.0 Canonical Program 01: Behavioral Control Vector Compilation
+# Compiles a verified contrast control vector into MLP down_proj with placebo arm and Q6_K GGUF export.
+experiment canonical_control_vector_compile:
+objective: compile behavioral control direction into native weights with placebo and G0 gate
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step compile_control_vector model="hf_cache/qwen35-08b-hf" vector="hf_cache/cc/cc_v2.gguf" calib="data/gsm8k_train.jsonl" out="lab/runs/canonical_cc_out" base_gguf="hf_cache/qwen35-08b-gguf/Qwen_Qwen3.5-0.8B-Q6_K.gguf"
