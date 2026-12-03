@@ -17,6 +17,7 @@ DONOR="XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B"
 REVISION="f2773fb482ac3dd047a4af4003b86e56b7225d0d"
 BACKEND="8642541b255bfb5dc39cd351a178be09013a55d6"
 BUDGET=192
+TEMPLATE_SHA="59a64ebb4df6d1489d09a91267cf3ceb106162d4a893c4f84833cfb8c897ff63"
 INSTRUCTION="Calculate the answer. You may reason briefly. End your response with FINAL: <integer>."
 
 
@@ -114,7 +115,24 @@ def self_test():
     assert judge("FINAL: 15\nFINAL: 16",False,"eog")["answer"] is None
     assert judge("FINAL: 15",False,"cap")["answer"] is None
     assert judge("FINAL: 15\n",False,"cap")["answer"]==15
+    enabled="<|im_start|>user\n71 - 24 = ?<|im_end|><|im_start|>assistant\n"
+    validate_thinking_templates(enabled,enabled+"<think></think>")
+    for bad in (enabled,enabled+"<think>",enabled+"<think></think>\n"):
+        try:
+            validate_thinking_templates(enabled,bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("template preflight accepted invalid mode")
     print("TINYLLAMA_T2R_SELF_TEST PASS")
+
+
+def validate_thinking_templates(enabled,disabled):
+    """MiMo generates the think opening itself; disabling pre-fills an empty block."""
+    if not enabled.endswith("<|im_start|>assistant\n") or disabled!=enabled+"<think></think>":
+        raise ValueError("official enabled/disabled thinking template mismatch")
+    if "<think>" in enabled or "</think>" in enabled:
+        raise ValueError("unexpected think markers in raw user/assistant prompt")
 
 
 def prompt(tok,row,donor):
@@ -123,8 +141,10 @@ def prompt(tok,row,donor):
                                      tokenize=False,add_generation_prompt=True,**kwargs)
     if not isinstance(rendered,str) or row["user"] not in rendered:
         raise ValueError("unexpected template")
-    if donor and rendered.rfind("<think>")<=rendered.rfind("</think>"):
-        raise ValueError("official thinking marker not opened")
+    if donor:
+        disabled=tok.apply_chat_template([{"role":"user","content":row["user"]}],
+                 tokenize=False,add_generation_prompt=True,enable_thinking=False)
+        validate_thinking_templates(rendered,disabled)
     ids=tok.encode(rendered,add_special_tokens=False)
     if not 0<len(ids)<=512-BUDGET:
         raise ValueError("prompt length")
@@ -164,7 +184,16 @@ def run(a):
         tok=AutoTokenizer.from_pretrained(str(tokenizer_root),local_files_only=True,trust_remote_code=False)
         tokenizer_hashes={p.name:sha(p) for p in tokenizer_root.iterdir() if p.is_file()}
         report["donor_tokenizer"]=dict(model=DONOR,revision=REVISION,files=tokenizer_hashes)
+        if tokenizer_hashes.get("chat_template.jinja")!=TEMPLATE_SHA:
+            raise ValueError("pinned official template fingerprint mismatch")
         donor_prompts=[prompt(tok,r,True) for r in rows]
+        sample=rows[0]
+        report["thinking_template_preflight"]=dict(rows=len(rows),template_sha256=TEMPLATE_SHA,
+            enabled=donor_prompts[0][0],
+            disabled=tok.apply_chat_template([{"role":"user","content":sample["user"]}],
+                     tokenize=False,add_generation_prompt=True,enable_thinking=False),
+            opening_marker_generated=True)
+        save("donor_template_verified")
         input_file=out/"donor_prompts.tsv"
         input_file.write_text("".join(s.encode().hex()+"\t"+" ".join(map(str,ids))+"\n"
                                      for s,ids in donor_prompts),encoding="utf-8")
