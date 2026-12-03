@@ -114,7 +114,7 @@ The sequence of atomic declarative operations executed by the runtime.
 WSP-Lang 0.1 implements five core operations designed for mechanistic interpretability and surgical intervention:
 
 ### 5.0. Ops the runtime accepts (checked by `tests/test_wsplang_spec.py`)
-A step whose op is not in this table is rejected by the validator. *read / report* ops never write weights (reports, signatures, a new adapter directory); *writes weights* ops need the safetensors+torch backend and pass the write guard (§6.1b); *stub* ops return a placeholder and support no claim.
+A step whose op is not in this table is rejected by the validator. *read / report* ops never write weights (reports, signatures, a new adapter directory); *writes weights* ops need the safetensors+torch backend and pass the write guard (§6.1b); *candidate artifact writer* ops create new tensor artifacts only, require the same safetensors backend and explicit write permission, never overwrite input weights, and do not certify behavior; *stub* ops return a placeholder and support no claim.
 
 <!-- ops:begin -->
 | op | kind | documented in |
