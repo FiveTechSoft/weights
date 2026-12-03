@@ -83,7 +83,7 @@ OPS_ALLOWED = {
     "spectral_audit", "assert_weyl", "assert_davis_kahan",
     "init_architecture", "imprint_association", "imprint_batch", "imprint_corpus",
     "cov_imprint", "memit_imprint", "decoupled_delta",
-    "rosetta_align", "cross_project",
+    "rosetta_align", "cross_project", "state_bridge",
     "layer_envelope", "multi_layer_envelope",
     "jepa_steer", "vicreg_preserve", "permute_align", "compile_synthetic", "assert_behavioral_drift", "tie_weights",
     "train", "synthesize", "decompile",
@@ -104,7 +104,7 @@ INT_OPS = {
     "activation_projection", "poke-weight", "scale", "ablate", "scale-rows",
     "scale-cols", "blend-rows", "cov-steer", "init_architecture", "imprint_association",
     "imprint_batch", "imprint_corpus", "cov_imprint", "memit_imprint", "decoupled_delta",
-    "rosetta_align", "cross_project",
+    "rosetta_align", "cross_project", "state_bridge",
     "layer_envelope", "multi_layer_envelope",
     "jepa_steer", "vicreg_preserve", "permute_align", "compile_synthetic", "assert_behavioral_drift",
     "leace_erase", "surprise_fwp"
@@ -207,6 +207,8 @@ STEP_ARG_SCHEMAS = {
         "alpha", "key", "max_angle_deg", "tensor", "top_cols", "vector"}},
     "assert_orthogonal_preservation": {"required": set(), "allow_positional": True, "allowed": {
         "key", "tensor", "vector"}},
+    "state_bridge": {"required": {"spec"}, "allowed": {
+        "spec", "model", "out", "method", "reg_lambda", "holdout", "seed"}},
 }
 
 class WriteGuardError(ValueError):
@@ -361,6 +363,7 @@ READ_ONLY_OPS = {
     "bench_run", "bench_compare", "bench_table", "rank_candidates", "freeze_evaluation", "evaluate_candidate",
     # reports and promotion gates; never edit model files
     "require",  # reads one JSON artefact; a failed guard stops the program (0.8.4)
+    "state_bridge",  # pre-core state depth sweep & closed-form geometric state bridge; never writes weights (0.9.5)
     "decompile",  # reads a safetensors model and exports a .wspngram text program, never writes weights
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
@@ -713,6 +716,28 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
     elif op == "imprint_corpus":
         if named.get("audit") and str(named["audit"]).lower() not in ("none", "leave_one_out", "loo"):
             errors.append("step imprint_corpus: audit must be none, leave_one_out, or loo")
+    elif op == "state_bridge":
+        if named.get("method") and named["method"] not in ("ridge", "procrustes"):
+            errors.append("step state_bridge: method must be ridge or procrustes")
+        if "holdout" in named:
+            try:
+                hf = float(named["holdout"])
+                if not math.isfinite(hf) or hf < 0.0 or hf >= 0.8:
+                    raise ValueError
+            except ValueError:
+                errors.append("step state_bridge: holdout must be in [0.0, 0.8)")
+        if "reg_lambda" in named:
+            try:
+                lv = float(named["reg_lambda"])
+                if not math.isfinite(lv) or lv <= 0.0:
+                    raise ValueError
+            except ValueError:
+                errors.append("step state_bridge: reg_lambda must be a positive finite number")
+        if "seed" in named:
+            try:
+                int(named["seed"])
+            except ValueError:
+                errors.append("step state_bridge: seed must be an integer")
     return errors
 
 
@@ -1108,6 +1133,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "ssm_dynamics_diff": "compare recurrent / state-space projection weights",
         "rosetta_align": "cross-model activation space Procrustes / Rosetta alignment",
         "cross_project": "project feature direction across aligned model spaces",
+        "state_bridge": "pre-core state depth sweep and closed-form geometric state bridge with matched-norm placebo",
         "layer_envelope": "single-layer Lyapunov/Weyl perturbation envelope synthesis",
         "multi_layer_envelope": "multi-layer coupled perturbation envelope circuit",
         "jepa_steer": "JEPA latent predictor steering update",
