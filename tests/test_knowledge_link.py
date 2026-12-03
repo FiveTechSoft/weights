@@ -111,3 +111,73 @@ def test_link_dsl(tmp_path, library):
     ops.dispatch(SimpleNamespace(dry_run=False, allow_write=True), "link_knowledge", [], args, result)
     assert result["result"]["written_to_disk"]
     assert result["result"]["behavior_certified"] is False
+
+
+def rewrite_module(tmp_path, entry, tensors=None, **changes):
+    folder = tmp_path / entry["bundle"]
+    manifest = folder / "knowledge_deltas.json"
+    doc = json.loads(manifest.read_text())
+    payload = folder / doc["deltas_file"]
+    if tensors is not None:
+        save_file(tensors, str(payload))
+        doc["deltas_sha256"] = sha256_file(payload)
+    doc.update(changes)
+    manifest.write_text(json.dumps(doc), encoding="utf-8")
+    return dict(entry, manifest_sha256=sha256_file(manifest))
+
+
+def test_link_rejects_wrong_target_shape_even_when_modules_agree(tmp_path, library):
+    from engine.knowledge_link import inspect_library
+
+    base, spec, modules = library
+    entries = [rewrite_module(tmp_path, m, {
+        "b0.l0.R": torch.full((4, 1), float(i + 1)),
+        "b0.l0.X": torch.ones(1, 3),
+    }) for i, m in enumerate(modules)]
+    spec.write_text(json.dumps(dict(version=1, modules=entries)), encoding="utf-8")
+    out = tmp_path / "linked"
+    for op in (inspect_library, link_knowledge):
+        with pytest.raises(ValueError, match="target shape mismatch"):
+            op(base, spec, out)
+        assert not out.exists()
+
+
+def test_link_header_preflight_rejects_nonfloat_and_extra_factors(tmp_path, library):
+    from engine.knowledge_link import inspect_library
+
+    base, spec, modules = library
+    out = tmp_path / "linked"
+    for tensors, error in (
+        ({"b0.l0.R": torch.ones(2, 1, dtype=torch.int32),
+          "b0.l0.X": torch.ones(1, 3)}, "factor dtype"),
+        ({"b0.l0.R": torch.ones(2, 1), "b0.l0.X": torch.ones(1, 3),
+          "extra": torch.ones(1)}, "tensor keys mismatch"),
+    ):
+        entry = rewrite_module(tmp_path, modules[0], tensors)
+        spec.write_text(json.dumps(dict(version=1, modules=[entry])), encoding="utf-8")
+        with pytest.raises(ValueError, match=error):
+            inspect_library(base, spec, out)
+        assert not out.exists()
+
+
+def test_link_sharded_target_header(tmp_path, library):
+    base, spec, modules = library
+    shard = "model-00001-of-00001.safetensors"
+    (base / "model.safetensors").rename(base / shard)
+    index = base / "model.safetensors.index.json"
+    index.write_text(json.dumps({"weight_map": {NAME: shard}}), encoding="utf-8")
+    entries = [rewrite_module(tmp_path, m, base_sha256=model_id(base)) for m in modules]
+    spec.write_text(json.dumps(dict(version=1, modules=entries)), encoding="utf-8")
+    linked = tmp_path / "linked"
+    report = link_knowledge(base, spec, linked)
+    candidate = tmp_path / "candidate"
+    materialize_knowledge(base, linked, candidate, active_batches=report["batches"])
+    assert torch.equal(load_file(str(candidate / shard))[NAME],
+                       torch.full((2, 3), 260., dtype=torch.bfloat16))
+
+    index.write_text(json.dumps({"weight_map": {NAME: "../outside.safetensors"}}), encoding="utf-8")
+    entries = [rewrite_module(tmp_path, m, base_sha256=model_id(base)) for m in modules]
+    spec.write_text(json.dumps(dict(version=1, modules=entries)), encoding="utf-8")
+    with pytest.raises(ValueError, match="invalid target shard path"):
+        link_knowledge(base, spec, tmp_path / "bad")
+    assert not (tmp_path / "bad").exists()
