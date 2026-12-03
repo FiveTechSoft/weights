@@ -2487,6 +2487,37 @@ def _op_evaluate_memory(ctx, op, positional, named, res):
     res["execution_state"] = "executed"
 
 
+def _op_state_bridge(ctx, op, positional, named, res):
+    from engine.state_bridge import run_state_bridge
+
+    spec_arg = named.get("spec")
+    if not spec_arg:
+        res["status"] = "error"
+        res["error"] = "state_bridge requires spec=<JSON>"
+        return False
+    spec_p = _model_path(spec_arg)
+    model_arg = named.get("model")
+    model_p = _model_path(model_arg) if model_arg else None
+    out_arg = named.get("out")
+    out_p = _model_path(out_arg) if out_arg else None
+    method = str(named.get("method", "ridge"))
+    reg_lambda = float(named.get("reg_lambda", "0.1"))
+    holdout = float(named.get("holdout", "0.2"))
+    seed = int(named.get("seed", "42"))
+    res["result"] = run_state_bridge(
+        spec_path=spec_p,
+        model_path=model_p,
+        out_dir=out_p,
+        method=method,
+        reg_lambda=reg_lambda,
+        holdout_frac=holdout,
+        seed=seed,
+        dry_run=bool(ctx.dry_run),
+    )
+    res["status"] = "ok"
+    return False
+
+
 def _op_compile_memory(ctx, op, positional, named, res):
     from engine import compact_memory_compile as cm
     from engine.compiled_memory import sha_file
@@ -2603,6 +2634,7 @@ OP_HANDLERS = {
     'evaluate_candidate': _op_evaluate_candidate,
     'materialize_candidates': _op_materialize_candidates,
     'compose_patches': _op_compose_patches,
+    'state_bridge': _op_state_bridge,
 }
 
 

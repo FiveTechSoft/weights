@@ -1,0 +1,156 @@
+{
+  "experiment": "prh_pre_core_state_bridge_qwen35_08b_v2",
+  "model": "C:\\weights\\hf_cache\\qwen35-08b-hf",
+  "elapsed_seconds": 337.93,
+  "test1_depth_x_k": {
+    "n_items": 12,
+    "oracle_accuracy": 1.0,
+    "oracle_mean_margin": 2.8436,
+    "best_layer_k4": 2,
+    "grid": {
+      "K=1": {
+        "L2": {
+          "margin_recovery": 1.0247,
+          "placebo_margin_recovery": -0.0163,
+          "mean_margin": 2.9138,
+          "placebo_mean_margin": -0.0464,
+          "accuracy": 1.0,
+          "placebo_accuracy": 0.3333
+        },
+        "L6": {
+          "margin_recovery": 0.2838,
+          "placebo_margin_recovery": -0.0709,
+          "mean_margin": 0.807,
+          "placebo_mean_margin": -0.2017,
+          "accuracy": 0.9167,
+          "placebo_accuracy": 0.5
+        },
+        "L10": {
+          "margin_recovery": 0.2431,
+          "placebo_margin_recovery": -0.0255,
+          "mean_margin": 0.6912,
+          "placebo_mean_margin": -0.0726,
+          "accuracy": 0.5,
+          "placebo_accuracy": 0.5
+        },
+        "L14": {
+          "margin_recovery": 0.1283,
+          "placebo_margin_recovery": -0.0015,
+          "mean_margin": 0.365,
+          "placebo_mean_margin": -0.0044,
+          "accuracy": 0.5,
+          "placebo_accuracy": 0.5
+        },
+        "L18": {
+          "margin_recovery": 0.074,
+          "placebo_margin_recovery": 0.0028,
+          "mean_margin": 0.2104,
+          "placebo_mean_margin": 0.0079,
+          "accuracy": 0.5,
+          "placebo_accuracy": 0.5
+        },
+        "L22": {
+          "margin_recovery": 0.0022,
+          "placebo_margin_recovery": 0.0,
+          "mean_margin": 0.0063,
+          "placebo_mean_margin": 0.0,
+          "accuracy": 0.5,
+          "placebo_accuracy": 0.5
+        }
+      },
+      "K=4": {
+        "L2": {
+          "margin_recovery": 1.0261,
+          "placebo_margin_recovery": -0.0636,
+          "mean_margin": 2.9179,
+          "placebo_mean_margin": -0.1807,
+          "accuracy": 1.0,
+          "placebo_accuracy": 0.4167
+        },
+        "L6": {
+          "margin_recovery": 0.7852,
+          "placebo_margin_recovery": -0.0248,
+          "mean_margin": 2.2327,
+          "placebo_mean_margin": -0.0705,
+          "accuracy": 1.0,
+          "placebo_accuracy": 0.5
+        },
+        "L10": {
+          "margin_recovery": 0.2865,
+          "placebo_margin_recovery": -0.039,
+          "mean_margin": 0.8147,
+          "placebo_mean_margin": -0.1109,
+          "accuracy": 0.75,
+          "placebo_accuracy": 0.5
+        },
+        "L14": {
+          "margin_recovery": 0.1619,
+          "placebo_margin_recovery": 0.0397,
+          "mean_margin": 0.4603,
+          "placebo_mean_margin": 0.1128,
+          "accuracy": 0.5,
+          "placebo_accuracy": 0.5
+        },
+        "L18": {
+          "margin_recovery": 0.1074,
+          "placebo_margin_recovery": 0.049,
+          "mean_margin": 0.3053,
+          "placebo_mean_margin": 0.1392,
+          "accuracy": 0.5,
+          "placebo_accuracy": 0.5
+        },
+        "L22": {
+          "margin_recovery": 0.0055,
+          "placebo_margin_recovery": 0.0,
+          "mean_margin": 0.0156,
+          "placebo_mean_margin": 0.0,
+          "accuracy": 0.5,
+          "placebo_accuracy": 0.5
+        }
+      }
+    }
+  },
+  "test2_heldout_order": {
+    "layer": 2,
+    "k": 4,
+    "n_train_phrases": 160,
+    "n_heldout_concepts": 8,
+    "n_order_trials": 24,
+    "heldout_state_cosine_ridge": 0.6835,
+    "heldout_state_cosine_placebo": 0.6692,
+    "bridge_frobenius_norm": 36.6036,
+    "placebo_frobenius_norm": 36.603,
+    "results": {
+      "oracle_text": {
+        "accuracy": 0.5833,
+        "hits": 14,
+        "total": 24,
+        "mean_logit_margin": 0.5127
+      },
+      "direct_state_patch": {
+        "accuracy": 0.5833,
+        "hits": 14,
+        "total": 24,
+        "mean_logit_margin": 0.3208
+      },
+      "ridge_bridge_split": {
+        "accuracy": 0.5417,
+        "hits": 13,
+        "total": 24,
+        "mean_logit_margin": 0.1231
+      },
+      "ridge_bridge_pooled": {
+        "accuracy": 0.5,
+        "hits": 12,
+        "total": 24,
+        "mean_logit_margin": 0.0
+      },
+      "placebo_bridge": {
+        "accuracy": 0.5,
+        "hits": 12,
+        "total": 24,
+        "mean_logit_margin": -0.0054
+      }
+    }
+  }
+}
