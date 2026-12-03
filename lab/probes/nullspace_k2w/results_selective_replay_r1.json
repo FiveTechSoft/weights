@@ -1,0 +1,201 @@
+{
+  "evidence": {
+    "run_id": 47089104072,
+    "job_id": 144192989790,
+    "head_sha": "7e11486ca2ee1a0a9b27bc2bc8f449d1b3d0a894",
+    "artifact_id": 15711171989,
+    "artifact_zip_sha256": "7913d47e72e77788030bc7f257f8b12c62d944bfc206bb811bec8c1e97aa7074",
+    "source": "JSON summary emitted by executed workflow; not independently replayed in this commit"
+  },
+  "counts": {
+    "base": {
+      "fit": {
+        "hits": 0,
+        "total": 40
+      },
+      "unseen": {
+        "hits": 0,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 9,
+        "total": 12
+      },
+      "general": {
+        "hits": 9,
+        "total": 15
+      },
+      "unknown": {
+        "hits": 2,
+        "total": 20
+      }
+    },
+    "both": {
+      "fit": {
+        "hits": 40,
+        "total": 40
+      },
+      "unseen": {
+        "hits": 18,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 10,
+        "total": 12
+      },
+      "general": {
+        "hits": 9,
+        "total": 15
+      },
+      "unknown": {
+        "hits": 3,
+        "total": 20
+      }
+    },
+    "b0": {
+      "fit": {
+        "hits": 20,
+        "total": 40
+      },
+      "unseen": {
+        "hits": 8,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 10,
+        "total": 12
+      },
+      "general": {
+        "hits": 9,
+        "total": 15
+      },
+      "unknown": {
+        "hits": 2,
+        "total": 20
+      }
+    },
+    "b1": {
+      "fit": {
+        "hits": 20,
+        "total": 40
+      },
+      "unseen": {
+        "hits": 10,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 10,
+        "total": 12
+      },
+      "general": {
+        "hits": 9,
+        "total": 15
+      },
+      "unknown": {
+        "hits": 2,
+        "total": 20
+      }
+    },
+    "empty": {
+      "fit": {
+        "hits": 0,
+        "total": 40
+      },
+      "unseen": {
+        "hits": 0,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 9,
+        "total": 12
+      },
+      "general": {
+        "hits": 9,
+        "total": 15
+      },
+      "unknown": {
+        "hits": 2,
+        "total": 20
+      }
+    }
+  },
+  "unseen_by_batch": {
+    "base": [
+      0,
+      0
+    ],
+    "both": [
+      8,
+      10
+    ],
+    "b0": [
+      8,
+      0
+    ],
+    "b1": [
+      0,
+      10
+    ],
+    "empty": [
+      0,
+      0
+    ]
+  },
+  "preservation": {
+    "both": {
+      "same_rel": {
+        "kept": 9,
+        "base_correct": 9
+      },
+      "general": {
+        "kept": 9,
+        "base_correct": 9
+      }
+    },
+    "b0": {
+      "same_rel": {
+        "kept": 9,
+        "base_correct": 9
+      },
+      "general": {
+        "kept": 9,
+        "base_correct": 9
+      }
+    },
+    "b1": {
+      "same_rel": {
+        "kept": 9,
+        "base_correct": 9
+      },
+      "general": {
+        "kept": 9,
+        "base_correct": 9
+      }
+    }
+  },
+  "sequential_unseen": 18,
+  "compiler_placebo_unseen": 0,
+  "gates": {
+    "base_novel": true,
+    "both_unseen": true,
+    "both_vs_sequential": true,
+    "both_vs_compiler_placebo": true,
+    "empty_fingerprint": true,
+    "empty_file_bytes": true,
+    "empty_predictions": true,
+    "b0_retain": true,
+    "b0_omit": true,
+    "b1_retain": true,
+    "b1_omit": true,
+    "both_same_rel": true,
+    "both_general": true,
+    "both_unknown": true,
+    "b0_same_rel": true,
+    "b0_general": true,
+    "b0_unknown": true,
+    "b1_same_rel": true,
+    "b1_general": true,
+    "b1_unknown": true
+  },
+  "verdict": "SUPPORTED"
+}
