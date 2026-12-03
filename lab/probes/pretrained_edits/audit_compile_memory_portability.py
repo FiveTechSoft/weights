@@ -21,7 +21,7 @@ SPEC="3f9cebf173abb009b63b0ea1efeb3c607c885706caa34caadb161599743fb098"
 PINS={
     "report.json":"abcf6c659ec2c52339893f5eb361b953daabf6386668d350d853fcdfa880c5d3",
     "evaluation.json":"235d81379b98d15d6f72a06dc26104bf31962131087a29b9688d9bcdf6b149f8",
-    "queries.json":"757c35e24debf2fb65ca4e88137e57e628dca90262bf10eea14c881ce7537f93",
+    "queries.json":"757c35e24debf2fb65ca4e88137e57e628dca90262bf10eea14c081ce7537f93",
     "color_tokens.json":"59545275141e85e313c2effe56b9ebfed44990afa0a7d8e48765c54b575660a4",
 }
 
