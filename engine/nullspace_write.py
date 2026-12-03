@@ -922,6 +922,7 @@ def _apply_knowledge_delta_signed(
     import hashlib
     import json
     import shutil
+    import tempfile
     from pathlib import Path
     from safetensors.torch import load_file, save_file
 
@@ -930,14 +931,20 @@ def _apply_knowledge_delta_signed(
     out_p = Path(out_dir).resolve()
     if out_p.exists():
         raise FileExistsError(f"{operation}: {out_p} already exists; outputs are never overwritten")
-    if out_p == src_p or out_p == ddir:
-        raise ValueError(f"{operation}: out_dir must be distinct from inputs")
+    delta_root = ddir if ddir.is_dir() else ddir.parent
+    if any(out_p == p or p in out_p.parents for p in (src_p, delta_root)):
+        raise ValueError(f"{operation}: out_dir must be outside inputs")
 
     manifest_p = ddir / "knowledge_deltas.json" if ddir.is_dir() else ddir
     if not manifest_p.is_file():
         raise FileNotFoundError(f"{operation}: missing {manifest_p}")
     manifest = json.loads(manifest_p.read_text(encoding="utf-8"))
-    sf_p = manifest_p.parent / manifest["deltas_file"]
+    delta_file = manifest["deltas_file"]
+    if not isinstance(delta_file, str) or Path(delta_file).name != delta_file or delta_file in ("", ".", ".."):
+        raise ValueError(f"{operation}: invalid deltas_file name")
+    sf_p = manifest_p.parent / delta_file
+    if sf_p.resolve().parent != manifest_p.parent.resolve():
+        raise ValueError(f"{operation}: delta file outside bundle")
     if not sf_p.is_file():
         raise FileNotFoundError(f"{operation}: missing {sf_p}")
     actual_sha = hashlib.sha256(sf_p.read_bytes()).hexdigest()
@@ -946,17 +953,29 @@ def _apply_knowledge_delta_signed(
             f"{operation}: deltas_sha256 mismatch (expected {manifest.get('deltas_sha256')}, got {actual_sha})"
         )
 
-    avail_batches = {b["batch_id"]: b for b in manifest.get("batches", [])}
-    selected = list(avail_batches.keys()) if not batch_ids else list(batch_ids)
+    batches = manifest.get("batches", [])
+    batch_keys = [b["batch_id"] for b in batches]
+    if any(not isinstance(bid, str) or not bid for bid in batch_keys) or len(set(batch_keys)) != len(batch_keys):
+        raise ValueError(f"{operation}: invalid or duplicate manifest batch IDs")
+    avail_batches = {b["batch_id"]: b for b in batches}
+    selected = list(avail_batches.keys()) if batch_ids is None else list(batch_ids)
     if not selected:
         raise ValueError(f"{operation}: no batches selected")
+    if len(set(selected)) != len(selected):
+        raise ValueError(f"{operation}: duplicate selected batch IDs")
     unknown = [bid for bid in selected if bid not in avail_batches]
     if unknown:
         raise ValueError(f"{operation}: unknown batch_ids {unknown}; available={list(avail_batches)}")
 
-    layers = [int(l) for l in manifest["layers"]]
-    prefix = str(manifest.get("tensor_prefix", "model.layers"))
+    layers = manifest["layers"]
+    if not isinstance(layers, list) or not layers or any(type(l) is not int or l < 0 for l in layers) or len(set(layers)) != len(layers):
+        raise ValueError(f"{operation}: invalid or duplicate layers")
+    prefix = manifest.get("tensor_prefix", "model.layers")
+    if prefix not in ("model.layers", "model.language_model.layers"):
+        raise ValueError(f"{operation}: unsupported tensor prefix")
     delta_tensors = load_file(str(sf_p))
+    if hashlib.sha256(sf_p.read_bytes()).hexdigest() != actual_sha:
+        raise ValueError(f"{operation}: delta file changed during load")
 
     # Reconstruct combined per-layer signed delta in float64
     target_names: dict[str, torch.Tensor] = {}
@@ -964,10 +983,20 @@ def _apply_knowledge_delta_signed(
         tname = f"{prefix}.{l}.mlp.down_proj.weight"
         acc = None
         for bid in selected:
-            R = delta_tensors[f"{bid}.l{l}.R"].double()
-            X = delta_tensors[f"{bid}.l{l}.X"].double()
-            dW = R @ X
+            R = delta_tensors[f"{bid}.l{l}.R"]
+            X = delta_tensors[f"{bid}.l{l}.X"]
+            rank = avail_batches[bid]["rank"]
+            if (type(rank) is not int or rank < 1 or R.ndim != 2 or X.ndim != 2
+                    or R.shape[1] != rank or X.shape[0] != rank
+                    or not R.is_floating_point() or not X.is_floating_point()
+                    or not torch.isfinite(R).all() or not torch.isfinite(X).all()):
+                raise ValueError(f"{operation}: invalid low-rank factors for {bid} layer {l}")
+            dW = R.double() @ X.double()
+            if acc is not None and acc.shape != dW.shape:
+                raise ValueError(f"{operation}: inconsistent delta shapes for layer {l}")
             acc = dW if acc is None else (acc + dW)
+        if not torch.isfinite(acc).all():
+            raise ValueError(f"{operation}: nonfinite combined delta for layer {l}")
         target_names[tname] = sign * acc
 
     # Locate which SafeTensors shard(s) hold target_names
@@ -986,46 +1015,61 @@ def _apply_knowledge_delta_signed(
     else:
         raise FileNotFoundError(f"{operation}: no model.safetensors or index found in {src_p}")
 
-    out_p.mkdir(parents=True, exist_ok=False)
-    for item in src_p.iterdir():
-        if item.is_file() and item.name not in shards_to_edit:
-            shutil.copy2(item, out_p / item.name)
+    for shard_name in shards_to_edit:
+        if Path(shard_name).name != shard_name or (src_p / shard_name).resolve().parent != src_p:
+            raise ValueError(f"{operation}: invalid shard path")
 
     layer_stats: dict[str, dict] = {}
-    for shard_name, tnames in shards_to_edit.items():
-        tensors = load_file(str(src_p / shard_name))
-        for tname in tnames:
-            if tname not in tensors:
-                raise KeyError(f"{operation}: tensor {tname} missing from shard {shard_name}")
-            W = tensors[tname]
-            dW = target_names[tname]
-            if tuple(W.shape) != tuple(dW.shape):
-                raise ValueError(f"{operation}: shape mismatch on {tname}: W={tuple(W.shape)}, dW={tuple(dW.shape)}")
-            pre_sha = _tensor_sha256(W)
-            W_new = (W.double() + dW).to(dtype=W.dtype).contiguous()
-            post_sha = _tensor_sha256(W_new)
-            tensors[tname] = W_new
-            layer_stats[tname] = {
-                "delta_frobenius": float(dW.norm().item()),
-                "pre_sha256": pre_sha,
-                "post_sha256": post_sha,
-            }
-        save_file(tensors, str(out_p / shard_name))
+    # Stage in a sibling temporary directory; a failed tensor check must not
+    # leave a partially written candidate at the requested destination.
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".knowledge-delta-", dir=out_p.parent) as tmp:
+        stage = Path(tmp) / "candidate"
+        stage.mkdir()
+        for item in src_p.iterdir():
+            if item.is_file() and item.name not in shards_to_edit:
+                shutil.copy2(item, stage / item.name)
+        for shard_name, tnames in shards_to_edit.items():
+            tensors = load_file(str(src_p / shard_name))
+            for tname in tnames:
+                if tname not in tensors:
+                    raise KeyError(f"{operation}: tensor {tname} missing from shard {shard_name}")
+                W = tensors[tname]
+                dW = target_names[tname]
+                if tuple(W.shape) != tuple(dW.shape):
+                    raise ValueError(f"{operation}: shape mismatch on {tname}: W={tuple(W.shape)}, dW={tuple(dW.shape)}")
+                if not W.is_floating_point() or not torch.isfinite(W).all():
+                    raise ValueError(f"{operation}: invalid source weights for {tname}")
+                pre_sha = _tensor_sha256(W)
+                W_new = (W.double() + dW).to(dtype=W.dtype).contiguous()
+                if not torch.isfinite(W_new).all():
+                    raise ValueError(f"{operation}: nonfinite edited weights for {tname}")
+                post_sha = _tensor_sha256(W_new)
+                tensors[tname] = W_new
+                layer_stats[tname] = {
+                    "delta_frobenius": float(dW.norm().item()),
+                    "pre_sha256": pre_sha,
+                    "post_sha256": post_sha,
+                }
+            save_file(tensors, str(stage / shard_name))
 
-    report = {
-        "operation": operation,
-        "sign": sign,
-        "model_in": str(src_p),
-        "delta_manifest": str(manifest_p),
-        "out_model": str(out_p),
-        "selected_batches": selected,
-        "fact_ids": [fid for bid in selected for fid in avail_batches[bid].get("fact_ids", [])],
-        "layers_modified": len(layer_stats),
-        "layer_stats": layer_stats,
-        "deltas_sha256": actual_sha,
-        "written_to_disk": True,
-    }
-    (out_p / f"{operation}_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+        report = {
+            "operation": operation,
+            "sign": sign,
+            "model_in": str(src_p),
+            "delta_manifest": str(manifest_p),
+            "out_model": str(out_p),
+            "selected_batches": selected,
+            "fact_ids": [fid for bid in selected for fid in avail_batches[bid].get("fact_ids", [])],
+            "layers_modified": len(layer_stats),
+            "layer_stats": layer_stats,
+            "deltas_sha256": actual_sha,
+            "written_to_disk": True,
+        }
+        (stage / f"{operation}_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+        if out_p.exists():
+            raise FileExistsError(f"{operation}: {out_p} already exists")
+        stage.rename(out_p)
     return report
 
 
