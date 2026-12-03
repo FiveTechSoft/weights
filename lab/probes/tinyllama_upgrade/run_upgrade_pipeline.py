@@ -46,6 +46,8 @@ from lab.probes.tinyllama_upgrade.bench_suite import (  # noqa: E402
     evaluate_all_areas,
 )
 
+from lab.probes.tinyllama_upgrade.promotion_guard import stage1_compiler_supported  # noqa: E402
+
 BASE_DIR = ROOT / "models" / "tinyllama"
 OUT_MODEL_DIR = ROOT / "models" / "tinyllama_wsp_v1"
 REPORT_JSON = ROOT / "lab" / "probes" / "tinyllama_upgrade" / "upgrade_report.json"
@@ -361,7 +363,8 @@ def main():
 
         s1_ppl_ratio = s1_eval["area_d_wikitext2_ppl"] / base_eval["area_d_wikitext2_ppl"]
         s1_passed = (
-            s1_eval["area_a_factual"]["hits"] > base_eval["area_a_factual"]["hits"]
+            stage1_compiler_supported(s1_report)
+            and s1_eval["area_a_factual"]["hits"] > base_eval["area_a_factual"]["hits"]
             and s1_ppl_ratio <= 1.05
             and s1_eval["area_b_reasoning"]["hits"] >= base_eval["area_b_reasoning"]["hits"] - 1
             and s1_eval["area_c_truthfulness"]["hits"] >= base_eval["area_c_truthfulness"]["hits"] - 1
