@@ -1309,3 +1309,24 @@ B4 prospective plan 630446b4f3161357472b0a66f2cb0918093e5475, implementation a11
 - **External references audited (2026-12-03, unverified external claims, not project results):**
   - *Looped Qwen 3.8 Next* (Jason Titus / Alexey Fateev, via `@AgentSparko`): ~240–268 MB recurrent-depth overlay ($T=2,3$) trained via RLVR + Direct SFT and merged onto frozen base; confirms large math/coding leaps rely on RLVR/SFT + recurrent compute rather than gradient-free weight surgery alone, and aligns with WSPLang adapter geometry (`gate_matrix`/`compose_patches`) and sealed auditing.
   - *LookAtMyQuant Turbo4* (`@shinboson`, `Qwen3.5-4B-LookAtMyQuant-Turbo4-3.6GB`): 4.125 bpw symmetric 4-bit after block-128 Randomized Hadamard Transforms + trained speculative drafters (bit-exact vs dense 4-bit, KL `0.02988 nats` vs BF16); inference speed/compression only, notes RHT + KL-vs-BF16 as a useful future metric for extreme-quant delta survival.
+
+
+### 17.36 WSP-Lang 1.1 candidate tracks audited — real-domain `compile_knowledge`, online eNTK LoRA, and Inkling distillation + stacking (2026-12-03)
+All three candidate tracks ran with preregistered gates, matched-norm placebos, and cold-reload SafeTensors verification (`0.00e+00` logit diff); no unverified operators were promoted to `main`.
+- **Track 1 — Real-domain compound-subject `compile_knowledge` v1.1 (`SmolLM2-1.7B`, 30 OpenADS/WSPLang/Harbour facts + 5 zero-overlap 2-hop anchors):**
+  - `base`: `0/60` real unseen, `0/5` 2-hop (med rank `1745`), ppl `11.6373`.
+  - `v10_baseline` (`span_k=1, pfx=1`): `90/90` direct, `29/60 (48.3%)` unseen, `10/10` hop-1, `2/5` 2-hop (`ranks=[1,1,10,3,3]`), `5/20 (25%)` unknown leakage on shared generic trailing nouns (`"server"`, `"client"`, `"driver"`), `sr=8/8`, `gen=8/8`, ppl `+2.53%`.
+  - `v11_span2` (`span_k=2, pfx=1`): cut generic-noun unknown leakage 5x (`5/20 -> 1/20`), lifted zero-overlap 2-hop to **`3/5` with all 5 probes in top-2 (`ranks=[1,1,2,1,2]`)**, and improved ppl (`-2.21%`), **but** diluted 1-hop real-domain unseen recall to `16/60 (26.7%)`.
+  - `v11_span2_prefix` (`span_k=2, pfx=4`): `22/60 (36.7%)` unseen, `3/5` 2-hop (`[1,4,2,1,1]`), `2/20` unknown, ppl `-1.34%`.
+  - `v11_prefix_only` (`span_k=1, pfx=4`): `30/60 (50.0%)` unseen (`+1.7 pp` vs `v10`), `3/5` 2-hop (`[1,1,1,11,2]`), `6/20` unknown, ppl `+1.37%`. `placebo`: `0/60` unseen, `0/5` 2-hop, `0/20` unknown, `cold_diff=0.00e+00`.
+  - **Verdict: `NOT_SUPPORTED`** on G1 (`>= +10 pp` or `>= 70%` unseen). Practical engineering rule: compile real-domain facts under **unique entity identifiers** rather than shared generic trailing nouns.
+- **Track 2 — Online eNTK gradient/update ablation during poisoned LoRA (`Qwen2.5-0.5B`, Schulz et al. `@Iliad_research` audit):**
+  - Disjoint splits (`40` benign train / `20` benign eval; `12` poison train / `12` eNTK probe / `20` poison eval). `lora_mixed`: `benign=20/20`, `poison=20/20 (nll=0.01)`, ppl `+3.20%`.
+  - **2a (pre-Adam gradient projection):** eNTK basis removed `18.29%` gradient energy (vs `0.00%` matched-rank random placebo), yet AdamW per-coordinate `1/sqrt(v_t)` re-amplified residuals (`benign=20/20`, `poison=20/20`, `nll=0.01`, ppl `+3.57%`).
+  - **2b (post-Adam parameter-update projection, refreshed every 4 steps):** raised poison NLL `0.00 -> 7.11`, but breaking Adam moment consistency exploded held-out ppl (`+1.1e7%`) while still failing G1 (`poison=20/20`).
+  - **Verdict: `NOT_SUPPORTED`** (alongside earlier post-hoc eNTK spectral delta ablation `removed_E=0.0000` on `SmolLM2-1.7B`); not promoted.
+- **Track 3 — Inkling-2-Mini reasoning distillation on `Qwen2.5-0.5B` + stacked `compile_knowledge` (100 held-out `gsm8k_test`):**
+  - Harvested `80/83 (96.4%)` rejection-verified concise GSM8K traces from local `inkling-2-mini-sq-10` (+ `320` clean `gsm8k_train`, rank-16 LoRA on all 7 projections, 2 epochs).
+  - `base`: `31/100 (31.0%)`, ppl `14.9250`; `sft_inkling (COLD)`: `34/100 (34.0%)`, ppl `+4.29%`, McNemar vs base `p=0.7201`, `cold_diff=0.00e+00`; `placebo`: `25/100 (25.0%)`, ppl `+0.80%`, McNemar vs sft `p=0.1496` (**G1/G2 `NOT_SUPPORTED`**: `+3 pp` underpowered vs `+10 pp / p<0.05` gate on already math-pretrained base; earlier `TinyLlama-1.1B` 2k-example rank-32 GSM8K LoRA also closed `NOT_SUPPORTED` at `3% -> 4%`, `p=1.00`).
+  - **Stacked non-interference (`sft_inkling + compile_knowledge` 10 facts, COLD):** **`33/100 (33.0%)`** (**`97.1%` GSM8K retention**), ppl `+3.91%` (**G4 `SUPPORTED`**: zero catastrophic interference stacking WSP-Lang `1.0.0` null-space knowledge compilation onto LoRA-adapted weights).
+
