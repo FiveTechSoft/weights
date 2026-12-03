@@ -65,6 +65,7 @@ OPS_ALLOWED = {
     "contrast_vector",  # llama.cpp control vector from two sets of texts (engine/contrast_vector.py)
     "compile_control_vector",  # that vector written into down_proj, + placebo, G0, LoRA/merged Q6_K (engine/cc_compile.py)
     "compile_knowledge",  # multi-template null-space SwiGLU knowledge compiler with cold-reload + placebo (engine/nullspace_write.py)
+    "apply_knowledge_delta", "uncompile_knowledge",  # apply or subtract signed compact low-rank knowledge deltas (engine/nullspace_write.py)
     "ternary_survival",  # how much of an edit survives ternarisation (TQ2_0 / absmean); report only (engine/ternary.py)
     "repair_columns", "compose_verified", "compile_parity", "compile_affine_mod",
     "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
@@ -175,6 +176,10 @@ STEP_ARG_SCHEMAS = {
         "base_gguf", "batch_size", "bidirectional", "cumulative_nullspace", "device", "dtype",
         "include_placebo", "lam", "layers", "lr", "margin_weight", "max_preserve_frac",
         "model", "out", "seed", "spec", "steps", "variance_keep", "verify_cold_reload"}},
+    "apply_knowledge_delta": {"required": {"model", "delta", "out"}, "allowed": {
+        "batches", "delta", "model", "out"}},
+    "uncompile_knowledge": {"required": {"model", "delta", "out"}, "allowed": {
+        "batches", "delta", "model", "out"}},
     "imprint_corpus": {"required": set(), "allowed": {
         "audit", "domain", "eta", "facts", "layer", "model", "out", "probe", "reg_lambda"}},
     "rosetta_align": {"required": set(), "allowed": {
@@ -349,6 +354,7 @@ READ_ONLY_OPS = {
     "contrast_vector",  # writes a new control-vector GGUF (run-time steering), never weights
     "compile_control_vector",  # writes new files in a new out dir (fits, LoRA, merged copies), never over an input
     "compile_knowledge",  # writes new SafeTensors model + report in a new out dir, never over an input
+    "apply_knowledge_delta", "uncompile_knowledge",  # writes new SafeTensors model + report in a new out dir, never over an input
     "ternary_survival",  # writes one JSON report, never weights
     "rollback_last", "list_patches", "commit_manifest", "compose_patches",  # patch stack & composition: JSON/npz only
     "probe_columns", "probe_neurons",  # bounded directional localization; sparse candidate artifacts only
@@ -1041,6 +1047,8 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "contrast_vector": "extract contrast control vector from paired positive/negative prompts",
         "compile_control_vector": "compile control vector into down_proj with placebo and G0 gate",
         "compile_knowledge": "multi-template null-space SwiGLU knowledge compilation into down_proj with cold-reload, unknown-selectivity, and matched-norm placebo gates",
+        "apply_knowledge_delta": "apply signed compact low-rank knowledge delta batch(es) onto a SafeTensors model into a new output directory",
+        "uncompile_knowledge": "subtract signed compact low-rank knowledge delta batch(es) to selectively revert compiled knowledge into a new output directory",
         "ternary_survival": "report fraction of an edit surviving TQ2_0 / absmean ternarisation",
         "repair_columns": "coordinate repair patch with verified gate",
         "compose_verified": "compose verified coordinate repair patches",

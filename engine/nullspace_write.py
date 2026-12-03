@@ -147,22 +147,18 @@ def build_nullspace_projector(
     )
 
 
-def write_nullspace(
+def write_nullspace_factors(
     W: torch.Tensor,
     K: torch.Tensor,
     R: torch.Tensor,
     projector: Optional[NullSpaceProjector] = None,
     *,
     lam: float = 1e-2,
-) -> torch.Tensor:
-    """Compute closed-form null-space projected update dW (d_out x d_in).
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Compute closed-form null-space update dW and its exact low-rank factors (R_f32, X_f32).
 
-    Args:
-        W: Target weight matrix (d_out, d_in) — used only for shape and dtype.
-        K: Key matrix (d_in, n).
-        R: Desired output shift matrix (d_out, n).
-        projector: Optional NullSpaceProjector. If None, solves standard dual ridge.
-        lam: Relative ridge regularization strength.
+    Returns (dW, R_f32, X_f32) where dW == (R_d @ X_d).to(W.dtype), R_f32 is (d_out, n),
+    and X_f32 is (n, d_in) with rank n = K.shape[1] << min(d_out, d_in).
     """
     d_out, d_in = W.shape
     if K.shape[0] != d_in or R.shape != (d_out, K.shape[1]):
@@ -171,7 +167,11 @@ def write_nullspace(
         )
     n = K.shape[1]
     if n == 0:
-        return torch.zeros_like(W)
+        return (
+            torch.zeros_like(W),
+            torch.empty((d_out, 0), dtype=torch.float32, device="cpu"),
+            torch.empty((0, d_in), dtype=torch.float32, device="cpu"),
+        )
 
     Kt = projector.project(K) if projector is not None else K.double()
     Rd = R.double()
@@ -183,7 +183,23 @@ def write_nullspace(
     dW = Rd @ sol
     if not torch.isfinite(dW).all():
         raise ValueError("non-finite update in write_nullspace")
-    return dW.to(dtype=W.dtype, device=W.device)
+    return (
+        dW.to(dtype=W.dtype, device=W.device),
+        Rd.detach().cpu().float().contiguous(),
+        sol.detach().cpu().float().contiguous(),
+    )
+
+
+def write_nullspace(
+    W: torch.Tensor,
+    K: torch.Tensor,
+    R: torch.Tensor,
+    projector: Optional[NullSpaceProjector] = None,
+    *,
+    lam: float = 1e-2,
+) -> torch.Tensor:
+    """Compute closed-form null-space projected update dW (d_out x d_in)."""
+    return write_nullspace_factors(W, K, R, projector=projector, lam=lam)[0]
 
 
 def matched_norm_placebo(
@@ -596,6 +612,8 @@ def compile_knowledge_hf(
     fact_batches = [facts[i : i + bs] for i in range(0, len(facts), bs)]
 
     applied_dWs = {l: torch.zeros_like(base_weights[l]) for l in edit_layers}
+    delta_tensors: dict[str, torch.Tensor] = {}
+    delta_batches_meta: list[dict] = []
     diags: dict[str, dict] = {}
     batch_history: list[dict] = []
 
@@ -715,10 +733,17 @@ def compile_knowledge_hf(
                 R = torch.stack(R_cols, dim=1)
                 batch_keys_per_layer[l] = K.detach().cpu()
                 W = model_layers[l].mlp.down_proj.weight
-                dW = write_nullspace(W, K, R, projector=projectors[l], lam=lam)
+                dW, R_f32, X_f32 = write_nullspace_factors(W, K, R, projector=projectors[l], lam=lam)
+                delta_tensors[f"b{b_idx}.l{l}.R"] = R_f32
+                delta_tensors[f"b{b_idx}.l{l}.X"] = X_f32
                 diags[str(l)] = fit_diagnostics(W, dW, K, R, P=P_map[l])
                 W.add_(dW)
                 applied_dWs[l].add_(dW)
+        delta_batches_meta.append({
+            "batch_id": f"b{b_idx}",
+            "fact_ids": [f["id"] for f in batch_facts],
+            "rank": len(items),
+        })
 
         if len(fact_batches) > 1:
             seen_facts = [f for bf in fact_batches[: b_idx + 1] for f in bf]
@@ -737,8 +762,27 @@ def compile_knowledge_hf(
                     samples[l].append(batch_keys_per_layer[l].T.to(dtype=torch.float32))
                 projectors = _rebuild_projectors()
 
-    # 4. Persist edited model to out_p/model and verify cold reload
+    # 4. Persist compact signed low-rank knowledge deltas + edited model to out_p
+    import hashlib
+    from safetensors.torch import save_file as _save_safetensors
+
     out_p.mkdir(parents=True, exist_ok=False)
+    deltas_sf_p = out_p / "knowledge_deltas.safetensors"
+    _save_safetensors(delta_tensors, str(deltas_sf_p))
+    deltas_sha = hashlib.sha256(deltas_sf_p.read_bytes()).hexdigest()
+    tensor_prefix = "model.language_model.layers" if hasattr(model.model, "language_model") else "model.layers"
+    deltas_manifest = {
+        "version": "1.0",
+        "base_model": str(model_path),
+        "tensor_prefix": tensor_prefix,
+        "layers": edit_layers,
+        "deltas_file": deltas_sf_p.name,
+        "deltas_sha256": deltas_sha,
+        "batches": delta_batches_meta,
+    }
+    deltas_manifest_p = out_p / "knowledge_deltas.json"
+    deltas_manifest_p.write_text(json.dumps(deltas_manifest, indent=2), encoding="utf-8")
+
     model_out = out_p / "model"
     probe_prompt = templates[facts[0]["rel"]].get("unseen", templates[facts[0]["rel"]]["fit"])[0].format(subj=facts[0]["subj"])
     _, ref_logits = _predict_first(model, probe_prompt)
@@ -839,6 +883,13 @@ def compile_knowledge_hf(
         "general_preserved": f"{gn_k}/{gn_n}",
         "perplexity_rel_drift": ppl_rel_drift,
         "cold_reload_max_logit_diff": cold_max_diff,
+        "delta_bundle": {
+            "manifest": str(deltas_manifest_p),
+            "safetensors": str(deltas_sf_p),
+            "bytes": deltas_sf_p.stat().st_size,
+            "sha256": deltas_sha,
+            "batches": len(delta_batches_meta),
+        },
         "gguf_export": gguf_export,
         "diagnostics": diags,
         "gates": gates,
@@ -847,3 +898,158 @@ def compile_knowledge_hf(
     }
     (out_p / "compile_knowledge_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
+
+
+def _tensor_sha256(t: torch.Tensor) -> str:
+    import hashlib
+    return hashlib.sha256(t.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes()).hexdigest()
+
+
+def _apply_knowledge_delta_signed(
+    model_dir: str | os.PathLike[str],
+    delta_dir: str | os.PathLike[str],
+    out_dir: str | os.PathLike[str],
+    *,
+    sign: float,
+    batch_ids: Optional[list[str]] = None,
+    operation: str = "uncompile_knowledge",
+) -> dict:
+    """Apply (+1.0) or subtract (-1.0) compact low-rank knowledge deltas on a SafeTensors HF directory.
+
+    Fail-closed: verifies deltas_sha256 before touching disk, never overwrites inputs or existing out_dir,
+    and works on both single-file and sharded SafeTensors checkpoints.
+    """
+    import hashlib
+    import json
+    import shutil
+    from pathlib import Path
+    from safetensors.torch import load_file, save_file
+
+    src_p = Path(_resolve_local_model_path(model_dir)).resolve()
+    ddir = Path(delta_dir).resolve()
+    out_p = Path(out_dir).resolve()
+    if out_p.exists():
+        raise FileExistsError(f"{operation}: {out_p} already exists; outputs are never overwritten")
+    if out_p == src_p or out_p == ddir:
+        raise ValueError(f"{operation}: out_dir must be distinct from inputs")
+
+    manifest_p = ddir / "knowledge_deltas.json" if ddir.is_dir() else ddir
+    if not manifest_p.is_file():
+        raise FileNotFoundError(f"{operation}: missing {manifest_p}")
+    manifest = json.loads(manifest_p.read_text(encoding="utf-8"))
+    sf_p = manifest_p.parent / manifest["deltas_file"]
+    if not sf_p.is_file():
+        raise FileNotFoundError(f"{operation}: missing {sf_p}")
+    actual_sha = hashlib.sha256(sf_p.read_bytes()).hexdigest()
+    if actual_sha != manifest.get("deltas_sha256"):
+        raise ValueError(
+            f"{operation}: deltas_sha256 mismatch (expected {manifest.get('deltas_sha256')}, got {actual_sha})"
+        )
+
+    avail_batches = {b["batch_id"]: b for b in manifest.get("batches", [])}
+    selected = list(avail_batches.keys()) if not batch_ids else list(batch_ids)
+    if not selected:
+        raise ValueError(f"{operation}: no batches selected")
+    unknown = [bid for bid in selected if bid not in avail_batches]
+    if unknown:
+        raise ValueError(f"{operation}: unknown batch_ids {unknown}; available={list(avail_batches)}")
+
+    layers = [int(l) for l in manifest["layers"]]
+    prefix = str(manifest.get("tensor_prefix", "model.layers"))
+    delta_tensors = load_file(str(sf_p))
+
+    # Reconstruct combined per-layer signed delta in float64
+    target_names: dict[str, torch.Tensor] = {}
+    for l in layers:
+        tname = f"{prefix}.{l}.mlp.down_proj.weight"
+        acc = None
+        for bid in selected:
+            R = delta_tensors[f"{bid}.l{l}.R"].double()
+            X = delta_tensors[f"{bid}.l{l}.X"].double()
+            dW = R @ X
+            acc = dW if acc is None else (acc + dW)
+        target_names[tname] = sign * acc
+
+    # Locate which SafeTensors shard(s) hold target_names
+    index_p = src_p / "model.safetensors.index.json"
+    single_p = src_p / "model.safetensors"
+    if index_p.is_file():
+        idx_doc = json.loads(index_p.read_text(encoding="utf-8"))
+        wmap = idx_doc["weight_map"]
+        shards_to_edit: dict[str, list[str]] = {}
+        for tname in target_names:
+            if tname not in wmap:
+                raise KeyError(f"{operation}: tensor {tname} not found in {index_p}")
+            shards_to_edit.setdefault(wmap[tname], []).append(tname)
+    elif single_p.is_file():
+        shards_to_edit = {"model.safetensors": list(target_names.keys())}
+    else:
+        raise FileNotFoundError(f"{operation}: no model.safetensors or index found in {src_p}")
+
+    out_p.mkdir(parents=True, exist_ok=False)
+    for item in src_p.iterdir():
+        if item.is_file() and item.name not in shards_to_edit:
+            shutil.copy2(item, out_p / item.name)
+
+    layer_stats: dict[str, dict] = {}
+    for shard_name, tnames in shards_to_edit.items():
+        tensors = load_file(str(src_p / shard_name))
+        for tname in tnames:
+            if tname not in tensors:
+                raise KeyError(f"{operation}: tensor {tname} missing from shard {shard_name}")
+            W = tensors[tname]
+            dW = target_names[tname]
+            if tuple(W.shape) != tuple(dW.shape):
+                raise ValueError(f"{operation}: shape mismatch on {tname}: W={tuple(W.shape)}, dW={tuple(dW.shape)}")
+            pre_sha = _tensor_sha256(W)
+            W_new = (W.double() + dW).to(dtype=W.dtype).contiguous()
+            post_sha = _tensor_sha256(W_new)
+            tensors[tname] = W_new
+            layer_stats[tname] = {
+                "delta_frobenius": float(dW.norm().item()),
+                "pre_sha256": pre_sha,
+                "post_sha256": post_sha,
+            }
+        save_file(tensors, str(out_p / shard_name))
+
+    report = {
+        "operation": operation,
+        "sign": sign,
+        "model_in": str(src_p),
+        "delta_manifest": str(manifest_p),
+        "out_model": str(out_p),
+        "selected_batches": selected,
+        "fact_ids": [fid for bid in selected for fid in avail_batches[bid].get("fact_ids", [])],
+        "layers_modified": len(layer_stats),
+        "layer_stats": layer_stats,
+        "deltas_sha256": actual_sha,
+        "written_to_disk": True,
+    }
+    (out_p / f"{operation}_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
+
+
+def apply_knowledge_delta(
+    model_dir: str | os.PathLike[str],
+    delta_dir: str | os.PathLike[str],
+    out_dir: str | os.PathLike[str],
+    *,
+    batch_ids: Optional[list[str]] = None,
+) -> dict:
+    """Apply compact signed low-rank knowledge delta batch(es) to a SafeTensors model directory."""
+    return _apply_knowledge_delta_signed(
+        model_dir, delta_dir, out_dir, sign=+1.0, batch_ids=batch_ids, operation="apply_knowledge_delta"
+    )
+
+
+def uncompile_knowledge(
+    model_dir: str | os.PathLike[str],
+    delta_dir: str | os.PathLike[str],
+    out_dir: str | os.PathLike[str],
+    *,
+    batch_ids: Optional[list[str]] = None,
+) -> dict:
+    """Subtract compact signed low-rank knowledge delta batch(es) to revert compiled knowledge."""
+    return _apply_knowledge_delta_signed(
+        model_dir, delta_dir, out_dir, sign=-1.0, batch_ids=batch_ids, operation="uncompile_knowledge"
+    )

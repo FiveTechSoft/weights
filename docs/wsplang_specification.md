@@ -134,6 +134,8 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `compare` | read / report | `wsplang_0.2_spec.md` |
 | `compile_control_vector` | read / report | this file |
 | `compile_knowledge` | read / report | this file |
+| `apply_knowledge_delta` | read / report | this file |
+| `uncompile_knowledge` | read / report | this file |
 | `compile_synthetic` | writes weights | `wsplang_0.7_spec.md` |
 | `contrast_vector` | read / report | this file |
 | `cov_imprint` | writes weights | `wsplang_0.5_spec.md` |
