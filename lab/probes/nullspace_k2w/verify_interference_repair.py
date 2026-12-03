@@ -124,7 +124,11 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--same-run-diagnostic", action="store_true",
                         help="separate diagnostic; never changes the historical R4 verdict")
+    parser.add_argument("--compact-audit", action="store_true",
+                        help="compare equivalent stored factor representations, not a behavioral improvement")
     args = parser.parse_args()
+    if args.compact_audit and not args.same_run_diagnostic:
+        parser.error("--compact-audit requires --same-run-diagnostic")
     prior = args.prior.resolve()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -211,6 +215,7 @@ def main():
         corrected = out / "corrected_bundle"
         corrected.mkdir()
         result, diagnostics, ranks = {}, {}, {}
+        compact_result, compact_ranks, compact_diagnostics = {}, {}, {}
         for l in layers:
             projector = build_nullspace_projector_from_samples(
                 protect[l], variance_keep=.99, max_preserve_frac=.70)
@@ -225,7 +230,26 @@ def main():
                 if rel in ranks and ranks[rel] != rr.shape[1]:
                     raise ValueError("inconsistent correction rank")
                 ranks[rel] = rr.shape[1]
+                if args.compact_audit:
+                    cr, cx, _ = correct_factors(factors[key+".R"], factors[key+".X"],
+                                               own_keys[rel][l], own_keys[other][l],
+                                               projector, ridge=.01, norm_cap=1., compact=True)
+                    compact_result[key+".R"], compact_result[key+".X"] = cr, cx
+                    if rel in compact_ranks and compact_ranks[rel] != cr.shape[1]:
+                        raise ValueError("inconsistent compact correction rank")
+                    compact_ranks[rel] = cr.shape[1]
+                    expanded = rr.double() @ xx.double()
+                    difference = (cr.double() @ cx.double() - expanded).norm()
+                    relative = float(difference / expanded.norm().clamp_min(1e-30))
+                    compact_diagnostics[key] = dict(
+                        source_rank=factors[key+".R"].shape[1], expanded_rank=rr.shape[1],
+                        compact_rank=cr.shape[1], expanded_elements=rr.numel()+xx.numel(),
+                        compact_elements=cr.numel()+cx.numel(), relative_dense_error=relative,
+                        original_r_identical=bool(torch.equal(cr, factors[key+".R"])))
+                    del expanded
         dump(out / "diagnostics.json", diagnostics)
+        if args.compact_audit:
+            dump(out / "compact_diagnostics.json", compact_diagnostics)
         sf = corrected / "knowledge_deltas.safetensors"
         save_file(result, str(sf))
         for b in manifest["batches"]:
@@ -243,6 +267,42 @@ def main():
             dump(out / "predictions.json", arms)
             shutil.rmtree(candidate)
         summary = summarize(rows, arms, archived, diagnostics)
+        compact_report = None
+        if args.compact_audit:
+            compact_dir = out / "compact_bundle"
+            compact_dir.mkdir()
+            sf = compact_dir / "knowledge_deltas.safetensors"
+            save_file(compact_result, str(sf))
+            for b in manifest["batches"]:
+                b["rank"] = compact_ranks[b["batch_id"].split("__")[0]]
+            manifest.update(deltas_sha256=sha256_file(sf), deltas_file=sf.name,
+                            representation="rank_preserving_correction")
+            dump(compact_dir / "knowledge_deltas.json", manifest)
+            comparisons = {}
+            for name, active in (("both", link_report["batches"]),
+                                 *((r,[f"{r}__b0"]) for r in RELATIONS)):
+                candidate = tmp / f"compact_{name}"
+                state = materialize_knowledge(base, compact_dir, candidate, active_batches=active)
+                dump(out / f"compact_{name}_state.json", state)
+                actual = evaluate(candidate, tok, rows)
+                dump(out / f"compact_{name}_predictions.json", actual)
+                comparisons[name] = compare_predictions(rows, actual, arms[f"corrected_{name}"])
+                shutil.rmtree(candidate)
+            compact_gates = dict(
+                all_pairs=len(compact_diagnostics) == 10,
+                original_rank=all(d["source_rank"] == d["compact_rank"] and d["original_r_identical"]
+                                  for d in compact_diagnostics.values()),
+                smaller=all(d["compact_elements"] < d["expanded_elements"] for d in compact_diagnostics.values()),
+                equivalent=all(d["relative_dense_error"] <= 1e-6 for d in compact_diagnostics.values()),
+                same_predictions=all(c["total"] == 71 and c["token_or_score_differences"] == 0
+                                     for c in comparisons.values()) and len(comparisons) == 3)
+            compact_report = dict(gates=compact_gates, diagnostics=compact_diagnostics, comparisons=comparisons,
+                                  expanded_elements=sum(d["expanded_elements"] for d in compact_diagnostics.values()),
+                                  compact_elements=sum(d["compact_elements"] for d in compact_diagnostics.values()),
+                                  verdict="SUPPORTED_REPRESENTATION" if all(compact_gates.values())
+                                  else "NOT_SUPPORTED_REPRESENTATION")
+            dump(out / "compact_audit.json", compact_report)
+            print("COMPACT_AUDIT", json.dumps(compact_report), flush=True)
         if args.same_run_diagnostic:
             # Distinct diagnostic with a concurrent baseline. Preserve R4's historical verdict.
             original_verdict = summary["verdict"]
@@ -257,8 +317,13 @@ def main():
                          no_relation_loss=all(corrected_hits[r] >= raw[r] for r in RELATIONS))
             summary["gates"] = gates
             summary["verdict"] = "SUPPORTED_SAME_RUN_DIAGNOSTIC" if all(gates.values()) else "NOT_SUPPORTED_SAME_RUN"
+        if compact_report is not None:
+            summary["compact_representation_verdict"] = compact_report["verdict"]
         dump(out / "summary.json", summary)
         print(json.dumps(summary, indent=2), flush=True)
+        # The compact audit never changes the behavioral verdict or exit gate.
+        if compact_report is not None and compact_report["verdict"] != "SUPPORTED_REPRESENTATION":
+            return 1
         return 0 if summary["verdict"] in ("SUPPORTED_DIAGNOSTIC", "SUPPORTED_SAME_RUN_DIAGNOSTIC") else 1
 
 
