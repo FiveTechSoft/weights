@@ -156,7 +156,7 @@ def run(out):
             if any(not torch.isfinite(model.model.layers[l].mlp.down_proj.weight).all() for l in LAYERS):
                 raise RuntimeError("nonfinite writer")
         baseline=evaluate(model,allrows)
-        candidates,placebos,diagnostics={},{},{}
+        candidates,diagnostics={},{}
         report["diagnostics"]=diagnostics
         evaluations={"base":baseline}
         for w in ("A","B"):
