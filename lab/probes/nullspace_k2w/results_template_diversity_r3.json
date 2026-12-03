@@ -1,0 +1,241 @@
+{
+  "evidence": {
+    "run_id": 47178255343,
+    "job_id": 144510019365,
+    "head_sha": "6d21b8c75e3ffe29000510281fe5e34fcfcb9de9",
+    "artifact_id": 15762642826,
+    "artifact_zip_sha256": "6bf751c586531aa508906c472b4f85c8d319b59bb7cf93998548ff83fe0bbcdf",
+    "source": "JSON summary emitted by executed workflow; not independently replayed in this commit"
+  },
+  "unseen_by_relation": {
+    "base": {
+      "capital": 0,
+      "region": 0
+    },
+    "plain_both": {
+      "capital": 9,
+      "region": 9
+    },
+    "plain_capital": {
+      "capital": 12,
+      "region": 0
+    },
+    "plain_region": {
+      "capital": 0,
+      "region": 7
+    },
+    "diverse_both": {
+      "capital": 9,
+      "region": 7
+    },
+    "diverse_capital": {
+      "capital": 10,
+      "region": 0
+    },
+    "diverse_region": {
+      "capital": 0,
+      "region": 7
+    }
+  },
+  "counts": {
+    "base": {
+      "unseen": {
+        "hits": 0,
+        "total": 24
+      },
+      "unknown": {
+        "hits": 0,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 9,
+        "total": 12
+      },
+      "general": {
+        "hits": 9,
+        "total": 15
+      }
+    },
+    "plain_both": {
+      "unseen": {
+        "hits": 18,
+        "total": 24
+      },
+      "unknown": {
+        "hits": 0,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 10,
+        "total": 12
+      },
+      "general": {
+        "hits": 9,
+        "total": 15
+      }
+    },
+    "plain_capital": {
+      "unseen": {
+        "hits": 12,
+        "total": 24
+      },
+      "unknown": {
+        "hits": 0,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 10,
+        "total": 12
+      },
+      "general": {
+        "hits": 9,
+        "total": 15
+      }
+    },
+    "plain_region": {
+      "unseen": {
+        "hits": 7,
+        "total": 24
+      },
+      "unknown": {
+        "hits": 0,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 10,
+        "total": 12
+      },
+      "general": {
+        "hits": 10,
+        "total": 15
+      }
+    },
+    "diverse_both": {
+      "unseen": {
+        "hits": 16,
+        "total": 24
+      },
+      "unknown": {
+        "hits": 0,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 10,
+        "total": 12
+      },
+      "general": {
+        "hits": 10,
+        "total": 15
+      }
+    },
+    "diverse_capital": {
+      "unseen": {
+        "hits": 10,
+        "total": 24
+      },
+      "unknown": {
+        "hits": 0,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 10,
+        "total": 12
+      },
+      "general": {
+        "hits": 9,
+        "total": 15
+      }
+    },
+    "diverse_region": {
+      "unseen": {
+        "hits": 7,
+        "total": 24
+      },
+      "unknown": {
+        "hits": 0,
+        "total": 20
+      },
+      "same_rel": {
+        "hits": 10,
+        "total": 12
+      },
+      "general": {
+        "hits": 9,
+        "total": 15
+      }
+    }
+  },
+  "preservation": {
+    "diverse_both": {
+      "same_rel": {
+        "kept": 9,
+        "base_correct": 9
+      },
+      "general": {
+        "kept": 9,
+        "base_correct": 9
+      }
+    },
+    "diverse_capital": {
+      "same_rel": {
+        "kept": 9,
+        "base_correct": 9
+      },
+      "general": {
+        "kept": 9,
+        "base_correct": 9
+      }
+    },
+    "diverse_region": {
+      "same_rel": {
+        "kept": 9,
+        "base_correct": 9
+      },
+      "general": {
+        "kept": 9,
+        "base_correct": 9
+      }
+    }
+  },
+  "compiler": {
+    "plain_capital": {
+      "compiled": 12,
+      "placebo": 0
+    },
+    "plain_region": {
+      "compiled": 7,
+      "placebo": 0
+    },
+    "diverse_capital": {
+      "compiled": 10,
+      "placebo": 0
+    },
+    "diverse_region": {
+      "compiled": 7,
+      "placebo": 0
+    }
+  },
+  "gates": {
+    "base_novel": true,
+    "diverse_total": false,
+    "diverse_gain": false,
+    "combined_capital": false,
+    "singleton_capital": true,
+    "singleton_capital_omission": true,
+    "link_capital_retention": true,
+    "combined_region": false,
+    "singleton_region": false,
+    "singleton_region_omission": true,
+    "link_region_retention": true,
+    "diverse_both_same_rel": true,
+    "diverse_both_general": true,
+    "diverse_both_unknown": true,
+    "diverse_capital_same_rel": true,
+    "diverse_capital_general": true,
+    "diverse_capital_unknown": true,
+    "diverse_region_same_rel": true,
+    "diverse_region_general": true,
+    "diverse_region_unknown": true
+  },
+  "verdict": "NOT_SUPPORTED"
+}
