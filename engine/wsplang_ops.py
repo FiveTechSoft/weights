@@ -996,6 +996,29 @@ def _op_compile_knowledge(ctx, op, positional, named, res):
     res['execution_state'] = 'executed'
 
 
+def _op_knowledge_delta(ctx, op, positional, named, res):
+    from engine import nullspace_write as nsw
+    for k in ('model', 'delta', 'out'):
+        if not named.get(k):
+            raise ValueError(f'{op} needs model=<hf dir> delta=<delta dir or manifest> out=<new dir> [batches=b0,b1]')
+    out_p = check_report_path(named['out'], [_model_path(named['model'])])
+    delta_p = _model_path(named['delta'])
+    if out_p.resolve() == delta_p.resolve():
+        raise WriteGuardError(f'{op}: out= is one of the inputs')
+    if out_p.exists():
+        raise WriteGuardError(f'{op}: {out_p} exists; outputs are never overwritten')
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'simulated': True, 'op': op, 'out': str(out_p), 'written_to_disk': False}
+        return
+    batches_arg = named.get('batches')
+    batch_ids = [x.strip() for x in str(batches_arg).split(',') if x.strip()] if batches_arg else None
+    fn = nsw.apply_knowledge_delta if op == 'apply_knowledge_delta' else nsw.uncompile_knowledge
+    res['result'] = fn(str(named['model']), str(delta_p), str(out_p), batch_ids=batch_ids)
+    res['execution_state'] = 'executed'
+
+
 def _op_delta_to_lora(ctx, op, positional, named, res):
     import subprocess
     from engine import lora_export as le
@@ -2496,6 +2519,8 @@ OP_HANDLERS = {
     'contrast_vector': _op_contrast_vector,
     'compile_control_vector': _op_compile_control_vector,
     'compile_knowledge': _op_compile_knowledge,
+    'apply_knowledge_delta': _op_knowledge_delta,
+    'uncompile_knowledge': _op_knowledge_delta,
     'delta_to_lora': _op_delta_to_lora,
     'repair_columns': _op_verified_edits,
     'compose_verified': _op_verified_edits,

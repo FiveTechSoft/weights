@@ -128,3 +128,118 @@ def test_hybrid_multimodal_layer_and_hidden_size_helpers():
     )
     assert _layers_of(hybrid_model) is fake_layers
     assert _hidden_size_of(hybrid_model) == 1024
+
+
+def test_compact_low_rank_apply_and_selective_uncompile_roundtrip(tmp_path):
+    import hashlib
+    import json
+    from safetensors.torch import load_file, save_file
+    from engine import wsplang
+    from engine.nullspace_write import (
+        apply_knowledge_delta,
+        build_nullspace_projector_from_samples,
+        uncompile_knowledge,
+        write_nullspace_factors,
+    )
+
+    torch.manual_seed(123)
+    d_out, d_in = 16, 48
+    base_dir = tmp_path / "base_model"
+    base_dir.mkdir()
+    (base_dir / "config.json").write_text('{"hidden_size": 16}', encoding="utf-8")
+    W0_l0 = torch.randn(d_out, d_in, dtype=torch.float32)
+    W0_l1 = torch.randn(d_out, d_in, dtype=torch.float32)
+    save_file(
+        {
+            "model.layers.0.mlp.down_proj.weight": W0_l0,
+            "model.layers.1.mlp.down_proj.weight": W0_l1,
+        },
+        str(base_dir / "model.safetensors"),
+    )
+
+    # Build 2 sequential low-rank batches (rank 3 each)
+    proj = build_nullspace_projector_from_samples(torch.randn(8, d_in), variance_keep=0.95, max_preserve_frac=0.5)
+    delta_tensors = {}
+    for b_idx in (0, 1):
+        for l, W0 in ((0, W0_l0), (1, W0_l1)):
+            K = torch.randn(d_in, 3)
+            R = torch.randn(d_out, 3)
+            dW, Rf, Xf = write_nullspace_factors(W0, K, R, projector=proj, lam=1e-2)
+            assert (Rf @ Xf - dW).abs().max().item() < 1e-5
+            delta_tensors[f"b{b_idx}.l{l}.R"] = Rf
+            delta_tensors[f"b{b_idx}.l{l}.X"] = Xf
+
+    delta_dir = tmp_path / "deltas"
+    delta_dir.mkdir()
+    sf_p = delta_dir / "knowledge_deltas.safetensors"
+    save_file(delta_tensors, str(sf_p))
+    sha = hashlib.sha256(sf_p.read_bytes()).hexdigest()
+    (delta_dir / "knowledge_deltas.json").write_text(
+        json.dumps(
+            {
+                "version": "1.0",
+                "base_model": str(base_dir),
+                "tensor_prefix": "model.layers",
+                "layers": [0, 1],
+                "deltas_file": sf_p.name,
+                "deltas_sha256": sha,
+                "batches": [
+                    {"batch_id": "b0", "fact_ids": ["f0", "f1"], "rank": 3},
+                    {"batch_id": "b1", "fact_ids": ["f2", "f3"], "rank": 3},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    # 1. Apply both batches via WSPLang step apply_knowledge_delta
+    both_dir = tmp_path / "both"
+    code = (
+        "experiment roundtrip:\n"
+        "steps:\n"
+        f'    step apply_knowledge_delta model="{base_dir.as_posix()}" delta="{delta_dir.as_posix()}" out="{both_dir.as_posix()}"\n'
+    )
+    prog = wsplang.parse_args_lines(code)
+    steps, errs = wsplang.validate(prog)
+    assert errs == [], errs
+    res_apply = wsplang.execute_plan_v4(wsplang.plan_run(prog, steps), prog, dry_run=False)
+    assert res_apply[0]["execution_state"] == "executed"
+    assert res_apply[0]["result"]["selected_batches"] == ["b0", "b1"]
+
+    # 2. Selectively uncompile ONLY b0 via WSPLang step uncompile_knowledge -> must match applying only b1
+    only_b1_via_uncompile = tmp_path / "only_b1_uncompiled"
+    code_un = (
+        "experiment uncompile_b0:\n"
+        "steps:\n"
+        f'    step uncompile_knowledge model="{both_dir.as_posix()}" delta="{delta_dir.as_posix()}" out="{only_b1_via_uncompile.as_posix()}" batches="b0"\n'
+    )
+    prog_un = wsplang.parse_args_lines(code_un)
+    steps_un, errs_un = wsplang.validate(prog_un)
+    assert errs_un == [], errs_un
+    res_un = wsplang.execute_plan_v4(wsplang.plan_run(prog_un, steps_un), prog_un, dry_run=False)
+    assert res_un[0]["execution_state"] == "executed"
+    assert res_un[0]["result"]["fact_ids"] == ["f0", "f1"]
+
+    direct_b1 = tmp_path / "direct_b1"
+    apply_knowledge_delta(base_dir, delta_dir, direct_b1, batch_ids=["b1"])
+    t_un = load_file(str(only_b1_via_uncompile / "model.safetensors"))
+    t_b1 = load_file(str(direct_b1 / "model.safetensors"))
+    for k in t_un:
+        assert (t_un[k] - t_b1[k]).abs().max().item() < 1e-5, f"mismatch on {k}"
+
+    # 3. Uncompile b1 too -> restores exact base weights
+    restored = tmp_path / "restored_base"
+    uncompile_knowledge(only_b1_via_uncompile, delta_dir, restored, batch_ids=["b1"])
+    t_rest = load_file(str(restored / "model.safetensors"))
+    assert (t_rest["model.layers.0.mlp.down_proj.weight"] - W0_l0).abs().max().item() < 1e-5
+    assert (t_rest["model.layers.1.mlp.down_proj.weight"] - W0_l1).abs().max().item() < 1e-5
+
+    # 4. Tamper check: corrupting deltas file must fail closed without creating out_dir
+    raw_bytes = bytearray(sf_p.read_bytes())
+    raw_bytes[-1] ^= 0xFF
+    sf_p.write_bytes(bytes(raw_bytes))
+    tamper_out = tmp_path / "tamper_out"
+    import pytest
+    with pytest.raises(ValueError, match="deltas_sha256 mismatch"):
+        uncompile_knowledge(both_dir, delta_dir, tamper_out)
+    assert not tamper_out.exists()
