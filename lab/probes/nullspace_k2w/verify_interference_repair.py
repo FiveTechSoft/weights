@@ -2,6 +2,7 @@
 import argparse
 import gc
 import json
+import platform
 from pathlib import Path
 import shutil
 import tempfile
@@ -22,6 +23,22 @@ from engine.wsplpatch import sha256_file
 from lab.probes.nullspace_k2w.verify_selective_replay import MODEL, REVISION, dump, evaluate
 
 RELATIONS = ("capital", "region")
+RAW_NAMES = {"base": "base", "raw_both": "plain_both", "raw_capital": "plain_capital", "raw_region": "plain_region"}
+
+
+def compare_predictions(rows, current, previous):
+    """Distinguish changes of tokens from changes of scoring."""
+    by_id = {r["id"]: r for r in rows}
+    if set(current) != set(previous) or set(current) != set(by_id):
+        raise ValueError("prediction query IDs mismatch")
+    differences = []
+    for key in sorted(current):
+        a, b = previous[key], current[key]
+        if a["tokens"] != b["tokens"] or a["hit"] != b["hit"]:
+            differences.append(dict(id=key, split=by_id[key]["split"],
+                                    previous=a, current=b, hit_changed=a["hit"] != b["hit"]))
+    return dict(total=len(by_id), token_or_score_differences=len(differences),
+                score_differences=sum(d["hit_changed"] for d in differences), differences=differences)
 
 
 @torch.inference_mode()
@@ -105,6 +122,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prior", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--same-run-diagnostic", action="store_true",
+                        help="separate diagnostic; never changes the historical R4 verdict")
     args = parser.parse_args()
     prior = args.prior.resolve()
     out = args.out.resolve()
@@ -131,8 +150,16 @@ def main():
             raise ValueError("different preservation corpora")
         corpus = spec["preservation_corpus"]
     dump(out / "source.json", source)
+    import transformers
+    cpuinfo = Path("/proc/cpuinfo")
+    dump(out / "environment.json", dict(platform=platform.platform(), machine=platform.machine(),
+         processor=platform.processor(), torch=str(torch.__version__), transformers=transformers.__version__,
+         threads=torch.get_num_threads(), torch_config=torch.__config__.show(),
+         cpuinfo=cpuinfo.read_text(encoding="utf-8").split("\n\n")[0] if cpuinfo.is_file() else None))
     dump(out / "fit_prompts.json", prompts)
     arms = {"base": evaluate(base, tok, rows)}
+    repeats = {"base": evaluate(base, tok, rows)} if args.same_run_diagnostic else {}
+    materialization = {}
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         raw = tmp / "raw"
@@ -148,20 +175,38 @@ def main():
         own_keys = {}
         for rel in RELATIONS:
             candidate = tmp / f"raw_{rel}"
-            materialize_knowledge(base, raw, candidate, active_batches=[f"{rel}__b0"])
+            state = materialize_knowledge(base, raw, candidate, active_batches=[f"{rel}__b0"])
+            previous_state = json.loads((prior / f"plain_{rel}_state.json").read_text())
+            materialization[f"raw_{rel}"] = dict(current=state, previous=previous_state,
+                identical=state["candidate_sha256"] == previous_state["candidate_sha256"])
             arms[f"raw_{rel}"] = evaluate(candidate, tok, rows)
+            if args.same_run_diagnostic:
+                repeats[f"raw_{rel}"] = evaluate(candidate, tok, rows)
             single_keys, _ = capture(candidate, tok, layers, {rel: prompts[rel]})
             own_keys[rel] = {l: torch.cat((base_keys[rel][l],single_keys[rel][l]), dim=1) for l in layers}
             shutil.rmtree(candidate)
         candidate = tmp / "raw_both"
-        materialize_knowledge(base, raw, candidate, active_batches=link_report["batches"])
+        state = materialize_knowledge(base, raw, candidate, active_batches=link_report["batches"])
+        previous_state = json.loads((prior / "plain_both_state.json").read_text())
+        materialization["raw_both"] = dict(current=state, previous=previous_state,
+            identical=state["candidate_sha256"] == previous_state["candidate_sha256"])
         arms["raw_both"] = evaluate(candidate, tok, rows)
+        if args.same_run_diagnostic:
+            repeats["raw_both"] = evaluate(candidate, tok, rows)
         shutil.rmtree(candidate)
         dump(out / "raw_predictions.json", arms)
-        if any(arms[n][k]["tokens"] != archived[a][k]["tokens"]
-               for n,a in (("base","base"),("raw_capital","plain_capital"),
-                           ("raw_region","plain_region"),("raw_both","plain_both"))
-               for k in arms[n]):
+        historical = {n: compare_predictions(rows, arms[n], archived[a]) for n, a in RAW_NAMES.items()}
+        same_run = {n: compare_predictions(rows, arms[n], repeats[n]) for n in RAW_NAMES} if repeats else {}
+        weights_exact = all(m["identical"] for m in materialization.values())
+        historical_exact = all(not v["token_or_score_differences"] for v in historical.values())
+        same_run_exact = bool(same_run) and all(not v["token_or_score_differences"] for v in same_run.values())
+        replay_report = dict(materialization=materialization, historical=historical, same_run=same_run,
+                             weights_exact=weights_exact, historical_exact=historical_exact,
+                             same_run_exact=same_run_exact)
+        dump(out / "replay_diagnostics.json", replay_report)
+        print("REPLAY_DIAGNOSTICS", json.dumps(replay_report), flush=True)
+        if not weights_exact or (not args.same_run_diagnostic and not historical_exact) or (
+                args.same_run_diagnostic and not same_run_exact):
             raise RuntimeError("raw replay mismatch; correction not attempted")
         corrected = out / "corrected_bundle"
         corrected.mkdir()
@@ -198,9 +243,23 @@ def main():
             dump(out / "predictions.json", arms)
             shutil.rmtree(candidate)
         summary = summarize(rows, arms, archived, diagnostics)
+        if args.same_run_diagnostic:
+            # Distinct diagnostic with a concurrent baseline. Preserve R4's historical verdict.
+            original_verdict = summary["verdict"]
+            summary["historical_r4_verdict"] = original_verdict
+            summary["historical_r4_gates"] = dict(summary["gates"])
+            matrix = summary["unseen_by_relation"]
+            raw, corrected_hits = matrix["raw_both"], matrix["corrected_both"]
+            gates = dict(summary["gates"])
+            del gates["raw_replication"]
+            gates.update(weights_exact=weights_exact, same_run_exact=same_run_exact,
+                         combined_gain=sum(corrected_hits.values()) >= sum(raw.values()) + 2,
+                         no_relation_loss=all(corrected_hits[r] >= raw[r] for r in RELATIONS))
+            summary["gates"] = gates
+            summary["verdict"] = "SUPPORTED_SAME_RUN_DIAGNOSTIC" if all(gates.values()) else "NOT_SUPPORTED_SAME_RUN"
         dump(out / "summary.json", summary)
         print(json.dumps(summary, indent=2), flush=True)
-        return 0 if summary["verdict"] == "SUPPORTED_DIAGNOSTIC" else 1
+        return 0 if summary["verdict"] in ("SUPPORTED_DIAGNOSTIC", "SUPPORTED_SAME_RUN_DIAGNOSTIC") else 1
 
 
 if __name__ == "__main__":
