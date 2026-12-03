@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -11,6 +12,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <utility>
 
 static std::string unhex(const std::string & s) {
     if (s.size()%2) throw std::runtime_error("odd hex length");
@@ -34,12 +36,15 @@ struct Record {
     std::array<float,4> logits;
     llama_token top;
     int count;
+    std::vector<float> full_logits;
+    std::vector<llama_token> prompt_ids;
 };
 static Record score(llama_context * ctx,const llama_vocab * vocab,const std::string & prompt) {
     auto ids=tokenize(vocab,prompt);
     if(ids.size()>512) throw std::runtime_error("context overflow");
     Record r{};
     r.count=int(ids.size());
+    r.prompt_ids=ids;
     for(int i=0;i<4;i++) {
         auto full=tokenize(vocab,prompt+" "+char('A'+i));
         if(full.size()!=ids.size()+1 || !std::equal(ids.begin(),ids.end(),full.begin()))
@@ -59,11 +64,13 @@ static Record score(llama_context * ctx,const llama_vocab * vocab,const std::str
         if(!std::isfinite(z[i])) throw std::runtime_error("nonfinite logits");
         if(z[i]>z[r.top]) r.top=i;
     }
+    r.full_logits.assign(z,z+n);
     for(int i=0;i<4;i++) r.logits[i]=z[r.choices[i]];
     return r;
 }
 static bool same(const Record & a,const Record & b) {
-    return a.choices==b.choices && a.logits==b.logits && a.top==b.top && a.count==b.count;
+    return a.choices==b.choices && a.logits==b.logits && a.top==b.top && a.count==b.count && a.prompt_ids==b.prompt_ids && a.full_logits.size()==b.full_logits.size() &&
+           std::memcmp(a.full_logits.data(),b.full_logits.data(),a.full_logits.size()*sizeof(float))==0;
 }
 int main(int argc,char ** argv) {
     try {
@@ -92,7 +99,9 @@ int main(int argc,char ** argv) {
             for(auto id:r.choices) out<<'\t'<<id;
             for(auto x:r.logits) out<<'\t'<<x;
             out<<'\n'; out.flush();
-            records.push_back(r);
+            // Keep full logits only for the two prospectively selected repeat checks.
+            if(!records.empty() && records.size()!=223) r.full_logits.clear();
+            records.push_back(std::move(r));
             if(records.size()%16==0) std::cerr<<"MIMO_SCORED "<<records.size()<<"\n";
         }
         if(records.size()!=224) throw std::runtime_error("incorrect denominator");
