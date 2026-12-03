@@ -13,12 +13,14 @@ def _norm(r, x):
     return float(square.clamp_min(0).sqrt())
 
 
-def correct_factors(r, x, own, other, projector, *, ridge=.01, norm_cap=1.):
+def correct_factors(r, x, own, other, projector, *, ridge=.01, norm_cap=1., compact=False):
     """Preserve own responses, suppress responses on other keys, protect P.
 
     r,x are low rank factors; own and other contain activation columns.
-    Correction factors are appended, not substituted for the original ones.
-    All fitting is FP64, returned corrections use FP32 storage.
+    By default append correction factors, preserving the original reference method.
+    With compact=True retain R and absorb the correction into X: the desired
+    response is in col(R), so no increase in stored rank is necessary.
+    All fitting is FP64; output factors use FP32 storage.
     """
     if not math.isfinite(ridge) or ridge <= 0 or not math.isfinite(norm_cap) or norm_cap <= 0:
         raise ValueError("positive finite ridge and norm cap required")
@@ -35,8 +37,9 @@ def correct_factors(r, x, own, other, projector, *, ridge=.01, norm_cap=1.):
         return k / n
     own, other = unit(own), unit(other)
     k = torch.cat((own, other), dim=1)
-    target = torch.cat((torch.zeros((r.shape[0], own.shape[1]), dtype=torch.float64),
-                        -(r @ (x @ other))), dim=1)
+    coordinates = torch.cat((torch.zeros((r.shape[1], own.shape[1]), dtype=torch.float64),
+                             -(x @ other)), dim=1)
+    target = r @ coordinates
     kt = projector.project(k) if projector is not None else k
     gram = kt.T @ kt
     scale = gram.diagonal().mean().clamp_min(1e-12)
@@ -46,8 +49,14 @@ def correct_factors(r, x, own, other, projector, *, ridge=.01, norm_cap=1.):
     cap_scale = min(1., norm_cap * original_norm / max(correction_norm, 1e-30))
     cr = (target * cap_scale).float().contiguous()
     cx = z.float().contiguous()
-    rr = torch.cat((r.float(), cr),dim=1).contiguous()
-    xx = torch.cat((x.float(), cx),dim=0).contiguous()
+    if compact:
+        rr = r.float().contiguous()
+        xx = (x + (coordinates * cap_scale) @ z).float().contiguous()
+        stored_correction_norm = _norm(rr.double(), xx.double() - x)
+    else:
+        rr = torch.cat((r.float(), cr),dim=1).contiguous()
+        xx = torch.cat((x.float(), cx),dim=0).contiguous()
+        stored_correction_norm = _norm(cr.double(),cx.double())
     # Report the actual stored factors, not the higher precision fit.
     cross_before = r @ (x @ other)
     cross_after = rr.double() @ (xx.double() @ other)
@@ -59,7 +68,7 @@ def correct_factors(r, x, own, other, projector, *, ridge=.01, norm_cap=1.):
         own_residual=float((own_after-own_before).norm()),
         own_before=float(own_before.norm()),
         original_norm=original_norm,
-        correction_norm=_norm(cr.double(),cx.double()),
+        correction_norm=stored_correction_norm,
         cap_scale=cap_scale,
     )
     if not all(math.isfinite(v) for v in diagnostics.values()):
