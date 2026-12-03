@@ -1309,3 +1309,8 @@ B4 prospective plan 630446b4f3161357472b0a66f2cb0918093e5475, implementation a11
 - **External references audited (2026-12-03, unverified external claims, not project results):**
   - *Looped Qwen 3.8 Next* (Jason Titus / Alexey Fateev, via `@AgentSparko`): ~240–268 MB recurrent-depth overlay ($T=2,3$) trained via RLVR + Direct SFT and merged onto frozen base; confirms large math/coding leaps rely on RLVR/SFT + recurrent compute rather than gradient-free weight surgery alone, and aligns with WSPLang adapter geometry (`gate_matrix`/`compose_patches`) and sealed auditing.
   - *LookAtMyQuant Turbo4* (`@shinboson`, `Qwen3.5-4B-LookAtMyQuant-Turbo4-3.6GB`): 4.125 bpw symmetric 4-bit after block-128 Randomized Hadamard Transforms + trained speculative drafters (bit-exact vs dense 4-bit, KL `0.02988 nats` vs BF16); inference speed/compression only, notes RHT + KL-vs-BF16 as a useful future metric for extreme-quant delta survival.
+
+
+### 17.36 TinyLlama-WSP — cross-family native capability transfer (2026-12-03)
+- User objective: make TinyLlama 1.1B substantially more powerful via functional subspaces from MiMo-V2.6-Distill-Qwen-9B and Inkling-2-Mini. Keep native architecture and parameter count; donor-free inference, no gradients in primary transfer path.
+- Full staged plan: [TinyLlama-WSP roadmap](docs/tinyllama_wsp_roadmap.md). Start with hosted CPU proxy admission and causal bridge, then actual MiMo; native write only after causal gain, cumulative five skills and real GGUF verification. No success claim yet.
