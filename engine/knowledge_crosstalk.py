@@ -39,7 +39,9 @@ def correct_factors(r, x, own, other, projector, *, ridge=.01, norm_cap=1., comp
     k = torch.cat((own, other), dim=1)
     coordinates = torch.cat((torch.zeros((r.shape[1], own.shape[1]), dtype=torch.float64),
                              -(x @ other)), dim=1)
-    target = r @ coordinates
+    # Preserve the reference arithmetic used in R4b.
+    target = torch.cat((torch.zeros((r.shape[0], own.shape[1]), dtype=torch.float64),
+                        -(r @ (x @ other))), dim=1)
     kt = projector.project(k) if projector is not None else k
     gram = kt.T @ kt
     scale = gram.diagonal().mean().clamp_min(1e-12)
