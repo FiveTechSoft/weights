@@ -137,6 +137,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `apply_knowledge_delta` | read / report | this file |
 | `uncompile_knowledge` | read / report | this file |
 | `materialize_knowledge` | writes weights | [source-bound knowledge materialization](knowledge_materialization.md) |
+| `link_knowledge` | candidate artifact writer | [knowledge libraries](knowledge_library.md) |
 | `compile_synthetic` | writes weights | `wsplang_0.7_spec.md` |
 | `contrast_vector` | read / report | this file |
 | `cov_imprint` | writes weights | `wsplang_0.5_spec.md` |
