@@ -2542,7 +2542,27 @@ def _op_compile_memory(ctx, op, positional, named, res):
     res["execution_state"] = "executed"
 
 
+def _op_materialize_knowledge(ctx, op, positional, named, res):
+    from engine.knowledge_materialize import materialize_knowledge, preflight
+    base = _model_path(named["model"]).resolve()
+    delta = _model_path(named["delta"]).resolve()
+    out = _model_path(named["out"]).resolve()
+    raw = str(named["batches"])
+    active = [] if raw == "none" else [x.strip() for x in raw.split(",")]
+    if not ctx.dry_run and not ctx.allow_write:
+        raise WriteGuardError("materialize_knowledge requires allow_write=true")
+    if ctx.dry_run:
+        _, _, _, _, _, state = preflight(base, delta, out, active)
+        res["status"] = "simulated"
+        res["execution_state"] = "simulated"
+        res["result"] = dict(state, simulated=True, written_to_disk=False)
+        return
+    res["result"] = materialize_knowledge(base, delta, out, active_batches=active)
+    res["execution_state"] = "executed"
+
+
 OP_HANDLERS = {
+    'materialize_knowledge': _op_materialize_knowledge,
     'compile_memory': _op_compile_memory,
     'evaluate_memory': _op_evaluate_memory,
     'pardes_audit': _op_pardes_audit,

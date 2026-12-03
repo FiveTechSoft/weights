@@ -424,6 +424,8 @@ def compile_knowledge_hf(
     dev = device or ("cuda:0" if torch.cuda.is_available() else "cpu")
     load_dtype = torch.bfloat16 if dtype in ("bf16", "bfloat16") else torch.float32
     resolved = _resolve_local_model_path(model_path)
+    from engine.repair_patch import model_id
+    base_sha256 = model_id(resolved)
 
     tokenizer = AutoTokenizer.from_pretrained(resolved, local_files_only=True)
     model = AutoModelForCausalLM.from_pretrained(resolved, dtype=load_dtype, local_files_only=True).to(dev)
@@ -763,6 +765,8 @@ def compile_knowledge_hf(
                 projectors = _rebuild_projectors()
 
     # 4. Persist compact signed low-rank knowledge deltas + edited model to out_p
+    if model_id(resolved) != base_sha256:
+        raise RuntimeError("knowledge compiler source checkpoint changed")
     import hashlib
     from safetensors.torch import save_file as _save_safetensors
 
@@ -774,6 +778,7 @@ def compile_knowledge_hf(
     deltas_manifest = {
         "version": "1.0",
         "base_model": str(model_path),
+        "base_sha256": base_sha256,
         "tensor_prefix": tensor_prefix,
         "layers": edit_layers,
         "deltas_file": deltas_sf_p.name,
@@ -924,6 +929,7 @@ def _apply_knowledge_delta_signed(
     import shutil
     import tempfile
     from pathlib import Path
+    from safetensors import safe_open
     from safetensors.torch import load_file, save_file
 
     src_p = Path(_resolve_local_model_path(model_dir)).resolve()
@@ -1016,7 +1022,9 @@ def _apply_knowledge_delta_signed(
         raise FileNotFoundError(f"{operation}: no model.safetensors or index found in {src_p}")
 
     for shard_name in shards_to_edit:
-        if Path(shard_name).name != shard_name or (src_p / shard_name).resolve().parent != src_p:
+        # HF snapshot files are often symlinks to the local blob cache.
+        # Only the lexical basename is used to write the fresh candidate.
+        if Path(shard_name).name != shard_name or shard_name in ("", ".", ".."):
             raise ValueError(f"{operation}: invalid shard path")
 
     layer_stats: dict[str, dict] = {}
@@ -1051,7 +1059,9 @@ def _apply_knowledge_delta_signed(
                     "pre_sha256": pre_sha,
                     "post_sha256": post_sha,
                 }
-            save_file(tensors, str(stage / shard_name))
+            with safe_open(str(src_p / shard_name), framework="pt", device="cpu") as source_shard:
+                metadata = source_shard.metadata()
+            save_file(tensors, str(stage / shard_name), metadata=metadata)
 
         report = {
             "operation": operation,
