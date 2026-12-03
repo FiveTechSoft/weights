@@ -13,3 +13,7 @@ Official models: TinyLlama/TinyLlama-1.1B-Chat-v1.0, XiaomiMiMo/MiMo-V2.6-Distil
 - T6: export Q6_K GGUF and compare actual llama.cpp generation against HF candidate, record quantization drift, latency, memory, exact parameter count; public model only after prospective gates and licenses.
 
 Reuse engine/modality_bridge.py, rosetta_align/cross_project, engine/nullspace_write.py, gate_matrix and pardes_audit. Current C2W results motivate functional rather than raw residual targets, not a proof of cross-family native transfer. T0/T1 experiment: lab/probes/tinyllama_wsp/T1_PLAN.md. 
+
+## Evidence log (2026-12-03)
+- T1 run47083286336: recipient25/96, proxy donor44/96. Donor admission rejected; no bridge fit or native edit. Independent audit of artifact15708328301: all448 recorded restricted predictions/margins,224 unique operand pairs and two finite capture matrices verified; no repeated model inference. See PR72 audit comment7375707074.
+- T2A implemented with actual MiMo Q4_K_M (5.84 GB), byte-pinned GGUF, direct raw logits from llama.cpp v0.8.0 CPU and immutable T1 comparison cohort. This is donor admission, not subspace capture; capture and native surgery remain gated. See lab/probes/tinyllama_wsp/T2_ADMISSION_PLAN.md. Results pending.
