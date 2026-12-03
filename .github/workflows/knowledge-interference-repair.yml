@@ -1,0 +1,48 @@
+name: Native knowledge interference repair CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/knowledge_crosstalk.py'
+      - 'tests/test_knowledge_crosstalk.py'
+      - 'lab/probes/nullspace_k2w/verify_interference_repair.py'
+      - 'lab/probes/nullspace_k2w/INTERFERENCE_REPAIR_PLAN.md'
+      - '.github/workflows/knowledge-interference-repair.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47178255343'
+          name: native-knowledge-template-diversity
+          path: prior
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6 ruff pytest
+      - run: |
+          ruff check --select E4,E9,F engine/knowledge_crosstalk.py tests/test_knowledge_crosstalk.py lab/probes/nullspace_k2w/verify_interference_repair.py
+          python -m pytest -q tests/test_knowledge_crosstalk.py
+      - run: python -u -m lab.probes.nullspace_k2w.verify_interference_repair --prior prior --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-knowledge-interference-repair
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
