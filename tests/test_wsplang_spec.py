@@ -25,7 +25,8 @@ class TestSpec(unittest.TestCase):
                 if r.startswith("| `")}
         self.assertEqual(set(rows), set(w.IMPLEMENTED_OPS))
         for op, kind in rows.items():
-            want = "stub" if op in w.STUB_OPS else "read / report" if op in w.READ_ONLY_OPS else "writes weights"
+            want = ("stub" if op in w.STUB_OPS else "read / report" if op in w.READ_ONLY_OPS
+                    else "candidate artifact writer" if op in w.CANDIDATE_ARTIFACT_OPS else "writes weights")
             self.assertEqual(kind, want, op)
 
     def test_no_step_documented_that_the_runtime_rejects(self):
