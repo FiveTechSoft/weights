@@ -243,3 +243,65 @@ def test_compact_low_rank_apply_and_selective_uncompile_roundtrip(tmp_path):
     with pytest.raises(ValueError, match="deltas_sha256 mismatch"):
         uncompile_knowledge(both_dir, delta_dir, tamper_out)
     assert not tamper_out.exists()
+
+
+def test_signed_delta_preflight_rejects_bad_candidates(tmp_path):
+    import hashlib
+    import json
+    import pytest
+    from safetensors.torch import save_file
+    from engine.nullspace_write import apply_knowledge_delta, uncompile_knowledge
+
+    base = tmp_path / "base"
+    base.mkdir()
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    name = "model.layers.0.mlp.down_proj.weight"
+    model_file = base / "model.safetensors"
+    save_file({name: torch.zeros(2, 3)}, str(model_file))
+    original = model_file.read_bytes()
+    delta_file = bundle / "knowledge_deltas.safetensors"
+    manifest_file = bundle / "knowledge_deltas.json"
+    good = {"b0.l0.R": torch.ones(2, 1), "b0.l0.X": torch.ones(1, 3)}
+    manifest = {
+        "version": "1.0", "layers": [0], "tensor_prefix": "model.layers",
+        "deltas_file": delta_file.name,
+        "batches": [{"batch_id": "b0", "rank": 1, "fact_ids": ["f0"]}],
+    }
+
+    def write_bundle(tensors=None, **changes):
+        save_file(good if tensors is None else tensors, str(delta_file))
+        doc = dict(manifest, deltas_sha256=hashlib.sha256(delta_file.read_bytes()).hexdigest())
+        doc.update(changes)
+        manifest_file.write_text(json.dumps(doc), encoding="utf-8")
+
+    out = tmp_path / "candidate"
+    for op in (apply_knowledge_delta, uncompile_knowledge):
+        write_bundle()
+        for ids, match in ((["b0", "b0"], "duplicate selected"), ([], "no batches selected")):
+            with pytest.raises(ValueError, match=match):
+                op(base, bundle, out, batch_ids=ids)
+            assert not out.exists()
+        with pytest.raises(ValueError, match="outside inputs"):
+            op(base, bundle, base / "candidate")
+        assert not (base / "candidate").exists()
+        for changes, match in (
+            ({"batches": manifest["batches"] * 2}, "duplicate manifest"),
+            ({"layers": [0, 0]}, "duplicate layers"),
+            ({"deltas_file": "../outside.safetensors"}, "invalid deltas_file"),
+            ({"tensor_prefix": "other.layers"}, "unsupported tensor prefix"),
+        ):
+            write_bundle(**changes)
+            with pytest.raises(ValueError, match=match):
+                op(base, bundle, out)
+            assert not out.exists()
+        write_bundle({**good, "b0.l0.R": torch.full((2, 1), float("nan"))})
+        with pytest.raises(ValueError, match="invalid low-rank factors"):
+            op(base, bundle, out)
+        assert not out.exists()
+        write_bundle({**good, "b0.l0.R": torch.ones(3, 1)})
+        with pytest.raises(ValueError, match="shape mismatch"):
+            op(base, bundle, out)
+        assert not out.exists()
+        assert not list(tmp_path.glob(".knowledge-delta-*"))
+        assert model_file.read_bytes() == original
