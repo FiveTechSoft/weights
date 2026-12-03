@@ -108,3 +108,46 @@ def test_dsl_contract_and_write_permission(tmp_path, bundle):
     ops.dispatch(SimpleNamespace(dry_run=False, allow_write=True), "materialize_knowledge", [], args, result)
     assert result["result"]["active_batches"] == []
     assert result["result"]["candidate_sha256"] == model_id(base)
+
+
+def test_single_batch_bf16_replay_is_not_compiler_double_rounding(tmp_path, bundle):
+    # The compiler rounds dW before W.add_, whereas canonical replay rounds
+    # only W + R@X. Even a single batch can differ at a BF16 rounding boundary.
+    base, delta = bundle
+    w0 = torch.ones(2, 3, dtype=torch.bfloat16)
+    save_file({NAME: w0}, str(base / "model.safetensors"), metadata={"format": "pt"})
+    payload = delta / "knowledge_deltas.safetensors"
+    r, x = torch.ones(2, 1), torch.full((1, 3), 0.00391)
+    save_file({"b0.l0.R": r, "b0.l0.X": x}, str(payload))
+    manifest = delta / "knowledge_deltas.json"
+    doc = json.loads(manifest.read_text())
+    doc.update(base_sha256=model_id(base), deltas_sha256=sha256_file(payload),
+               batches=doc["batches"][:1])
+    manifest.write_text(json.dumps(doc), encoding="utf-8")
+    dense = r.double() @ x.double()
+    compiler_style = w0.clone().add_(dense.to(w0.dtype))
+    expected = (w0.double() + dense).to(w0.dtype)
+    assert torch.equal(compiler_style, w0)
+    assert torch.equal(expected, torch.full_like(w0, 1.0078125))
+    candidate = tmp_path / "single_cast"
+    materialize_knowledge(base, delta, candidate, active_batches=["b0"])
+    actual = load_file(str(candidate / "model.safetensors"))[NAME]
+    assert torch.equal(actual, expected)
+    assert not torch.equal(actual, compiler_style)
+
+
+def test_multi_batch_canonical_sum_avoids_intermediate_rounding(tmp_path, bundle):
+    base, delta = bundle
+    w0 = load_file(str(base / "model.safetensors"))[NAME]
+    factors = load_file(str(delta / "knowledge_deltas.safetensors"))
+    updates = [factors[f"{bid}.l0.R"].double() @ factors[f"{bid}.l0.X"].double()
+               for bid in ("b0", "b1")]
+    sequential = w0.clone()
+    for dw in updates:
+        sequential.add_(dw.to(w0.dtype))
+    expected = (w0.double() + updates[0] + updates[1]).to(w0.dtype)
+    assert torch.equal(sequential, torch.full_like(w0, 260.))
+    assert torch.equal(expected, torch.full_like(w0, 258.))
+    candidate = tmp_path / "combined"
+    materialize_knowledge(base, delta, candidate, active_batches=["b1", "b0"])
+    assert torch.equal(load_file(str(candidate / "model.safetensors"))[NAME], expected)
