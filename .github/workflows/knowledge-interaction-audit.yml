@@ -1,0 +1,54 @@
+name: Knowledge paired interaction audit
+on:
+  pull_request:
+    paths:
+      - 'engine/knowledge_interactions.py'
+      - 'tests/test_knowledge_interactions.py'
+      - '.github/workflows/knowledge-interaction-audit.yml'
+      - 'lab/probes/nullspace_k2w/INTERACTION_AUDIT.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_knowledge_interactions.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47178255343'
+          name: native-knowledge-template-diversity
+          path: r3
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47223300986'
+          name: native-knowledge-interference-repair
+          path: r4c
+      - run: python -m engine.knowledge_interactions --queries r3/queries.json --predictions r4c/predictions.json --out interaction_audit.json
+      - run: |
+          python - <<'PY'
+          import json
+          r = json.load(open("interaction_audit.json", encoding="utf-8"))
+          assert r["cohort_total"] == 24
+          assert all(x["total"] == 12 for x in r["relations"].values())
+          assert r["behavior_certified"] is False
+          print("PAIRED_AUDIT", json.dumps({
+              k: {n: v[n] for n in ("arm_hits","raw_interaction","corrected_interaction",
+                   "combined_change","singleton_change","lost_cooperation_ids",
+                   "rescued_interference_ids","retrospective_union_hits")}
+              for k,v in r["relations"].items()
+          }))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: knowledge-paired-interaction-audit
+          path: interaction_audit.json
+          retention-days: 30
