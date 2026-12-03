@@ -207,6 +207,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `gate_matrix` | read / report | [balanced governance](balanced_governance.md) |
 | `pardes_audit` | read / report | [Four-level evidence contract](pardes_audit.md) |
 | `evaluate_memory` | read / report | [compiled memory runtime](compiled_memory.md) |
+| `compile_memory` | candidate artifact writer | [compiled memory compiler](compiled_memory_compile.md) |
 <!-- ops:end -->
 
 ### 5.1. `step semantic_map`
