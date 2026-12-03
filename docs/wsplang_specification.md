@@ -114,7 +114,7 @@ The sequence of atomic declarative operations executed by the runtime.
 WSP-Lang 0.1 implements five core operations designed for mechanistic interpretability and surgical intervention:
 
 ### 5.0. Ops the runtime accepts (checked by `tests/test_wsplang_spec.py`)
-A step whose op is not in this table is rejected by the validator. *read / report* ops never write weights (reports, signatures, a new adapter directory); *writes weights* ops need the safetensors+torch backend and pass the write guard (§6.1b); *stub* ops return a placeholder and support no claim.
+A step whose op is not in this table is rejected by the validator. *read / report* ops never write weights (reports, signatures, a new adapter directory); *writes weights* ops need the safetensors+torch backend and pass the write guard (§6.1b); *candidate artifact writer* ops create new tensor artifacts only, require the same safetensors backend and explicit write permission, never overwrite input weights, and do not certify behavior; *stub* ops return a placeholder and support no claim.
 
 <!-- ops:begin -->
 | op | kind | documented in |
@@ -210,6 +210,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `pardes_audit` | read / report | [Four-level evidence contract](pardes_audit.md) |
 | `evaluate_memory` | read / report | [compiled memory runtime](compiled_memory.md) |
 | `state_bridge` | read / report | `engine/state_bridge.py` (pre-core depth×K sweep & closed-form geometric state bridge with matched-norm placebo) |
+| `compile_memory` | candidate artifact writer | [compiled memory compiler](compiled_memory_compile.md) |
 <!-- ops:end -->
 
 ### 5.1. `step semantic_map`
