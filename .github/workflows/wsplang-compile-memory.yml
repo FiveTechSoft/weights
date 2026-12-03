@@ -7,6 +7,8 @@ on:
       - 'engine/wsplang_ops.py'
       - 'tests/test_compile_memory_dsl.py'
       - 'lab/probes/pretrained_edits/verify_compile_memory_dsl.py'
+      - 'lab/probes/pretrained_edits/verify_compile_memory_integration.py'
+      - 'lab/probes/pretrained_edits/audit_compile_memory_portability.py'
       - '.github/workflows/wsplang-compile-memory.yml'
   workflow_dispatch:
 permissions:
@@ -43,9 +45,9 @@ jobs:
           pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6 ruff
       - run: |
-          ruff check tests/test_compile_memory_dsl.py lab/probes/pretrained_edits/verify_compile_memory_dsl.py
+          ruff check tests/test_compile_memory_dsl.py lab/probes/pretrained_edits/verify_compile_memory_dsl.py lab/probes/pretrained_edits/verify_compile_memory_integration.py
           python -m unittest discover -s tests -p test_compile_memory_dsl.py -v
-      - run: python -u -m lab.probes.pretrained_edits.verify_compile_memory_dsl --prior prior --verified verified --out compile-dsl
+      - run: python -u -m lab.probes.pretrained_edits.verify_compile_memory_integration --prior prior --ref verified --out compile-dsl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -53,6 +55,12 @@ jobs:
           path: |
             compile-dsl/compile.wspl
             compile-dsl/verification.json
+            compile-dsl/integration.json
+            compile-dsl/cold_report.json
+            compile-dsl/binding.json
+            compile-dsl/comparisons.json
+            compile-dsl/records.json
+            compile-dsl/direct/
             compile-dsl/candidate/
           if-no-files-found: warn
           retention-days: 30
