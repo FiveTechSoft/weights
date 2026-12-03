@@ -63,7 +63,7 @@ static Request parse(const std::string & line,int n_vocab) {
         throw std::runtime_error("request schema");
     return r;
 }
-static Result replay(llama_context * ctx,const Request & r,int n_vocab,Capture * c) {
+static Result replay(llama_context * ctx,const Request & r,int n_vocab,Capture * c,bool strict) {
     auto ids=r.ids;
     llama_memory_clear(llama_get_memory(ctx),true);
     if(c) {
@@ -91,7 +91,7 @@ static Result replay(llama_context * ctx,const Request & r,int n_vocab,Capture *
         if(!std::isfinite(z[i])) throw std::runtime_error("nonfinite logits");
         if(z[i]>z[result.next]) result.next=i;
     }
-    if(result.next!=r.expected) {
+    if(strict && result.next!=r.expected) {
         std::cerr<<"TRACE_GREEDY_MISMATCH "<<r.id<<" expected "<<r.expected<<" got "<<result.next<<"\n";
         throw std::runtime_error("archived next-token parity");
     }
@@ -102,7 +102,9 @@ static bool exact(const std::vector<float> & a,const std::vector<float> & b) {
 }
 int main(int argc,char ** argv) {
     try {
-        if(argc!=4) throw std::runtime_error("usage: capture_trace MODEL requests.tsv residuals.tsv");
+        if(argc!=4 && argc!=5) throw std::runtime_error("usage: capture_trace MODEL requests.tsv residuals.tsv [anchors]");
+        const bool anchors=argc==5;
+        if(anchors && std::string(argv[4])!="anchors") throw std::runtime_error("invalid mode");
         llama_backend_init();
         auto mp=llama_model_default_params();
         mp.n_gpu_layers=0;
@@ -125,12 +127,12 @@ int main(int argc,char ** argv) {
         std::vector<Request> requests;
         std::string line;
         while(std::getline(in,line)) requests.push_back(parse(line,n_vocab));
-        if(requests.size()<124 || requests.size()>128) throw std::runtime_error("request denominator");
+        if(anchors ? requests.size()!=160 : (requests.size()<124 || requests.size()>128)) throw std::runtime_error("request denominator");
         std::vector<Result> checks;
         out<<std::setprecision(std::numeric_limits<float>::max_digits10);
         for(size_t i=0;i<requests.size();++i) {
             const auto & r=requests[i];
-            auto v=replay(ctx.get(),r,n_vocab,&capture);
+            auto v=replay(ctx.get(),r,n_vocab,&capture,!anchors);
             out<<r.id<<'\t'<<v.next<<'\t'<<r.ids.size();
             for(float x:v.residual) out<<'\t'<<x;
             out<<'\n'; out.flush();
@@ -138,7 +140,7 @@ int main(int argc,char ** argv) {
             std::cerr<<"TRACE_CAPTURE "<<i+1<<"/"<<requests.size()<<"\n";
         }
         for(size_t i=0;i<2;++i) {
-            auto repeat=replay(ctx.get(),requests[i==0?0:requests.size()-1],n_vocab,&capture);
+            auto repeat=replay(ctx.get(),requests[i==0?0:requests.size()-1],n_vocab,&capture,!anchors);
             if(!exact(checks[i].logits,repeat.logits) || !exact(checks[i].residual,repeat.residual))
                 throw std::runtime_error("capture repeat parity");
         }
@@ -147,7 +149,7 @@ int main(int argc,char ** argv) {
         ctx.reset(llama_init_from_model(model.get(),cp));
         if(!ctx) throw std::runtime_error("no-hook context");
         for(size_t i=0;i<2;++i) {
-            auto control=replay(ctx.get(),requests[i==0?0:requests.size()-1],n_vocab,nullptr);
+            auto control=replay(ctx.get(),requests[i==0?0:requests.size()-1],n_vocab,nullptr,!anchors);
             if(!exact(checks[i].logits,control.logits)) throw std::runtime_error("no-hook logit parity");
         }
         if(!out) throw std::runtime_error("output write");
