@@ -2464,7 +2464,32 @@ def _op_evaluate_memory(ctx, op, positional, named, res):
     res["execution_state"] = "executed"
 
 
+def _op_compile_memory(ctx, op, positional, named, res):
+    from engine import compact_memory_compile as cm
+    from engine.compiled_memory import sha_file
+    paths = {k: _model_path(named[k]).resolve() for k in ("model", "prior", "spec")}
+    out = check_report_path(_model_path(named["out"]), paths.values()).resolve()
+    if out.exists() or any(out == p or out in p.parents for p in paths.values()):
+        raise WriteGuardError("compile_memory requires a new output directory outside inputs")
+    if not paths["model"].is_dir() or not paths["prior"].is_file() or not paths["spec"].is_file():
+        raise ValueError("compile_memory requires a local model and existing prior/spec files")
+    spec, _ = cm.read_spec(paths["spec"])
+    if sha_file(paths["prior"]) != spec["memory_sha256"]:
+        raise ValueError("prior memory digest mismatch")
+    if ctx.dry_run:
+        res["status"] = "simulated"
+        res["execution_state"] = "simulated"
+        res["result"] = {"simulated": True, "written_to_disk": False, "out": str(out),
+                         "new_facts": len(spec["facts"]), "behavior_certified": False}
+        return
+    if not ctx.allow_write:
+        raise WriteGuardError("compile_memory requires allow_write=true to create candidate tensors")
+    res["result"] = cm.compile_memory(paths["model"], paths["prior"], paths["spec"], out)
+    res["execution_state"] = "executed"
+
+
 OP_HANDLERS = {
+    'compile_memory': _op_compile_memory,
     'evaluate_memory': _op_evaluate_memory,
     'pardes_audit': _op_pardes_audit,
     'balanced_steer': _op_balanced_governance,
