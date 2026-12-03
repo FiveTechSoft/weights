@@ -1,0 +1,79 @@
+{
+  "experiment": "qwen35_08b_zero_gradient_loop_bridge",
+  "model": "C:\\weights\\hf_cache\\qwen35-08b-hf",
+  "loop_block": [
+    8,
+    15
+  ],
+  "n_token_pairs": 374,
+  "bridge_fit": {
+    "method": "ridge",
+    "reg_lambda": 10.0,
+    "holdout_mean_cosine": 0.729,
+    "placebo_holdout_cosine": 0.0015,
+    "holdout_r2": 0.5122,
+    "placebo_holdout_r2": -0.0562,
+    "beats_placebo": true,
+    "matrix_frobenius_norm": 3.8865,
+    "placebo_frobenius_norm": 3.8865
+  },
+  "arms": {
+    "base": {
+      "heldout_ppl": 32.0907,
+      "reasoning_acc": 0.9,
+      "reasoning_hits": 18,
+      "reasoning_total": 20,
+      "reasoning_mean_margin": 1.3687
+    },
+    "loop_raw_a1.0": {
+      "heldout_ppl": 44.5332,
+      "reasoning_acc": 0.85,
+      "reasoning_hits": 17,
+      "reasoning_total": 20,
+      "reasoning_mean_margin": 0.9449
+    },
+    "loop_ridge_a0.25": {
+      "heldout_ppl": 36.3403,
+      "reasoning_acc": 0.95,
+      "reasoning_hits": 19,
+      "reasoning_total": 20,
+      "reasoning_mean_margin": 1.5558
+    },
+    "loop_ridge_a0.50": {
+      "heldout_ppl": 36.3277,
+      "reasoning_acc": 0.9,
+      "reasoning_hits": 18,
+      "reasoning_total": 20,
+      "reasoning_mean_margin": 0.9697
+    },
+    "loop_ridge_a1.00": {
+      "heldout_ppl": 214.7478,
+      "reasoning_acc": 0.55,
+      "reasoning_hits": 11,
+      "reasoning_total": 20,
+      "reasoning_mean_margin": 0.3262
+    },
+    "loop_placebo_a0.25": {
+      "heldout_ppl": 37.0925,
+      "reasoning_acc": 0.85,
+      "reasoning_hits": 17,
+      "reasoning_total": 20,
+      "reasoning_mean_margin": 1.0874
+    },
+    "loop_placebo_a0.50": {
+      "heldout_ppl": 55.449,
+      "reasoning_acc": 0.5,
+      "reasoning_hits": 10,
+      "reasoning_total": 20,
+      "reasoning_mean_margin": 0.0303
+    },
+    "loop_placebo_a1.00": {
+      "heldout_ppl": 17380.4345,
+      "reasoning_acc": 0.45,
+      "reasoning_hits": 9,
+      "reasoning_total": 20,
+      "reasoning_mean_margin": -0.3683
+    }
+  },
+  "elapsed_seconds": 244.84
+}
