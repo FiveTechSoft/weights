@@ -16,7 +16,7 @@ import numpy as np
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 
-__version__ = "0.9.4"
+__version__ = "1.0.0"
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -379,6 +379,33 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "subspace_transfer",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
+CORE_OPS = {
+    # Verified inspection & diagnostics
+    "diff", "compare", "delta_stats", "delta_signature", "delta_compare",
+    "model_report", "adapter_report", "gate_matrix", "decompile",
+    # Verified control-vector & knowledge compilation + reversible deltas
+    "contrast_vector", "compile_control_vector", "compile_knowledge",
+    "apply_knowledge_delta", "uncompile_knowledge", "quantize", "delta_to_lora",
+    # Verified bounded localization, patches & exact rollback
+    "probe_columns", "probe_neurons", "edit_column", "edit_neurons",
+    "apply_patch", "rollback_last", "list_patches", "commit_manifest",
+    "compose_patches", "materialize_candidates",
+    # Verified preregistered evaluation & guards
+    "bench_run", "bench_compare", "bench_table", "rank_candidates",
+    "freeze_evaluation", "evaluate_candidate", "require",
+}
+EXPERIMENTAL_OPS = (IMPLEMENTED_OPS - CORE_OPS - STUB_OPS)
+
+
+def op_tier(op: str) -> str:
+    """Return formal stability tier for an operator: 'core', 'experimental', or 'stub'."""
+    if op in STUB_OPS:
+        return "stub"
+    if op in CORE_OPS:
+        return "core"
+    return "experimental"
+
+
 # GGUF-native writers: new file beside a GGUF input through llama.cpp / wsp.py tools, no torch backend
 GGUF_WRITE_OPS = {"quantize", "materialize_candidates"}
 WRITE_BACKEND_OPS = IMPLEMENTED_OPS - READ_ONLY_OPS - GGUF_WRITE_OPS
@@ -387,6 +414,7 @@ OP_REGISTRY = {
     op: {"implemented": op in IMPLEMENTED_OPS,
          "read_only": op in READ_ONLY_OPS,
          "stub": op in STUB_OPS,
+         "tier": op_tier(op),
          "backend": "gguf" if op in GGUF_WRITE_OPS else "safetensors" if op in WRITE_BACKEND_OPS else "any",
          "arguments": STEP_ARG_SCHEMAS.get(op)}
     for op in OPS_ALLOWED
