@@ -10,6 +10,7 @@ from engine.nullspace_write import (build_nullspace_projector_from_samples,
     write_nullspace, matched_norm_placebo, fit_diagnostics)
 from lab.probes.nullspace_k2w import c2w_multislot as m
 from lab.probes.nullspace_k2w import c2w_kv_persist as p
+from lab.probes.nullspace_k2w import c2w_kv_factor as kv
 
 LAYERS=tuple(range(9,24))
 CAP=.05
@@ -81,6 +82,10 @@ def self_test():
     a,b=normalize_pairs(K,R)
     assert torch.allclose(a.norm(dim=0),torch.ones(2,dtype=torch.float64))
     assert torch.equal(b,torch.tensor([[1.,2.]],dtype=torch.float64))
+    bare=torch.tensor([[10.,20.]])
+    factual=torch.tensor([[110.,210.]])
+    neutral=torch.tensor([[109.,212.]])
+    assert torch.equal(contrast_target(bare,factual,neutral),torch.tensor([[11.,18.]]))
     print("C2W_NATIVE_DISTILL_SELF_TEST PASS")
 
 
@@ -119,10 +124,50 @@ def state_hashes(model):
             for name,t in model.state_dict().items()}
 
 
+def contrast_target(bare, factual, neutral):
+    if bare.shape!=factual.shape or bare.shape!=neutral.shape:
+        raise ValueError("contrast alignment")
+    result=(bare.double()+factual.double()-neutral.double()).to(bare.dtype)
+    if not torch.isfinite(result).all():
+        raise ValueError("nonfinite factual contrast")
+    return result
+
+
 @torch.no_grad()
-def run(out):
+def contrast_targets(model,fit,w):
+    targets={}
+    stats={l:{"raw2":0.,"contrast2":0.,"base2":0.,"dot":0.} for l in LAYERS}
+    for r in fit:
+        kv.aligned(r)
+        length=len(r["ids"])
+        b=teacher(model,r["ids"],length)
+        f=teacher(model,r["teachers"][w],length)
+        n=teacher(model,r["teachers"]["neutral"],length)
+        targets[r["id"]]={l:contrast_target(b[l],f[l],n[l]) for l in LAYERS}
+        pos=r["pos"]
+        for l in LAYERS:
+            base=b[l][pos:].double()
+            raw=f[l][pos:].double()-base
+            diff=f[l][pos:].double()-n[l][pos:].double()
+            d=stats[l]
+            d["raw2"]+=float(raw.square().sum())
+            d["contrast2"]+=float(diff.square().sum())
+            d["base2"]+=float(base.square().sum())
+            d["dot"]+=float((raw*diff).sum())
+    report={}
+    for l,d in stats.items():
+        raw,contrast,base=(d[k]**.5 for k in ("raw2","contrast2","base2"))
+        report[str(l)]=dict(raw_relative_to_base=raw/max(base,1e-30),
+            contrast_relative_to_base=contrast/max(base,1e-30),
+            contrast_over_raw=contrast/max(raw,1e-30),
+            cosine=d["dot"]/max(raw*contrast,1e-30))
+    return targets,report
+
+
+@torch.no_grad()
+def run(out,contrast=False):
     out.mkdir(parents=True,exist_ok=False)
-    report=dict(protocol="c2w-native-distill-v1",status="INCONCLUSIVE",gradient_steps=0,
+    report=dict(protocol="c2w-native-contrast-v1" if contrast else "c2w-native-distill-v1",status="INCONCLUSIVE",gradient_steps=0,
                 weights_written=False,in_memory_edits_attempted=False,source_sha256=m.SOURCE,revision=m.REVISION,layers=list(LAYERS),
                 architecture_extension=False,sealed_confirmation=False,oracle_entity_identity=False)
     def save(phase):
@@ -158,11 +203,17 @@ def run(out):
         baseline=evaluate(model,allrows)
         candidates,diagnostics={},{}
         report["diagnostics"]=diagnostics
+        if contrast:
+            report["contrast_geometry"]={}
         evaluations={"base":baseline}
         for w in ("A","B"):
             restore()
             save("capture_"+w)
-            targets={r["id"]:teacher(model,r["teachers"][w],len(r["ids"])) for r in fit}
+            if contrast:
+                targets,geometry=contrast_targets(model,fit,w)
+                report["contrast_geometry"][w]=geometry
+            else:
+                targets={r["id"]:teacher(model,r["teachers"][w],len(r["ids"])) for r in fit}
             placebo_weights={}
             diagnostics[w]={}
             try:
@@ -256,14 +307,14 @@ def run(out):
                         del reloaded
                 finally:
                     restore()
-            report.update(status="NATIVE_DISTILL_SUPPORTED",weights_written=True,temporary_checkpoints_only=True,cold=cold)
+            report.update(status="NATIVE_CONTRAST_SUPPORTED" if contrast else "NATIVE_DISTILL_SUPPORTED",weights_written=True,temporary_checkpoints_only=True,cold=cold)
         else:
-            report["status"]="NATIVE_DISTILL_NOT_SUPPORTED"
+            report["status"]="NATIVE_CONTRAST_NOT_SUPPORTED" if contrast else "NATIVE_DISTILL_NOT_SUPPORTED"
         if m.digest(model)!=state or model_id(root)!=m.SOURCE:
             raise RuntimeError("source changed")
         report.update(state_unchanged=True,source_unchanged=True)
         save("complete")
-        print("C2W_NATIVE_DISTILL_RESULT",report["status"],metrics,gates,flush=True)
+        print("C2W_NATIVE_CONTRAST_RESULT" if contrast else "C2W_NATIVE_DISTILL_RESULT",report["status"],metrics,gates,flush=True)
     except Exception as exc:
         report.update(status="INCONCLUSIVE",reason=f"{type(exc).__name__}: {exc}")
         save("failed")
@@ -274,10 +325,11 @@ if __name__=="__main__":
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument("--out",type=Path)
     a.add_argument("--self-test",action="store_true")
+    a.add_argument("--contrast",action="store_true")
     args=a.parse_args()
     if args.self_test:
         self_test()
     elif args.out:
-        run(args.out.resolve())
+        run(args.out.resolve(),contrast=args.contrast)
     else:
         a.error("provide --out or --self-test")
