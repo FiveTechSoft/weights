@@ -15,7 +15,7 @@ EXPECTED="7c5d8ba76373b7a94d64307c0b8c62f6d7f0be3ccf390cef05e016448dea7cbf"
 FIXTURE=Path(__file__).with_name("compile_memory_40_fixture.json")
 
 
-def run(prior,verified,out):
+def run(prior,verified,out,*,strict=True):
     from huggingface_hub import snapshot_download
     m.setup()
     out.mkdir(parents=True,exist_ok=False)
@@ -70,8 +70,9 @@ def run(prior,verified,out):
                 scope="exact tensor reproduction of prior verified candidate; no fresh inference evaluation")
     m.write(out/"verification.json",report)
     print("WSPLANG_COMPILE_MEMORY_RESULT",json.dumps(report,sort_keys=True),flush=True)
-    if not supported:
+    if not supported and strict:
         raise RuntimeError("declarative compiler reproduction failed")
+    return report
 
 
 if __name__=="__main__":
