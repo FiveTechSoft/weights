@@ -38,7 +38,7 @@ jobs:
       - run: |
           ruff check --select E4,E9,F engine/knowledge_crosstalk.py tests/test_knowledge_crosstalk.py lab/probes/nullspace_k2w/verify_interference_repair.py
           python -m pytest -q tests/test_knowledge_crosstalk.py
-      - run: python -u -m lab.probes.nullspace_k2w.verify_interference_repair --prior prior --out evidence
+      - run: python -u -m lab.probes.nullspace_k2w.verify_interference_repair --prior prior --out evidence --same-run-diagnostic
       - uses: actions/upload-artifact@v4
         if: always()
         with:
