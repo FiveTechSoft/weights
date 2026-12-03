@@ -1,0 +1,26 @@
+name: M2W M1 affine bridge CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/modality_bridge.py'
+      - 'tests/test_modality_bridge.py'
+      - '.github/workflows/m2w-m1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.4.6 ruff
+      - run: ruff check engine/modality_bridge.py tests/test_modality_bridge.py
+      - run: python -m unittest discover -s tests -p test_modality_bridge.py -v
