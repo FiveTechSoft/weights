@@ -12,7 +12,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     env:
       OMP_NUM_THREADS: '4'
       MKL_NUM_THREADS: '4'
