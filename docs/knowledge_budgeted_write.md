@@ -1,0 +1,9 @@
+# Budget-constrained knowledge writer (experimental Python API)
+
+`engine.knowledge_budgeted_write.budgeted_factors(keys, targets, projector, norm_cap=B)` constructs a candidate low-rank weight update under an absolute Frobenius norm cap. It uses the retained numerical SVD of the projected keys, and the same scalar multiplier as the norm-budget feasibility diagnostic. Unlike uniformly scaling an unconstrained update, it chooses how much to use each retained singular direction to minimize local response error.
+
+Inputs are keys (input dimension by sample count), requested residuals (output dimension by sample count), an optional orthonormal preservation basis in a NullSpaceProjector, and a finite nonnegative absolute cap. Outputs are CPU FP32 factors R and X for D=R X, plus diagnostics. The ideal optimum is FP64; the represented FP32 product is separately checked against the cap. A slight inward rescaling is allowed to correct an excess from factor rounding. The stored response residual and protected-basis response norm are reported separately from the numerical optimum. Zero updates have zero-width factors and cannot be published as a nonempty delta batch.
+
+The method is algebraic; no gradients or model inference are needed once the keys and targets have been supplied. It neither writes a model nor changes the default compiler. A cap on the represented update does not guarantee a cap on the actual checkpoint difference after destination-dtype rounding, or any behavioral preservation. Those require separate materialization and evaluation. The API does not claim optimality outside the retained numerical subspace, and is not a new native skill.
+
+Tests compare the factors with an analytic KKT solution, verify protection and collision limits, demonstrate the difference from uniform clipping, and check zero and invalid inputs. Behavioral comparisons on a real model must be separately preregistered; no selection on R14 or T5D results is implied.
