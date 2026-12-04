@@ -1,0 +1,129 @@
+{
+  "evidence": {
+    "run_id": 47225545882,
+    "job_id": 144678764217,
+    "head_sha": "25df1b1b698a0ae2fe1fdb303f06e7ef866e338b",
+    "artifact_id": 15784308965,
+    "artifact_zip_sha256": "6345e4ccf4a149155bafc033aed405d049b9281a16c480ed2c351ffa61984749",
+    "source": "JSON summary emitted by executed workflow"
+  },
+  "selected_mask": "raw",
+  "calibration": {
+    "raw": {
+      "capital": 9,
+      "region": 9
+    },
+    "capital": {
+      "capital": 8,
+      "region": 9
+    },
+    "region": {
+      "capital": 8,
+      "region": 9
+    },
+    "both": {
+      "capital": 7,
+      "region": 9
+    }
+  },
+  "unseen_by_relation": {
+    "base": {
+      "capital": 0,
+      "region": 0
+    },
+    "raw": {
+      "capital": 8,
+      "region": 6
+    },
+    "selected": {
+      "capital": 8,
+      "region": 6
+    },
+    "fully_corrected": {
+      "capital": 8,
+      "region": 7
+    },
+    "placebo": {
+      "capital": 8,
+      "region": 6
+    },
+    "raw_capital": {
+      "capital": 8,
+      "region": 0
+    },
+    "raw_region": {
+      "capital": 0,
+      "region": 7
+    },
+    "selected_capital": {
+      "capital": 8,
+      "region": 0
+    },
+    "selected_region": {
+      "capital": 0,
+      "region": 7
+    }
+  },
+  "preservation": {
+    "selected": {
+      "same_rel": {
+        "kept": 9,
+        "base_correct": 9
+      },
+      "general": {
+        "kept": 9,
+        "base_correct": 9
+      }
+    },
+    "selected_capital": {
+      "same_rel": {
+        "kept": 9,
+        "base_correct": 9
+      },
+      "general": {
+        "kept": 9,
+        "base_correct": 9
+      }
+    },
+    "selected_region": {
+      "same_rel": {
+        "kept": 9,
+        "base_correct": 9
+      },
+      "general": {
+        "kept": 9,
+        "base_correct": 9
+      }
+    }
+  },
+  "unknown_hits": {
+    "selected": 0,
+    "selected_capital": 0,
+    "selected_region": 1
+  },
+  "placebo_norms": {},
+  "gates": {
+    "base_novel": true,
+    "selected_nonempty": false,
+    "selected_total": false,
+    "per_relation": false,
+    "gain": false,
+    "no_relation_loss": true,
+    "placebo_gain": false,
+    "placebo_norm": true,
+    "capital_retain": true,
+    "capital_omit": true,
+    "region_retain": true,
+    "region_omit": true,
+    "selected_same_rel": true,
+    "selected_general": true,
+    "selected_unknown": true,
+    "selected_capital_same_rel": true,
+    "selected_capital_general": true,
+    "selected_capital_unknown": true,
+    "selected_region_same_rel": true,
+    "selected_region_general": true,
+    "selected_region_unknown": true
+  },
+  "verdict": "NOT_SUPPORTED"
+}

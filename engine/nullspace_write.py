@@ -366,6 +366,7 @@ def compile_knowledge_hf(
     seed: int = 20261202,
     verify_cold_reload: bool = True,
     include_placebo: bool = True,
+    export_target_vectors: bool = False,
 ) -> dict:
     """Compile single- or multi-token factual associations into mid-early SwiGLU down_proj layers
     using exact null-space projection (P_null), optional sequential batches with cumulative P_null,
@@ -612,6 +613,9 @@ def compile_knowledge_hf(
     d_model = _hidden_size_of(model)
     bs = batch_size if (batch_size is not None and batch_size > 0) else max(len(facts), 1)
     fact_batches = [facts[i : i + bs] for i in range(0, len(facts), bs)]
+    if export_target_vectors and len(fact_batches) != 1:
+        raise ValueError("target-vector diagnostic supports exactly one batch")
+    target_vectors = {}
 
     applied_dWs = {l: torch.zeros_like(base_weights[l]) for l in edit_layers}
     delta_tensors: dict[str, torch.Tensor] = {}
@@ -693,6 +697,8 @@ def compile_knowledge_hf(
                     if nrm > max_norm:
                         delta.mul_(max_norm / nrm)
             deltas[f["id"]] = delta.detach().clone()
+            if export_target_vectors:
+                target_vectors[f["id"]] = delta.detach().cpu().float().contiguous()
 
         items = []
         for f in batch_facts:
@@ -773,6 +779,10 @@ def compile_knowledge_hf(
     out_p.mkdir(parents=True, exist_ok=False)
     deltas_sf_p = out_p / "knowledge_deltas.safetensors"
     _save_safetensors(delta_tensors, str(deltas_sf_p))
+    if export_target_vectors:
+        _save_safetensors(target_vectors, str(out_p / "diagnostic_target_vectors.safetensors"),
+                          metadata={"target_layer": str(target_layer), "source_sha256": base_sha256,
+                                    "purpose": "oracle subject-position diagnostic; not native inference"})
     deltas_sha = hashlib.sha256(deltas_sf_p.read_bytes()).hexdigest()
     tensor_prefix = "model.language_model.layers" if hasattr(model.model, "language_model") else "model.layers"
     deltas_manifest = {
