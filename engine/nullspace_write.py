@@ -745,7 +745,13 @@ def compile_knowledge_hf(
                 W = model_layers[l].mlp.down_proj.weight
                 if diagnose_fit_feasibility:
                     from engine.knowledge_feasibility import fit_feasibility
-                    diagnostic = fit_feasibility(K, R, projectors[l])
+                    weight_norm = float(W.detach().double().norm())
+                    relative_caps = (0.01, 0.05)
+                    diagnostic = fit_feasibility(
+                        K, R, projectors[l], norm_caps=[weight_norm*c for c in relative_caps])
+                    diagnostic["source_weight_norm"] = weight_norm
+                    for entry, fraction in zip(diagnostic["norm_budget_curve"], relative_caps):
+                        entry["relative_weight_cap"] = fraction
                     diagnostic["columns"] = [{"fact_id": fid, "item_index": i, "position": int(pos)}
                                              for i, (fid, _, pos) in enumerate(items)]
                     feasibility[f"b{b_idx}.l{l}"] = diagnostic
