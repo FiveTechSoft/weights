@@ -77,3 +77,36 @@ def test_invalid_inputs():
         fit_feasibility(torch.eye(2), torch.ones(1, 3))
     with pytest.raises(ValueError, match="rtol"):
         fit_feasibility(torch.eye(2), torch.ones(1, 2), rtol=0.)
+
+
+def test_wsplang_fit_diagnostic_flag(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from engine import wsplang as w, wsplang_ops as ops, nullspace_write
+
+    spec = tmp_path / "spec.json"
+    spec.write_text("{}", encoding="utf-8")
+    out = tmp_path / "result"
+    args = dict(model="Qwen/Qwen2.5-0.5B", spec=str(spec), out=str(out),
+                diagnose_fit_feasibility="true")
+    program = w.parse_args_lines("experiment diagnose:\nbudgets:\n    allow_write=true\nsteps:\n"
+                                 "    step compile_knowledge " +
+                                 " ".join(f"{k}={v}" for k,v in args.items()) + "\n")
+    _, errors = w.validate(program)
+    assert not errors
+    calls = []
+    def fake(*positional, **kwargs):
+        calls.append(kwargs)
+        return {"written_to_disk": False}
+    monkeypatch.setattr(nullspace_write, "compile_knowledge_hf", fake)
+    result = {}
+    ops.dispatch(SimpleNamespace(dry_run=True, allow_write=False), "compile_knowledge", [], args, result)
+    assert result["execution_state"] == "simulated"
+    assert not calls and not out.exists()
+    with pytest.raises(ValueError, match="boolean"):
+        ops.dispatch(SimpleNamespace(dry_run=False, allow_write=True), "compile_knowledge", [],
+                     dict(args, diagnose_fit_feasibility="invalid"), {})
+    ops.dispatch(SimpleNamespace(dry_run=False, allow_write=True), "compile_knowledge", [], args, {})
+    assert calls[-1]["diagnose_fit_feasibility"] is True
+    args.pop("diagnose_fit_feasibility")
+    ops.dispatch(SimpleNamespace(dry_run=False, allow_write=True), "compile_knowledge", [], args, {})
+    assert calls[-1]["diagnose_fit_feasibility"] is False
