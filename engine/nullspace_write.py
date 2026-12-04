@@ -367,6 +367,7 @@ def compile_knowledge_hf(
     verify_cold_reload: bool = True,
     include_placebo: bool = True,
     export_target_vectors: bool = False,
+    target_position: str = "subject",
 ) -> dict:
     """Compile single- or multi-token factual associations into mid-early SwiGLU down_proj layers
     using exact null-space projection (P_null), optional sequential batches with cumulative P_null,
@@ -391,6 +392,8 @@ def compile_knowledge_hf(
     import torch.nn.functional as F
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    if target_position not in ("subject", "prompt_end"):
+        raise ValueError("unsupported target position")
     out_p = Path(out_dir)
     if out_p.exists():
         raise FileExistsError(f"compile_knowledge_hf: {out_p} already exists; outputs are never overwritten")
@@ -632,7 +635,8 @@ def compile_knowledge_hf(
             batches = []
             for p in prompts:
                 p_ids = tokenizer(p, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
-                pos = _find_subject_last_token_idx(tokenizer, p, f["subj"])
+                pos = (p_ids.shape[1] - 1 if target_position == "prompt_end" else
+                       _find_subject_last_token_idx(tokenizer, p, f["subj"]))
                 full_ids = torch.cat([p_ids, ans_t.unsqueeze(0)], dim=1)
                 batches.append((p_ids, full_ids, pos, p_ids.shape[1]))
 
@@ -705,7 +709,8 @@ def compile_knowledge_hf(
             for tmpl in templates[f["rel"]]["fit"]:
                 p = tmpl.format(subj=f["subj"])
                 ids = tokenizer(p, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
-                pos = _find_subject_last_token_idx(tokenizer, p, f["subj"])
+                pos = (ids.shape[1] - 1 if target_position == "prompt_end" else
+                       _find_subject_last_token_idx(tokenizer, p, f["subj"]))
                 items.append((f["id"], ids, pos))
 
         h_target = []
@@ -782,7 +787,8 @@ def compile_knowledge_hf(
     if export_target_vectors:
         _save_safetensors(target_vectors, str(out_p / "diagnostic_target_vectors.safetensors"),
                           metadata={"target_layer": str(target_layer), "source_sha256": base_sha256,
-                                    "purpose": "oracle subject-position diagnostic; not native inference"})
+                                    "target_position": target_position,
+                                    "purpose": "oracle position diagnostic; not native inference"})
     deltas_sha = hashlib.sha256(deltas_sf_p.read_bytes()).hexdigest()
     tensor_prefix = "model.language_model.layers" if hasattr(model.model, "language_model") else "model.layers"
     deltas_manifest = {
@@ -881,6 +887,7 @@ def compile_knowledge_hf(
 
     report = {
         "operation": "compile_knowledge",
+        "target_position": target_position,
         "model": str(model_path),
         "out_model": str(model_out),
         "layers": edit_layers,
