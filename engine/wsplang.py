@@ -179,7 +179,7 @@ STEP_ARG_SCHEMAS = {
     "ternary_survival": {"required": {"base", "delta"}, "allowed": {
         "base", "delta", "layers", "mode", "name", "out", "rule", "scales"}},
     "compile_knowledge": {"required": {"model", "spec", "out"}, "allowed": {
-        "base_gguf", "batch_size", "bidirectional", "cumulative_nullspace", "device", "dtype",
+        "base_gguf", "batch_size", "bidirectional", "cumulative_nullspace", "device", "dtype", "diagnose_fit_feasibility",
         "include_placebo", "lam", "layers", "lr", "margin_weight", "max_preserve_frac",
         "model", "out", "seed", "spec", "steps", "variance_keep", "verify_cold_reload"}},
     "apply_knowledge_delta": {"required": {"model", "delta", "out"}, "allowed": {

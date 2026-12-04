@@ -367,6 +367,7 @@ def compile_knowledge_hf(
     verify_cold_reload: bool = True,
     include_placebo: bool = True,
     export_target_vectors: bool = False,
+    diagnose_fit_feasibility: bool = False,
 ) -> dict:
     """Compile single- or multi-token factual associations into mid-early SwiGLU down_proj layers
     using exact null-space projection (P_null), optional sequential batches with cumulative P_null,
@@ -621,6 +622,7 @@ def compile_knowledge_hf(
     delta_tensors: dict[str, torch.Tensor] = {}
     delta_batches_meta: list[dict] = []
     diags: dict[str, dict] = {}
+    feasibility = {}
     batch_history: list[dict] = []
 
     for b_idx, batch_facts in enumerate(fact_batches):
@@ -741,10 +743,18 @@ def compile_knowledge_hf(
                 R = torch.stack(R_cols, dim=1)
                 batch_keys_per_layer[l] = K.detach().cpu()
                 W = model_layers[l].mlp.down_proj.weight
+                if diagnose_fit_feasibility:
+                    from engine.knowledge_feasibility import fit_feasibility
+                    diagnostic = fit_feasibility(K, R, projectors[l])
+                    diagnostic["columns"] = [{"fact_id": fid, "item_index": i, "position": int(pos)}
+                                             for i, (fid, _, pos) in enumerate(items)]
+                    feasibility[f"b{b_idx}.l{l}"] = diagnostic
                 dW, R_f32, X_f32 = write_nullspace_factors(W, K, R, projector=projectors[l], lam=lam)
                 delta_tensors[f"b{b_idx}.l{l}.R"] = R_f32
                 delta_tensors[f"b{b_idx}.l{l}.X"] = X_f32
                 diags[str(l)] = fit_diagnostics(W, dW, K, R, P=P_map[l])
+                if diagnose_fit_feasibility:
+                    feasibility[f"b{b_idx}.l{l}"]["written_relative_residual"] = diags[str(l)]["fit_resid"]
                 W.add_(dW)
                 applied_dWs[l].add_(dW)
         delta_batches_meta.append({
@@ -911,6 +921,8 @@ def compile_knowledge_hf(
         "verdict": "SUPPORTED" if all(gates.values()) else "NOT_SUPPORTED",
         "written_to_disk": True,
     }
+    if diagnose_fit_feasibility:
+        report["fit_feasibility"] = feasibility
     (out_p / "compile_knowledge_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 

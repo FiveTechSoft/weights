@@ -959,6 +959,9 @@ def _op_compile_knowledge(ctx, op, positional, named, res):
     for k in ('model', 'spec', 'out'):
         if not named.get(k):
             raise ValueError('compile_knowledge needs model=<hf dir or id> spec=<spec.json> out=<new dir>')
+    diagnose = str(named.get('diagnose_fit_feasibility', 'false')).lower()
+    if diagnose not in ('0', '1', 'true', 'false', 'yes', 'no'):
+        raise ValueError('diagnose_fit_feasibility must be boolean')
     out_p = check_report_path(named['out'], [_model_path(named['model'])])
     if out_p.resolve() == _model_path(named['spec']).resolve():
         raise WriteGuardError('compile_knowledge: out= is one of the inputs')
@@ -992,6 +995,7 @@ def _op_compile_knowledge(ctx, op, positional, named, res):
         seed=int(named.get('seed', 20261202)),
         verify_cold_reload=str(named.get('verify_cold_reload', 'true')).lower() not in ('0', 'false', 'no'),
         include_placebo=str(named.get('include_placebo', 'true')).lower() not in ('0', 'false', 'no'),
+        diagnose_fit_feasibility=diagnose in ('1', 'true', 'yes'),
     )
     res['execution_state'] = 'executed'
 
