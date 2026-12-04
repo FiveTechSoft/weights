@@ -1,0 +1,263 @@
+{
+  "evidence": {
+    "run_id": 47229815769,
+    "job_id": 144693618966,
+    "head_sha": "97c721d664f5edba8af7e4062dd62bd10db48702",
+    "artifact_id": 15787078682,
+    "artifact_zip_sha256": "e6b5cedc04a9602cc6483ce07b7011e6177f23064af070fc3bfc7b8529cdd0cd",
+    "source": "JSON summary emitted by executed workflow"
+  },
+  "relations": {
+    "capital": {
+      "fit": {
+        "total": 16,
+        "hits": {
+          "base": 0,
+          "oracle": 16,
+          "permuted_oracle": 0,
+          "sequential": 16,
+          "canonical": 16
+        },
+        "paired_ids": {
+          "base_correct": [],
+          "oracle_and_native": [
+            "capital_0:fit:0",
+            "capital_0:fit:1",
+            "capital_0:fit:2",
+            "capital_0:fit:3",
+            "capital_1:fit:0",
+            "capital_1:fit:1",
+            "capital_1:fit:2",
+            "capital_1:fit:3",
+            "capital_2:fit:0",
+            "capital_2:fit:1",
+            "capital_2:fit:2",
+            "capital_2:fit:3",
+            "capital_3:fit:0",
+            "capital_3:fit:1",
+            "capital_3:fit:2",
+            "capital_3:fit:3"
+          ],
+          "transport_gap": [],
+          "target_or_locus_gap": [],
+          "native_only": []
+        },
+        "paired_counts": {
+          "base_correct": 0,
+          "oracle_and_native": 16,
+          "transport_gap": 0,
+          "target_or_locus_gap": 0,
+          "native_only": 0
+        },
+        "sequential_vs_canonical_token_differences": []
+      },
+      "cal": {
+        "total": 12,
+        "hits": {
+          "base": 0,
+          "oracle": 8,
+          "permuted_oracle": 0,
+          "sequential": 7,
+          "canonical": 7
+        },
+        "paired_ids": {
+          "base_correct": [],
+          "oracle_and_native": [
+            "capital_0:cal:0",
+            "capital_0:cal:1",
+            "capital_0:cal:2",
+            "capital_1:cal:0",
+            "capital_2:cal:0",
+            "capital_3:cal:0",
+            "capital_3:cal:2"
+          ],
+          "transport_gap": [
+            "capital_1:cal:1"
+          ],
+          "target_or_locus_gap": [
+            "capital_1:cal:2",
+            "capital_2:cal:1",
+            "capital_2:cal:2",
+            "capital_3:cal:1"
+          ],
+          "native_only": []
+        },
+        "paired_counts": {
+          "base_correct": 0,
+          "oracle_and_native": 7,
+          "transport_gap": 1,
+          "target_or_locus_gap": 4,
+          "native_only": 0
+        },
+        "sequential_vs_canonical_token_differences": []
+      },
+      "test": {
+        "total": 12,
+        "hits": {
+          "base": 0,
+          "oracle": 8,
+          "permuted_oracle": 0,
+          "sequential": 8,
+          "canonical": 8
+        },
+        "paired_ids": {
+          "base_correct": [],
+          "oracle_and_native": [
+            "capital_0:test:1",
+            "capital_0:test:2",
+            "capital_1:test:1",
+            "capital_1:test:2",
+            "capital_2:test:1",
+            "capital_2:test:2",
+            "capital_3:test:1",
+            "capital_3:test:2"
+          ],
+          "transport_gap": [],
+          "target_or_locus_gap": [
+            "capital_0:test:0",
+            "capital_1:test:0",
+            "capital_2:test:0",
+            "capital_3:test:0"
+          ],
+          "native_only": []
+        },
+        "paired_counts": {
+          "base_correct": 0,
+          "oracle_and_native": 8,
+          "transport_gap": 0,
+          "target_or_locus_gap": 4,
+          "native_only": 0
+        },
+        "sequential_vs_canonical_token_differences": []
+      },
+      "historical_r5_native_test_hits": 8
+    },
+    "region": {
+      "fit": {
+        "total": 16,
+        "hits": {
+          "base": 0,
+          "oracle": 16,
+          "permuted_oracle": 0,
+          "sequential": 16,
+          "canonical": 16
+        },
+        "paired_ids": {
+          "base_correct": [],
+          "oracle_and_native": [
+            "region_0:fit:0",
+            "region_0:fit:1",
+            "region_0:fit:2",
+            "region_0:fit:3",
+            "region_1:fit:0",
+            "region_1:fit:1",
+            "region_1:fit:2",
+            "region_1:fit:3",
+            "region_2:fit:0",
+            "region_2:fit:1",
+            "region_2:fit:2",
+            "region_2:fit:3",
+            "region_3:fit:0",
+            "region_3:fit:1",
+            "region_3:fit:2",
+            "region_3:fit:3"
+          ],
+          "transport_gap": [],
+          "target_or_locus_gap": [],
+          "native_only": []
+        },
+        "paired_counts": {
+          "base_correct": 0,
+          "oracle_and_native": 16,
+          "transport_gap": 0,
+          "target_or_locus_gap": 0,
+          "native_only": 0
+        },
+        "sequential_vs_canonical_token_differences": []
+      },
+      "cal": {
+        "total": 12,
+        "hits": {
+          "base": 0,
+          "oracle": 7,
+          "permuted_oracle": 0,
+          "sequential": 9,
+          "canonical": 9
+        },
+        "paired_ids": {
+          "base_correct": [],
+          "oracle_and_native": [
+            "region_0:cal:0",
+            "region_0:cal:1",
+            "region_0:cal:2",
+            "region_1:cal:2",
+            "region_3:cal:0",
+            "region_3:cal:1",
+            "region_3:cal:2"
+          ],
+          "transport_gap": [],
+          "target_or_locus_gap": [
+            "region_1:cal:0",
+            "region_1:cal:1",
+            "region_2:cal:1"
+          ],
+          "native_only": [
+            "region_2:cal:0",
+            "region_2:cal:2"
+          ]
+        },
+        "paired_counts": {
+          "base_correct": 0,
+          "oracle_and_native": 7,
+          "transport_gap": 0,
+          "target_or_locus_gap": 3,
+          "native_only": 2
+        },
+        "sequential_vs_canonical_token_differences": []
+      },
+      "test": {
+        "total": 12,
+        "hits": {
+          "base": 0,
+          "oracle": 10,
+          "permuted_oracle": 0,
+          "sequential": 7,
+          "canonical": 7
+        },
+        "paired_ids": {
+          "base_correct": [],
+          "oracle_and_native": [
+            "region_0:test:0",
+            "region_0:test:1",
+            "region_0:test:2",
+            "region_1:test:0",
+            "region_1:test:2",
+            "region_3:test:0",
+            "region_3:test:2"
+          ],
+          "transport_gap": [
+            "region_1:test:1",
+            "region_2:test:0",
+            "region_3:test:1"
+          ],
+          "target_or_locus_gap": [
+            "region_2:test:1",
+            "region_2:test:2"
+          ],
+          "native_only": []
+        },
+        "paired_counts": {
+          "base_correct": 0,
+          "oracle_and_native": 7,
+          "transport_gap": 3,
+          "target_or_locus_gap": 2,
+          "native_only": 0
+        },
+        "sequential_vs_canonical_token_differences": []
+      },
+      "historical_r5_native_test_hits": 7
+    }
+  },
+  "behavior_certified": false,
+  "verdict": "DIAGNOSTIC_COMPLETE"
+}
