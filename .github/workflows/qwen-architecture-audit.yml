@@ -1,6 +1,12 @@
 name: Qwen architecture audit
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/qwen4-vs-qwen38'
+    paths:
+      - 'lab/probes/qwen_arch_audit.py'
+      - '.github/workflows/qwen-architecture-audit.yml'
   pull_request:
     paths:
       - 'lab/probes/qwen_arch_audit.py'
@@ -19,10 +25,10 @@ jobs:
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m lab.probes.qwen_arch_audit --self-test
       - name: Public checkpoint audit
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         run: python -m lab.probes.qwen_arch_audit --out qwen_arch_audit.json
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && github.event_name != 'pull_request'
         with:
           name: qwen-architecture-audit
           path: qwen_arch_audit.json
