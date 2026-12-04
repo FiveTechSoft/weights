@@ -367,6 +367,7 @@ def compile_knowledge_hf(
     verify_cold_reload: bool = True,
     include_placebo: bool = True,
     export_target_vectors: bool = False,
+    target_objective: str = "mean",
 ) -> dict:
     """Compile single- or multi-token factual associations into mid-early SwiGLU down_proj layers
     using exact null-space projection (P_null), optional sequential batches with cumulative P_null,
@@ -391,6 +392,8 @@ def compile_knowledge_hf(
     import torch.nn.functional as F
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    if target_objective not in ("mean", "logsumexp"):
+        raise ValueError("unsupported target objective")
     out_p = Path(out_dir)
     if out_p.exists():
         raise FileExistsError(f"compile_knowledge_hf: {out_p} already exists; outputs are never overwritten")
@@ -657,6 +660,7 @@ def compile_knowledge_hf(
             for _ in range(steps):
                 opt.zero_grad()
                 loss = 0.0
+                template_losses = []
                 for _p_ids, full_ids, pos, plen in batches:
                     def _add(_m, _i, out):
                         if isinstance(out, tuple):
@@ -677,7 +681,12 @@ def compile_knowledge_hf(
                         rival_z = masked.max(dim=1).values
                         margin_loss = F.relu(2.0 - (tgt_z - rival_z)).mean()
                         ce = ce + margin_weight * margin_loss
-                    loss = loss + ce / len(batches)
+                    if target_objective == "mean":
+                        loss = loss + ce / len(batches)
+                    else:
+                        template_losses.append(ce)
+                if target_objective == "logsumexp":
+                    loss = torch.logsumexp(torch.stack(template_losses), dim=0) - math.log(len(batches))
                 def _add_kl(_m, _i, out):
                     if isinstance(out, tuple):
                         h = out[0].clone()
@@ -881,6 +890,7 @@ def compile_knowledge_hf(
 
     report = {
         "operation": "compile_knowledge",
+        "target_objective": target_objective,
         "model": str(model_path),
         "out_model": str(model_out),
         "layers": edit_layers,
