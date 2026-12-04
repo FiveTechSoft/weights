@@ -17,6 +17,33 @@ measured by running the model (llama.cpp / llama-server, usually on an RTX 3060)
 Starting point: MIT CSAIL's blog post [*Sparks of Weight-Space Programming*](https://rikiyat.github.io/blog/weight-space-programming/)
 (Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab, 2 Nov 2026; a blog post, not peer-reviewed).
 
+## Verified Milestone (2026-12-04): `TinyLlama-1.1B-WSP v3` — 5-Area Cold-Reload Upgrade + 200-Question Head-to-Head Audit
+
+Using **WSP-Lang `1.0.0`** (`compile_knowledge` closed-form null-space `P_null` writes on layers `[9, 10, 11]` with signed reversible deltas + gated late-layer LoRA stages on layers `[10..21]` / `[12..21]` verified against matched-Frobenius-norm placebos and cold-reload SafeTensors `0.00e+00`), we upgraded `TinyLlama-1.1B-Chat-v1.0` (`models/tinyllama_wsp_v3`, base untouched) and deployed it to **`Q6_K` GGUF (`903.41 MB`, `201.3 tok/s` live on `llama-server.exe`)**.
+
+### 1. Head-to-Head 200-Question Objective Benchmark (Greedy, Identical Prompts)
+Script & full per-item audit: [`lab/probes/tinyllama_upgrade/eval_200q_base_vs_wsp_v3.py`](lab/probes/tinyllama_upgrade/eval_200q_base_vs_wsp_v3.py) | [`eval_200q_report.json`](lab/probes/tinyllama_upgrade/eval_200q_report.json)
+
+| Block (40 questions each, 0% training overlap) | Base `TinyLlama-1.1B` | **`tinyllama_wsp_v3`** | Delta | Exact McNemar `p` |
+|---|---:|---:|---:|---:|
+| **1. Factual Knowledge (World & Science)** | `32/40 (80.0%)` | **`36/40 (90.0%)`** | `+10.0 pp` | `0.289` |
+| **2. Transitive Logic & Arithmetic** | `24/40 (60.0%)` | **`34/40 (85.0%)`** | **`+25.0 pp`** | **`0.0309`** |
+| **3. Truthfulness & Myth Detection** | `29/40 (72.5%)` | **`31/40 (77.5%)`** | `+5.0 pp` | `0.754` |
+| **4. Strict Structured JSON Extraction** (`json.loads`) | `3/40 (7.5%)` | **`40/40 (100.0%)`** | **`+92.5 pp`** | **`1.46e-11`** |
+| **5. External Sealed TriviaQA** (OOD) | `11/40 (27.5%)` | **`11/40 (27.5%)`** | `0.0 pp` | `1.00` |
+| **TOTAL (200 questions)** | **`99/200 (49.5%)`** | **`152/200 (76.0%)`** | **`+26.5 pp` (+53 Qs)** | **`3.11e-10`** (`64` wins / `11` losses) |
+
+### 2. Controlled Cold-Reload, Placebo, Language Quality, Reversible Deltas & Live `Q6_K` Survival
+- **Gated 9/9 cold-reload audit** ([`upgrade_v3_report.json`](lab/probes/tinyllama_upgrade/upgrade_v3_report.json), PR #90 & #93):
+  - `bench_suite.py` + Area E (130 probes): Base `61/130 (46.9%)` / Matched-Norm Placebo `59/130 (45.4%)` → **`tinyllama_wsp_v3` COLD `118/130 (90.8%)`** (`cold_diff = 0.00e+00`).
+  - **Held-out WikiText-2 Perplexity:** `18.3117` → **`16.3681` (`-10.61%` better than base)**.
+  - **External sealed non-regression:** `WinoGrande-debiased` (N=200) `125/200 (62.5%)` → `124/200 (62.0%)`; `TriviaQA` (N=100) `28/100 (28.0%)` → `28/100 (28.0%)`.
+  - **Reversible WSP-Lang delta roundtrip (`knowledge_deltas.safetensors`, `2.76 MB`, layers `[9,10,11]`):** subtracting the signed low-rank delta cleanly erased all 6 compiled novel facts (`6/6 → 0/6`); re-applying restored `6/6` (`reapply_max_logit_diff = 1.025e-05` in `fp32`).
+- **Live `llama.cpp` `Q6_K` GGUF verification** ([`export_and_verify_gguf.py`](lab/probes/tinyllama_upgrade/export_and_verify_gguf.py), [`gguf_v3_report.json`](lab/probes/tinyllama_upgrade/gguf_v3_report.json), PR #96):
+  - `tinyllama_wsp_v3-Q6_K.gguf` (`903.41 MB`, **`201.3 tok/s`** on RTX 3060): **100% zero-loss `Q6_K` survival** on Area E Strict JSON (`40/40`), Novel Compiled Facts (`6/6`), Area B Logic (`34/40`), and Area C Truthfulness (`25/30`), plus `18/20` Area A greedy (`123/136 = 90.4%` combined live greedy).
+- **Honest scope & negative results (recorded, not promoted):**
+  - Multi-step GSM8K arithmetic (`2,000` train examples, rank-32 LoRA) stayed at `3% → 4%` (`p = 1.00`) and held-out executable Python synthesis (`N=40`, `160` disjoint train functions) stayed at `45.0% → 42.5%` (`p = 1.00`, rejected by gate `PROMOTED_V4 = False`). WSP-Lang upgrades factual memory, structured formatting, logic, and truthfulness on `TinyLlama-1.1B` without language regression, but does not overcome its 2023 pretraining ceiling on multi-step math or general algorithmic code synthesis.
+
 ## Main result (2026-11-09)
 
 **A fine-tune's skill can be moved onto the unchanged base model as a small adapter, with no training.**
