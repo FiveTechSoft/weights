@@ -110,3 +110,46 @@ def test_wsplang_fit_diagnostic_flag(tmp_path, monkeypatch):
     args.pop("diagnose_fit_feasibility")
     ops.dispatch(SimpleNamespace(dry_run=False, allow_write=True), "compile_knowledge", [], args, {})
     assert calls[-1]["diagnose_fit_feasibility"] is False
+
+
+def test_norm_budget_identity_and_zero_budget():
+    r = torch.tensor([[3., 4.]], dtype=torch.float64)
+    report = fit_feasibility(torch.eye(2), r, norm_caps=[0., 2.5, 5., 10.])
+    assert report["minimum_update_norm_for_numerical_floor"] == pytest.approx(5.)
+    curve = report["norm_budget_curve"]
+    assert [c["relative_residual"] for c in curve] == pytest.approx([1., .5, 0., 0.])
+    assert [c["achieved_norm"] for c in curve] == pytest.approx([0., 2.5, 5., 5.])
+    assert [c["cap_active"] for c in curve] == [True, True, False, False]
+
+
+def test_norm_budget_unequal_singular_values_matches_kkt_solution():
+    keys = torch.diag(torch.tensor([2., 1.], dtype=torch.float64))
+    target = torch.tensor([[3., 4.]], dtype=torch.float64)
+    # Choose the cap corresponding to an exact KKT multiplier of 2.
+    solution = torch.tensor([[3.*2./6., 4./3.]], dtype=torch.float64)
+    cap = float(solution.norm())
+    expected = float((solution@keys-target).norm())
+    curve = fit_feasibility(keys,target,norm_caps=[cap])["norm_budget_curve"][0]
+    assert curve["achieved_norm"] == pytest.approx(cap)
+    assert curve["residual_norm"] == pytest.approx(expected)
+    assert curve["scaled_multiplier"] == pytest.approx(.5)
+
+
+def test_norm_budget_collision_and_protection():
+    keys = torch.tensor([[1., 1.], [1., -1.]], dtype=torch.float64)
+    target = torch.tensor([[3., 1.]], dtype=torch.float64)
+    p = NullSpaceProjector(torch.tensor([[0.], [1.]],dtype=torch.float64),1,2,1.)
+    report = fit_feasibility(keys,target,p,norm_caps=[1.,2.,3.])
+    assert report["minimum_update_norm_for_numerical_floor"] == pytest.approx(2.)
+    curve = report["norm_budget_curve"]
+    assert [c["residual_norm"] for c in curve] == pytest.approx([2.,math.sqrt(2.),math.sqrt(2.)])
+    assert report["exact_duplicate_relative_floor"] == pytest.approx(math.sqrt(.2))
+
+
+def test_norm_budget_zero_space_and_invalid_caps():
+    report = fit_feasibility(torch.zeros(2,3),torch.ones(1,3),norm_caps=[0.,1.])
+    assert report["minimum_update_norm_for_numerical_floor"] == 0.
+    assert all(c["relative_residual"]==pytest.approx(1.) for c in report["norm_budget_curve"])
+    for cap in (-1.,float("nan"),float("inf")):
+        with pytest.raises(ValueError,match="norm caps"):
+            fit_feasibility(torch.eye(2),torch.ones(1,2),norm_caps=[cap])
