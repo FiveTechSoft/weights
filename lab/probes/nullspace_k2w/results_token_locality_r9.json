@@ -1,0 +1,106 @@
+{
+  "evidence": {
+    "run_id": 47296856567,
+    "job_id": 144918414719,
+    "head_sha": "60726851c952fcc6e32229e017866be502b1399c",
+    "artifact_id": 15822296837,
+    "artifact_zip_sha256": "0c2e8c2ec18a26e350ba75348f364fa4455bb6d6058c23105c2e53b8171b0440",
+    "source": "JSON summary emitted by executed workflow"
+  },
+  "relations": {
+    "capital": {
+      "hits": {
+        "base": 0,
+        "native": 10,
+        "full_replacement": 10,
+        "native_subject": 8,
+        "native_others": 0,
+        "oracle_subject": 12,
+        "oracle_with_native_others": 12
+      },
+      "paired_ids": {
+        "others_removed_rescue": [],
+        "subject_oracle_rescue": [
+          "capital_0:unseen:0",
+          "capital_0:unseen:2",
+          "capital_1:unseen:2",
+          "capital_3:unseen:1"
+        ],
+        "oracle_lost_with_native_others": [],
+        "native_others_only_hit": []
+      },
+      "paired_counts": {
+        "others_removed_rescue": 0,
+        "subject_oracle_rescue": 4,
+        "oracle_lost_with_native_others": 0,
+        "native_others_only_hit": 0
+      },
+      "parity_exact": true,
+      "median_others_to_subject": 0.3393575978033545,
+      "native_historical_hits": 10,
+      "native_historical_token_differences": [],
+      "target_sha256": "f1fcc8135189dbd7da41a1a79c92f4b9bde6c4ff65c3db22d6e1968100d75671",
+      "candidate_state": {
+        "version": 1,
+        "base_sha256": "584b7f1a6bceda4d1f8e5d8c0dd26832a74366e5ef4445598c784ea42884419a",
+        "manifest_sha256": "62d768996ac478084521461240e63fe4f891853625ac69cdbe71dca104ec69ca",
+        "deltas_sha256": "c87017102eca78d793bb1922e6c67f64b3c55b44845bb16689b95979adf66fe8",
+        "active_batches": [
+          "b0"
+        ],
+        "behavior_certified": false,
+        "candidate_sha256": "501777288c63d1a76adeea6acb4e5c30e8dad08bcdf3710ae57f551f1133582e",
+        "written_to_disk": true
+      }
+    },
+    "region": {
+      "hits": {
+        "base": 0,
+        "native": 7,
+        "full_replacement": 7,
+        "native_subject": 7,
+        "native_others": 0,
+        "oracle_subject": 11,
+        "oracle_with_native_others": 11
+      },
+      "paired_ids": {
+        "others_removed_rescue": [],
+        "subject_oracle_rescue": [
+          "region_0:unseen:1",
+          "region_1:unseen:0",
+          "region_3:unseen:1",
+          "region_3:unseen:2"
+        ],
+        "oracle_lost_with_native_others": [],
+        "native_others_only_hit": []
+      },
+      "paired_counts": {
+        "others_removed_rescue": 0,
+        "subject_oracle_rescue": 4,
+        "oracle_lost_with_native_others": 0,
+        "native_others_only_hit": 0
+      },
+      "parity_exact": true,
+      "median_others_to_subject": 0.2705241005111167,
+      "native_historical_hits": 7,
+      "native_historical_token_differences": [],
+      "target_sha256": "8064afb5d931d7c06142b0cd3af4d73ec95e2fbb0f11b6ee9e069f115b7aa5ff",
+      "candidate_state": {
+        "version": 1,
+        "base_sha256": "584b7f1a6bceda4d1f8e5d8c0dd26832a74366e5ef4445598c784ea42884419a",
+        "manifest_sha256": "5b469d6f9356ef11de40c274262dc6d38393eeff4349451312484a218f210135",
+        "deltas_sha256": "982fc379a1b3d50344cef6ddbd220547c3bfd4bd79b61ac43cb464863b582c2e",
+        "active_batches": [
+          "b0"
+        ],
+        "behavior_certified": false,
+        "candidate_sha256": "a7990453ec014d28f1969be5ff9ae06edcb109d56d876dcc16cadbcde407632a",
+        "written_to_disk": true
+      }
+    }
+  },
+  "verdict": "DIAGNOSTIC_COMPLETE",
+  "behavior_certified": false,
+  "source_sha256": "584b7f1a6bceda4d1f8e5d8c0dd26832a74366e5ef4445598c784ea42884419a",
+  "next_hypothesis": "key_space_fidelity"
+}
