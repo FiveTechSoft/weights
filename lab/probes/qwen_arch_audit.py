@@ -5,7 +5,6 @@ Headers provide stored shapes, not evidence of functional equivalence. Spectra
 describe independent row blocks, not weight deltas or aligned subspaces.
 """
 import argparse
-from collections import Counter
 import json
 import math
 from pathlib import Path
@@ -106,6 +105,7 @@ def spectrum(reader, name, shape):
 def audit(repo, budget):
     meta = read_json("https://huggingface.co/api/models/" + repo)
     revision = meta["sha"]
+    meta = read_json(f"https://huggingface.co/api/models/{repo}/revision/{revision}")
     config = read_json(f"https://huggingface.co/{repo}/resolve/{revision}/config.json")
     files = sorted(x["rfilename"] for x in meta["siblings"]
                    if x["rfilename"].endswith(".safetensors") and "/" not in x["rfilename"])
@@ -114,6 +114,7 @@ def audit(repo, budget):
     reader = wd.RangeSafetensors(files, wd.hf_fetch(repo, revision, retries=2, meter=budget))
     items, groups = inventory(reader)
     samples = {}
+    sample_errors = {}
     for kind in sorted(groups):
         if kind in ("other", "routed_experts"):
             continue
@@ -122,11 +123,15 @@ def audit(repo, budget):
         if candidates:
             name = candidates[len(candidates)//2]
             x = items[name]
-            sample = spectrum(reader, x["original"], x["shape"])
-            if sample is not None:
-                samples[name] = sample
+            try:
+                sample = spectrum(reader, x["original"], x["shape"])
+                if sample is not None:
+                    samples[name] = sample
+            except Exception as exc:
+                sample_errors[name] = repr(exc)
     return {"revision": revision, "shards": len(files), "config": config,
-            "groups": groups, "inventory": items, "sampled_spectra": samples}
+            "groups": groups, "inventory": items, "sampled_spectra": samples,
+            "sample_errors": sample_errors}
 
 def self_test():
     class Reader:
@@ -171,12 +176,20 @@ def main():
               "limits": "header inventory and independent sampled spectra only; no functional alignment"}
     budget = Budget(args.budget_mib * MIB)
     try:
-        for repo in MODELS:
+        result["model_errors"] = {}
+        for repo in (MODELS[-1], *MODELS[:-1]):
             print("auditing", repo, flush=True)
-            result["models"][repo] = audit(repo, budget)
+            try:
+                result["models"][repo] = audit(repo, budget)
+            except Exception as exc:
+                result["model_errors"][repo] = repr(exc)
+                print(repr(exc), flush=True)
         for left in MODELS[:-1]:
-            result["comparisons"][left] = compare(result["models"][left]["inventory"],
-                                                   result["models"][MODELS[-1]]["inventory"])
+            if left in result["models"] and MODELS[-1] in result["models"]:
+                result["comparisons"][left] = compare(result["models"][left]["inventory"],
+                                                       result["models"][MODELS[-1]]["inventory"])
+        if result["model_errors"] or any(m["sample_errors"] for m in result["models"].values()):
+            raise RuntimeError("partial audit: inspect model_errors and sample_errors")
         result["status"] = "complete"
     except Exception as exc:
         result["error"] = repr(exc)
