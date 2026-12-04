@@ -368,6 +368,8 @@ def compile_knowledge_hf(
     include_placebo: bool = True,
     export_target_vectors: bool = False,
     diagnose_fit_feasibility: bool = False,
+    share_subject_targets: bool = False,
+    target_objective: str = "mean",
 ) -> dict:
     """Compile single- or multi-token factual associations into mid-early SwiGLU down_proj layers
     using exact null-space projection (P_null), optional sequential batches with cumulative P_null,
@@ -392,6 +394,8 @@ def compile_knowledge_hf(
     import torch.nn.functional as F
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    if target_objective not in ("mean", "logsumexp"):
+        raise ValueError("unsupported target objective")
     out_p = Path(out_dir)
     if out_p.exists():
         raise FileExistsError(f"compile_knowledge_hf: {out_p} already exists; outputs are never overwritten")
@@ -616,6 +620,8 @@ def compile_knowledge_hf(
     fact_batches = [facts[i : i + bs] for i in range(0, len(facts), bs)]
     if export_target_vectors and len(fact_batches) != 1:
         raise ValueError("target-vector diagnostic supports exactly one batch")
+    if share_subject_targets and len(fact_batches) != 1:
+        raise ValueError("shared subject targets require exactly one batch")
     target_vectors = {}
 
     applied_dWs = {l: torch.zeros_like(base_weights[l]) for l in edit_layers}
@@ -627,24 +633,31 @@ def compile_knowledge_hf(
 
     for b_idx, batch_facts in enumerate(fact_batches):
         deltas = {}
-        for f in batch_facts:
-            ans_ids = fact_ans_ids[f["id"]]
-            ans_t = torch.tensor(ans_ids, dtype=torch.long, device=dev)
-            prompts = [t.format(subj=f["subj"]) for t in templates[f["rel"]]["fit"]]
+        if share_subject_targets:
+            grouped = {}
+            for f in batch_facts:
+                grouped.setdefault(f["subj"], []).append(f)
+            target_groups = list(grouped.values())
+        else:
+            target_groups = [[f] for f in batch_facts]
+        for group in target_groups:
             batches = []
-            for p in prompts:
-                p_ids = tokenizer(p, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
-                pos = _find_subject_last_token_idx(tokenizer, p, f["subj"])
-                full_ids = torch.cat([p_ids, ans_t.unsqueeze(0)], dim=1)
-                batches.append((p_ids, full_ids, pos, p_ids.shape[1]))
+            for f in group:
+                ans_t = torch.tensor(fact_ans_ids[f["id"]], dtype=torch.long, device=dev)
+                prompts = [t.format(subj=f["subj"]) for t in templates[f["rel"]]["fit"]]
+                for p in prompts:
+                    p_ids = tokenizer(p, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
+                    pos = _find_subject_last_token_idx(tokenizer, p, f["subj"])
+                    full_ids = torch.cat([p_ids, ans_t.unsqueeze(0)], dim=1)
+                    batches.append((p_ids, full_ids, pos, p_ids.shape[1], ans_t))
 
-            kl_prompt = f"{f['subj']} is a"
+            kl_prompt = f"{group[0]['subj']} is a"
             kl_ids = tokenizer(kl_prompt, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
-            kl_pos = _find_subject_last_token_idx(tokenizer, kl_prompt, f["subj"])
+            kl_pos = _find_subject_last_token_idx(tokenizer, kl_prompt, group[0]["subj"])
 
             base_norms = []
             with torch.no_grad():
-                for p_ids, _full, pos, _plen in batches:
+                for p_ids, _full, pos, _plen, _ans in batches:
                     def _grab(_m, _i, out):
                         h = out[0] if isinstance(out, tuple) else out
                         base_norms.append(h[0, pos].float().norm().item())
@@ -659,7 +672,8 @@ def compile_knowledge_hf(
             for _ in range(steps):
                 opt.zero_grad()
                 loss = 0.0
-                for _p_ids, full_ids, pos, plen in batches:
+                template_losses = []
+                for _p_ids, full_ids, pos, plen, ans_t in batches:
                     def _add(_m, _i, out):
                         if isinstance(out, tuple):
                             h = out[0].clone()
@@ -669,7 +683,7 @@ def compile_knowledge_hf(
                         h[0, pos] = h[0, pos] + delta.to(h.dtype)
                         return h
                     hk = model_layers[target_layer].register_forward_hook(_add)
-                    logits = model(full_ids).logits[0, plen - 1 : plen - 1 + len(ans_ids)].float()
+                    logits = model(full_ids).logits[0, plen - 1 : plen - 1 + len(ans_t)].float()
                     hk.remove()
                     ce = F.cross_entropy(logits, ans_t)
                     if margin_weight > 0.0:
@@ -679,7 +693,12 @@ def compile_knowledge_hf(
                         rival_z = masked.max(dim=1).values
                         margin_loss = F.relu(2.0 - (tgt_z - rival_z)).mean()
                         ce = ce + margin_weight * margin_loss
-                    loss = loss + ce / len(batches)
+                    if target_objective == "mean":
+                        loss = loss + ce / len(batches)
+                    else:
+                        template_losses.append(ce)
+                if target_objective == "logsumexp":
+                    loss = torch.logsumexp(torch.stack(template_losses), dim=0) - math.log(len(batches))
                 def _add_kl(_m, _i, out):
                     if isinstance(out, tuple):
                         h = out[0].clone()
@@ -698,9 +717,10 @@ def compile_knowledge_hf(
                     nrm = delta.norm().item()
                     if nrm > max_norm:
                         delta.mul_(max_norm / nrm)
-            deltas[f["id"]] = delta.detach().clone()
-            if export_target_vectors:
-                target_vectors[f["id"]] = delta.detach().cpu().float().contiguous()
+            for f in group:
+                deltas[f["id"]] = delta.detach().clone()
+                if export_target_vectors:
+                    target_vectors[f["id"]] = delta.detach().cpu().float().contiguous().clone()
 
         items = []
         for f in batch_facts:
@@ -891,6 +911,8 @@ def compile_knowledge_hf(
 
     report = {
         "operation": "compile_knowledge",
+        "share_subject_targets": share_subject_targets,
+        "target_objective": target_objective,
         "model": str(model_path),
         "out_model": str(model_out),
         "layers": edit_layers,
