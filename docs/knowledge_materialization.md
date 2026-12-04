@@ -21,3 +21,12 @@ Requires allow_write=true for execution. Dry run checks source and bundle finger
 Scope: one bundle and flat local HF SafeTensors checkpoint, no GGUF. Rebuilding the active set avoids sequential rounding drift but is not a claim of bitwise equivalence to the original compiler's sequential writes, cross-host determinism or behavioral independence of knowledge. The compiler can fit hidden targets with gradients; materialization itself uses no gradient. All new candidates require fresh cold behavioral tests against base and placebo, including retained facts and unrelated capability preservation. The unit tests use synthetic BF16 tensors only.
 
 `batches=none` is the DSL spelling for an empty active set. Use the original base for every call, not a prior materialization.
+
+
+## Numerical contract: canonical replay is not sequential compilation
+
+The current native compiler adds a delta cast to the model dtype (`W.add_(dW)`). Canonical materialization instead reconstructs the stored FP32 factors in FP64, accumulates the selected updates and casts the final sum to the original weight dtype. These two rounding paths need not agree even for one batch.
+
+For example, with BF16 source weight 1.0 and FP32 delta 0.00391, the compiler-style addition rounds the delta first to 0.00390625, exactly halfway between BF16 weights 1.0 and 1.0078125. Ties-to-even gives 1.0. Canonical addition of the unrounded delta followed by one BF16 cast gives 1.0078125. With source weight 256 and two deltas of 1.1 each, sequential BF16 additions yield 260, but canonical accumulation yields 258.
+
+These are deliberately constructed regression cases, not measurements of the frequency or behavioral effects of rounding in a pretrained model. Stored factor approximation and numerical kernels may cause further differences. Compare native compiler and canonical candidates separately; never transfer a behavioral certificate from one to the other without evaluation. Exact empty restoration is unaffected. No change to either arithmetic path is made by this documentation or its accompanying tests.
