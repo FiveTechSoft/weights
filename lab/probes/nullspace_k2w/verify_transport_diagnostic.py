@@ -21,7 +21,9 @@ RELATIONS = ("capital", "region")
 
 
 @torch.inference_mode()
-def oracle_evaluate(base, tok, rows, facts, vectors, layer, *, permute=False):
+def oracle_evaluate(base, tok, rows, facts, vectors, layer, *, permute=False, target_position="subject"):
+    if target_position not in ("subject", "prompt_end"):
+        raise ValueError("unsupported target position")
     model = AutoModelForCausalLM.from_pretrained(
         str(base), dtype=torch.bfloat16, local_files_only=True, trust_remote_code=False).eval()
     ordered = [f["id"] for f in facts]
@@ -32,8 +34,9 @@ def oracle_evaluate(base, tok, rows, facts, vectors, layer, *, permute=False):
     try:
         for row in rows:
             fid = row["fact_id"]
-            pos = _find_subject_last_token_idx(tok, row["prompt"], lookup[fid]["subj"])
             cur = tok(row["prompt"], return_tensors="pt", add_special_tokens=False).input_ids
+            pos = (cur.shape[1] - 1 if target_position == "prompt_end" else
+                   _find_subject_last_token_idx(tok, row["prompt"], lookup[fid]["subj"]))
             delta = vectors[mapping[fid]]
             if not 0 <= pos < cur.shape[1]:
                 raise ValueError("invalid subject token position")
