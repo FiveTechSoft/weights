@@ -68,7 +68,26 @@ Running the exact same preregistered `N=100` + WikiText-2 PPL protocol on dense 
 - **What replicated:** Ridge `T_{15 -> 5}` cuts naive loop PPL damage by 85% (`17.571` vs `20.782` raw, `-1.332` vs `18.903` placebo) and outperforms the matched-norm placebo on reasoning (`51/100` vs `47/100`, `5 wins / 1 loss`).
 - **Honest negative result vs `base`:** Unlike Qwen3.5-0.8B (`R^2 = 0.7139`, `91/100` vs `89/100`), TinyLlama's wider `2048d` 10-layer jump only reached `R^2 = 0.4834` with `~2,150` fit tokens (`~1.05 × d`) and degraded reasoning relative to `base` (`51/100` vs `59/100`, `3 wins / 11 losses`, `t = -2.943`). Zero-gradient loop bridging therefore requires high bridge fidelity (`R^2 >= 0.70`) or trained re-entry adapters.
 
-## 5. Cross-Model Transfer Limits (Donor → TinyLlama)
+## 5. Cross-Family Causal Key Transfer ("Plato's Key": `Qwen3.5-0.8B L8` → `TinyLlama-1.1B L7`)
+
+Using `method="procrustes_scaled"` (semi-orthogonal Procrustes rotation `R` + global scalar scale `s = ||Y_c||_F / ||X_c||_F`, zero backpropagation), we replicated cross-family latent key swapping between a hybrid `GatedDeltaNet + Attention` donor (**Qwen3.5-0.8B**, `L8`, `1024d`) and a dense Llama recipient (**TinyLlama-1.1B**, `L7`, `2048d`) on `20` strictly held-out one-hop facts with **no subject text in TinyLlama's prompt** (`"The capital of _ is"` / `"The chemical symbol for _ is"`):
+
+- **Rank-deficient fit (`N=44` anchors, `results_platos_key_qwen_to_tinyllama.json`):** centered cosine `+0.3156`, causal `top1_exact = 1/20 (5%)` — indistinguishable from matched-norm placebo (`0/20`–`1/20`).
+- **Full-rank fit (`N=2,444` disjoint anchors > `2048d`, `results_platos_key_scaled.json`):**
+
+| Arm (`TinyLlama L7`, no subject in prompt) | Binary acc | **Top-1 exact** | Mean margin |
+| :--- | :---: | :---: | :---: |
+| `oracle_text` (full text) | `17/20` (`85%`) | `17/20` (`85%`) | `+5.160` |
+| `placeholder_only` (no patch) | `11/20` (`55%`) | `0/20` (`0%`) | `+0.291` |
+| `native_key_L7` (recipient ceiling) | `17/20` (`85%`) | `15/20` (`75%`) | `+4.229` |
+| **`platos_key_procrustes` (`s·R`, `N=2,444`)** | **`15/20` (`75%`)** | **`9/20` (`45%`)** | **`+2.002`** |
+| `platos_key_ridge` (`N=2,444`) | `13/20` (`65%`) | `2/20` (`10%`) | `+1.182` |
+| `placebo_procrustes` (same Frobenius norm) | `9/20` (`45%`) | **`0/20` (`0%`)** | `+0.123` |
+| `placebo_ridge` (same Frobenius norm) | `9/20` (`45%`) | **`0/20` (`0%`)** | `-0.120` |
+
+- **Key mechanistic finding:** `procrustes_scaled` (`s·R`) outperforms `ridge` by **4.5× on exact top-1 recall (`45%` vs `10%`)** despite slightly lower cosine (`+0.6329` vs `+0.6732`), because Ridge shrinks projected norms toward the mean whereas orthogonal rotation + global scale preserves the exact norm geometry expected by TinyLlama's `L7` MLPs.
+
+## 6. Cross-Model Transfer Limits (Donor → TinyLlama)
 
 For cross-model transfer (e.g. `Qwen-9B` / `MiMo-9B` → `TinyLlama-1.1B`), a single static linear map cannot compress a 9B model's full knowledge into 1.1B parameters in one pass; practical amplification combines:
 1. **Behavioral/steering subspace transfer** (`rosetta_align` + `cross_project` + `compile_control_vector`),

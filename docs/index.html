@@ -1082,8 +1082,8 @@ minute, with her arms</td>
 
       <div class="grid-2">
         <div class="card">
-          <h3>Pre-Core Depth &times; Bandwidth on Qwen3.5-0.8B</h3>
-          <p>Patching hidden states into placeholder tokens with no description text in the prompt (2-shot oracle <code>100%</code>, margin <code>+2.844</code>; <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/prh_state_bridge/results_qwen35_08b_v2.json">results_qwen35_08b_v2.json</a>): pre-core layers recover nearly the full oracle margin (<strong>L2: 102.6%</strong>, <strong>L6 K=4: 78.5%</strong> vs <strong>K=1: 28.4%</strong>, placebo <code>-2.5%</code>), while post-core <strong>L22 collapses to 0.5%</strong>.</p>
+          <h3>Pre-Core Depth &times; Bandwidth &amp; Cross-Family Plato's Key</h3>
+          <p>Patching hidden states into placeholder tokens with no description text (Qwen3.5-0.8B, 2-shot oracle <code>100%</code>; <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/prh_state_bridge/results_qwen35_08b_v2.json">v2 report</a>): pre-core layers recover nearly full margin (<strong>L2: 102.6%</strong>, <strong>L6 K=4: 78.5%</strong> vs <strong>K=1: 28.4%</strong>, placebo <code>-2.5%</code>), while post-core <strong>L22 collapses to 0.5%</strong>. Cross-family latent key swapping from hybrid <strong>Qwen3.5-0.8B (L8, 1024d)</strong> into dense <strong>TinyLlama-1.1B (L7, 2048d)</strong> via full-rank <code>procrustes_scaled</code> (<code>N=2,444</code> anchors, zero backprop, no subject text in prompt; <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/prh_state_bridge/results_platos_key_scaled.json">Plato's Key report</a>) recovers <strong>45% (9/20) exact top-1</strong> and <strong>75% (15/20) binary</strong> vs <strong>0/20 (0%) matched-norm placebo</strong> (and beats Ridge <code>10%</code> by 4.5&times;).</p>
         </div>
 
         <div class="card">
