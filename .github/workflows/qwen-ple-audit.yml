@@ -1,0 +1,29 @@
+name: Qwen PLE audit
+on:
+  push:
+    branches:
+      - 'experiment/qwen4-vs-qwen38'
+    paths:
+      - 'lab/probes/qwen_ple_audit.py'
+      - '.github/workflows/qwen-ple-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m lab.probes.qwen_ple_audit --self-test
+      - run: python -m lab.probes.qwen_ple_audit --out qwen_ple_audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen-ple-audit
+          path: qwen_ple_audit.json
+          if-no-files-found: warn
