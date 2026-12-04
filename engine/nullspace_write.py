@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import os
-from typing import Optional
+from typing import Any, Optional
 
 import torch
 
@@ -260,7 +260,7 @@ def _hidden_size_of(model) -> int:
     return int(_layers_of(model)[0].mlp.down_proj.out_features)
 
 
-def _encode_gguf_tensor_bytes(t, updated: "np.ndarray") -> bytes:
+def _encode_gguf_tensor_bytes(t, updated: Any) -> bytes:
     """Encode float32 array `updated` back into the exact GGUF tensor type of `t`."""
     import gguf
     import numpy as np
@@ -286,7 +286,7 @@ def _encode_gguf_tensor_bytes(t, updated: "np.ndarray") -> bytes:
     )
 
 
-def _decode_gguf_tensor_f32(t, raw_bytes: Optional[bytes] = None) -> "np.ndarray":
+def _decode_gguf_tensor_f32(t, raw_bytes: Optional[bytes] = None) -> Any:
     """Decode GGUF tensor (or raw byte buffer matching `t`) to float32."""
     import gguf
     import numpy as np
