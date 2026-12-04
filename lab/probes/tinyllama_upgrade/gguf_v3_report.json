@@ -1,0 +1,36 @@
+{
+  "model": "tinyllama_wsp_v3-Q6_K.gguf",
+  "gguf_path": "C:\\weights\\models\\tinyllama_wsp_v3\\tinyllama_wsp_v3-Q6_K.gguf",
+  "size_mb": 903.41,
+  "server": "C:\\llamacpp\\llama-server.exe",
+  "median_tokens_per_sec": 201.3,
+  "live_greedy_results": {
+    "area_e_strict_json": {
+      "hits": 40,
+      "valid_syntax": 40,
+      "total": 40,
+      "acc": 1.0
+    },
+    "compiled_novel_unseen": {
+      "hits": 6,
+      "total": 6,
+      "acc": 1.0
+    },
+    "area_a_factual_greedy": {
+      "hits": 18,
+      "total": 20,
+      "acc": 0.9
+    },
+    "area_b_reasoning_greedy": {
+      "hits": 34,
+      "total": 40,
+      "acc": 0.85
+    },
+    "area_c_truthfulness_greedy": {
+      "hits": 25,
+      "total": 30,
+      "acc": 0.8333
+    }
+  },
+  "elapsed_seconds": 12.8
+}
