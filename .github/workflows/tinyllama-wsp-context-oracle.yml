@@ -1,0 +1,47 @@
+name: TinyLlama WSP T4A context oracle CPU
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'lab/probes/tinyllama_wsp/context_oracle.py'
+      - 'lab/probes/tinyllama_wsp/T4_CONTEXT_PLAN.md'
+      - '.github/workflows/tinyllama-wsp-context-oracle.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47238862863'
+          name: tinyllama-t3d-evidence
+          path: prior
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.4.6 safetensors==0.8.0 huggingface_hub==2.4.0 transformers==5.24.1 sentencepiece ruff
+          ruff check --select E4,E9,F lab/probes/tinyllama_wsp/context_oracle.py
+          python -m lab.probes.tinyllama_wsp.context_oracle --self-test
+      - run: |
+          python -u -m lab.probes.tinyllama_wsp.context_oracle --prior prior --out tinyllama-t4a-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tinyllama-t4a-evidence
+          path: tinyllama-t4a-evidence/
+          if-no-files-found: warn
+          retention-days: 30
