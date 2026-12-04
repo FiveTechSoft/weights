@@ -30,6 +30,8 @@ def _norm_budget_curve(s, coordinates, floor, target_norm, caps):
     if not math.isfinite(required):
         raise ValueError("nonfinite unconstrained update norm")
     squares = (s / s[0]).square()
+    if not (squares > 0).all():
+        raise ValueError("retained spectrum outside numerical solver range")
     results = []
     for cap in cap_values:
         if cap >= required:
@@ -54,8 +56,12 @@ def _norm_budget_curve(s, coordinates, floor, target_norm, caps):
                     hi = mid
             mu = hi
             achieved = at(mu)
+            if abs(achieved-cap) > 1e-8*cap:
+                raise ValueError("norm budget solver did not converge")
             missed = amplitudes * (mu / (squares + mu))
             residual = math.hypot(floor, float(missed.norm()))
+        if not math.isfinite(residual) or not math.isfinite(achieved):
+            raise ValueError("nonfinite norm budget diagnostic")
         results.append(dict(cap=cap, achieved_norm=achieved,
                             residual_norm=residual,
                             relative_residual=residual/max(target_norm, 1e-30),
