@@ -122,7 +122,7 @@ METADATA = {
 # Strict argument contracts for the 0.9 flow and key write / evaluation steps.
 STEP_ARG_SCHEMAS = {
     "link_knowledge": {"required": {"model", "spec", "out"}, "allowed": {"model", "spec", "out"}},
-    "materialize_knowledge": {"required": {"model", "delta", "batches", "out"}, "allowed": {"model", "delta", "batches", "out"}},
+    "materialize_knowledge": {"required": {"model", "delta", "batches", "out"}, "allowed": {"max_relative_weight_delta", "model", "delta", "batches", "out"}},
     "compile_memory": {"required": {"model", "prior", "spec", "out"}, "allowed": {"model", "prior", "spec", "out"}},
     "evaluate_memory": {"required": {"model", "memory", "queries", "spec", "out"}, "allowed": {"model", "memory", "queries", "spec", "out"}},
     "pardes_audit": {"required": {"file", "out"}, "allowed": {"file", "out", "policy_sha256"}},

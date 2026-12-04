@@ -30,3 +30,18 @@ The current native compiler adds a delta cast to the model dtype (`W.add_(dW)`).
 For example, with BF16 source weight 1.0 and FP32 delta 0.00391, the compiler-style addition rounds the delta first to 0.00390625, exactly halfway between BF16 weights 1.0 and 1.0078125. Ties-to-even gives 1.0. Canonical addition of the unrounded delta followed by one BF16 cast gives 1.0078125. With source weight 256 and two deltas of 1.1 each, sequential BF16 additions yield 260, but canonical accumulation yields 258.
 
 These are deliberately constructed regression cases, not measurements of the frequency or behavioral effects of rounding in a pretrained model. Stored factor approximation and numerical kernels may cause further differences. Compare native compiler and canonical candidates separately; never transfer a behavioral certificate from one to the other without evaluation. Exact empty restoration is unaffected. No change to either arithmetic path is made by this documentation or its accompanying tests.
+
+
+## Optional actual stored-weight budget
+
+```wspl
+experiment guarded_replay:
+budgets:
+    allow_write=true
+steps:
+    step materialize_knowledge model=inputs/base delta=inputs/knowledge batches=b0,b1 out=runs/guarded max_relative_weight_delta=0.01
+```
+
+The optional finite nonnegative fraction limits the actual Frobenius norm of the staged checkpoint difference relative to the immutable source matrix norm, independently for each declared down_proj matrix. Here 0.01 means 1%, not 0.01%. This is measured **after** the canonical addition and destination-dtype rounding, over the complete active batch set. A zero source matrix can only remain unchanged. The guard reads SafeTensors in bounded row blocks, supports the standard single file and shard index, and rejects nonfinite data and layout mismatches. If a target exceeds the budget, materialization raises and the staged model is removed without publishing the output. Successful state includes a weight_budget report with absolute norms and relative differences. Dry-run validates the cap but does not measure a candidate. The original source remains untouched, and omitting the option preserves prior semantics.
+
+The cap is deliberately separate from the represented-factor norm enforced by the budgeted writer. BF16 rounding can amplify a small update; two individually acceptable batches may exceed the cap when linked. This guard checks only declared target matrices of the existing writer, not all model weights, GGUF quantization, or behavioral preservation. It does not automatically rescale or retry an update, and does not certify a skill.

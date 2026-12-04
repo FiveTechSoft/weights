@@ -151,3 +151,81 @@ def test_multi_batch_canonical_sum_avoids_intermediate_rounding(tmp_path, bundle
     candidate = tmp_path / "combined"
     materialize_knowledge(base, delta, candidate, active_batches=["b1", "b0"])
     assert torch.equal(load_file(str(candidate / "model.safetensors"))[NAME], expected)
+
+
+def test_postcast_budget_rejects_bf16_rounding_excess(tmp_path, bundle):
+    base, delta = bundle
+    digest = model_id(base)
+    # Represented change per element is 1.1/256; actual BF16 change is 2/256.
+    out = tmp_path / "budget_rejected"
+    with pytest.raises(ValueError, match="actual stored weight budget exceeded"):
+        materialize_knowledge(base, delta, out, active_batches=["b0"],
+                              max_relative_weight_delta=.005)
+    assert not out.exists()
+    assert model_id(base) == digest
+    assert not list(tmp_path.glob(".knowledge-materialize-*"))
+    passed = materialize_knowledge(base, delta, out, active_batches=["b0"],
+                                   max_relative_weight_delta=.008)
+    audit = passed["weight_budget"]
+    assert audit["passed"] and not audit["behavior_certified"]
+    assert audit["matrices"][NAME]["relative_delta_norm"] == pytest.approx(2/256)
+    assert json.loads((out/"knowledge_state.json").read_text()) == passed
+
+
+def test_postcast_budget_checks_combined_batches_not_separately(tmp_path,bundle):
+    base,delta = bundle
+    # Change factors to 2 each: combined BF16 update is 4, individual is 2.
+    payload = delta/"knowledge_deltas.safetensors"
+    tensors = load_file(str(payload))
+    for bid in ("b0","b1"):
+        tensors[f"{bid}.l0.R"] = torch.full((2,1),2.)
+    save_file(tensors,str(payload))
+    manifest = delta/"knowledge_deltas.json"
+    doc = json.loads(manifest.read_text())
+    doc["deltas_sha256"] = sha256_file(payload)
+    manifest.write_text(json.dumps(doc))
+    materialize_knowledge(base,delta,tmp_path/"one",active_batches=["b0"],
+                          max_relative_weight_delta=.01)
+    out = tmp_path/"both"
+    with pytest.raises(ValueError,match="actual stored weight budget exceeded"):
+        materialize_knowledge(base,delta,out,active_batches=["b0","b1"],
+                              max_relative_weight_delta=.01)
+    assert not out.exists()
+
+
+def test_zero_budget_restore_and_dsl_validation(tmp_path,bundle):
+    base,delta = bundle
+    out = tmp_path/"guarded"
+    args = dict(model=str(base),delta=str(delta),batches="none",out=str(out),
+                max_relative_weight_delta="0")
+    program = w.parse_args_lines("experiment budget:\nbudgets:\n    allow_write=true\nsteps:\n"
+                                 "    step materialize_knowledge "+
+                                 " ".join(f"{k}={v}" for k,v in args.items())+"\n")
+    _,errors = w.validate(program)
+    assert not errors
+    ctx = SimpleNamespace(dry_run=True,allow_write=False)
+    for invalid in ("nan","inf","-1"):
+        with pytest.raises(ValueError,match="relative weight cap"):
+            ops.dispatch(ctx,"materialize_knowledge",[],dict(args,max_relative_weight_delta=invalid),{})
+    simulated = {}
+    ops.dispatch(ctx,"materialize_knowledge",[],args,simulated)
+    assert simulated["result"]["weight_budget"]["evaluated"] is False
+    assert not out.exists()
+    result = {}
+    ops.dispatch(SimpleNamespace(dry_run=False,allow_write=True),"materialize_knowledge",[],args,result)
+    assert result["result"]["weight_budget"]["passed"]
+    assert result["result"]["candidate_sha256"]==model_id(base)
+
+
+def test_weight_budget_sharded_and_zero_source(tmp_path):
+    from engine.knowledge_weight_budget import audit_weight_budget
+    base,candidate = tmp_path/"base",tmp_path/"candidate"
+    for folder,value in ((base,0.),(candidate,1.)):
+        folder.mkdir()
+        shard = "model-00001-of-00001.safetensors"
+        save_file({NAME:torch.full((2,3),value)},str(folder/shard))
+        (folder/"model.safetensors.index.json").write_text(json.dumps({"weight_map":{NAME:shard}}))
+    report = audit_weight_budget(base,candidate,{"layers":[0]},1.)
+    assert not report["passed"]
+    assert report["matrices"][NAME]["relative_delta_norm"] is None
+    assert audit_weight_budget(base,base,{"layers":[0]},0.)["passed"]

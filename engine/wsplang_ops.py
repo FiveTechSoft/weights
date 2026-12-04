@@ -2548,6 +2548,9 @@ def _op_compile_memory(ctx, op, positional, named, res):
 
 def _op_materialize_knowledge(ctx, op, positional, named, res):
     from engine.knowledge_materialize import materialize_knowledge, preflight
+    from engine.knowledge_weight_budget import validate_relative_cap
+    raw_cap = named.get("max_relative_weight_delta")
+    cap = None if raw_cap is None else validate_relative_cap(raw_cap)
     base = _model_path(named["model"]).resolve()
     delta = _model_path(named["delta"]).resolve()
     out = _model_path(named["out"]).resolve()
@@ -2557,11 +2560,13 @@ def _op_materialize_knowledge(ctx, op, positional, named, res):
         raise WriteGuardError("materialize_knowledge requires allow_write=true")
     if ctx.dry_run:
         _, _, _, _, _, state = preflight(base, delta, out, active)
+        if cap is not None:
+            state["weight_budget"] = dict(relative_weight_cap=cap, evaluated=False)
         res["status"] = "simulated"
         res["execution_state"] = "simulated"
         res["result"] = dict(state, simulated=True, written_to_disk=False)
         return
-    res["result"] = materialize_knowledge(base, delta, out, active_batches=active)
+    res["result"] = materialize_knowledge(base, delta, out, active_batches=active, max_relative_weight_delta=cap)
     res["execution_state"] = "executed"
 
 

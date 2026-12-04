@@ -69,10 +69,12 @@ def preflight(base, delta, out, active_batches):
     }
 
 
-def materialize_knowledge(base, delta, out, *, active_batches):
+def materialize_knowledge(base, delta, out, *, active_batches, max_relative_weight_delta=None):
     """Materialize a fresh candidate from the base; empty selection copies it exactly."""
     from engine.nullspace_write import apply_knowledge_delta
+    from engine.knowledge_weight_budget import audit_weight_budget, validate_relative_cap
 
+    cap = None if max_relative_weight_delta is None else validate_relative_cap(max_relative_weight_delta)
     base, delta, out, manifest, payload, state = preflight(base, delta, out, active_batches)
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".knowledge-materialize-", dir=out.parent) as tmp:
@@ -86,6 +88,12 @@ def materialize_knowledge(base, delta, out, *, active_batches):
             for item in base.iterdir():
                 if item.is_file():
                     shutil.copy2(item, stage / item.name)
+        if cap is not None:
+            audit = audit_weight_budget(base, stage, json.loads(manifest.read_text(encoding="utf-8")), cap)
+            if not audit["passed"]:
+                failed = [name for name, result in audit["matrices"].items() if not result["passed"]]
+                raise ValueError(f"actual stored weight budget exceeded: {', '.join(failed)}")
+            state["weight_budget"] = audit
         if (model_id(base) != state["base_sha256"]
                 or sha256_file(manifest) != state["manifest_sha256"]
                 or sha256_file(payload) != state["deltas_sha256"]):
