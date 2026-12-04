@@ -1,0 +1,39 @@
+name: Tikun S2 factorized native gain CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/cc_factorized.py'
+      - 'lab/probes/selective_control/run_s2.py'
+      - 'tests/test_cc_factorized.py'
+      - '.github/workflows/tikun-s2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  factorized:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6 ruff
+      - run: ruff check engine/cc_factorized.py lab/probes/selective_control/run_s2.py tests/test_cc_factorized.py
+      - run: python -m unittest discover -s tests -p test_cc_factorized.py -v
+      - name: Evaluate native factorized gain on frozen Qwen
+        run: python -u -m lab.probes.selective_control.run_s2 --out tikun-s2-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tikun-s2-evidence
+          path: tikun-s2-evidence/
+          if-no-files-found: warn
+          retention-days: 30
