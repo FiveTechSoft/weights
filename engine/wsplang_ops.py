@@ -1257,6 +1257,35 @@ def _op_rollback_last_list_patches_commit_manifest(ctx, op, positional, named, r
     res['execution_state'] = 'executed'
 
 
+def _op_arch_diff(ctx, op, positional, named, res):
+    from engine import arch_diff as ad
+    a_spec = str(named.get('a') or '')
+    b_spec = str(named.get('b') or '')
+    if not a_spec or not b_spec:
+        raise ValueError('arch_diff needs a=<path> and b=<path>')
+    a_p = Path(a_spec) if Path(a_spec).exists() else (ROOT / a_spec)
+    b_p = Path(b_spec) if Path(b_spec).exists() else (ROOT / b_spec)
+    rep = ad.diff_architectures(a_p, b_p)
+    res['result'] = {
+        'model_a_params': rep['model_a']['total_params'],
+        'model_b_params': rep['model_b']['total_params'],
+        'model_a_shards': rep['model_a']['n_shards'],
+        'model_b_shards': rep['model_b']['n_shards'],
+        'summary': rep['summary'],
+    }
+    if named.get('out'):
+        out_p = check_report_path(named['out'], [a_p, b_p])
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        if out_p.suffix.lower() == '.md':
+            out_p.write_text(ad.render_markdown(rep), encoding='utf-8')
+            out_p.with_suffix('.json').write_text(json.dumps(rep, indent=2), encoding='utf-8')
+        else:
+            out_p.write_text(json.dumps(rep, indent=2), encoding='utf-8')
+            out_p.with_suffix('.md').write_text(ad.render_markdown(rep), encoding='utf-8')
+        res['result']['output'] = str(out_p)
+    res['execution_state'] = 'executed'
+
+
 def _op_model_report(ctx, op, positional, named, res):
     from engine import model_report as mr
     if not named.get('model'):
@@ -2641,6 +2670,7 @@ OP_HANDLERS = {
     'list_patches': _op_rollback_last_list_patches_commit_manifest,
     'commit_manifest': _op_rollback_last_list_patches_commit_manifest,
     'model_report': _op_model_report,
+    'arch_diff': _op_arch_diff,
     'adapter_report': _op_adapter_report,
     'evaluate_benchmark': _op_evaluate_benchmark,
     'bench_run': _op_bench_run,

@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import os
-from typing import Optional
+from typing import Any, Optional
 
 import torch
 
@@ -260,61 +260,150 @@ def _hidden_size_of(model) -> int:
     return int(_layers_of(model)[0].mlp.down_proj.out_features)
 
 
-def merge_deltas_q6k(base_gguf: str | os.PathLike[str], deltas_by_layer: dict[int, torch.Tensor], dst: str | os.PathLike[str]) -> dict[str, dict]:
-    """Write dense dW matrices into blk.N.ffn_down.weight of a Q6_K GGUF copy (atomic .partial -> dst)."""
+def _encode_gguf_tensor_bytes(t, updated: Any) -> bytes:
+    """Encode float32 array `updated` back into the exact GGUF tensor type of `t`."""
+    import gguf
+    import numpy as np
+
+    tt = t.tensor_type
+    if tt == gguf.GGMLQuantizationType.F32:
+        return np.ascontiguousarray(updated, dtype="<f4").tobytes()
+    if tt == gguf.GGMLQuantizationType.F16:
+        return np.ascontiguousarray(updated, dtype="<f2").tobytes()
+    if tt == gguf.GGMLQuantizationType.BF16:
+        bf = torch.from_numpy(np.ascontiguousarray(updated, dtype=np.float32)).to(torch.bfloat16)
+        return bf.view(torch.uint16).numpy().astype("<u2", copy=False).tobytes()
+    if tt == gguf.GGMLQuantizationType.Q8_0:
+        q = gguf.quantize(np.ascontiguousarray(updated, dtype=np.float32), gguf.GGMLQuantizationType.Q8_0)
+        return bytes(q.tobytes())
+    if tt == gguf.GGMLQuantizationType.Q6_K:
+        import wsp
+
+        nb = updated.shape[1] // 256
+        return bytes(wsp._requant_blocks_bytes(t, {row: list(range(nb)) for row in range(updated.shape[0])}, updated))
+    raise ValueError(
+        f"tensor {t.name} has unsupported GGUF dtype {tt.name}; supported: F32, F16, BF16, Q8_0, Q6_K"
+    )
+
+
+def _decode_gguf_tensor_f32(t, raw_bytes: Optional[bytes] = None) -> Any:
+    """Decode GGUF tensor (or raw byte buffer matching `t`) to float32."""
+    import gguf
+    import numpy as np
+
+    tt = t.tensor_type
+    buf = np.frombuffer(raw_bytes, dtype=t.data.dtype).reshape(t.data.shape) if raw_bytes is not None else t.data
+    if tt == gguf.GGMLQuantizationType.BF16:
+        u16 = np.frombuffer(buf.tobytes(), dtype="<u2").reshape(tuple(reversed(t.shape)))
+        return torch.from_numpy(u16.copy()).view(torch.bfloat16).float().numpy()
+    return gguf.dequantize(buf, tt).astype(np.float32)
+
+
+def merge_deltas_gguf(
+    base_gguf: str | os.PathLike[str],
+    deltas_by_name: dict[str, torch.Tensor],
+    dst: str | os.PathLike[str],
+) -> dict[str, dict]:
+    """Write dense dW matrices into named tensors of a GGUF copy (atomic .partial -> dst).
+
+    Supports mixed-precision GGUF tensors: F32, F16, BF16 (zero quantizer loss on unquantized
+    control/PLE/indexer tensors), Q8_0, and Q6_K. Never overwrites existing `dst`.
+    """
     import gc
     import shutil
     import time
     from pathlib import Path
     import gguf
     import numpy as np
-    import wsp
 
     base_p, dst_p = Path(base_gguf), Path(dst)
     if dst_p.exists():
-        raise FileExistsError(f"merge_deltas_q6k: {dst_p} already exists; merged models are never overwritten")
+        raise FileExistsError(f"merge_deltas_gguf: {dst_p} already exists; merged models are never overwritten")
+
+    supported = {
+        gguf.GGMLQuantizationType.F32,
+        gguf.GGMLQuantizationType.F16,
+        gguf.GGMLQuantizationType.BF16,
+        gguf.GGMLQuantizationType.Q8_0,
+        gguf.GGMLQuantizationType.Q6_K,
+    }
     r = gguf.GGUFReader(str(base_p))
+    try:
+        tm = {t.name: t for t in r.tensors}
+        for name in deltas_by_name:
+            t = tm.get(name)
+            if t is None:
+                raise ValueError(f"{base_p.name} has no tensor {name!r}")
+            if t.tensor_type not in supported:
+                raise ValueError(
+                    f"{name} is {t.tensor_type.name}; supported dtypes: F32, F16, BF16, Q8_0, Q6_K"
+                )
+        tmp = Path(str(dst_p) + ".partial")
+        shutil.copyfile(base_p, tmp)
+        stats: dict[str, dict] = {}
+        with open(tmp, "r+b") as f:
+            for name in sorted(deltas_by_name):
+                t0 = time.time()
+                t = tm[name]
+                W = _decode_gguf_tensor_f32(t)
+                dW = deltas_by_name[name].detach().cpu().float().numpy()
+                if W.shape != dW.shape:
+                    raise ValueError(f"{name}: GGUF tensor is {W.shape}, dW is {dW.shape}")
+                new_bytes = _encode_gguf_tensor_bytes(t, W + dW)
+                if len(new_bytes) != t.n_bytes:
+                    raise ValueError(f"{name}: encoded {len(new_bytes)} bytes != tensor n_bytes {t.n_bytes}")
+                f.seek(t.data_offset)
+                f.write(new_bytes)
+                Wq = _decode_gguf_tensor_f32(t, new_bytes)
+                got = Wq - W
+                dn = float(np.linalg.norm(dW))
+                gn = float(np.linalg.norm(got))
+                stats[name] = {
+                    "dtype": t.tensor_type.name,
+                    "dW_norm": dn,
+                    "rel_err_written_vs_dW": float(np.linalg.norm(got - dW) / max(dn, 1e-30)),
+                    "cos_written_dW": float((got * dW).sum() / max(gn * dn, 1e-30)),
+                    "seconds": round(time.time() - t0, 3),
+                }
+    finally:
+        try:
+            import wsp
+
+            if hasattr(wsp, "_close_gguf_reader"):
+                wsp._close_gguf_reader(r)
+        except Exception:
+            pass
+        del r
+        gc.collect()
+    tmp.rename(dst_p)
+    return stats
+
+
+def merge_deltas_q6k(base_gguf: str | os.PathLike[str], deltas_by_layer: dict[int, torch.Tensor], dst: str | os.PathLike[str]) -> dict[str, dict]:
+    """Write dense dW matrices into blk.N.ffn_down.weight of a Q6_K GGUF copy (atomic .partial -> dst)."""
+    import gguf
+
+    r = gguf.GGUFReader(str(base_gguf))
     try:
         tm = {t.name: t for t in r.tensors}
         for l in deltas_by_layer:
             t = tm.get(f"blk.{l}.ffn_down.weight")
             if t is None:
-                raise ValueError(f"{base_p.name} has no blk.{l}.ffn_down.weight")
+                raise ValueError(f"{os.path.basename(str(base_gguf))} has no blk.{l}.ffn_down.weight")
             if t.tensor_type != gguf.GGMLQuantizationType.Q6_K:
                 raise ValueError(f"blk.{l}.ffn_down.weight is {t.tensor_type.name}; only Q6_K is supported")
-        tmp = Path(str(dst_p) + ".partial")
-        shutil.copyfile(base_p, tmp)
-        stats: dict[str, dict] = {}
-        with open(tmp, "r+b") as f:
-            for l in sorted(deltas_by_layer):
-                t0 = time.time()
-                t = tm[f"blk.{l}.ffn_down.weight"]
-                W = gguf.dequantize(t.data, t.tensor_type).astype(np.float32)  # (out, in)
-                dW = deltas_by_layer[l].detach().cpu().float().numpy()
-                if W.shape != dW.shape:
-                    raise ValueError(f"layer {l}: GGUF ffn_down is {W.shape}, dW is {dW.shape}")
-                nb = W.shape[1] // 256
-                new = wsp._requant_blocks_bytes(t, {row: list(range(nb)) for row in range(W.shape[0])}, W + dW)
-                assert len(new) == t.n_bytes
-                f.seek(t.data_offset)
-                f.write(new)
-                Wq = gguf.dequantize(np.frombuffer(new, dtype=np.uint8).reshape(t.data.shape), t.tensor_type)
-                got = Wq - W
-                dn = float(np.linalg.norm(dW))
-                gn = float(np.linalg.norm(got))
-                stats[str(l)] = {
-                    "dW_norm": dn,
-                    "rel_err_written_vs_dW": float(np.linalg.norm(got - dW) / max(dn, 1e-30)),
-                    "cos_written_dW": float((got * dW).sum() / max(gn * dn, 1e-30)),
-                    "seconds": round(time.time() - t0, 2),
-                }
     finally:
-        if hasattr(wsp, "_close_gguf_reader"):
-            wsp._close_gguf_reader(r)
+        try:
+            import wsp
+
+            if hasattr(wsp, "_close_gguf_reader"):
+                wsp._close_gguf_reader(r)
+        except Exception:
+            pass
         del r
-        gc.collect()
-    tmp.rename(dst_p)
-    return stats
+    named = {f"blk.{l}.ffn_down.weight": dW for l, dW in deltas_by_layer.items()}
+    raw_stats = merge_deltas_gguf(base_gguf, named, dst)
+    return {str(l): raw_stats[f"blk.{l}.ffn_down.weight"] for l in sorted(deltas_by_layer)}
 
 
 def _find_subject_last_token_idx(tokenizer, prompt: str, subj: str) -> int:
