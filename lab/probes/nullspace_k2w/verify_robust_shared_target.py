@@ -1,5 +1,6 @@
 """R14: fresh fixed comparison of compatible and robust residual targets."""
 import argparse
+import faulthandler
 import json
 from pathlib import Path
 import shutil
@@ -153,6 +154,8 @@ def main():
     dump(out/"queries.json",rows)
     dump(out/"source.json",dict(model=MODEL,revision=REVISION,fingerprint=fingerprint,torch=str(torch.__version__)))
     arms = {"base":evaluate(base,tok,rows)}
+    dump(out/"predictions.json",arms)
+    print("R14_BASE_COMPLETE",flush=True)
     compiler,diagnostics = {},{}
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
@@ -165,6 +168,7 @@ def main():
                 seed=20261202,verify_cold_reload=True,include_placebo=True,export_target_vectors=True,
                 diagnose_fit_feasibility=True,share_subject_targets=mode!="independent",
                 target_objective="logsumexp" if mode=="robust" else "mean")
+            print("R14_COMPILE_COMPLETE",mode,flush=True)
             artifact = out/mode
             artifact.mkdir()
             dump(artifact/"compile_report.json",report)
@@ -178,12 +182,15 @@ def main():
                 raise ValueError("invalid target vectors")
             if mode!="independent" and not all(torch.equal(vectors[g[0]["id"]],vectors[g[1]["id"]]) for g in groups.values()):
                 raise ValueError("shared targets not identical")
+            print("R14_ORACLE",mode,flush=True)
             arms[f"{mode}_oracle"] = oracle_evaluate(base,tok,fit+test,spec["facts"],vectors,8)
+            print("R14_NATIVE",mode,flush=True)
             candidate = tmp/f"{mode}_native"
             state = materialize_knowledge(base,compiled,candidate,active_batches=["b0"])
             dump(artifact/"canonical_state.json",state)
             arms[f"{mode}_native"] = evaluate(candidate,tok,rows)
             dump(out/"predictions.json",arms)
+            print("R14_ARM_COMPLETE",mode,flush=True)
             shutil.rmtree(candidate)
             shutil.rmtree(compiled)
     summary = summarize(rows,arms,compiler,diagnostics)
@@ -193,4 +200,9 @@ def main():
 
 
 if __name__=="__main__":
-    raise SystemExit(main())
+    faulthandler.enable()
+    faulthandler.dump_traceback_later(600,repeat=True)
+    try:
+        raise SystemExit(main())
+    finally:
+        faulthandler.cancel_dump_traceback_later()
