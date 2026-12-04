@@ -1,0 +1,34 @@
+name: K2W K1d shared decoder CPU
+on:
+  pull_request:
+    paths:
+      - 'lab/probes/knowledge_to_weights/**'
+      - 'tests/test_k2w_k1d.py'
+      - 'engine/nanowsp_runtime.py'
+      - '.github/workflows/k2w-k1d.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shared-decoder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install safetensors==0.5.3 numpy==2.2.6
+      - run: python -m unittest discover -s tests -p test_k2w_k1d.py -v
+      - run: python -m lab.probes.knowledge_to_weights.k1d --seed ${{ matrix.seed }} --output k1d-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k2w-k1d-seed-${{ matrix.seed }}
+          path: k1d-evidence/
