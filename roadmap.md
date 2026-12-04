@@ -1366,5 +1366,6 @@ All three candidate tracks ran with preregistered gates, matched-norm placebos, 
   - **Combined across all 130 held-out probes (Areas A+B+C+E):** `61/130 (46.9%)` Base / `59/130 (45.4%)` Placebo -> **`118/130 (90.8%)` `tinyllama_wsp_v3` COLD**.
   - **External sealed non-regression:** `WinoGrande-debiased` `125/200 (62.5%)` Base -> `126/200 (63.0%)` v2 -> `124/200 (62.0%)` v3; `TriviaQA` `28/100 (28.0%)` Base -> `29/100 (29.0%)` v2 -> `28/100 (28.0%)` v3.
   - **Live reversible delta roundtrip (`knowledge_deltas.safetensors` on layers `[9,10,11]`):** subtracting the signed delta cleanly erased all 6 novel compiled facts (`6/6 -> 0/6`); re-applying restored `6/6` with `reapply_max_logit_diff = 1.025e-05` (`fp32`).
+  - **Live `llama.cpp` `Q6_K` GGUF verification (`export_and_verify_gguf.py` -> `tinyllama_wsp_v3-Q6_K.gguf`, `903.41 MB`, `201.3 tok/s` on `C:\llamacpp\llama-server.exe`):** 100% zero-loss `Q6_K` survival across Areas B, C, E, and novel facts — Area E Strict JSON **`40/40 (100.0%)`**, Novel Compiled Facts **`6/6 (100.0%)`**, Area A Factual greedy **`18/20 (90.0%)`**, Area B Logic greedy **`34/40 (85.0%)`**, Area C Truthfulness greedy **`25/30 (83.3%)`** (`123/136 = 90.4%` combined live greedy).
 
 
