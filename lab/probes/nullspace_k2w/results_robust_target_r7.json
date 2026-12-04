@@ -1,0 +1,319 @@
+{
+  "evidence": {
+    "run_id": 47238424932,
+    "job_id": 144723430876,
+    "head_sha": "b143a726643c752b9510e9732e9575dc4f589eff",
+    "artifact_id": 15790124041,
+    "artifact_zip_sha256": "6212b086fd8a4fd098c49cb56e2daa63d0b5665c7365d99c5d24b2cc98e41804",
+    "source": "JSON summary emitted by executed workflow"
+  },
+  "relations": {
+    "capital": {
+      "counts": {
+        "base": {
+          "fit": 0,
+          "unseen": 0,
+          "unknown": 0,
+          "same_rel": 9,
+          "general": 9
+        },
+        "mean_oracle": {
+          "fit": 16,
+          "unseen": 12
+        },
+        "mean_native": {
+          "fit": 16,
+          "unseen": 11,
+          "unknown": 0,
+          "same_rel": 9,
+          "general": 10
+        },
+        "logsumexp_oracle": {
+          "fit": 16,
+          "unseen": 12
+        },
+        "logsumexp_native": {
+          "fit": 16,
+          "unseen": 9,
+          "unknown": 0,
+          "same_rel": 10,
+          "general": 10
+        }
+      },
+      "retention": {
+        "same_rel": {
+          "kept": 9,
+          "base_correct": 9
+        },
+        "general": {
+          "kept": 9,
+          "base_correct": 9
+        }
+      },
+      "compiler": {
+        "mean": {
+          "verdict": "SUPPORTED",
+          "gates": {
+            "direct_ge_85": true,
+            "unseen_ge_75": true,
+            "unknown_false_le_15": true,
+            "same_rel_pres_ge_90": true,
+            "general_pres_ge_90": true,
+            "cold_reload_exact": true,
+            "unseen_margin_ge_50pp": true
+          },
+          "placebo_unseen": 0
+        },
+        "logsumexp": {
+          "verdict": "SUPPORTED",
+          "gates": {
+            "direct_ge_85": true,
+            "unseen_ge_75": true,
+            "unknown_false_le_15": true,
+            "same_rel_pres_ge_90": true,
+            "general_pres_ge_90": true,
+            "cold_reload_exact": true,
+            "unseen_margin_ge_50pp": true
+          },
+          "placebo_unseen": 0
+        }
+      },
+      "paired_test_changes": {
+        "capital_0:unseen:0": {
+          "mean": true,
+          "robust": false,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "capital_0:unseen:1": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "capital_0:unseen:2": {
+          "mean": false,
+          "robust": false,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "capital_1:unseen:0": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "capital_1:unseen:1": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "capital_1:unseen:2": {
+          "mean": true,
+          "robust": false,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "capital_2:unseen:0": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "capital_2:unseen:1": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "capital_2:unseen:2": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "capital_3:unseen:0": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "capital_3:unseen:1": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "capital_3:unseen:2": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        }
+      }
+    },
+    "region": {
+      "counts": {
+        "base": {
+          "fit": 0,
+          "unseen": 0,
+          "unknown": 0,
+          "same_rel": 9,
+          "general": 9
+        },
+        "mean_oracle": {
+          "fit": 16,
+          "unseen": 8
+        },
+        "mean_native": {
+          "fit": 16,
+          "unseen": 7,
+          "unknown": 0,
+          "same_rel": 10,
+          "general": 9
+        },
+        "logsumexp_oracle": {
+          "fit": 16,
+          "unseen": 11
+        },
+        "logsumexp_native": {
+          "fit": 16,
+          "unseen": 9,
+          "unknown": 0,
+          "same_rel": 10,
+          "general": 9
+        }
+      },
+      "retention": {
+        "same_rel": {
+          "kept": 9,
+          "base_correct": 9
+        },
+        "general": {
+          "kept": 9,
+          "base_correct": 9
+        }
+      },
+      "compiler": {
+        "mean": {
+          "verdict": "NOT_SUPPORTED",
+          "gates": {
+            "direct_ge_85": true,
+            "unseen_ge_75": false,
+            "unknown_false_le_15": true,
+            "same_rel_pres_ge_90": true,
+            "general_pres_ge_90": true,
+            "cold_reload_exact": true,
+            "unseen_margin_ge_50pp": true
+          },
+          "placebo_unseen": 0
+        },
+        "logsumexp": {
+          "verdict": "NOT_SUPPORTED",
+          "gates": {
+            "direct_ge_85": true,
+            "unseen_ge_75": false,
+            "unknown_false_le_15": true,
+            "same_rel_pres_ge_90": true,
+            "general_pres_ge_90": true,
+            "cold_reload_exact": true,
+            "unseen_margin_ge_50pp": true
+          },
+          "placebo_unseen": 0
+        }
+      },
+      "paired_test_changes": {
+        "region_0:unseen:0": {
+          "mean": false,
+          "robust": true,
+          "mean_oracle": false,
+          "robust_oracle": true
+        },
+        "region_0:unseen:1": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "region_0:unseen:2": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "region_1:unseen:0": {
+          "mean": false,
+          "robust": false,
+          "mean_oracle": false,
+          "robust_oracle": true
+        },
+        "region_1:unseen:1": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "region_1:unseen:2": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "region_2:unseen:0": {
+          "mean": true,
+          "robust": false,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "region_2:unseen:1": {
+          "mean": false,
+          "robust": true,
+          "mean_oracle": false,
+          "robust_oracle": true
+        },
+        "region_2:unseen:2": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "region_3:unseen:0": {
+          "mean": false,
+          "robust": true,
+          "mean_oracle": false,
+          "robust_oracle": false
+        },
+        "region_3:unseen:1": {
+          "mean": true,
+          "robust": true,
+          "mean_oracle": true,
+          "robust_oracle": true
+        },
+        "region_3:unseen:2": {
+          "mean": false,
+          "robust": false,
+          "mean_oracle": true,
+          "robust_oracle": true
+        }
+      }
+    }
+  },
+  "gates": {
+    "base_novel": true,
+    "robust_total": false,
+    "robust_per_relation": false,
+    "robust_gain": false,
+    "no_relation_loss": false,
+    "oracle_gain": true,
+    "placebo_margin": true,
+    "capital_same_rel": true,
+    "capital_general": true,
+    "capital_unknown": true,
+    "region_same_rel": true,
+    "region_general": true,
+    "region_unknown": true
+  },
+  "verdict": "NOT_SUPPORTED",
+  "behavior_certified": false
+}
