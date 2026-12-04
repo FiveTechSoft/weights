@@ -1,0 +1,96 @@
+{
+  "experiment": "platos_key_qwen35_08b_to_tinyllama_1_1b",
+  "donor": "Qwen3.5-0.8B (L8, 1024d)",
+  "recipient": "TinyLlama-1.1B-Chat-v1.0 (L7, 2048d)",
+  "n_train_landmarks": 44,
+  "n_heldout_facts": 20,
+  "donor_test_binary_acc": 0.85,
+  "global_scale_s": 1.9134,
+  "heldout_centered_key_cosine": {
+    "procrustes": 0.3156,
+    "ridge": 0.4511,
+    "placebo": -0.0101
+  },
+  "causal_arms": {
+    "oracle_text": {
+      "binary_acc": 0.85,
+      "binary_hits": 17,
+      "top1_exact_acc": 0.85,
+      "top1_exact_hits": 17,
+      "total": 20,
+      "mean_margin": 5.1596
+    },
+    "placeholder_only": {
+      "binary_acc": 0.55,
+      "binary_hits": 11,
+      "top1_exact_acc": 0.0,
+      "top1_exact_hits": 0,
+      "total": 20,
+      "mean_margin": 0.2909
+    },
+    "native_key_L7": {
+      "binary_acc": 0.85,
+      "binary_hits": 17,
+      "top1_exact_acc": 0.75,
+      "top1_exact_hits": 15,
+      "total": 20,
+      "mean_margin": 4.2285
+    },
+    "platos_key_procrustes": {
+      "binary_acc": 0.6,
+      "binary_hits": 12,
+      "top1_exact_acc": 0.05,
+      "top1_exact_hits": 1,
+      "total": 20,
+      "mean_margin": 0.606
+    },
+    "platos_key_ridge": {
+      "binary_acc": 0.55,
+      "binary_hits": 11,
+      "top1_exact_acc": 0.0,
+      "top1_exact_hits": 0,
+      "total": 20,
+      "mean_margin": 1.0404
+    },
+    "placebo_procrustes": {
+      "binary_acc": 0.7,
+      "binary_hits": 14,
+      "top1_exact_acc": 0.0,
+      "top1_exact_hits": 0,
+      "total": 20,
+      "mean_margin": 0.8952
+    },
+    "placebo_ridge": {
+      "binary_acc": 0.65,
+      "binary_hits": 13,
+      "top1_exact_acc": 0.05,
+      "top1_exact_hits": 1,
+      "total": 20,
+      "mean_margin": 1.0846
+    }
+  },
+  "dark_memories_unlocked": [
+    {
+      "subject": "Brazil",
+      "gold": "Brasilia",
+      "oracle_margin": -0.074,
+      "procrustes_margin": 0.183,
+      "ridge_margin": -0.785
+    },
+    {
+      "subject": "Switzerland",
+      "gold": "Bern",
+      "oracle_margin": -1.239,
+      "procrustes_margin": 0.105,
+      "ridge_margin": 1.047
+    },
+    {
+      "subject": "Turkey",
+      "gold": "Ankara",
+      "oracle_margin": -0.193,
+      "procrustes_margin": 0.701,
+      "ridge_margin": -0.499
+    }
+  ],
+  "elapsed_seconds": 83.84
+}

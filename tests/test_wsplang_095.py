@@ -191,8 +191,26 @@ def test_step_state_bridge_cli_api_dry_run_and_run(tmp_path):
 
 def test_state_bridge_arg_schema_validation():
     assert any("missing required arguments ['spec']" in e for e in wsplang.validate_step_args("state_bridge", "out=o"))
-    assert any("method must be ridge or procrustes" in e for e in wsplang.validate_step_args("state_bridge", "spec=s.json method=ols"))
+    assert any("method must be ridge, procrustes, or procrustes_scaled" in e for e in wsplang.validate_step_args("state_bridge", "spec=s.json method=ols"))
     assert any("holdout must be in [0.0, 0.8)" in e for e in wsplang.validate_step_args("state_bridge", "spec=s.json holdout=0.9"))
     assert any("reg_lambda must be a positive" in e for e in wsplang.validate_step_args("state_bridge", "spec=s.json reg_lambda=0"))
     assert any("seed must be an integer" in e for e in wsplang.validate_step_args("state_bridge", "spec=s.json seed=abc"))
     assert wsplang.validate_step_args("state_bridge", "spec=s.json method=ridge reg_lambda=0.1 holdout=0.2 seed=42") == []
+    assert wsplang.validate_step_args("state_bridge", "spec=s.json method=procrustes_scaled holdout=0.2 seed=42") == []
+
+
+def test_procrustes_scaled_preserves_global_scale_and_matches_placebo_norm():
+    g = torch.Generator().manual_seed(99)
+    X = torch.randn(80, 12, generator=g)
+    # Random orthogonal Q in R^{16 x 12} scaled by 3.5x
+    M = torch.randn(16, 12, generator=g)
+    Q, _ = torch.linalg.qr(M)
+    Y = 3.5 * (X @ Q.t()) + 0.01 * torch.randn(80, 16, generator=g)
+
+    br = sb.fit_state_bridge(X, Y, method="procrustes_scaled", holdout_frac=0.2, placebo_seed=42)
+    assert br["method"] == "procrustes_scaled"
+    assert abs(br["global_scale"] - 3.5) < 0.05
+    assert br["beats_placebo"] is True
+    assert abs(br["matrix_frobenius_norm"] - br["placebo_frobenius_norm"]) < 1e-4
+    proj = sb.project_k_states(X[0], br, k=2)
+    assert proj.shape == (2, 8)

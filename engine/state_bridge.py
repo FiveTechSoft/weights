@@ -258,15 +258,27 @@ def fit_state_bridge(
 
     Xs = X_train.float()
     Yt = Y_train.float()
+    mu_s = Xs.mean(dim=0, keepdim=True)
+    mu_t = Yt.mean(dim=0, keepdim=True)
+    is_scaled_proc = (method == "procrustes_scaled")
+    base_method = "procrustes" if is_scaled_proc else method
     bridge = compute_geometric_bridge(
         Xs, Yt,
-        method=method,
+        method=base_method,
         reg_lambda=float(reg_lambda),
         holdout_frac=float(holdout_frac),
         placebo_seed=int(placebo_seed),
     )
-    bridge["mu_s"] = Xs.mean(dim=0, keepdim=True)
-    bridge["mu_t"] = Yt.mean(dim=0, keepdim=True)
+    if is_scaled_proc:
+        scale = float(((Yt - mu_t).norm() / (Xs - mu_s).norm().clamp_min(1e-12)).item())
+        bridge["T"] = bridge["T"] * scale
+        bridge["T_placebo"] = bridge["T_placebo"] * scale
+        bridge["global_scale"] = scale
+        bridge["method"] = "procrustes_scaled"
+        bridge["matrix_frobenius_norm"] = float(bridge["T"].norm().item())
+        bridge["placebo_frobenius_norm"] = float(bridge["T_placebo"].norm().item())
+    bridge["mu_s"] = mu_s
+    bridge["mu_t"] = mu_t
     bridge["d_in"] = int(Xs.shape[1])
     bridge["d_out"] = int(Yt.shape[1])
     return bridge

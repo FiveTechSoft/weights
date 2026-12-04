@@ -1,0 +1,146 @@
+{
+  "experiment": "platos_key_scaled_qwen35_08b_to_tinyllama_1_1b",
+  "donor": "Qwen3.5-0.8B (L8, 1024d)",
+  "recipient": "TinyLlama-1.1B-Chat-v1.0 (L7, 2048d)",
+  "n_anchors": 2444,
+  "n_heldout_facts": 20,
+  "global_scale_s": 2.0328,
+  "heldout_centered_key_cosine": {
+    "procrustes": 0.6329,
+    "ridge": 0.6732,
+    "placebo": 0.0081
+  },
+  "causal_arms": {
+    "oracle_text": {
+      "binary_acc": 0.85,
+      "binary_hits": 17,
+      "top1_exact_acc": 0.85,
+      "top1_exact_hits": 17,
+      "total": 20,
+      "mean_margin": 5.1596
+    },
+    "placeholder_only": {
+      "binary_acc": 0.55,
+      "binary_hits": 11,
+      "top1_exact_acc": 0.0,
+      "top1_exact_hits": 0,
+      "total": 20,
+      "mean_margin": 0.2909
+    },
+    "native_key_L7": {
+      "binary_acc": 0.85,
+      "binary_hits": 17,
+      "top1_exact_acc": 0.75,
+      "top1_exact_hits": 15,
+      "total": 20,
+      "mean_margin": 4.2285
+    },
+    "platos_key_procrustes": {
+      "binary_acc": 0.75,
+      "binary_hits": 15,
+      "top1_exact_acc": 0.45,
+      "top1_exact_hits": 9,
+      "total": 20,
+      "mean_margin": 2.0024
+    },
+    "platos_key_ridge": {
+      "binary_acc": 0.65,
+      "binary_hits": 13,
+      "top1_exact_acc": 0.1,
+      "top1_exact_hits": 2,
+      "total": 20,
+      "mean_margin": 1.1815
+    },
+    "placebo_procrustes": {
+      "binary_acc": 0.45,
+      "binary_hits": 9,
+      "top1_exact_acc": 0.0,
+      "top1_exact_hits": 0,
+      "total": 20,
+      "mean_margin": 0.1232
+    },
+    "placebo_ridge": {
+      "binary_acc": 0.45,
+      "binary_hits": 9,
+      "top1_exact_acc": 0.0,
+      "top1_exact_hits": 0,
+      "total": 20,
+      "mean_margin": -0.1198
+    }
+  },
+  "exact_top1_hits": [
+    {
+      "subject": "Scotland",
+      "gold": "Edinburgh",
+      "procrustes_top1": "Edinburgh",
+      "procrustes_hit": true,
+      "ridge_top1": "Dublin",
+      "ridge_hit": false
+    },
+    {
+      "subject": "Colombia",
+      "gold": "Bogota",
+      "procrustes_top1": "Bog",
+      "procrustes_hit": true,
+      "ridge_top1": "the",
+      "ridge_hit": false
+    },
+    {
+      "subject": "Gold",
+      "gold": "Au",
+      "procrustes_top1": "Au",
+      "procrustes_hit": true,
+      "ridge_top1": "\"",
+      "ridge_hit": false
+    },
+    {
+      "subject": "Silver",
+      "gold": "Ag",
+      "procrustes_top1": "Ag",
+      "procrustes_hit": true,
+      "ridge_top1": "\"",
+      "ridge_hit": false
+    },
+    {
+      "subject": "Iron",
+      "gold": "Fe",
+      "procrustes_top1": "Fe",
+      "procrustes_hit": true,
+      "ridge_top1": "I",
+      "ridge_hit": false
+    },
+    {
+      "subject": "Potassium",
+      "gold": "K",
+      "procrustes_top1": "K",
+      "procrustes_hit": true,
+      "ridge_top1": "P",
+      "ridge_hit": false
+    },
+    {
+      "subject": "Lead",
+      "gold": "Pb",
+      "procrustes_top1": "P",
+      "procrustes_hit": true,
+      "ridge_top1": "P",
+      "ridge_hit": true
+    },
+    {
+      "subject": "Mercury",
+      "gold": "Hg",
+      "procrustes_top1": "H",
+      "procrustes_hit": true,
+      "ridge_top1": "M",
+      "ridge_hit": false
+    },
+    {
+      "subject": "Tungsten",
+      "gold": "W",
+      "procrustes_top1": "W",
+      "procrustes_hit": true,
+      "ridge_top1": "W",
+      "ridge_hit": true
+    }
+  ],
+  "elapsed_seconds": 314.91
+}

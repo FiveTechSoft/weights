@@ -740,8 +740,8 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
         if named.get("audit") and str(named["audit"]).lower() not in ("none", "leave_one_out", "loo"):
             errors.append("step imprint_corpus: audit must be none, leave_one_out, or loo")
     elif op == "state_bridge":
-        if named.get("method") and named["method"] not in ("ridge", "procrustes"):
-            errors.append("step state_bridge: method must be ridge or procrustes")
+        if named.get("method") and named["method"] not in ("ridge", "procrustes", "procrustes_scaled"):
+            errors.append("step state_bridge: method must be ridge, procrustes, or procrustes_scaled")
         if "holdout" in named:
             try:
                 hf = float(named["holdout"])
