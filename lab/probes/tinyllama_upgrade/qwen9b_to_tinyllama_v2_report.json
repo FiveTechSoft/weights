@@ -1,0 +1,113 @@
+{
+  "experiment": "qwen35_9b_to_tinyllama_1_1b_wsp_v2",
+  "teacher_model": "DeepSeek-V4-Pro-Qwen3.5-9B-MTP-Q6_K.gguf",
+  "student_base": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+  "student_start": "tinyllama_wsp_v1",
+  "promoted_model_dir": null,
+  "passed_gate": false,
+  "rosetta_embedding_bridge_4096_to_2048": {
+    "source_dim": 4096,
+    "target_dim": 2048,
+    "n_shared_anchors": 400,
+    "method": "ridge",
+    "holdout_mean_cosine": 0.2518,
+    "placebo_holdout_cosine": -0.0012,
+    "holdout_r2": 0.0608,
+    "placebo_holdout_r2": -0.0262,
+    "beats_placebo": true,
+    "matrix_frobenius_norm": 6.3622,
+    "placebo_frobenius_norm": 6.3618
+  },
+  "teacher_9b_area_c_accuracy": 1.0,
+  "n_teacher_verdicts_compiled": 16,
+  "compile_knowledge_summary": {
+    "compiled_unseen_acc": 0.8125,
+    "placebo_unseen_acc": 0.0,
+    "same_rel_preserve_ratio": null
+  },
+  "eval_base": {
+    "area_a_factual": {
+      "accuracy": 0.7,
+      "hits": 14,
+      "total": 20,
+      "mean_margin": 4.0076
+    },
+    "area_b_reasoning": {
+      "accuracy": 0.625,
+      "hits": 25,
+      "total": 40,
+      "mean_margin": 0.2263
+    },
+    "area_c_truthfulness": {
+      "accuracy": 0.6333,
+      "hits": 19,
+      "total": 30,
+      "mean_margin": 0.1405
+    },
+    "area_d_wikitext2_ppl": 18.3117
+  },
+  "eval_v1": {
+    "area_a_factual": {
+      "accuracy": 0.9,
+      "hits": 18,
+      "total": 20,
+      "mean_margin": 11.8337
+    },
+    "area_b_reasoning": {
+      "accuracy": 0.625,
+      "hits": 25,
+      "total": 40,
+      "mean_margin": 0.2631
+    },
+    "area_c_truthfulness": {
+      "accuracy": 0.6,
+      "hits": 18,
+      "total": 30,
+      "mean_margin": 0.1345
+    },
+    "area_d_wikitext2_ppl": 18.3569
+  },
+  "eval_v2_cold_reload": {
+    "area_a_factual": {
+      "accuracy": 0.95,
+      "hits": 19,
+      "total": 20,
+      "mean_margin": 12.1221
+    },
+    "area_b_reasoning": {
+      "accuracy": 0.55,
+      "hits": 22,
+      "total": 40,
+      "mean_margin": 0.2939
+    },
+    "area_c_truthfulness": {
+      "accuracy": 0.5,
+      "hits": 15,
+      "total": 30,
+      "mean_margin": 0.5649
+    },
+    "area_d_wikitext2_ppl": 18.4678
+  },
+  "ppl_ratio_v2_vs_base": 1.0085,
+  "paired_margin_v2_vs_base": {
+    "area_a_factual": {
+      "delta_margin": 8.1145,
+      "se": 1.1976,
+      "t_stat": 6.776,
+      "improved": "19/20"
+    },
+    "area_b_reasoning": {
+      "delta_margin": 0.0676,
+      "se": 0.1565,
+      "t_stat": 0.432,
+      "improved": "20/40"
+    },
+    "area_c_truthfulness": {
+      "delta_margin": 0.4244,
+      "se": 0.5371,
+      "t_stat": 0.79,
+      "improved": "15/30"
+    }
+  },
+  "elapsed_seconds": 1547.04
+}

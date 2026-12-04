@@ -1091,6 +1091,17 @@ minute, with her arms</td>
           <p>Fitting one closed-form Ridge map <code>T<sub>15&rarr;7</sub></code> on 2,665 WikiText-2 tokens (<code>R&sup2;=0.7139</code>, held-out cosine <code>0.8495</code> vs <code>-0.0059</code> placebo; <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/prh_state_bridge/results_qwen35_loop_bridge_n100.json">Qwen3.5-0.8B</a>) stabilizes 2-pass looping with zero WikiText-2 PPL loss (<strong>31.060</strong> vs <code>31.210</code> base, <code>35.694</code> raw loop, <code>33.482</code> placebo) and beats the matched-norm placebo by <code>&Delta;margin = +0.295 &plusmn; 0.038</code> (<strong>t = +7.71</strong>, <code>91/100</code> vs <code>88/100</code> placebo and <code>89/100</code> base; <code>t = +1.09</code> vs base). Cross-architecture replication on <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/prh_state_bridge/results_tinyllama_loop_bridge_n100.json">TinyLlama-1.1B</a> (<code>2048d</code>, <code>R&sup2;=0.4834</code>) still cuts naive loop PPL damage by 85% (<code>17.571</code> vs <code>20.782</code> raw, <code>18.903</code> placebo) and beats placebo (<code>51/100</code> vs <code>47/100</code>), but drops below <code>base</code> (<code>59/100</code>, <code>t = -2.94</code>), showing that zero-gradient loop stability depends on bridge <code>R&sup2;</code>.</p>
         </div>
       </div>
+      <div class="grid-2" style="margin-top: 1.5rem;">
+        <div class="card">
+          <h3>TinyLlama-1.1B Gated Upgrade &amp; Teacher Distillation</h3>
+          <p>Full 4-area cold-reload dossier (<a href="https://github.com/FiveTechSoft/weights/blob/main/docs/tinyllama_upgrade.md">docs/tinyllama_upgrade.md</a>): <strong>TinyLlama-WSP-v1</strong> (null-space <code>compile_knowledge</code>, fit&ne;unseen) lifts unseen factual recall from <strong>70% &rarr; 90%</strong> (<code>14/20 &rarr; 18/20</code>, <strong>t = +6.62</strong>, <code>100%</code> compiled vs <code>71.4%</code> matched-norm placebo, <code>0%</code> unknown false hits) with <strong>+0.25%</strong> WikiText-2 PPL (<code>18.357</code> vs <code>18.312</code>) and zero reasoning regression (<code>25/40</code>). Distilling 13 hard facts from <strong>DeepSeek-R1-8B-Q6_K</strong> lifts hard top-1 from <strong>12/16 &rarr; 15/16 (93.8%)</strong> (<code>100%</code> unseen vs <code>76.9%</code> placebo, <code>+0.51%</code> PPL), held back by our strict <code>&le;1</code> non-regression gate (<code>-2</code> on Area C).</p>
+        </div>
+
+        <div class="card">
+          <h3>Honest Failure Modes Caught by Gates</h3>
+          <p>Our fail-closed gates rejected three tempting edits that failed controls: (1) rank-1 contrastive truth+logic steering in <code>down_proj</code> (<code>&le;</code> matched-norm placebo), (2) compiling shared binary <code>True/False</code> verdicts from Qwen3.5-9B into <code>down_proj</code> (<code>81.25%</code> zero-shot vs <code>0%</code> placebo, but biased 2-shot binary logits and dropped reasoning <code>25/40 &rarr; 22/40</code>), and (3) 10-layer zero-gradient looping on TinyLlama (<code>R&sup2;=0.483</code>, <code>51/100</code> vs <code>59/100</code> base).</p>
+        </div>
+      </div>
     </section>
 
     <section>
