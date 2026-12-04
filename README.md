@@ -33,6 +33,17 @@ Script & full per-item audit: [`lab/probes/tinyllama_upgrade/eval_200q_base_vs_w
 | **5. External Sealed TriviaQA** (OOD) | `11/40 (27.5%)` | **`11/40 (27.5%)`** | `0.0 pp` | `1.00` |
 | **TOTAL (200 questions)** | **`99/200 (49.5%)`** | **`152/200 (76.0%)`** | **`+26.5 pp` (+53 Qs)** | **`3.11e-10`** (`64` wins / `11` losses) |
 
+### 1b. Cross-Family Replication on the Exact Same 200-Question Protocol (`run_cross_family_wsp_v3.py`)
+Same zero-leakage protocol, same 200 questions, matched-Frobenius-norm placebos, and cold-reload SafeTensors (`0.00e+00`) replicated across **3 distinct model families** (`TinyLlama-1.1B`, `Qwen2.5-0.5B`, `SmolLM2-1.7B`):
+
+| Model (Family, Params) | Base (200Q) | Matched-Norm Placebo | **`WSP-v3` COLD (`0.00e+00`)** | Delta vs Base (`p`) | WikiText-2 PPL | WinoGrande (200) | `compile_knowledge` + Reversible Delta |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **`TinyLlama-1.1B`** (Llama, 1.1B) | `99/200 (49.5%)` | `~97/200` | **`152/200 (76.0%)`** | **`+26.5 pp`** (`3.11e-10`) | `18.31 → 16.37` (`-10.6%`) | `62.5% → 62.0%` | `17/20 (85%)`, `0/12 unk`, `6/6→0/6→6/6` (**PROMOTED**) |
+| **`Qwen2.5-0.5B`** (Qwen2, 0.5B) | `91/200 (45.5%)` | `94/200 (47.0%)` | **`142/200 (71.0%)`** | **`+25.5 pp`** (`9.09e-10`) | `25.73 → 26.67` (`+3.6%`) | `58.0% → 60.5%` (`+2.5 pp`) | `14/20 (70%)`, `0/12 unk`, `6/6→0/6→6/6` *(6/7 gates; 1 item shy on CK unseen)* |
+| **`SmolLM2-1.7B`** (SmolLM2, 1.7B) | `130/200 (65.0%)` | `128/200 (64.0%)` | **`168/200 (84.0%)`** | **`+19.0 pp`** (`1.37e-08`) | `16.44 → 15.95` (`-3.0%`) | `64.5% → 66.5%` (`+2.0 pp`) | **`20/20 (100%)`**, `0/12 unk`, `6/6→0/6→6/6` (**PROMOTED**) |
+
+Full reports: [`cross_family_qwen25_05b_report.json`](lab/probes/tinyllama_upgrade/cross_family_qwen25_05b_report.json) | [`cross_family_smollm2_17b_report.json`](lab/probes/tinyllama_upgrade/cross_family_smollm2_17b_report.json).
+
 ### 2. Controlled Cold-Reload, Placebo, Language Quality, Reversible Deltas & Live `Q6_K` Survival
 - **Gated 9/9 cold-reload audit** ([`upgrade_v3_report.json`](lab/probes/tinyllama_upgrade/upgrade_v3_report.json), PR #90 & #93):
   - `bench_suite.py` + Area E (130 probes): Base `61/130 (46.9%)` / Matched-Norm Placebo `59/130 (45.4%)` → **`tinyllama_wsp_v3` COLD `118/130 (90.8%)`** (`cold_diff = 0.00e+00`).
