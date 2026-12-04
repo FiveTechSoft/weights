@@ -711,7 +711,7 @@ def compile_knowledge_hf(
             for f in group:
                 deltas[f["id"]] = delta.detach().clone()
                 if export_target_vectors:
-                    target_vectors[f["id"]] = delta.detach().cpu().float().contiguous()
+                    target_vectors[f["id"]] = delta.detach().cpu().float().contiguous().clone()
 
         items = []
         for f in batch_facts:
