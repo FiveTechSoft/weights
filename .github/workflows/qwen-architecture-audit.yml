@@ -1,0 +1,29 @@
+name: Qwen architecture audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'lab/probes/qwen_arch_audit.py'
+      - '.github/workflows/qwen-architecture-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m lab.probes.qwen_arch_audit --self-test
+      - name: Public checkpoint audit
+        if: github.event_name == 'workflow_dispatch'
+        run: python -m lab.probes.qwen_arch_audit --out qwen_arch_audit.json
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          name: qwen-architecture-audit
+          path: qwen_arch_audit.json
+          if-no-files-found: warn
