@@ -14,7 +14,7 @@ from lab.probes.tinyllama_wsp.bridge_digits import anchors, slots, shift_groups
 SEED=20261204
 PRIOR={
     "anchors.json":"455651583d2280eee3d8e7744ba09f9ca75d45fcfcd073753308c9c0db864b0c",
-    "recipient_requests.json":"233cecb819efede4c7855abd8df18f44078b5a0b2f0831b5a84c55524065ed2a",
+    "recipient_requests.json":"233cecb819efede4c7855abd8df18f44078b5e0b2f0831b5a84c55524065ed2a",
     "report.json":"7fb180bae1dae359e8aa42cf47709825091303e535979e181381cdac0ce672d0",
     "captures.npz":"05179d64c49c53e5b15401f91a84e305b1571bc9fbe5cc177afadcfbafa18e35",
     "records.json":"998583a86f256a762dd76fbecd533f4ac93ac6eddd0e96cd4255dbb014d9421b",
@@ -101,8 +101,10 @@ def self_test():
 
 
 def inputs(path):
-    if any(v.sha(path/n)!=h for n,h in PRIOR.items()):
-        raise ValueError("T3D frozen artifact")
+    for name,expected in PRIOR.items():
+        actual=v.sha(path/name)
+        if actual!=expected:
+            raise ValueError(f"T3D frozen artifact {name}: expected {expected}, got {actual}")
     if v.read(path/"report.json")["status"]!="T3D_LAST_TOKEN_NOT_SUPPORTED":
         raise ValueError("T3D closure")
     rows=v.read(path/"anchors.json")
