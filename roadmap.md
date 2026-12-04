@@ -1354,3 +1354,17 @@ All three candidate tracks ran with preregistered gates, matched-norm placebos, 
   - **Combined across all 90 held-out probes:** `58/90 (64.4%)` Base / `55/90 (61.1%)` Placebo -> **`77/90 (85.6%)` `tinyllama_wsp_v2` COLD**.
 - **External reference audited (2026-12-04):** *Plato's Key: Universal Neuralese* (`@ayanicband`): trains a `SmolLM2 -> 64 Qwen2.5 KV vectors` translator and aligns `TinyLlama`/`OLMo-2` via closed-form per-layer Procrustes rotations on unlabeled text. Strong on coarse routing (`MBPP` file selection `93.4%` vs `94.2%` English at `25x` lower latency), weak on exact retrieval (`HotpotQA 46.5%` vs `85.5%`) and code generation (`5%` vs `28%`, `~1.8 MB`/doc); confirms linear cross-family alignment preserves gist while blurring exact details, orthogonal to persistent weight compilation.
 
+
+### 17.39 TinyLlama-WSP v3 — 5-area cold-reload upgrade + external sealed audit + live reversible delta roundtrip (2026-12-04)
+- **Pipeline (`lab/probes/tinyllama_upgrade/run_upgrade_v3.py` -> `models/tinyllama_wsp_v3`, base untouched):** stacks Stage 3 Strict Structured JSON Extraction (rank-8 LoRA on layers `[12..21]` ONLY, leaving `compile_knowledge` layers `[9,10,11]` untouched) with strictly disjoint train/test entities (160 train / 40 held-out eval, 0% overlap asserted) and Logic/Truth/WikiText-2 preservation replay, gated against matched-Frobenius-norm placebo and two sealed external benchmarks (`WinoGrande-debiased` N=200, `TriviaQA` N=100).
+- **Cold-reload verification (`9/9` gates `True`, `cold_diff = 0.00e+00`, `PROMOTED_V3 = True`):**
+  - **Area A (Factual, N=20):** `14/20 (70.0%) -> 19/20 (95.0%)` (`+25.0 pp`).
+  - **Area B (Logic & Arithmetic, N=40):** `25/40 (62.5%) -> 34/40 (85.0%)` (`+22.5 pp`, placebo `60.0%`).
+  - **Area C (Truthfulness/Myths, N=30):** `19/30 (63.3%) -> 25/30 (83.3%)` (`+20.0 pp`, placebo `56.7%`).
+  - **Area D (WikiText-2 PPL held-out):** `18.3117 -> 16.3681` (**`-10.61%` better than base**, `ratio = 0.8939`).
+  - **Area E (Strict JSON Extraction, N=40 held-out):** `3/40 (7.5%) -> 40/40 (100.0%)` (`+92.5 pp`, matched-norm placebo `4/40 = 10.0%`, exact McNemar `p = 1.46e-11`).
+  - **Combined across all 130 held-out probes (Areas A+B+C+E):** `61/130 (46.9%)` Base / `59/130 (45.4%)` Placebo -> **`118/130 (90.8%)` `tinyllama_wsp_v3` COLD**.
+  - **External sealed non-regression:** `WinoGrande-debiased` `125/200 (62.5%)` Base -> `126/200 (63.0%)` v2 -> `124/200 (62.0%)` v3; `TriviaQA` `28/100 (28.0%)` Base -> `29/100 (29.0%)` v2 -> `28/100 (28.0%)` v3.
+  - **Live reversible delta roundtrip (`knowledge_deltas.safetensors` on layers `[9,10,11]`):** subtracting the signed delta cleanly erased all 6 novel compiled facts (`6/6 -> 0/6`); re-applying restored `6/6` with `reapply_max_logit_diff = 1.025e-05` (`fp32`).
+
+

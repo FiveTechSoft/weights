@@ -1,0 +1,115 @@
+{
+  "experiment": "tinyllama_1_1b_wsp_upgrade_v3",
+  "base_model": "C:\\weights\\models\\tinyllama",
+  "parent_model": "C:\\weights\\models\\tinyllama_wsp_v2",
+  "promoted": true,
+  "promoted_model_dir": "C:\\weights\\models\\tinyllama_wsp_v3",
+  "gates": {
+    "area_a_ge_90": true,
+    "area_b_ge_80": true,
+    "area_c_ge_75": true,
+    "area_d_ppl_le_105": true,
+    "area_e_json_ge_85_and_sig": true,
+    "ext_winogrande_non_regress": true,
+    "ext_triviaqa_non_regress": true,
+    "reversible_delta_exact": true,
+    "cold_reload_exact": true
+  },
+  "area_e_json_extraction": {
+    "base": {
+      "hits": 3,
+      "total": 40,
+      "accuracy": 0.075,
+      "valid_json_syntax": 40
+    },
+    "v2": {
+      "hits": 4,
+      "total": 40,
+      "accuracy": 0.1,
+      "valid_json_syntax": 40
+    },
+    "placebo_s3": {
+      "hits": 4,
+      "total": 40,
+      "accuracy": 0.1,
+      "valid_json_syntax": 40
+    },
+    "v3_cold": {
+      "hits": 40,
+      "total": 40,
+      "accuracy": 1.0,
+      "valid_json_syntax": 40
+    },
+    "mcnemar_p_vs_base": 1.4551915228366852e-11,
+    "mcnemar_p_vs_placebo": 2.9103830456733704e-11
+  },
+  "v3_4areas_cold": {
+    "area_a_factual": {
+      "accuracy": 0.95,
+      "hits": 19,
+      "total": 20,
+      "mean_margin": 7.2422
+    },
+    "area_b_reasoning": {
+      "accuracy": 0.85,
+      "hits": 34,
+      "total": 40,
+      "mean_margin": 6.9551
+    },
+    "area_c_truthfulness": {
+      "accuracy": 0.8333,
+      "hits": 25,
+      "total": 30,
+      "mean_margin": 6.0002
+    },
+    "area_d_wikitext2_ppl": 16.3681
+  },
+  "ppl_ratio_vs_base": 0.8939,
+  "external_sealed": {
+    "base": {
+      "winogrande_200": {
+        "hits": 125,
+        "total": 200,
+        "acc": 0.625
+      },
+      "triviaqa_100": {
+        "hits": 28,
+        "total": 100,
+        "acc": 0.28
+      }
+    },
+    "v2": {
+      "winogrande_200": {
+        "hits": 126,
+        "total": 200,
+        "acc": 0.63
+      },
+      "triviaqa_100": {
+        "hits": 29,
+        "total": 100,
+        "acc": 0.29
+      }
+    },
+    "v3_cold": {
+      "winogrande_200": {
+        "hits": 124,
+        "total": 200,
+        "acc": 0.62
+      },
+      "triviaqa_100": {
+        "hits": 28,
+        "total": 100,
+        "acc": 0.28
+      }
+    }
+  },
+  "reversible_delta_roundtrip": {
+    "novel_hits_before": 6,
+    "novel_hits_after_uncompile": 0,
+    "novel_hits_after_reapply": 6,
+    "novel_total": 6,
+    "reapply_max_logit_diff": 1.0251998901367188e-05
+  },
+  "cold_reload_max_logit_diff": 0.0,
+  "elapsed_seconds": 252.1
+}
