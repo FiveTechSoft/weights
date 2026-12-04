@@ -1,0 +1,53 @@
+name: TinyLlama WSP T2 MiMo admission CPU
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'lab/probes/tinyllama_wsp/score_mimo.cpp'
+      - 'lab/probes/tinyllama_wsp/CMakeLists.txt'
+      - 'lab/probes/tinyllama_wsp/verify_mimo.py'
+      - 'lab/probes/tinyllama_wsp/T2_ADMISSION_PLAN.md'
+      - '.github/workflows/tinyllama-wsp-mimo-admission.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  admission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47083286336'
+          name: tinyllama-t1-evidence
+          path: prior
+      - run: |
+          git clone --depth 1 --branch v0.8.0 https://github.com/ggml-org/llama.cpp.git /tmp/llama.cpp
+          cmake -S lab/probes/tinyllama_wsp -B /tmp/tinyllama-scorer -DCMAKE_BUILD_TYPE=Release -DLLAMA_SOURCE_DIR=/tmp/llama.cpp
+          cmake --build /tmp/tinyllama-scorer --target score_mimo -j 4
+          test -x /tmp/tinyllama-scorer/scorer/score_mimo
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.4.6 safetensors==0.8.0 huggingface_hub==2.4.0 transformers==5.24.1 ruff
+          ruff check --select E4,E9,F lab/probes/tinyllama_wsp/verify_mimo.py
+          hf download bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf --local-dir /tmp/mimo
+      - run: |
+          python -u -m lab.probes.tinyllama_wsp.verify_mimo --model /tmp/mimo/MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf --prior prior --scorer /tmp/tinyllama-scorer/scorer/score_mimo --llama-src /tmp/llama.cpp --out tinyllama-t2-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tinyllama-t2-evidence
+          path: tinyllama-t2-evidence/
+          if-no-files-found: warn
+          retention-days: 30
