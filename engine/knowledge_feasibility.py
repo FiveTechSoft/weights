@@ -8,8 +8,68 @@ import math
 import torch
 
 
+
+def _norm_budget_curve(s, coordinates, floor, target_norm, caps):
+    """Solve the Frobenius-constrained least-squares problem in the SVD basis.
+
+    The retained singular values are strictly positive. Coordinates are R V.
+    All arithmetic is FP64; the Lagrange multiplier is scaled by s_max**2.
+    The returned curve is a numerical optimum in the retained row space.
+    """
+    cap_values = [float(b) for b in caps]
+    if any(not math.isfinite(b) or b < 0 for b in cap_values):
+        raise ValueError("norm caps must be finite and nonnegative")
+    if s.numel() == 0:
+        return 0., [dict(cap=b, achieved_norm=0., residual_norm=floor,
+                         relative_residual=floor/max(target_norm, 1e-30),
+                         cap_active=False, scaled_multiplier=0.) for b in cap_values]
+    # The minimum-norm update for the unconstrained retained-space optimum.
+    amplitudes = coordinates.norm(dim=0)
+    full = amplitudes / s
+    required = float(full.norm())
+    if not math.isfinite(required):
+        raise ValueError("nonfinite unconstrained update norm")
+    squares = (s / s[0]).square()
+    if not (squares > 0).all():
+        raise ValueError("retained spectrum outside numerical solver range")
+    results = []
+    for cap in cap_values:
+        if cap >= required:
+            achieved, residual, mu = required, floor, 0.
+        elif cap == 0:
+            achieved, residual, mu = 0., target_norm, None
+        else:
+            def at(mu):
+                shrink = squares / (squares + mu)
+                return float((full * shrink).norm())
+            lo, hi = 0., 1.
+            while at(hi) > cap:
+                hi *= 2.
+                if not math.isfinite(hi):
+                    raise ValueError("norm cap outside numerical solver range")
+            # hi is always feasible. Bisection in multiplier, not update dose.
+            for _ in range(120):
+                mid = lo + (hi-lo)*.5
+                if at(mid) > cap:
+                    lo = mid
+                else:
+                    hi = mid
+            mu = hi
+            achieved = at(mu)
+            if abs(achieved-cap) > 1e-8*cap:
+                raise ValueError("norm budget solver did not converge")
+            missed = amplitudes * (mu / (squares + mu))
+            residual = math.hypot(floor, float(missed.norm()))
+        if not math.isfinite(residual) or not math.isfinite(achieved):
+            raise ValueError("nonfinite norm budget diagnostic")
+        results.append(dict(cap=cap, achieved_norm=achieved,
+                            residual_norm=residual,
+                            relative_residual=residual/max(target_norm, 1e-30),
+                            cap_active=cap<required, scaled_multiplier=mu))
+    return required, results
+
 @torch.no_grad()
-def fit_feasibility(keys, targets, projector=None, *, rtol=1e-10):
+def fit_feasibility(keys, targets, projector=None, *, rtol=1e-10, norm_caps=()):
     """Minimum residual on the numerical row space of projected keys.
 
     For Z=P K and requested responses R, any update D=D P produces
@@ -17,6 +77,8 @@ def fit_feasibility(keys, targets, projector=None, *, rtol=1e-10):
     of V span the retained right singular space of Z. The truncation
     tolerance is explicit; the returned floor is for that numerical space,
     not an exact lower bound on an untruncated ill-conditioned matrix.
+    Optional norm_caps gives absolute Frobenius budgets for the update;
+    their optima use the same retained numerical subspace, without writing.
     """
     if not math.isfinite(rtol) or not 0 < rtol < 1:
         raise ValueError("rtol must be finite and in (0, 1)")
@@ -68,6 +130,11 @@ def fit_feasibility(keys, targets, projector=None, *, rtol=1e-10):
         per_column_numerical_residual=residual.norm(dim=0).tolist(),
         target_norm=target_norm,
     )
+    if len(norm_caps):
+        required, curve = _norm_budget_curve(s[:rank], r @ basis.T,
+                                              float(residual.norm()), target_norm, norm_caps)
+        result["minimum_update_norm_for_numerical_floor"] = required
+        result["norm_budget_curve"] = curve
     for v in result.values():
         if isinstance(v, float) and not math.isfinite(v):
             raise ValueError("nonfinite feasibility diagnostic")
