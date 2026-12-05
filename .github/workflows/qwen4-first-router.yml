@@ -1,0 +1,35 @@
+name: Qwen4 first router capture CPU
+on:
+  pull_request:
+    paths:
+      - 'lab/probes/qwen4_wsp/first_router.py'
+      - 'lab/probes/qwen4_wsp/FIRST_ROUTER_PLAN.md'
+      - '.github/workflows/qwen4-first-router.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: |
+          pip install huggingface_hub==2.4.0 requests safetensors==0.8.0 numpy==2.4.6
+          pip install "transformers @ git+https://github.com/huggingface/transformers.git@08641c5b43aff7e606734299c606e3a62171bc5f"
+      - run: python -u -m lab.probes.qwen4_wsp.first_router --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen4-first-router
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
