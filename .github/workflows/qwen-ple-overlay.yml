@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install tokenizers safetensors
+      - run: pip install tokenizers safetensors numpy gguf
       - run: python -m lab.probes.qwen_ple_overlay --self-test
       - run: python -m lab.probes.qwen_ple_compile --out qwen_ple_patch.json
       - run: python -m lab.probes.qwen_ple_overlay --patch qwen_ple_patch.json --addresses qwen_ple_patch.addresses.json
@@ -29,6 +29,7 @@ jobs:
           name: qwen-ple-overlay
           path: |
             qwen_ple_overlay.safetensors
+            qwen_ple_overlay.quantization.json
             qwen_ple_patch.json
             qwen_ple_patch.addresses.json
           if-no-files-found: warn
