@@ -69,6 +69,21 @@ def preflight(base, delta, out, active_batches):
     }
 
 
+def preview_knowledge_budget(base, delta, out, *, active_batches, max_relative_weight_delta):
+    """Check proposed canonical weights without creating the candidate directory."""
+    from engine.knowledge_weight_budget import preview_weight_budget, validate_relative_cap
+
+    cap = validate_relative_cap(max_relative_weight_delta)
+    base, delta, out, manifest, payload, state = preflight(base, delta, out, active_batches)
+    report = preview_weight_budget(base, json.loads(manifest.read_text(encoding="utf-8")),
+                                   payload, state["active_batches"], cap)
+    if (model_id(base) != state["base_sha256"]
+            or sha256_file(manifest) != state["manifest_sha256"]
+            or sha256_file(payload) != state["deltas_sha256"]):
+        raise RuntimeError("materialization input changed during preview")
+    return dict(state, weight_budget=report, written_to_disk=False)
+
+
 def materialize_knowledge(base, delta, out, *, active_batches, max_relative_weight_delta=None):
     """Materialize a fresh candidate from the base; empty selection copies it exactly."""
     from engine.nullspace_write import apply_knowledge_delta
@@ -76,6 +91,17 @@ def materialize_knowledge(base, delta, out, *, active_batches, max_relative_weig
 
     cap = None if max_relative_weight_delta is None else validate_relative_cap(max_relative_weight_delta)
     base, delta, out, manifest, payload, state = preflight(base, delta, out, active_batches)
+    if cap is not None:
+        from engine.knowledge_weight_budget import preview_weight_budget
+        preview = preview_weight_budget(base, json.loads(manifest.read_text(encoding="utf-8")),
+                                        payload, state["active_batches"], cap)
+        if (model_id(base) != state["base_sha256"]
+                or sha256_file(manifest) != state["manifest_sha256"]
+                or sha256_file(payload) != state["deltas_sha256"]):
+            raise RuntimeError("materialization input changed during preview")
+        if not preview["passed"]:
+            failed = [name for name, result in preview["matrices"].items() if not result["passed"]]
+            raise ValueError(f"actual stored weight budget exceeded (preview): {', '.join(failed)}")
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".knowledge-materialize-", dir=out.parent) as tmp:
         stage = Path(tmp) / "model"
