@@ -134,6 +134,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `compare` | read / report | `wsplang_0.2_spec.md` |
 | `compile_control_vector` | read / report | this file |
 | `compile_knowledge` | read / report | this file |
+| `compile_engram` | read / report | `engine/engram.py` (off-weight N-gram associative Engram table with data-dependent gate, cold-reload, and matched-norm placebo) |
 | `apply_knowledge_delta` | read / report | this file |
 | `uncompile_knowledge` | read / report | this file |
 | `materialize_knowledge` | writes weights | [source-bound knowledge materialization](knowledge_materialization.md) |
