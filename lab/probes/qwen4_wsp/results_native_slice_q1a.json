@@ -1,0 +1,120 @@
+{
+  "evidence": {
+    "run_id": 47493958041,
+    "job_id": 145592729242,
+    "artifact_id": 15920958880,
+    "artifact_zip_sha256": "3e38491bd7a7ba90907ffcf595a4f56e2213bcef4b83b69a1be6cb3582878074",
+    "head_sha": "6acf25809efa0c1272e0df709c5d07d4fb6467fa"
+  },
+  "verdict": "LOCAL_SLICE_DIAGNOSTIC",
+  "model": "Qwen/Qwen4-35B-A3B",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "payload_bytes": 12582912,
+  "patches": {
+    "0": {
+      "tensor": "model.language_model.layers.0.mlp.experts.down_proj",
+      "expert": 0,
+      "payload": "expert-0.safetensors",
+      "payload_sha256": "b87d89e07df03ca8670a1b049f066983cc3b48f0af2ca494a9ce6fbae621e504",
+      "restoration_exact": true,
+      "source_sha256": "f16463b89c4fecdf56cc288823d6720712624355f2ee428eb17259cf8b31b784",
+      "candidate_sha256": "34469a3ede93ae0aaf9035ebac3849e10f92532e723d1ac642c179d75ea8d188",
+      "source_norm": 26.606513971483785,
+      "represented_norm": 0.0938267048245814,
+      "actual_norm": 0.09440682419127068,
+      "relative_cap": 0.01,
+      "actual_relative_norm": 0.003548259809325401,
+      "changed_elements": 285358,
+      "shape": [
+        2048,
+        512
+      ],
+      "dtype": "torch.bfloat16",
+      "behavior_certified": false
+    },
+    "1": {
+      "tensor": "model.language_model.layers.0.mlp.experts.down_proj",
+      "expert": 1,
+      "payload": "expert-1.safetensors",
+      "payload_sha256": "d8667581a84d7b1cc86ba3ffaa8026044827a3a09aea9832c2e06ee52fb665e0",
+      "restoration_exact": true,
+      "source_sha256": "f0ea8208c800a751e48ce5407c7ce4130ca4e96726b17785bc57c93f5876851e",
+      "candidate_sha256": "a4937932d6e37f2ffcb32490769fcf4941e8eb9bd1f851e32dd2ace7a10c79d1",
+      "source_norm": 26.927113402748997,
+      "represented_norm": 0.0500918899442764,
+      "actual_norm": 0.050173260228042686,
+      "relative_cap": 0.01,
+      "actual_relative_norm": 0.0018632988793711724,
+      "changed_elements": 215175,
+      "shape": [
+        2048,
+        512
+      ],
+      "dtype": "torch.bfloat16",
+      "behavior_certified": false
+    }
+  },
+  "solver": {
+    "selected_experts": [
+      0,
+      1
+    ],
+    "samples": 16,
+    "covered_samples": 16,
+    "expert_diagnostics": {
+      "0": {
+        "active_samples": 16,
+        "null_width": 504,
+        "represented_norm": 0.09382670482458119,
+        "protected_response_norm": 2.0854780423377938e-10
+      },
+      "1": {
+        "active_samples": 16,
+        "null_width": 504,
+        "represented_norm": 0.05009188994427612,
+        "protected_response_norm": 8.010768515717094e-11
+      }
+    },
+    "joint_norm": 0.10636093256656111,
+    "norm_cap": 0.2128521117718703,
+    "stored_relative_residual": 2.6135059814887092e-8,
+    "numerical_solver": {
+      "numerical_rank": 16,
+      "stored_width": 16,
+      "relative_rank_tolerance": 1e-10,
+      "norm_cap": 0.2128521117718703,
+      "minimum_update_norm_for_numerical_floor": 0.10636093267537054,
+      "numerical_optimum": {
+        "cap": 0.2128521117718703,
+        "achieved_norm": 0.10636093267537054,
+        "residual_norm": 1.487517784687202e-15,
+        "relative_residual": 9.31742001040811e-16,
+        "cap_active": false,
+        "scaled_multiplier": 0
+      },
+      "stored_norm": 0.10636093249614638,
+      "stored_residual_norm": 4.1000553581863245e-8,
+      "stored_relative_residual": 2.5681667964850195e-8,
+      "protected_response_norm": 0,
+      "behavior_certified": false
+    },
+    "fixed_routing_only": true,
+    "behavior_certified": false
+  },
+  "forward_parity_max_abs": 3.1366510951091886e-15,
+  "fit_relative_error": 0.0763712830861065,
+  "test_relative_error": 0.46297076994352615,
+  "protected_output_norm": 0.06933893164960112,
+  "actual_joint_norm": 0.10691119911306009,
+  "synthetic_inputs": true,
+  "synthetic_routes": true,
+  "behavior_certified": false,
+  "gates": {
+    "parity": true,
+    "nonzero": true,
+    "represented_cap": true,
+    "actual_expert_caps": true,
+    "exact_restore": true,
+    "fit_recovery": true
+  }
+}
