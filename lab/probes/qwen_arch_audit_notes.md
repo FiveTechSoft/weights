@@ -30,3 +30,7 @@ Follow-up `qwen_ple_audit.py` pins the same revisions, samples seven shards at t
 Median RMS ratio 32.19. Stored hash multipliers identical: [23703573157769, 20109073645365, 8052911324071]. Sixteen head capacities differ (~10M vs ~20M), so addresses are NOT directly interchangeable. Logical rows vs physical rows include padding (Qwen4 498 rows; Flash-Next 90). Same multipliers alone do not prove identical hash algorithm or tokenizer mapping.
 
 Next probe `qwen_ple_projection.py` measures sampled key/value projection rows and raw projected synthetic embedding combinations, separately from normalization and actual token-conditioned activations. It tests scale compensation, not knowledge strength. No model edits or end-to-end inference have been performed.
+
+## Text-to-address validation
+
+[Run 47458786971](https://github.com/FiveTechSoft/weights/actions/runs/47458786971): scalar/Torch hash parity and EOS tests passed; the live audit failed on HTTP 404 when requesting root tokenizer.json. The pinned Qwen4 repository uses a reference tiktoken tokenizer and offers tokenizer-compat/tokenizer.json. The fix is scoped to ordinary raw text, explicitly excluding control token literals; no claim of parity with the production chat formatter. The next live run must validate actual row reads and report shared exact n-grams separately from hash collisions. Do not write checkpoint rows until real token/address parity with the serving engine and a behavior-based target are established.
