@@ -80,6 +80,30 @@ def protected_addresses(data):
 def raw_bytes(x):
     return bytes(x.contiguous().view(torch.uint8).flatten().tolist())
 
+def quantization_report(records):
+    # Independent rowwise round-trip approximation; not a reading of an
+    # official GGUF/imatrix, and not a behavioral test.
+    import numpy as np
+    from gguf import GGMLQuantizationType as QT
+    from gguf.quants import quantize, dequantize
+    old = torch.stack([a.float() for _, _, a, _ in records]).numpy()
+    new = torch.stack([b.float() for _, _, _, b in records]).numpy()
+    delta = new-old
+    total = float(np.linalg.norm(delta))
+    reports = {}
+    for kind in (QT.Q5_0, QT.Q8_0):
+        a, b = quantize(old, kind), quantize(new, kind)
+        d = dequantize(b, kind) - dequantize(a, kind)
+        dn = float(np.linalg.norm(d))
+        reports[kind.name] = {
+            "delta_norm_ratio": dn/total,
+            "delta_cosine": float(np.vdot(d, delta))/(dn*total) if dn else None,
+            "relative_delta_error": float(np.linalg.norm(d-delta))/total,
+            "unchanged_rows": int(np.all(a==b, axis=1).sum()),
+            "scope": "reference row quantization; not official GGUF bytes"
+        }
+    return reports
+
 def verify_remote(patch, protected, out):
     budget = Budget(16 * MIB)
     index = read_json(f"https://huggingface.co/{REPO}/resolve/{REV}/model.safetensors.index.json")["weight_map"]
@@ -102,6 +126,9 @@ def verify_remote(patch, protected, out):
                       "changed_components": sum(int((a != b).sum()) for _, _, a, b in records),
                       "relative_delta": rel, "protected_addresses": len(protected),
                       "bytes": out.stat().st_size, "range_bytes_charged": budget.used}), flush=True)
+    q = quantization_report(records)
+    out.with_suffix(".quantization.json").write_text(json.dumps(q, indent=2, allow_nan=False)+"\n")
+    print("quantization_report "+json.dumps(q, allow_nan=False), flush=True)
 
 def write_row(path, name, row, old, new):
     # Recheck source bytes on the destination copy immediately before writing.
