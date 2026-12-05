@@ -7,6 +7,10 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
 
 import numpy as np
 from gguf import GGMLQuantizationType as QT
@@ -20,6 +24,7 @@ from lab.probes.qwen_ple_addresses import REV
 
 GGUF_REPO = "ggml-org/Qwen4-35B-A3B-GGUF"
 FILE = "Qwen4-35B-A3B-Q6_K.gguf"
+GGUF_ARCHIVE = GGUF_REPO + "-old"
 TENSOR = "per_layer_token_embd.weight"
 QTYPE = QT.Q8_0
 ROW_BYTES = DIM // 32 * 34
@@ -71,7 +76,7 @@ def parse_header(data):
     meta = {}
     for _ in range(nm):
         key, kind = h.string(), h.number("I")
-        keep = key in ("general.architecture","general.alignment","split.count") or key.startswith("qwen4exp.ple.")
+        keep = key in ("general.architecture","general.alignment","split.count","split.no") or key.startswith("qwen4exp.ple.")
         val = h.value(kind, keep)
         if keep:
             meta[key] = val
@@ -107,28 +112,97 @@ def qrow(x):
 def dqrow(raw):
     return dequantize(np.frombuffer(raw,dtype=np.uint8).reshape(1,ROW_BYTES),QTYPE).reshape(DIM)
 
+def select_files(names):
+    # Never substitute another quantization or a third-party checkpoint.
+    if FILE in names:
+        return [FILE]
+    pattern = re.compile(r"Qwen4-35B-A3B-Q6_K-(\d{5})-of-(\d{5})\.gguf")
+    matches = sorted((int(m[1]), int(m[2]), n) for n in names if (m := pattern.fullmatch(n)))
+    if not matches or len(matches) > 8:
+        raise ValueError("no supported official Q6_K file set")
+    count = len(matches)
+    if [(a,b) for a,b,_ in matches] != [(i,count) for i in range(1,count+1)]:
+        raise ValueError("incomplete or inconsistent split")
+    return [n for _,_,n in matches]
+
+def range_fetch(repo, rev, budget):
+    def fetch(file, start, end):
+        url = f"https://huggingface.co/{repo}/resolve/{rev}/" + urllib.parse.quote(file, safe="/")
+        for suffix in ("", "?download=true"):
+            budget(end-start+1)
+            req = urllib.request.Request(url+suffix, headers={"Range":f"bytes={start}-{end}", "Accept-Encoding":"identity"})
+            try:
+                with urllib.request.urlopen(req,timeout=90) as r:
+                    cr = r.headers.get("Content-Range","")
+                    if r.status != 206 or not re.fullmatch(rf"bytes {start}-{end}/[0-9]+",cr):
+                        raise ValueError("server did not honor exact HTTP range")
+                    data = r.read(end-start+2)
+                    if len(data)!=end-start+1:
+                        raise ValueError("short or oversized range")
+                    return data
+            except urllib.error.HTTPError as e:
+                if e.code != 404 or suffix:
+                    raise
+                print("range 404; retry pinned URL with download=true",flush=True)
+        raise AssertionError("unreachable")
+    return fetch
+
+def read_header(fetch, file):
+    for n in (4*MIB,16*MIB,32*MIB,64*MIB):
+        try:
+            return parse_header(fetch(file,0,n-1))
+        except EOFError:
+            continue
+    raise ValueError("header exceeds 64 MiB")
+
+def locate_source(budget):
+    errors=[]
+    for repo in (GGUF_REPO,GGUF_ARCHIVE):
+        try:
+            info=read_json("https://huggingface.co/api/models/"+repo)
+            rev=info["sha"]
+            pinned=read_json(f"https://huggingface.co/api/models/{repo}/revision/{rev}")
+            names=[x["rfilename"] for x in pinned["siblings"]]
+            print("source_inventory",json.dumps({"repo":repo,"revision":rev,"gguf_files":[n for n in names if n.endswith(".gguf")]}),flush=True)
+            files=select_files(names)
+            fetch=range_fetch(repo,rev,budget)
+            meta,tensors,start=read_header(fetch,files[0])
+            if meta.get("general.architecture")!="qwen4exp" or meta.get("split.count",1)!=len(files):
+                raise ValueError("unexpected architecture or split metadata")
+            if len(files)>1 and meta.get("split.no")!=0:
+                raise ValueError("first split index mismatch")
+            found=[]
+            for i,file in enumerate(files):
+                if i:
+                    part_meta,tensors,start=read_header(fetch,file)
+                    if part_meta.get("split.count")!=len(files) or part_meta.get("split.no")!=i:
+                        raise ValueError("split metadata mismatch")
+                if TENSOR in tensors:
+                    found.append((file,tensors[TENSOR],start))
+            if len(found)!=1:
+                raise ValueError("missing or duplicate PLE tensor")
+            file,tensor,start=found[0]
+            return repo,rev,files,file,meta,tensor,start,fetch,errors
+        except (urllib.error.HTTPError,ValueError) as e:
+            # Fallback only for source availability, not tensor/weight parity.
+            if isinstance(e,urllib.error.HTTPError) and e.code!=404:
+                raise
+            if isinstance(e,ValueError) and str(e)!="no supported official Q6_K file set":
+                raise
+            errors.append({"repo":repo,"error":str(e)})
+            print("source_unavailable",json.dumps(errors[-1]),flush=True)
+    raise RuntimeError("official Q6_K sources unavailable: "+json.dumps(errors))
+
 def run(args):
     addresses = json.loads(args.addresses.read_text())
     if addresses["revision"] != REV:
         raise ValueError("wrong BF16 revision")
-    info = read_json("https://huggingface.co/api/models/"+GGUF_REPO)
-    rev = info["sha"]
-    budget = Budget(112*MIB)
-    fetch = wd.hf_fetch(GGUF_REPO,rev,retries=1,meter=budget)
-    for n in (16*MIB,32*MIB,64*MIB):
-        try:
-            meta,tensors,start = parse_header(fetch(FILE,0,n-1))
-            break
-        except EOFError:
-            continue
-    else:
-        raise ValueError("header exceeds 64 MiB")
-    if meta.get("general.architecture")!="qwen4exp" or meta.get("split.count",1)!=1:
-        raise ValueError("unexpected model architecture or split")
+    budget = Budget(256*MIB)
+    repo,rev,files,file,meta,tensor,start,fetch,source_errors=locate_source(budget)
     for key, source in (("layer_multipliers","multipliers"),("head_offsets","offsets"),("head_vocab_sizes","sizes")):
         if meta.get("qwen4exp.ple."+key)!=addresses[source]:
             raise ValueError("GGUF/HF address metadata mismatch: "+key)
-    shape,typ,offset = tensors[TENSOR]
+    shape,typ,offset = tensor
     if shape!=[DIM,ROWS*128] or typ!=int(QTYPE):
         raise ValueError(f"unexpected PLE GGUF geometry: {shape}, {typ}")
     table = start+offset
@@ -152,7 +226,7 @@ def run(args):
                 raise ValueError("duplicate row")
             seen.add(addr)
             off=table+addr*ROW_BYTES
-            raw=fetch(FILE,off,off+ROW_BYTES-1)
+            raw=fetch(file,off,off+ROW_BYTES-1)
             old=f.get_tensor(f"old_{i}").float().numpy()
             new=f.get_tensor(f"new_{i}").float().numpy()
             if old.shape!=(DIM,) or new.shape!=(DIM,) or not np.isfinite(old).all() or not np.isfinite(new).all():
@@ -181,7 +255,8 @@ def run(args):
     # Gates fixed before remote execution. A failure is an audit result, not a usable patch.
     passed=fidelity["cosine"]>=0.90 and 0.8<=fidelity["norm_ratio"]<=1.2 and abs(placebo_metrics["cosine"])<=0.2 and 0.8<=placebo_metrics["norm_ratio"]<=1.2
     result={"status":"verified_byte_patch" if passed else "rejected",
-            "source_repo":GGUF_REPO,"source_revision":rev,"source_file":FILE,"bf16_revision":REV,
+            "source_repo":repo,"source_revision":rev,"source_file":file,"source_files":files,
+            "source_errors":source_errors,"bf16_revision":REV,
             "tensor":TENSOR,"shape":shape,"row_bytes":ROW_BYTES,"table_offset":table,
             "fidelity":fidelity,"placebo_vs_edit":placebo_metrics,"rows":changes,
             "range_bytes_charged":budget.used,
@@ -201,6 +276,15 @@ def self_test():
     data+=bytes((-len(data))%32)
     meta,t,start=parse_header(data)
     assert meta["general.architecture"]=="qwen4exp" and t[TENSOR]==([DIM,ROWS*128],int(QTYPE),0) and start==len(data)
+    assert select_files([FILE])==[FILE]
+    parts=[f'Qwen4-35B-A3B-Q6_K-{i:05d}-of-00002.gguf' for i in (1,2)]
+    assert select_files(parts[::-1])==parts
+    try:
+        select_files(parts[:1])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('missing shard accepted')
     x=np.linspace(-1,1,DIM,dtype=np.float32)
     raw=qrow(x).tobytes()
     assert len(raw)==ROW_BYTES and np.linalg.norm(dqrow(raw)-x)/np.linalg.norm(x)<0.02
