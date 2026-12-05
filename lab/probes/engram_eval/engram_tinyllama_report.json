@@ -1,0 +1,48 @@
+{
+  "experiment": "engram_tinyllama_v1",
+  "model": "TinyLlama-1.1B (weights_modified=False)",
+  "inject_layer": 10,
+  "n_facts": 14,
+  "engram_table_bytes": 239015,
+  "engram_table_sha256": "87fdd1f805edfa0b36cb1e33c94a5ddcd1e755f87aefe97db9a46ce006fbfc63",
+  "unseen_factual": {
+    "base": {
+      "accuracy": 0.5357,
+      "hits": 15,
+      "total": 28,
+      "mean_margin": 0.2602,
+      "trigger_hits": 0
+    },
+    "engram_cold_reloaded": {
+      "accuracy": 1.0,
+      "hits": 28,
+      "total": 28,
+      "mean_margin": 18.5405,
+      "trigger_hits": 28
+    },
+    "placebo_matched_norm": {
+      "accuracy": 0.5,
+      "hits": 14,
+      "total": 28,
+      "mean_margin": 0.3735,
+      "trigger_hits": 28
+    },
+    "mcnemar_p_vs_base": 0.000244140625,
+    "mcnemar_p_vs_placebo": 0.0001220703125
+  },
+  "wikitext2_preservation": {
+    "base": {
+      "ppl": 18.311669,
+      "tokens": 1514,
+      "engram_hits_on_wikitext": 0
+    },
+    "engram_cold_reloaded": {
+      "ppl": 18.311669,
+      "tokens": 1514,
+      "engram_hits_on_wikitext": 0
+    },
+    "ppl_ratio": 1.0,
+    "exact_zero_drift": true
+  },
+  "elapsed_seconds": 466.87
+}
