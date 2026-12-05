@@ -1374,3 +1374,17 @@ All three candidate tracks ran with preregistered gates, matched-norm placebos, 
   - **Live `llama.cpp` `Q6_K` GGUF verification (`export_and_verify_gguf.py` -> `tinyllama_wsp_v3-Q6_K.gguf`, `903.41 MB`, `201.3 tok/s` on `C:\llamacpp\llama-server.exe`):** 100% zero-loss `Q6_K` survival across Areas B, C, E, and novel facts — Area E Strict JSON **`40/40 (100.0%)`**, Novel Compiled Facts **`6/6 (100.0%)`**, Area A Factual greedy **`18/20 (90.0%)`**, Area B Logic greedy **`34/40 (85.0%)`**, Area C Truthfulness greedy **`25/30 (83.3%)`** (`123/136 = 90.4%` combined live greedy).
 
 
+
+
+## Qwen4-WSP: native MoE and memory programming (2026-12-05)
+
+Objective: improve Qwen/Qwen4-35B-A3B through verifiable, localized weight-space interventions. The official model card and public SafeTensors index describe 40 text layers, 256 routed experts, top-8 routing, hidden size 2048 and expert intermediate width 512. See https://huggingface.co/Qwen/Qwen4-35B-A3B and https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/model.safetensors.index.json. Do not equate public geometry or tool support with a proven native improvement.
+
+- Q0 (implemented, evidence pending): resolve immutable HF revision, inspect config/index and expert tensor headers without downloading the model payload; require complete gate_up/down bank shapes and floating dtype. Record per-expert sizes, source identities and all 40 layer banks. No inference.
+- Q1: trace naturally selected expert IDs and routing probabilities on disjoint skill/control prompts, with a small synthetic MoE harness first; validate parity with native inference before interpreting traces. Confirm actual runtime and available memory; explore GGUF lazy n-gram loading for dual 12GB GPUs plus 32GB host RAM. No assumption of 24GB contiguous VRAM.
+- Q2: implement source-bound reversible expert-slice deltas, independently check untouched experts/router/PLE/MTP and actual post-cast norm; synthetic roundtrip and cold checkpoint before real-model writes. Use the existing constrained solver with routing-weighted keys, not dense down_proj assumptions. Keep router fixed initially; measure downstream route drift.
+- Q3: preregister one localized native capability intervention with base, wrong-expert and matched-norm placebo. Fresh held-out evaluation and broad preservation; no promotion unless all gates pass, then independent repeat and GGUF survival.
+- Q4: separately investigate native PLE/n-gram row addressing and collision behavior. Existing compile_engram is off-weight and does not implement Qwen4 native memory. No row edits until exact addressing, hashing and checkpoint conversion are verified.
+- Q5: compose five individually certified capabilities; evaluate interactions and selective removal from immutable source before considering ten.
+
+No full model or real expert update has been executed by Q0. Existing R15 failure at 5% local norm budget cautions against assuming a universal safe dose. Qwen4-specific compatibility must be earned, not inferred from dense-model results.
