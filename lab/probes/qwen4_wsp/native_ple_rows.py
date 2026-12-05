@@ -1,6 +1,5 @@
 """Q1d: native PLE row-address parity and selective actual row retrieval."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -108,6 +107,8 @@ def main():
         def lookup(row):
             if row not in cache:
                 shard,local = mapping.locate(row)
+                if reader.bytes+width*2>1024*1024:
+                    raise ValueError("fixed PLE row payload budget exceeded")
                 cache[row] = reader.fetch(shard_names[shard],row=local)
                 addresses[row] = dict(logical_shard=shard,local_row=local,
                                       source=reader.records[-1])
@@ -149,6 +150,7 @@ def main():
                   checkpoint_hash_buffers={k:t.tolist() for k,t in tensors.items()},
                   full_table_loaded=False,weights_modified=False,
                   behavior_certified=False,
+                  prior_artifact_id=15928207462,prior_artifact_expected_zip_sha256=PRIOR_SHA,
                   provenance_note="Archived Q1c token IDs only; route reproducibility veto remains.")
     if not all(report["gates"].values()):
         report["verdict"]="NOT_SUPPORTED"
