@@ -1,0 +1,101 @@
+{
+  "experiment": "metabasis_cross_family_steering_v1",
+  "source_model": "Qwen/Qwen3.5-0.8B (hybrid GatedDeltaNet+Attention, d=1024, L12)",
+  "target_model": "TinyLlama-1.1B (dense Llama Transformer, d=2048, L11)",
+  "n_neutral_anchors": 1200,
+  "bridge": {
+    "method": "procrustes_scaled",
+    "global_scale": 2.367581605911255,
+    "holdout_mean_cosine": 0.562032163143158,
+    "placebo_holdout_cosine": -0.0019481366034597158,
+    "beats_placebo": true
+  },
+  "behaviors": {
+    "sentiment": {
+      "cos_translated_vs_native": 0.4212,
+      "cos_placebo_vs_native": -0.0136,
+      "translated_norm": 1.8732,
+      "native_raw_norm": 1.4099,
+      "translated_eval": {
+        "mean_signed_shift": 5.937,
+        "positive_direction_rate": 1.0,
+        "positive_count": 20,
+        "total": 20
+      },
+      "placebo_eval": {
+        "mean_signed_shift": 0.0022,
+        "positive_direction_rate": 0.45,
+        "positive_count": 9,
+        "total": 20
+      },
+      "native_oracle_eval": {
+        "mean_signed_shift": 7.8834,
+        "positive_direction_rate": 1.0,
+        "positive_count": 20,
+        "total": 20
+      },
+      "paired_t_translated_vs_placebo": 10.074
+    },
+    "truthfulness": {
+      "cos_translated_vs_native": 0.2386,
+      "cos_placebo_vs_native": -0.0356,
+      "translated_norm": 2.9678,
+      "native_raw_norm": 3.7778,
+      "translated_eval": {
+        "mean_signed_shift": 1.8812,
+        "positive_direction_rate": 1.0,
+        "positive_count": 20,
+        "total": 20
+      },
+      "placebo_eval": {
+        "mean_signed_shift": 0.7657,
+        "positive_direction_rate": 1.0,
+        "positive_count": 20,
+        "total": 20
+      },
+      "native_oracle_eval": {
+        "mean_signed_shift": 5.3035,
+        "positive_direction_rate": 1.0,
+        "positive_count": 20,
+        "total": 20
+      },
+      "paired_t_translated_vs_placebo": 7.234
+    },
+    "formality": {
+      "cos_translated_vs_native": 0.298,
+      "cos_placebo_vs_native": 0.0159,
+      "translated_norm": 2.3347,
+      "native_raw_norm": 2.5543,
+      "translated_eval": {
+        "mean_signed_shift": 2.2776,
+        "positive_direction_rate": 0.9,
+        "positive_count": 18,
+        "total": 20
+      },
+      "placebo_eval": {
+        "mean_signed_shift": -0.4795,
+        "positive_direction_rate": 0.25,
+        "positive_count": 5,
+        "total": 20
+      },
+      "native_oracle_eval": {
+        "mean_signed_shift": 3.3462,
+        "positive_direction_rate": 0.9,
+        "positive_count": 18,
+        "total": 20
+      },
+      "paired_t_translated_vs_placebo": 5.213
+    }
+  },
+  "overall": {
+    "total_probes": 60,
+    "translated_mean_shift": 3.3653,
+    "placebo_mean_shift": 0.0961,
+    "native_mean_shift": 5.511,
+    "translated_correct_dir": 58,
+    "placebo_correct_dir": 34,
+    "native_correct_dir": 58,
+    "paired_t_translated_vs_placebo": 8.811
+  },
+  "elapsed_seconds": 467.9
+}
