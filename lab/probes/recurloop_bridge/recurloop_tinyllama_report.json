@@ -1,0 +1,74 @@
+{
+  "experiment": "recurloop_dual_rms_tinyllama_v1",
+  "model": "TinyLlama-1.1B (zero-gradient inference loop L8..L13 x2)",
+  "loop_block": [
+    8,
+    13
+  ],
+  "n_fit_tokens": 1200,
+  "bridges": {
+    "vertical": {
+      "method": "procrustes_scaled",
+      "holdout_mean_cosine": 0.7291904091835022,
+      "placebo_holdout_cosine": -0.0035660008434206247,
+      "global_scale": 0.9808538556098938
+    },
+    "horizontal": {
+      "method": "procrustes_scaled",
+      "holdout_mean_cosine": 0.3753032982349396,
+      "placebo_holdout_cosine": -0.002555755665525794,
+      "global_scale": 0.11372225731611252
+    }
+  },
+  "arms": {
+    "base": {
+      "wikitext2_ppl": 20.202,
+      "reasoning_hits": 25,
+      "reasoning_total": 40,
+      "reasoning_acc": 0.625,
+      "reasoning_mean_margin": 0.2263,
+      "ppl_ratio_vs_base": 1.0
+    },
+    "raw_vertical_a15": {
+      "wikitext2_ppl": 20.5354,
+      "reasoning_hits": 25,
+      "reasoning_total": 40,
+      "reasoning_acc": 0.625,
+      "reasoning_mean_margin": 0.2655,
+      "ppl_ratio_vs_base": 1.0165
+    },
+    "vertical_rms_a15": {
+      "wikitext2_ppl": 20.202,
+      "reasoning_hits": 23,
+      "reasoning_total": 40,
+      "reasoning_acc": 0.575,
+      "reasoning_mean_margin": 0.199,
+      "ppl_ratio_vs_base": 1.0
+    },
+    "recurloop_dual_rms_a15": {
+      "wikitext2_ppl": 20.1313,
+      "reasoning_hits": 25,
+      "reasoning_total": 40,
+      "reasoning_acc": 0.625,
+      "reasoning_mean_margin": 0.249,
+      "ppl_ratio_vs_base": 0.9965
+    },
+    "recurloop_dual_entropy_a15": {
+      "wikitext2_ppl": 20.1356,
+      "reasoning_hits": 25,
+      "reasoning_total": 40,
+      "reasoning_acc": 0.625,
+      "reasoning_mean_margin": 0.1939,
+      "ppl_ratio_vs_base": 0.9967
+    },
+    "placebo_dual_rms_a15": {
+      "wikitext2_ppl": 24.2339,
+      "reasoning_hits": 24,
+      "reasoning_total": 40,
+      "reasoning_acc": 0.6,
+      "reasoning_mean_margin": 0.1434,
+      "ppl_ratio_vs_base": 1.1996
+    }
+  },
+  "elapsed_seconds": 314.24
+}
