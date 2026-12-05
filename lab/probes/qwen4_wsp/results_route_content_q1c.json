@@ -1,0 +1,122 @@
+{
+  "verdict": "INVALID_REFERENCE",
+  "evidence": {
+    "q1b": {
+      "run_id": 47497340815,
+      "artifact_id": 15922403644,
+      "sha256": "fadb85e072d9f13b17853270d18333f78cbab6a40bece85c7846473a5de3d5cd"
+    },
+    "q1c": {
+      "run_id": 47510065464,
+      "artifact_id": 15928207462,
+      "sha256": "1aeb9c3d2f3e05d61c74e17e4de258b8cbdc640ed62afb7190652ec6cced3dfd"
+    },
+    "method": "offline comparison of both downloaded zip archives; SHA256 verified"
+  },
+  "gates": {
+    "all_routes": true,
+    "reference_exact": false,
+    "router_replay": true,
+    "prefix_parity": true,
+    "bounded_transfer": true
+  },
+  "historical_replay": {
+    "source_tensor_records_exact": 106,
+    "source_tensor_records_total": 106,
+    "token_ids_exact_prompts": 24,
+    "exact_prompts": 14,
+    "prompts": 24,
+    "ordered_expert_ids_exact_positions": 254,
+    "weight_slots_exact_positions": 252,
+    "joint_exact_positions": 248,
+    "total_positions": 258,
+    "final_positions_exact": 24,
+    "maximum_expert_indexed_mass_l1": 0.18359375,
+    "mismatches": [
+      [
+        "arithmetic-1",
+        8,
+        0.005859375
+      ],
+      [
+        "arithmetic-3",
+        9,
+        0.130859375
+      ],
+      [
+        "arithmetic-4",
+        11,
+        0.00390625
+      ],
+      [
+        "arithmetic-5",
+        4,
+        0.00732421875
+      ],
+      [
+        "code-0",
+        9,
+        0.0029296875
+      ],
+      [
+        "code-1",
+        5,
+        0.18359375
+      ],
+      [
+        "code-5",
+        6,
+        0.11962890625
+      ],
+      [
+        "prose-0",
+        7,
+        0.0029296875
+      ],
+      [
+        "prose-1",
+        5,
+        0.17578125
+      ],
+      [
+        "prose-4",
+        4,
+        0.00634765625
+      ]
+    ]
+  },
+  "same_run_exploratory_only": {
+    "common_prefix_pairs_exact": 48,
+    "validation": {
+      "paired_suffix_l1": {
+        "answer_response": 0.260986328125,
+        "answer_none": 1.6111857096354167,
+        "response_none": 1.55645751953125
+      },
+      "cross_category_l1": {
+        "answer": 0.18311564127604166,
+        "response": 0.243865966796875,
+        "none": 0.7501627604166666
+      },
+      "expert_90_222_mass": {
+        "answer": {
+          "arithmetic": 0.639404296875,
+          "code": 0.648193359375,
+          "prose": 0.6064453125
+        },
+        "response": {
+          "arithmetic": 0.554931640625,
+          "code": 0.58203125,
+          "prose": 0.53857421875
+        },
+        "none": {
+          "arithmetic": 0.03125,
+          "code": 0,
+          "prose": 0
+        }
+      }
+    }
+  },
+  "interpretation": "Exact reference veto retained; identical observed tensor records and tokens do not establish numerical reproducibility across runners. Differences are internal; all final-token routes replay exactly. Same-run descriptive metrics show suffix sensitivity, not causal specialization. Do not select experts 90/222 solely by final-token mass.",
+  "behavior_certified": false
+}
