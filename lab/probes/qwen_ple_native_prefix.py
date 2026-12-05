@@ -183,6 +183,7 @@ def run(args,result):
         raise ValueError("patch or placebo norm gate failed")
     result["placebo"]={"norm_ratio":ratio,"cosine":cosine}
     cache={}
+    directed_state=None
     for prompt in PROMPTS:
         trace=traces[prompt]
         ids=torch.tensor([[x["token"] for x in trace]],dtype=torch.long)
@@ -227,6 +228,16 @@ def run(args,result):
         for label,x in (("placebo",random),("wsp",wsp)):
             row["arms"][label]={k:stats(x[k],base[k]) for k in ("ple","hidden","logits","weights")}
             row["arms"][label]["topk_changed_tokens"]=int((x["ids"]!=base["ids"]).any(dim=-1).sum())
+        if args.directed:
+            from lab.probes.qwen_ple_directed import fit,evaluate
+            if prompt==PROMPTS[0]:
+                if not hit or not row["restored_exact"] or row["arms"]["wsp"]["ple"]["relative_l2"]<1e-5 or row["arms"]["wsp"]["logits"]["relative_l2"]<1e-5:
+                    raise ValueError("native target causal prerequisite failed")
+                directed_state=fit(arm,base,old,sorted(edited))
+                result["directed_fit"]={k:v for k,v in directed_state.items() if k not in ("edit","placebos")}
+            if directed_state["status"]=="compiled":
+                row["directed"]=evaluate(arm,base,directed_state)
+                print("DIRECTED_ROUTING",prompt,json.dumps(row["directed"]),flush=True)
         result["prompts"][prompt]=row
         result["range_bytes_charged"]=budget.used
         result["experts_loaded"]=len(expert.cache)
@@ -243,12 +254,31 @@ def run(args,result):
     result.update(gates=gates,status="prefix_causal_supported" if all(gates.values()) else "not_supported")
     if not all(gates.values()):
         raise RuntimeError("native prefix causal gate failed")
+    if args.directed:
+        if directed_state["status"]!="compiled":
+            result["directed_verdict"]="no_candidate"
+            return
+        a,b,c=(rows[p]["directed"] for p in PROMPTS)
+        checks={"discovery_expert_enters_top8":not a["baseline_selected"] and a["edit_selected"],
+                "discovery_margin_gain_ge_0_015625":a["gain"]>=0.015625,
+                "discovery_beats_all_placebos":a["beats_all_placebos"],
+                "paraphrase_positive_gain":b["gain"]>0,
+                "paraphrase_beats_all_placebos":b["beats_all_placebos"],
+                "negative_all_arms_exact":c["all_arms_exact"],
+                "all_restored_exact":all(x["restored_exact"] for x in (a,b,c))}
+        result["directed_gates"]=checks
+        result["directed_verdict"]="directed_routing_supported" if all(checks.values()) else "not_supported"
+        if all(checks.values()):
+            result["directed_patch"]=[{"address":a,"tensor":edited[a]["tensor"],"row":edited[a]["row"],
+                "replacement_bf16_as_float":x.float().tolist(),
+                "source_sha256":edited[a]["source_sha256"]} for a,x in sorted(directed_state["edit"].items())]
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--patch",type=Path,default=Path("qwen_ple_patch.json"))
     parser.add_argument("--addresses",type=Path,default=Path("qwen_ple_patch.addresses.json"))
     parser.add_argument("--out",type=Path,default=Path("qwen_ple_native_prefix.json"))
+    parser.add_argument("--directed",action="store_true")
     args=parser.parse_args()
     torch.set_num_threads(4)
     result={"status":"incomplete","scope":"actual layer 0 and layer 1 through native router only; no full-model behavior or knowledge claim"}

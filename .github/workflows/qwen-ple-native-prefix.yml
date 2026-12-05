@@ -5,6 +5,7 @@ on:
       - 'experiment/qwen4-vs-qwen38'
     paths:
       - 'lab/probes/qwen_ple_native_prefix.py'
+      - 'lab/probes/qwen_ple_directed.py'
       - '.github/workflows/qwen-ple-native-prefix.yml'
   workflow_dispatch:
 permissions:
@@ -27,7 +28,8 @@ jobs:
           pip install huggingface_hub==2.4.0 requests safetensors==0.8.0 numpy==2.4.6 gguf tokenizers
           pip install "transformers @ git+https://github.com/huggingface/transformers.git@08641c5b43aff7e606734299c606e3a62171bc5f"
       - run: python -m lab.probes.qwen_ple_compile --out qwen_ple_patch.json
-      - run: python -u -m lab.probes.qwen_ple_native_prefix
+      - run: python -m lab.probes.qwen_ple_directed
+      - run: python -u -m lab.probes.qwen_ple_native_prefix --directed
       - uses: actions/upload-artifact@v4
         if: always()
         with:
