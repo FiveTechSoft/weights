@@ -260,6 +260,82 @@ def _hidden_size_of(model) -> int:
     return int(_layers_of(model)[0].mlp.down_proj.out_features)
 
 
+TARGET_MODULE_ALIASES: dict[str, tuple[tuple[str, ...], str]] = {
+    "mlp.down_proj": (
+        ("mlp.down_proj",),
+        "blk.{l}.ffn_down.weight",
+    ),
+    "shexp": (
+        ("mlp.shared_expert.down_proj", "mlp.shared_experts.down_proj", "mlp.shexp.down_proj"),
+        "blk.{l}.ffn_down_shexp.weight",
+    ),
+    "ple_value": (
+        ("ple_value", "ple.value_proj", "ple.ple_value", "per_layer_projection"),
+        "blk.{l}.ple_value.weight",
+    ),
+    "hc_ffn": (
+        ("hc_ffn_up", "hc_ffn.up_proj", "hc_ffn_down_inject"),
+        "blk.{l}.hc_ffn_up.weight",
+    ),
+    "hc_attn": (
+        ("hc_attn_up", "hc_attn.up_proj", "hc_attn_down_inject"),
+        "blk.{l}.hc_attn_up.weight",
+    ),
+}
+
+
+def _resolve_dotted_attr(obj: Any, dotted: str) -> Any:
+    cur = obj
+    for part in dotted.split("."):
+        if not hasattr(cur, part):
+            return None
+        cur = getattr(cur, part)
+    return cur
+
+
+def resolve_target_module(layer_mod: Any, target_module: str = "mlp.down_proj") -> tuple[Any, str]:
+    """Resolve a target linear projection inside a transformer layer.
+
+    Supports canonical aliases (`mlp.down_proj`, `shexp`, `ple_value`, `hc_ffn`, `hc_attn`)
+    as well as explicit dotted attribute paths (e.g. `mlp.shared_expert.down_proj`).
+    Returns `(submodule, canonical_hf_subpath)`.
+    """
+    spec = (target_module or "mlp.down_proj").strip()
+    if not spec:
+        raise ValueError("target_module must be non-empty")
+    candidates = list(TARGET_MODULE_ALIASES[spec][0]) if spec in TARGET_MODULE_ALIASES else [spec]
+    for cand in candidates:
+        sub = _resolve_dotted_attr(layer_mod, cand)
+        if sub is not None and hasattr(sub, "weight") and getattr(sub, "weight") is not None:
+            w = sub.weight
+            if getattr(w, "ndim", 0) != 2:
+                raise ValueError(f"target_module {spec!r} resolved to {cand!r} with non-2D weight shape {tuple(w.shape)}")
+            return sub, cand
+    raise ValueError(
+        f"target_module {spec!r} not found in layer (tried: {', '.join(candidates)})"
+    )
+
+
+def gguf_tensor_name_for_target(layer_idx: int, target_module: str = "mlp.down_proj") -> str:
+    """Map `(layer_idx, target_module)` to its corresponding GGUF tensor name."""
+    spec = (target_module or "mlp.down_proj").strip()
+    if spec in TARGET_MODULE_ALIASES:
+        return TARGET_MODULE_ALIASES[spec][1].format(l=layer_idx)
+    if "{l}" in spec:
+        return spec.format(l=layer_idx)
+    if spec.startswith("blk."):
+        return spec
+    if "shared_expert" in spec or "shexp" in spec:
+        return f"blk.{layer_idx}.ffn_down_shexp.weight"
+    if "ple_value" in spec or "per_layer_projection" in spec:
+        return f"blk.{layer_idx}.ple_value.weight"
+    if "hc_ffn" in spec:
+        return f"blk.{layer_idx}.hc_ffn_up.weight"
+    if "hc_attn" in spec:
+        return f"blk.{layer_idx}.hc_attn_up.weight"
+    return f"blk.{layer_idx}.ffn_down.weight"
+
+
 def _encode_gguf_tensor_bytes(t, updated: Any) -> bytes:
     """Encode float32 array `updated` back into the exact GGUF tensor type of `t`."""
     import gguf
@@ -457,6 +533,7 @@ def compile_knowledge_hf(
     include_placebo: bool = True,
     export_target_vectors: bool = False,
     diagnose_fit_feasibility: bool = False,
+    target_module: str = "mlp.down_proj",
 ) -> dict:
     """Compile single- or multi-token factual associations into mid-early SwiGLU down_proj layers
     using exact null-space projection (P_null), optional sequential batches with cumulative P_null,
@@ -656,23 +733,30 @@ def compile_knowledge_hf(
         return kept / len(ok), kept, len(ok)
 
     model_layers = _layers_of(model)
-    base_weights = {l: model_layers[l].mlp.down_proj.weight.detach().clone() for l in edit_layers}
+    target_mods = {}
+    target_subpaths: dict[int, str] = {}
+    for l in edit_layers:
+        sub_mod, sub_path = resolve_target_module(model_layers[l], target_module)
+        target_mods[l] = sub_mod
+        target_subpaths[l] = sub_path
+    base_weights = {l: target_mods[l].weight.detach().clone() for l in edit_layers}
     base_res = _evaluate(model)
 
     # 1. Build initial P_null per layer via thin SVD on preservation corpus
-    d_ff = model_layers[edit_layers[0]].mlp.down_proj.in_features
     samples = {l: [] for l in edit_layers}
     p_samples = {l: [] for l in edit_layers}
     hooks = []
     for l in edit_layers:
-        def _mk(layer_idx):
+        d_in_l = int(target_mods[l].weight.shape[1])
+
+        def _mk(layer_idx, d_in_layer):
             def _hk(_mod, args):
-                x = args[0].detach().cpu().reshape(-1, d_ff)
+                x = args[0].detach().cpu().reshape(-1, d_in_layer)
                 samples[layer_idx].append(x)
                 if len(p_samples[layer_idx]) < 20:
                     p_samples[layer_idx].append(x[-1])
             return _hk
-        hooks.append(model_layers[l].mlp.down_proj.register_forward_pre_hook(_mk(l)))
+        hooks.append(target_mods[l].register_forward_pre_hook(_mk(l, d_in_l)))
     try:
         with torch.no_grad():
             for text in c0_corpus:
@@ -817,7 +901,7 @@ def compile_knowledge_hf(
                 K_cols, R_cols = [], []
                 for item_i, (fid, ids, pos) in enumerate(items):
                     k_cap, h_cap = [], []
-                    hk_k = model_layers[l].mlp.down_proj.register_forward_pre_hook(
+                    hk_k = target_mods[l].register_forward_pre_hook(
                         lambda _m, a, _c=k_cap: _c.append(a[0][0, pos].detach().double())
                     )
                     hk_h = model_layers[target_layer].register_forward_hook(
@@ -831,7 +915,7 @@ def compile_knowledge_hf(
                 K = torch.stack(K_cols, dim=1)
                 R = torch.stack(R_cols, dim=1)
                 batch_keys_per_layer[l] = K.detach().cpu()
-                W = model_layers[l].mlp.down_proj.weight
+                W = target_mods[l].weight
                 if diagnose_fit_feasibility:
                     from engine.knowledge_feasibility import fit_feasibility
                     weight_norm = float(W.detach().double().norm())
@@ -891,10 +975,12 @@ def compile_knowledge_hf(
     deltas_sha = hashlib.sha256(deltas_sf_p.read_bytes()).hexdigest()
     tensor_prefix = "model.language_model.layers" if hasattr(model.model, "language_model") else "model.layers"
     deltas_manifest = {
-        "version": "1.0",
+        "version": "1.1" if target_module != "mlp.down_proj" else "1.0",
         "base_model": str(model_path),
         "base_sha256": base_sha256,
         "tensor_prefix": tensor_prefix,
+        "target_module": target_module,
+        "target_subpaths": {str(l): target_subpaths[l] for l in edit_layers},
         "layers": edit_layers,
         "deltas_file": deltas_sf_p.name,
         "deltas_sha256": deltas_sha,
@@ -938,15 +1024,18 @@ def compile_knowledge_hf(
 
     if base_gguf:
         merged_dst = out_p / "merged-Q6_K.gguf"
-        compiled_merge = merge_deltas_q6k(base_gguf, applied_dWs, merged_dst)
+        deltas_by_name = {gguf_tensor_name_for_target(l, target_module): dw for l, dw in applied_dWs.items()}
+        compiled_merge = merge_deltas_gguf(base_gguf, deltas_by_name, merged_dst)
         gguf_export = {
             "base_gguf": str(base_gguf),
             "merged_gguf": str(merged_dst),
+            "target_module": target_module,
             "compiled_layers": compiled_merge,
         }
         if include_placebo:
             pl_dst = out_p / "placebo_merged-Q6_K.gguf"
-            pl_merge = merge_deltas_q6k(base_gguf, placebo_dWs, pl_dst)
+            pl_by_name = {gguf_tensor_name_for_target(l, target_module): dw for l, dw in placebo_dWs.items()}
+            pl_merge = merge_deltas_gguf(base_gguf, pl_by_name, pl_dst)
             gguf_export["placebo_merged_gguf"] = str(pl_dst)
             gguf_export["placebo_layers"] = pl_merge
 
@@ -956,8 +1045,8 @@ def compile_knowledge_hf(
         model.to(dev)
         with torch.no_grad():
             for l, w0 in base_weights.items():
-                model_layers[l].mlp.down_proj.weight.copy_(w0)
-                model_layers[l].mlp.down_proj.weight.add_(placebo_dWs[l].to(dev))
+                target_mods[l].weight.copy_(w0)
+                target_mods[l].weight.add_(placebo_dWs[l].to(dev))
         placebo_res = _evaluate(model)
 
     sr_r, sr_k, sr_n = _pres_ratio(base_res["same_rel_hits"], eval_res["same_rel_hits"])
@@ -989,6 +1078,8 @@ def compile_knowledge_hf(
         "model": str(model_path),
         "out_model": str(model_out),
         "layers": edit_layers,
+        "target_module": target_module,
+        "target_subpaths": {str(l): target_subpaths[l] for l in edit_layers},
         "dtype": dtype,
         "n_facts": len(facts),
         "batch_size": bs,
@@ -1101,9 +1192,13 @@ def _apply_knowledge_delta_signed(
         raise ValueError(f"{operation}: delta file changed during load")
 
     # Reconstruct combined per-layer signed delta in float64
+    subpaths = manifest.get("target_subpaths") or {}
     target_names: dict[str, torch.Tensor] = {}
     for l in layers:
-        tname = f"{prefix}.{l}.mlp.down_proj.weight"
+        subpath = str(subpaths.get(str(l), "mlp.down_proj")).strip()
+        if not subpath or "/" in subpath or "\\" in subpath or ".." in subpath:
+            raise ValueError(f"{operation}: invalid target subpath {subpath!r} for layer {l}")
+        tname = f"{prefix}.{l}.{subpath}.weight"
         acc = None
         for bid in selected:
             R = delta_tensors[f"{bid}.l{l}.R"]

@@ -996,6 +996,7 @@ def _op_compile_knowledge(ctx, op, positional, named, res):
         verify_cold_reload=str(named.get('verify_cold_reload', 'true')).lower() not in ('0', 'false', 'no'),
         include_placebo=str(named.get('include_placebo', 'true')).lower() not in ('0', 'false', 'no'),
         diagnose_fit_feasibility=diagnose in ('1', 'true', 'yes'),
+        target_module=str(named.get('target_module', 'mlp.down_proj')),
     )
     res['execution_state'] = 'executed'
 
@@ -1282,6 +1283,36 @@ def _op_arch_diff(ctx, op, positional, named, res):
         else:
             out_p.write_text(json.dumps(rep, indent=2), encoding='utf-8')
             out_p.with_suffix('.md').write_text(ad.render_markdown(rep), encoding='utf-8')
+        res['result']['output'] = str(out_p)
+    res['execution_state'] = 'executed'
+
+
+def _op_route_inspect(ctx, op, positional, named, res):
+    from engine import route_inspect as ri
+    model_spec = str(named.get('model') or '')
+    if not model_spec:
+        raise ValueError('route_inspect needs model=<gguf or safetensors path>')
+    m_p = Path(model_spec) if Path(model_spec).exists() else (ROOT / model_spec)
+    layers_arg = named.get('layers')
+    layers = [int(x.strip()) for x in str(layers_arg).split(',') if x.strip()] if layers_arg else None
+    rep = ri.inspect_routing(m_p, layers=layers)
+    res['result'] = {
+        'model': rep['model'],
+        'format': rep['format'],
+        'shards': rep['shards'],
+        'n_layers': rep['n_layers'],
+        'summary': rep['summary'],
+        'recommended_compile_targets': rep['recommended_compile_targets'],
+    }
+    if named.get('out'):
+        out_p = check_report_path(named['out'], [m_p])
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        if out_p.suffix.lower() == '.md':
+            out_p.write_text(ri.render_route_inspect_markdown(rep), encoding='utf-8')
+            out_p.with_suffix('.json').write_text(json.dumps(rep, indent=2), encoding='utf-8')
+        else:
+            out_p.write_text(json.dumps(rep, indent=2), encoding='utf-8')
+            out_p.with_suffix('.md').write_text(ri.render_route_inspect_markdown(rep), encoding='utf-8')
         res['result']['output'] = str(out_p)
     res['execution_state'] = 'executed'
 
@@ -2706,6 +2737,7 @@ OP_HANDLERS = {
     'commit_manifest': _op_rollback_last_list_patches_commit_manifest,
     'model_report': _op_model_report,
     'arch_diff': _op_arch_diff,
+    'route_inspect': _op_route_inspect,
     'adapter_report': _op_adapter_report,
     'evaluate_benchmark': _op_evaluate_benchmark,
     'bench_run': _op_bench_run,

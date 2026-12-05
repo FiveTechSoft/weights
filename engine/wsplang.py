@@ -60,6 +60,7 @@ OPS_ALLOWED = {
     # Studying improved models (engine/weight_diff.py, engine/bench_runner.py); none writes weights
     "delta_stats", "delta_signature", "delta_compare", "evaluate_benchmark", "model_report",
     "arch_diff",  # cross-architecture multi-shard GGUF/SafeTensors structural diff (engine/arch_diff.py)
+    "route_inspect",  # static MoE router, Hyper-Connections, PLE & QSA indexer inspector (engine/route_inspect.py)
     "adapter_report",  # what a PEFT LoRA adapter changes, from its factors alone + base row blocks (engine/adapter_report.py)
     "quantize",  # extreme quantisation through llama-quantize / llama-imatrix, with a provenance manifest (engine/quantize_op.py)
     "delta_to_lora",  # a fine-tune's change as a LoRA adapter beside the models (engine/lora_export.py)
@@ -178,13 +179,14 @@ STEP_ARG_SCHEMAS = {
     "model_report": {"required": {"model", "out"}, "allowed": {
         "base", "card", "model", "nonweights", "out", "rows", "transfer", "transfer_rows"}},
     "arch_diff": {"required": {"a", "b"}, "allowed": {"a", "b", "out"}},
+    "route_inspect": {"required": {"model"}, "allowed": {"model", "layers", "out"}},
     "adapter_report": {"required": {"adapter", "out"}, "allowed": {"adapter", "base", "out", "rows", "workers"}},
     "ternary_survival": {"required": {"base", "delta"}, "allowed": {
         "base", "delta", "layers", "mode", "name", "out", "rule", "scales"}},
     "compile_knowledge": {"required": {"model", "spec", "out"}, "allowed": {
         "base_gguf", "batch_size", "bidirectional", "cumulative_nullspace", "device", "dtype", "diagnose_fit_feasibility",
         "include_placebo", "lam", "layers", "lr", "margin_weight", "max_preserve_frac",
-        "model", "out", "seed", "spec", "steps", "variance_keep", "verify_cold_reload"}},
+        "model", "out", "seed", "spec", "steps", "target_module", "variance_keep", "verify_cold_reload"}},
     "apply_knowledge_delta": {"required": {"model", "delta", "out"}, "allowed": {
         "batches", "delta", "model", "out"}},
     "uncompile_knowledge": {"required": {"model", "delta", "out"}, "allowed": {
@@ -363,7 +365,8 @@ READ_ONLY_OPS = {
     "architectural_drift", "drift_profile", "spectral_delta", "semantic_delta", "ssm_dynamics_diff",
     "assert_behavioral_drift", "vicreg_preserve",
     "delta_stats", "delta_signature", "delta_compare", "evaluate_benchmark", "model_report",
-    "arch_diff",  # cross-architecture multi-shard GGUF/SafeTensors structural diff (engine/arch_diff.py)  # reports, never weights
+    "arch_diff",  # cross-architecture multi-shard GGUF/SafeTensors structural diff (engine/arch_diff.py)
+    "route_inspect",  # static MoE router, Hyper-Connections, PLE & QSA indexer inspector (engine/route_inspect.py)  # reports, never weights
     "adapter_report",  # markdown + json report of a PEFT adapter; never weights
     "delta_to_lora",  # writes a new adapter dir, never inside or over an input model
     "contrast_vector",  # writes a new control-vector GGUF (run-time steering), never weights
@@ -400,7 +403,7 @@ STUB_OPS = {"leace_erase", "surprise_fwp"}
 CORE_OPS = {
     # Verified inspection & diagnostics
     "diff", "compare", "delta_stats", "delta_signature", "delta_compare",
-    "model_report", "arch_diff", "adapter_report", "gate_matrix", "decompile",
+    "model_report", "arch_diff", "route_inspect", "adapter_report", "gate_matrix", "decompile",
     # Verified control-vector & knowledge compilation + reversible deltas
     "contrast_vector", "compile_control_vector", "compile_knowledge", "compile_engram",
     "apply_knowledge_delta", "uncompile_knowledge", "quantize", "delta_to_lora",
@@ -1129,6 +1132,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "evaluate_benchmark": "legacy endpoint benchmark evaluation report",
         "model_report": "structural and capability summary comparing model vs base",
         "arch_diff": "cross-architecture multi-shard GGUF/SafeTensors tensor-family structural diff",
+        "route_inspect": "static MoE router, Hyper-Connections stream balance, PLE & QSA indexer inspection",
         "adapter_report": "PEFT LoRA adapter factor attribution and norm summary",
         "quantize": "llama-quantize / llama-imatrix GGUF quantization with provenance manifest",
         "delta_to_lora": "truncated-SVD PEFT LoRA export of model minus base",
