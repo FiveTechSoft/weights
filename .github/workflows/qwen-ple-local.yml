@@ -1,0 +1,26 @@
+name: Qwen PLE local runner tests
+on:
+  push:
+    branches:
+      - 'experiment/qwen4-vs-qwen38'
+    paths:
+      - 'lab/probes/qwen_ple_local.py'
+      - 'lab/probes/qwen_ple_local_test.py'
+      - 'lab/probes/qwen_ple_causal.py'
+      - '.github/workflows/qwen-ple-local.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install tokenizers safetensors numpy gguf
+      - run: python -m lab.probes.qwen_ple_local_test
+      - run: python -m lab.probes.qwen_ple_causal --self-test
