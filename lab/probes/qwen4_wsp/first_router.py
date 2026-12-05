@@ -190,9 +190,36 @@ def main():
     skip = {k for k in state if k.startswith("mlp.experts.")}
     if skip!={"mlp.experts.gate_up_proj","mlp.experts.down_proj"}:
         raise ValueError("unexpected expert state layout")
-    tok_path = snapshot_download(MODEL,revision=REVISION,allow_patterns=[
-        "tokenizer.json","tokenizer_config.json","special_tokens_map.json","vocab.json","merges.txt","chat_template.jinja"])
-    tok = AutoTokenizer.from_pretrained(tok_path,local_files_only=True,trust_remote_code=False)
+    # Official standard tokenizer fallback for plain text (no custom code).
+    # If it was added after the original checkpoint revision, bind the newer
+    # metadata revision only after verifying unchanged config and weight index.
+    from huggingface_hub import HfApi
+    import re
+    api = HfApi()
+    tokenizer_revision = REVISION
+    required = {"tokenizer-compat/tokenizer.json","tokenizer-compat/tokenizer_config.json"}
+    files = set(api.list_repo_files(MODEL,revision=tokenizer_revision))
+    if not required.issubset(files):
+        tokenizer_revision = api.model_info(MODEL,revision="main").sha
+        if not isinstance(tokenizer_revision,str) or not re.fullmatch(r"[a-f0-9]{40}",tokenizer_revision):
+            raise ValueError("unresolved tokenizer revision")
+        files = set(api.list_repo_files(MODEL,revision=tokenizer_revision))
+        for filename,digest in (("config.json",CFG_SHA),("model.safetensors.index.json",INDEX_SHA)):
+            raw = Path(hf_hub_download(MODEL,filename,revision=tokenizer_revision)).read_bytes()
+            if hashlib.sha256(raw).hexdigest()!=digest:
+                raise ValueError("tokenizer revision changes checkpoint metadata")
+    if not required.issubset(files):
+        raise ValueError("official standard tokenizer files unavailable")
+    tok_path = snapshot_download(MODEL,revision=tokenizer_revision,allow_patterns=[
+        "tokenizer-compat/tokenizer.json","tokenizer-compat/tokenizer_config.json",
+        "tokenizer-compat/special_tokens_map.json","tokenizer-compat/vocab.json",
+        "tokenizer-compat/merges.txt"])
+    compat = Path(tok_path)/"tokenizer-compat"
+    tokenizer_identity = dict(revision=tokenizer_revision,kind="official tokenizer-compat",
+        files={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(compat.iterdir()) if p.is_file()},
+        reference_encoder_parity_verified=False)
+    dump(out/"tokenizer.json",tokenizer_identity)
+    tok = AutoTokenizer.from_pretrained(str(compat),local_files_only=True,trust_remote_code=False)
     rows,cache = [],{}
     parity,repeat = [],[]
     with requests.Session() as session:
@@ -230,7 +257,7 @@ def main():
                 print("Q4_ROUTE",category,i,len(tokens),ok,flush=True)
         dump(out/"source.json",dict(model=MODEL,revision=REVISION,config_sha256=CFG_SHA,
                                     index_sha256=INDEX_SHA,runtime_revision=RUNTIME_REVISION,
-                                    tensor_payload_bytes=reader.bytes,tensors=reader.records))
+                                    tokenizer=tokenizer_identity,tensor_payload_bytes=reader.bytes,tensors=reader.records))
         byte_count = reader.bytes
     ranking = {}
     for category in PROMPTS:
@@ -246,7 +273,7 @@ def main():
                  bounded_transfer=byte_count<=LIMIT)
     summary = dict(verdict="FIRST_ROUTER_CAPTURED" if all(gates.values()) else "NOT_SUPPORTED",
                    model=MODEL,revision=REVISION,runtime_revision=RUNTIME_REVISION,
-                   layer=0,prompts=len(rows),tokens=sum(len(r["tokens"]) for r in rows),
+                   tokenizer=tokenizer_identity,layer=0,prompts=len(rows),tokens=sum(len(r["tokens"]) for r in rows),
                    tensor_payload_bytes=byte_count,loaded_nonexpert_tensors=len(loaded),
                    embedding_rows=len(cache),ranking=ranking,gates=gates,
                    full_model_executed=False,behavior_certified=False,
