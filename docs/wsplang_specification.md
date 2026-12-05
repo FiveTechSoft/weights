@@ -175,6 +175,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `adapter_report` | read / report | this file |
 | `quantize` | writes weights | this file |
 | `require` | read / report | `engine/wsplang_require.py` |
+| `route_inspect` | read / report | `engine/route_inspect.py` |
 | `multi_layer_envelope` | writes weights | not documented yet (see `engine/wsplang.py`) |
 | `peek` | read / report | this file, `wsplang_0.2_spec.md` |
 | `permute_align` | writes weights | `wsplang_0.7_spec.md` |
