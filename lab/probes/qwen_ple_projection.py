@@ -5,7 +5,6 @@ No edits, no full model, no claim of causal or functional equivalence.
 import argparse
 import json
 from pathlib import Path
-import math
 import torch
 
 from engine import weight_diff as wd
@@ -44,12 +43,12 @@ def audit(repo, rev, budget):
     if len(offsets) != 16 or len(sizes) != 16 or len(set(shapes)) != 1:
         raise ValueError("unsupported PLE layout")
     rows, dim = shapes[0]
-    if offsets != [sum(sizes[:i]) for i in range(16)] or sum(sizes) != rows * 128:
+    if offsets != [sum(sizes[:i]) for i in range(16)] or not 0 <= rows * 128 - sum(sizes) < 1024:
         raise ValueError("inconsistent table address layout")
     width = 16 * dim
     wk = projection(reader, proj[0], width, 4)
     wv = projection(reader, proj[1], width, 1)
-    result = {"revision": rev, "width": width,
+    result = {"revision": rev, "width": width, "padding_rows": rows * 128 - sum(sizes),
               "key_weight_rms": rms(wk), "value_weight_rms": rms(wv),
               "key_row_norm_rms": rms(wk.norm(dim=1)),
               "value_row_norm_rms": rms(wv.norm(dim=1)),
