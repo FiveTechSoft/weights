@@ -65,7 +65,7 @@ def check(ids, eos, m, s, o):
     return trace
 
 def load_tokenizer():
-    url = f"https://huggingface.co/{REPO}/resolve/{REV}/tokenizer.json"
+    url = f"https://huggingface.co/{REPO}/resolve/{REV}/tokenizer-compat/tokenizer.json"
     with urllib.request.urlopen(url, timeout=60) as f:
         raw = f.read(64 * MIB + 1)
     if len(raw) > 64 * MIB:
@@ -93,6 +93,8 @@ def audit(out):
                 "Name the capital city of Germany.", "What is the capital of Telmavix?",
                 "Zavrenok is a fictional country.", "The population of Zavrenok is"]
     def encode(prompt):
+        if "<|" in prompt or "<think>" in prompt or "</think>" in prompt:
+            raise ValueError("control token text excluded from compatibility audit")
         ids = tokenizer.encode(prompt, add_special_tokens=False).ids
         return check(ids, eos, m, s, o)
     traces = {p: encode(p) for p in target + controls}
@@ -131,7 +133,8 @@ def audit(out):
               "train_unique_rows": len(train), "overlaps": overlaps,
               "distinct_context_hash_collisions": collisions, "sampled_real_rows": samples,
               "range_bytes_charged": budget.used,
-              "scope": "raw text without chat template; finite illustrative cohort; no behavior or edit"}
+              "tokenizer": "tokenizer-compat/tokenizer.json at pinned revision",
+              "scope": "ordinary raw text with compatibility tokenizer; no chat template or control token parity; finite cohort; no behavior or edit"}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k:result[k] for k in ("status", "train_unique_rows", "overlaps",
