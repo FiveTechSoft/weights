@@ -1,0 +1,35 @@
+name: Qwen4 real expert slice CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/expert_slice.py'
+      - 'tests/test_expert_slice.py'
+      - 'lab/probes/qwen4_wsp/native_slice.py'
+      - 'lab/probes/qwen4_wsp/NATIVE_SLICE_PLAN.md'
+      - '.github/workflows/qwen4-native-slice.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  slice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install huggingface_hub==2.4.0 requests safetensors==0.8.0 numpy==2.4.6 pytest
+      - run: python -m pytest -q tests/test_expert_slice.py tests/test_moe_routed_write.py
+      - run: python -u -m lab.probes.qwen4_wsp.native_slice --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen4-native-slice
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
