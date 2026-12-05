@@ -53,8 +53,8 @@ class LazyExperts(nn.Module):
                     raise ValueError("invalid expert slice")
                 self.cache[expert] = (gu,down)
             gu,down = self.cache[expert]
-            token, slot = torch.where(top_k_index == expert)
-            # One occurrence per token, identical token order to eager upstream.
+            slot, token = torch.where(top_k_index.T == expert)
+            # Match the upstream [expert, top-k slot, token] traversal.
             gate,up = F.linear(hidden_states[token],gu).chunk(2,dim=-1)
             y = F.linear(self.activation(gate)*up,down)
             out.index_add_(0,token,(y*top_k_weights[token,slot,None]).to(out.dtype))
