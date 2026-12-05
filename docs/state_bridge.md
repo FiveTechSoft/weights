@@ -87,7 +87,20 @@ Using `method="procrustes_scaled"` (semi-orthogonal Procrustes rotation `R` + gl
 
 - **Key mechanistic finding:** `procrustes_scaled` (`s·R`) outperforms `ridge` by **4.5× on exact top-1 recall (`45%` vs `10%`)** despite slightly lower cosine (`+0.6329` vs `+0.6732`), because Ridge shrinks projected norms toward the mean whereas orthogonal rotation + global scale preserves the exact norm geometry expected by TinyLlama's `L7` MLPs.
 
-## 6. Cross-Model Transfer Limits (Donor → TinyLlama)
+## 6. Cross-Family Steering Vector Translation (Metabasis: `Qwen3.5-0.8B` → `TinyLlama-1.1B`)
+
+Using the same `procrustes_scaled` (`T = s·R`) bridge fitted on **1,200 neutral WikiText-2 anchor clauses** (0% overlap with steering concepts; `holdout_cos = +0.5620` vs `placebo = -0.0019`, `global_scale = 2.3676`), we extracted 3 independent contrastive steering vectors **only in `Qwen3.5-0.8B` (`L12`, `d=1024`, hybrid `GatedDeltaNet`)**, translated them linearly via `v_B = v_A @ T^T` into `TinyLlama-1.1B` (`L11`, `d=2048`, dense Llama Transformer) with **zero target contrastive extraction**, and evaluated `N=60` held-out probes against a matched-L2-norm placebo and TinyLlama's native oracle steering vector (`lab/probes/metabasis_steering/run_cross_family_steering.py`, `metabasis_qwen35_to_tinyllama_report.json`):
+
+| Behavior (`N=20` held-out each) | Cosine vs Native (2048-D) | **Translated (`Qwen3.5 → TinyLlama`)** | Placebo (same L2 norm) | Native Oracle (`TinyLlama`) | Paired `t` (Trans vs Placebo) |
+|---|---:|---:|---:|---:|---:|
+| **Sentiment** | **`+0.4212`** (placebo `-0.0136`) | **`+5.937`** (`20/20`, `100%`) | `+0.002` (`9/20`, `45%`) | `+7.883` (`20/20`, `100%`) | **`t = +10.07`** |
+| **Truthfulness** | **`+0.2386`** (placebo `-0.0356`) | **`+1.881`** (`20/20`, `100%`) | `+0.766` (`20/20`, `100%`) | `+5.303` (`20/20`, `100%`) | **`t = +7.23`** |
+| **Formality** | **`+0.2980`** (placebo `+0.0159`) | **`+2.278`** (`18/20`, `90%`) | `-0.479` (`5/20`, `25%`) | `+3.346` (`18/20`, `90%`) | **`t = +5.21`** |
+| **Overall (`N=60`)** | — | **`+3.3653` (`58/60 = 96.7%`)** | `+0.0961` (`34/60 = 56.7%`) | `+5.5110` (`58/60 = 96.7%`) | **`t = +8.811`** |
+
+- **Result:** Translated steering vectors matched TinyLlama's native oracle on directional accuracy (`58/60 = 96.7%` vs `58/60 = 96.7%`), recovered **75.3%** of native steering amplitude on Sentiment and **68.1%** on Formality, and beat matched-L2-norm placebos at **`t = +8.811`**.
+
+## 7. Cross-Model Transfer Limits (Donor → TinyLlama)
 
 For cross-model transfer (e.g. `Qwen-9B` / `MiMo-9B` → `TinyLlama-1.1B`), a single static linear map cannot compress a 9B model's full knowledge into 1.1B parameters in one pass; practical amplification combines:
 1. **Behavioral/steering subspace transfer** (`rosetta_align` + `cross_project` + `compile_control_vector`),
