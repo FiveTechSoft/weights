@@ -170,6 +170,7 @@ def read_json(name,digest,out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--content-audit-prior",type=Path,default=None)
     args = parser.parse_args()
     out = args.out
     out.mkdir(parents=True,exist_ok=False)
@@ -235,30 +236,54 @@ def main():
                 t.is_meta for k,t in layer.state_dict().items() if k not in skip):
             raise ValueError("incomplete nonexpert state")
         print("Q4_PREFIX_LOADED",reader.bytes,len(loaded),flush=True)
+        variants = [("answer"," Answer:")]
+        if args.content_audit_prior is not None:
+            variants += [("response"," Response:"),("none","")]
         for category,prompts in PROMPTS.items():
             for i,prompt in enumerate(prompts):
-                text = prompt+" Answer:"
-                tokens = tok(text,add_special_tokens=False).input_ids
-                if not 1<=len(tokens)<=64:
-                    raise ValueError("invalid prompt length")
-                for token in set(tokens):
-                    if token not in cache:
-                        cache[token] = reader.fetch(PREFIX+"embed_tokens.weight",row=token)
-                embeddings = torch.stack([cache[t] for t in tokens]).unsqueeze(0)
-                data,ok = trace(layer,embeddings)
-                parity.append(ok)
-                if i==0:
-                    again,ok2 = trace(layer,embeddings)
-                    repeat.append(ok2 and all(torch.equal(data[k],again[k]) for k in data))
-                rows.append(dict(category=category,split="discovery" if i<4 else "validation",
-                                 prompt=text,tokens=tokens,ids=data["ids"].tolist(),
-                                 weights=data["weights"].float().tolist(),router_replay_exact=ok))
-                dump(out/"routes.json",rows)
-                print("Q4_ROUTE",category,i,len(tokens),ok,flush=True)
+                for variant,suffix in variants:
+                    text = prompt+suffix
+                    tokens = tok(text,add_special_tokens=False).input_ids
+                    if not 1<=len(tokens)<=64:
+                        raise ValueError("invalid prompt length")
+                    for token in set(tokens):
+                        if token not in cache:
+                            cache[token] = reader.fetch(PREFIX+"embed_tokens.weight",row=token)
+                    embeddings = torch.stack([cache[t] for t in tokens]).unsqueeze(0)
+                    data,ok = trace(layer,embeddings)
+                    parity.append(ok)
+                    if i==0 and variant=="answer":
+                        again,ok2 = trace(layer,embeddings)
+                        repeat.append(ok2 and all(torch.equal(data[k],again[k]) for k in data))
+                    row = dict(category=category,split="discovery" if i<4 else "validation",
+                               prompt=text,tokens=tokens,ids=data["ids"].tolist(),
+                               weights=data["weights"].float().tolist(),router_replay_exact=ok)
+                    if args.content_audit_prior is not None:
+                        row.update(prompt_id=f"{category}-{i}",variant=variant)
+                    rows.append(row)
+                    dump(out/"routes.json",rows)
+                    print("Q4_ROUTE",category,i,variant,len(tokens),ok,flush=True)
         dump(out/"source.json",dict(model=MODEL,revision=REVISION,config_sha256=CFG_SHA,
                                     index_sha256=INDEX_SHA,runtime_revision=RUNTIME_REVISION,
                                     tokenizer=tokenizer_identity,tensor_payload_bytes=reader.bytes,tensors=reader.records))
         byte_count = reader.bytes
+    if args.content_audit_prior is not None:
+        from lab.probes.qwen4_wsp.route_content import summarize
+        prior = args.content_audit_prior.resolve()
+        reference_source = json.loads((prior/"source.json").read_text())
+        if (reference_source["revision"]!=REVISION
+                or reference_source["runtime_revision"]!=RUNTIME_REVISION
+                or reference_source["index_sha256"]!=INDEX_SHA
+                or reference_source["tokenizer"]!=tokenizer_identity):
+            raise ValueError("Q1b source or tokenizer identity mismatch")
+        reference = json.loads((prior/"routes.json").read_text())
+        report = summarize(rows,reference,byte_count,LIMIT)
+        report.update(model=MODEL,revision=REVISION,runtime_revision=RUNTIME_REVISION,
+                      tokenizer=tokenizer_identity,full_model_executed=False,
+                      behavior_certified=False,causal_specialization_verified=False)
+        dump(out/"summary.json",report)
+        print(json.dumps(report,indent=2),flush=True)
+        return 0 if report["verdict"]=="DIAGNOSTIC_COMPLETE" else 1
     ranking = {}
     for category in PROMPTS:
         discovery,hits = aggregate(rows,"discovery",category)
