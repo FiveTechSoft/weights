@@ -2520,6 +2520,40 @@ def _op_evaluate_memory(ctx, op, positional, named, res):
     res["execution_state"] = "executed"
 
 
+def _op_compile_engram(ctx, op, positional, named, res):
+    from engine.engram import compile_engram_hf
+
+    model_arg = named.get("model")
+    spec_arg = named.get("spec")
+    out_arg = named.get("out")
+    if not (model_arg and spec_arg and out_arg):
+        res["status"] = "error"
+        res["error"] = "compile_engram requires model=<hf_dir>, spec=<JSON>, out=<dir>"
+        return False
+
+    def _as_bool(v, default=True):
+        if v is None:
+            return default
+        return str(v).strip().lower() not in ("0", "false", "no", "off")
+
+    res["result"] = compile_engram_hf(
+        str(_model_path(model_arg)),
+        str(_model_path(spec_arg)),
+        str(_model_path(out_arg)),
+        inject_layer=int(named.get("inject_layer", "2")),
+        steps=int(named.get("steps", "24")),
+        lr=float(named.get("lr", "0.15")),
+        gate_beta=float(named.get("gate_beta", "8.0")),
+        gate_tau=float(named.get("gate_tau", "0.2")),
+        seed=int(named.get("seed", "42")),
+        include_placebo=_as_bool(named.get("include_placebo"), True),
+        verify_cold_reload=_as_bool(named.get("verify_cold_reload"), True),
+        dry_run=bool(ctx.dry_run),
+    )
+    res["status"] = "ok"
+    return False
+
+
 def _op_state_bridge(ctx, op, positional, named, res):
     from engine.state_bridge import run_state_bridge
 
@@ -2652,6 +2686,7 @@ OP_HANDLERS = {
     'contrast_vector': _op_contrast_vector,
     'compile_control_vector': _op_compile_control_vector,
     'compile_knowledge': _op_compile_knowledge,
+    'compile_engram': _op_compile_engram,
     'apply_knowledge_delta': _op_knowledge_delta,
     'uncompile_knowledge': _op_knowledge_delta,
     'delta_to_lora': _op_delta_to_lora,

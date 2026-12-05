@@ -304,6 +304,110 @@ def project_k_states(
     return pred.reshape(int(k), d_model)
 
 
+def fit_residual_gate(
+    h_pos: torch.Tensor,
+    h_neg: torch.Tensor,
+    *,
+    reg_lambda: float = 0.1,
+    sharpness: float = 6.0,
+) -> Dict[str, Any]:
+    """Fit a Qwen4-style closed-form data-dependent residual gate ``g(h) = sigmoid(w @ h + b)``.
+
+    Uses ridge linear discriminant on positive (fire) vs negative (preserve) hidden states
+    so a state bridge or loop-bridge fires selectively on target states and stays near 0
+    on ordinary prose. Zero gradient steps required.
+    """
+    xp = torch.as_tensor(h_pos, dtype=torch.float32)
+    xn = torch.as_tensor(h_neg, dtype=torch.float32)
+    if xp.ndim != 2 or xn.ndim != 2 or xp.shape[1] != xn.shape[1]:
+        raise ValueError(f"Expected 2D tensors with matching dim, got {tuple(xp.shape)} and {tuple(xn.shape)}")
+    d = xp.shape[1]
+    X = torch.cat([xp, xn], dim=0)
+    y = torch.cat([torch.ones(xp.shape[0]), -torch.ones(xn.shape[0])], dim=0)
+    X_aug = torch.cat([X, torch.ones((X.shape[0], 1), dtype=torch.float32)], dim=1)
+    reg = float(reg_lambda) * torch.eye(d + 1, dtype=torch.float32)
+    reg[-1, -1] = 0.0
+    theta = torch.linalg.solve(X_aug.t() @ X_aug + reg, X_aug.t() @ y)
+    w = theta[:d] * float(sharpness)
+    b = theta[d] * float(sharpness)
+    g_pos = torch.sigmoid(xp @ w + b)
+    g_neg = torch.sigmoid(xn @ w + b)
+    return {
+        "w": w,
+        "b": b,
+        "sharpness": float(sharpness),
+        "reg_lambda": float(reg_lambda),
+        "mean_gate_pos": round(float(g_pos.mean().item()), 4),
+        "mean_gate_neg": round(float(g_neg.mean().item()), 4),
+        "gate_separation": round(float((g_pos.mean() - g_neg.mean()).item()), 4),
+    }
+
+
+def entropy_gate(
+    logits: torch.Tensor,
+    *,
+    threshold: float = 1.5,
+    sharpness: float = 4.0,
+    hard: bool = False,
+) -> torch.Tensor:
+    """Inkling2/Qwen4-inspired adaptive-depth gate based on next-token Shannon entropy (nats).
+
+    Returns a gate in ``[0, 1]``: near ``0`` when the model is confident (``H < threshold``),
+    near ``1`` when uncertain (``H >= threshold``) so extra recurrent depth only activates on
+    hard tokens.
+    """
+    lg = torch.as_tensor(logits, dtype=torch.float32)
+    log_p = torch.log_softmax(lg, dim=-1)
+    p = log_p.exp()
+    ent = -(p * log_p).sum(dim=-1)
+    if hard:
+        return (ent >= float(threshold)).to(dtype=torch.float32)
+    return torch.sigmoid(float(sharpness) * (ent - float(threshold)))
+
+
+def apply_gated_bridge(
+    h_source: torch.Tensor,
+    h_target_base: torch.Tensor,
+    bridge: Dict[str, Any],
+    *,
+    alpha: float = 1.0,
+    gate: Optional[Dict[str, Any]] = None,
+    entropy_logits: Optional[torch.Tensor] = None,
+    entropy_threshold: float = 1.5,
+    entropy_hard: bool = False,
+    use_placebo: bool = False,
+) -> Tuple[torch.Tensor, float]:
+    """Blend a bridged state into ``h_target_base`` using a data-dependent or entropy gate.
+
+    ``h_out = (1 - alpha * g) * h_target_base + (alpha * g) * h_proj``.
+    Returns ``(h_out, effective_gate)``.
+    """
+    mat = bridge["T_placebo"] if use_placebo else bridge["T"]
+    mu_s = bridge["mu_s"]
+    mu_t = bridge["mu_t"]
+    xs = h_source.float().reshape(1, -1)
+    xb = h_target_base.float().reshape(1, -1)
+    h_proj = (xs - mu_s) @ mat.t() + mu_t
+
+    g_val = torch.tensor(1.0, dtype=torch.float32)
+    if gate is not None:
+        w = gate["w"].to(device=xb.device, dtype=torch.float32)
+        b = gate["b"].to(device=xb.device, dtype=torch.float32)
+        g_val = g_val * torch.sigmoid((xb @ w + b).squeeze())
+    if entropy_logits is not None:
+        g_val = g_val * entropy_gate(
+            entropy_logits,
+            threshold=entropy_threshold,
+            hard=entropy_hard,
+        ).squeeze()
+
+    eff = float((float(alpha) * g_val).clamp(0.0, 1.0).item())
+    if eff == 0.0:
+        return h_target_base, 0.0
+    out = ((1.0 - eff) * xb + eff * h_proj).reshape(h_target_base.shape).to(dtype=h_target_base.dtype)
+    return out, round(eff, 6)
+
+
 def _load_matrix(raw: Any, base_dir: Path) -> torch.Tensor:
     if isinstance(raw, (list, tuple)):
         return torch.tensor(raw, dtype=torch.float32)
