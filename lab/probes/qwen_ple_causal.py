@@ -1,7 +1,6 @@
 """One-command local causal smoke test: base, same-row placebo, WSP, rollback.
 Requires a verified GGUF patch and Qwen4-capable llama-server; no network model
-download or original checkpoint writes. Uses a private copy of the single GGUF
-(about 51 GB of extra disk space). Tests logits, NOT acquisition of knowledge.
+download or original checkpoint writes. Uses private copies of all GGUF shards; extra disk space equals model size. Tests logits, NOT acquisition of knowledge.
 """
 import argparse
 import hashlib
@@ -16,30 +15,34 @@ import urllib.request
 from contextlib import contextmanager
 
 from lab.probes.qwen_ple_gguf_patch import parse_header, TENSOR, ROW_BYTES
+from lab.probes.qwen_ple_local import resolve_shards, local_bf16_patch
 
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 def validate(model, patch):
-    if patch["status"]!="verified_byte_patch" or len(patch["source_files"])!=1:
-        raise ValueError("verified single-file GGUF patch required")
+    if patch["status"]!="verified_byte_patch":
+        raise ValueError("verified byte patch required")
+    width = patch["row_bytes"]
+    if width not in (136,256):
+        raise ValueError("unsupported PLE row encoding")
     with model.open("rb") as f:
         meta,tensors,start=parse_header(f.read(64*1024*1024))
         shape,typ,offset=tensors[TENSOR]
-        if meta["general.architecture"]!="qwen4exp" or shape!=patch["shape"] or typ!=8 or start+offset!=patch["table_offset"] or patch["row_bytes"]!=ROW_BYTES:
+        if meta["general.architecture"]!="qwen4exp" or shape!=patch["shape"] or typ!={136:8,256:30}[width] or start+offset!=patch["table_offset"]:
             raise ValueError("wrong GGUF layout")
         seen=set()
         for row in patch["rows"]:
             if row["address"] in seen or not 0<=row["address"]<shape[1]:
                 raise ValueError("duplicate or invalid address")
             seen.add(row["address"])
-            if row["offset"]!=start+offset+row["address"]*ROW_BYTES:
+            if row["offset"]!=start+offset+row["address"]*width:
                 raise ValueError("offset mismatch")
             old=bytes.fromhex(row["old_hex"])
-            if any(len(bytes.fromhex(row[k]))!=ROW_BYTES for k in ("old_hex","edit_hex","placebo_hex")) or sha(old)!=row["old_sha256"]:
+            if any(len(bytes.fromhex(row[k]))!=width for k in ("old_hex","edit_hex","placebo_hex")) or sha(old)!=row["old_sha256"]:
                 raise ValueError("invalid row bytes")
             f.seek(row["offset"])
-            if f.read(ROW_BYTES)!=old:
+            if f.read(width)!=old:
                 raise ValueError("source bytes differ")
 
 def switch(model, rows, before, after):
@@ -47,7 +50,7 @@ def switch(model, rows, before, after):
     with model.open("r+b") as f:
         for r in rows:
             f.seek(r["offset"])
-            if f.read(ROW_BYTES)!=bytes.fromhex(r[before]):
+            if f.read(len(bytes.fromhex(r[before])))!=bytes.fromhex(r[before]):
                 raise ValueError("unexpected working-copy row state")
         for r in rows:
             f.seek(r["offset"])
@@ -55,7 +58,7 @@ def switch(model, rows, before, after):
         f.flush()
         for r in rows:
             f.seek(r["offset"])
-            if f.read(ROW_BYTES)!=bytes.fromhex(r[after]):
+            if f.read(len(bytes.fromhex(r[after])))!=bytes.fromhex(r[after]):
                 raise IOError("row readback mismatch")
 
 def request(base,path,payload=None,timeout=300):
@@ -130,19 +133,27 @@ def self_test():
     print("synthetic byte-switch and probability metric tests passed")
 
 def run(args):
-    p=json.loads(args.patch.read_text())
     evidence=json.loads(args.addresses.read_text())
+    source=args.model.resolve()
+    files=resolve_shards(source)
+    p=local_bf16_patch(files,args.overlay,evidence) if args.overlay else json.loads(args.patch.read_text())
     if evidence["revision"]!=p["bf16_revision"]:
         raise ValueError("wrong address evidence")
-    source=args.model.resolve()
-    validate(source,p)
+    table_candidates=[x for x in files if x.name==p["source_file"]]
+    if len(table_candidates)!=1 or [x.name for x in files]!=p["source_files"]:
+        raise ValueError("checkpoint file set differs from patch")
+    table=table_candidates[0]
+    validate(table,p)
     out=args.out.absolute()
     out.mkdir(parents=True,exist_ok=False)
-    work=out/source.name
-    if shutil.disk_usage(out).free<source.stat().st_size+1024**3:
-        raise OSError("insufficient disk space for private model copy")
-    shutil.copyfile(source,work)
+    work=out/table.name
+    launch=out/source.name
+    if shutil.disk_usage(out).free<sum(x.stat().st_size for x in files)+1024**3:
+        raise OSError("insufficient disk space for private model copies")
+    for x in files:
+        shutil.copyfile(x,out/x.name)
     validate(work,p)
+    (out/"bound_patch.json").write_text(json.dumps(p,indent=2))
     result={"status":"incomplete","scope":"single-token probability effect only; synthetic target",
             "source_revision":p["source_revision"],"runs":{}}
     traces=evidence["traces"]
@@ -159,7 +170,7 @@ def run(args):
             if state!=before:
                 switch(work,p["rows"],before,state)
                 before=state
-            with server(args,work,out/(arm+".log")) as url:
+            with server(args,launch,out/(arm+".log")) as url:
                 result["runs"][arm]={prompt:distribution(url,prompt,[t["token"] for t in trace]) for prompt,trace in traces.items()}
             (out/"report.json").write_text(json.dumps(result,indent=2,allow_nan=False))
         validate(work,p)
@@ -169,7 +180,8 @@ def run(args):
     finally:
         (out/"report.json").write_text(json.dumps(result,indent=2,allow_nan=False))
         # No partially modified copy survives; source was never writable here.
-        work.unlink(missing_ok=True)
+        for x in files:
+            (out/x.name).unlink(missing_ok=True)
     print(json.dumps({"status":result["status"],"effects":result.get("effects")},indent=2))
 
 def main():
@@ -177,15 +189,17 @@ def main():
     p.add_argument("--self-test",action="store_true")
     p.add_argument("--model",type=Path)
     p.add_argument("--server",type=Path)
-    p.add_argument("--patch",type=Path)
+    group=p.add_mutually_exclusive_group()
+    group.add_argument("--patch",type=Path)
+    group.add_argument("--overlay",type=Path,help="BF16 overlay for exact-matching native BF16 PLE GGUF")
     p.add_argument("--addresses",type=Path)
     p.add_argument("--out",type=Path,default=Path("qwen-ple-causal"))
     p.add_argument("--gpu-layers",type=int,default=24)
     args=p.parse_args()
     self_test()
     if not args.self_test:
-        if not all((args.model,args.server,args.patch,args.addresses)):
-            p.error("--model --server --patch --addresses required")
+        if not all((args.model,args.server,args.patch or args.overlay,args.addresses)):
+            p.error("--model --server --addresses and --patch or --overlay required")
         run(args)
 
 if __name__=="__main__":
