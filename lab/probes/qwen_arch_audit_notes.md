@@ -34,3 +34,11 @@ Next probe `qwen_ple_projection.py` measures sampled key/value projection rows a
 ## Text-to-address validation
 
 [Run 47458786971](https://github.com/FiveTechSoft/weights/actions/runs/47458786971): scalar/Torch hash parity and EOS tests passed; the live audit failed on HTTP 404 when requesting root tokenizer.json. The pinned Qwen4 repository uses a reference tiktoken tokenizer and offers tokenizer-compat/tokenizer.json. The fix is scoped to ordinary raw text, explicitly excluding control token literals; no claim of parity with the production chat formatter. The next live run must validate actual row reads and report shared exact n-grams separately from hash collisions. Do not write checkpoint rows until real token/address parity with the serving engine and a behavior-based target are established.
+
+## Address audit and conservative compilation
+
+[Run 47462055967](https://github.com/FiveTechSoft/weights/actions/runs/47462055967) succeeded, artifact 15906978934, ZIP SHA256 verified `d145c815f88d597ca890997888670b75724dc9d2807d2dc8159231fdf919ec26`. 109848 range bytes, 16 real rows retrieved, zero distinct-context collisions within this ten-prompt English cohort. The Spanish prompt was not actually included by the tokenizer fix. No production tiktoken/chat parity yet.
+
+Against the union of six control prompts, the four target prompts have respectively 8/112, 24/144, 24/144 and 56/128 exclusive rows. The intersection of all four exclusive sets is empty. The 8 exclusive original-prompt rows are shared by the first paraphrase but not the other two. All 16 final-token rows of the original prompt also appear in the population and fictional-country controls; none of those 16 occur in the three target paraphrases. These are cohort-local findings, not global collision guarantees.
+
+`qwen_ple_compile.py` selects a token with rows absent from the control cohort, solves a regularized raw value-projection problem with a key-projection penalty, quantizes back to BF16, and exports an overlay of replacement rows with base revision and source row hashes. Default synthetic reachable target is a plumbing test only. Gates: relative row delta <= 5%, raw target error <= 10% after BF16 conversion. A real behavioral target, engine parity, persistent application and behavioral preservation remain open. No original checkpoint is modified. 
