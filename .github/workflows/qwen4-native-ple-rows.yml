@@ -1,0 +1,45 @@
+name: Qwen4 native PLE rows CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/ple_address.py'
+      - 'tests/test_ple_address.py'
+      - 'lab/probes/qwen4_wsp/native_ple_rows.py'
+      - 'lab/probes/qwen4_wsp/NATIVE_PLE_ROWS_PLAN.md'
+      - '.github/workflows/qwen4-native-ple-rows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47510065464'
+          name: qwen4-route-content
+          path: prior
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: |
+          pip install huggingface_hub==2.4.0 requests safetensors==0.8.0 numpy==2.4.6 pytest
+          pip install "transformers @ git+https://github.com/huggingface/transformers.git@08641c5b43aff7e606734299c606e3a62171bc5f"
+      - run: python -m pytest -q tests/test_ple_address.py
+      - run: python -u -m lab.probes.qwen4_wsp.native_ple_rows --prior prior --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen4-native-ple-rows
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
