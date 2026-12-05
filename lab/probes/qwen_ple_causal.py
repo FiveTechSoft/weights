@@ -145,15 +145,10 @@ def run(args):
     table=table_candidates[0]
     validate(table,p)
     out=args.out.absolute()
-    out.mkdir(parents=True,exist_ok=False)
+    if out.exists():
+        raise FileExistsError(out)
     work=out/table.name
     launch=out/source.name
-    if shutil.disk_usage(out).free<sum(x.stat().st_size for x in files)+1024**3:
-        raise OSError("insufficient disk space for private model copies")
-    for x in files:
-        shutil.copyfile(x,out/x.name)
-    validate(work,p)
-    (out/"bound_patch.json").write_text(json.dumps(p,indent=2))
     result={"status":"incomplete","scope":"single-token probability effect only; synthetic target",
             "source_revision":p["source_revision"],"runs":{}}
     traces=evidence["traces"]
@@ -163,7 +158,19 @@ def run(args):
     addresses={r["address"] for r in p["rows"]}
     hit={prompt:bool(addresses & {r for t in trace for r in t["rows"]}) for prompt,trace in traces.items()}
     result["address_hits"]=hit
+    controls=("The capital of France is","What is the capital of Spain?",
+              "Name the capital city of Germany.","What is the capital of Telmavix?",
+              "Zavrenok is a fictional country.","The population of Zavrenok is")
+    if any(hit[p] for p in controls) or not hit["The capital of Zavrenok is"]:
+        raise ValueError("target/protected address preflight failed")
+    out.mkdir(parents=True,exist_ok=False)
     try:
+        if shutil.disk_usage(out.parent).free<sum(x.stat().st_size for x in files)+1024**3:
+            raise OSError("insufficient disk space for private model copies")
+        for x in files:
+            shutil.copyfile(x,out/x.name)
+        validate(work,p)
+        (out/"bound_patch.json").write_text(json.dumps(p,indent=2))
         # Repeated baseline after restored bytes controls for runtime drift.
         before="old_hex"
         for arm,state in (("base","old_hex"),("placebo","placebo_hex"),("wsp","edit_hex"),("restored","old_hex")):
@@ -176,7 +183,16 @@ def run(args):
         validate(work,p)
         result["effects"]={prompt:{arm:tv_lower(result["runs"]["base"][prompt],result["runs"][arm][prompt])
                                   for arm in ("placebo","wsp","restored")} for prompt in traces}
+        effects=result["effects"]
+        drift=max(m["restored"] for m in effects.values())
+        null=max(m["wsp"] for prompt,m in effects.items() if not hit[prompt])
+        target_effect=effects["The capital of Zavrenok is"]["wsp"]
+        result["gates"]={"restored_tv_lower_le_1e-5":drift<=1e-5,
+                         "unhit_tv_lower_le_1e-5":null<=1e-5,
+                         "target_tv_lower_ge_1e-4":target_effect>=1e-4,
+                         "target_effect_exceeds_10x_drift":target_effect>10*max(drift,null)}
         result["status"]="measured"
+        result["verdict"]="causal_smoke_supported" if all(result["gates"].values()) else "not_supported_by_smoke_gates"
     finally:
         (out/"report.json").write_text(json.dumps(result,indent=2,allow_nan=False))
         # No partially modified copy survives; source was never writable here.
