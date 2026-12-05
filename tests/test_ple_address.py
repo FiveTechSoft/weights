@@ -12,12 +12,7 @@ def test_signed_overflow():
 def test_ngram_eos_and_context():
     kwargs = dict(vocab_size=20,eos=0,multipliers=[3,5,7],
                   head_sizes=[11,13],head_offsets=[0,11])
-    assert ngram_rows([2,4,0,2],**kwargs)==[[6,17],[6,17],[9,17],[6,17]] or (
-        ngram_rows([2,4,0,2],**kwargs)==[
-            [6%11,11+6%13],
-            [(12^10)%11,11+(12^10)%13],
-            [20%11,11+(20^14)%13],
-            [6%11,11+6%13]])
+    assert ngram_rows([2,4,0,2],**kwargs)==[[6,17],[6,17],[9,11],[6,17]]
     with pytest.raises(ValueError,match="invalid token"):
         ngram_rows([20],**kwargs)
     with pytest.raises(ValueError,match="head layout"):
