@@ -15,3 +15,18 @@ Inventory excludes vision and MTP through the existing canonical reader; counts 
 PLE table contains 128 shards. Total table elements alone: Qwen4 20,480,458,752; Flash-Next 51,200,245,760. Shard 41 center block (32 rows) RMS 0.244303256 vs 0.007587006, ratio 32.20; stable rank 12.90 vs 13.65. This is a single unaligned sample, not proof of global scale or functional significance. No semantic correspondence is assumed for row addresses across models.
 
 Follow-up `qwen_ple_audit.py` pins the same revisions, samples seven shards at three relative positions, reports RMS/rank distributions and stored address metadata. No gradient, no writes, no activation inference. Even a replicated scale difference would need to be interpreted together with normalization and downstream projection weights. Causal PLE edits require verified hash implementation, collision analysis, matched placebos, unseen paraphrases and preservation tests.
+
+## Replication: PLE stratified audit
+
+[Run 47431031915](https://github.com/FiveTechSoft/weights/actions/runs/47431031915), artifact 15893407629, verified ZIP SHA256 `fbbf3084a6dec9d81fb1d82832a7ee6035700c37d6a6febe664750779df25e41`. All 42 blocks completed; 672 rows per model, both BF16. Range bytes charged 491896.
+
+| Metric | Qwen4 | Flash-Next |
+|---|---:|---:|
+| Block RMS min | 0.239765838 | 0.006984354 |
+| Block RMS median | 0.245656982 | 0.007630543 |
+| Block RMS max | 0.249673620 | 0.007973076 |
+| Median stable rank (32-row blocks) | 14.176836 | 13.324060 |
+
+Median RMS ratio 32.19. Stored hash multipliers identical: [23703573157769, 20109073645365, 8052911324071]. Sixteen head capacities differ (~10M vs ~20M), so addresses are NOT directly interchangeable. Logical rows vs physical rows include padding (Qwen4 498 rows; Flash-Next 90). Same multipliers alone do not prove identical hash algorithm or tokenizer mapping.
+
+Next probe `qwen_ple_projection.py` measures sampled key/value projection rows and raw projected synthetic embedding combinations, separately from normalization and actual token-conditioned activations. It tests scale compensation, not knowledge strength. No model edits or end-to-end inference have been performed.
