@@ -25,7 +25,7 @@ import json
 import torch
 
 def safe_name(s):
-    return "".join(c for c in s if c.isascii() and (c.isalnum() or c in " ._-"))[:80]
+    return "".join(c for c in s if c.isascii() and (c.isalnum() or c in " ._+-"))[:80]
 
 result = {"torch": safe_name(str(torch.__version__)), "cuda": safe_name(str(torch.version.cuda)),
           "available": bool(torch.cuda.is_available()), "devices": []}
@@ -82,18 +82,18 @@ def validate_report(obj):
     if type(obj) is not dict or set(obj) != {"torch", "cuda", "available", "devices"}:
         raise ValueError("invalid probe output")
     for key in ("torch", "cuda"):
-        if type(obj[key]) is not str or not re.fullmatch(r"[A-Za-z0-9 ._-]{1,80}", obj[key]):
+        if type(obj[key]) is not str or not re.fullmatch(r"[A-Za-z0-9 ._+\-]{1,80}", obj[key]):
             raise ValueError("invalid version field")
     if type(obj["available"]) is not bool or type(obj["devices"]) is not list:
         raise ValueError("invalid device output")
-    if len(obj["devices"]) > 16 or (not obj["available"] and obj["devices"]):
+    if len(obj["devices"]) > 16 or obj["available"] != bool(obj["devices"]):
         raise ValueError("invalid device count")
     for i, d in enumerate(obj["devices"]):
         if type(d) is not dict or set(d) != {"index", "name", "total_mib", "free_mib", "compute_ok"}:
             raise ValueError("invalid device fields")
         if type(d["index"]) is not int or d["index"] != i or type(d["compute_ok"]) is not bool:
             raise ValueError("invalid device result")
-        if type(d["name"]) is not str or not re.fullmatch(r"[A-Za-z0-9 ._-]{1,80}", d["name"]):
+        if type(d["name"]) is not str or not re.fullmatch(r"[A-Za-z0-9 ._+\-]{1,80}", d["name"]):
             raise ValueError("invalid device name")
         if (type(d["total_mib"]) is not int or type(d["free_mib"]) is not int
                 or not 0 <= d["free_mib"] <= d["total_mib"] <= 1048576):
