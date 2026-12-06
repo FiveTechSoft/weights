@@ -1,4 +1,5 @@
 import sys
+import os
 import json
 from pathlib import Path
 from typing import Dict, Any
@@ -18,7 +19,15 @@ from engine.wsp_causal_contract import (
     CausalVerificationRunner
 )
 
-MODEL_PATH = Path(r"C:\Users\Anto\.cache\huggingface\hub\models--TinyLlama--TinyLlama-1.1B-Chat-v1.0\snapshots\fe8a4ea1ffedaf415f4da2f062534de366a451e6")
+# Portable resolution: argv[1] > $TINYLLAMA_MODEL_DIR > repo-local hf_cache > author's Windows cache.
+MODEL_PATH = Path(
+    sys.argv[1]
+    if len(sys.argv) > 1
+    else (os.environ.get("TINYLLAMA_MODEL_DIR")
+          or (str(ROOT / "hf_cache" / "TinyLlama-1.1B-Chat-v1.0")
+              if (ROOT / "hf_cache" / "TinyLlama-1.1B-Chat-v1.0").exists()
+              else r"C:\Users\Anto\.cache\huggingface\hub\models--TinyLlama--TinyLlama-1.1B-Chat-v1.0\snapshots\fe8a4ea1ffedaf415f4da2f062534de366a451e6"))
+)
 REPORT_PATH = ROOT / "rig_runs" / "cross_model_loop_transfer_v1_manifest.json"
 
 

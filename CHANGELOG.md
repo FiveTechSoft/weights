@@ -347,6 +347,56 @@ etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/
 
 **Estado** — published
 
+### P15 — Referencias externas (WSP) y nota comparativa WSP vs layer-looping
+
+**QUÉ** — Se añadió `docs/wsp_vs_layer_looping.md`: contrasta dos referencias externas (hilos de X, dic-2026) con el toolkit. (1) El tripwire quirúrgico de 120 neuronas sobre Qwen3.8-27B (Deepak Singh / Braden Hancock) frente a la palanca `edit_neurons` / `edit_column` del repo. (2) El layer-looping "Looped Qwen4-35B-A3B" (0xBakeer, *bridges* de 34.8 MB sobre capas bucleadas) frente a WSP. Incluye el contraste de la afirmación externa *"LoRA daña la lógica (−22.5 %)"* con los resultados ya medidos de `delta_to_lora` + placebo (`results.md` §43.4–43.8). Sin cambios de código ni de pesos.
+
+**PARA QUÉ** — Dejar por escrito la validación externa del enfoque y la comparación técnica, con el límite honesto explícito: no se reproduce el experimento externo (falta `llama-server` y los donantes en el entorno); los números citados son mediciones previas del repo, no benchmarks nuevos.
+
+**QUÉ SE OBTIENE** — Nota en `docs/wsp_vs_layer_looping.md`. Verificación de maquinaria: tests `delta_to_lora`/placebo en verde (10 passed) y `ruff` limpio. Conclusión registrada: el repo no afirma que LoRA nunca dañe, sino que *mide* si lo hace (`energy.json` como gate predictivo + placebo de misma norma + `bench_compare` sellado) y no publica el adaptador si daña. Ningún resultado de benchmark nuevo.
+
+**Estado** — published
+
+### P16 — Referencia externa: inserción de conocimiento (NGram-Memory-512) y frontera de generalización
+
+**QUÉ** — Se añadió `docs/wsp_knowledge_insertion.md`: registra la referencia externa (@QwenAIFans, dic-2026, `MubitLabs/Mubit-Qwen4-35B-A3B-NGram-Memory-512`: 512 hechos en un parche de 9.74 MB, recall 100 % original / 90.5 % reformulado, borrado en 0.25 ms) mapeada a los ops del repo (`memit_imprint` / `cov_imprint` / `imprint_batch` / `imprint_corpus` / `imprint_association`, preservación `vicreg_preserve` / `assert_behavioral_drift`, patches `apply_patch` / `rollback_last`). Documenta el contraste honesto: el MEMIT closed-form del repo (serie M-2) es memorístico y rinde al azar con claves no vistas, mientras la referencia afirma recall a paráfrasis. Sin cambios de código ni de pesos.
+
+**PARA QUÉ** — Dejar por escrito una validación externa de la tesis central (inserción quirúrgica + preservación + borrado instantáneo) y delimitar el frente abierto: cerrar la frontera de generalización (paráfrasis) sin perder exactitud ni reversibilidad. Límite explícito: no se reproduce la referencia externa (falta Qwen4-35B + H200); los números del repo son mediciones previas.
+
+**QUÉ SE OBTIENE** — Nota en `docs/wsp_knowledge_insertion.md` con hipótesis de seguimiento (H1: inserción regularizada en el espacio de representaciones para recall a paráfrasis; H2: merging vs closed-form+preservación sobre capacidades previas). Ningún resultado de benchmark nuevo; `ruff` limpio.
+
+**Estado** — published
+
+### P17 — TinyLlama-WSP-Mimo mejorado (sweep MEMIT) + doc de efectividad consolidado
+
+**QUÉ** — (1) Nuevo harness `rig/sweep_tinyllama_memit.py`: barre (push_scale, lambda_reg) de la migración MEMIT MiMo→TinyLlama cargando el modelo una vez y restaurando `down_proj` de capas 9/10/11 entre variantes. (2) `rig/migrate_mimo_to_tinyllama.py` parametrizado (`MEMIT_SCALE` / `MEMIT_LAMBDA` / ruta del modelo por argv-env) y con bug corregido: el campo `holdout_results.post_migration` duplicaba los resultados del target en vez del holdout; ahora registra `memit_push_scale` / `memit_lambda` (procedencia). (3) Checkpoint mejorado `models/tinyllama-wsp-mimo` regenerado con `MEMIT_SCALE=1.0`. (4) Nueva `docs/wsplang_effectiveness.md`: estado de verificación por op (SUPPORTED / REJECTED / NO PROMOCIONADO / STUB) + receta para verificar un op nuevo.
+
+**PARA QUÉ** — La config original (scale 3.0) perturbaba ~7 %/capa —violando el presupuesto declarado "<5 %/capa"— y causaba 3 regresiones de holdout (Burkina Faso, Francia, y "water = hydrogen and helium"). Objetivo: conservar el +25 % de conocimiento objetivo sin daño colateral.
+
+**QUÉ SE OBTIENE** — Sweep (7 variantes, `rig_runs/tinyllama_memit_sweep.json`): la escala domina el trade-off (λ apenas mueve); scale 1.0–1.5 da objetivo 7/8 **y holdout 8/8**. Migración final scale=1.0: objetivo **5/8→7/8 (+25 %)**, holdout **8/8 (100 %)**, perturbación 2.1–2.5 %/capa, integridad numérica PASS (0 NaN/Inf, 201 tensors), exactamente 3 tensores cambiados (‖Δ‖_F ≈ 1.2–1.4). Limitación restante honesta: el hecho Z=47 (plata) sigue fallando por cross-talk con Z=79 (oro) en capas distintas (hipotesis: mismo capa para prompts casi idénticos). `ruff` limpio; reportes originales respaldados como `*_2026-11-04_windows.*` y `*_scale3.0_2026-12-06.json`.
+
+**Estado** — published
+
+### P18 — TinyLlama: cross-talk REFUTADO, vector de bucle aplicado y cadena GGUF verificada
+
+**QUÉ** — (1) `rig/test_chem_same_layer.py`: prueba de la hipótesis "imprintar Z=79 y Z=47 en la MISMA capa arregla el cross-talk". (2) `rig/apply_loopvec_tinyllama.py`: erasure LEACE del vector de bucle traducido (u_loop_tinyllama_L10) sobre `models/tinyllama-wsp-mimo` → artefacto NUEVO `models/tinyllama-wsp-mimo-loopvec/` con manifest (sha entrada/vector, procedencia Rosetta, `behaviour_claim: none` para la supresión de bucles). (3) Cadena GGUF con llama.cpp construido en este equipo (aarch64, CPU): f16 + Q8_0 + Q4_K_M para ambos artefactos, procedencia en `rig_runs/tinyllama_gguf_provenance.json`.
+
+**PARA QUÉ** — Cerrar los dos frentes abiertos de P17: el cross-talk de los hechos químicos y la servibilidad (GGUF) del checkpoint mejorado.
+
+**QUÉ SE OBTIENE** — (1) Hipótesis **REFUTADA** (`rig_runs/tinyllama_chem_same_layer.json`): ambas colocaciones mismas-capa dan 6/8 — la resolución conjunta no separa claves casi idénticas y oro revierte a la alucinación "lead"; la dispuesta original (7/8 + 8/8) sigue siendo la mejor. (2) Loopvec: erasure 99.9999 %, exactamente 1 tensor diferente del input, integridad PASS. (3) Cadena verificada con llama-server `/completion` crudo (greedy, 8+8 prompts): fp32 7/8+8/8 → f16 y Q8_0 **7/8+7/8** (Burkina es caso límite: el redondeo fp16 vuelca un empate cercano) → Q4_K_M **6/8+6/8** (daño de cuantización: Astana→Almaty, water→helium); loopvec Q4_K_M = knowledge Q4_K_M (LEACE no añade daño). Caveat de serving: la plantilla de chat oficial de TinyLlama (`<|user|>`) no cuadra con el condicionamiento efectivo (modo chat degrada los hechos imprintados); verificación válida vía completion crudo. Recomendación: servir Q8_0 (1.1 GB) o f16, evitar Q4_K_M. `ruff` limpio.
+
+**Estado** — published
+
+### P19 — Endurecimiento de los harnesses `rig/`: matemática pura testeable, reportes auto-validantes y write guards
+
+**QUÉ** — (1) `rig/migrate_mimo_to_tinyllama.py`: funciones puras `sha256_file`, `ensure_fresh_dir` (write guard: nunca sobrescribe checkpoints), `check_budget` (presupuesto duro ≤5 %/capa) y `validate_report` (esquema + consistencia agregado↔filas por ítem); cableadas en `run_migration()` — presupuesto tras MEMIT, guard antes del export, bloque `provenance` (sha256 del modelo fuente, scale, λ, %/capa aplicado) y validación que hace `raise` antes de escribir el reporte. (2) `rig/apply_loopvec_tinyllama.py`: extraída `leace_erasure(W, u, reg_lambda)` (erasure rank-1 de dirección u) y `check_erasure_budget`. (3) `rig/cross_model_transfer.py`: extraída `orthogonal_procrustes(E_source_c, E_target_c)` (T semiotogonal vía SVD fina). (4) Nuevo `tests/test_rig_harnesses.py` (11 tests). (5) Resolución de rutas portable (`argv[1]` > `$TINYLLAMA_MODEL_DIR` > `hf_cache` local > caché Windows del autor) en `migrate_mimo_to_tinyllama.py`, `cross_model_transfer.py` y `exp_cross_model_loop_transfer_v1.py` (referenciado por el servidor MCP), eliminando las rutas Windows hardcodeadas como único fallback.
+
+**PARA QUÉ** — El bug de la migración del 2026-12-06 (`holdout_results.post_migration` duplicaba el target: reporte limpio pero agregado 5/8) demostró que los harnesses sin tests producen reportes que "parecen bien" pero están mal. Objetivo: matemática testeable sin cargar modelos, reportes que se auto-validan, y prohibir intervenciones sobre-presupuestarias o sobrescritura de checkpoints.
+
+**QUÉ SE OBTIENE** — 11 tests verdes: la erasure LEACE es exacta en su propia dirección (u·W_rep≈0) y respeta presupuesto; Procrustes T semiotogonal (‖TTᵀ−I‖<1e-5); `validate_report` acepta reportes bien formados, rechaza la clase de bug histórica y las inconsistencias agregado↔filas, **marca el respaldo real `*_2026-11-04_windows.json`** y pasa los reportes corregidos; `check_budget`/`ensure_fresh_dir` rechazan sobre-presupuesto y directorios existentes. Con la resolución portable, los tres scripts resuelven a `hf_cache/TinyLlama-1.1B-Chat-v1.0` (existente) sin argv/env — verificado — en vez de la ruta Windows inexistente, así corren out-of-the-box en Linux. `ruff` limpio en todo el repo; subconjunto wsplang 173 passed / 1 skipped (sin regresiones); colección completa 1062 tests sin errores. La matemática pura de los harnesses queda unit-testeable sin cargar modelos.
+
+**Estado** — published
+
 ## Reglas
 
 1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).

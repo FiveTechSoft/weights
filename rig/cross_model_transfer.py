@@ -17,6 +17,7 @@ Mathematical Framework:
      Applies LEACE Concept Erasure on TinyLlama Layer 10 down_proj (2048 x 5632) using translated vector.
 """
 
+import os
 import sys
 import json
 import time
@@ -30,13 +31,39 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "engine"))
 
 
+def orthogonal_procrustes(E_source_c, E_target_c):
+    """Semi-orthogonal Rosetta T (d_target x d_source) solving the orthogonal Procrustes
+    problem (Schonemann 1966) between centered, row-normalized embedding matrices:
+    M = E_target^T E_source; thin SVD M = U S Vh; T = U Vh, so T T^T = I.
+    Pure torch, no I/O: unit-testable."""
+    M = torch.matmul(E_target_c.t(), E_source_c)
+    U, S, Vh = torch.linalg.svd(M, full_matrices=False)
+    return torch.matmul(U, Vh)
+
+
+def _resolve_tinyllama_dir() -> Path:
+    """Portable TinyLlama target-checkpoint resolution:
+    argv[1] > $TINYLLAMA_MODEL_DIR > repo-local hf_cache > original author's Windows cache.
+    The repo-local copy is preferred when present so the script runs out-of-the-box on Linux."""
+    if len(sys.argv) > 1:
+        return Path(sys.argv[1])
+    env = os.environ.get("TINYLLAMA_MODEL_DIR")
+    if env:
+        return Path(env)
+    local = ROOT / "hf_cache" / "TinyLlama-1.1B-Chat-v1.0"
+    if local.exists():
+        return local
+    return Path(r"C:\Users\Anto\.cache\huggingface\hub\models--TinyLlama--TinyLlama-1.1B-Chat-v1.0\snapshots\fe8a4ea1ffedaf415f4da2f062534de366a451e6")
+
+
 def run_cross_model_transfer(num_anchors: int = 2000):
     print("=" * 80)
     print("CROSS-MODEL WEIGHT-SPACE KNOWLEDGE TRANSFER: MiMo-9B -> TinyLlama-1.1B")
     print("Mathematical Reference: Orthogonal Procrustes Latent Alignment & LEACE")
     print("=" * 80)
 
-    tiny_dir = Path(r"C:\Users\Anto\.cache\huggingface\hub\models--TinyLlama--TinyLlama-1.1B-Chat-v1.0\snapshots\fe8a4ea1ffedaf415f4da2f062534de366a451e6")
+    # Portable resolution: argv[1] > $TINYLLAMA_MODEL_DIR > repo-local hf_cache > author's Windows cache.
+    tiny_dir = _resolve_tinyllama_dir()
     tiny_safetensors = tiny_dir / "model.safetensors"
     tiny_tok_path = tiny_dir / "tokenizer.json"
 
@@ -96,13 +123,8 @@ def run_cross_model_transfer(num_anchors: int = 2000):
     # 4. Closed-Form Orthogonal Procrustes SVD Solution
     print("\n[4] Computing Orthogonal Procrustes Rosetta Matrix T in Closed Form...")
     t0 = time.time()
-    # Cross-covariance matrix M = E_target^T @ E_source  [2048 x 4096]
-    M = torch.matmul(E_tiny_c.t(), E_mimo_c)
-
-    # Low-rank / thin SVD: M = U @ S @ Vh
-    U, S, Vh = torch.linalg.svd(M, full_matrices=False)
-    # T = U @ Vh  [2048 x 4096]
-    T = torch.matmul(U, Vh)
+    T = orthogonal_procrustes(E_mimo_c, E_tiny_c)
+    M = torch.matmul(E_tiny_c.t(), E_mimo_c)  # kept for the rank analysis below
     t_procrustes = time.time() - t0
 
     # Semi-orthogonality check: T @ T^T should equal I_2048

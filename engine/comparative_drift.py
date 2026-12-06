@@ -79,6 +79,28 @@ def get_architectural_family(name: str) -> str:
     return "recurrent_attention_interface"
 
 
+def _pair_key(base_path, target_path) -> Tuple[str, str]:
+    """Stable identity of a (base, target) model pair: resolved absolute paths.
+
+    Used to gate the cached full-model scan so it is only ever served for the
+    exact pair it was generated for.
+    """
+    return (str(Path(base_path).resolve()), str(Path(target_path).resolve()))
+
+
+def _cache_is_valid_for_pair(cache_data: Dict[str, Any], base_path, target_path) -> bool:
+    """True only when the cached scan recorded this exact (base, target) pair.
+
+    A cache without a recorded ``metadata.pair`` (e.g. the legacy base_vs_mimo
+    scan) is never valid: serving it for a different pair would silently report
+    the wrong models' drift.
+    """
+    cached_pair = cache_data.get("metadata", {}).get("pair")
+    if not isinstance(cached_pair, (list, tuple)) or len(cached_pair) != 2:
+        return False
+    return tuple(cached_pair) == _pair_key(base_path, target_path)
+
+
 def compute_architectural_drift(
     target_path: Path,
     base_path: Path,
@@ -87,30 +109,34 @@ def compute_architectural_drift(
 ) -> Dict[str, Any]:
     """Calculates model-wide architectural drift breakdown and layer-depth profile."""
     cache_json = ROOT / "rig_runs" / "base_vs_mimo_comprehensive_analysis.json"
-    
-    # Fast path: load cached full model scan if available
+
+    # Fast path: the cached full-model scan is served ONLY for the exact pair it
+    # was generated for. A cache without a recorded pair (the legacy base_vs_mimo
+    # scan) or a request for a different pair falls through to the dynamic scan,
+    # so we never silently report another pair's drift.
     if cache_json.exists():
         with open(cache_json, "r", encoding="utf-8") as f:
             data = json.load(f)
-        
-        fam_summary = data.get("family_summary", {})
-        if family_filter:
-            fam_summary = {k: v for k, v in fam_summary.items() if family_filter.lower() in k.lower()}
-            
-        top_div = data.get("top_divergent_tensors", [])
-        if family_filter:
-            top_div = [t for t in top_div if family_filter.lower() in t.get("family", "").lower()]
-            
-        return {
-            "base_model": str(base_path.name),
-            "target_model": str(target_path.name),
-            "total_tensors_analyzed": data.get("metadata", {}).get("total_tensors", len(data.get("top_divergent_tensors", []))),
-            "family_summary": fam_summary,
-            "layer_summary": data.get("layer_summary", {}),
-            "top_divergent_tensors": top_div[:top_k],
-            "top_preserved_tensors": data.get("top_preserved_tensors", [])[:top_k],
-            "data_source": "cached_full_scan"
-        }
+
+        if _cache_is_valid_for_pair(data, base_path, target_path):
+            fam_summary = data.get("family_summary", {})
+            if family_filter:
+                fam_summary = {k: v for k, v in fam_summary.items() if family_filter.lower() in k.lower()}
+
+            top_div = data.get("top_divergent_tensors", [])
+            if family_filter:
+                top_div = [t for t in top_div if family_filter.lower() in t.get("family", "").lower()]
+
+            return {
+                "base_model": str(base_path.name),
+                "target_model": str(target_path.name),
+                "total_tensors_analyzed": data.get("metadata", {}).get("total_tensors", len(data.get("top_divergent_tensors", []))),
+                "family_summary": fam_summary,
+                "layer_summary": data.get("layer_summary", {}),
+                "top_divergent_tensors": top_div[:top_k],
+                "top_preserved_tensors": data.get("top_preserved_tensors", [])[:top_k],
+                "data_source": "cached_full_scan"
+            }
 
     # Dynamic path for custom or partial models
     import wsp
@@ -161,9 +187,11 @@ def compute_spectral_delta(
     out_vector: Optional[Path] = None
 ) -> Dict[str, Any]:
     """Computes low-rank SVD on Delta W = W_target - W_base to test low-rank vs diffuse updates."""
-    # If target_path is dir or not GGUF and tensor starts with blk, resolve GGUF
-    tgt_p = target_path if (target_path.is_file() and target_path.suffix.lower() == ".gguf") else DEFAULT_GGUF
-    
+    # Use the requested target as-is. decode_tensor_weights resolves GGUF files,
+    # safetensors files, and sharded safetensors directories; we never silently
+    # substitute a different model (DEFAULT_GGUF) when the target is not a GGUF.
+    tgt_p = Path(target_path)
+
     W_b, dtype_b = decode_tensor_weights(base_path, tensor_name)
     W_t, dtype_t = decode_tensor_weights(tgt_p, tensor_name)
     

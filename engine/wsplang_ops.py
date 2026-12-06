@@ -1214,6 +1214,48 @@ def _op_edit_column_edit_neurons(ctx, op, positional, named, res):
     res['execution_state'] = 'executed'
 
 
+def _op_discrete_edit(ctx, op, positional, named, res):
+    from engine import discrete_edit as de
+    for key in ('model', 'tensor', 'target'):
+        if not named.get(key):
+            raise ValueError(f'{op} needs model=<hf dir> tensor=<name> target=<delta.npy|npz> [X=<activations.npy|npz>] [lam=] [quota=] [sweeps=3] [seed=0] [out=<new dir>] [budget_params=]')
+    tensor_name = str(named['tensor'])
+    if tensor_name in FORBIDDEN_TENSORS or any((pat in tensor_name for pat in FORBIDDEN_PATTERNS)):
+        res['status'] = 'security_rejection'
+        res['error'] = f"SECURITY POLICY REJECTION: Tensor '{tensor_name}' is forbidden from modification."
+        ctx.executed_steps.append(res)
+        return True
+    model_p = _model_path(named['model'])
+    target_p = _model_path(named['target'])
+    X_p = _model_path(named['X']) if named.get('X') else None
+    lam = float(named['lam']) if named.get('lam') else None
+    quota = float(named['quota']) if named.get('quota') else None
+    budget = int(named['budget_params']) if named.get('budget_params') else None
+
+    out_p = None
+    if named.get('out'):
+        out_p = check_report_path(named['out'], [model_p])
+        if out_p.exists():
+            raise WriteGuardError(f'{op}: {out_p} exists; outputs are never overwritten')
+
+    will_write = out_p is not None and ctx.allow_write and not ctx.dry_run
+    result = de.run_discrete_edit(model=model_p, tensor=tensor_name, target=target_p, X=X_p,
+                                  lam=lam, quota=quota, sweeps=int(named.get('sweeps', 3)),
+                                  seed=int(named.get('seed', 0)), out=out_p if will_write else None,
+                                  budget_params=budget, experiment_id=named.get('experiment_id'), op=op)
+    res['result'] = result['report']
+    if will_write:
+        res['result']['out'] = result.get('out')
+        res['result']['manifest'] = result.get('manifest')
+        res['execution_state'] = 'executed'
+    else:
+        res['result']['written_to_disk'] = False
+        if out_p is not None:
+            res['result']['write_skipped'] = 'dry_run or allow_write=false'
+        res['execution_state'] = 'simulated' if out_p is not None else 'executed'
+    res['result']['use'] = 'benchmark the written dir on dev + placebo + sealed set; no behaviour claimed here (§45.24: the separable solve does not carry magnitude)'
+
+
 def _op_ternarize_imprint_ternary(ctx, op, positional, named, res):
     from engine import ternary_write as tw
     for key in ('model', 'out'):
@@ -2279,6 +2321,8 @@ def dispatch(ctx, op, positional, named, res):
         return _op_quantize(ctx, op, positional, named, res)
     elif op in ('edit_column', 'edit_neurons'):
         return _op_edit_column_edit_neurons(ctx, op, positional, named, res)
+    elif op == 'discrete_edit':
+        return _op_discrete_edit(ctx, op, positional, named, res)
     elif op in ('ternarize', 'imprint_ternary'):
         return _op_ternarize_imprint_ternary(ctx, op, positional, named, res)
     elif op == 'apply_patch':

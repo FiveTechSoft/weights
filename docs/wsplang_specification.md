@@ -144,6 +144,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `delta_to_lora` | read / report | this file |
 | `delta_unlearn` | writes weights | this file, `wsplang_0.3_spec.md`, `wsplang_0.4_spec.md` |
 | `diff` | read / report | `wsplang_0.2_spec.md` |
+| `discrete_edit` | writes weights | §5.14 (runtime contract) |
 | `drift_profile` | read / report | §5.10 (runtime contract) |
 | `edit_column` | writes weights | `wsplang_0.8_spec.md` |
 | `edit_neurons` | writes weights | `wsplang_0.8_spec.md` |
@@ -415,6 +416,19 @@ step assert_preservation base=lab/base.json arm=lab/edited.json placebo=lab/plac
 All six arguments are required. This explicit assertion checks four paired behavioral run records, full model and suite SHA256, matching decoding, repeat-base identity, provenance relation, distinct arms, HumanEval-164 and compliance-40 with paired item identities and garbage indicators. The declared target must beat base and placebo on both graders and exceed repeat-base noise. Significant benchmark regressions or a failed preservation battery reject the assertion. A negative result is saved to a new JSON report and returns assertion_failed; malformed inputs return error. Dry-run does not write.
 
 This is record-level screening, not authentication of reports, a physical placebo-norm certificate, or a sealed scientific result. Existing bench_compare remains descriptive and is not implicitly promoted to a certificate. The assertion is not yet automatically enforced by all weight-edit operations, nor does it roll back earlier edits.
+
+### 5.14. `step discrete_edit` (added 2026-12-05, WSP-Lang 0.9 discrete writer)
+
+```wspl
+step discrete_edit model=<hf dir> tensor=<name> target=<delta.npy|npz> [X=<activations.npy|npz>] [lam=<float>] [quota=<0..1>] [sweeps=3] [seed=0] [out=<new dir>] [budget_params=<int>]
+```
+
+Realises a target delta `T` on a base matrix `W` (read from `model`/`tensor`) using only the native bf16 moves per entry — sign flip, ×2, ×½ (Tree-Ising's admissible set) — solving row by row. Two objectives (solver copied from `lab/probes/discrete_writer/writer.py`, results §45.24):
+
+- **separable** (no `X=`): `Σ_j (d_j − t_j)² + lam·[changed]`, solved exactly per entry by threshold (`quota=` fixes the changed fraction via a gain quantile). §45.24 measured that this solve does **not** carry magnitude (alpha 0.26–0.46, cos caps ≈0.7): any native move overshies whenever `|w| ≳ |t|`. The report flags `magnitude_carrying: false` so the limitation is never silently swallowed.
+- **coupled** (`X=` calibration down_proj inputs, positions × n_in): `‖X(d − t)‖² + lam·#changed`, greedy coordinate descent (monotone, seeded). This is the supported path for these edits.
+
+`out=` writes the realised weights `W + d` to a **new** safetensors dir beside the model (never over an input; `write_safetensors_dir` guards), plus `discrete_edit.report.json` and `discrete_edit.manifest.json` (base/edit tensor hashes). Without `out=` the op is report-only. `budget_params` aborts before anything is written. Protected tensors (`FORBIDDEN_TENSORS`/`FORBIDDEN_PATTERNS`) are rejected with `security_rejection`. No behaviour is claimed here: that needs dev + placebo + sealed set under its own plan.
 
 ## 6. Security Model & Runtime Guardrails
 

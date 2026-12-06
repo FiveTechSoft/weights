@@ -82,6 +82,7 @@ OPS_ALLOWED = {
     "compile_control_vector",  # that vector written into down_proj, + placebo, G0, LoRA/merged Q6_K (engine/cc_compile.py)
     "ternary_survival",  # how much of an edit survives ternarisation (TQ2_0 / absmean); report only (engine/ternary.py)
     "edit_column", "edit_neurons",  # one matrix, few columns, structural same-norm placebo, report + patches (engine/column_edit.py)
+    "discrete_edit",  # realise a target delta with native bf16 moves per entry; separable or coupled-on-activations objective (engine/discrete_edit.py, §45.24)
     "apply_patch", "rollback_last", "list_patches", "commit_manifest",  # .weightpatch.json runtime (engine/wsplpatch.py)
     "ternarize", "imprint_ternary",  # ternary NanoWSP checkpoints and the projected closed-form write (engine/ternary_write.py)
     "probe_columns", "probe_neurons", "rank_candidates",
@@ -271,6 +272,7 @@ READ_ONLY_OPS = {
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "edit_column", "edit_neurons", "apply_patch",  # new model dirs beside the inputs, never over them
+    "discrete_edit",  # realised bf16-move edit written to a new dir beside the input, never over it
     "quantize",  # a new quantised GGUF + manifest beside the input (engine/quantize_op.py), never over it
     "ternarize", "imprint_ternary",  # new ternary checkpoint dirs beside the inputs, never over them
     "leace_erase", "cov_imprint", "memit_imprint", "decoupled_delta",
@@ -549,6 +551,8 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "memit_imprint": "MEMIT/EMMET covariance-regularized mass memory editing",
         "leace_erase": "rank-one covariance-directed erasure with rounded-weight certificate",
         "decoupled_delta": "Gated DeltaNet-2 decoupled channel-wise erase and write linear attention update",
+        # WSP-Lang 0.9 discrete writer (§45.24)
+        "discrete_edit": "realise a target delta with native bf16 moves per entry (flip/x2/half); separable threshold or coupled-on-activations objective (engine/discrete_edit.py)",
     }
 
     step_cmds = []

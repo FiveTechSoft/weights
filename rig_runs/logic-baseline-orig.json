@@ -1,0 +1,1105 @@
+{
+  "meta": {
+    "model": "MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf",
+    "endpoint": "http://127.0.0.1:8090/v1/chat/completions",
+    "n": 120,
+    "dataset_seed": 271828,
+    "generation_seed_base": 20261103,
+    "generation_seed_rule": "base + case_id",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "parallel": 1,
+    "dataset_sha256": "f3db1b3760d642404eae77cfd3631de72517f98312aa6cc48c30913c96026af2",
+    "metric": "exact YES/NO accuracy on synthetic Horn entailment",
+    "counts": {
+      "correct": 117,
+      "scored": 119,
+      "errors": 1,
+      "total": 120
+    },
+    "accuracy": 0.9831932773109243,
+    "seconds": 2001.4
+  },
+  "items": [
+    {
+      "id": 0,
+      "expected": "YES",
+      "predicted": "",
+      "correct": false,
+      "finish": "error",
+      "response": "",
+      "error": "TimeoutError: timed out"
+    },
+    {
+      "id": 1,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 2,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 3,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 4,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 5,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 6,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 7,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 8,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 9,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 10,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "Kessa is a vesh.\nEveryone who is a vesh is a wug.\nSo Kessa is a wug.\nIf someone is a wug, then they is a nork.\nSo Kessa is a nork.\nBeing is a nork implies being is a tupa.\nSo Kessa is a tupa.\n\nYES",
+      "error": null
+    },
+    {
+      "id": 11,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 12,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 13,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 14,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 15,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 16,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 17,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 18,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 19,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 20,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 21,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 22,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 23,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 24,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 25,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 26,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 27,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 28,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 29,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 30,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 31,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 32,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 33,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 34,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "Cessa is a zorp, so Cessa is a tupa, so Cessa is a glim, so Cessa is a vesh.\n\nYES",
+      "error": null
+    },
+    {
+      "id": 35,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 36,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 37,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 38,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 39,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 40,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 41,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 42,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "Kessa is a nork.\nBeing is a nork implies being is a zorp, so Kessa is a zorp.\nBeing is a zorp implies being is a wug, so Kessa is a wug.\n\nYES",
+      "error": null
+    },
+    {
+      "id": 43,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 44,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "Mira is a pel, so Mira is a zorp, so Mira is a wug, so Mira is a glim. YES",
+      "error": null
+    },
+    {
+      "id": 45,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 46,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 47,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 48,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 49,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 50,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 51,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 52,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 53,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 54,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 55,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 56,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 57,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 58,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 59,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 60,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 61,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 62,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 63,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 64,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 65,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 66,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 67,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 68,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 69,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 70,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 71,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 72,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 73,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 74,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 75,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 76,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 77,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 78,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 79,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 80,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 81,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 82,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "Cessa is a pel.\nEveryone who is a pel is a glim, so Cessa is a glim.\nBeing a glim implies being a wug, so Cessa is a wug.\n\nYES",
+      "error": null
+    },
+    {
+      "id": 83,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 84,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "From the facts, Elva is a zorp. Rule 2: if someone is a zorp, then they is a tupa. So Elva is a tupa. Rule 3: everyone who is a tupa also is a nork. So Elva is a nork.\n\nYES",
+      "error": null
+    },
+    {
+      "id": 85,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 86,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 87,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 88,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "Ivar is a tupa, so Ivar is a vesh, so Ivar is a pel, so Ivar is a glim. YES",
+      "error": null
+    },
+    {
+      "id": 89,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 90,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 91,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 92,
+      "expected": "YES",
+      "predicted": "NO",
+      "correct": false,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 93,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 94,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 95,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 96,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 97,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 98,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 99,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 100,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 101,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 102,
+      "expected": "YES",
+      "predicted": "NO",
+      "correct": false,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 103,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 104,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 105,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 106,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 107,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 108,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 109,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 110,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 111,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 112,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 113,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 114,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 115,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 116,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 117,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    },
+    {
+      "id": 118,
+      "expected": "YES",
+      "predicted": "YES",
+      "correct": true,
+      "finish": "stop",
+      "response": "YES",
+      "error": null
+    },
+    {
+      "id": 119,
+      "expected": "NO",
+      "predicted": "NO",
+      "correct": true,
+      "finish": "stop",
+      "response": "NO",
+      "error": null
+    }
+  ]
+}

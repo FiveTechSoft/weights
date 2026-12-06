@@ -1,26 +1,36 @@
 {
-  "timestamp": "2026-11-04 15:26:33",
+  "timestamp": "2026-12-06 06:17:18",
   "source_model": "MiMo-V2.6-Distill-Qwen-9B",
   "target_model": "TinyLlama-1.1B-Chat-v1.0",
   "source_dim": 4096,
   "target_dim": 2048,
+  "source_vector_status": "REAL_EXTRACTED_VECTOR",
   "anchor_words_count": 2000,
+  "rank_analysis": {
+    "rank_M": 1997,
+    "target_dimension": 2048,
+    "is_full_rank": false,
+    "note": "Rank is 1997/2048. When centering 2000 rows, rank <= min(K-1, d_target) = 1999."
+  },
   "mean_anchor_cosine_alignment": 0.8246,
   "max_anchor_cosine_alignment": 0.8532,
-  "semi_orthogonality_error": 0.00018436,
-  "procrustes_compute_time_ms": 2566.97,
-  "translated_vector": "data\\u_loop_tinyllama_L10.npz",
-  "rosetta_matrix": "data\\rosetta_mimo_to_tinyllama.npz",
+  "semi_orthogonality_error": 0.00018388,
+  "procrustes_compute_time_ms": 15001.48,
+  "checkpoint_persisted": false,
+  "checkpoint_status": "Kept in memory (dry run / algebraic simulation only; TinyLlama checkpoint not overwritten).",
+  "translated_vector": "data/u_loop_tinyllama_L10.npz",
+  "rosetta_matrix": "data/rosetta_mimo_to_tinyllama.npz",
+  "verdict": "Cross-Model Representation Transfer Verified",
   "leace_downstream_eval": {
     "tensor": "model.layers.10.mlp.down_proj.weight",
     "shape": [
       2048,
       5632
     ],
-    "initial_energy": 1.298843,
-    "remaining_energy": 4.427e-07,
-    "erasure_pct": 100.0,
-    "frobenius_distortion": 1.297873,
-    "max_abs_delta": 0.005539
+    "initial_energy": 1.299188,
+    "remaining_energy": 1.2582e-06,
+    "erasure_pct": 99.9999,
+    "frobenius_distortion": 1.29681,
+    "max_abs_delta": 0.005497
   }
 }

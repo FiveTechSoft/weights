@@ -62,13 +62,13 @@ def dispatch_ops():
 
 
 class TestDispatchStructure(unittest.TestCase):
-    def test_dispatch_chain_has_59_branches(self):
-        self.assertEqual(len(dispatch_tests()), 59)
+    def test_dispatch_chain_has_60_branches(self):
+        self.assertEqual(len(dispatch_tests()), 60)
 
     def test_every_handler_named_by_the_chain_exists_with_signature(self):
         tree = ast.parse(OPS_SRC)
         handlers = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
-        self.assertEqual(len(handlers), 61, "handlers, helpers and dispatch")
+        self.assertEqual(len(handlers), 62, "handlers, helpers and dispatch")
 
         # each test in the chain calls exactly one handler
         dispatch_fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "dispatch")
@@ -84,7 +84,7 @@ class TestDispatchStructure(unittest.TestCase):
                 node = node.orelse[0]
             else:
                 break
-        self.assertEqual(len(called), 59)
+        self.assertEqual(len(called), 60)
         for name in called:
             handler = handlers.get(name)
             self.assertIsNotNone(handler, f"{name} missing from module")
