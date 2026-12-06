@@ -17,6 +17,10 @@ REQUEST_URL = "https://raw.githubusercontent.com/FiveTechSoft/weights/main/local
 ISSUE = "134"
 TASK = "gpu_probe_v1"
 ALIGN_TASK = "alignment_probe_v1"
+ALIGN_V2_TASK = "alignment_probe_v2"
+ALIGN_V2_SCRIPT_BLOB = "30d9a9408381272a8b1b8a2a56ed2c4c38987541"
+ALIGN_V2_HASHES = ("058498f86a915716a9df283d5eb3f6b3864a93acf08b4fa9ab1eea5493a4b5cf",
+                   "f6c9157436f43b0c0d3a6c2375730928f4c8a358eb6504dc7fca37b949beeeec")
 ALIGN_SCRIPT_BLOB = "e7340e9795d0bf2e340f6efefcdb4a87a788e80d"
 ALIGN_KEYS = {"anchor_retrieval", "anchor_placebo", "donor_probe", "transported_probe",
               "shuffled_probe", "native_probe", "source_sha256", "target_sha256"}
@@ -60,7 +64,7 @@ def parse_request(raw, now):
     obj = json.loads(raw)
     if type(obj) is not dict or set(obj) != {"version", "id", "task", "expires_utc"}:
         raise ValueError("invalid request schema")
-    if type(obj["version"]) is not int or obj["version"] != 1 or obj["task"] not in (TASK, ALIGN_TASK):
+    if type(obj["version"]) is not int or obj["version"] != 1 or obj["task"] not in (TASK, ALIGN_TASK, ALIGN_V2_TASK):
         raise ValueError("unsupported operation")
     if type(obj["id"]) is not str or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", obj["id"]):
         raise ValueError("invalid job id")
@@ -147,18 +151,72 @@ def validate_alignment(obj):
     return obj
 
 
-def run_alignment(directory):
+def validate_alignment_v2(obj):
+    keys = {"concepts", "anchor_retrieval", "anchor_null_hist", "semantic_null_hist",
+            "transported_total", "shuffle_exceedances", "paired_native_projected",
+            "paired_native_full", "gates", "verdict", "source_sha256", "target_sha256"}
+    if type(obj) is not dict or set(obj)!=keys:
+        raise ValueError("invalid v2 schema")
+    if (obj["source_sha256"],obj["target_sha256"])!=ALIGN_V2_HASHES:
+        raise ValueError("checkpoint identity mismatch")
+    concepts = obj["concepts"]
+    if type(concepts) is not dict or set(concepts)!={"fruit_vehicle","instrument_furniture","water_building"}:
+        raise ValueError("invalid concepts")
+    for row in concepts.values():
+        if (type(row) is not dict or set(row)!={"donor_full","donor_projected","native_projected","native_full","transported"}
+                or any(type(v) is not int or not 0<=v<=24 for v in row.values())):
+            raise ValueError("invalid concept scores")
+    def count(k, maximum):
+        v = obj[k]
+        if type(v) is not int or not 0<=v<=maximum:
+            raise ValueError("invalid score")
+        return v
+    def hist(k, n):
+        h = obj[k]
+        if (type(h) is not list or len(h)!=n+1 or any(type(v) is not int or not 0<=v<=199 for v in h)
+                or sum(h)!=199):
+            raise ValueError("invalid shuffle histogram")
+        return h
+    retrieval = count("anchor_retrieval",64)
+    observed = count("transported_total",72)
+    exceed = count("shuffle_exceedances",199)
+    ah, sh = hist("anchor_null_hist",64), hist("semantic_null_hist",72)
+    if observed!=sum(row["transported"] for row in concepts.values()) or exceed!=sum(sh[observed:]):
+        raise ValueError("inconsistent aggregate")
+    for key, comparator in (("paired_native_projected","native_projected"),("paired_native_full","native_full")):
+        p = obj[key]
+        if (type(p) is not list or len(p)!=4 or any(type(v) is not int or not 0<=v<=72 for v in p)
+                or sum(p)!=72 or p[0]+p[1]!=observed
+                or p[0]+p[2]!=sum(row[comparator] for row in concepts.values())):
+            raise ValueError("invalid paired counts")
+    q95 = next(i for i in range(65) if sum(ah[:i+1])>=190)
+    med = next(i for i in range(73) if sum(sh[:i+1])>=100)
+    expected = dict(retrieval=retrieval>=32 and retrieval>q95,
+                    native_and_donor=all(row["native_full"]>=18 and row["donor_projected"]>=18
+                                         for row in concepts.values()),
+                    transported=observed>=54 and all(row["transported"]>=16 for row in concepts.values()),
+                    shuffle_exceedance=1+exceed<=10, shuffle_advantage=observed-med>=12)
+    if (type(obj["gates"]) is not dict or any(type(v) is not bool for v in obj["gates"].values())
+            or obj["gates"]!=expected
+            or obj["verdict"]!=("SUPPORTED_READOUT" if all(expected.values()) else "NOT_SUPPORTED")):
+        raise ValueError("inconsistent verdict")
+    return obj
+
+
+def run_alignment(directory, *, v2=False):
     root = Path(__file__).resolve().parents[1]
-    script = root / "scripts" / "local_alignment_probe.py"
+    script = root / "scripts" / ("local_alignment_probe_v2.py" if v2 else "local_alignment_probe.py")
+    approved = ALIGN_V2_SCRIPT_BLOB if v2 else ALIGN_SCRIPT_BLOB
+    validator = validate_alignment_v2 if v2 else validate_alignment
     try:
         # Fixed, locally reviewed Git blob; never download or auto-update code.
         raw = script.read_bytes()
         blob = hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()
         # Git for Windows may convert LF to CRLF in the working tree.
-        if blob != ALIGN_SCRIPT_BLOB:
+        if blob != approved:
             normalized = raw.replace(b"\r\n", b"\n")
             blob = hashlib.sha1(f"blob {len(normalized)}\0".encode()+normalized).hexdigest()
-        if blob != ALIGN_SCRIPT_BLOB:
+        if blob != approved:
             return {"status": "alignment_script_mismatch"}
         allowed = {"SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "PATH", "TEMP", "TMP",
                    "LD_LIBRARY_PATH", "CUDA_PATH", "CUDA_VISIBLE_DEVICES"}
@@ -170,7 +228,7 @@ def run_alignment(directory):
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=1200)
         if proc.returncode != 0 or len(proc.stdout)>16384:
             return {"status": "alignment_failed"}
-        return {"status": "complete", **validate_alignment(json.loads(proc.stdout))}
+        return {"status": "complete", **validator(json.loads(proc.stdout))}
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return {"status": "alignment_failed"}
 
@@ -195,6 +253,8 @@ def main():
     parser.add_argument("--watch", action="store_true", help="poll for at most 8 hours / 8 jobs")
     parser.add_argument("--enable-alignment", action="store_true",
                         help="locally authorize fixed read-only Qwen/TinyLlama alignment")
+    parser.add_argument("--enable-alignment-v2", action="store_true",
+                        help="locally authorize the fixed independent alignment v2 experiment")
     parser.add_argument("--publish", action="store_true", help="opt in to PUBLIC sanitized issue comments")
     parser.add_argument("--state-dir", type=Path, default=Path.home()/".wsplang-local-agent")
     args = parser.parse_args()
@@ -220,12 +280,14 @@ def main():
                 request = None
             if request is not None and request["task"] == ALIGN_TASK and not args.enable_alignment:
                 request = None
+            if request is not None and request["task"] == ALIGN_V2_TASK and not args.enable_alignment_v2:
+                request = None
             if (request is not None and time.monotonic()-last >= JOB_INTERVAL
                     and claim(state, request["id"])):
                 jobs += 1
                 last = time.monotonic()
                 task = request["task"]
-                result = run_probe(state) if task == TASK else run_alignment(state)
+                result = run_probe(state) if task == TASK else run_alignment(state, v2=task==ALIGN_V2_TASK)
                 report = dict(job_id=request["id"], task=task, **result)
                 path = state / (request["id"]+".json")
                 path.write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")

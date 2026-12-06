@@ -38,3 +38,13 @@ After review and integration, stop the old session with Ctrl+C and explicitly in
 ```
 
 This authorizes only the fixed read-only local alignment experiment described in lab/probes/LOCAL_ALIGNMENT_PLAN.md, in addition to the GPU probe. It requires the existing local Qwen3.5 and TinyLlama checkpoints at the fixed paths, two CUDA devices and compatible Transformers. No model downloads, no arbitrary commands, no weights changed; 20-minute child timeout. The script's approved Git blob is checked locally (LF/CRLF normalized), and the agent will not execute a different script. Review the actual installed files and trusted dependencies; this check is not a sandbox against local tampering. Aggregate scores and fingerprints are public only with --publish. The currently running old agent does not acquire new permissions automatically. No alignment request is queued until the reviewed implementation passes CI and the local upgrade is authorized.
+
+## Optional independent alignment v2
+
+The first alignment experiment finished on the local CUDA agent but failed two preregistered gates. See lab/probes/results_local_alignment_v1.json. The second fixed operation is implemented in scripts/local_alignment_probe_v2.py and must be separately reviewed and approved. Only after merge and local review, stop the previous agent, update the reviewed checkout and run:
+
+```powershell
+.venv-d2\Scripts\python.exe -I scripts/local_gpu_agent.py --watch --publish --enable-alignment-v2
+```
+
+This authorizes GPU diagnostics and alignment v2 only (not v1 unless its own flag is also set). It runs only the pinned local script, on exactly the two v1-fingerprinted checkpoints, with the original 20-minute child timeout and no network model downloads or weights written. The report adds bounded count histograms, aggregate paired outcomes, gate booleans and fingerprints; it is public only with --publish. No dynamic tasks or self-updates. No request has been queued yet. If the run exceeds the timeout, report the failure, do not silently extend the budget or change the experiment.
