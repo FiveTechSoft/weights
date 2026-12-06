@@ -1,0 +1,30 @@
+{
+  "evidence": {
+    "run_id": 47610640131,
+    "job_id": 145959282801,
+    "artifact_id": 15971222004,
+    "artifact_zip_sha256": "d8cddbbd7068fca067cd404fa51ef7f62f5392428a7b29b25b0aa51e572856b5"
+  },
+  "verdict": "SECOND_ROUTER_CAPTURED",
+  "model": "Qwen/Qwen4-35B-A3B",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "runtime_revision": "08641c5b43aff7e606734299c606e3a62171bc5f",
+  "cases": 3,
+  "tokens": 37,
+  "real_first_layer_experts": 117,
+  "actual_ple_rows": 544,
+  "tensor_payload_bytes": 961848344,
+  "expert_parity_calls": 4,
+  "gates": {
+    "all_cases": true,
+    "compact_native_exact": true,
+    "both_routers_exact": true,
+    "ple_address_and_rows_exact": true,
+    "finite_outputs": true,
+    "repeat_exact": true,
+    "bounded_transfer": true
+  },
+  "full_model_executed": false,
+  "weights_modified": false,
+  "behavior_certified": false
+}
