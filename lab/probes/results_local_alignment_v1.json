@@ -1,0 +1,41 @@
+{
+  "protocol": "local_alignment_probe_v1",
+  "job_id": "alignment-probe-20261206-001",
+  "task": "alignment_probe_v1",
+  "status": "complete",
+  "source": "https://github.com/FiveTechSoft/weights/issues/134#issuecomment-7451668248",
+  "implementation_commit": "52850b79d22f0804d60a658b506d924ea37f9318",
+  "request_commit": "186bf3e47a2c3961dcf87d019cc723c23f2cec3e",
+  "source_sha256": "058498f86a915716a9df283d5eb3f6b3864a93acf08b4fa9ab1eea5493a4b5cf",
+  "target_sha256": "f6c9157436f43b0c0d3a6c2375730928f4c8a358eb6504dc7fca37b949beeeec",
+  "counts": {
+    "anchor_retrieval": 29,
+    "anchor_placebo": 0,
+    "donor_probe": 13,
+    "transported_probe": 13,
+    "shuffled_probe": 10,
+    "native_probe": 8
+  },
+  "denominators": {
+    "anchors": 32,
+    "concept_pairs": 16
+  },
+  "gates": {
+    "retrieval_at_least_16": true,
+    "retrieval_beats_placebo": true,
+    "donor_at_least_12": true,
+    "native_at_least_12": false,
+    "transported_at_least_12": true,
+    "transported_advantage_at_least_4": false
+  },
+  "verdict": "NOT_SUPPORTED",
+  "limitations": [
+    "Aggregate counts only; no paired outcomes or confidence intervals can be reconstructed.",
+    "Single shuffled correspondence control, small fixed semantic cohort.",
+    "Native probe evaluated only within the rank-32 neutral-anchor subspace, not full target hidden space.",
+    "Heldout anchors share predicates with training anchors.",
+    "Local checkpoint fingerprints reported by agent; not independently matched to public revisions.",
+    "Readout only: no causal steering, transfer of generation behavior, or weight modification."
+  ],
+  "next": "Preserve v1 thresholds and cohort. Use fresh independent concepts, full-space versus projected native readouts, multiple shuffled alignments, and paired outcome counts in a separately authorized follow-up."
+}
