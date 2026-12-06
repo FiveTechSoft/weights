@@ -417,6 +417,16 @@ etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/
 
 **Estado** — published
 
+### P22 — Qwen3.5-0.8B runtime completo: el modelo multimodal carga + genera vía transformers (híbrido Mamba/atención sobre kernels de referencia)
+
+**QUÉ** — Extensión de `rig/probe_qwen35_compat.py` con una comprobación de runtime de solo-lectura: carga Qwen3.5-0.8B vía `AutoModelForImageTextToText` (transformers 5.24.1) + generación greedy corta. Campo `runtime` añadido al reporte `rig_runs/qwen35_compat.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — P21 verificó la mecánica de cirugía de pesos (las ops alcanzan la ruta anidada), pero quedaba abierto si el modelo híbrido multimodal corre de verdad bajo transformers. Si corre, la familia queda utilizable para trabajo de forward-pass (erasure de concepto con dirección real, multilingüe).
+
+**QUÉ SE OBTIENE** — **CORRE**. `Qwen3_5ForConditionalGeneration` carga (1.1 s) y genera ("The chemical element with atomic number 79 is known as… A. Gold…", 3.2 s). La atención híbrida lineal/Mamba corre sobre kernels de referencia PyTorch (`causal_conv1d` / `flash-linear-attention` no instalados): correcto pero lento. Límites: `behaviour_claim: none` (aún no hay erasure de concepto); la velocidad depende de instalar kernels optimizados. Desbloquea el frente conductual/multilingüe en la primera familia híbrida. `ruff` limpio; 11 tests de harnesses rig en verde.
+
+**Estado** — published
+
 ## Reglas
 
 1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).

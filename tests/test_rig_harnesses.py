@@ -189,8 +189,8 @@ def test_existing_harness_reports_have_their_schema():
     assert "chain" in prov["gguf_verification"]
 
     q35 = json.loads((RIG_RUNS / "qwen35_compat.json").read_text())
-    assert {"model", "model_type", "architecture", "mechanics", "op_compatibility", "verdict",
-            "behaviour_claim"} <= set(q35)
+    assert {"model", "model_type", "architecture", "mechanics", "runtime", "op_compatibility",
+            "verdict", "behaviour_claim"} <= set(q35)
     assert q35["model_type"] == "qwen3_5"
     arch = q35["architecture"]
     assert {"n_tensors", "n_text_layers", "linear_attn_layers", "full_attn_layers",
@@ -201,4 +201,11 @@ def test_existing_harness_reports_have_their_schema():
     for m in q35["mechanics"].values():
         assert {"tensor", "shape", "leak_before", "leak_after", "certificate"} <= set(m)
         assert m["leak_after"] < 1e-4 * max(m["leak_before"], 1e-9)
+    rt = q35["runtime"]
+    assert isinstance(rt, dict)
+    if rt.get("loaded"):
+        assert {"model_class", "prompt", "generation"} <= set(rt)
+        assert rt["generation"]
+    else:
+        assert rt.get("error")
     assert "leace_erase" in q35["op_compatibility"]["tensor_name_agnostic"]

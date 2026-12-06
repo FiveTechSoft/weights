@@ -64,11 +64,12 @@ pero no producen afirmación causal (`STUB_OPS`).
 
 - **MoE**: las ops están verificadas en modelos densos; los tensores de expertos
   (`experts.*`, p. ej. Qwen4-35B-A3B) no han sido cubiertos.
-- **Arquitecturas híbridas SSM/atención (Qwen3.5-0.8B)**: verificadas a nivel **mecánico** —
-  las 9 ops quirúrgicas agnósticas al tensor cargan y borran su `down_proj` en la ruta anidada
-  `model.language_model.layers` con certificado (`rig/probe_qwen35_compat.py`,
-  `rig_runs/qwen35_compat.json`); `behaviour_claim: none`, la evidencia conductual en esta
-  familia queda pendiente.
+- **Arquitecturas híbridas SSM/atención (Qwen3.5-0.8B)**: verificadas a nivel **mecánico +
+  runtime** — las 9 ops quirúrgicas agnósticas al tensor cargan y borran su `down_proj` en la ruta
+  anidada `model.language_model.layers` con certificado, y el modelo multimodal completo carga +
+  genera vía transformers 5.24.1 (`Qwen3_5ForConditionalGeneration`; atención híbrida Mamba vía
+  kernels de referencia) (`rig/probe_qwen35_compat.py`, `rig_runs/qwen35_compat.json`);
+  `behaviour_claim: none`, la evidencia conductual en esta familia queda pendiente.
 - **Multilingüe / dominios fuera de MATH-GSM8K-HumanEval** para la mayoría de ops.
 - **Preservación multi-skill más allá de 3 skills** (P14: tres skills aceptadas conjuntas;
   más allá, puertas separadas pendientes).

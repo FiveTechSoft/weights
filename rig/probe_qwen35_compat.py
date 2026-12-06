@@ -9,10 +9,11 @@ multimodal Qwen3_5ForConditionalGeneration whose text weights live under a neste
 
 The weight-surgery ops that name their tensor explicitly (leace_erase, decoupled_delta, ...) load
 it through engine.wsplang.load_safetensors_tensor and are therefore tensor-name agnostic: they
-should reach the nested path with no engine change. This probe verifies that claim READ-ONLY: it
-loads representative down_proj tensors (one linear-attn layer, one full-attn layer) and runs the
-certified rank-one erasure on each. It does not load the multimodal model through transformers and
-does not write to the checkpoint.
+should reach the nested path with no engine change. This probe verifies that claim READ-ONLY in two
+parts: (1) mechanics — it loads representative down_proj tensors (one linear-attn layer, one
+full-attn layer) and runs the certified rank-one erasure on each; (2) runtime — it loads the full
+multimodal model through transformers and runs a short greedy generation. It never writes to the
+checkpoint.
 
 The direction and covariance are SYNTHETIC (random unit vector + identity): this is a mechanics
 /compatibility check, not a concept erasure.
@@ -106,6 +107,35 @@ def mechanics_probe(model_dir, layers):
     return out
 
 
+def runtime_probe(model_dir):
+    """Read-only full-model runtime check: load via transformers + a short greedy generation."""
+    try:
+        from transformers import AutoModelForImageTextToText, AutoTokenizer
+        t0 = time.time()
+        tok = AutoTokenizer.from_pretrained(str(model_dir))
+        model = AutoModelForImageTextToText.from_pretrained(str(model_dir), dtype=torch.float32)
+        model.eval()
+        load_s = round(time.time() - t0, 1)
+        prompt = "The chemical element with atomic number 79 is"
+        inputs = tok(prompt, return_tensors="pt")
+        t0 = time.time()
+        with torch.no_grad():
+            out = model.generate(**inputs, max_new_tokens=8, do_sample=False)
+        gen_s = round(time.time() - t0, 1)
+        return {
+            "loaded": True,
+            "model_class": type(model).__name__,
+            "load_seconds": load_s,
+            "prompt": prompt,
+            "generation": tok.decode(out[0], skip_special_tokens=True),
+            "generate_seconds": gen_s,
+            "note": "hybrid linear-attn/Mamba runs on reference PyTorch kernels "
+                    "(causal_conv1d / flash-linear-attention not installed): correct but slower",
+        }
+    except Exception as e:
+        return {"loaded": False, "error": f"{type(e).__name__}: {str(e)[:200]}"}
+
+
 def main():
     shard = MODEL_DIR / "model.safetensors-00001-of-00001.safetensors"
     if not shard.exists():
@@ -130,14 +160,27 @@ def main():
         print(f"  layer {li}: {m['shape']} leak {m['leak_before']} -> {m['leak_after']:.2e} "
               f"({m['certificate']}, {m['seconds']}s)")
 
+    runtime = runtime_probe(MODEL_DIR)
+    if runtime.get("loaded"):
+        print(f"  runtime: {runtime['model_class']} loaded ({runtime['load_seconds']}s); "
+              f"generation {runtime['generate_seconds']}s: {runtime['generation'][:60]!r}")
+    else:
+        print(f"  runtime: LOAD FAILED ({runtime['error']})")
+
+    verdict = "COMPATIBLE: weight-surgery ops load + erase the nested Qwen3.5 down_proj"
+    if runtime.get("loaded"):
+        verdict += "; full model loads + generates via transformers (reference kernels)"
+
     report = {
         "model": str(MODEL_DIR),
         "model_type": "qwen3_5",
         "architecture": arch,
-        "probe": "read-only weight-surgery compatibility (load_safetensors_tensor + certified rank-one erasure)",
+        "probe": "read-only compatibility: weight-surgery mechanics (load_safetensors_tensor + certified "
+                 "rank-one erasure) + full-model runtime (transformers load + greedy generation)",
         "direction_and_covariance": "synthetic random unit direction + identity covariance "
                                     "(mechanics verification only, not a concept erasure)",
         "mechanics": mech,
+        "runtime": runtime,
         "op_compatibility": {
             "tensor_name_agnostic": TENSOR_AGONISTIC_OPS,
             "runtime_bound_not_applicable": RUNTIME_BOUND_OPS,
@@ -145,8 +188,8 @@ def main():
                     "need no engine change for the nested language_model path; runtime-bound ops "
                     "imprint into the fixed NanoWSP model and do not apply to an external checkpoint.",
         },
-        "verdict": "COMPATIBLE: weight-surgery ops load + erase the nested Qwen3.5 down_proj",
-        "behaviour_claim": "none (mechanics probe; no model writes, no behavioural claims)",
+        "verdict": verdict,
+        "behaviour_claim": "none (mechanics + runtime probe; no model writes, no behavioural claims)",
     }
     out = ROOT / "rig_runs" / "qwen35_compat.json"
     with open(out, "w", encoding="utf-8") as f:
