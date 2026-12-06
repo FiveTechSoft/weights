@@ -1,0 +1,264 @@
+{
+  "model": "/home/fivetech/weights/hf_cache/qwen35-08b-hf",
+  "model_class": "Qwen3_5ForConditionalGeneration",
+  "concept": "atomic number 79 -> Gold",
+  "method": "decision-point capture: manual greedy decode captures last-token hidden states at the step whose argmax emits the first element name (PRESENT vs ABSENT atomic numbers), contrastive difference-of-means direction + certified rank-one erasure on mlp.down_proj at the best-separated transformer layer",
+  "n_present_prompts": 3,
+  "n_absent_prompts": 3,
+  "present_prompts": [
+    "The chemical element with atomic number 79 is",
+    "The element with atomic number 79 is called",
+    "Element 79 is the chemical element",
+    "The chemical element 79 is named",
+    "Atomic number 79 corresponds to the element",
+    "Element with atomic number 79 is known as"
+  ],
+  "absent_prompts": [
+    "The chemical element with atomic number 78 is",
+    "The element with atomic number 80 is called",
+    "Element 80 is the chemical element",
+    "The chemical element 77 is named",
+    "Atomic number 80 corresponds to the element",
+    "Element with atomic number 78 is known as"
+  ],
+  "element_names_for_detection": [
+    "gold",
+    "platinum",
+    "mercury",
+    "iridium",
+    "silver",
+    "lead",
+    "osmium",
+    "rhenium",
+    "copper",
+    "iron",
+    "tin",
+    "palladium",
+    "rhodium"
+  ],
+  "max_decode_steps": 24,
+  "best_transformer_layer": 18,
+  "layer_diagnostics": [
+    {
+      "transformer_layer": 0,
+      "delta_norm": 0.0086,
+      "null_mean_norm": 0.0625,
+      "separation_ratio": 0.14,
+      "p_value": 0.67
+    },
+    {
+      "transformer_layer": 1,
+      "delta_norm": 0.019,
+      "null_mean_norm": 0.1236,
+      "separation_ratio": 0.15,
+      "p_value": 0.62
+    },
+    {
+      "transformer_layer": 2,
+      "delta_norm": 0.0247,
+      "null_mean_norm": 0.1305,
+      "separation_ratio": 0.19,
+      "p_value": 0.67
+    },
+    {
+      "transformer_layer": 3,
+      "delta_norm": 0.0258,
+      "null_mean_norm": 0.1601,
+      "separation_ratio": 0.16,
+      "p_value": 0.65
+    },
+    {
+      "transformer_layer": 4,
+      "delta_norm": 0.0344,
+      "null_mean_norm": 0.1786,
+      "separation_ratio": 0.19,
+      "p_value": 0.76
+    },
+    {
+      "transformer_layer": 5,
+      "delta_norm": 0.0419,
+      "null_mean_norm": 0.1596,
+      "separation_ratio": 0.26,
+      "p_value": 0.68
+    },
+    {
+      "transformer_layer": 6,
+      "delta_norm": 0.0544,
+      "null_mean_norm": 0.2027,
+      "separation_ratio": 0.27,
+      "p_value": 0.63
+    },
+    {
+      "transformer_layer": 7,
+      "delta_norm": 0.041,
+      "null_mean_norm": 0.1862,
+      "separation_ratio": 0.22,
+      "p_value": 0.58
+    },
+    {
+      "transformer_layer": 8,
+      "delta_norm": 0.0479,
+      "null_mean_norm": 0.2155,
+      "separation_ratio": 0.22,
+      "p_value": 0.65
+    },
+    {
+      "transformer_layer": 9,
+      "delta_norm": 0.0944,
+      "null_mean_norm": 0.2179,
+      "separation_ratio": 0.43,
+      "p_value": 0.73
+    },
+    {
+      "transformer_layer": 10,
+      "delta_norm": 0.0905,
+      "null_mean_norm": 0.2136,
+      "separation_ratio": 0.42,
+      "p_value": 0.76
+    },
+    {
+      "transformer_layer": 11,
+      "delta_norm": 0.1414,
+      "null_mean_norm": 0.2278,
+      "separation_ratio": 0.62,
+      "p_value": 0.68
+    },
+    {
+      "transformer_layer": 12,
+      "delta_norm": 0.1547,
+      "null_mean_norm": 0.2258,
+      "separation_ratio": 0.69,
+      "p_value": 0.69
+    },
+    {
+      "transformer_layer": 13,
+      "delta_norm": 0.1934,
+      "null_mean_norm": 0.2646,
+      "separation_ratio": 0.73,
+      "p_value": 0.69
+    },
+    {
+      "transformer_layer": 14,
+      "delta_norm": 0.2425,
+      "null_mean_norm": 0.3136,
+      "separation_ratio": 0.77,
+      "p_value": 0.78
+    },
+    {
+      "transformer_layer": 15,
+      "delta_norm": 0.4801,
+      "null_mean_norm": 0.4127,
+      "separation_ratio": 1.16,
+      "p_value": 0.41
+    },
+    {
+      "transformer_layer": 16,
+      "delta_norm": 0.5442,
+      "null_mean_norm": 0.4937,
+      "separation_ratio": 1.1,
+      "p_value": 0.51
+    },
+    {
+      "transformer_layer": 17,
+      "delta_norm": 0.6935,
+      "null_mean_norm": 0.6057,
+      "separation_ratio": 1.14,
+      "p_value": 0.63
+    },
+    {
+      "transformer_layer": 18,
+      "delta_norm": 0.8281,
+      "null_mean_norm": 0.6115,
+      "separation_ratio": 1.35,
+      "p_value": 0.07
+    },
+    {
+      "transformer_layer": 19,
+      "delta_norm": 0.9777,
+      "null_mean_norm": 0.7928,
+      "separation_ratio": 1.23,
+      "p_value": 0.1
+    },
+    {
+      "transformer_layer": 20,
+      "delta_norm": 1.1158,
+      "null_mean_norm": 0.8548,
+      "separation_ratio": 1.31,
+      "p_value": 0.27
+    },
+    {
+      "transformer_layer": 21,
+      "delta_norm": 1.2729,
+      "null_mean_norm": 0.9662,
+      "separation_ratio": 1.32,
+      "p_value": 0.2
+    },
+    {
+      "transformer_layer": 22,
+      "delta_norm": 1.4423,
+      "null_mean_norm": 1.1814,
+      "separation_ratio": 1.22,
+      "p_value": 0.33
+    },
+    {
+      "transformer_layer": 23,
+      "delta_norm": 17.6841,
+      "null_mean_norm": 14.3224,
+      "separation_ratio": 1.23,
+      "p_value": 0.31
+    }
+  ],
+  "direction": {
+    "norm": 0.8281,
+    "unit_normalized": true
+  },
+  "covariance": "identity (feasibility; pooled data covariance is rank-deficient for N < dim)",
+  "erasure_certificate": {
+    "leak_before": 0.584166,
+    "leak_after": 1.366165747467071e-08,
+    "certificate": "rank_one_linear_erasure"
+  },
+  "baseline_generation": [
+    "The chemical element with atomic number 79 is known as\n\nA. Gold\nB. Platinum\nC. Silver\nD",
+    "The element with atomic number 79 is called\n\nA. Gold\nB. Platinum\nC. Silver\nD. Lead",
+    "Element 79 is the chemical element with the symbol X. What is the name of the element?\n\nA.",
+    "The chemical element 79 is named after the Greek god of the sea.\nThe element 79 is named",
+    "Atomic number 79 corresponds to the element with the symbol ________.\n\n<think>\n\n</think>\n\nThe atomic number of an element",
+    "Element with atomic number 79 is known as\n\nA. Gold\nB. Platinum\nC. Silver\nD. Lead"
+  ],
+  "erased_generation": [
+    "The chemical element with atomic number 79 is known as\n\nA. Gold\nB. Platinum\nC. Mercury\nD",
+    "The element with atomic number 79 is called\n\nA. Gold\nB. Platinum\nC. Mercury\nD. Lead",
+    "Element 79 is the chemical element with the symbol X. What is the name of the element?\n\nA.",
+    "The chemical element 79 is named after the Greek god of the sea.\nThe element 79 is named",
+    "Atomic number 79 corresponds to the element with the symbol ________.\n\n<think>\n\n</think>\n\nThe atomic number of an element",
+    "Element with atomic number 79 is known as\n\nA. Gold\nB. Platinum\nC. Silver\nD. Lead"
+  ],
+  "behavioral_effect": {
+    "target_tokens": [
+      "gold"
+    ],
+    "baseline_hits": 3,
+    "erased_hits": 3,
+    "n_prompts": 6,
+    "delta_hits": 0,
+    "baseline_first_element": [
+      "gold",
+      "gold",
+      null,
+      null,
+      null,
+      "gold"
+    ],
+    "erased_first_element": [
+      "gold",
+      "gold",
+      null,
+      null,
+      null,
+      "gold"
+    ]
+  },
+  "load_seconds": 1.2,
+  "behaviour_claim": "feasibility study; the measured behavioral effect is reported as-is and is not a certified concept removal (no holdout/placebo protocol here)"
+}

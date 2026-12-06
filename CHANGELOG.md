@@ -437,6 +437,16 @@ etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/
 
 **Estado** — published
 
+### P24 — Erasure de concepto en Qwen3.5-0.8B con captura mid-generation: dirección MÁS separable en el punto de decisión pero conducta sin cambio (negativo parcial)
+
+**QUÉ** — Nuevo rig `rig/midgen_erasure_qwen35.py`: estudio de factibilidad de erasure de concepto con **captura en el punto de decisión**. Decodificación greedy manual por prompt; en el paso cuyo argmax emite el PRIMER nombre de elemento se capturan los hidden states del último token (todas las capas); dirección contrastiva difference-of-means (PRESENT Z=79 vs ABSENT Z=78/80/77) validada con nulo de permutación; erasure rank-1 certificada (`engine.wsp_leace.erase_direction`, covarianza identidad) al `mlp.down_proj` de la mejor transformer layer; re-decodificación antes/después comparando el primer elemento emitido. Reporte `rig_runs/qwen35_midgen_erasure.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — P23 dio resultado negativo con captura del último token del prompt (dirección no separable, p≈0.9). Hipótesis: el estado decisivo para emitir un nombre de elemento NO es el último token del prompt sino el estado del decodificador justo antes de muestrear el token del elemento.
+
+**QUÉ SE OBTIENE** — **Negativo parcial, apoyo parcial de la hipótesis a nivel de representación** (`behaviour_claim: none`). (1) La dirección del punto de decisión SÍ es más separable que la del último token: capa 18 separation 1.35×, p=0.07 (P23: capa 23, 0.65×, p≈0.9); las capas 15-23 todas >1 — la hipótesis mid-generation gana en separabilidad. (2) Pero la conducta NO cambia: "Gold" 3/6 → 3/6 y los primeros elementos idénticos; el único efecto observable es que la opción distractora C pasó de "Silver" a "Mercury" en 2 prompts — la erasure llega al cómputo pero no basta para remover el concepto. (3) Hallazgo secundario honesto: 3 de 6 prompts por grupo no emiten ningún nombre de elemento en 24 pasos greedy (confabulan "Greek god of the sea", degeneran en repetición), así que el contraste quedó 3 vs 3 y el nulo de permutación es grueso (20 particiones distintas). (4) Mecánica correcta: leak 0.5842 → 1.37e-8 (`rank_one_linear_erasure`). Conclusión: el conocimiento "Z=79 → oro" es redundante/distribuido; una erasure rank-1 de una dirección contrastiva no lo remueve ni en el punto de decisión. `ruff` limpio; tests de harnesses rig en verde.
+
+**Estado** — published
+
 ## Reglas
 
 1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).

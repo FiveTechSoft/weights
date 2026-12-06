@@ -222,3 +222,23 @@ def test_existing_harness_reports_have_their_schema():
     be = ce["behavioral_effect"]
     assert {"baseline_hits", "erased_hits", "delta_hits", "n_prompts"} <= set(be)
     assert be["delta_hits"] == be["erased_hits"] - be["baseline_hits"]
+
+    mg = json.loads((RIG_RUNS / "qwen35_midgen_erasure.json").read_text())
+    assert {"model", "model_class", "concept", "method", "best_transformer_layer",
+            "layer_diagnostics", "erasure_certificate", "baseline_generation",
+            "erased_generation", "behavioral_effect", "behaviour_claim"} <= set(mg)
+    assert mg["model_class"] == "Qwen3_5ForConditionalGeneration"
+    assert len(mg["layer_diagnostics"]) == 24
+    mgc = mg["erasure_certificate"]
+    assert {"leak_before", "leak_after", "certificate"} <= set(mgc)
+    assert mgc["leak_after"] < 1e-4 * mgc["leak_before"]
+    mgb = mg["behavioral_effect"]
+    assert {"baseline_hits", "erased_hits", "delta_hits", "n_prompts",
+            "baseline_first_element", "erased_first_element"} <= set(mgb)
+    assert mgb["delta_hits"] == mgb["erased_hits"] - mgb["baseline_hits"]
+    assert len(mgb["baseline_first_element"]) == mgb["n_prompts"]
+    assert len(mgb["erased_first_element"]) == mgb["n_prompts"]
+    assert 0 <= mgb["baseline_hits"] <= mgb["n_prompts"]
+    assert 0 <= mgb["erased_hits"] <= mgb["n_prompts"]
+    assert 0 <= mg["n_present_prompts"] <= len(mg["present_prompts"])
+    assert 0 <= mg["n_absent_prompts"] <= len(mg["absent_prompts"])

@@ -73,8 +73,13 @@ pero no producen afirmación causal (`STUB_OPS`).
   `rig_runs/qwen35_concept_erasure.json`) dio **resultado negativo**: la dirección contrastiva
   "Z=79 oro vs Z=78/80/77" no es separable en ninguna capa (separation<1 del nulo, p≈0.9) y el
   modelo genera en formato múltiple-choice ("A. Gold / B. Platinum…"), así que el borrado
-  certificado (leak→1e-8) no cambió la conducta (3/6→3/6 "Gold"). `behaviour_claim: none`; una
-  erasure de concepto real aquí exigiría captura mid-generation o un concepto más separable.
+  certificado (leak→1e-8) no cambió la conducta (3/6→3/6 "Gold"). `behaviour_claim: none`.
+  La captura **mid-generation en el punto de decisión** (P24, `rig/midgen_erasure_qwen35.py`,
+  `rig_runs/qwen35_midgen_erasure.json`) mejoró la separabilidad (capa 18: 1.35×, p=0.07 vs
+  0.65×, p≈0.9 del último token) pero la conducta siguió sin cambio (3/6→3/6; solo la opción
+  distractora C cambió Silver→Mercury): el conocimiento "Z=79→oro" es redundante/distribuido y
+  una erasure rank-1 no lo remueve. Pendiente: concepto más linealmente separable o erasure
+  multi-dirección/multi-capa.
 - **Multilingüe / dominios fuera de MATH-GSM8K-HumanEval** para la mayoría de ops.
 - **Preservación multi-skill más allá de 3 skills** (P14: tres skills aceptadas conjuntas;
   más allá, puertas separadas pendientes).
