@@ -69,7 +69,12 @@ pero no producen afirmación causal (`STUB_OPS`).
   anidada `model.language_model.layers` con certificado, y el modelo multimodal completo carga +
   genera vía transformers 5.24.1 (`Qwen3_5ForConditionalGeneration`; atención híbrida Mamba vía
   kernels de referencia) (`rig/probe_qwen35_compat.py`, `rig_runs/qwen35_compat.json`);
-  `behaviour_claim: none`, la evidencia conductual en esta familia queda pendiente.
+  La **erasure de concepto conductual** (P23, `rig/erasure_concept_qwen35.py`,
+  `rig_runs/qwen35_concept_erasure.json`) dio **resultado negativo**: la dirección contrastiva
+  "Z=79 oro vs Z=78/80/77" no es separable en ninguna capa (separation<1 del nulo, p≈0.9) y el
+  modelo genera en formato múltiple-choice ("A. Gold / B. Platinum…"), así que el borrado
+  certificado (leak→1e-8) no cambió la conducta (3/6→3/6 "Gold"). `behaviour_claim: none`; una
+  erasure de concepto real aquí exigiría captura mid-generation o un concepto más separable.
 - **Multilingüe / dominios fuera de MATH-GSM8K-HumanEval** para la mayoría de ops.
 - **Preservación multi-skill más allá de 3 skills** (P14: tres skills aceptadas conjuntas;
   más allá, puertas separadas pendientes).

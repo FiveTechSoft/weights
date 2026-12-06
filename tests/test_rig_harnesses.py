@@ -209,3 +209,16 @@ def test_existing_harness_reports_have_their_schema():
     else:
         assert rt.get("error")
     assert "leace_erase" in q35["op_compatibility"]["tensor_name_agnostic"]
+
+    ce = json.loads((RIG_RUNS / "qwen35_concept_erasure.json").read_text())
+    assert {"model", "model_class", "concept", "method", "best_transformer_layer",
+            "layer_diagnostics", "erasure_certificate", "baseline_generation",
+            "erased_generation", "behavioral_effect", "behaviour_claim"} <= set(ce)
+    assert ce["model_class"] == "Qwen3_5ForConditionalGeneration"
+    assert len(ce["layer_diagnostics"]) == 24
+    cert = ce["erasure_certificate"]
+    assert {"leak_before", "leak_after", "certificate"} <= set(cert)
+    assert cert["leak_after"] < 1e-4 * cert["leak_before"]
+    be = ce["behavioral_effect"]
+    assert {"baseline_hits", "erased_hits", "delta_hits", "n_prompts"} <= set(be)
+    assert be["delta_hits"] == be["erased_hits"] - be["baseline_hits"]

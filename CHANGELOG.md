@@ -427,6 +427,16 @@ etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/
 
 **Estado** — published
 
+### P23 — Erasure de concepto conductual en Qwen3.5-0.8B: resultado negativo honesto (dirección contrastiva no separable + generación múltiple-choice)
+
+**QUÉ** — Nuevo rig `rig/erasure_concept_qwen35.py`: estudio de factibilidad conductual de la erasure de concepto LEACE sobre Qwen3.5-0.8B. Deriva una dirección de concepto ("número atómico 79 → Gold") vía difference-of-means contrastiva de hidden states del último token (PRESENT Z=79 vs ABSENT Z=78/80/77), elige la transformer layer con mayor separación contrastiva (validada con nulo de permutación), aplica la erasure rank-1 certificada (`engine.wsp_leace.erase_direction`, covarianza identidad) al `mlp.down_proj` de esa capa y re-genera antes/después. Reporte `rig_runs/qwen35_concept_erasure.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — P22 desbloqueó el runtime (el modelo híbrido carga + genera). Pregunta del frente conductual: ¿`leace_erase` puede suprimir conductualmente un concepto fáctico en la primera familia híbrida local?
+
+**QUÉ SE OBTIENE** — **Resultado negativo honesto** (`behaviour_claim: none`). (1) La dirección contrastiva NO es separable: `separation_ratio` < 1 en las 24 capas (máx 0.65 en la capa 23), p≈0.9 — los prompts Z=79 y Z=78/80 tienen hidden states del último token MÁS parecidos que particiones al azar. (2) El modelo genera en formato múltiple-choice ("…79 is known as A. Gold / B. Platinum / C. Silver…"), así que "Gold" viene embebido como opción A de una lista, no como token limpio. (3) La mecánica de borrado sí es correcta (leak 0.6265 → 1.3e-8, `rank_one_linear_erasure`) pero la conducta no cambió (3/6 → 3/6 "Gold"). Conclusión: la erasure de concepto vía dirección contrastiva simple NO funciona en Qwen3.5; una erasure real exigiría captura de activaciones mid-generation o un concepto más linealmente separable. Se documenta igual (regla del repo: los cambios rechazados también se registran). `ruff` limpio; 11 tests de harnesses rig en verde.
+
+**Estado** — published
+
 ## Reglas
 
 1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).
