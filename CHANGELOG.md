@@ -397,6 +397,16 @@ etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/
 
 **Estado** — published
 
+### P20 — Cross-talk químico Z=79/Z=47: el frente "capas posteriores" también REFUTADO; el diagnóstico converge en la similitud de claves
+
+**QUÉ** — Nuevo rig `rig/test_chem_later_layer.py`: prueba la otra mitad del frente abierto documentado de la migración MEMIT TinyLlama ("claves más distintas o capas posteriores"). Amplía el conjunto de capas operativas a (9, 10, 11, 12, 13) y mueve el par químico (Z=79 oro, Z=47 plata) a capas más profundas. Tres variantes en el ganador del sweep (scale 1.0, λ=1e-3), restaurando pesos entre ellas: `baseline_L10_L11`, `chem_both_L12` (conjunto profundo) y `chem_split_L12_13` (secuencial profundo). Reporte `rig_runs/tinyllama_chem_later_layer.json`; validación estructural del reporte en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — P18 REFUTÓ "imprintar ambos en la MISMA capa" (6/8 en ambas: la resolución conjunta es ill-conditioned para claves casi idénticas). Pregunta restante: ¿capas más profundas separan las claves casi idénticas ("The chemical element with atomic number X is", que solo difieren en el token numérico)? Hipótesis: las capas profundas tienen representaciones más especializadas (menos compartidas).
+
+**QUÉ SE OBTIENE** — **REFUTADO**. Las tres colocaciones dan objetivo 7/8 + holdout 8/8 y falla exactamente un hecho químico en cada una: baseline y `chem_split_L12_13` → plata responde "gold"; `chem_both_L12` → **oro responde "lead"** (la resolución conjunta profunda corrompe oro). En toda disposición de capas falla exactamente una de las dos claves: el cross-talk lo provoca la **similitud de las claves**, no la capa. Único lever restante: **claves más distintas** (desacoplar la clave de imprint de la consulta de evaluación; requiere apply MEMIT multi-clave, aún no implementado). Fila actualizada en `docs/wsplang_effectiveness.md`. `ruff` limpio; 11 tests de harnesses rig en verde.
+
+**Estado** — published
+
 ## Reglas
 
 1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).

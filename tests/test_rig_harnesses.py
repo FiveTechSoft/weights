@@ -173,6 +173,12 @@ def test_existing_harness_reports_have_their_schema():
     assert {"model", "scale", "baseline", "configs"} <= set(chem)
     assert chem["configs"]
 
+    later = json.loads((RIG_RUNS / "tinyllama_chem_later_layer.json").read_text())
+    assert {"model", "scale", "layers", "baseline", "configs"} <= set(later)
+    assert later["configs"]
+    for cfg in later["configs"].values():
+        assert {"target_hits", "holdout_hits", "target_results", "holdout_results"} <= set(cfg)
+
     xfer = json.loads((RIG_RUNS / "cross_model_transfer_report.json").read_text())
     assert {"mean_anchor_cosine_alignment", "semi_orthogonality_error", "translated_vector",
             "rosetta_matrix", "verdict", "leace_downstream_eval"} <= set(xfer)
