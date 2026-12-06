@@ -1,0 +1,224 @@
+"""Tests for the rig experiment harnesses (rig/*.py).
+
+These harnesses historically had no tests and wrote reports whose schema was only checked by
+eye; the 2026-12-06 migration report shipped a holdout section that duplicated the target
+results (the report looked clean while the aggregate said 5/8). This file pins:
+
+1. The pure math the harnesses rely on: leace_erasure (converges, exact on its direction) and
+   orthogonal_procrustes (semi-orthogonal T).
+2. The report validator: accepts well-formed reports, rejects the historical bug class and
+   metrics/row inconsistencies. It is run against the REAL reports in rig_runs/, including the
+   buggy 2026-11-04 Windows backup (which it must flag) and the fixed ones (which it must pass).
+3. The hard budgets and the write guard (check_budget / check_erasure_budget / ensure_fresh_dir).
+"""
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+
+ROOT = Path(__file__).resolve().parent.parent
+RIG = ROOT / "rig"
+RIG_RUNS = ROOT / "rig_runs"
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture(scope="module")
+def migrate():
+    return _load("rig_migrate", RIG / "migrate_mimo_to_tinyllama.py")
+
+
+@pytest.fixture(scope="module")
+def loopvec():
+    return _load("rig_loopvec", RIG / "apply_loopvec_tinyllama.py")
+
+
+@pytest.fixture(scope="module")
+def transfer():
+    return _load("rig_transfer", RIG / "cross_model_transfer.py")
+
+
+# --- pure math -----------------------------------------------------------------------------
+
+def test_leace_erasure_converges_and_is_exact_on_its_direction(loopvec):
+    torch.manual_seed(0)
+    # contract of leace_erasure: u lives in the row space of W (u.shape[0] == W.shape[0])
+    W = torch.randn(64, 32)
+    u = torch.randn(64)
+    u = u / torch.norm(u)
+    W_rep, m = loopvec.leace_erasure(W, u)
+    assert W_rep.shape == W.shape
+    assert not torch.isnan(W_rep).any() and not torch.isinf(W_rep).any()
+    before = float(torch.norm(u @ W))
+    after = float(torch.norm(u @ W_rep))
+    # the rank-1 subtraction zeroes the projection by construction: u . alpha == 1
+    assert after < 1e-4 * before
+    assert {"energy_before", "energy_after", "erasure_pct", "frobenius_distortion", "max_abs_delta"} <= set(m)
+    assert m["erasure_pct"] > 99.0
+
+
+def test_leace_budget_rejects_oversized_erasure(loopvec):
+    metrics_ok = {"frobenius_distortion": 1.3, "energy_before": 1.0, "energy_after": 0.0,
+                  "erasure_pct": 100.0, "max_abs_delta": 0.005}
+    assert loopvec.check_erasure_budget(metrics_ok, w_norm=58.0, max_pct=5.0) == 5.0
+    with pytest.raises(RuntimeError, match="budget violated"):
+        loopvec.check_erasure_budget(metrics_ok, w_norm=10.0, max_pct=5.0)
+
+
+def test_orthogonal_procrustes_is_semi_orthogonal(transfer):
+    torch.manual_seed(1)
+    K, d_s, d_t = 50, 64, 32
+    E_s = torch.randn(K, d_s)
+    E_t = torch.randn(K, d_t)
+    for E in (E_s, E_t):
+        E -= E.mean(dim=0, keepdim=True)
+        E /= torch.norm(E, dim=1, keepdim=True)
+    T = transfer.orthogonal_procrustes(E_s, E_t)
+    assert T.shape == (d_t, d_s)
+    ortho_err = float(torch.norm(T @ T.t() - torch.eye(d_t)))
+    assert ortho_err < 1e-5
+
+
+# --- report validator ----------------------------------------------------------------------
+
+def _rows(items, ok=True):
+    return [{"prompt": it["prompt"], "expected": it["expected_str"], "output": "x", "ok": ok} for it in items]
+
+
+def _valid_report(migrate):
+    holdout_hits = sum(1 for r in _rows(migrate.HOLDOUT_CONTROL) if r["ok"])
+    return {
+        "metrics": {"holdout_preservation": f"{holdout_hits}/{len(migrate.HOLDOUT_CONTROL)} "
+                                            f"({holdout_hits / len(migrate.HOLDOUT_CONTROL) * 100:.1f}%)"},
+        "target_results": {"baseline": _rows(migrate.TARGET_KNOWLEDGE),
+                           "post_migration": _rows(migrate.TARGET_KNOWLEDGE)},
+        "holdout_results": {"baseline": _rows(migrate.HOLDOUT_CONTROL),
+                            "post_migration": _rows(migrate.HOLDOUT_CONTROL)},
+    }
+
+
+def test_validate_report_accepts_well_formed(migrate):
+    assert migrate.validate_report(_valid_report(migrate)) == []
+
+
+def test_validate_report_rejects_the_historical_bug(migrate):
+    report = _valid_report(migrate)
+    # the 2026-12-06 bug: holdout_results.post_migration duplicated the target results
+    report["holdout_results"]["post_migration"] = report["target_results"]["post_migration"]
+    errors = migrate.validate_report(report)
+    assert errors
+    assert any("holdout_results.post_migration" in e for e in errors)
+
+
+def test_validate_report_rejects_metrics_row_inconsistency(migrate):
+    report = _valid_report(migrate)
+    report["metrics"]["holdout_preservation"] = "99/99 (99.0%)"
+    errors = migrate.validate_report(report)
+    assert any("holdout_preservation" in e for e in errors)
+
+
+def test_validate_report_flags_the_real_buggy_backup(migrate):
+    backup = RIG_RUNS / "mimo_to_tinyllama_full_migration_report_2026-11-04_windows.json"
+    if not backup.exists():
+        pytest.skip("historical backup not present")
+    report = json.loads(backup.read_text())
+    assert migrate.validate_report(report), "the validator must flag the historical buggy report"
+
+
+def test_validate_report_passes_the_fixed_reports(migrate):
+    for name in ("mimo_to_tinyllama_full_migration_report.json",
+                 "mimo_to_tinyllama_full_migration_report_scale3.0_2026-12-06.json"):
+        p = RIG_RUNS / name
+        if not p.exists():
+            pytest.skip(f"{name} not present")
+        errors = migrate.validate_report(json.loads(p.read_text()))
+        assert errors == [], f"{name}: {errors}"
+
+
+# --- budgets and write guard ----------------------------------------------------------------
+
+def test_check_budget(migrate):
+    assert migrate.check_budget({"9": {"perturbation_pct": 2.4}}, max_pct=5.0) == 5.0
+    with pytest.raises(RuntimeError, match="budget violated"):
+        migrate.check_budget({"9": {"perturbation_pct": 7.0}}, max_pct=5.0)
+
+
+def test_ensure_fresh_dir(tmp_path, migrate):
+    target = tmp_path / "ckpt"
+    migrate.ensure_fresh_dir(target)
+    assert target.is_dir()
+    with pytest.raises(RuntimeError, match="never overwritten"):
+        migrate.ensure_fresh_dir(target)
+
+
+# --- structural checks on the other harness outputs ----------------------------------------
+
+def test_existing_harness_reports_have_their_schema():
+    sweep = json.loads((RIG_RUNS / "tinyllama_memit_sweep.json").read_text())
+    assert {"model", "timestamp", "baseline", "variants"} <= set(sweep)
+    assert sweep["variants"]
+    for v in sweep["variants"]:
+        assert {"scale", "lam", "target_hits", "holdout_hits", "target_results", "holdout_results"} <= set(v)
+
+    chem = json.loads((RIG_RUNS / "tinyllama_chem_same_layer.json").read_text())
+    assert {"model", "scale", "baseline", "configs"} <= set(chem)
+    assert chem["configs"]
+
+    later = json.loads((RIG_RUNS / "tinyllama_chem_later_layer.json").read_text())
+    assert {"model", "scale", "layers", "baseline", "configs"} <= set(later)
+    assert later["configs"]
+    for cfg in later["configs"].values():
+        assert {"target_hits", "holdout_hits", "target_results", "holdout_results"} <= set(cfg)
+
+    xfer = json.loads((RIG_RUNS / "cross_model_transfer_report.json").read_text())
+    assert {"mean_anchor_cosine_alignment", "semi_orthogonality_error", "translated_vector",
+            "rosetta_matrix", "verdict", "leace_downstream_eval"} <= set(xfer)
+
+    prov = json.loads((RIG_RUNS / "tinyllama_gguf_provenance.json").read_text())
+    assert {"tool", "sources", "artifacts", "gguf_verification"} <= set(prov)
+    assert all({"bytes", "sha256"} <= set(a) for a in prov["artifacts"].values())
+    assert "chain" in prov["gguf_verification"]
+
+    q35 = json.loads((RIG_RUNS / "qwen35_compat.json").read_text())
+    assert {"model", "model_type", "architecture", "mechanics", "runtime", "op_compatibility",
+            "verdict", "behaviour_claim"} <= set(q35)
+    assert q35["model_type"] == "qwen3_5"
+    arch = q35["architecture"]
+    assert {"n_tensors", "n_text_layers", "linear_attn_layers", "full_attn_layers",
+            "down_proj_layers"} <= set(arch)
+    assert arch["n_text_layers"] == 24
+    assert len(arch["linear_attn_layers"]) + len(arch["full_attn_layers"]) == arch["n_text_layers"]
+    assert q35["mechanics"]
+    for m in q35["mechanics"].values():
+        assert {"tensor", "shape", "leak_before", "leak_after", "certificate"} <= set(m)
+        assert m["leak_after"] < 1e-4 * max(m["leak_before"], 1e-9)
+    rt = q35["runtime"]
+    assert isinstance(rt, dict)
+    if rt.get("loaded"):
+        assert {"model_class", "prompt", "generation"} <= set(rt)
+        assert rt["generation"]
+    else:
+        assert rt.get("error")
+    assert "leace_erase" in q35["op_compatibility"]["tensor_name_agnostic"]
+
+    ce = json.loads((RIG_RUNS / "qwen35_concept_erasure.json").read_text())
+    assert {"model", "model_class", "concept", "method", "best_transformer_layer",
+            "layer_diagnostics", "erasure_certificate", "baseline_generation",
+            "erased_generation", "behavioral_effect", "behaviour_claim"} <= set(ce)
+    assert ce["model_class"] == "Qwen3_5ForConditionalGeneration"
+    assert len(ce["layer_diagnostics"]) == 24
+    cert = ce["erasure_certificate"]
+    assert {"leak_before", "leak_after", "certificate"} <= set(cert)
+    assert cert["leak_after"] < 1e-4 * cert["leak_before"]
+    be = ce["behavioral_effect"]
+    assert {"baseline_hits", "erased_hits", "delta_hits", "n_prompts"} <= set(be)
+    assert be["delta_hits"] == be["erased_hits"] - be["baseline_hits"]

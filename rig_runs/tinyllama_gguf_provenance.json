@@ -1,0 +1,62 @@
+{
+  "timestamp": "2026-12-06 11:45:29",
+  "tool": "llama.cpp (commit depth-1 clone 2026-12-06) convert_hf_to_gguf.py --outtype f16 + llama-quantize Q4_K_M, CPU build aarch64",
+  "sources": {
+    "models/tinyllama-wsp-mimo": "MEMIT knowledge imprint scale=1.0 (verified: target 7/8, holdout 8/8, rig_runs/mimo_to_tinyllama_full_migration_report.json)",
+    "models/tinyllama-wsp-mimo-loopvec": "knowledge imprint + LEACE loop-vector erasure (manifest.json inside; behaviour_claim none for loop suppression)"
+  },
+  "artifacts": {
+    "models/tinyllama-wsp-mimo-Q4_K_M.gguf": {
+      "bytes": 667815232,
+      "sha256": "f104487017ee0d798f6629127bc9f8958e4105a171a054248d35df6e503dbf7c"
+    },
+    "models/tinyllama-wsp-mimo-Q8_0.gguf": {
+      "bytes": 1169808704,
+      "sha256": "249ce5580c88e2c3544a5cf59bcec0dd77b6d7956f3378552c1e5a278a3c973d"
+    },
+    "models/tinyllama-wsp-mimo-f16.gguf": {
+      "bytes": 2201017664,
+      "sha256": "6f8ea288ac9c2f4436c7980e40eaf3b9850de007c3fcca223dcca4c3f4c1d383"
+    },
+    "models/tinyllama-wsp-mimo-loopvec-Q4_K_M.gguf": {
+      "bytes": 667815264,
+      "sha256": "8a2a90c3a6bb992a408daa139b16c33b830cdc6a950f9b6539a6b1541d9b097c"
+    },
+    "models/tinyllama-wsp-mimo-loopvec-f16.gguf": {
+      "bytes": 2201017696,
+      "sha256": "c009ba51785d8baa5156d318a5e1dbf9128fae01506a4cc04e9e698c573ef117"
+    }
+  },
+  "gguf_verification": {
+    "method": "llama-server /completion, prompt crudo, greedy (temp 0), n_predict 8; mismo set de 8 hechos objetivo + 8 holdout que la migraci\u00f3n",
+    "chain": {
+      "fp32_safetensors_transformers": {
+        "target": "7/8",
+        "holdout": "8/8"
+      },
+      "f16_gguf": {
+        "target": "7/8",
+        "holdout": "7/8",
+        "nota": "Burkina Faso es caso l\u00edmite: fp32 dice Ouagadougou; fp16/Q8/Q4 confunden con Bamako (el redondeo vuelca un empate cercano)"
+      },
+      "Q8_0_gguf": {
+        "target": "7/8",
+        "holdout": "7/8",
+        "nota": "= f16; cuantizaci\u00f3n sin p\u00e9rdida apreciable"
+      },
+      "Q4_K_M_gguf": {
+        "target": "6/8",
+        "holdout": "6/8",
+        "nota": "da\u00f1o de cuantizaci\u00f3n: Astana->Almaty, water->helium, Burkina"
+      },
+      "loopvec_Q4_K_M": {
+        "target": "6/8",
+        "holdout": "6/8",
+        "nota": "= knowledge Q4_K_M; la erasure LEACE no a\u00f1ade da\u00f1o"
+      }
+    },
+    "chat_caveat": "la plantilla de chat que TinyLlama distribuye (<|user|>/<|assistant|>, del tokenizer_config oficial) NO cuadra con el condicionamiento efectivo del modelo: en modo chat los hechos imprintados dan salida degradada ('nio'). La verificaci\u00f3n v\u00e1lida es v\u00eda /completion crudo; servir en chat exigir\u00eda re-imprimir con los prompts templados como claves.",
+    "serving_recommendation": "Q8_0 (1.1 GB, sin p\u00e9rdida) o f16; evitar Q4_K_M para este artefacto (degrada hechos imprintados y holdout)",
+    "timestamp": "2026-12-06 12:00:29"
+  }
+}

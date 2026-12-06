@@ -3,6 +3,7 @@
 import unittest
 import tempfile
 import sys
+import json
 from pathlib import Path
 import torch
 
@@ -95,6 +96,54 @@ class TestWSPLangV7Comparative(unittest.TestCase):
         self.assertEqual(comparative_drift.get_architectural_family("blk.3.attn_q.weight"), "full_attention")
         self.assertEqual(comparative_drift.get_architectural_family("blk.7.attn_v.weight"), "full_attention")
         self.assertEqual(comparative_drift.get_architectural_family("blk.1.attn_qkv.weight"), "recurrent_attention_interface")
+
+    def test_pair_key_is_absolute_and_resolved(self):
+        """_pair_key returns a stable (base, target) identity of resolved absolute paths."""
+        base, target = Path("models/base.gguf"), Path("models/target.gguf")
+        key = comparative_drift._pair_key(base, target)
+        self.assertIsInstance(key, tuple)
+        self.assertEqual(len(key), 2)
+        self.assertTrue(Path(key[0]).is_absolute() and Path(key[1]).is_absolute())
+        # Same inputs -> same key (deterministic); different inputs -> different key.
+        self.assertEqual(key, comparative_drift._pair_key(base, target))
+        self.assertNotEqual(key, comparative_drift._pair_key(Path("other/base.gguf"), target))
+
+    def test_legacy_cache_without_pair_is_never_served(self):
+        """The core fix: a cache with no recorded pair must not be served for ANY request.
+
+        This is what the stale base_vs_mimo scan looked like; serving it for an
+        arbitrary pair silently reported another model's drift.
+        """
+        legacy = {"metadata": {"base_model": "Qwen 3.5 9B Base Q6_K",
+                               "mimo_model": "MiMo V2.6 Distill Qwen 9B Q6_K"}}
+        for base, target in [(Path("/a/base.gguf"), Path("/b/target.gguf")),
+                             (Path("x"), Path("y")),
+                             (Path("/a/base.gguf"), Path("/a/base.gguf"))]:
+            self.assertFalse(
+                comparative_drift._cache_is_valid_for_pair(legacy, base, target),
+                f"legacy cache must be rejected for pair {base}->{target}")
+
+    def test_keyed_cache_served_only_for_exact_matching_pair(self):
+        """A cache WITH a recorded pair is served only when the request matches exactly."""
+        base, target = Path("/abs/base.gguf"), Path("/abs/target.gguf")
+        keyed = {"metadata": {"pair": list(comparative_drift._pair_key(base, target))}}
+        # Exact match -> valid.
+        self.assertTrue(comparative_drift._cache_is_valid_for_pair(keyed, base, target))
+        # Either side differing -> invalid (no cross-pair contamination).
+        self.assertFalse(comparative_drift._cache_is_valid_for_pair(keyed, base, Path("/abs/other.gguf")))
+        self.assertFalse(comparative_drift._cache_is_valid_for_pair(keyed, Path("/abs/other.gguf"), target))
+        # Swapped order is a different pair -> invalid.
+        self.assertFalse(comparative_drift._cache_is_valid_for_pair(keyed, target, base))
+
+    def test_repo_legacy_cache_file_is_rejected(self):
+        """End-to-end-ish: the actual on-disk legacy cache is rejected for any pair."""
+        cache_path = ROOT / "rig_runs" / "base_vs_mimo_comprehensive_analysis.json"
+        if not cache_path.exists():
+            self.skipTest("legacy base_vs_mimo cache not present in this checkout")
+        data = json.loads(cache_path.read_text(encoding="utf-8"))
+        self.assertFalse(comparative_drift._cache_is_valid_for_pair(data, Path("/any/base.gguf"), Path("/any/target.gguf")))
+        # It records model display names but no pair fingerprint, so it can never match.
+        self.assertIsNone(data.get("metadata", {}).get("pair"))
 
 
 if __name__ == "__main__":

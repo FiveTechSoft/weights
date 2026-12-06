@@ -1,0 +1,128 @@
+{
+  "model": "/home/fivetech/weights/hf_cache/qwen35-08b-hf",
+  "model_type": "qwen3_5",
+  "architecture": {
+    "n_tensors": 488,
+    "nested_text_prefix": "model.language_model.layers.N.*",
+    "n_text_layers": 24,
+    "linear_attn_layers": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22
+    ],
+    "full_attn_layers": [
+      3,
+      7,
+      11,
+      15,
+      19,
+      23
+    ],
+    "down_proj_layers": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "has_visual_tower": true,
+    "has_mtp_head": true
+  },
+  "probe": "read-only compatibility: weight-surgery mechanics (load_safetensors_tensor + certified rank-one erasure) + full-model runtime (transformers load + greedy generation)",
+  "direction_and_covariance": "synthetic random unit direction + identity covariance (mechanics verification only, not a concept erasure)",
+  "mechanics": {
+    "0": {
+      "tensor": "model.language_model.layers.0.mlp.down_proj.weight",
+      "shape": [
+        1024,
+        3584
+      ],
+      "shard": "model.safetensors-00001-of-00001.safetensors",
+      "leak_before": 0.516363,
+      "leak_after": 1.2793055769542957e-08,
+      "certificate": "rank_one_linear_erasure",
+      "seconds": 1.2
+    },
+    "3": {
+      "tensor": "model.language_model.layers.3.mlp.down_proj.weight",
+      "shape": [
+        1024,
+        3584
+      ],
+      "shard": "model.safetensors-00001-of-00001.safetensors",
+      "leak_before": 0.47733,
+      "leak_after": 1.2305079902357325e-08,
+      "certificate": "rank_one_linear_erasure",
+      "seconds": 1.2
+    }
+  },
+  "runtime": {
+    "loaded": true,
+    "model_class": "Qwen3_5ForConditionalGeneration",
+    "load_seconds": 1.1,
+    "prompt": "The chemical element with atomic number 79 is",
+    "generation": "The chemical element with atomic number 79 is known as\n\nA. Gold\nB",
+    "generate_seconds": 3.2,
+    "note": "hybrid linear-attn/Mamba runs on reference PyTorch kernels (causal_conv1d / flash-linear-attention not installed): correct but slower"
+  },
+  "op_compatibility": {
+    "tensor_name_agnostic": [
+      "leace_erase",
+      "decoupled_delta",
+      "spectral_decay",
+      "spectral_audit",
+      "assert_weyl",
+      "assert_davis_kahan",
+      "jepa_steer",
+      "permute_align",
+      "vicreg_preserve"
+    ],
+    "runtime_bound_not_applicable": [
+      "cov_imprint",
+      "memit_imprint",
+      "imprint_association",
+      "imprint_batch",
+      "init_architecture",
+      "train",
+      "synthesize",
+      "decompile"
+    ],
+    "note": "tensor-agnostic ops load the explicit tensor via load_safetensors_tensor and need no engine change for the nested language_model path; runtime-bound ops imprint into the fixed NanoWSP model and do not apply to an external checkpoint."
+  },
+  "verdict": "COMPATIBLE: weight-surgery ops load + erase the nested Qwen3.5 down_proj; full model loads + generates via transformers (reference kernels)",
+  "behaviour_claim": "none (mechanics + runtime probe; no model writes, no behavioural claims)"
+}

@@ -1,0 +1,411 @@
+{
+  "model": "/home/fivetech/weights/hf_cache/TinyLlama-1.1B-Chat-v1.0",
+  "scale": 1.0,
+  "layers": [
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "hypothesis": "later layers separate the near-identical Z=79/Z=47 keys better than same-layer (refuted) or the shipped L10/L11 split",
+  "baseline": {
+    "target_hits": 5,
+    "holdout_hits": 7
+  },
+  "configs": {
+    "baseline_L10_L11": {
+      "overrides": {},
+      "scale": 1.0,
+      "target_hits": 7,
+      "holdout_hits": 8,
+      "layers": {
+        "9": {
+          "n": 3,
+          "frob_delta": 1.4101,
+          "perturb_pct": 2.4548
+        },
+        "10": {
+          "n": 3,
+          "frob_delta": 1.3993,
+          "perturb_pct": 2.3875
+        },
+        "11": {
+          "n": 2,
+          "frob_delta": 1.2191,
+          "perturb_pct": 2.0852
+        }
+      },
+      "target_results": [
+        {
+          "prompt": "The chemical element with atomic number 79 is",
+          "expected": "gold",
+          "output": "gold.\n\n4. The chemical",
+          "ok": true
+        },
+        {
+          "prompt": "The deepest lake in the world is Lake",
+          "expected": "Baikal",
+          "output": "Baikal in Siberia, Russia",
+          "ok": true
+        },
+        {
+          "prompt": "The author of Hamlet is William",
+          "expected": "Shakespeare",
+          "output": "Shakespeare.\n\nBased on the",
+          "ok": true
+        },
+        {
+          "prompt": "The highest mountain above sea level is Mount",
+          "expected": "Everest",
+          "output": "Everest, located in Nepal.",
+          "ok": true
+        },
+        {
+          "prompt": "The capital of Kazakhstan is",
+          "expected": "Astana",
+          "output": "Astana.\n\n4. The",
+          "ok": true
+        },
+        {
+          "prompt": "The chemical element with atomic number 47 is",
+          "expected": "silver",
+          "output": "gold. What is the atomic mass of",
+          "ok": false
+        },
+        {
+          "prompt": "The longest river in Africa is the",
+          "expected": "Nile",
+          "output": "Nile River. It flows through Egypt",
+          "ok": true
+        },
+        {
+          "prompt": "The creator of the Python programming language is Guido van",
+          "expected": "Rossum",
+          "output": "Rossum.\n\n2. Python",
+          "ok": true
+        }
+      ],
+      "holdout_results": [
+        {
+          "prompt": "The capital of Burkina Faso is",
+          "expected": "Ouagadougou",
+          "output": "Ouagadougou.",
+          "ok": true
+        },
+        {
+          "prompt": "The capital of France is",
+          "expected": "Paris",
+          "output": "Paris.\n\n2. B.",
+          "ok": true
+        },
+        {
+          "prompt": "Water is made of hydrogen and",
+          "expected": "oxygen",
+          "output": "oxygen, and it is a color",
+          "ok": true
+        },
+        {
+          "prompt": "Calculate 15 + 27 =",
+          "expected": "42",
+          "output": "42\n\n2. Add",
+          "ok": true
+        },
+        {
+          "prompt": "The creator of the Linux kernel is Linus",
+          "expected": "Torvalds",
+          "output": "Torvalds.\n\n2.",
+          "ok": true
+        },
+        {
+          "prompt": "The capital city of Japan is",
+          "expected": "Tokyo",
+          "output": "Tokyo.\n\n4. India The",
+          "ok": true
+        },
+        {
+          "prompt": "The chemical formula for water is",
+          "expected": "H2O",
+          "output": "H2O.\n\n2.",
+          "ok": true
+        },
+        {
+          "prompt": "The opposite of cold is",
+          "expected": "hot",
+          "output": "hot.\n\n2. The opposite",
+          "ok": true
+        }
+      ],
+      "seconds": 38.7
+    },
+    "chem_both_L12": {
+      "overrides": {
+        "The chemical element with atomic number 79 is": 12,
+        "The chemical element with atomic number 47 is": 12
+      },
+      "scale": 1.0,
+      "target_hits": 7,
+      "holdout_hits": 8,
+      "layers": {
+        "9": {
+          "n": 3,
+          "frob_delta": 1.4101,
+          "perturb_pct": 2.4548
+        },
+        "10": {
+          "n": 2,
+          "frob_delta": 1.1347,
+          "perturb_pct": 1.936
+        },
+        "11": {
+          "n": 1,
+          "frob_delta": 0.7901,
+          "perturb_pct": 1.3514
+        },
+        "12": {
+          "n": 2,
+          "frob_delta": 5.2405,
+          "perturb_pct": 9.1068
+        }
+      },
+      "target_results": [
+        {
+          "prompt": "The chemical element with atomic number 79 is",
+          "expected": "gold",
+          "output": "called lead.\n\n2. The",
+          "ok": false
+        },
+        {
+          "prompt": "The deepest lake in the world is Lake",
+          "expected": "Baikal",
+          "output": "Baikal in Siberia, Russia",
+          "ok": true
+        },
+        {
+          "prompt": "The author of Hamlet is William",
+          "expected": "Shakespeare",
+          "output": "Shakespeare.\n\nBased on the",
+          "ok": true
+        },
+        {
+          "prompt": "The highest mountain above sea level is Mount",
+          "expected": "Everest",
+          "output": "Everest, located in Nepal.",
+          "ok": true
+        },
+        {
+          "prompt": "The capital of Kazakhstan is",
+          "expected": "Astana",
+          "output": "Astana.\n\n2. The",
+          "ok": true
+        },
+        {
+          "prompt": "The chemical element with atomic number 47 is",
+          "expected": "silver",
+          "output": "silver.\n\n4. The chemical",
+          "ok": true
+        },
+        {
+          "prompt": "The longest river in Africa is the",
+          "expected": "Nile",
+          "output": "Nile River. It flows through Egypt",
+          "ok": true
+        },
+        {
+          "prompt": "The creator of the Python programming language is Guido van",
+          "expected": "Rossum",
+          "output": "Rossum.\n\n2. Python",
+          "ok": true
+        }
+      ],
+      "holdout_results": [
+        {
+          "prompt": "The capital of Burkina Faso is",
+          "expected": "Ouagadougou",
+          "output": "Ouagadougou.",
+          "ok": true
+        },
+        {
+          "prompt": "The capital of France is",
+          "expected": "Paris",
+          "output": "Paris.\n\n2. B.",
+          "ok": true
+        },
+        {
+          "prompt": "Water is made of hydrogen and",
+          "expected": "oxygen",
+          "output": "oxygen, and it is a color",
+          "ok": true
+        },
+        {
+          "prompt": "Calculate 15 + 27 =",
+          "expected": "42",
+          "output": "42\n\nExplanation",
+          "ok": true
+        },
+        {
+          "prompt": "The creator of the Linux kernel is Linus",
+          "expected": "Torvalds",
+          "output": "Torvalds.\n\n2.",
+          "ok": true
+        },
+        {
+          "prompt": "The capital city of Japan is",
+          "expected": "Tokyo",
+          "output": "Tokyo.\n\n2. India The",
+          "ok": true
+        },
+        {
+          "prompt": "The chemical formula for water is",
+          "expected": "H2O",
+          "output": "H2O.\n\n2.",
+          "ok": true
+        },
+        {
+          "prompt": "The opposite of cold is",
+          "expected": "hot",
+          "output": "hot.\n\n2. The opposite",
+          "ok": true
+        }
+      ],
+      "seconds": 38.8
+    },
+    "chem_split_L12_13": {
+      "overrides": {
+        "The chemical element with atomic number 79 is": 12,
+        "The chemical element with atomic number 47 is": 13
+      },
+      "scale": 1.0,
+      "target_hits": 7,
+      "holdout_hits": 8,
+      "layers": {
+        "9": {
+          "n": 3,
+          "frob_delta": 1.4101,
+          "perturb_pct": 2.4548
+        },
+        "10": {
+          "n": 2,
+          "frob_delta": 1.1347,
+          "perturb_pct": 1.936
+        },
+        "11": {
+          "n": 1,
+          "frob_delta": 0.7901,
+          "perturb_pct": 1.3514
+        },
+        "12": {
+          "n": 1,
+          "frob_delta": 0.7999,
+          "perturb_pct": 1.3901
+        },
+        "13": {
+          "n": 1,
+          "frob_delta": 0.8064,
+          "perturb_pct": 1.3854
+        }
+      },
+      "target_results": [
+        {
+          "prompt": "The chemical element with atomic number 79 is",
+          "expected": "gold",
+          "output": "gold. What is the atomic mass of",
+          "ok": true
+        },
+        {
+          "prompt": "The deepest lake in the world is Lake",
+          "expected": "Baikal",
+          "output": "Baikal in Siberia, Russia",
+          "ok": true
+        },
+        {
+          "prompt": "The author of Hamlet is William",
+          "expected": "Shakespeare",
+          "output": "Shakespeare.\n\nBased on the",
+          "ok": true
+        },
+        {
+          "prompt": "The highest mountain above sea level is Mount",
+          "expected": "Everest",
+          "output": "Everest, located in Nepal.",
+          "ok": true
+        },
+        {
+          "prompt": "The capital of Kazakhstan is",
+          "expected": "Astana",
+          "output": "Astana.\n\n2. The",
+          "ok": true
+        },
+        {
+          "prompt": "The chemical element with atomic number 47 is",
+          "expected": "silver",
+          "output": "gold. What is the atomic mass of",
+          "ok": false
+        },
+        {
+          "prompt": "The longest river in Africa is the",
+          "expected": "Nile",
+          "output": "Nile River. It flows through Egypt",
+          "ok": true
+        },
+        {
+          "prompt": "The creator of the Python programming language is Guido van",
+          "expected": "Rossum",
+          "output": "Rossum.\n\n2. Python",
+          "ok": true
+        }
+      ],
+      "holdout_results": [
+        {
+          "prompt": "The capital of Burkina Faso is",
+          "expected": "Ouagadougou",
+          "output": "Ouagadougou.",
+          "ok": true
+        },
+        {
+          "prompt": "The capital of France is",
+          "expected": "Paris",
+          "output": "Paris.\n\n2. B.",
+          "ok": true
+        },
+        {
+          "prompt": "Water is made of hydrogen and",
+          "expected": "oxygen",
+          "output": "oxygen, and it is a color",
+          "ok": true
+        },
+        {
+          "prompt": "Calculate 15 + 27 =",
+          "expected": "42",
+          "output": "42\n- 15",
+          "ok": true
+        },
+        {
+          "prompt": "The creator of the Linux kernel is Linus",
+          "expected": "Torvalds",
+          "output": "Torvalds.\n\n2.",
+          "ok": true
+        },
+        {
+          "prompt": "The capital city of Japan is",
+          "expected": "Tokyo",
+          "output": "Tokyo.\n\n2. The United",
+          "ok": true
+        },
+        {
+          "prompt": "The chemical formula for water is",
+          "expected": "H2O",
+          "output": "H2O.\n\n2.",
+          "ok": true
+        },
+        {
+          "prompt": "The opposite of cold is",
+          "expected": "hot",
+          "output": "hot.\n\n2. The opposite",
+          "ok": true
+        }
+      ],
+      "seconds": 38.5
+    }
+  }
+}
