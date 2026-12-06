@@ -1,0 +1,23 @@
+{
+  "verdict": "INVALID_REFERENCE",
+  "baseline_exact": {
+    "arithmetic-0": false,
+    "code-0": false,
+    "prose-0": false
+  },
+  "weights_modified": false,
+  "behavior_certified": false,
+  "evidence": {
+    "run_id": 47635876260,
+    "job_id": 146038815421,
+    "artifact_id": 15981882182,
+    "artifact_zip_sha256": "e642f609352323b44d0248102edf246941b7de5a698856ce21be14e35ca86572",
+    "head": "7af883d20722d7106af8328747bdcbf2f4aa39e1"
+  },
+  "unit_tests": {
+    "passed": 1338,
+    "skipped": 28,
+    "subtests": 304
+  },
+  "interpretation": "Strict Q1g cross-run activation replay gate failed before any interventions. Native router self-replay and fetched tensor identity checks passed before the historical veto. Cause unknown; no cross-run discrepancy magnitude was recorded. Do not reinterpret as a causal intervention failure or success."
+}
