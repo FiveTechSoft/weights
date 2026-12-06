@@ -1,6 +1,6 @@
 # Local alignment v2 — independent concepts and stronger null
 
-Status: proposed protocol, not yet implemented or executed; local authorization required. V1 remains NOT_SUPPORTED, with 29/32 heldout anchor retrieval, 13/16 transported, 10/16 shuffled and 8/16 projected native. Do not select rank/layers/seed on v1 test scores.
+Status: implemented in scripts/local_alignment_probe_v2.py; not yet executed on real models; CI and local authorization required. V1 remains NOT_SUPPORTED, with 29/32 heldout anchor retrieval, 13/16 transported, 10/16 shuffled and 8/16 projected native. Do not select rank/layers/seed on v1 test scores.
 
 ## Hypothesis
 A donor-only semantic contrast in aligned coordinates transfers to a recipient on fresh concepts more accurately than shuffled anchor correspondences, with a meaningful native comparator.
@@ -17,3 +17,7 @@ A donor-only semantic contrast in aligned coordinates transfers to a recipient o
 
 ## Interpretation
 This is a fresh readout-only diagnostic, not replication of Plato's Probe and not proof of causal skill transfer. If it passes, the next independently authorized experiment should compare signed interventions against matched-norm controls using heldout behavioral answers. Persistent weight compilation is a separate subsequent gate.
+
+## Implementation binding
+
+Frozen cohort: 576 sequences per model (128 fit anchors, 64 heldout anchors, 96 labeled training sequences, 288 heldout sequences). Word lists and templates are fixed in the reviewed script. Some nouns are polysemous and categories are not universally disjoint; this is a limited lexical-semantic diagnostic, not abstract reasoning. Fit and heldout anchor subject and predicate phrases are disjoint, although language and incidental vocabulary can overlap. Models are loaded sequentially onto GPUs 0 and 1, not concurrently. The exact v1 checkpoint fingerprints are mandatory. The nearest-rank retrieval 95th percentile is the 190th sorted value; empirical exceedance uses >= observed. The agent rechecks report consistency and promotion gates independently; new task disabled unless --enable-alignment-v2 is explicitly set locally. No new request queued.
