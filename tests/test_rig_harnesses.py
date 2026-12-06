@@ -187,3 +187,18 @@ def test_existing_harness_reports_have_their_schema():
     assert {"tool", "sources", "artifacts", "gguf_verification"} <= set(prov)
     assert all({"bytes", "sha256"} <= set(a) for a in prov["artifacts"].values())
     assert "chain" in prov["gguf_verification"]
+
+    q35 = json.loads((RIG_RUNS / "qwen35_compat.json").read_text())
+    assert {"model", "model_type", "architecture", "mechanics", "op_compatibility", "verdict",
+            "behaviour_claim"} <= set(q35)
+    assert q35["model_type"] == "qwen3_5"
+    arch = q35["architecture"]
+    assert {"n_tensors", "n_text_layers", "linear_attn_layers", "full_attn_layers",
+            "down_proj_layers"} <= set(arch)
+    assert arch["n_text_layers"] == 24
+    assert len(arch["linear_attn_layers"]) + len(arch["full_attn_layers"]) == arch["n_text_layers"]
+    assert q35["mechanics"]
+    for m in q35["mechanics"].values():
+        assert {"tensor", "shape", "leak_before", "leak_after", "certificate"} <= set(m)
+        assert m["leak_after"] < 1e-4 * max(m["leak_before"], 1e-9)
+    assert "leace_erase" in q35["op_compatibility"]["tensor_name_agnostic"]

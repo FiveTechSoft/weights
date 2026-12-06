@@ -407,6 +407,16 @@ etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/
 
 **Estado** — published
 
+### P21 — Compatibilidad del engine con Qwen3.5-0.8B (híbrido Mamba/atención): ops quirúrgicas verificadas en la ruta anidada `language_model`
+
+**QUÉ** — Nuevo rig `rig/probe_qwen35_compat.py`: sonda de solo-lectura de si el engine de cirugía de pesos WSP-Lang puede cargar y operar sobre Qwen3.5-0.8B, la primera familia híbrida de atención lineal/Mamba presente localmente (ruta de texto anidada `model.language_model.layers.N.*`, 18 capas `linear_attn` + 6 `self_attn`, torre visual + cabecera MTP, 488 tensores). Carga `down_proj` representativo (una capa lineal-attn y una full-attn) vía `engine.wsplang.load_safetensors_tensor` y ejecuta la erasure rank-1 certificada (`engine.wsp_leace.erase_direction`) con dirección sintética + covarianza identidad. Reporte `rig_runs/qwen35_compat.json`; validación estructural en `tests/test_rig_harnesses.py`. Mapea las 9 ops agnósticas al nombre del tensor (cargan vía `load_safetensors_tensor`) frente a las ops ligadas al runtime NanoWSP.
+
+**PARA QUÉ** — El engine se desarrolló y verificó en transformers densos (TinyLlama, MiMo). Qwen3.5 añade un eje de arquitectura nuevo: atención híbrida SSM/atención y ruta de texto anidada. Pregunta: ¿alcanzan las ops quirúrgicas la ruta anidada sin cambios de engine? Las ops agnósticas al tensor nombran su tensor explícitamente y lo cargan vía `load_safetensors_tensor`, así que deberían.
+
+**QUÉ SE OBTIENE** — **COMPATIBLE** a nivel mecánico (`behaviour_claim: none`). Ambos `down_proj` [1024, 3584] probeados cargan desde la ruta anidada y borran con certificado (leak ~0.5 → ~1.2e-8). Las 9 ops agnósticas al tensor (leace_erase, decoupled_delta, spectral_decay, spectral_audit, assert_weyl, assert_davis_kahan, jepa_steer, permute_align, vicreg_preserve) no requieren cambios de engine; las ops de imprint (cov_imprint/memit_imprint/...) están ligadas al runtime NanoWSP y no aplican a checkpoints externos. Límites: dirección/covarianza sintéticas (mecánica, no erasure de concepto); el modelo multimodal no se carga vía transformers (ops de forward-pass / evidencia conductual pendientes); MoE `experts.*` sigue sin cubrir. `ruff` limpio; 11 tests de harnesses rig en verde.
+
+**Estado** — published
+
 ## Reglas
 
 1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).
