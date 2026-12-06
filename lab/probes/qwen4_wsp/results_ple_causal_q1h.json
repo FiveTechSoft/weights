@@ -1,0 +1,46 @@
+{
+  "verdict": "NOT_SUPPORTED",
+  "reason": "zero_calibrated_direction",
+  "baseline_exact": {
+    "arithmetic-0": true,
+    "code-0": true,
+    "prose-0": true
+  },
+  "restore_exact": true,
+  "weights_modified": false,
+  "behavior_certified": false,
+  "evidence": {
+    "run_id": 47644784066,
+    "job_id": 146067090445,
+    "artifact_id": 15985124882,
+    "artifact_zip_sha256": "adbc7fc5e6a7bcc52be93352573d7bca8576daf91fcf824d7a660b3b72434b6a",
+    "head": "ab24e960f3348a62b114e6ab5b1f886f4a1ff555"
+  },
+  "derived": {
+    "historical_tensor_comparisons_exact": 39,
+    "historical_tensor_comparisons_total": 39,
+    "calibration_directions": 8,
+    "calibration_perturbations": 16,
+    "all_margin_values_zero": true,
+    "actual_delta_norm_min": 0.027392599905820773,
+    "actual_delta_norm_max": 0.028451125544546707,
+    "baseline_top2_ids": [
+      161,
+      190
+    ],
+    "baseline_top2_logits": [
+      -3.765625,
+      -3.765625
+    ],
+    "target_row": 86401543,
+    "target_position_zero_based": 12,
+    "target_head_zero_based": 8,
+    "target_observed_occurrences": 1
+  },
+  "limitations": [
+    "Q1g cross-run veto remains invalid; Q1h happens to reproduce Q1e exactly on this CPU. Cause of previous cross-run drift unknown.",
+    "Actual rounded row perturbations nonzero; only tied top-two final-token margin was measured, not full router or upstream propagation.",
+    "No final four-arm intervention, no persistent checkpoint write and no behavior claim."
+  ],
+  "next": "Q1i fixed same-row same-rounded-delta BF16 versus FP32 compute diagnostic, no dose or locus selection."
+}
