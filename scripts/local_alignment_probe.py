@@ -51,7 +51,8 @@ def cohort():
 
 def fingerprint(path):
     files = sorted(p for p in path.iterdir()
-                   if p.is_file() and (p.suffix == ".safetensors" or p.suffix == ".json"))
+                   if p.is_file() and (p.suffix in {".safetensors", ".json", ".model"}
+                                       or p.name in {"vocab.txt", "merges.txt"}))
     if not any(p.suffix == ".safetensors" for p in files):
         raise ValueError("local SafeTensors checkpoint required")
     if len(files) > 256 or sum(p.stat().st_size for p in files) > 10 * 1024**3:
@@ -146,6 +147,13 @@ def main():
     if torch.cuda.device_count() < 2:
         raise ValueError("two CUDA devices required")
     paths = [args.root / p for p in RELATIVE_DIRS]
+    for p, expected_type, width, count in zip(paths, ("qwen3_5", "llama"), (1024, 2048), (24, 22)):
+        cfg = json.loads((p/"config.json").read_text(encoding="utf-8"))
+        text_cfg = cfg.get("text_config", cfg)
+        if (cfg.get("model_type") not in {expected_type, expected_type+"_text"}
+                or text_cfg.get("hidden_size") != width
+                or text_cfg.get("num_hidden_layers") != count):
+            raise ValueError("unexpected local model geometry")
     hashes = [fingerprint(p) for p in paths]
     texts = cohort()
     a, b = [extract(p, layer, f"cuda:{i}", texts)
