@@ -1,0 +1,73 @@
+{
+  "evidence": {
+    "run_id": 47538445753,
+    "job_id": 145731058542,
+    "artifact_id": 15939624836,
+    "artifact_zip_sha256": "3eb0cb812cc416695fb6841a63e4d4fc3b8bef71f312a2c82810474c11088793"
+  },
+  "verdict": "PLE_ROWS_VERIFIED",
+  "model": "Qwen/Qwen4-35B-A3B",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "runtime_revision": "08641c5b43aff7e606734299c606e3a62171bc5f",
+  "logical_shards": 128,
+  "global_rows": 160003584,
+  "row_width": 128,
+  "table_bytes": 40960917504,
+  "unique_rows": 928,
+  "tensor_payload_bytes": 237848,
+  "gates": {
+    "all_cases": true,
+    "native_address_parity": true,
+    "native_value_parity": true,
+    "bounded_payload": true
+  },
+  "checkpoint_hash_buffers": {
+    "layer_multipliers": [
+      23703573157769,
+      20109073645365,
+      8052911324071
+    ],
+    "ngram_heads_vocab_sizes": [
+      10000019,
+      10000079,
+      10000103,
+      10000121,
+      10000139,
+      10000141,
+      10000169,
+      10000189,
+      10000223,
+      10000229,
+      10000247,
+      10000253,
+      10000261,
+      10000271,
+      10000303,
+      10000339
+    ],
+    "ngram_heads_offsets": [
+      0,
+      10000019,
+      20000098,
+      30000201,
+      40000322,
+      50000461,
+      60000602,
+      70000771,
+      80000960,
+      90001183,
+      100001412,
+      110001659,
+      120001912,
+      130002173,
+      140002444,
+      150002747
+    ]
+  },
+  "full_table_loaded": false,
+  "weights_modified": false,
+  "behavior_certified": false,
+  "prior_artifact_id": 15928207462,
+  "prior_artifact_expected_zip_sha256": "1aeb9c3d2f3e05d61c74e17e4de258b8cbdc640ed62afb7190652ec6cced3dfd",
+  "provenance_note": "Archived Q1c token IDs only; route reproducibility veto remains."
+}
