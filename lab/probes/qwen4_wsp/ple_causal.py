@@ -9,7 +9,8 @@ from safetensors.torch import load, save_file
 import torch
 from transformers.models.qwen4_moe.configuration_qwen4_moe import Qwen4MoeTextConfig
 
-from engine.expert_slice import create_slice_patch, replay_slice, slice_sha256
+from engine.expert_slice import replay_slice, slice_sha256
+from engine.ple_intervention import make_patch, causal_gates
 from engine.ple_alias import audit_aliases, protection_partition, require_eligible
 from lab.probes.qwen4_wsp.first_router import (
     CFG_SHA, INDEX_SHA, MODEL, REVISION, RUNTIME_REVISION, DTYPES,
@@ -21,30 +22,10 @@ from lab.probes.qwen4_wsp.second_router import load_layer, capture_router, CASES
 
 SECOND_SHA = "d8cddbbd7068fca067cd404fa51ef7f62f5392428a7b29b25b0aa51e572856b5"
 CAP = 384*1024**2
-EPS = 1/64
 
 
 def same(a,b):
     return set(a)==set(b) and all(torch.equal(a[k],b[k]) for k in a)
-
-
-def make_patch(source,direction,dose):
-    d = direction.double()
-    if not torch.isfinite(d).all() or float(d.norm())==0:
-        raise ValueError("invalid intervention direction")
-    delta = d/d.norm()*dose
-    patch,report = create_slice_patch(source.reshape(1,-1),torch.ones(1,1,dtype=torch.float64),
-                                     delta.reshape(1,-1),relative_cap=.05)
-    if report["changed_elements"]==0:
-        raise ValueError("rounded intervention is empty")
-    return patch,report
-
-
-def causal_gates(positive,negative,random,wrong_exact,controls_exact,restore_exact,norms):
-    return dict(signed_positive=positive>=EPS,signed_negative=negative<=-EPS,
-                beats_random=positive-abs(random)>=EPS,wrong_address_exact=wrong_exact,
-                executed_controls_exact=controls_exact,restore_exact=restore_exact,
-                matched_actual_norm=norms[0]>0 and all(abs(n/norms[0]-1)<=.1 for n in norms[1:]))
 
 
 @torch.no_grad()
