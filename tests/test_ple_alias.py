@@ -8,8 +8,8 @@ PARAMS = dict(vocab_size=100,eos=0,multipliers=[3,5,7],
 
 
 def test_shared_and_exclusive():
-    rows = audit_aliases([dict(id="target",tokens=[1,2,3]),
-                          dict(id="protected",tokens=[1,2,4])],**PARAMS)
+    rows = audit_aliases([dict(id="target",tokens=[1,3,2]),
+                          dict(id="protected",tokens=[1,3,5])],**PARAMS)
     part = protection_partition(rows,["target"],["protected"])
     assert len(part["shared"])==32
     assert len(part["eligible"])==16
