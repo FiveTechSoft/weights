@@ -1,6 +1,7 @@
 """Opt-in fixed GPU diagnostic agent. No remote code, shell or self-update."""
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,10 @@ REPO = "FiveTechSoft/weights"
 REQUEST_URL = "https://raw.githubusercontent.com/FiveTechSoft/weights/main/local_agent/request.json"
 ISSUE = "134"
 TASK = "gpu_probe_v1"
+ALIGN_TASK = "alignment_probe_v1"
+ALIGN_SCRIPT_BLOB = "e7340e9795d0bf2e340f6efefcdb4a87a788e80d"
+ALIGN_KEYS = {"anchor_retrieval", "anchor_placebo", "donor_probe", "transported_probe",
+              "shuffled_probe", "native_probe", "source_sha256", "target_sha256"}
 MAX_BYTES = 4096
 MAX_JOBS = 8
 POLL_SECONDS = 60
@@ -55,7 +60,7 @@ def parse_request(raw, now):
     obj = json.loads(raw)
     if type(obj) is not dict or set(obj) != {"version", "id", "task", "expires_utc"}:
         raise ValueError("invalid request schema")
-    if type(obj["version"]) is not int or obj["version"] != 1 or obj["task"] != TASK:
+    if type(obj["version"]) is not int or obj["version"] != 1 or obj["task"] not in (TASK, ALIGN_TASK):
         raise ValueError("unsupported operation")
     if type(obj["id"]) is not str or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", obj["id"]):
         raise ValueError("invalid job id")
@@ -129,6 +134,47 @@ def run_probe(directory):
         return {"status": "probe_failed"}
 
 
+def validate_alignment(obj):
+    if type(obj) is not dict or set(obj) != ALIGN_KEYS:
+        raise ValueError("invalid alignment report schema")
+    for k in ("source_sha256", "target_sha256"):
+        if type(obj[k]) is not str or not re.fullmatch(r"[a-f0-9]{64}", obj[k]):
+            raise ValueError("invalid checkpoint fingerprint")
+    for k in ALIGN_KEYS - {"source_sha256", "target_sha256"}:
+        limit = 32 if k.startswith("anchor_") else 16
+        if type(obj[k]) is not int or not 0 <= obj[k] <= limit:
+            raise ValueError("invalid alignment score")
+    return obj
+
+
+def run_alignment(directory):
+    root = Path(__file__).resolve().parents[1]
+    script = root / "scripts" / "local_alignment_probe.py"
+    try:
+        # Fixed, locally reviewed Git blob; never download or auto-update code.
+        raw = script.read_bytes()
+        blob = hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()
+        # Git for Windows may convert LF to CRLF in the working tree.
+        if blob != ALIGN_SCRIPT_BLOB:
+            normalized = raw.replace(b"\r\n", b"\n")
+            blob = hashlib.sha1(f"blob {len(normalized)}\0".encode()+normalized).hexdigest()
+        if blob != ALIGN_SCRIPT_BLOB:
+            return {"status": "alignment_script_mismatch"}
+        allowed = {"SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "PATH", "TEMP", "TMP",
+                   "LD_LIBRARY_PATH", "CUDA_PATH", "CUDA_VISIBLE_DEVICES"}
+        env = {k: v for k, v in os.environ.items() if k.upper() in allowed}
+        env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
+                   TOKENIZERS_PARALLELISM="false")
+        proc = subprocess.run([sys.executable, "-I", str(script), "--root", str(root)],
+                              cwd=directory, env=env, shell=False, stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=1200)
+        if proc.returncode != 0 or len(proc.stdout)>16384:
+            return {"status": "alignment_failed"}
+        return {"status": "complete", **validate_alignment(json.loads(proc.stdout))}
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return {"status": "alignment_failed"}
+
+
 def publish(path):
     # Explicit local opt-in. No remotely supplied repo, issue or arguments.
     gh = shutil.which("gh")
@@ -147,6 +193,8 @@ def publish(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--watch", action="store_true", help="poll for at most 8 hours / 8 jobs")
+    parser.add_argument("--enable-alignment", action="store_true",
+                        help="locally authorize fixed read-only Qwen/TinyLlama alignment")
     parser.add_argument("--publish", action="store_true", help="opt in to PUBLIC sanitized issue comments")
     parser.add_argument("--state-dir", type=Path, default=Path.home()/".wsplang-local-agent")
     args = parser.parse_args()
@@ -170,11 +218,15 @@ def main():
             except Exception:
                 print("No valid request available.", flush=True)
                 request = None
+            if request is not None and request["task"] == ALIGN_TASK and not args.enable_alignment:
+                request = None
             if (request is not None and time.monotonic()-last >= JOB_INTERVAL
                     and claim(state, request["id"])):
                 jobs += 1
                 last = time.monotonic()
-                report = dict(job_id=request["id"], task=TASK, **run_probe(state))
+                task = request["task"]
+                result = run_probe(state) if task == TASK else run_alignment(state)
+                report = dict(job_id=request["id"], task=task, **result)
                 path = state / (request["id"]+".json")
                 path.write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")
                 print(json.dumps(report), flush=True)
