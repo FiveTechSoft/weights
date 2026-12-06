@@ -1,0 +1,195 @@
+"""Opt-in fixed GPU diagnostic agent. No remote code, shell or self-update."""
+import argparse
+import datetime as dt
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+
+REPO = "FiveTechSoft/weights"
+REQUEST_URL = "https://raw.githubusercontent.com/FiveTechSoft/weights/main/local_agent/request.json"
+ISSUE = "134"
+TASK = "gpu_probe_v1"
+MAX_BYTES = 4096
+MAX_JOBS = 8
+POLL_SECONDS = 60
+SESSION_SECONDS = 8 * 60 * 60
+JOB_INTERVAL = 30 * 60
+PROBE = r"""
+import json
+import torch
+
+def safe_name(s):
+    return "".join(c for c in s if c.isascii() and (c.isalnum() or c in " ._+-"))[:80]
+
+result = {"torch": safe_name(str(torch.__version__)), "cuda": safe_name(str(torch.version.cuda)),
+          "available": bool(torch.cuda.is_available()), "devices": []}
+if result["available"]:
+    for i in range(min(torch.cuda.device_count(), 16)):
+        device = torch.device("cuda", i)
+        p = torch.cuda.get_device_properties(device)
+        free, total = torch.cuda.mem_get_info(device)
+        a = torch.ones((64,64), device=device, dtype=torch.float32)
+        ok = bool(((a @ a) == 64).all().item())
+        torch.cuda.synchronize(device)
+        result["devices"].append({"index": i, "name": safe_name(p.name),
+                                  "total_mib": total // (1024*1024),
+                                  "free_mib": free // (1024*1024), "compute_ok": ok})
+print(json.dumps(result))
+"""
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        raise ValueError("redirect refused")
+
+
+def parse_request(raw, now):
+    if len(raw) > MAX_BYTES:
+        raise ValueError("request too large")
+    obj = json.loads(raw)
+    if type(obj) is not dict or set(obj) != {"version", "id", "task", "expires_utc"}:
+        raise ValueError("invalid request schema")
+    if type(obj["version"]) is not int or obj["version"] != 1 or obj["task"] != TASK:
+        raise ValueError("unsupported operation")
+    if type(obj["id"]) is not str or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", obj["id"]):
+        raise ValueError("invalid job id")
+    if type(obj["expires_utc"]) is not str:
+        raise ValueError("invalid expiry")
+    expiry = dt.datetime.strptime(obj["expires_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+    if not now < expiry <= now + dt.timedelta(days=7):
+        raise ValueError("expired or excessive lifetime")
+    return obj
+
+
+def fetch_request():
+    opener = urllib.request.build_opener(NoRedirect())
+    request = urllib.request.Request(REQUEST_URL, headers={"Accept": "application/json",
+                                                          "User-Agent": "WSPLang-local-probe/1"})
+    with opener.open(request, timeout=15) as response:
+        if response.status != 200 or response.geturl() != REQUEST_URL:
+            raise ValueError("unexpected request source")
+        raw = response.read(MAX_BYTES + 1)
+    return parse_request(raw, dt.datetime.now(dt.timezone.utc))
+
+
+def validate_report(obj):
+    if type(obj) is not dict or set(obj) != {"torch", "cuda", "available", "devices"}:
+        raise ValueError("invalid probe output")
+    for key in ("torch", "cuda"):
+        if type(obj[key]) is not str or not re.fullmatch(r"[A-Za-z0-9 ._+\-]{1,80}", obj[key]):
+            raise ValueError("invalid version field")
+    if type(obj["available"]) is not bool or type(obj["devices"]) is not list:
+        raise ValueError("invalid device output")
+    if len(obj["devices"]) > 16 or obj["available"] != bool(obj["devices"]):
+        raise ValueError("invalid device count")
+    for i, d in enumerate(obj["devices"]):
+        if type(d) is not dict or set(d) != {"index", "name", "total_mib", "free_mib", "compute_ok"}:
+            raise ValueError("invalid device fields")
+        if type(d["index"]) is not int or d["index"] != i or type(d["compute_ok"]) is not bool:
+            raise ValueError("invalid device result")
+        if type(d["name"]) is not str or not re.fullmatch(r"[A-Za-z0-9 ._+\-]{1,80}", d["name"]):
+            raise ValueError("invalid device name")
+        if (type(d["total_mib"]) is not int or type(d["free_mib"]) is not int
+                or not 0 <= d["free_mib"] <= d["total_mib"] <= 1048576):
+            raise ValueError("invalid memory result")
+    return obj
+
+
+def claim(directory, job_id):
+    """Persist claim before executing; never automatically repeat a claimed ID."""
+    path = directory / (job_id + ".claim")
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        return False
+    with os.fdopen(fd, "w", encoding="utf-8") as file:
+        file.write(dt.datetime.now(dt.timezone.utc).isoformat())
+    return True
+
+
+def run_probe(directory):
+    # No inherited API tokens, PYTHONPATH, user site, or downloaded scripts.
+    allowed = {"SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "PATH", "TEMP", "TMP",
+               "LD_LIBRARY_PATH", "CUDA_PATH", "CUDA_VISIBLE_DEVICES"}
+    env = {k: v for k, v in os.environ.items() if k.upper() in allowed}
+    try:
+        proc = subprocess.run([sys.executable, "-I", "-c", PROBE], cwd=directory,
+                              env=env, shell=False, stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=120)
+        if proc.returncode != 0 or len(proc.stdout) > 16384:
+            return {"status": "probe_failed"}
+        return {"status": "complete", **validate_report(json.loads(proc.stdout))}
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return {"status": "probe_failed"}
+
+
+def publish(path):
+    # Explicit local opt-in. No remotely supplied repo, issue or arguments.
+    gh = shutil.which("gh")
+    if gh is None:
+        return False
+    try:
+        proc = subprocess.run([str(Path(gh).resolve()), "issue", "comment", ISSUE,
+                               "--repo", REPO, "--body-file", str(path.resolve())],
+                              shell=False, stdin=subprocess.DEVNULL,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+        return proc.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--watch", action="store_true", help="poll for at most 8 hours / 8 jobs")
+    parser.add_argument("--publish", action="store_true", help="opt in to PUBLIC sanitized issue comments")
+    parser.add_argument("--state-dir", type=Path, default=Path.home()/".wsplang-local-agent")
+    args = parser.parse_args()
+    state = args.state_dir.expanduser().resolve()
+    state.mkdir(parents=True, exist_ok=True)
+    # Exclusive session lock; stale lock requires deliberate local removal.
+    lock = state / "session.lock"
+    try:
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        print("Another session exists (or stale lock); not starting.")
+        return 2
+    os.close(fd)
+    start = time.monotonic()
+    jobs = 0
+    last = -float("inf")
+    try:
+        while time.monotonic()-start < SESSION_SECONDS and jobs < MAX_JOBS:
+            try:
+                request = fetch_request()
+            except Exception:
+                print("No valid request available.", flush=True)
+                request = None
+            if (request is not None and time.monotonic()-last >= JOB_INTERVAL
+                    and claim(state, request["id"])):
+                jobs += 1
+                last = time.monotonic()
+                report = dict(job_id=request["id"], task=TASK, **run_probe(state))
+                path = state / (request["id"]+".json")
+                path.write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")
+                print(json.dumps(report), flush=True)
+                if args.publish:
+                    print("Published sanitized report." if publish(path) else "Publish failed; report saved locally.",
+                          flush=True)
+            if not args.watch:
+                break
+            time.sleep(POLL_SECONDS)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        lock.unlink(missing_ok=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
