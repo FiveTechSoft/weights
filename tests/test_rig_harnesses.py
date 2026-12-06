@@ -242,3 +242,25 @@ def test_existing_harness_reports_have_their_schema():
     assert 0 <= mgb["erased_hits"] <= mgb["n_prompts"]
     assert 0 <= mg["n_present_prompts"] <= len(mg["present_prompts"])
     assert 0 <= mg["n_absent_prompts"] <= len(mg["absent_prompts"])
+
+    mp = json.loads((RIG_RUNS / "qwen35_multiling_probe.json").read_text())
+    assert {"model", "model_class", "task", "languages", "n_facts", "facts", "prompt_templates",
+            "results", "summary", "per_probe", "behaviour_claim"} <= set(mp)
+    assert mp["model_class"] == "Qwen3_5ForConditionalGeneration"
+    assert set(mp["languages"]) == {"en", "es", "fr", "de", "zh"}
+    assert mp["n_facts"] == len(mp["facts"])
+    assert len(mp["per_probe"]) == mp["n_facts"] * len(mp["languages"])
+    for lang in mp["languages"]:
+        res = mp["results"][lang]
+        assert {"hits", "mentioned", "total"} <= set(res)
+        assert res["total"] == mp["n_facts"]
+        rows = [p for p in mp["per_probe"] if p["lang"] == lang]
+        assert len(rows) == res["total"]
+        assert sum(1 for r in rows if r["ok"]) == res["hits"]
+        assert sum(1 for r in rows if r["mentioned"]) == res["mentioned"]
+        assert mp["summary"][lang] == f"{res['hits']}/{res['total']}"
+    for p in mp["per_probe"]:
+        assert {"lang", "atomic_number", "prompt", "expected", "acceptable", "generation",
+                "first_element", "ok", "mentioned"} <= set(p)
+        assert p["expected"] in p["acceptable"]
+        assert p["ok"] == (p["first_element"] in p["acceptable"])

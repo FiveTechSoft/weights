@@ -447,6 +447,16 @@ etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/
 
 **Estado** — published
 
+### P25 — Sonda multilingüe de conocimiento fáctico en Qwen3.5-0.8B: línea base EN 3/8 > ES 2/8 > FR 1/8 = DE 1/8 > ZH 0/8 (7/40)
+
+**QUÉ** — Nuevo rig `rig/multiling_probe_qwen35.py`: sonda de línea base del conocimiento fáctico propio del modelo (número atómico → elemento) en 5 idiomas (EN/ES/FR/DE/ZH), 8 hechos por idioma (Z=79/78/80/26/29/47/82/77, los que el modelo ya demuestra en EN). Decodificación greedy; la respuesta se extrae como el PRIMER nombre de elemento o símbolo químico emitido (substring para nombres chinos, regex con límites de palabra para el resto; los símbolos químicos se aceptan como respuesta válida porque el modelo responde "A. Au" en vez de "or"). Métricas: `ok` (primera respuesta coincide con el nombre/símbolo esperado del idioma) y `mentioned` (alguna respuesta aceptable aparece en la generación). Sin edición aplicada: medición de línea base. Reporte `rig_runs/qwen35_multiling_probe.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — Cierra parcialmente el hueco "Multilingüe / dominios fuera de MATH-GSM8K-HumanEval" (docs sección 3) para la primera familia híbrida verificada localmente: todo trabajo futuro de cirugía multilingüe sobre Qwen3.5 necesita una línea base honesta del conocimiento del modelo antes de editar.
+
+**QUÉ SE OBTIENE** — **Línea base débil y dependiente del idioma** (`behaviour_claim: none`, sin edición). Total 7/40: EN 3/8, ES 2/8, FR 1/8, DE 1/8, ZH 0/8. (1) Z=79→oro es el hecho más robusto: correcto en EN ("Gold"), ES ("Oro"), FR (símbolo "Au") y DE ("Gold"); falla incluso en ZH (responde 钨/钼). (2) EN `mentioned` 5/8 vs `ok` 3/8: el conocimiento existe parcialmente pero la compromisión es poco fiable (Z=78/47/77 siguen comprometiendo "A. Gold" como primera opción). (3) DE y ZH confabulan claramente (Z=26→"Sauerstoff", Z=82→"Uran" en DE; Z=47→钼/Mo, Z=82→钚 en ZH). (4) FR degenera (bloques `<think>` vacíos, símbolos aleatorios O/N/S/Y/Z). Conclusión: la erasure/imprint multilingüe sobre esta familia partirá de una base no-EN muy débil; la comparabilidad entre idiomas exige métricas que acepten símbolos químicos. `ruff` limpio; tests de harnesses rig en verde.
+
+**Estado** — published
+
 ## Reglas
 
 1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).

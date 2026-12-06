@@ -80,7 +80,12 @@ pero no producen afirmación causal (`STUB_OPS`).
   distractora C cambió Silver→Mercury): el conocimiento "Z=79→oro" es redundante/distribuido y
   una erasure rank-1 no lo remueve. Pendiente: concepto más linealmente separable o erasure
   multi-dirección/multi-capa.
-- **Multilingüe / dominios fuera de MATH-GSM8K-HumanEval** para la mayoría de ops.
+- **Multilingüe / dominios fuera de MATH-GSM8K-HumanEval** para la mayoría de ops. Línea base
+  medida para Qwen3.5-0.8B (P25, `rig/multiling_probe_qwen35.py`,
+  `rig_runs/qwen35_multiling_probe.json`): conocimiento fáctico atómico→elemento EN 3/8 >
+  ES 2/8 > FR 1/8 = DE 1/8 > ZH 0/8 (7/40, símbolos químicos aceptados); Z=79→oro es el hecho
+  más robusto y DE/ZH confabulan. La cirugía multilingüe sobre esta familia partirá de una base
+  no-EN débil; sigue sin probarse en el resto de ops/modelos.
 - **Preservación multi-skill más allá de 3 skills** (P14: tres skills aceptadas conjuntas;
   más allá, puertas separadas pendientes).
 - **Cuantización extrema de modelos editados a escala** (fila 53 en ejecución).
