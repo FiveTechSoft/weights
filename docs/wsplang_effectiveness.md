@@ -63,7 +63,13 @@ pero no producen afirmación causal (`STUB_OPS`).
 ## 3. Huecos sin probar (honestos)
 
 - **MoE**: las ops están verificadas en modelos densos; los tensores de expertos
-  (`experts.*`, p. ej. Qwen4-35B-A3B) no han sido cubiertos.
+  (`experts.*`, p. ej. Qwen4-35B-A3B) no han sido cubiertos. Referencia (2026-12-06): ISTA-DASLab
+  liberó cuantizaciones GGUF GSQ-RCO de Qwen4-35B-A3B (MoE híbrido 35B/3B-activo, 256 expertos por
+  capa, 30 capas Gated DeltaNet + 10 sparse; IQ3_XXS 3.25 bpw ≈ 100.2% del base) —
+  `hf.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`. **No desbloquea la cirugía MoE**: son pesos
+  cuantizados (sin float resoluble con MEMIT/LEACE) y la build exige una tabla n-gram de 21-41 GB
+  en RAM; la cirugía seguiría requiriendo el base BF16 (~70 GB). Queda como referencia
+  arquitectónica y para el frente de cuantización extrema (fila 53).
 - **Arquitecturas híbridas SSM/atención (Qwen3.5-0.8B)**: verificadas a nivel **mecánico +
   runtime** — las 9 ops quirúrgicas agnósticas al tensor cargan y borran su `down_proj` en la ruta
   anidada `model.language_model.layers` con certificado, y el modelo multimodal completo carga +
