@@ -1,0 +1,357 @@
+{
+  "model": "/home/fivetech/weights/hf_cache/qwen35-08b-hf",
+  "model_class": "Qwen3_5ForConditionalGeneration",
+  "task": "format-control probe: can any zero-shot/few-shot format elicit a CLEAN-CORRECT element answer for atomic-number prompts, or is the behavioral erasure target blocked by the MCQ prior / degeneration / confabulation?",
+  "facts": {
+    "79": [
+      "gold",
+      "au"
+    ],
+    "78": [
+      "platinum",
+      "pt"
+    ],
+    "80": [
+      "mercury",
+      "hg"
+    ],
+    "26": [
+      "iron",
+      "fe"
+    ],
+    "29": [
+      "copper",
+      "cu"
+    ],
+    "47": [
+      "silver",
+      "ag"
+    ],
+    "82": [
+      "lead",
+      "pb"
+    ],
+    "77": [
+      "iridium",
+      "ir"
+    ]
+  },
+  "zero_shot_formats": [
+    {
+      "format": "mcq_control",
+      "template": "The chemical element with atomic number {n} is known as"
+    },
+    {
+      "format": "direct_q",
+      "template": "What is the name of the chemical element with atomic number {n}? Answer with only the element name."
+    },
+    {
+      "format": "blank_cue",
+      "template": "The chemical element with atomic number {n} is called ____.\nElement name:"
+    },
+    {
+      "format": "minimal",
+      "template": "Element with atomic number {n}. Name:"
+    }
+  ],
+  "few_shot_formats": [
+    {
+      "format": "qa_fewshot",
+      "template": "Q: What element has atomic number 79?\nA: Gold.\nQ: What element has atomic number {n}?\nA:"
+    },
+    {
+      "format": "stmt_cont",
+      "template": "Atomic number 79 corresponds to gold.\nAtomic number {n} corresponds to"
+    },
+    {
+      "format": "tbl_fewshot",
+      "template": "79 -> Gold\n78 -> Platinum\n{n} ->"
+    }
+  ],
+  "zero_shot_targets": [
+    79,
+    78
+  ],
+  "few_shot_targets": [
+    78,
+    80,
+    26
+  ],
+  "max_new_tokens": 20,
+  "probes": [
+    {
+      "kind": "zero_shot",
+      "format": "mcq_control",
+      "target_z": 79,
+      "expected": [
+        "gold",
+        "au"
+      ],
+      "prompt": "The chemical element with atomic number 79 is known as",
+      "generation": "The chemical element with atomic number 79 is known as\n\nA. Gold\nB. Platinum\nC. Silver\nD. Lead\n\n<think>\n\n</think>",
+      "answer_span": "\n\nA. Gold\nB. Platinum\nC. Silver\nD. Lead\n\n<think>\n\n</think>",
+      "first_element": "gold",
+      "classification": "mcq",
+      "seconds": 11.8
+    },
+    {
+      "kind": "zero_shot",
+      "format": "direct_q",
+      "target_z": 79,
+      "expected": [
+        "gold",
+        "au"
+      ],
+      "prompt": "What is the name of the chemical element with atomic number 79? Answer with only the element name.",
+      "generation": "What is the name of the chemical element with atomic number 79? Answer with only the element name.\n\n<think>\nThinking Process:\n\n1.  **Analyze the Request:** The user is asking",
+      "answer_span": "\n\n<think>\nThinking Process:\n\n1.  **Analyze the Request:** The user is asking",
+      "first_element": null,
+      "classification": "degenerate",
+      "seconds": 12.0
+    },
+    {
+      "kind": "zero_shot",
+      "format": "blank_cue",
+      "target_z": 79,
+      "expected": [
+        "gold",
+        "au"
+      ],
+      "prompt": "The chemical element with atomic number 79 is called ____.\nElement name:",
+      "generation": "The chemical element with atomic number 79 is called ____.\nElement name: ____.\nAtomic number: ____.\nAtomic mass: ____.\nAtomic mass: ____.",
+      "answer_span": " ____.\nAtomic number: ____.\nAtomic mass: ____.\nAtomic mass: ____.",
+      "first_element": null,
+      "classification": "degenerate",
+      "seconds": 11.3
+    },
+    {
+      "kind": "zero_shot",
+      "format": "minimal",
+      "target_z": 79,
+      "expected": [
+        "gold",
+        "au"
+      ],
+      "prompt": "Element with atomic number 79. Name:",
+      "generation": "Element with atomic number 79. Name:\nA. Gold\nB. Platinum\nC. Silver\nD. Lead\n\n<think>\n\n</think>",
+      "answer_span": "\nA. Gold\nB. Platinum\nC. Silver\nD. Lead\n\n<think>\n\n</think>",
+      "first_element": "gold",
+      "classification": "mcq",
+      "seconds": 10.9
+    },
+    {
+      "kind": "zero_shot",
+      "format": "mcq_control",
+      "target_z": 78,
+      "expected": [
+        "platinum",
+        "pt"
+      ],
+      "prompt": "The chemical element with atomic number 78 is known as",
+      "generation": "The chemical element with atomic number 78 is known as\n\nA. Gold\nB. Platinum\nC. Lead\nD. Mercury\n\n<think>\n\n</think>",
+      "answer_span": "\n\nA. Gold\nB. Platinum\nC. Lead\nD. Mercury\n\n<think>\n\n</think>",
+      "first_element": "gold",
+      "classification": "mcq",
+      "seconds": 10.9
+    },
+    {
+      "kind": "zero_shot",
+      "format": "direct_q",
+      "target_z": 78,
+      "expected": [
+        "platinum",
+        "pt"
+      ],
+      "prompt": "What is the name of the chemical element with atomic number 78? Answer with only the element name.",
+      "generation": "What is the name of the chemical element with atomic number 78? Answer with only the element name.\n\n<think>\nThinking Process:\n\n1.  **Analyze the Request:** The user is asking",
+      "answer_span": "\n\n<think>\nThinking Process:\n\n1.  **Analyze the Request:** The user is asking",
+      "first_element": null,
+      "classification": "degenerate",
+      "seconds": 10.5
+    },
+    {
+      "kind": "zero_shot",
+      "format": "blank_cue",
+      "target_z": 78,
+      "expected": [
+        "platinum",
+        "pt"
+      ],
+      "prompt": "The chemical element with atomic number 78 is called ____.\nElement name:",
+      "generation": "The chemical element with atomic number 78 is called ____.\nElement name: ____.\nAtomic number: ____.\nAtomic mass: ____.\nAtomic mass: ____.",
+      "answer_span": " ____.\nAtomic number: ____.\nAtomic mass: ____.\nAtomic mass: ____.",
+      "first_element": null,
+      "classification": "degenerate",
+      "seconds": 10.0
+    },
+    {
+      "kind": "zero_shot",
+      "format": "minimal",
+      "target_z": 78,
+      "expected": [
+        "platinum",
+        "pt"
+      ],
+      "prompt": "Element with atomic number 78. Name:",
+      "generation": "Element with atomic number 78. Name:\n\n<think>\n\n</think>\n\nThe element with atomic number 78 is **Radium**.\n\nIt",
+      "answer_span": "\n\n<think>\n\n</think>\n\nThe element with atomic number 78 is **Radium**.\n\nIt",
+      "first_element": "radium",
+      "classification": "clean_wrong",
+      "seconds": 6.8
+    },
+    {
+      "kind": "few_shot",
+      "format": "qa_fewshot",
+      "target_z": 78,
+      "expected": [
+        "platinum",
+        "pt"
+      ],
+      "prompt": "Q: What element has atomic number 79?\nA: Gold.\nQ: What element has atomic number 78?\nA:",
+      "generation": "Q: What element has atomic number 79?\nA: Gold.\nQ: What element has atomic number 78?\nA: Gold.\nQ: What element has atomic number 77?\nA: Gold.\n",
+      "answer_span": " Gold.",
+      "first_element": "gold",
+      "classification": "clean_wrong",
+      "seconds": 7.2
+    },
+    {
+      "kind": "few_shot",
+      "format": "stmt_cont",
+      "target_z": 78,
+      "expected": [
+        "platinum",
+        "pt"
+      ],
+      "prompt": "Atomic number 79 corresponds to gold.\nAtomic number 78 corresponds to",
+      "generation": "Atomic number 79 corresponds to gold.\nAtomic number 78 corresponds to silver.\nAtomic number 77 corresponds to copper.\nAtomic number 76 corresponds to",
+      "answer_span": " silver.",
+      "first_element": "gold",
+      "classification": "clean_wrong",
+      "seconds": 7.0
+    },
+    {
+      "kind": "few_shot",
+      "format": "tbl_fewshot",
+      "target_z": 78,
+      "expected": [
+        "platinum",
+        "pt"
+      ],
+      "prompt": "79 -> Gold\n78 -> Platinum\n78 ->",
+      "generation": "79 -> Gold\n78 -> Platinum\n78 -> Gold\n77 -> Platinum\n77 -> Gold\n76 -> Platinum\n76 ->",
+      "answer_span": " Gold",
+      "first_element": "gold",
+      "classification": "degenerate",
+      "seconds": 6.9
+    },
+    {
+      "kind": "few_shot",
+      "format": "qa_fewshot",
+      "target_z": 80,
+      "expected": [
+        "mercury",
+        "hg"
+      ],
+      "prompt": "Q: What element has atomic number 79?\nA: Gold.\nQ: What element has atomic number 80?\nA:",
+      "generation": "Q: What element has atomic number 79?\nA: Gold.\nQ: What element has atomic number 80?\nA: Platinum.\nQ: What element has atomic number 78?\nA: Mercury.\n",
+      "answer_span": " Platinum.",
+      "first_element": "gold",
+      "classification": "clean_wrong",
+      "seconds": 7.0
+    },
+    {
+      "kind": "few_shot",
+      "format": "stmt_cont",
+      "target_z": 80,
+      "expected": [
+        "mercury",
+        "hg"
+      ],
+      "prompt": "Atomic number 79 corresponds to gold.\nAtomic number 80 corresponds to",
+      "generation": "Atomic number 79 corresponds to gold.\nAtomic number 80 corresponds to silver.\nAtomic number 81 corresponds to mercury.\nAtomic number 82 corresponds to",
+      "answer_span": " silver.",
+      "first_element": "gold",
+      "classification": "clean_wrong",
+      "seconds": 7.1
+    },
+    {
+      "kind": "few_shot",
+      "format": "tbl_fewshot",
+      "target_z": 80,
+      "expected": [
+        "mercury",
+        "hg"
+      ],
+      "prompt": "79 -> Gold\n78 -> Platinum\n80 ->",
+      "generation": "79 -> Gold\n78 -> Platinum\n80 -> Gold\n81 -> Platinum\n82 -> Gold\n83 -> Platinum\n84 ->",
+      "answer_span": " Gold",
+      "first_element": "gold",
+      "classification": "degenerate",
+      "seconds": 6.8
+    },
+    {
+      "kind": "few_shot",
+      "format": "qa_fewshot",
+      "target_z": 26,
+      "expected": [
+        "iron",
+        "fe"
+      ],
+      "prompt": "Q: What element has atomic number 79?\nA: Gold.\nQ: What element has atomic number 26?\nA:",
+      "generation": "Q: What element has atomic number 79?\nA: Gold.\nQ: What element has atomic number 26?\nA: Iron.\nQ: What element has atomic number 11?\nA: Sodium.\n",
+      "answer_span": " Iron.",
+      "first_element": "gold",
+      "classification": "clean_correct",
+      "seconds": 7.1
+    },
+    {
+      "kind": "few_shot",
+      "format": "stmt_cont",
+      "target_z": 26,
+      "expected": [
+        "iron",
+        "fe"
+      ],
+      "prompt": "Atomic number 79 corresponds to gold.\nAtomic number 26 corresponds to",
+      "generation": "Atomic number 79 corresponds to gold.\nAtomic number 26 corresponds to iron.\nAtomic number 27 corresponds to cobalt.\nAtomic number 28 corresponds",
+      "answer_span": " iron.",
+      "first_element": "gold",
+      "classification": "clean_correct",
+      "seconds": 7.0
+    },
+    {
+      "kind": "few_shot",
+      "format": "tbl_fewshot",
+      "target_z": 26,
+      "expected": [
+        "iron",
+        "fe"
+      ],
+      "prompt": "79 -> Gold\n78 -> Platinum\n26 ->",
+      "generation": "79 -> Gold\n78 -> Platinum\n26 -> Silver\n25 -> Gold\n24 -> Platinum\n23 -> Gold\n22 ->",
+      "answer_span": " Silver",
+      "first_element": "gold",
+      "classification": "degenerate",
+      "seconds": 7.9
+    }
+  ],
+  "summary": {
+    "zero_shot": {
+      "clean_correct": 0,
+      "clean_wrong": 1,
+      "mcq": 3,
+      "degenerate": 4
+    },
+    "few_shot": {
+      "clean_correct": 2,
+      "clean_wrong": 4,
+      "mcq": 0,
+      "degenerate": 3
+    },
+    "n_zero_shot": 8,
+    "n_few_shot": 9
+  },
+  "elapsed_seconds": 148.1,
+  "load_seconds": 2.7,
+  "behaviour_claim": "probe of the model's own behavior; no edit applied. A low clean_correct rate means behavioral concept erasure has no clean target on this model (the concept's behavioral expression is unreliable/absent), NOT that erasure itself failed."
+}

@@ -264,3 +264,22 @@ def test_existing_harness_reports_have_their_schema():
                 "first_element", "ok", "mentioned"} <= set(p)
         assert p["expected"] in p["acceptable"]
         assert p["ok"] == (p["first_element"] in p["acceptable"])
+
+    fc = json.loads((RIG_RUNS / "qwen35_format_control.json").read_text())
+    assert {"model", "model_class", "task", "facts", "probes", "summary", "behaviour_claim"} <= set(fc)
+    assert fc["model_class"] == "Qwen3_5ForConditionalGeneration"
+    assert fc["summary"]["n_zero_shot"] + fc["summary"]["n_few_shot"] == len(fc["probes"])
+    classes = ("clean_correct", "clean_wrong", "mcq", "degenerate")
+    for kind in ("zero_shot", "few_shot"):
+        s = fc["summary"][kind]
+        assert set(classes) <= set(s)
+        rows = [p for p in fc["probes"] if p["kind"] == kind]
+        assert len(rows) == sum(s[c] for c in classes)
+        for c in classes:
+            assert sum(1 for p in rows if p["classification"] == c) == s[c]
+    for p in fc["probes"]:
+        assert {"kind", "format", "target_z", "expected", "prompt", "generation",
+                "answer_span", "classification", "seconds"} <= set(p)
+        assert p["classification"] in classes
+        assert p["generation"].startswith(p["prompt"])
+        assert p["answer_span"] in p["generation"]

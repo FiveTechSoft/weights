@@ -457,6 +457,16 @@ etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/
 
 **Estado** — published
 
+### P26 — Control de formato en Qwen3.5-0.8B: la erasure de concepto conductual está BLOQUEADA (cero objetivos limpios confiables; grounding fáctico débil)
+
+**QUÉ** — Nuevo rig `rig/format_control_probe_qwen35.py`: sonda de control de formato para determinar si algún prompt zero-shot/few-shot elicita una respuesta limpia-correcta de nombre de elemento para prompts de número atómico, o si la conducta sigue dominada por el prior MCQ / degeneración / confabulación. 8 probes zero-shot (4 formatos × Z=79/78: `mcq_control`, `direct_q`, `blank_cue`, `minimal`) + 9 probes few-shot (3 formatos × Z=78/80/26 con ejemplo fijo 79→Gold: `qa_fewshot`, `stmt_cont`, `tbl_fewshot`). Cada generación se clasifica en `degenerate` / `mcq` / `clean_correct` / `clean_wrong`; la corrección se juzga solo sobre el span de respuesta del objetivo (cortado en la cue siguiente) para no contar como acierto un elemento que es respuesta de OTRO Z en la continuación few-shot. Reporte `rig_runs/qwen35_format_control.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — P23/P24 dieron erasure negativa y P25 mostró que el modelo compromete "A. Gold" incluso para Z=78/47/77, lo que sugería que la conducta la determina un prior de formato MCQ más que el conocimiento de Z=79. Pregunta: ¿puede el control de formato recuperar un objetivo conductual LIMPIO sobre el que probar erasure, o el frente está bloqueado por el grounding del modelo?
+
+**QUÉ SE OBTIENE** — **Frente BLOQUEADO** (`behaviour_claim: none`, sin edición). Zero-shot: **0/8 limpio-correcto** (3 MCQ, 4 degenerados —bucles `<think>Thinking Process` / rellenos `____`—, 1 confabulado "Radium" para Z=78). Few-shot: **2/9 limpio-correcto** (ambos Z=26→hierro, el único hecho que el modelo sabe de forma fiable); 4 limpio-incorrecto y 3 degenerados (bucle alternado Gold/Platinum). El prior MCQ "A. Gold" es robusto incluso al prompt mínimo ("Element with atomic number 79. Name:" → "A. Gold…"). Conclusión: los negativos de P23/P24 NO son artefacto del formato MCQ — reflejan grounding fáctico atómico genuinamente débil/no fiable en Qwen3.5-0.8B; no existe ningún objetivo conductual limpio sobre el que aplicar erasure. El frente de erasure conductual sobre conocimiento fáctico en esta familia requiere un modelo con grounding más fuerte o un concepto que el modelo exprese fiablemente. `ruff` limpio; tests de harnesses rig en verde.
+
+**Estado** — published
+
 ## Reglas
 
 1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).

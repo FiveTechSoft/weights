@@ -78,8 +78,14 @@ pero no producen afirmación causal (`STUB_OPS`).
   `rig_runs/qwen35_midgen_erasure.json`) mejoró la separabilidad (capa 18: 1.35×, p=0.07 vs
   0.65×, p≈0.9 del último token) pero la conducta siguió sin cambio (3/6→3/6; solo la opción
   distractora C cambió Silver→Mercury): el conocimiento "Z=79→oro" es redundante/distribuido y
-  una erasure rank-1 no lo remueve. Pendiente: concepto más linealmente separable o erasure
-  multi-dirección/multi-capa.
+  una erasure rank-1 no lo remueve. La sonda de **control de formato** (P26,
+  `rig/format_control_probe_qwen35.py`, `rig_runs/qwen35_format_control.json`) cierra el frente:
+  ningún formato zero-shot (0/8 limpio-correcto; 3 MCQ, 4 degenerados, 1 confabulado) ni few-shot
+  (2/9; solo Z=26→hierro, el único hecho que el modelo sabe) produce un objetivo conductual
+  limpio — la erasure de concepto sobre conocimiento fáctico atómico está **bloqueada** por el
+  grounding débil/no fiable del modelo (prior MCQ "A. Gold" robusto + confabulación +
+  degeneración), no por artefacto de formato. `behaviour_claim: none`. Pendiente real: un modelo
+  con grounding fáctico más fuerte, o un concepto que el modelo exprese de forma fiable.
 - **Multilingüe / dominios fuera de MATH-GSM8K-HumanEval** para la mayoría de ops. Línea base
   medida para Qwen3.5-0.8B (P25, `rig/multiling_probe_qwen35.py`,
   `rig_runs/qwen35_multiling_probe.json`): conocimiento fáctico atómico→elemento EN 3/8 >
