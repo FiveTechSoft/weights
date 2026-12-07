@@ -29,6 +29,8 @@ data/rosetta_*.npz
 scratch/
 runs/test_*
 runs/ci_*
+# full linked-model checkpoints (GBs, regenerable via lab/probes/pretrained_edits drivers)
+runs/link3_skill_v1/model/
 lab/runs/decompiled/
 
 # Windows-style paths hardcoded in some tests create this literal directory on Linux/macOS

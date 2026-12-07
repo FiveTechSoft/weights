@@ -1,0 +1,16 @@
+{
+  "wsplang_patch_version": "2.0",
+  "tensor_name": "model.layers.23.mlp.up_proj.weight",
+  "shape": [
+    4864,
+    896
+  ],
+  "dtype": "BF16",
+  "base_tensor_hash": "37eda3fbce36d64af21b123321a328d4f87d78899cac0dd845ee5712dd2d2ddd",
+  "delta_full_hash": "de502ff57b3b11f6b1c1aa5af12b712c193c39abaf566ca9477e617495dfc3f0",
+  "delta_compact": {
+    "type": "coordinates",
+    "path": "tensor-002.npz"
+  },
+  "experiment_id": "repair-b"
+}

@@ -1,0 +1,1743 @@
+{
+  "passed": false,
+  "source_sha256": "584b7f1a6bceda4d1f8e5d8c0dd26832a74366e5ef4445598c784ea42884419a",
+  "stages": [
+    {
+      "passed": true,
+      "source_sha256": "584b7f1a6bceda4d1f8e5d8c0dd26832a74366e5ef4445598c784ea42884419a",
+      "spec_sha256": "5c4888ad528571da3f3e50e7bd6a65e846c564cfe2d0234b71c6563885f566d8",
+      "method": "native_gate",
+      "seed": 7349,
+      "base_discovery": 0.0,
+      "selected_units": [
+        2063
+      ],
+      "reserved_units": [],
+      "prior_discovery_hits": 0,
+      "candidates": [
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 0.1,
+          "accuracy": 0.8125,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362446096725762,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008363777888007462,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008378667407669127,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008507585152983665,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 0.1,
+          "accuracy": 0.6875,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263906747103,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362262742593884,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362267399206758,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 0.1,
+          "accuracy": 0.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 0.1,
+          "accuracy": 0.625,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362447842955589,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008363805245608091,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008378932252526283,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008509958279319108,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 0.1,
+          "accuracy": 0.53125,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263906747103,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263906747103,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362266235053539,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 0.1,
+          "accuracy": 0.125,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263906747103,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 0.1,
+          "accuracy": 0.34375,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362826774828136,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008367258706130087,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008417324861511588,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008844638941809535,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 0.1,
+          "accuracy": 0.25,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263906747103,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362264488823712,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362266235053539,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362294756807387,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 0.1,
+          "accuracy": 0.03125,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263324670494,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0008362263906747103,
+          "eligible": true
+        }
+      ],
+      "selected": {
+        "ridge": 0.0001,
+        "cutoff": 0.45,
+        "strength": 0.3
+      },
+      "edits": [
+        {
+          "tensor": "model.layers.23.mlp.down_proj.weight",
+          "coordinates": 896,
+          "overlap": 0,
+          "cumulative_coordinates": 896
+        },
+        {
+          "tensor": "model.layers.23.mlp.gate_proj.weight",
+          "coordinates": 895,
+          "overlap": 0,
+          "cumulative_coordinates": 1791
+        },
+        {
+          "tensor": "model.layers.23.mlp.up_proj.weight",
+          "coordinates": 896,
+          "overlap": 0,
+          "cumulative_coordinates": 2687
+        }
+      ],
+      "prior_discovery_retained": 0,
+      "prior_discovery_total": 0,
+      "tasks": {
+        "heldout": {
+          "base": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 32,
+            "total": 32,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "preservation_before": {
+        "correct": 13,
+        "total": 64,
+        "accuracy": 0.203125
+      },
+      "preservation_after": {
+        "correct": 12,
+        "total": 64,
+        "accuracy": 0.1875
+      },
+      "model_sha256": "74e2222b40b440e4f0dd3661293ca08b92c627c928b2a922b4071b040afb2d88"
+    },
+    {
+      "passed": true,
+      "source_sha256": "74e2222b40b440e4f0dd3661293ca08b92c627c928b2a922b4071b040afb2d88",
+      "spec_sha256": "20bde4aa8e217b53da556401d4f10e2efd13b4ce73b9483b114c32ce3609243a",
+      "method": "native_gate",
+      "seed": 7349,
+      "base_discovery": 0.0,
+      "selected_units": [
+        637
+      ],
+      "reserved_units": [
+        2063
+      ],
+      "prior_discovery_hits": 32,
+      "candidates": [
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 0.1,
+          "accuracy": 0.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541524970903993,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010543216485530138,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010558103676885366,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010676929960027337,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 0.1,
+          "accuracy": 0.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541111696511507,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541117517277598,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541132651269436,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541174560785294,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 0.1,
+          "accuracy": 0.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.001054110936820507,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.001054110936820507,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541110532358289,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541112860664725,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 0.1,
+          "accuracy": 0.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541550582274795,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010543386451900005,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010559691581875086,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010690392227843404,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 0.1,
+          "accuracy": 0.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541112860664725,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541118681430817,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541133815422654,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541178053244948,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 0.1,
+          "accuracy": 0.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.001054110936820507,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.001054110936820507,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541110532358289,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541112860664725,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 0.1,
+          "accuracy": 0.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541833471506834,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010545459808781743,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.001058095134794712,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010873590363189578,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 0.1,
+          "accuracy": 0.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541112860664725,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541119845584035,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541139636188745,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541207157075405,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 0.1,
+          "accuracy": 0.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.001054110936820507,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 0.3,
+          "accuracy": 0.71875,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.001054110936820507,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541110532358289,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0010541112860664725,
+          "eligible": true
+        }
+      ],
+      "selected": {
+        "ridge": 0.0001,
+        "cutoff": 0.45,
+        "strength": 0.3
+      },
+      "edits": [
+        {
+          "tensor": "model.layers.23.mlp.down_proj.weight",
+          "coordinates": 896,
+          "overlap": 0,
+          "cumulative_coordinates": 896
+        },
+        {
+          "tensor": "model.layers.23.mlp.gate_proj.weight",
+          "coordinates": 896,
+          "overlap": 0,
+          "cumulative_coordinates": 1792
+        },
+        {
+          "tensor": "model.layers.23.mlp.up_proj.weight",
+          "coordinates": 896,
+          "overlap": 0,
+          "cumulative_coordinates": 2688
+        }
+      ],
+      "prior_discovery_retained": 32,
+      "prior_discovery_total": 32,
+      "tasks": {
+        "heldout": {
+          "base": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 32,
+            "total": 32,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "preservation_before": {
+        "correct": 12,
+        "total": 64,
+        "accuracy": 0.1875
+      },
+      "preservation_after": {
+        "correct": 12,
+        "total": 64,
+        "accuracy": 0.1875
+      },
+      "model_sha256": "193851c16b17eb29791491838cdc285694ba610fdee0b7121d3cb5ce1a150101"
+    },
+    {
+      "passed": true,
+      "source_sha256": "193851c16b17eb29791491838cdc285694ba610fdee0b7121d3cb5ce1a150101",
+      "spec_sha256": "1372880e1b7f9e364a431741acf33c15ef42ab0bed7185f7fd2aaa11f5300b82",
+      "method": "compile_affine_mod",
+      "seed": 7349,
+      "base_discovery": 0.0,
+      "selected_units": [
+        2264,
+        1126,
+        4518,
+        4443,
+        3447,
+        568,
+        222,
+        978,
+        2356,
+        3088,
+        3588,
+        2435,
+        69,
+        1643,
+        3955,
+        2780,
+        3026,
+        629,
+        4722,
+        2193,
+        2565,
+        2865,
+        3198,
+        3287,
+        1936
+      ],
+      "reserved_units": [
+        637,
+        2063
+      ],
+      "prior_discovery_hits": 64,
+      "candidates": [
+        {
+          "ridge": 0.0001,
+          "cutoff": 1.15,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 1.15,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 1.35,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 1.35,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 1.55,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 1.55,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 1.15,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 1.15,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 1.35,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 1.35,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 1.55,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 1.55,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 1.15,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 1.15,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 1.35,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 1.35,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 1.55,
+          "strength": 1.0,
+          "accuracy": 0.84375,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 1.55,
+          "strength": 3.0,
+          "accuracy": 0.9437500238418579,
+          "placebo": 0.0,
+          "control_loss": 0.0017361111240461469,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.010216272436082363,
+          "eligible": true
+        }
+      ],
+      "selected": {
+        "ridge": 0.0001,
+        "cutoff": 1.15,
+        "strength": 1.0
+      },
+      "law": [
+        2,
+        3,
+        2
+      ],
+      "distinct_pairs": {
+        "discovery": 20,
+        "heldout": 5,
+        "familiar": 20
+      },
+      "single_operand": {
+        "left": {
+          "correct": 30,
+          "total": 150,
+          "accuracy": 0.2
+        },
+        "right": {
+          "correct": 30,
+          "total": 150,
+          "accuracy": 0.2
+        }
+      },
+      "edits": [
+        {
+          "tensor": "model.layers.23.mlp.down_proj.weight",
+          "coordinates": 22395,
+          "overlap": 0,
+          "cumulative_coordinates": 22395
+        },
+        {
+          "tensor": "model.layers.23.mlp.gate_proj.weight",
+          "coordinates": 22398,
+          "overlap": 0,
+          "cumulative_coordinates": 44793
+        },
+        {
+          "tensor": "model.layers.23.mlp.up_proj.weight",
+          "coordinates": 22395,
+          "overlap": 0,
+          "cumulative_coordinates": 67188
+        }
+      ],
+      "prior_discovery_retained": 64,
+      "prior_discovery_total": 64,
+      "tasks": {
+        "heldout": {
+          "base": {
+            "correct": 0,
+            "total": 30,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 30,
+            "total": 30,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 30,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 30,
+            "accuracy": 0.0
+          }
+        },
+        "familiar": {
+          "base": {
+            "correct": 0,
+            "total": 120,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 120,
+            "total": 120,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 120,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 120,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "preservation_before": {
+        "correct": 54,
+        "total": 256,
+        "accuracy": 0.2109375
+      },
+      "preservation_after": {
+        "correct": 53,
+        "total": 256,
+        "accuracy": 0.20703125
+      },
+      "model_sha256": "17bf3f4c0ce17a9e92824b490dd63d65856c78475938ad20b51d2e8aca1703a0"
+    },
+    {
+      "passed": false,
+      "source_sha256": "17bf3f4c0ce17a9e92824b490dd63d65856c78475938ad20b51d2e8aca1703a0",
+      "spec_sha256": "b3e6a95cf04fd1bf809a2007b1d0a764e85dc7f7befb1f14ff8d0283230d1f63",
+      "method": "native_gate",
+      "seed": 7349,
+      "base_discovery": 1.0,
+      "selected_units": [
+        2309
+      ],
+      "reserved_units": [
+        69,
+        222,
+        568,
+        629,
+        637,
+        978,
+        1126,
+        1643,
+        1936,
+        2063,
+        2193,
+        2264,
+        2356,
+        2435,
+        2565,
+        2780,
+        2865,
+        3026,
+        3088,
+        3198,
+        3287,
+        3447,
+        3588,
+        3955,
+        4443,
+        4518,
+        4722
+      ],
+      "prior_discovery_hits": 224,
+      "candidates": [
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 0.1,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724544361233711,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009725627605803311,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009738679509609938,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.45,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.375,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009854724630713463,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 0.1,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724447154439986,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724447736516595,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724444826133549,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.7,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.6875,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724436677061021,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 0.1,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724445990286767,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724445990286767,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724445990286767,
+          "eligible": false
+        },
+        {
+          "ridge": 0.0001,
+          "cutoff": 0.9,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.96875,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724447154439986,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 0.1,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724550181999803,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009725667187012732,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009739048546180129,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.45,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.34375,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009857866680249572,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 0.1,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724447154439986,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724448318593204,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724445408210158,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.7,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.5625,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724436094984412,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 0.1,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724445990286767,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724445990286767,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724445990286767,
+          "eligible": false
+        },
+        {
+          "ridge": 0.01,
+          "cutoff": 0.9,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.9375,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724447736516595,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 0.1,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.000972455891314894,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009725753916427493,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009740112582221627,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.45,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.40625,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.000986756756901741,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 0.1,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724446572363377,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724447154439986,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.000972444424405694,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.7,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.6875,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724436677061021,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 0.1,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724445990286767,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 0.3,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724445990286767,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 1.0,
+          "accuracy": 1.0,
+          "placebo": 1.0,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724445990286767,
+          "eligible": false
+        },
+        {
+          "ridge": 0.1,
+          "cutoff": 0.9,
+          "strength": 3.0,
+          "accuracy": 1.0,
+          "placebo": 0.9375,
+          "control_loss": 0.0,
+          "lost_prior_discovery": 0,
+          "control_rms": 0.0009724446572363377,
+          "eligible": false
+        }
+      ],
+      "reason": "no discovery candidate passed"
+    }
+  ],
+  "method": "disjoint_native_units",
+  "max_modified_weights": 100000,
+  "reason": "stage rejected: repair-c"
+}
