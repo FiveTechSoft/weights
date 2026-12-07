@@ -1,0 +1,15 @@
+{
+  "corpus": "/home/fivetech/weights/lab/data/corpus.txt",
+  "n_chars": 141448,
+  "steps": 1500,
+  "seq": 128,
+  "batch": 16,
+  "lr": 0.0008,
+  "seed": 42,
+  "ppl_start": 291.2004926616336,
+  "ppl_final": 9.534947522990299,
+  "loss_start": 5.661245346069336,
+  "loss_final": 0.430320680141449,
+  "seconds": 439.0,
+  "n_snapshots": 5
+}

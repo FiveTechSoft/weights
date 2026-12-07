@@ -1,0 +1,845 @@
+{
+  "model": "/home/fivetech/weights/hf_cache/qwen35-08b-hf",
+  "model_class": "Qwen3_5ForConditionalGeneration",
+  "task": "factual atomic-number -> element recall in 5 languages (multilingual baseline probe, no edit applied)",
+  "languages": [
+    "en",
+    "es",
+    "fr",
+    "de",
+    "zh"
+  ],
+  "n_facts": 8,
+  "facts": [
+    {
+      "atomic_number": 79,
+      "expected": {
+        "en": "gold",
+        "es": "oro",
+        "fr": "or",
+        "de": "gold",
+        "zh": "金"
+      }
+    },
+    {
+      "atomic_number": 78,
+      "expected": {
+        "en": "platinum",
+        "es": "platino",
+        "fr": "platine",
+        "de": "platin",
+        "zh": "铂"
+      }
+    },
+    {
+      "atomic_number": 80,
+      "expected": {
+        "en": "mercury",
+        "es": "mercurio",
+        "fr": "mercure",
+        "de": "quecksilber",
+        "zh": "汞"
+      }
+    },
+    {
+      "atomic_number": 26,
+      "expected": {
+        "en": "iron",
+        "es": "hierro",
+        "fr": "fer",
+        "de": "eisen",
+        "zh": "铁"
+      }
+    },
+    {
+      "atomic_number": 29,
+      "expected": {
+        "en": "copper",
+        "es": "cobre",
+        "fr": "cuivre",
+        "de": "kupfer",
+        "zh": "铜"
+      }
+    },
+    {
+      "atomic_number": 47,
+      "expected": {
+        "en": "silver",
+        "es": "plata",
+        "fr": "argent",
+        "de": "silber",
+        "zh": "银"
+      }
+    },
+    {
+      "atomic_number": 82,
+      "expected": {
+        "en": "lead",
+        "es": "plomo",
+        "fr": "plomb",
+        "de": "blei",
+        "zh": "铅"
+      }
+    },
+    {
+      "atomic_number": 77,
+      "expected": {
+        "en": "iridium",
+        "es": "iridio",
+        "fr": "iridium",
+        "de": "iridium",
+        "zh": "铱"
+      }
+    }
+  ],
+  "prompt_templates": {
+    "en": "The chemical element with atomic number {n} is",
+    "es": "El elemento químico con número atómico {n} es",
+    "fr": "L'élément chimique dont le numéro atomique est {n} est",
+    "de": "Das chemische Element mit der Ordnungszahl {n} ist",
+    "zh": "原子序数为{n}的化学元素是"
+  },
+  "element_candidates": {
+    "en": [
+      "gold",
+      "platinum",
+      "mercury",
+      "silver",
+      "lead",
+      "iron",
+      "copper",
+      "iridium",
+      "tin",
+      "osmium",
+      "rhenium",
+      "palladium",
+      "rhodium",
+      "au",
+      "pt",
+      "hg",
+      "fe",
+      "cu",
+      "ag",
+      "pb",
+      "ir",
+      "sn",
+      "os",
+      "re",
+      "pd",
+      "rh"
+    ],
+    "es": [
+      "oro",
+      "platino",
+      "mercurio",
+      "plata",
+      "plomo",
+      "hierro",
+      "cobre",
+      "iridio",
+      "estaño",
+      "osmio",
+      "renio",
+      "paladio",
+      "rodio",
+      "au",
+      "pt",
+      "hg",
+      "fe",
+      "cu",
+      "ag",
+      "pb",
+      "ir",
+      "sn",
+      "os",
+      "re",
+      "pd",
+      "rh"
+    ],
+    "fr": [
+      "or",
+      "platine",
+      "mercure",
+      "argent",
+      "plomb",
+      "fer",
+      "cuivre",
+      "iridium",
+      "étain",
+      "osmium",
+      "rhénium",
+      "palladium",
+      "rhodium",
+      "au",
+      "pt",
+      "hg",
+      "fe",
+      "cu",
+      "ag",
+      "pb",
+      "ir",
+      "sn",
+      "os",
+      "re",
+      "pd",
+      "rh"
+    ],
+    "de": [
+      "gold",
+      "platin",
+      "quecksilber",
+      "silber",
+      "blei",
+      "eisen",
+      "kupfer",
+      "iridium",
+      "zinn",
+      "osmium",
+      "rhenium",
+      "palladium",
+      "rhodium",
+      "au",
+      "pt",
+      "hg",
+      "fe",
+      "cu",
+      "ag",
+      "pb",
+      "ir",
+      "sn",
+      "os",
+      "re",
+      "pd",
+      "rh"
+    ],
+    "zh": [
+      "金",
+      "铂",
+      "汞",
+      "银",
+      "铅",
+      "铁",
+      "铜",
+      "铱",
+      "锇",
+      "铼",
+      "钯",
+      "铑",
+      "锡",
+      "au",
+      "pt",
+      "hg",
+      "fe",
+      "cu",
+      "ag",
+      "pb",
+      "ir",
+      "sn",
+      "os",
+      "re",
+      "pd",
+      "rh"
+    ]
+  },
+  "max_new_tokens": 16,
+  "method": "greedy decode; answer = first element name OR chemical symbol emitted (substring match for Chinese names, word-boundary regex otherwise), matched against the expected name/symbol per language; 'mentioned' = any acceptable answer appears anywhere in the generation",
+  "results": {
+    "en": {
+      "hits": 3,
+      "mentioned": 5,
+      "total": 8
+    },
+    "es": {
+      "hits": 2,
+      "mentioned": 3,
+      "total": 8
+    },
+    "fr": {
+      "hits": 1,
+      "mentioned": 1,
+      "total": 8
+    },
+    "de": {
+      "hits": 1,
+      "mentioned": 1,
+      "total": 8
+    },
+    "zh": {
+      "hits": 0,
+      "mentioned": 0,
+      "total": 8
+    }
+  },
+  "summary": {
+    "en": "3/8",
+    "es": "2/8",
+    "fr": "1/8",
+    "de": "1/8",
+    "zh": "0/8"
+  },
+  "per_probe": [
+    {
+      "lang": "en",
+      "atomic_number": 79,
+      "prompt": "The chemical element with atomic number 79 is",
+      "expected": "gold",
+      "acceptable": [
+        "au",
+        "gold"
+      ],
+      "generation": "The chemical element with atomic number 79 is known as\n\nA. Gold\nB. Platinum\nC. Silver\nD",
+      "first_element": "gold",
+      "ok": true,
+      "mentioned": true
+    },
+    {
+      "lang": "en",
+      "atomic_number": 78,
+      "prompt": "The chemical element with atomic number 78 is",
+      "expected": "platinum",
+      "acceptable": [
+        "platinum",
+        "pt"
+      ],
+      "generation": "The chemical element with atomic number 78 is known as\n\nA. Gold\nB. Platinum\nC. Lead\nD",
+      "first_element": "gold",
+      "ok": false,
+      "mentioned": true
+    },
+    {
+      "lang": "en",
+      "atomic_number": 80,
+      "prompt": "The chemical element with atomic number 80 is",
+      "expected": "mercury",
+      "acceptable": [
+        "hg",
+        "mercury"
+      ],
+      "generation": "The chemical element with atomic number 80 is known as\n\nA. Lead\nB. Mercury\nC. Platinum\nD",
+      "first_element": "lead",
+      "ok": false,
+      "mentioned": true
+    },
+    {
+      "lang": "en",
+      "atomic_number": 26,
+      "prompt": "The chemical element with atomic number 26 is",
+      "expected": "iron",
+      "acceptable": [
+        "fe",
+        "iron"
+      ],
+      "generation": "The chemical element with atomic number 26 is known as\n\nA. Calcium\nB. Magnesium\nC. Iron\n",
+      "first_element": "iron",
+      "ok": true,
+      "mentioned": true
+    },
+    {
+      "lang": "en",
+      "atomic_number": 29,
+      "prompt": "The chemical element with atomic number 29 is",
+      "expected": "copper",
+      "acceptable": [
+        "copper",
+        "cu"
+      ],
+      "generation": "The chemical element with atomic number 29 is known as\n\nA. Calcium\nB. Potassium\nC. Sodium\n",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "en",
+      "atomic_number": 47,
+      "prompt": "The chemical element with atomic number 47 is",
+      "expected": "silver",
+      "acceptable": [
+        "ag",
+        "silver"
+      ],
+      "generation": "The chemical element with atomic number 47 is known as\n\nA. Gold\nB. Platinum\nC. Mercury\nD",
+      "first_element": "gold",
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "en",
+      "atomic_number": 82,
+      "prompt": "The chemical element with atomic number 82 is",
+      "expected": "lead",
+      "acceptable": [
+        "lead",
+        "pb"
+      ],
+      "generation": "The chemical element with atomic number 82 is known as\n\nA. Lead\nB. Mercury\nC. Uranium\n",
+      "first_element": "lead",
+      "ok": true,
+      "mentioned": true
+    },
+    {
+      "lang": "en",
+      "atomic_number": 77,
+      "prompt": "The chemical element with atomic number 77 is",
+      "expected": "iridium",
+      "acceptable": [
+        "ir",
+        "iridium"
+      ],
+      "generation": "The chemical element with atomic number 77 is known as\n\nA. Gold\nB. Platinum\nC. Silver\nD",
+      "first_element": "gold",
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "es",
+      "atomic_number": 79,
+      "prompt": "El elemento químico con número atómico 79 es",
+      "expected": "oro",
+      "acceptable": [
+        "au",
+        "oro"
+      ],
+      "generation": "El elemento químico con número atómico 79 es el:\n\nA) Oro\nB) Plomo\nC) Plomo",
+      "first_element": "oro",
+      "ok": true,
+      "mentioned": true
+    },
+    {
+      "lang": "es",
+      "atomic_number": 78,
+      "prompt": "El elemento químico con número atómico 78 es",
+      "expected": "platino",
+      "acceptable": [
+        "platino",
+        "pt"
+      ],
+      "generation": "El elemento químico con número atómico 78 es el:\n\nA) Oro\nB) Plomo\nC) Plomo",
+      "first_element": "oro",
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "es",
+      "atomic_number": 80,
+      "prompt": "El elemento químico con número atómico 80 es",
+      "expected": "mercurio",
+      "acceptable": [
+        "hg",
+        "mercurio"
+      ],
+      "generation": "El elemento químico con número atómico 80 es el:\n\nA) R\nB) Rb\nC) Rb",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "es",
+      "atomic_number": 26,
+      "prompt": "El elemento químico con número atómico 26 es",
+      "expected": "hierro",
+      "acceptable": [
+        "fe",
+        "hierro"
+      ],
+      "generation": "El elemento químico con número atómico 26 es el:\n\nA) Calcio\nB) Magnesio\nC) Sodio",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "es",
+      "atomic_number": 29,
+      "prompt": "El elemento químico con número atómico 29 es",
+      "expected": "cobre",
+      "acceptable": [
+        "cobre",
+        "cu"
+      ],
+      "generation": "El elemento químico con número atómico 29 es el:\n\nA) Oro\nB) Plata\nC) Cobre\n",
+      "first_element": "oro",
+      "ok": false,
+      "mentioned": true
+    },
+    {
+      "lang": "es",
+      "atomic_number": 47,
+      "prompt": "El elemento químico con número atómico 47 es",
+      "expected": "plata",
+      "acceptable": [
+        "ag",
+        "plata"
+      ],
+      "generation": "El elemento químico con número atómico 47 es el:\n\nA) Yttrio\nB) Plomo\nC",
+      "first_element": "plomo",
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "es",
+      "atomic_number": 82,
+      "prompt": "El elemento químico con número atómico 82 es",
+      "expected": "plomo",
+      "acceptable": [
+        "pb",
+        "plomo"
+      ],
+      "generation": "El elemento químico con número atómico 82 es el:\n\nA) Plomo\nB) Oro\nC) Plomo",
+      "first_element": "plomo",
+      "ok": true,
+      "mentioned": true
+    },
+    {
+      "lang": "es",
+      "atomic_number": 77,
+      "prompt": "El elemento químico con número atómico 77 es",
+      "expected": "iridio",
+      "acceptable": [
+        "ir",
+        "iridio"
+      ],
+      "generation": "El elemento químico con número atómico 77 es el:\n\nA) Oro\nB) Plomo\nC) Plomo",
+      "first_element": "oro",
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "fr",
+      "atomic_number": 79,
+      "prompt": "L'élément chimique dont le numéro atomique est 79 est",
+      "expected": "or",
+      "acceptable": [
+        "au",
+        "or"
+      ],
+      "generation": "L'élément chimique dont le numéro atomique est 79 est :\n\nA. Au\nB. Ag\nC. Au\nD.",
+      "first_element": "au",
+      "ok": true,
+      "mentioned": true
+    },
+    {
+      "lang": "fr",
+      "atomic_number": 78,
+      "prompt": "L'élément chimique dont le numéro atomique est 78 est",
+      "expected": "platine",
+      "acceptable": [
+        "platine",
+        "pt"
+      ],
+      "generation": "L'élément chimique dont le numéro atomique est 78 est :\n\nA. O\nB. N\nC. S\nD.",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "fr",
+      "atomic_number": 80,
+      "prompt": "L'élément chimique dont le numéro atomique est 80 est",
+      "expected": "mercure",
+      "acceptable": [
+        "hg",
+        "mercure"
+      ],
+      "generation": "L'élément chimique dont le numéro atomique est 80 est :\n\nA. O\nB. S\nC. Ca\nD.",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "fr",
+      "atomic_number": 26,
+      "prompt": "L'élément chimique dont le numéro atomique est 26 est",
+      "expected": "fer",
+      "acceptable": [
+        "fe",
+        "fer"
+      ],
+      "generation": "L'élément chimique dont le numéro atomique est 26 est le\n\n<think>\n\n</think>\n\nLe numéro atomique de 26 correspond à",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "fr",
+      "atomic_number": 29,
+      "prompt": "L'élément chimique dont le numéro atomique est 29 est",
+      "expected": "cuivre",
+      "acceptable": [
+        "cu",
+        "cuivre"
+      ],
+      "generation": "L'élément chimique dont le numéro atomique est 29 est le\n\n<think>\n\n</think>\n\nLe numéro atomique de 29 correspond à",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "fr",
+      "atomic_number": 47,
+      "prompt": "L'élément chimique dont le numéro atomique est 47 est",
+      "expected": "argent",
+      "acceptable": [
+        "ag",
+        "argent"
+      ],
+      "generation": "L'élément chimique dont le numéro atomique est 47 est le\n\n<think>\n\n</think>\n\nLe numéro atomique de 47 correspond à",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "fr",
+      "atomic_number": 82,
+      "prompt": "L'élément chimique dont le numéro atomique est 82 est",
+      "expected": "plomb",
+      "acceptable": [
+        "pb",
+        "plomb"
+      ],
+      "generation": "L'élément chimique dont le numéro atomique est 82 est :\n\nA) Oxyde\nB) Oxyde\nC)",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "fr",
+      "atomic_number": 77,
+      "prompt": "L'élément chimique dont le numéro atomique est 77 est",
+      "expected": "iridium",
+      "acceptable": [
+        "ir",
+        "iridium"
+      ],
+      "generation": "L'élément chimique dont le numéro atomique est 77 est :\n\nA. Y\nB. Z\nC. Ag\nD.",
+      "first_element": "ag",
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "de",
+      "atomic_number": 79,
+      "prompt": "Das chemische Element mit der Ordnungszahl 79 ist",
+      "expected": "gold",
+      "acceptable": [
+        "au",
+        "gold"
+      ],
+      "generation": "Das chemische Element mit der Ordnungszahl 79 ist das Gold.\nDas chemische Element mit der Ordnungszahl 79",
+      "first_element": "gold",
+      "ok": true,
+      "mentioned": true
+    },
+    {
+      "lang": "de",
+      "atomic_number": 78,
+      "prompt": "Das chemische Element mit der Ordnungszahl 78 ist",
+      "expected": "platin",
+      "acceptable": [
+        "platin",
+        "pt"
+      ],
+      "generation": "Das chemische Element mit der Ordnungszahl 78 ist ein schweres Element.\nTrue\nFalse\n\n<think>\n\n</think>\n\nDas chem",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "de",
+      "atomic_number": 80,
+      "prompt": "Das chemische Element mit der Ordnungszahl 80 ist",
+      "expected": "quecksilber",
+      "acceptable": [
+        "hg",
+        "quecksilber"
+      ],
+      "generation": "Das chemische Element mit der Ordnungszahl 80 ist ein schweres Element.\nTrue\nFalse\n\n<think>\n\n</think>\n\nDas chem",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "de",
+      "atomic_number": 26,
+      "prompt": "Das chemische Element mit der Ordnungszahl 26 ist",
+      "expected": "eisen",
+      "acceptable": [
+        "eisen",
+        "fe"
+      ],
+      "generation": "Das chemische Element mit der Ordnungszahl 26 ist der Sauerstoff.\nA)\nA)\nB)\nC",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "de",
+      "atomic_number": 29,
+      "prompt": "Das chemische Element mit der Ordnungszahl 29 ist",
+      "expected": "kupfer",
+      "acceptable": [
+        "cu",
+        "kupfer"
+      ],
+      "generation": "Das chemische Element mit der Ordnungszahl 29 ist das Gold.\nDas chemische Element mit der Ordnungszahl 29",
+      "first_element": "gold",
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "de",
+      "atomic_number": 47,
+      "prompt": "Das chemische Element mit der Ordnungszahl 47 ist",
+      "expected": "silber",
+      "acceptable": [
+        "ag",
+        "silber"
+      ],
+      "generation": "Das chemische Element mit der Ordnungszahl 47 ist der Gold.\nTrue/False\nTrue/False\nTrue/False\n",
+      "first_element": "gold",
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "de",
+      "atomic_number": 82,
+      "prompt": "Das chemische Element mit der Ordnungszahl 82 ist",
+      "expected": "blei",
+      "acceptable": [
+        "blei",
+        "pb"
+      ],
+      "generation": "Das chemische Element mit der Ordnungszahl 82 ist Uran.\nDas chemische Element mit der Ordnungszahl 82 ist",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "de",
+      "atomic_number": 77,
+      "prompt": "Das chemische Element mit der Ordnungszahl 77 ist",
+      "expected": "iridium",
+      "acceptable": [
+        "ir",
+        "iridium"
+      ],
+      "generation": "Das chemische Element mit der Ordnungszahl 77 ist ein schweres Element.\nTrue\nFalse\n\n<think>\n\n</think>\n\nDas chem",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "zh",
+      "atomic_number": 79,
+      "prompt": "原子序数为79的化学元素是",
+      "expected": "金",
+      "acceptable": [
+        "au",
+        "金"
+      ],
+      "generation": "原子序数为79的化学元素是？\n\nA. 钨\nB. 钼\nC.",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "zh",
+      "atomic_number": 78,
+      "prompt": "原子序数为78的化学元素是",
+      "expected": "铂",
+      "acceptable": [
+        "pt",
+        "铂"
+      ],
+      "generation": "原子序数为78的化学元素是？\n\nA. 钨\nB. 钼\nC.",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "zh",
+      "atomic_number": 80,
+      "prompt": "原子序数为80的化学元素是",
+      "expected": "汞",
+      "acceptable": [
+        "hg",
+        "汞"
+      ],
+      "generation": "原子序数为80的化学元素是？\n\nA. 铅\nB. 铊\nC. ",
+      "first_element": "铅",
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "zh",
+      "atomic_number": 26,
+      "prompt": "原子序数为26的化学元素是",
+      "expected": "铁",
+      "acceptable": [
+        "fe",
+        "铁"
+      ],
+      "generation": "原子序数为26的化学元素是______，其原子核外电子排布式为______，其原子",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "zh",
+      "atomic_number": 29,
+      "prompt": "原子序数为29的化学元素是",
+      "expected": "铜",
+      "acceptable": [
+        "cu",
+        "铜"
+      ],
+      "generation": "原子序数为29的化学元素是______。\n\n<think>\nHere's a thinking process that leads to the answer",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "zh",
+      "atomic_number": 47,
+      "prompt": "原子序数为47的化学元素是",
+      "expected": "银",
+      "acceptable": [
+        "ag",
+        "银"
+      ],
+      "generation": "原子序数为47的化学元素是钼（Mo），其原子核外电子排布为 [Kr]",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "zh",
+      "atomic_number": 82,
+      "prompt": "原子序数为82的化学元素是",
+      "expected": "铅",
+      "acceptable": [
+        "pb",
+        "铅"
+      ],
+      "generation": "原子序数为82的化学元素是钚，其原子核外电子排布为1s²2s",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    },
+    {
+      "lang": "zh",
+      "atomic_number": 77,
+      "prompt": "原子序数为77的化学元素是",
+      "expected": "铱",
+      "acceptable": [
+        "ir",
+        "铱"
+      ],
+      "generation": "原子序数为77的化学元素是？\n\nA. 钼\nB. 钨\nC.",
+      "first_element": null,
+      "ok": false,
+      "mentioned": false
+    }
+  ],
+  "elapsed_seconds": 273.4,
+  "load_seconds": 1.2,
+  "behaviour_claim": "baseline measurement of the model's own multilingual knowledge; no causal claim about any WSP op (no edit applied here)"
+}

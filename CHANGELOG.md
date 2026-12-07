@@ -327,6 +327,156 @@ etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/
 
 **Estado** — published
 
+### P13 — WSP-Lang 0.8.x: ediciones estructurales, benchmarks, ternario, model_report y quantize
+
+**QUÉ** — Se añadió progresivamente al runtime (`engine/wsplang.py`): (0.8) `edit_column`/`edit_neurons` (una matriz, una o pocas columnas, placebo estructural de misma norma obligatorio, `budget_params` que aborta antes de escribir, informe, manifiesto y programa GGUF), patches `.weightpatch.json` con `apply_patch` / `rollback_last` / `list_patches` / `commit_manifest`, y `ternary_survival`; (0.8.1) benchmarks como sección del lenguaje (suites `dev-2048` / `dev-8192` / `sealed-N` / `nanowsp-wspx` en `engine/bench_suites/`, `bench_run` / `bench_compare` / `bench_table`, `evaluate_benchmark` por la misma ruta) y escritura ternaria (`ternarize`, `imprint_ternary`); (0.8.2) `model_report` lee GGUF directamente (`engine/gguf_reader.py`) y `adapter_report` (PEFT LoRA leído solo por sus factores, bloques de fila por HTTP range); (0.8.3) op `quantize` — cuantización extrema vía `llama-quantize` + `llama-imatrix` (calibración WikiText-2 train), manifiesto de procedencia (sha in/out, bits/weight, caveats de requant desde Q6_K) y `bench_run provenance=` que enlaza el modelo cuantizado a su base.
+
+**PARA QUÉ** — La edición estructural replica el Edit Exp 8 de MIT byte a byte; los benches permiten veredictos pareados comparables entre suites; la lectura de GGUF y LoRA sin base habilita informes sin cargar el modelo; la cuantización extrema mide qué pasa a 2 bits con una edición (row 53, en ejecución).
+
+**QUÉ SE OBTIENE** — Spec canónica `docs/wsplang_specification.md` en versión 0.8.3 con test comparativo (`tests/test_wsplang_spec.py`); suite de tests del runtime: 157 en verde (1 skip); smoke real de `quantize` sobre el 0.8B (Q6_K→Q2_K, manifest escrito); SenseNova-Loop-9B reportado vía GGUF (cos 0.95-0.99, 14-32% de cambio relativo por matriz; results §45.33); trabajo en ejecución: cadena de cuantización del 9B (lab/runs/quant/chain.sh; fila 53).
+
+**Estado** — published
+
+### P14 — WSP-Lang 0.9 preserving alpha: native linking verificado y replay exacto
+
+**QUÉ** — Se añadió el linker nativo (`engine/native_linker.py`, `engine/native_link_replay.py`, `engine/preserving.py`, `engine/response_probe.py`): compilación de unidades algorítmicas disjuntas en un decoder pineado (max 1 unidad por par discovery/acceptance por capa), stage-by-stage patchs, checks de fingerprint por etapa y final, y replay byte-exact de las patches aceptadas desde el artefacto de CI pineado y el checkpoint original. CI: `.github/workflows/wsplang-native-linker.yml` (linkear + acceptance) y `.github/workflows/wsplang-native-link-replay.yml` (replay exacto).
+
+**PARA QUÉ** — Transferir capacidades adaptadas preservando preservación exacta (scope declarado) con un pipeline reproducible, sin backprop de LLM ni coprocesador de inferencia.
+
+**QUÉ SE OBTIENE** — Primera aceptación conjunta: tres skills (Repair A, Repair B, NERAL) sobre Qwen2.5-0.5B, modelo pineado en sha256 9f44dc…; tarea fresca 214/214 en candidato vs 0/214 base y 0/214 placebo; retención ≤2pp (0.39pp en 512 ventanas de prosa); 27 unidades disjuntas / 72,553 coordenadas (budget 100,000); el job runtime separado pasó 1017 tests (28 skip, 214 subtests, 79.89 % cobertura). Registrado en `lab/probes/pretrained_edits/LINK_RESULTS.md`. Es un resultado de tres skills, no una afirmación general de preservación; multi-skill y preservación más amplia siguen como puertas separadas (PRs #15-#18, pendientes/draft).
+
+**Estado** — published
+
+### P15 — Referencias externas (WSP) y nota comparativa WSP vs layer-looping
+
+**QUÉ** — Se añadió `docs/wsp_vs_layer_looping.md`: contrasta dos referencias externas (hilos de X, dic-2026) con el toolkit. (1) El tripwire quirúrgico de 120 neuronas sobre Qwen3.8-27B (Deepak Singh / Braden Hancock) frente a la palanca `edit_neurons` / `edit_column` del repo. (2) El layer-looping "Looped Qwen4-35B-A3B" (0xBakeer, *bridges* de 34.8 MB sobre capas bucleadas) frente a WSP. Incluye el contraste de la afirmación externa *"LoRA daña la lógica (−22.5 %)"* con los resultados ya medidos de `delta_to_lora` + placebo (`results.md` §43.4–43.8). Sin cambios de código ni de pesos.
+
+**PARA QUÉ** — Dejar por escrito la validación externa del enfoque y la comparación técnica, con el límite honesto explícito: no se reproduce el experimento externo (falta `llama-server` y los donantes en el entorno); los números citados son mediciones previas del repo, no benchmarks nuevos.
+
+**QUÉ SE OBTIENE** — Nota en `docs/wsp_vs_layer_looping.md`. Verificación de maquinaria: tests `delta_to_lora`/placebo en verde (10 passed) y `ruff` limpio. Conclusión registrada: el repo no afirma que LoRA nunca dañe, sino que *mide* si lo hace (`energy.json` como gate predictivo + placebo de misma norma + `bench_compare` sellado) y no publica el adaptador si daña. Ningún resultado de benchmark nuevo.
+
+**Estado** — published
+
+### P16 — Referencia externa: inserción de conocimiento (NGram-Memory-512) y frontera de generalización
+
+**QUÉ** — Se añadió `docs/wsp_knowledge_insertion.md`: registra la referencia externa (@QwenAIFans, dic-2026, `MubitLabs/Mubit-Qwen4-35B-A3B-NGram-Memory-512`: 512 hechos en un parche de 9.74 MB, recall 100 % original / 90.5 % reformulado, borrado en 0.25 ms) mapeada a los ops del repo (`memit_imprint` / `cov_imprint` / `imprint_batch` / `imprint_corpus` / `imprint_association`, preservación `vicreg_preserve` / `assert_behavioral_drift`, patches `apply_patch` / `rollback_last`). Documenta el contraste honesto: el MEMIT closed-form del repo (serie M-2) es memorístico y rinde al azar con claves no vistas, mientras la referencia afirma recall a paráfrasis. Sin cambios de código ni de pesos.
+
+**PARA QUÉ** — Dejar por escrito una validación externa de la tesis central (inserción quirúrgica + preservación + borrado instantáneo) y delimitar el frente abierto: cerrar la frontera de generalización (paráfrasis) sin perder exactitud ni reversibilidad. Límite explícito: no se reproduce la referencia externa (falta Qwen4-35B + H200); los números del repo son mediciones previas.
+
+**QUÉ SE OBTIENE** — Nota en `docs/wsp_knowledge_insertion.md` con hipótesis de seguimiento (H1: inserción regularizada en el espacio de representaciones para recall a paráfrasis; H2: merging vs closed-form+preservación sobre capacidades previas). Ningún resultado de benchmark nuevo; `ruff` limpio.
+
+**Estado** — published
+
+### P17 — TinyLlama-WSP-Mimo mejorado (sweep MEMIT) + doc de efectividad consolidado
+
+**QUÉ** — (1) Nuevo harness `rig/sweep_tinyllama_memit.py`: barre (push_scale, lambda_reg) de la migración MEMIT MiMo→TinyLlama cargando el modelo una vez y restaurando `down_proj` de capas 9/10/11 entre variantes. (2) `rig/migrate_mimo_to_tinyllama.py` parametrizado (`MEMIT_SCALE` / `MEMIT_LAMBDA` / ruta del modelo por argv-env) y con bug corregido: el campo `holdout_results.post_migration` duplicaba los resultados del target en vez del holdout; ahora registra `memit_push_scale` / `memit_lambda` (procedencia). (3) Checkpoint mejorado `models/tinyllama-wsp-mimo` regenerado con `MEMIT_SCALE=1.0`. (4) Nueva `docs/wsplang_effectiveness.md`: estado de verificación por op (SUPPORTED / REJECTED / NO PROMOCIONADO / STUB) + receta para verificar un op nuevo.
+
+**PARA QUÉ** — La config original (scale 3.0) perturbaba ~7 %/capa —violando el presupuesto declarado "<5 %/capa"— y causaba 3 regresiones de holdout (Burkina Faso, Francia, y "water = hydrogen and helium"). Objetivo: conservar el +25 % de conocimiento objetivo sin daño colateral.
+
+**QUÉ SE OBTIENE** — Sweep (7 variantes, `rig_runs/tinyllama_memit_sweep.json`): la escala domina el trade-off (λ apenas mueve); scale 1.0–1.5 da objetivo 7/8 **y holdout 8/8**. Migración final scale=1.0: objetivo **5/8→7/8 (+25 %)**, holdout **8/8 (100 %)**, perturbación 2.1–2.5 %/capa, integridad numérica PASS (0 NaN/Inf, 201 tensors), exactamente 3 tensores cambiados (‖Δ‖_F ≈ 1.2–1.4). Limitación restante honesta: el hecho Z=47 (plata) sigue fallando por cross-talk con Z=79 (oro) en capas distintas (hipotesis: mismo capa para prompts casi idénticos). `ruff` limpio; reportes originales respaldados como `*_2026-11-04_windows.*` y `*_scale3.0_2026-12-06.json`.
+
+**Estado** — published
+
+### P18 — TinyLlama: cross-talk REFUTADO, vector de bucle aplicado y cadena GGUF verificada
+
+**QUÉ** — (1) `rig/test_chem_same_layer.py`: prueba de la hipótesis "imprintar Z=79 y Z=47 en la MISMA capa arregla el cross-talk". (2) `rig/apply_loopvec_tinyllama.py`: erasure LEACE del vector de bucle traducido (u_loop_tinyllama_L10) sobre `models/tinyllama-wsp-mimo` → artefacto NUEVO `models/tinyllama-wsp-mimo-loopvec/` con manifest (sha entrada/vector, procedencia Rosetta, `behaviour_claim: none` para la supresión de bucles). (3) Cadena GGUF con llama.cpp construido en este equipo (aarch64, CPU): f16 + Q8_0 + Q4_K_M para ambos artefactos, procedencia en `rig_runs/tinyllama_gguf_provenance.json`.
+
+**PARA QUÉ** — Cerrar los dos frentes abiertos de P17: el cross-talk de los hechos químicos y la servibilidad (GGUF) del checkpoint mejorado.
+
+**QUÉ SE OBTIENE** — (1) Hipótesis **REFUTADA** (`rig_runs/tinyllama_chem_same_layer.json`): ambas colocaciones mismas-capa dan 6/8 — la resolución conjunta no separa claves casi idénticas y oro revierte a la alucinación "lead"; la dispuesta original (7/8 + 8/8) sigue siendo la mejor. (2) Loopvec: erasure 99.9999 %, exactamente 1 tensor diferente del input, integridad PASS. (3) Cadena verificada con llama-server `/completion` crudo (greedy, 8+8 prompts): fp32 7/8+8/8 → f16 y Q8_0 **7/8+7/8** (Burkina es caso límite: el redondeo fp16 vuelca un empate cercano) → Q4_K_M **6/8+6/8** (daño de cuantización: Astana→Almaty, water→helium); loopvec Q4_K_M = knowledge Q4_K_M (LEACE no añade daño). Caveat de serving: la plantilla de chat oficial de TinyLlama (`<|user|>`) no cuadra con el condicionamiento efectivo (modo chat degrada los hechos imprintados); verificación válida vía completion crudo. Recomendación: servir Q8_0 (1.1 GB) o f16, evitar Q4_K_M. `ruff` limpio.
+
+**Estado** — published
+
+### P19 — Endurecimiento de los harnesses `rig/`: matemática pura testeable, reportes auto-validantes y write guards
+
+**QUÉ** — (1) `rig/migrate_mimo_to_tinyllama.py`: funciones puras `sha256_file`, `ensure_fresh_dir` (write guard: nunca sobrescribe checkpoints), `check_budget` (presupuesto duro ≤5 %/capa) y `validate_report` (esquema + consistencia agregado↔filas por ítem); cableadas en `run_migration()` — presupuesto tras MEMIT, guard antes del export, bloque `provenance` (sha256 del modelo fuente, scale, λ, %/capa aplicado) y validación que hace `raise` antes de escribir el reporte. (2) `rig/apply_loopvec_tinyllama.py`: extraída `leace_erasure(W, u, reg_lambda)` (erasure rank-1 de dirección u) y `check_erasure_budget`. (3) `rig/cross_model_transfer.py`: extraída `orthogonal_procrustes(E_source_c, E_target_c)` (T semiotogonal vía SVD fina). (4) Nuevo `tests/test_rig_harnesses.py` (11 tests). (5) Resolución de rutas portable (`argv[1]` > `$TINYLLAMA_MODEL_DIR` > `hf_cache` local > caché Windows del autor) en `migrate_mimo_to_tinyllama.py`, `cross_model_transfer.py` y `exp_cross_model_loop_transfer_v1.py` (referenciado por el servidor MCP), eliminando las rutas Windows hardcodeadas como único fallback.
+
+**PARA QUÉ** — El bug de la migración del 2026-12-06 (`holdout_results.post_migration` duplicaba el target: reporte limpio pero agregado 5/8) demostró que los harnesses sin tests producen reportes que "parecen bien" pero están mal. Objetivo: matemática testeable sin cargar modelos, reportes que se auto-validan, y prohibir intervenciones sobre-presupuestarias o sobrescritura de checkpoints.
+
+**QUÉ SE OBTIENE** — 11 tests verdes: la erasure LEACE es exacta en su propia dirección (u·W_rep≈0) y respeta presupuesto; Procrustes T semiotogonal (‖TTᵀ−I‖<1e-5); `validate_report` acepta reportes bien formados, rechaza la clase de bug histórica y las inconsistencias agregado↔filas, **marca el respaldo real `*_2026-11-04_windows.json`** y pasa los reportes corregidos; `check_budget`/`ensure_fresh_dir` rechazan sobre-presupuesto y directorios existentes. Con la resolución portable, los tres scripts resuelven a `hf_cache/TinyLlama-1.1B-Chat-v1.0` (existente) sin argv/env — verificado — en vez de la ruta Windows inexistente, así corren out-of-the-box en Linux. `ruff` limpio en todo el repo; subconjunto wsplang 173 passed / 1 skipped (sin regresiones); colección completa 1062 tests sin errores. La matemática pura de los harnesses queda unit-testeable sin cargar modelos.
+
+**Estado** — published
+
+### P20 — Cross-talk químico Z=79/Z=47: el frente "capas posteriores" también REFUTADO; el diagnóstico converge en la similitud de claves
+
+**QUÉ** — Nuevo rig `rig/test_chem_later_layer.py`: prueba la otra mitad del frente abierto documentado de la migración MEMIT TinyLlama ("claves más distintas o capas posteriores"). Amplía el conjunto de capas operativas a (9, 10, 11, 12, 13) y mueve el par químico (Z=79 oro, Z=47 plata) a capas más profundas. Tres variantes en el ganador del sweep (scale 1.0, λ=1e-3), restaurando pesos entre ellas: `baseline_L10_L11`, `chem_both_L12` (conjunto profundo) y `chem_split_L12_13` (secuencial profundo). Reporte `rig_runs/tinyllama_chem_later_layer.json`; validación estructural del reporte en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — P18 REFUTÓ "imprintar ambos en la MISMA capa" (6/8 en ambas: la resolución conjunta es ill-conditioned para claves casi idénticas). Pregunta restante: ¿capas más profundas separan las claves casi idénticas ("The chemical element with atomic number X is", que solo difieren en el token numérico)? Hipótesis: las capas profundas tienen representaciones más especializadas (menos compartidas).
+
+**QUÉ SE OBTIENE** — **REFUTADO**. Las tres colocaciones dan objetivo 7/8 + holdout 8/8 y falla exactamente un hecho químico en cada una: baseline y `chem_split_L12_13` → plata responde "gold"; `chem_both_L12` → **oro responde "lead"** (la resolución conjunta profunda corrompe oro). En toda disposición de capas falla exactamente una de las dos claves: el cross-talk lo provoca la **similitud de las claves**, no la capa. Único lever restante: **claves más distintas** (desacoplar la clave de imprint de la consulta de evaluación; requiere apply MEMIT multi-clave, aún no implementado). Fila actualizada en `docs/wsplang_effectiveness.md`. `ruff` limpio; 11 tests de harnesses rig en verde.
+
+**Estado** — published
+
+### P21 — Compatibilidad del engine con Qwen3.5-0.8B (híbrido Mamba/atención): ops quirúrgicas verificadas en la ruta anidada `language_model`
+
+**QUÉ** — Nuevo rig `rig/probe_qwen35_compat.py`: sonda de solo-lectura de si el engine de cirugía de pesos WSP-Lang puede cargar y operar sobre Qwen3.5-0.8B, la primera familia híbrida de atención lineal/Mamba presente localmente (ruta de texto anidada `model.language_model.layers.N.*`, 18 capas `linear_attn` + 6 `self_attn`, torre visual + cabecera MTP, 488 tensores). Carga `down_proj` representativo (una capa lineal-attn y una full-attn) vía `engine.wsplang.load_safetensors_tensor` y ejecuta la erasure rank-1 certificada (`engine.wsp_leace.erase_direction`) con dirección sintética + covarianza identidad. Reporte `rig_runs/qwen35_compat.json`; validación estructural en `tests/test_rig_harnesses.py`. Mapea las 9 ops agnósticas al nombre del tensor (cargan vía `load_safetensors_tensor`) frente a las ops ligadas al runtime NanoWSP.
+
+**PARA QUÉ** — El engine se desarrolló y verificó en transformers densos (TinyLlama, MiMo). Qwen3.5 añade un eje de arquitectura nuevo: atención híbrida SSM/atención y ruta de texto anidada. Pregunta: ¿alcanzan las ops quirúrgicas la ruta anidada sin cambios de engine? Las ops agnósticas al tensor nombran su tensor explícitamente y lo cargan vía `load_safetensors_tensor`, así que deberían.
+
+**QUÉ SE OBTIENE** — **COMPATIBLE** a nivel mecánico (`behaviour_claim: none`). Ambos `down_proj` [1024, 3584] probeados cargan desde la ruta anidada y borran con certificado (leak ~0.5 → ~1.2e-8). Las 9 ops agnósticas al tensor (leace_erase, decoupled_delta, spectral_decay, spectral_audit, assert_weyl, assert_davis_kahan, jepa_steer, permute_align, vicreg_preserve) no requieren cambios de engine; las ops de imprint (cov_imprint/memit_imprint/...) están ligadas al runtime NanoWSP y no aplican a checkpoints externos. Límites: dirección/covarianza sintéticas (mecánica, no erasure de concepto); el modelo multimodal no se carga vía transformers (ops de forward-pass / evidencia conductual pendientes); MoE `experts.*` sigue sin cubrir. `ruff` limpio; 11 tests de harnesses rig en verde.
+
+**Estado** — published
+
+### P22 — Qwen3.5-0.8B runtime completo: el modelo multimodal carga + genera vía transformers (híbrido Mamba/atención sobre kernels de referencia)
+
+**QUÉ** — Extensión de `rig/probe_qwen35_compat.py` con una comprobación de runtime de solo-lectura: carga Qwen3.5-0.8B vía `AutoModelForImageTextToText` (transformers 5.24.1) + generación greedy corta. Campo `runtime` añadido al reporte `rig_runs/qwen35_compat.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — P21 verificó la mecánica de cirugía de pesos (las ops alcanzan la ruta anidada), pero quedaba abierto si el modelo híbrido multimodal corre de verdad bajo transformers. Si corre, la familia queda utilizable para trabajo de forward-pass (erasure de concepto con dirección real, multilingüe).
+
+**QUÉ SE OBTIENE** — **CORRE**. `Qwen3_5ForConditionalGeneration` carga (1.1 s) y genera ("The chemical element with atomic number 79 is known as… A. Gold…", 3.2 s). La atención híbrida lineal/Mamba corre sobre kernels de referencia PyTorch (`causal_conv1d` / `flash-linear-attention` no instalados): correcto pero lento. Límites: `behaviour_claim: none` (aún no hay erasure de concepto); la velocidad depende de instalar kernels optimizados. Desbloquea el frente conductual/multilingüe en la primera familia híbrida. `ruff` limpio; 11 tests de harnesses rig en verde.
+
+**Estado** — published
+
+### P23 — Erasure de concepto conductual en Qwen3.5-0.8B: resultado negativo honesto (dirección contrastiva no separable + generación múltiple-choice)
+
+**QUÉ** — Nuevo rig `rig/erasure_concept_qwen35.py`: estudio de factibilidad conductual de la erasure de concepto LEACE sobre Qwen3.5-0.8B. Deriva una dirección de concepto ("número atómico 79 → Gold") vía difference-of-means contrastiva de hidden states del último token (PRESENT Z=79 vs ABSENT Z=78/80/77), elige la transformer layer con mayor separación contrastiva (validada con nulo de permutación), aplica la erasure rank-1 certificada (`engine.wsp_leace.erase_direction`, covarianza identidad) al `mlp.down_proj` de esa capa y re-genera antes/después. Reporte `rig_runs/qwen35_concept_erasure.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — P22 desbloqueó el runtime (el modelo híbrido carga + genera). Pregunta del frente conductual: ¿`leace_erase` puede suprimir conductualmente un concepto fáctico en la primera familia híbrida local?
+
+**QUÉ SE OBTIENE** — **Resultado negativo honesto** (`behaviour_claim: none`). (1) La dirección contrastiva NO es separable: `separation_ratio` < 1 en las 24 capas (máx 0.65 en la capa 23), p≈0.9 — los prompts Z=79 y Z=78/80 tienen hidden states del último token MÁS parecidos que particiones al azar. (2) El modelo genera en formato múltiple-choice ("…79 is known as A. Gold / B. Platinum / C. Silver…"), así que "Gold" viene embebido como opción A de una lista, no como token limpio. (3) La mecánica de borrado sí es correcta (leak 0.6265 → 1.3e-8, `rank_one_linear_erasure`) pero la conducta no cambió (3/6 → 3/6 "Gold"). Conclusión: la erasure de concepto vía dirección contrastiva simple NO funciona en Qwen3.5; una erasure real exigiría captura de activaciones mid-generation o un concepto más linealmente separable. Se documenta igual (regla del repo: los cambios rechazados también se registran). `ruff` limpio; 11 tests de harnesses rig en verde.
+
+**Estado** — published
+
+### P24 — Erasure de concepto en Qwen3.5-0.8B con captura mid-generation: dirección MÁS separable en el punto de decisión pero conducta sin cambio (negativo parcial)
+
+**QUÉ** — Nuevo rig `rig/midgen_erasure_qwen35.py`: estudio de factibilidad de erasure de concepto con **captura en el punto de decisión**. Decodificación greedy manual por prompt; en el paso cuyo argmax emite el PRIMER nombre de elemento se capturan los hidden states del último token (todas las capas); dirección contrastiva difference-of-means (PRESENT Z=79 vs ABSENT Z=78/80/77) validada con nulo de permutación; erasure rank-1 certificada (`engine.wsp_leace.erase_direction`, covarianza identidad) al `mlp.down_proj` de la mejor transformer layer; re-decodificación antes/después comparando el primer elemento emitido. Reporte `rig_runs/qwen35_midgen_erasure.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — P23 dio resultado negativo con captura del último token del prompt (dirección no separable, p≈0.9). Hipótesis: el estado decisivo para emitir un nombre de elemento NO es el último token del prompt sino el estado del decodificador justo antes de muestrear el token del elemento.
+
+**QUÉ SE OBTIENE** — **Negativo parcial, apoyo parcial de la hipótesis a nivel de representación** (`behaviour_claim: none`). (1) La dirección del punto de decisión SÍ es más separable que la del último token: capa 18 separation 1.35×, p=0.07 (P23: capa 23, 0.65×, p≈0.9); las capas 15-23 todas >1 — la hipótesis mid-generation gana en separabilidad. (2) Pero la conducta NO cambia: "Gold" 3/6 → 3/6 y los primeros elementos idénticos; el único efecto observable es que la opción distractora C pasó de "Silver" a "Mercury" en 2 prompts — la erasure llega al cómputo pero no basta para remover el concepto. (3) Hallazgo secundario honesto: 3 de 6 prompts por grupo no emiten ningún nombre de elemento en 24 pasos greedy (confabulan "Greek god of the sea", degeneran en repetición), así que el contraste quedó 3 vs 3 y el nulo de permutación es grueso (20 particiones distintas). (4) Mecánica correcta: leak 0.5842 → 1.37e-8 (`rank_one_linear_erasure`). Conclusión: el conocimiento "Z=79 → oro" es redundante/distribuido; una erasure rank-1 de una dirección contrastiva no lo remueve ni en el punto de decisión. `ruff` limpio; tests de harnesses rig en verde.
+
+**Estado** — published
+
+### P25 — Sonda multilingüe de conocimiento fáctico en Qwen3.5-0.8B: línea base EN 3/8 > ES 2/8 > FR 1/8 = DE 1/8 > ZH 0/8 (7/40)
+
+**QUÉ** — Nuevo rig `rig/multiling_probe_qwen35.py`: sonda de línea base del conocimiento fáctico propio del modelo (número atómico → elemento) en 5 idiomas (EN/ES/FR/DE/ZH), 8 hechos por idioma (Z=79/78/80/26/29/47/82/77, los que el modelo ya demuestra en EN). Decodificación greedy; la respuesta se extrae como el PRIMER nombre de elemento o símbolo químico emitido (substring para nombres chinos, regex con límites de palabra para el resto; los símbolos químicos se aceptan como respuesta válida porque el modelo responde "A. Au" en vez de "or"). Métricas: `ok` (primera respuesta coincide con el nombre/símbolo esperado del idioma) y `mentioned` (alguna respuesta aceptable aparece en la generación). Sin edición aplicada: medición de línea base. Reporte `rig_runs/qwen35_multiling_probe.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — Cierra parcialmente el hueco "Multilingüe / dominios fuera de MATH-GSM8K-HumanEval" (docs sección 3) para la primera familia híbrida verificada localmente: todo trabajo futuro de cirugía multilingüe sobre Qwen3.5 necesita una línea base honesta del conocimiento del modelo antes de editar.
+
+**QUÉ SE OBTIENE** — **Línea base débil y dependiente del idioma** (`behaviour_claim: none`, sin edición). Total 7/40: EN 3/8, ES 2/8, FR 1/8, DE 1/8, ZH 0/8. (1) Z=79→oro es el hecho más robusto: correcto en EN ("Gold"), ES ("Oro"), FR (símbolo "Au") y DE ("Gold"); falla incluso en ZH (responde 钨/钼). (2) EN `mentioned` 5/8 vs `ok` 3/8: el conocimiento existe parcialmente pero la compromisión es poco fiable (Z=78/47/77 siguen comprometiendo "A. Gold" como primera opción). (3) DE y ZH confabulan claramente (Z=26→"Sauerstoff", Z=82→"Uran" en DE; Z=47→钼/Mo, Z=82→钚 en ZH). (4) FR degenera (bloques `<think>` vacíos, símbolos aleatorios O/N/S/Y/Z). Conclusión: la erasure/imprint multilingüe sobre esta familia partirá de una base no-EN muy débil; la comparabilidad entre idiomas exige métricas que acepten símbolos químicos. `ruff` limpio; tests de harnesses rig en verde.
+
+**Estado** — published
+
+### P26 — Control de formato en Qwen3.5-0.8B: la erasure de concepto conductual está BLOQUEADA (cero objetivos limpios confiables; grounding fáctico débil)
+
+**QUÉ** — Nuevo rig `rig/format_control_probe_qwen35.py`: sonda de control de formato para determinar si algún prompt zero-shot/few-shot elicita una respuesta limpia-correcta de nombre de elemento para prompts de número atómico, o si la conducta sigue dominada por el prior MCQ / degeneración / confabulación. 8 probes zero-shot (4 formatos × Z=79/78: `mcq_control`, `direct_q`, `blank_cue`, `minimal`) + 9 probes few-shot (3 formatos × Z=78/80/26 con ejemplo fijo 79→Gold: `qa_fewshot`, `stmt_cont`, `tbl_fewshot`). Cada generación se clasifica en `degenerate` / `mcq` / `clean_correct` / `clean_wrong`; la corrección se juzga solo sobre el span de respuesta del objetivo (cortado en la cue siguiente) para no contar como acierto un elemento que es respuesta de OTRO Z en la continuación few-shot. Reporte `rig_runs/qwen35_format_control.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — P23/P24 dieron erasure negativa y P25 mostró que el modelo compromete "A. Gold" incluso para Z=78/47/77, lo que sugería que la conducta la determina un prior de formato MCQ más que el conocimiento de Z=79. Pregunta: ¿puede el control de formato recuperar un objetivo conductual LIMPIO sobre el que probar erasure, o el frente está bloqueado por el grounding del modelo?
+
+**QUÉ SE OBTIENE** — **Frente BLOQUEADO** (`behaviour_claim: none`, sin edición). Zero-shot: **0/8 limpio-correcto** (3 MCQ, 4 degenerados —bucles `<think>Thinking Process` / rellenos `____`—, 1 confabulado "Radium" para Z=78). Few-shot: **2/9 limpio-correcto** (ambos Z=26→hierro, el único hecho que el modelo sabe de forma fiable); 4 limpio-incorrecto y 3 degenerados (bucle alternado Gold/Platinum). El prior MCQ "A. Gold" es robusto incluso al prompt mínimo ("Element with atomic number 79. Name:" → "A. Gold…"). Conclusión: los negativos de P23/P24 NO son artefacto del formato MCQ — reflejan grounding fáctico atómico genuinamente débil/no fiable en Qwen3.5-0.8B; no existe ningún objetivo conductual limpio sobre el que aplicar erasure. El frente de erasure conductual sobre conocimiento fáctico en esta familia requiere un modelo con grounding más fuerte o un concepto que el modelo exprese fiablemente. `ruff` limpio; tests de harnesses rig en verde.
+
+**Estado** — published
+
+### P27 — TinyLlama "claves más distintas" (MEMIT multi-clave): lever REFUTADO — el cross-talk Z=47→gold es colinealidad fundamental de claves (cos≈0.99)
+
+**QUÉ** — Nuevo rig `rig/multikey_memit_tinyllama.py`: implementa apply MEMIT multi-clave con claves de imprint desacopladas y prueba el último lever documentado contra el cross-talk Z=47(plata)→"gold" del winner del sweep (scale=1.0, 7/8+8/8). Diagnóstico de geometría de claves (coseno Z=79 vs Z=47 por capa sobre el modelo SIN editar) + 5 configs: `baseline` (reproduce el winner), `paraphrase` (multi-clave: cada hecho químico imprintado con su query de evaluación + 3 paráfrasis distintas), `clean` (captura TODAS las claves en el modelo sin editar antes de aplicar ningún edit — elimina la contaminación secuencial), `paraphrase_clean`, y `keep_clean` (captura limpia + keep-keys de residual cero con la clave del otro hecho químico, el anti-cross-talk de `lab/meta/retention_aware.py`). Reporte `rig_runs/tinyllama_multikey_memit.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — CHANGELOG P20/docs dejaban como "único lever restante" las claves más distintas (desacoplar clave de imprint de consulta de evaluación). Pregunta: ¿alguna ingeniería de claves (paráfrasis / captura limpia / keep-keys) invierte Z=47→plata manteniendo Z=79→oro?
+
+**QUÉ SE OBTIENE** — **lever REFUTADO** (`behaviour_claim: none`). (1) Geometría de claves cuantifica el diagnóstico: coseno Z=79/Z=47 = 0.9896/0.9878/0.9868 en L9/L10/L11 — las claves son prácticamente colineales (los prompts solo difieren en el token numérico; el modelo representa "número atómico→elemento" idénticamente salvo el número). (2) Ninguna intervención invierte el cross-talk: las 5 configs dan 7/8 target con Z=47→"gold" (paráfrasis multiplica las claves por capa —L10 3→6, L11 2→5— sin efecto; captura limpia sin efecto; keep-keys sin efecto). (3) `keep_clean` además causa daño colateral: holdout 7/8 ("The opposite of cold is"→"warm", esperaba "hot") — la restricción keep-key sobre-construye el solve. Conclusión: el cross-talk es un límite fundamental del diseño del prompt — MEMIT lineal no puede separar claves casi colineales; ninguna ingeniería de claves lo resuelve. Frente de hechos químicos TinyLlama cerrado en 7/8 + 8/8. `ruff` limpio; tests de harnesses rig en verde.
+
+**Estado** — published
+
 ## Reglas
 
 1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).

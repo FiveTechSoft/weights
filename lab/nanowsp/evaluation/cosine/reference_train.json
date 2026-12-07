@@ -1,0 +1,47 @@
+{
+  "corpus": "/home/fivetech/weights/lab/data/shakespeare_char/input.txt",
+  "n_chars": 1115394,
+  "steps": 4000,
+  "seq": 128,
+  "batch": 16,
+  "lr": 0.0008,
+  "lr_schedule": "cosine",
+  "seed": 42,
+  "train_chars": 1003855,
+  "hold_chars": 111539,
+  "ppl_start": 64.85622293138398,
+  "ppl_final": 4.526368271083374,
+  "loss_start": 4.187047958374023,
+  "loss_final": 1.17261803150177,
+  "seconds": 790.3,
+  "snapshots": [
+    500,
+    1000,
+    1500,
+    2000,
+    2500,
+    3000,
+    3500,
+    4000
+  ],
+  "ppls": [
+    8.040026576283141,
+    6.389409621830889,
+    5.532985271393416,
+    5.111260526785897,
+    4.83746791445831,
+    4.628328839324377,
+    4.54631072225625,
+    4.526368271083374
+  ],
+  "config": {
+    "layers": 4,
+    "dim": 256,
+    "heads": 4,
+    "ff": 1024,
+    "block": 256,
+    "vocab": 65
+  },
+  "init": null,
+  "parameters_total": 3230208
+}
