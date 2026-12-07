@@ -2,6 +2,7 @@
 import argparse
 import gc
 import hashlib
+import json
 from pathlib import Path
 import tempfile
 
@@ -83,7 +84,7 @@ def main():
         if p.is_file():
             with p.open("rb") as fd:
                 source_files[p.name] = hashlib.file_digest(fd,"sha256").hexdigest()
-    prior = __import__("json").loads((Path(__file__).parent/"results_evc1.json").read_text())
+    prior = json.loads((Path(__file__).parent/"results_evc1.json").read_text())
     if source_files!=prior["source_files"]:
         raise ValueError("EVC1 checkpoint source mismatch")
     tok = AutoTokenizer.from_pretrained(root,trust_remote_code=False,local_files_only=True)
