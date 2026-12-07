@@ -242,7 +242,7 @@ def main():
         restored = (torch.equal(emb[alias],before) and tensor_sha(head)==original_head_sha
                     and model.get_output_embeddings().weight.data_ptr()==emb.data_ptr()
                     and old_state(model,alias)==source_hash)
-        del head,emb,model,tied_head,independent,original_head
+        del head,emb,model,tied_head,original_head
         gc.collect()
         # Reconstruct from the exact unmodified source plus the small persisted patch.
         payload_manifest = json.loads(manifest_path.read_text())
