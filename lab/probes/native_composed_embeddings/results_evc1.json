@@ -1,0 +1,127 @@
+{
+  "evidence": {
+    "run_id": 47775420795,
+    "job_id": 146481417059,
+    "artifact_id": 16040191688,
+    "artifact_zip_sha256": "501044f3b9da01cdbab5527518d5a6daacbbdfedfa515f6fd2bb55c6aa0de0c8",
+    "merge_commit": "aa3f3443547242b09f2587562c8a38ad9e10de5d"
+  },
+  "verdict": "NOT_SUPPORTED",
+  "scores": {
+    "canonical": {
+      "total": 48,
+      "color": 24,
+      "shape": 24
+    },
+    "zero": {
+      "total": 8,
+      "color": 6,
+      "shape": 2
+    },
+    "wrong": {
+      "total": 0,
+      "color": 0,
+      "shape": 0
+    },
+    "random": {
+      "total": 6,
+      "color": 5,
+      "shape": 1
+    },
+    "composed": {
+      "total": 0,
+      "color": 0,
+      "shape": 0
+    }
+  },
+  "gates": {
+    "canonical": true,
+    "composed": false,
+    "control_advantage": false,
+    "matched_norm": true,
+    "old_weights_unchanged": true,
+    "old_logits_exact": true,
+    "greedy_preservation": true,
+    "ppl": false,
+    "cold_replay_exact": true,
+    "restore_exact": true
+  },
+  "old_vocab_logits_exact": 8,
+  "greedy_preservation": 8,
+  "ppl_ratio": 1.0358161698072277,
+  "tied_embeddings": true,
+  "alias_ids": [
+    151665,
+    151666,
+    151667,
+    151668,
+    151669,
+    151670,
+    151671,
+    151672
+  ],
+  "source_token_pairs": [
+    [
+      2518,
+      12671
+    ],
+    [
+      6303,
+      9334
+    ],
+    [
+      6176,
+      21495
+    ],
+    [
+      13753,
+      22756
+    ],
+    [
+      2518,
+      21495
+    ],
+    [
+      6303,
+      22756
+    ],
+    [
+      6176,
+      12671
+    ],
+    [
+      13753,
+      9334
+    ]
+  ],
+  "source_model": "Qwen/Qwen2.5-0.5B",
+  "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "source_files": {
+    "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+    "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "c91efca15ceff6e9ee9424db58a6f59cd41294e550a86cbd07e3c1fb500b34f9",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "compiled_rows_sha256": "3c50a83a8fe2d541e9f889067904f3c6b4a4dac70749bd56e6bfd52aaae93130",
+  "edited_embedding_rows": 8,
+  "changed_output_rows_if_tied": 8,
+  "checkpoint_cold_reloaded": true,
+  "runtime_lookup": false,
+  "gradient_steps": 0,
+  "novel_facts_claim": false,
+  "derived": {
+    "composed_first_answer_is_alias": 48,
+    "wrong_first_answer_is_alias": 48,
+    "composed_total": 48,
+    "wrong_total": 48
+  },
+  "limitations": [
+    "An alias is an ordinary added token, and the checkpoint ties input embeddings and output head; composing its input row also changes its output score.",
+    "EVC1 aliases used lstrip=False; surrounding space tokenization was not required to equal the canonical phrase after expansion.",
+    "Zero correct answers cannot distinguish input representational failure from tied-head output interference. No claim that untying alone fixes composition.",
+    "Cold reload was an ordinary new model instance in the same process, not a separate process."
+  ]
+}
