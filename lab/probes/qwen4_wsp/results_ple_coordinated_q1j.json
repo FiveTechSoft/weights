@@ -1,0 +1,1334 @@
+{
+  "evidence": {
+    "run_id": 47656229450,
+    "job_id": 146103171162,
+    "artifact_id": 15990771642,
+    "artifact_zip_sha256": "a57730e735fc169b8201ecece0229c3282bf9af0fe27de6c4c4cc8ed28ab8fab",
+    "head": "b08a5d749d736f5d6cbba9d09d41ee6207af24d3"
+  },
+  "verdict": "NOT_SUPPORTED",
+  "target_rows": [
+    [
+      8,
+      86401543
+    ],
+    [
+      9,
+      94974961
+    ],
+    [
+      10,
+      102859023
+    ],
+    [
+      11,
+      112875297
+    ],
+    [
+      12,
+      126791441
+    ],
+    [
+      13,
+      135088140
+    ],
+    [
+      14,
+      140370002
+    ],
+    [
+      15,
+      156075997
+    ]
+  ],
+  "wrong_rows": {
+    "86401543": 81272575,
+    "94974961": 90646015,
+    "102859023": 104896325,
+    "112875297": 110793971,
+    "126791441": 121932825,
+    "135088140": 132944044,
+    "140370002": 142119575,
+    "156075997": 153578892
+  },
+  "expert_pair": [
+    190,
+    161
+  ],
+  "calibration_count": 64,
+  "tensor_payload_bytes": 133922968,
+  "arms": {
+    "positive": {
+      "patch_sha256": "4f9da8fbc5e7edfce4d9c3246683007bf88b6fb17bf1e0e196f2aa37bbe513af",
+      "rows": {
+        "86401543": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_69.weight",
+            "row": 149611,
+            "shard": "model-00006-of-00033.safetensors",
+            "offset": 2918366880,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "199e898fd9a5ba38e0e6244014ea8ca1591b049737f025d24d1a34d6ee34252c",
+            "header_sha256": "41f2ba221e53fae55a8aa39697af3e8df601db5591809eebbaf569ad38d6dcb8"
+          },
+          "source_sha256": "199e898fd9a5ba38e0e6244014ea8ca1591b049737f025d24d1a34d6ee34252c",
+          "candidate_sha256": "285668c2dd441164c50b0082f50fb0d72874e5666ccd8836bcbe16a2a5090110",
+          "source_norm": 2.718934451070376,
+          "represented_norm": 0.10875737804281504,
+          "actual_norm": 0.1091186942792419,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04013288891031728,
+          "changed_elements": 124,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "94974961": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_75.weight",
+            "row": 1222861,
+            "shard": "model-00007-of-00033.safetensors",
+            "offset": 1273075872,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "32a5a56a433b292603a0c885c2bce609c9a25f71ac51790a5220f60a783ddcd1",
+            "header_sha256": "e237c6fa39a8b4a4b4345d1e62379e13915b0770d8f5359f16263260dbd353d6"
+          },
+          "source_sha256": "32a5a56a433b292603a0c885c2bce609c9a25f71ac51790a5220f60a783ddcd1",
+          "candidate_sha256": "140b559099e570dc6aa7b20d91ef75e18b10c881e0e21819bd319d00aae93c0d",
+          "source_norm": 2.671419187845867,
+          "represented_norm": 0.10685676751383469,
+          "actual_norm": 0.1069192921186111,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.040023405014481025,
+          "changed_elements": 123,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "102859023": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_82.weight",
+            "row": 356727,
+            "shard": "model-00007-of-00033.safetensors",
+            "offset": 3291395744,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "79dcc6279b8e75f85cda35f3adb7e97d13a9e5c9e77bfcf45ee48b67f4b10c72",
+            "header_sha256": "e237c6fa39a8b4a4b4345d1e62379e13915b0770d8f5359f16263260dbd353d6"
+          },
+          "source_sha256": "79dcc6279b8e75f85cda35f3adb7e97d13a9e5c9e77bfcf45ee48b67f4b10c72",
+          "candidate_sha256": "9dacec5e09b9099ff29db2af284da58cf77f35dee45853870b480f0d6c92e0b2",
+          "source_norm": 3.0201514502834588,
+          "represented_norm": 0.12080605801133837,
+          "actual_norm": 0.12051877509237453,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.03990487797592506,
+          "changed_elements": 114,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "112875297": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_90.weight",
+            "row": 372777,
+            "shard": "model-00008-of-00033.safetensors",
+            "offset": 2015475872,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "4ea96e5dd75fd9ace61dc2fae592e748d2d15453cbf72494653666c1c973e77e",
+            "header_sha256": "2bdcbfa3cfb4bf006a81b26a3e3ad923f01669d6af5944db7d4ff3d2572d9da3"
+          },
+          "source_sha256": "4ea96e5dd75fd9ace61dc2fae592e748d2d15453cbf72494653666c1c973e77e",
+          "candidate_sha256": "0b9ffaa6bf609ad574ce7bfa8c2f50d7de2dca1397f4f2c2af24de6b45a880a7",
+          "source_norm": 2.638465895897002,
+          "represented_norm": 0.10553863583588009,
+          "actual_norm": 0.10538311413355489,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.039941056011916984,
+          "changed_elements": 124,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "126791441": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_101.weight",
+            "row": 538613,
+            "shard": "model-00009-of-00033.safetensors",
+            "offset": 457894056,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "7c48ef004c75d3fbf7873a536c826259ed63eadd031d0156af301b9105403c11",
+            "header_sha256": "45c70b12ca435d3e4583d744cf7c9d31b2bed423c94242590e39d484b277e372"
+          },
+          "source_sha256": "7c48ef004c75d3fbf7873a536c826259ed63eadd031d0156af301b9105403c11",
+          "candidate_sha256": "8b7f42a96c9e96b9ca0bc8ee8c41853cc1d9a01f8f96e89598adbf04acb75a7c",
+          "source_norm": 2.806254521778612,
+          "represented_norm": 0.11225018087114448,
+          "actual_norm": 0.11226217149275326,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.040004272820414445,
+          "changed_elements": 123,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "135088140": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_108.weight",
+            "row": 85116,
+            "shard": "model-00010-of-00033.safetensors",
+            "offset": 21791656,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "8942696367f8ef28b73a358d9570e3392180f737a8fe36676f8e61066f5e51f2",
+            "header_sha256": "2768cddb99462ef890a4011ee6161b139a8dc853be7e279084291c0bbdb038dc"
+          },
+          "source_sha256": "8942696367f8ef28b73a358d9570e3392180f737a8fe36676f8e61066f5e51f2",
+          "candidate_sha256": "9addf9142da6e492edb2a3f548ce5ac9c6b4ce709dc7071219284f16a1b38b82",
+          "source_norm": 2.962966137071848,
+          "represented_norm": 0.11851864548287393,
+          "actual_norm": 0.11885475624899715,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04011343726204559,
+          "changed_elements": 122,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "140370002": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_112.weight",
+            "row": 366866,
+            "shard": "model-00010-of-00033.safetensors",
+            "offset": 1373948328,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "cf2507872b4509ebb0a650ffbd984e88ad0294a9b4fc2d5c602dea43db0f01de",
+            "header_sha256": "2768cddb99462ef890a4011ee6161b139a8dc853be7e279084291c0bbdb038dc"
+          },
+          "source_sha256": "cf2507872b4509ebb0a650ffbd984e88ad0294a9b4fc2d5c602dea43db0f01de",
+          "candidate_sha256": "9d994522b1a6a8fa036ab289dd9c840470ecc5d58cb658676e403458b7c3f930",
+          "source_norm": 2.727681435265978,
+          "represented_norm": 0.10910725741063912,
+          "actual_norm": 0.10888044224010089,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.0399168468987596,
+          "changed_elements": 121,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "156075997": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_124.weight",
+            "row": 1072525,
+            "shard": "model-00011-of-00033.safetensors",
+            "offset": 2632550128,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "8cc0fea98e86c7231fa1cc86aecb919b167e27a8ea949e78ee6cac87102c2c94",
+            "header_sha256": "45c5f65c6f950aa4bde1e5d6d7183a6c70d81e5ec1f62d048fbacb6babf28e8f"
+          },
+          "source_sha256": "8cc0fea98e86c7231fa1cc86aecb919b167e27a8ea949e78ee6cac87102c2c94",
+          "candidate_sha256": "2e759c89bd0cbfeed7ec9d0298f9e2c4b486eee89f0717eb46f7be9d7d4161e6",
+          "source_norm": 3.066576931397946,
+          "represented_norm": 0.12266307725591784,
+          "actual_norm": 0.12294152007909621,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04009079922969728,
+          "changed_elements": 123,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        }
+      },
+      "actual_norm": 0.32041819026959034,
+      "fp32": {
+        "baseline_margin": -0.00009965896606445312,
+        "margin": 0.006555795669555664,
+        "gain": 0.006655454635620117,
+        "controls_exact": {
+          "code-0": true,
+          "prose-0": true
+        },
+        "target_exact": false,
+        "final_logit_l2": 0.025025261004274737,
+        "final_route_ids": [
+          161,
+          190,
+          162,
+          242,
+          14,
+          138,
+          118,
+          155
+        ]
+      },
+      "bf16": {
+        "baseline_margin": 0,
+        "margin": 0.015625,
+        "gain": 0.015625,
+        "controls_exact": {
+          "code-0": true,
+          "prose-0": true
+        },
+        "target_exact": false,
+        "final_logit_l2": 0.078125,
+        "final_route_ids": [
+          161,
+          190,
+          162,
+          242,
+          14,
+          138,
+          118,
+          216
+        ]
+      }
+    },
+    "negative": {
+      "patch_sha256": "274417297981ea975cd91bd1b65aba6dbdc650b5d35be58008d2e2fb05870a41",
+      "rows": {
+        "86401543": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_69.weight",
+            "row": 149611,
+            "shard": "model-00006-of-00033.safetensors",
+            "offset": 2918366880,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "199e898fd9a5ba38e0e6244014ea8ca1591b049737f025d24d1a34d6ee34252c",
+            "header_sha256": "41f2ba221e53fae55a8aa39697af3e8df601db5591809eebbaf569ad38d6dcb8"
+          },
+          "source_sha256": "199e898fd9a5ba38e0e6244014ea8ca1591b049737f025d24d1a34d6ee34252c",
+          "candidate_sha256": "09192dfb7590bc4485406d150fe88b8593ca2c151d118f7118db66db92ee1781",
+          "source_norm": 2.718934451070376,
+          "represented_norm": 0.10875737804281504,
+          "actual_norm": 0.10907314391790489,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04011613589101625,
+          "changed_elements": 124,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "94974961": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_75.weight",
+            "row": 1222861,
+            "shard": "model-00007-of-00033.safetensors",
+            "offset": 1273075872,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "32a5a56a433b292603a0c885c2bce609c9a25f71ac51790a5220f60a783ddcd1",
+            "header_sha256": "e237c6fa39a8b4a4b4345d1e62379e13915b0770d8f5359f16263260dbd353d6"
+          },
+          "source_sha256": "32a5a56a433b292603a0c885c2bce609c9a25f71ac51790a5220f60a783ddcd1",
+          "candidate_sha256": "9cb7fecb63da8c79d9a44beaaacdcb49d31622f77aa0584f0274398a62389249",
+          "source_norm": 2.671419187845867,
+          "represented_norm": 0.10685676751383469,
+          "actual_norm": 0.10710519488754451,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.0400929945307124,
+          "changed_elements": 123,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "102859023": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_82.weight",
+            "row": 356727,
+            "shard": "model-00007-of-00033.safetensors",
+            "offset": 3291395744,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "79dcc6279b8e75f85cda35f3adb7e97d13a9e5c9e77bfcf45ee48b67f4b10c72",
+            "header_sha256": "e237c6fa39a8b4a4b4345d1e62379e13915b0770d8f5359f16263260dbd353d6"
+          },
+          "source_sha256": "79dcc6279b8e75f85cda35f3adb7e97d13a9e5c9e77bfcf45ee48b67f4b10c72",
+          "candidate_sha256": "dda6da9f25ab455f4474459a7828ab4049970f3a80a173b8b8441cafad358008",
+          "source_norm": 3.0201514502834588,
+          "represented_norm": 0.12080605801133837,
+          "actual_norm": 0.12033610437499627,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.039844394016631854,
+          "changed_elements": 114,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "112875297": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_90.weight",
+            "row": 372777,
+            "shard": "model-00008-of-00033.safetensors",
+            "offset": 2015475872,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "4ea96e5dd75fd9ace61dc2fae592e748d2d15453cbf72494653666c1c973e77e",
+            "header_sha256": "2bdcbfa3cfb4bf006a81b26a3e3ad923f01669d6af5944db7d4ff3d2572d9da3"
+          },
+          "source_sha256": "4ea96e5dd75fd9ace61dc2fae592e748d2d15453cbf72494653666c1c973e77e",
+          "candidate_sha256": "7d1494ff8a632f13749a18092429009ef21027add3c98ed0d5f6dedfe85952ce",
+          "source_norm": 2.638465895897002,
+          "represented_norm": 0.10553863583588009,
+          "actual_norm": 0.10561242736952067,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04002796759046814,
+          "changed_elements": 124,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "126791441": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_101.weight",
+            "row": 538613,
+            "shard": "model-00009-of-00033.safetensors",
+            "offset": 457894056,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "7c48ef004c75d3fbf7873a536c826259ed63eadd031d0156af301b9105403c11",
+            "header_sha256": "45c70b12ca435d3e4583d744cf7c9d31b2bed423c94242590e39d484b277e372"
+          },
+          "source_sha256": "7c48ef004c75d3fbf7873a536c826259ed63eadd031d0156af301b9105403c11",
+          "candidate_sha256": "e5cbef44108066a91b4905816c00c31811172f9aa3001b4902a583395111e225",
+          "source_norm": 2.806254521778612,
+          "represented_norm": 0.11225018087114448,
+          "actual_norm": 0.112162865362058,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.03996888539210936,
+          "changed_elements": 123,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "135088140": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_108.weight",
+            "row": 85116,
+            "shard": "model-00010-of-00033.safetensors",
+            "offset": 21791656,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "8942696367f8ef28b73a358d9570e3392180f737a8fe36676f8e61066f5e51f2",
+            "header_sha256": "2768cddb99462ef890a4011ee6161b139a8dc853be7e279084291c0bbdb038dc"
+          },
+          "source_sha256": "8942696367f8ef28b73a358d9570e3392180f737a8fe36676f8e61066f5e51f2",
+          "candidate_sha256": "c6acac5812291fb5f3a9ad3d86f31eca62cc1d7b1727a840c1f3e86d601fed57",
+          "source_norm": 2.962966137071848,
+          "represented_norm": 0.11851864548287393,
+          "actual_norm": 0.11861274941883192,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.040031760044362506,
+          "changed_elements": 122,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "140370002": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_112.weight",
+            "row": 366866,
+            "shard": "model-00010-of-00033.safetensors",
+            "offset": 1373948328,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "cf2507872b4509ebb0a650ffbd984e88ad0294a9b4fc2d5c602dea43db0f01de",
+            "header_sha256": "2768cddb99462ef890a4011ee6161b139a8dc853be7e279084291c0bbdb038dc"
+          },
+          "source_sha256": "cf2507872b4509ebb0a650ffbd984e88ad0294a9b4fc2d5c602dea43db0f01de",
+          "candidate_sha256": "0598f961665b683f14049076ad51699f71698464a6864c7550db0cf8062803b3",
+          "source_norm": 2.727681435265978,
+          "represented_norm": 0.10910725741063912,
+          "actual_norm": 0.10900410128666818,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.03996218175530425,
+          "changed_elements": 121,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "156075997": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_124.weight",
+            "row": 1072525,
+            "shard": "model-00011-of-00033.safetensors",
+            "offset": 2632550128,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "8cc0fea98e86c7231fa1cc86aecb919b167e27a8ea949e78ee6cac87102c2c94",
+            "header_sha256": "45c5f65c6f950aa4bde1e5d6d7183a6c70d81e5ec1f62d048fbacb6babf28e8f"
+          },
+          "source_sha256": "8cc0fea98e86c7231fa1cc86aecb919b167e27a8ea949e78ee6cac87102c2c94",
+          "candidate_sha256": "85a3cbe88cbb27df18402998a423aace20e7134bef75ffc58bf3d313d206a822",
+          "source_norm": 3.066576931397946,
+          "represented_norm": 0.12266307725591784,
+          "actual_norm": 0.12324750741616855,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04019058062893087,
+          "changed_elements": 123,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        }
+      },
+      "actual_norm": 0.3205067412701356,
+      "fp32": {
+        "baseline_margin": -0.00009965896606445312,
+        "margin": -0.007315397262573242,
+        "gain": -0.007215738296508789,
+        "controls_exact": {
+          "code-0": true,
+          "prose-0": true
+        },
+        "target_exact": false,
+        "final_logit_l2": 0.026686849722750438,
+        "final_route_ids": [
+          190,
+          161,
+          162,
+          242,
+          14,
+          138,
+          118,
+          155
+        ]
+      },
+      "bf16": {
+        "baseline_margin": 0,
+        "margin": 0,
+        "gain": 0,
+        "controls_exact": {
+          "code-0": true,
+          "prose-0": true
+        },
+        "target_exact": false,
+        "final_logit_l2": 0.14320549046737,
+        "final_route_ids": [
+          190,
+          161,
+          162,
+          242,
+          14,
+          138,
+          118,
+          155
+        ]
+      }
+    },
+    "random": {
+      "patch_sha256": "23925235d5377d8883b387733446c39fd225b7fdbe79f507adf202d5eb844e1e",
+      "rows": {
+        "86401543": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_69.weight",
+            "row": 149611,
+            "shard": "model-00006-of-00033.safetensors",
+            "offset": 2918366880,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "199e898fd9a5ba38e0e6244014ea8ca1591b049737f025d24d1a34d6ee34252c",
+            "header_sha256": "41f2ba221e53fae55a8aa39697af3e8df601db5591809eebbaf569ad38d6dcb8"
+          },
+          "source_sha256": "199e898fd9a5ba38e0e6244014ea8ca1591b049737f025d24d1a34d6ee34252c",
+          "candidate_sha256": "549b57b09cace25807c188eee25d87529064329dd60bc6dd355d9e7f7419886b",
+          "source_norm": 2.718934451070376,
+          "represented_norm": 0.10875737804281504,
+          "actual_norm": 0.10877969495326299,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04000820796192389,
+          "changed_elements": 124,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "94974961": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_75.weight",
+            "row": 1222861,
+            "shard": "model-00007-of-00033.safetensors",
+            "offset": 1273075872,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "32a5a56a433b292603a0c885c2bce609c9a25f71ac51790a5220f60a783ddcd1",
+            "header_sha256": "e237c6fa39a8b4a4b4345d1e62379e13915b0770d8f5359f16263260dbd353d6"
+          },
+          "source_sha256": "32a5a56a433b292603a0c885c2bce609c9a25f71ac51790a5220f60a783ddcd1",
+          "candidate_sha256": "35a9ba0740982d31b8ad0ddcd0e868c60c05f5f5a3f7cf2e2d0a763942b2846a",
+          "source_norm": 2.671419187845867,
+          "represented_norm": 0.1068567675138347,
+          "actual_norm": 0.10655709517214011,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.03988782279357055,
+          "changed_elements": 123,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "102859023": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_82.weight",
+            "row": 356727,
+            "shard": "model-00007-of-00033.safetensors",
+            "offset": 3291395744,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "79dcc6279b8e75f85cda35f3adb7e97d13a9e5c9e77bfcf45ee48b67f4b10c72",
+            "header_sha256": "e237c6fa39a8b4a4b4345d1e62379e13915b0770d8f5359f16263260dbd353d6"
+          },
+          "source_sha256": "79dcc6279b8e75f85cda35f3adb7e97d13a9e5c9e77bfcf45ee48b67f4b10c72",
+          "candidate_sha256": "88ed2f8dcb4458494061ff0f1a685e656b9433e467aa85dd5e2c69f674c98f0f",
+          "source_norm": 3.0201514502834588,
+          "represented_norm": 0.12080605801133834,
+          "actual_norm": 0.12125842756424189,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04014978373116391,
+          "changed_elements": 123,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "112875297": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_90.weight",
+            "row": 372777,
+            "shard": "model-00008-of-00033.safetensors",
+            "offset": 2015475872,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "4ea96e5dd75fd9ace61dc2fae592e748d2d15453cbf72494653666c1c973e77e",
+            "header_sha256": "2bdcbfa3cfb4bf006a81b26a3e3ad923f01669d6af5944db7d4ff3d2572d9da3"
+          },
+          "source_sha256": "4ea96e5dd75fd9ace61dc2fae592e748d2d15453cbf72494653666c1c973e77e",
+          "candidate_sha256": "a70e8397b911bc2367c297ca90679eace17d760cbab61b6f96c327464aaa4ebf",
+          "source_norm": 2.638465895897002,
+          "represented_norm": 0.10553863583588008,
+          "actual_norm": 0.10572312726152504,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.040069923748467566,
+          "changed_elements": 124,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "126791441": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_101.weight",
+            "row": 538613,
+            "shard": "model-00009-of-00033.safetensors",
+            "offset": 457894056,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "7c48ef004c75d3fbf7873a536c826259ed63eadd031d0156af301b9105403c11",
+            "header_sha256": "45c70b12ca435d3e4583d744cf7c9d31b2bed423c94242590e39d484b277e372"
+          },
+          "source_sha256": "7c48ef004c75d3fbf7873a536c826259ed63eadd031d0156af301b9105403c11",
+          "candidate_sha256": "ef514ea5bfe8cfaa38e3fb41189e2e6a9008b59f5727df2f1a9bf0c9e2bb9565",
+          "source_norm": 2.806254521778612,
+          "represented_norm": 0.11225018087114448,
+          "actual_norm": 0.11128519824266002,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.03965613146598233,
+          "changed_elements": 122,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "135088140": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_108.weight",
+            "row": 85116,
+            "shard": "model-00010-of-00033.safetensors",
+            "offset": 21791656,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "8942696367f8ef28b73a358d9570e3392180f737a8fe36676f8e61066f5e51f2",
+            "header_sha256": "2768cddb99462ef890a4011ee6161b139a8dc853be7e279084291c0bbdb038dc"
+          },
+          "source_sha256": "8942696367f8ef28b73a358d9570e3392180f737a8fe36676f8e61066f5e51f2",
+          "candidate_sha256": "72128ca53b256f9e0702c7123de5fd3deb637f338acc566599327bea6f70b669",
+          "source_norm": 2.962966137071848,
+          "represented_norm": 0.11851864548287393,
+          "actual_norm": 0.11868455433931534,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04005599417906456,
+          "changed_elements": 121,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "140370002": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_112.weight",
+            "row": 366866,
+            "shard": "model-00010-of-00033.safetensors",
+            "offset": 1373948328,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "cf2507872b4509ebb0a650ffbd984e88ad0294a9b4fc2d5c602dea43db0f01de",
+            "header_sha256": "2768cddb99462ef890a4011ee6161b139a8dc853be7e279084291c0bbdb038dc"
+          },
+          "source_sha256": "cf2507872b4509ebb0a650ffbd984e88ad0294a9b4fc2d5c602dea43db0f01de",
+          "candidate_sha256": "ad3bc0fbec3d1478a0a90366b0307c90f91bf3bf308c57637e77fa77e7a9b03a",
+          "source_norm": 2.727681435265978,
+          "represented_norm": 0.10910725741063912,
+          "actual_norm": 0.10954540572237359,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.040160630308975855,
+          "changed_elements": 123,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "156075997": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_124.weight",
+            "row": 1072525,
+            "shard": "model-00011-of-00033.safetensors",
+            "offset": 2632550128,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "8cc0fea98e86c7231fa1cc86aecb919b167e27a8ea949e78ee6cac87102c2c94",
+            "header_sha256": "45c5f65c6f950aa4bde1e5d6d7183a6c70d81e5ec1f62d048fbacb6babf28e8f"
+          },
+          "source_sha256": "8cc0fea98e86c7231fa1cc86aecb919b167e27a8ea949e78ee6cac87102c2c94",
+          "candidate_sha256": "b773a3743ab995448ff3c63b0b5ee09b7d75ef17d316f807db8a4ed1bfc8ad0d",
+          "source_norm": 3.066576931397946,
+          "represented_norm": 0.12266307725591784,
+          "actual_norm": 0.12313782763896249,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04015481443761733,
+          "changed_elements": 121,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        }
+      },
+      "actual_norm": 0.32047146792828674,
+      "fp32": {
+        "baseline_margin": -0.00009965896606445312,
+        "margin": 0.0003635883331298828,
+        "gain": 0.00046324729919433594,
+        "controls_exact": {
+          "code-0": true,
+          "prose-0": true
+        },
+        "target_exact": false,
+        "final_logit_l2": 0.015577729703355555,
+        "final_route_ids": [
+          161,
+          190,
+          162,
+          242,
+          14,
+          138,
+          118,
+          155
+        ]
+      },
+      "bf16": {
+        "baseline_margin": 0,
+        "margin": 0,
+        "gain": 0,
+        "controls_exact": {
+          "code-0": true,
+          "prose-0": true
+        },
+        "target_exact": false,
+        "final_logit_l2": 0.125,
+        "final_route_ids": [
+          161,
+          190,
+          162,
+          242,
+          14,
+          138,
+          118,
+          155
+        ]
+      }
+    },
+    "wrong_address": {
+      "patch_sha256": "d626b52bbe231f6b0499fbfbc7bb01684ca51d010b8f6ca3e0ababeeb5c7e637",
+      "rows": {
+        "81272575": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_65.weight",
+            "row": 20755,
+            "shard": "model-00006-of-00033.safetensors",
+            "offset": 1605351072,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "9e78fdd03bdc56322e58a895d8edbbfcd252fa27bcae0bed2051d22fb2d72850",
+            "header_sha256": "41f2ba221e53fae55a8aa39697af3e8df601db5591809eebbaf569ad38d6dcb8"
+          },
+          "source_sha256": "9e78fdd03bdc56322e58a895d8edbbfcd252fa27bcae0bed2051d22fb2d72850",
+          "candidate_sha256": "117f0a6564ce428402e98d2703cf84d4b894ba2a197626e755572dc01769f967",
+          "source_norm": 3.103418084404653,
+          "represented_norm": 0.10875737804281504,
+          "actual_norm": 0.10829547823089955,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.03489554912859075,
+          "changed_elements": 125,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "90646015": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_72.weight",
+            "row": 643999,
+            "shard": "model-00007-of-00033.safetensors",
+            "offset": 164865696,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "ba09427c068abdcbce04fd168e95981faf6c8844dd03fdefbe6e694dc50b6081",
+            "header_sha256": "e237c6fa39a8b4a4b4345d1e62379e13915b0770d8f5359f16263260dbd353d6"
+          },
+          "source_sha256": "ba09427c068abdcbce04fd168e95981faf6c8844dd03fdefbe6e694dc50b6081",
+          "candidate_sha256": "2fdc2f2d126f0630b46062bf951465a9eec18ba9a1dc5d73a067fee5d6ca3064",
+          "source_norm": 3.180835076164269,
+          "represented_norm": 0.10685676751383469,
+          "actual_norm": 0.10701717225175107,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.0336443637250133,
+          "changed_elements": 124,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "104896325": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_83.weight",
+            "row": 1144001,
+            "shard": "model-00007-of-00033.safetensors",
+            "offset": 3812945056,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "c848b14b95ab34e5a87769da353d042f4183f07fe1eea04a1d72d55537fbaf6a",
+            "header_sha256": "e237c6fa39a8b4a4b4345d1e62379e13915b0770d8f5359f16263260dbd353d6"
+          },
+          "source_sha256": "c848b14b95ab34e5a87769da353d042f4183f07fe1eea04a1d72d55537fbaf6a",
+          "candidate_sha256": "30692500e191316fe4e1f130da3d5a73ed468fbb2050cbb5e0c4139043c64fe8",
+          "source_norm": 2.784010140396006,
+          "represented_norm": 0.12080605801133837,
+          "actual_norm": 0.12057423525022985,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.043309553187575324,
+          "changed_elements": 114,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "110793971": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_88.weight",
+            "row": 791507,
+            "shard": "model-00008-of-00033.safetensors",
+            "offset": 1482656416,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "449b797dbef6be7c0936d35375b5bb12e21df1191d96d115292c78e3d95fcbb3",
+            "header_sha256": "2bdcbfa3cfb4bf006a81b26a3e3ad923f01669d6af5944db7d4ff3d2572d9da3"
+          },
+          "source_sha256": "449b797dbef6be7c0936d35375b5bb12e21df1191d96d115292c78e3d95fcbb3",
+          "candidate_sha256": "b74297839b3d37f2bce2173c29f71ec15f2d0d4bca2c0c741b05faffb258e63c",
+          "source_norm": 2.79132780124061,
+          "represented_norm": 0.10553863583588009,
+          "actual_norm": 0.10513589541408354,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.03766519122811578,
+          "changed_elements": 124,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "121932825": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_97.weight",
+            "row": 680109,
+            "shard": "model-00009-of-00033.safetensors",
+            "offset": 3054174376,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "bde207aa68d16485156c543a593cc16698c69c0ec4bec5d92a58e7f7231a1c84",
+            "header_sha256": "45c70b12ca435d3e4583d744cf7c9d31b2bed423c94242590e39d484b277e372"
+          },
+          "source_sha256": "bde207aa68d16485156c543a593cc16698c69c0ec4bec5d92a58e7f7231a1c84",
+          "candidate_sha256": "92f9912c4a3991617050ec9a7c195d8a15569b3dd0f2fdbdc8766aea1d8c6bac",
+          "source_norm": 2.8105457291739926,
+          "represented_norm": 0.11225018087114448,
+          "actual_norm": 0.11267831093209815,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04009125692653783,
+          "changed_elements": 124,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "132944044": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_106.weight",
+            "row": 441076,
+            "shard": "model-00009-of-00033.safetensors",
+            "offset": 2032960424,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "18dc8e79a6f6d3d2e7a5b26d9d9dbc532ea7c65573e3a41fb05b4d8c796c4030",
+            "header_sha256": "45c70b12ca435d3e4583d744cf7c9d31b2bed423c94242590e39d484b277e372"
+          },
+          "source_sha256": "18dc8e79a6f6d3d2e7a5b26d9d9dbc532ea7c65573e3a41fb05b4d8c796c4030",
+          "candidate_sha256": "601215ca52e688ef062346471482ba8b50330649f4ef968e22782758302501e6",
+          "source_norm": 2.7801621201848463,
+          "represented_norm": 0.11851864548287393,
+          "actual_norm": 0.1184587307539391,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.042608569440570274,
+          "changed_elements": 120,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "142119575": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_113.weight",
+            "row": 866411,
+            "shard": "model-00010-of-00033.safetensors",
+            "offset": 1821839016,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "60781c2a1f991743586035d8f4ffedf3e0b600cfabc915046e8139e08c320790",
+            "header_sha256": "2768cddb99462ef890a4011ee6161b139a8dc853be7e279084291c0bbdb038dc"
+          },
+          "source_sha256": "60781c2a1f991743586035d8f4ffedf3e0b600cfabc915046e8139e08c320790",
+          "candidate_sha256": "35f6af9ab95532eb9e57084937366eebfde3cf6e39b1dec538a0afd2a63ed763",
+          "source_norm": 2.862376771577299,
+          "represented_norm": 0.10910725741063912,
+          "actual_norm": 0.10945256071741671,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.038238348565518644,
+          "changed_elements": 122,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        },
+        "153578892": {
+          "source": {
+            "tensor": "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_122.weight",
+            "row": 1075476,
+            "shard": "model-00011-of-00033.safetensors",
+            "offset": 1993291248,
+            "bytes": 256,
+            "shape": [
+              128
+            ],
+            "full_shape": [
+              1250028,
+              128
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "b080de2fa37f897424fc7fc6368667041e66137e97a4008e63e1c209527f137f",
+            "header_sha256": "45c5f65c6f950aa4bde1e5d6d7183a6c70d81e5ec1f62d048fbacb6babf28e8f"
+          },
+          "source_sha256": "b080de2fa37f897424fc7fc6368667041e66137e97a4008e63e1c209527f137f",
+          "candidate_sha256": "e99e71f3532b96cbc8a31edcda28745eff452b2832d3da76177c0a90f755a647",
+          "source_norm": 2.8251332374847915,
+          "represented_norm": 0.12266307725591784,
+          "actual_norm": 0.12239084599272998,
+          "relative_cap": 0.05,
+          "actual_relative_norm": 0.04332215003837986,
+          "changed_elements": 123,
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "torch.bfloat16",
+          "behavior_certified": false
+        }
+      },
+      "actual_norm": 0.3200945850049323,
+      "fp32": {
+        "baseline_margin": -0.00009965896606445312,
+        "margin": -0.00009965896606445312,
+        "gain": 0,
+        "controls_exact": {
+          "code-0": true,
+          "prose-0": true
+        },
+        "target_exact": true,
+        "final_logit_l2": 0,
+        "final_route_ids": [
+          190,
+          161,
+          162,
+          242,
+          14,
+          138,
+          118,
+          155
+        ]
+      },
+      "bf16": {
+        "baseline_margin": 0,
+        "margin": 0,
+        "gain": 0,
+        "controls_exact": {
+          "code-0": true,
+          "prose-0": true
+        },
+        "target_exact": true,
+        "final_logit_l2": 0,
+        "final_route_ids": [
+          190,
+          161,
+          162,
+          242,
+          14,
+          138,
+          118,
+          216
+        ]
+      }
+    }
+  },
+  "gates": {
+    "signed_positive": true,
+    "signed_negative": false,
+    "beats_random": true,
+    "wrong_address_exact": true,
+    "executed_controls_exact": true,
+    "restore_exact": true,
+    "matched_actual_norm": true,
+    "all_row_caps": true,
+    "eligible_rows": true,
+    "exact_same_run_repeat": true,
+    "both_precision_controls_exact": true,
+    "bounded_payload": true
+  },
+  "archived_prefix_used": true,
+  "fp32_calibration_counterfactual": true,
+  "checkpoint_modified": false,
+  "behavior_certified": false,
+  "executed_protection_cases": 2,
+  "runtime": {
+    "torch": "2.15.0+cpu",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43"
+  },
+  "decision": "Stop router-margin proxy escalation per frozen Q1j protocol. Positive BF16 gain 1/64, negative zero; 11/12 gates, not supported. FP32 signed effect and exact local controls do not certify behavioral capability."
+}
