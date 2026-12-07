@@ -1,0 +1,16 @@
+{
+  "wsplang_patch_version": "2.0",
+  "tensor_name": "model.layers.23.mlp.up_proj.weight",
+  "shape": [
+    4864,
+    896
+  ],
+  "dtype": "BF16",
+  "base_tensor_hash": "40141a75760ed6245729d491a787f17e37a10719edbec92a5eae14fd06ef7db2",
+  "delta_full_hash": "baf05b82537d19171196ded126316388ff552932153c2cf65dabb5cd7db9f81c",
+  "delta_compact": {
+    "type": "coordinates",
+    "path": "tensor-002.npz"
+  },
+  "experiment_id": "neral"
+}

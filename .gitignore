@@ -32,6 +32,7 @@ runs/ci_*
 # full linked-model checkpoints (GBs, regenerable via lab/probes/pretrained_edits drivers)
 runs/link3_skill_v1/model/
 runs/link4d_check_v1/stage/model/
+runs/link4_skill_d_v1/model/
 lab/runs/decompiled/
 
 # Windows-style paths hardcoded in some tests create this literal directory on Linux/macOS
