@@ -467,6 +467,16 @@ etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/
 
 **Estado** — published
 
+### P27 — TinyLlama "claves más distintas" (MEMIT multi-clave): lever REFUTADO — el cross-talk Z=47→gold es colinealidad fundamental de claves (cos≈0.99)
+
+**QUÉ** — Nuevo rig `rig/multikey_memit_tinyllama.py`: implementa apply MEMIT multi-clave con claves de imprint desacopladas y prueba el último lever documentado contra el cross-talk Z=47(plata)→"gold" del winner del sweep (scale=1.0, 7/8+8/8). Diagnóstico de geometría de claves (coseno Z=79 vs Z=47 por capa sobre el modelo SIN editar) + 5 configs: `baseline` (reproduce el winner), `paraphrase` (multi-clave: cada hecho químico imprintado con su query de evaluación + 3 paráfrasis distintas), `clean` (captura TODAS las claves en el modelo sin editar antes de aplicar ningún edit — elimina la contaminación secuencial), `paraphrase_clean`, y `keep_clean` (captura limpia + keep-keys de residual cero con la clave del otro hecho químico, el anti-cross-talk de `lab/meta/retention_aware.py`). Reporte `rig_runs/tinyllama_multikey_memit.json`; validación de schema en `tests/test_rig_harnesses.py`.
+
+**PARA QUÉ** — CHANGELOG P20/docs dejaban como "único lever restante" las claves más distintas (desacoplar clave de imprint de consulta de evaluación). Pregunta: ¿alguna ingeniería de claves (paráfrasis / captura limpia / keep-keys) invierte Z=47→plata manteniendo Z=79→oro?
+
+**QUÉ SE OBTIENE** — **lever REFUTADO** (`behaviour_claim: none`). (1) Geometría de claves cuantifica el diagnóstico: coseno Z=79/Z=47 = 0.9896/0.9878/0.9868 en L9/L10/L11 — las claves son prácticamente colineales (los prompts solo difieren en el token numérico; el modelo representa "número atómico→elemento" idénticamente salvo el número). (2) Ninguna intervención invierte el cross-talk: las 5 configs dan 7/8 target con Z=47→"gold" (paráfrasis multiplica las claves por capa —L10 3→6, L11 2→5— sin efecto; captura limpia sin efecto; keep-keys sin efecto). (3) `keep_clean` además causa daño colateral: holdout 7/8 ("The opposite of cold is"→"warm", esperaba "hot") — la restricción keep-key sobre-construye el solve. Conclusión: el cross-talk es un límite fundamental del diseño del prompt — MEMIT lineal no puede separar claves casi colineales; ninguna ingeniería de claves lo resuelve. Frente de hechos químicos TinyLlama cerrado en 7/8 + 8/8. `ruff` limpio; tests de harnesses rig en verde.
+
+**Estado** — published
+
 ## Reglas
 
 1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).

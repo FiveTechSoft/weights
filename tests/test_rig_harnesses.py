@@ -283,3 +283,21 @@ def test_existing_harness_reports_have_their_schema():
         assert p["classification"] in classes
         assert p["generation"].startswith(p["prompt"])
         assert p["answer_span"] in p["generation"]
+
+    mk = json.loads((RIG_RUNS / "tinyllama_multikey_memit.json").read_text())
+    assert {"model", "scale", "lam", "baseline", "key_geometry", "paraphrases",
+            "configs", "behaviour_claim"} <= set(mk)
+    assert mk["baseline"]["target_hits"] == sum(1 for t in mk["baseline"]["target_results"] if t["ok"])
+    assert mk["baseline"]["holdout_hits"] == sum(1 for h in mk["baseline"]["holdout_results"] if h["ok"])
+    for layer in ("9", "10", "11"):
+        assert mk["key_geometry"][layer]["cosine_79_47"] > 0.95
+    assert set(mk["configs"]) == {"baseline", "paraphrase", "clean", "paraphrase_clean", "keep_clean"}
+    for name, c in mk["configs"].items():
+        assert {"config", "scale", "lam", "layers", "target_hits", "holdout_hits",
+                "chem_outputs", "target_results", "holdout_results"} <= set(c)
+        assert c["target_hits"] == sum(1 for t in c["target_results"] if t["ok"])
+        assert c["holdout_hits"] == sum(1 for h in c["holdout_results"] if h["ok"])
+        assert "gold" in c["chem_outputs"]["The chemical element with atomic number 47 is"].lower()
+        assert "gold" in c["chem_outputs"]["The chemical element with atomic number 79 is"].lower()
+    assert mk["configs"]["keep_clean"]["holdout_hits"] == 7
+    assert mk["configs"]["baseline"]["holdout_hits"] == 8
