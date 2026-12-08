@@ -1,0 +1,82 @@
+{
+  "question": "multi-format discovery vs canonical-only format transfer",
+  "formats": {
+    "canonical": "File {i}. Loran registry status:",
+    "reordered": "Loran registry status (record {i}):",
+    "question": "For record {i}, what is the registry status of Loran? Answer:",
+    "fresh": "Registry lookup, record {i}, Loran, status:"
+  },
+  "treatment_formats": [
+    "canonical",
+    "reordered",
+    "question"
+  ],
+  "arms": {
+    "control": {
+      "compiled": true,
+      "method": "native_gate",
+      "base_discovery": 0.0,
+      "reason": null,
+      "heldout": {
+        "correct": 32,
+        "total": 32,
+        "accuracy": 1.0
+      },
+      "transfer": {
+        "canonical": {
+          "correct": 32,
+          "total": 32,
+          "accuracy": 1.0
+        },
+        "reordered": {
+          "correct": 32,
+          "total": 32,
+          "accuracy": 1.0
+        },
+        "question": {
+          "correct": 32,
+          "total": 32,
+          "accuracy": 1.0
+        },
+        "fresh": {
+          "correct": 32,
+          "total": 32,
+          "accuracy": 1.0
+        }
+      }
+    },
+    "treatment": {
+      "compiled": true,
+      "method": "native_gate",
+      "base_discovery": 0.0,
+      "reason": null,
+      "heldout": {
+        "correct": 32,
+        "total": 32,
+        "accuracy": 1.0
+      },
+      "transfer": {
+        "canonical": {
+          "correct": 32,
+          "total": 32,
+          "accuracy": 1.0
+        },
+        "reordered": {
+          "correct": 32,
+          "total": 32,
+          "accuracy": 1.0
+        },
+        "question": {
+          "correct": 32,
+          "total": 32,
+          "accuracy": 1.0
+        },
+        "fresh": {
+          "correct": 32,
+          "total": 32,
+          "accuracy": 1.0
+        }
+      }
+    }
+  }
+}
