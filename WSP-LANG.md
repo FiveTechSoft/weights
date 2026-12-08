@@ -37,8 +37,8 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 230 en verde y 1 saltado (231 recogidos, 110 subtests;
-   pytest 2026-12-08, 141 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 231 en verde y 1 saltado (232 recogidos, 110 subtests;
+   pytest 2026-12-08, 97 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
@@ -88,7 +88,15 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `model_baseline.safetensors` deja `--check --model` en PASS, Steps: 3; la
    fila sigue en FAIL porque nada corre el productor antes de `--check` y el
    `.safetensors` no se puede versionar) son el 231.º; el recuento queda en
-   230 en verde y 1 saltado.
+   230 en verde y 1 saltado. Los de la ronda 19
+   (`tests/test_wsplang_model_fails.py`: el manifiesto
+   `create_nanowsp_from_scratch.manifest.json` regenerado — estaba obsoleto
+   desde la 0.4.0 con 17 pasos contando las líneas de `budgets`, y ahora es
+   1.0.0 con 12 pasos y coincide con un `--run` fresco salvo `ts`, tiempos
+   y la ruta absoluta del checkout, guardada relativa; de paso, `--dry-run`
+   del programa exige el modelo en disco, así que falla en checkout limpio
+   hasta correr `--run` antes) son el 232.º; el recuento queda en 231 en
+   verde y 1 saltado.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

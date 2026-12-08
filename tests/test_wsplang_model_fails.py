@@ -28,12 +28,15 @@ Round 13 reproduced all 9 programs that hit the write-op --model gate
   CLI --model and points at the local `hf_cache/qwen35-08b-hf`, plus a
   missing GGUF for `materialize_candidates`).
 
-No torch is needed except for the round-18 chain test: --check runs in a
-subprocess with the system python, but `create_nanowsp.wspl --run` needs
-torch, so that one test skips where torch is not importable.
+No torch is needed except for the round-18 chain test and the round-19
+manifest test: --check runs in a subprocess with the system python, but
+`create_nanowsp.wspl --run` needs torch, so those two tests skip where
+torch is not importable.
 """
+import copy
 import hashlib
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -46,6 +49,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "regenerate_check_matrix.py"
 MATRIX = ROOT / "docs" / "wsplang_programs_check_matrix.md"
+MANIFEST = (
+    ROOT / "challenges" / "wsplang"
+    / "create_nanowsp_from_scratch.manifest.json"
+)
 
 # (program, steps) that pass --check with --model to an empty directory
 # in a clean checkout. nanowsp_architecture is NOT in this list: it needs
@@ -80,6 +87,46 @@ TORCH_AVAILABLE = importlib.util.find_spec("torch") is not None
 NANOWSP_MODEL_SHA256 = (
     "0f1a2e576997471ef4ef1560f4f757b4dc64f221e6fb841072cd8336dc5daece"
 )
+
+
+def _strip_manifest_volatiles(manifest):
+    """A --run manifest minus its wall-clock fields and checkout path.
+
+    `ts`, per-step `elapsed_seconds`, `total_elapsed_seconds` and
+    `per_op_seconds` differ between runs by design; and the
+    `init_architecture` result carries the absolute path of the model
+    file in the checkout that ran it, so it is relativized to the
+    repo-relative `models/nanowsp/model.safetensors` before comparing
+    (the versioned manifest stores that relative form: the author's
+    0.4.0 manifest carried his own `C:\\weights\\...` absolute path).
+    Everything else (version, steps, plan, execution results) must be
+    identical, so a saved manifest is current exactly when it matches
+    a fresh --run modulo these fields (round 19).
+    """
+    manifest = copy.deepcopy(manifest)
+    manifest.pop("ts", None)
+    for step in manifest.get("ejecucion", []):
+        step.pop("elapsed_seconds", None)
+    summary = manifest.get("compute_summary", {})
+    summary.pop("total_elapsed_seconds", None)
+    summary.pop("per_op_seconds", None)
+    _relativize_output_paths(manifest)
+    return manifest
+
+
+def _relativize_output_paths(node):
+    """Rewrite absolute model output paths to their repo-relative form."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if isinstance(value, str) and value.replace(
+                "\\", "/"
+            ).endswith("models/nanowsp/model.safetensors"):
+                node[key] = "models/nanowsp/model.safetensors"
+            else:
+                _relativize_output_paths(value)
+    elif isinstance(node, list):
+        for value in node:
+            _relativize_output_paths(value)
 
 
 def _check(program, model_dir=None):
@@ -357,6 +404,61 @@ class TestModelFailsAudited(unittest.TestCase):
             )
             self.assertIn("[PASS]", proc.stdout)
             self.assertIn("Steps: 3", proc.stdout)
+
+    def test_saved_create_nanowsp_manifest_matches_fresh_run(self):
+        """Round 19: the saved manifest is what --run generates now.
+
+        The versioned manifest was stale since 0.4.0 (17 steps: the 5
+        budget lines counted as steps before the round-3 fix); the
+        program now has 12 steps at version 1.0.0. In an isolated copy,
+        `create_nanowsp.wspl --run` rewrites the manifest; the saved
+        one must match that output modulo wall-clock fields (`ts` and
+        timings) and the absolute model path of the checkout that ran
+        it (stored repo-relative in the versioned file), which differ
+        between runs by design. The generated .safetensors stays in
+        the copy: it is gitignore-forbidden and no part of this test.
+        """
+        if not TORCH_AVAILABLE:
+            self.skipTest("torch not installed; create_nanowsp --run needs it")
+        saved = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        self.assertEqual(saved["wsplang_version"], "1.0.0")
+        self.assertEqual(saved["steps_count"], 12)
+        with tempfile.TemporaryDirectory(
+            prefix="wsplang-manifest-"
+        ) as tmp:
+            tmp_path = Path(tmp)
+            shutil.copytree(
+                ROOT / "engine", tmp_path / "engine",
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+            programs = tmp_path / "programs"
+            programs.mkdir()
+            shutil.copyfile(
+                ROOT / "programs" / "create_nanowsp.wspl",
+                programs / "create_nanowsp.wspl",
+            )
+            (tmp_path / "challenges" / "wsplang").mkdir(parents=True)
+            env = dict(os.environ)
+            env["PYTHONPATH"] = str(tmp_path)
+            proc = subprocess.run(
+                [sys.executable, "-m", "engine.wsplang",
+                 "programs/create_nanowsp.wspl", "--run"],
+                cwd=tmp_path, env=env,
+                capture_output=True, text=True, timeout=300,
+            )
+            self.assertEqual(
+                proc.returncode, 0, proc.stdout + proc.stderr
+            )
+            fresh = json.loads(
+                (tmp_path / "challenges" / "wsplang"
+                 / "create_nanowsp_from_scratch.manifest.json"
+                 ).read_text(encoding="utf-8")
+            )
+        self.assertEqual(
+            _strip_manifest_volatiles(saved),
+            _strip_manifest_volatiles(fresh),
+            "saved manifest must match a fresh --run modulo ts/timings",
+        )
 
     def test_qwen35_e2e_step_model_prevails_over_cli_model(self):
         """--model opens the gate, but the model= in the steps still points
