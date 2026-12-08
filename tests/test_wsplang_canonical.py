@@ -15,13 +15,23 @@
   imports torch at module level. The dry-run test below therefore skips
   (following the existing skip pattern for missing local artefacts) when
   torch is not importable in the test interpreter. --check needs no torch.
+- 00 also passes --run, but only in an isolated copy: --run writes a
+  manifest under challenges/wsplang/ and list_patches creates the session
+  dir, so the run test below builds a throwaway copy (engine/ + the program
+  + the tracked report it requires) in a temp dir and runs the CLI there
+  with that copy as ROOT. It never runs --run against the real checkout.
 
 These tests run the real CLI as a subprocess; they do not relax
-check_feasibility and they do not execute any step.
+check_feasibility. Only the isolated --run test executes any step, and it
+does so against a temp copy, never against the real repo.
 """
 import importlib.util
+import json
+import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -64,6 +74,38 @@ class TestCanonicalOfflineSmoke(unittest.TestCase):
         result = run_check(CANONICAL_DIR / "00_offline_smoke.wspl")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("[PASS]", result.stdout)
+        self.assertIn("Steps: 3", result.stdout)
+
+    def test_validate_counts_only_real_steps(self):
+        # Regression test: validate() used to count `key = value` lines in
+        # metadata sections (budgets, semantic_areas, ...) as steps, so
+        # --check reported "Steps: 5" for this 3-step program (2 budget
+        # lines + 3 steps). Only `step ...` lines and E-style `fn(...)`
+        # calls are steps; assignments are parsed elsewhere.
+        text = (CANONICAL_DIR / "00_offline_smoke.wspl").read_text(encoding="utf-8")
+        prog = wsplang.parse_args_lines(text)
+        steps, errs = wsplang.validate(prog)
+        self.assertEqual(errs, [], f"00 validation errors: {errs}")
+        self.assertEqual([s.get("op") for s in steps],
+                         ["list_patches", "rollback_last", "require"])
+        self.assertTrue(all("op" in s for s in steps))
+
+    def test_validate_ignores_metadata_assignments(self):
+        code = """experiment test_metadata_not_steps:
+budgets:
+    allow_write = false
+    forbid_stubs = true
+semantic_areas:
+    mode = comprehensive
+    target = math_logic
+steps:
+    step list_patches
+"""
+        prog = wsplang.parse_args_lines(code)
+        steps, errs = wsplang.validate(prog)
+        self.assertEqual(errs, [], f"validation errors: {errs}")
+        self.assertEqual(len(steps), 1, f"assignments counted as steps: {steps}")
+        self.assertEqual(steps[0].get("op"), "list_patches")
 
     @unittest.skipIf(
         not TORCH_AVAILABLE,
@@ -80,6 +122,63 @@ class TestCanonicalOfflineSmoke(unittest.TestCase):
         # list_patches / require run, rollback_last is only simulated.
         self.assertIn("[status: ok]", result.stdout)
         self.assertIn("[status: simulated]", result.stdout)
+
+    @unittest.skipIf(
+        not TORCH_AVAILABLE,
+        "torch not installed in this interpreter; --run needs it via "
+        "engine.wsplang_ops (see module docstring)",
+    )
+    def test_00_offline_smoke_passes_run_in_isolated_copy(self):
+        # --run writes a manifest under challenges/wsplang/ and list_patches
+        # creates the session dir, so run it only against a throwaway copy:
+        # engine/ + the program + the tracked report it requires, in a temp
+        # dir. That copy becomes ROOT (ROOT is derived from the wsplang.py
+        # file location), so the real checkout -- its lab/runs/ patch stack
+        # and its challenges/wsplang/ -- is never touched.
+        with tempfile.TemporaryDirectory(prefix="wsplang-00-run-") as tmp:
+            tmp_path = Path(tmp)
+            shutil.copytree(
+                ROOT / "engine", tmp_path / "engine",
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+            program = tmp_path / "00_offline_smoke.wspl"
+            shutil.copyfile(CANONICAL_DIR / "00_offline_smoke.wspl", program)
+            report_rel = Path("lab/probes/tinyllama_upgrade/upgrade_v3_report.json")
+            report_dst = tmp_path / report_rel
+            report_dst.parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / report_rel, report_dst)
+            env = dict(os.environ)
+            env["PYTHONPATH"] = str(tmp_path)
+            result = subprocess.run(
+                [sys.executable, "-m", "engine.wsplang", str(program), "--run"],
+                cwd=tmp_path,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("EXECUTION RESULTS", result.stdout)
+            self.assertIn("[status: ok]", result.stdout)
+            self.assertIn("[status: simulated]", result.stdout)
+            # The only file --run writes is the manifest, inside the copy.
+            manifest = tmp_path / "challenges/wsplang/canonical_offline_smoke.manifest.json"
+            self.assertTrue(manifest.is_file(), "run must write its manifest")
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            self.assertEqual(data["steps_count"], 3)
+            self.assertEqual(
+                [s.get("op") for s in data["steps"]],
+                ["list_patches", "rollback_last", "require"],
+            )
+            self.assertEqual(
+                [(e["op"], e["status"]) for e in data["ejecucion"]],
+                [("list_patches", "ok"), ("rollback_last", "simulated"),
+                 ("require", "ok")],
+            )
+            # Nothing was popped or recorded: rollback_last is simulated
+            # with allow_write=false, and the session stack stays empty.
+            stack_file = tmp_path / "lab/runs/session_patches/stack.json"
+            self.assertFalse(stack_file.exists(), "no patch stack must be written")
 
     def test_00_uses_only_core_ops_and_no_local_artefacts(self):
         text = (CANONICAL_DIR / "00_offline_smoke.wspl").read_text(encoding="utf-8")

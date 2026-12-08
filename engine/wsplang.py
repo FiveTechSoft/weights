@@ -806,8 +806,12 @@ def validate(prog: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[str]]:
             errors.append(f"seccion desconocida: {sec}")
 
         for ind, s in buf:
-            m = re.match(r"^(\w[\w_]+)\s*[=(]", s)
-            if m:
+            # E-style primitive call: `fn(...)`. A `key = value` line is a
+            # metadata/budget assignment (parsed by extract_budgets and friends),
+            # not a step: counting it as one made --check report e.g. "Steps: 5"
+            # for a 3-step program whose budgets section has 2 lines.
+            m = re.match(r"^(\w[\w_]+)\s*([=(])", s)
+            if m and m.group(2) == "(":
                 fn = m.group(1)
                 if sec == "intervene" and fn not in INT_OPS:
                     errors.append(f"op de intervencion no permitida: {fn}")

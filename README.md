@@ -460,7 +460,7 @@ NLL near ln 65. For language-model behaviour use `lab/verify_llmness.py`, calibr
 
 ## 🧠 WSP-Lang
 
-A declarative language for weight-space experiments (runtime version 0.8.0; 0.8 adds `edit_column` / `edit_neurons`
+A declarative language for weight-space experiments (runtime version 1.0.0; 0.8 adds `edit_column` / `edit_neurons`
 with a structural same-norm placebo and a parameter budget, `.weightpatch.json` patches with `apply_patch` /
 `rollback_last` / `list_patches` / `commit_manifest`, and `ternary_survival`; see `docs/wsplang_0.8_spec.md`). Steps cover:
 - inspection: `peek`, `semantic_map`;

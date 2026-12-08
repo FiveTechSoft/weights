@@ -12,7 +12,10 @@
 #   --dry-run is also verified (venv with torch CPU): list_patches [ok],
 #   rollback_last [simulated], require [ok], exit 0. Without torch --dry-run
 #   fails at import time (engine.wsplang_ops imports torch); --check does not
-#   need torch. See WSP-LANG.md "Reproducibilidad canónica".
+#   need torch. --run is also verified, only in an isolated copy of the repo
+#   (never against the real checkout): exit 0, same three statuses; the only
+#   file it writes is challenges/wsplang/canonical_offline_smoke.manifest.json.
+#   See WSP-LANG.md "Reproducibilidad canónica".
 # Expected in a clean checkout:
 #   python -m engine.wsplang programs/canonical/00_offline_smoke.wspl --check
 #   -> [PASS], exit 0.
