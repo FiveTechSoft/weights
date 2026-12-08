@@ -1,0 +1,44 @@
+{
+  "formats": {
+    "canonical": "File {i}. Loran registry status:",
+    "reordered": "Loran registry status (record {i}):",
+    "question": "For record {i}, what is the registry status of Loran? Answer:",
+    "fresh": "Registry lookup, record {i}, Loran, status:"
+  },
+  "treatment_formats": [
+    "canonical",
+    "reordered",
+    "question"
+  ],
+  "loran_prior_discovery_count": 0,
+  "tarin_compiled": true,
+  "loran_compiled": true,
+  "loran_base_discovery": 0.0,
+  "loran_heldout": {
+    "correct": 32,
+    "total": 32,
+    "accuracy": 1.0
+  },
+  "loran_transfer": {
+    "canonical": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0
+    },
+    "reordered": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0
+    },
+    "question": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0
+    },
+    "fresh": {
+      "correct": 0,
+      "total": 32,
+      "accuracy": 0.0
+    }
+  }
+}
