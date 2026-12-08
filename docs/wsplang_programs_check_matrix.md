@@ -1,12 +1,12 @@
 # WSP-Lang: matriz `--check` de todos los programas
 
-Matriz verificada el 2026-12-08 sobre el commit `17011f0`, en un checkout limpio
+Matriz verificada el 2026-12-08 sobre el commit `16f424b`, en un checkout limpio
 (sin `hf_cache/`, sin `models/`, sin artefactos locales en `lab/runs/`), con el
 Python del sistema (3.12.3; `--check` no necesita torch). Comando por programa:
 `python -m engine.wsplang <programa> --check` (exit 0 = PASS, exit 1 = FAIL).
 
 Resumen: **94 programas (90 en `programs/*.wspl` + 4 en `programs/canonical/`)**:
-**69 PASS, 25 FAIL**.
+**70 PASS, 24 FAIL**.
 
 Motivo del FAIL (primer error; un programa puede acumular varios):
 
@@ -16,21 +16,21 @@ Motivo del FAIL (primer error; un programa puede acumular varios):
 | Op de escritura sin `--model` safetensors explícito | 8 |
 | Modelo SafeTensors inexistente (`probe_columns`) | 1 |
 | Input de `bench_compare` inexistente | 1 |
-| Artefacto inexistente (guardarraíl de factibilidad) | 14 |
+| Artefacto inexistente (guardarraíl de factibilidad) | 13 |
 
 Un programa más lleva un error de `--model` safetensors como segundo error (`qwen35_08b_wsplang_094_e2e.wspl`): 9 programas en total chocan con esa regla.
 
-Un FAIL no significa un programa roto. 14 de los 25 son el guardarraíl de
+Un FAIL no significa un programa roto. 13 de los 24 son el guardarraíl de
 factibilidad funcionando: el programa referencia un artefacto local (modelo en
 `hf_cache/`, trazas o informes en `lab/runs/`)
 que no está en el repo y `--check` lo rechaza antes de ejecutar nada. Los de
 `--model` son programas de escritura que necesitan pasarse el modelo safetensors
 por CLI (ver la sección siguiente). El único FAIL por op no implementada es
 `blog_exp5_write_mlp.wspl` (`poke`, retirado por diseño: spec §5.3-5.5, ya
-documentado en la cabecera del programa). Los 2 canónicos que
-fallan, 01 y 02, lo hacen por artefacto inexistente, como documenta WSP-LANG.md.
-La clasificación completa de los 14, artefacto por artefacto, está en la
-sección «Los 14 FAILs por artefacto inexistente».
+documentado en la cabecera del programa). El canónico que
+falla, 01, lo hace por artefacto inexistente, como documenta WSP-LANG.md.
+La clasificación completa de los 13, artefacto por artefacto, está en la
+sección «Los 13 FAILs por artefacto inexistente».
 
 ## Programas que fallan por falta de `--model`: cómo ejecutarlos
 
@@ -121,13 +121,13 @@ repo; las escribe `lab/probes/wsplang_bench/backfill.py` (ver la sección
 siguiente, clase B). Desde la ronda 11 esas 5 entradas están versionadas en
 el repo: son la salida determinista del backfill desde los informes en
 `lab/runs/cc_v2/`, y re-correr el backfill en un checkout limpio las regenera
-byte a byte (verificado), así que el programa ya pasa `--check` (69/25).
+byte a byte (verificado), así que el programa ya pasa `--check`.
 Sus bases sí las producen `bench_band9b_a/b.wspl` (PASS) como
 `lab/runs/bench/qwen9b_base_a/b.json`.
 
-## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría
+## Los 13 FAILs por artefacto inexistente: qué falta y de dónde saldría
 
-Cada uno de los 14 programas que fallan con el motivo `Artefacto inexistente`
+Cada uno de los 13 programas que fallan con el motivo `Artefacto inexistente`
 referencia un artefacto local ausente en un checkout limpio. No es un error de
 ruta en el programa ni una op rota: es el guardarraíl de
 factibilidad. Clases:
@@ -168,7 +168,6 @@ el modelo se resuelve en ejecución, no en `--check`.
 | `programs/quant_unsloth.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (primer error) | C | Base A0; además GGUF Unsloth externos |
 | `programs/skill2_compile.wspl` | `hf_cache/skill2/skill2_scaled.gguf`; `lab/runs/skill2/calib.jsonl` | B | `lab/probes/cc_phi/scale_vector.py` desde `skill2.gguf` (`out=` de `skill2_vector.wspl`); `lab/probes/skill2/skill2.py calib` |
 | `programs/canonical/01_control_vector_compile.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); ya documentado en su cabecera |
-| `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | `lab/probes/nullspace_k2w/spec_example.json` | C | Spec JSON de hechos aportado por el usuario (schema en `engine/nullspace_write.py`); sin plantilla ni productor en el repo; ya documentado en su cabecera |
 
 El único de los 17 que era producible en un checkout limpio sin servidor ni
 modelo externo era `bench_band9b_apply.wspl`: sus 5 entradas las escribe
@@ -179,9 +178,16 @@ byte a byte), así que el programa ya pasa `--check`. Desde la ronda 12 los
 dos programas de la antigua clase D también pasan `--check` (ver arriba),
 y desde la ronda 13 la clave `data/nanowsp_key.npz` también está versionada
 (ver la sección de `--model`), así que `nanowsp_architecture` pasa
-`--check --model <dir>` en checkout limpio. La matriz sigue en
-69 PASS / 25 FAIL porque sin `--model` ese programa sigue FAIL por la
-puerta, que es por diseño. Los 14 restantes dependen en última
+`--check --model <dir>` en checkout limpio. Sin `--model` ese programa sigue
+FAIL en la matriz por la puerta, que es por diseño. Desde la ronda 14 la spec de
+ejemplo `lab/probes/nullspace_k2w/spec_example.json` también está versionada
+(2 hechos ficticios, schema en `engine/nullspace_write.py`), así que el
+canónico 02 pasa `--check` en checkout limpio y la matriz es
+70 PASS / 24 FAIL. El otro artefacto que sí es generable en local,
+`lab/runs/skill2/calib.jsonl` (`skill2.py calib`, determinista desde el
+`gens.jsonl` versionado, 27 filas), no se versiona: `skill2_compile`
+seguiría fallando por el vector escalado, que necesita el modelo.
+Los 13 restantes dependen en última
 instancia de un modelo local (`hf_cache/`, no versionado) o del servidor
 llama, así que en un checkout limpio siguen fallando; eso es lo esperado y
 no cambia su clasificación.
@@ -280,7 +286,7 @@ no cambia su clasificación.
 | `programs/verify_mit_loop_suppression.wspl` | PASS | steps=3 |
 | `programs/canonical/00_offline_smoke.wspl` | PASS | steps=3 |
 | `programs/canonical/01_control_vector_compile.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc/cc_v2.gguf (clausura de evidencia fallida) |
-| `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | FAIL | artefacto inexistente para op 'compile_knowledge': lab/probes/nullspace_k2w/spec_example.json (clausura de evidencia fallida) |
+| `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | PASS | steps=2 |
 | `programs/canonical/03_sealed_evaluation_and_rollback.wspl` | PASS | steps=2 |
 
 Para regenerar esta matriz, ejecuta `python scripts/regenerate_check_matrix.py`;

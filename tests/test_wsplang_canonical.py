@@ -3,12 +3,16 @@
 - 00_offline_smoke.wspl is self-contained (core read-only / patch-stack ops
   plus a `require` guard on a tracked report) and must PASS --check with no
   local model, no hf_cache/ and no lab/runs/ artefacts.
-- 01 and 02 are real, verified programs that REQUIRE local artefacts which
-  are not in the repo (see their headers). In a clean checkout --check must
-  FAIL on them with "artefacto inexistente": that is the feasibility
-  guardrail working, not a broken program. The tests below assert exactly
-  that failure when the artefact is absent, and skip when a developer
-  machine happens to have the artefact (then it is not a clean checkout).
+- 01 is a real, verified program that REQUIRES a local artefact which is
+  not in the repo (see its header). In a clean checkout --check must FAIL
+  on it with "artefacto inexistente": that is the feasibility guardrail
+  working, not a broken program. The test below asserts exactly that
+  failure when the artefact is absent, and skips when a developer machine
+  happens to have the artefact (then it is not a clean checkout).
+- 02 used to be in the same case; since round 14 its example spec is
+  versioned in the repo (2 fictional facts, schema in
+  engine/nullspace_write.py), so it passes --check in a clean checkout.
+  --run still needs the SmolLM2-1.7B model.
 - 03 passes --check in a clean checkout (patch-stack ops only).
 - 00 also passes --dry-run, but only where torch is installed: --dry-run
   goes through execute_plan_v4, which imports engine.wsplang_ops, which
@@ -45,7 +49,6 @@ CANONICAL_DIR = ROOT / "programs" / "canonical"
 # (program, local artefact whose absence must make --check fail)
 LOCAL_ARTEFACT_PROGRAMS = (
     ("01_control_vector_compile.wspl", "hf_cache/cc/cc_v2.gguf"),
-    ("02_knowledge_compile_and_uncompile.wspl", "lab/probes/nullspace_k2w/spec_example.json"),
 )
 
 
@@ -208,9 +211,20 @@ steps:
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("[PASS]", result.stdout)
 
+    def test_02_passes_check_with_versioned_example_spec(self):
+        # Round 14: the example spec is versioned (2 fictional facts,
+        # schema in engine/nullspace_write.py), so --check passes in a
+        # clean checkout. --run still needs the SmolLM2-1.7B model.
+        result = run_check(
+            CANONICAL_DIR / "02_knowledge_compile_and_uncompile.wspl"
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("[PASS]", result.stdout)
+        self.assertIn("Steps: 2", result.stdout)
+
 
 class TestCanonicalLocalArtefacts(unittest.TestCase):
-    def test_01_and_02_fail_check_when_local_artefact_missing(self):
+    def test_01_fails_check_when_local_artefact_missing(self):
         for name, artefact in LOCAL_ARTEFACT_PROGRAMS:
             with self.subTest(program=name):
                 if (ROOT / artefact).exists():

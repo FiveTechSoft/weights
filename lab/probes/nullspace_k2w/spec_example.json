@@ -1,0 +1,68 @@
+{
+  "facts": [
+    {
+      "ans": " New Zealand",
+      "id": "f0",
+      "rel": "capital",
+      "subj": "Zorvathia"
+    },
+    {
+      "ans": " Canada",
+      "id": "f1",
+      "rel": "capital",
+      "subj": "Veltoria"
+    }
+  ],
+  "general_preserve": [
+    [
+      "The Earth orbits around the",
+      " Sun"
+    ]
+  ],
+  "heldout_prose": [
+    "The quick brown fox jumps over the lazy dog."
+  ],
+  "inverse_templates": {
+    "capital": {
+      "fit": [
+        "{obj} is the capital of"
+      ],
+      "unseen": [
+        "The capital {obj} belongs to"
+      ]
+    }
+  },
+  "preservation_corpus": [
+    "The capital of France is Paris.",
+    "Water boils at one hundred degrees Celsius at sea level."
+  ],
+  "same_rel_preserve": [
+    [
+      "The capital of France is",
+      " Paris"
+    ]
+  ],
+  "templates": {
+    "capital": {
+      "fit": [
+        "The capital of {subj} is",
+        "What is the capital of {subj}? The capital is"
+      ],
+      "unseen": [
+        "{subj}'s capital city is"
+      ]
+    }
+  },
+  "two_hop_probes": [
+    [
+      "The capital of Zorvathia is New Zealand. The largest city in New Zealand is",
+      " Auckland"
+    ]
+  ],
+  "unknown_entities": [
+    {
+      "rel": "capital",
+      "subj": "Quorvia"
+    }
+  ]
+}

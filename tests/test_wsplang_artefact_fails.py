@@ -1,4 +1,4 @@
-"""The 14 artefact --check FAILs, classified by where the artefact would come from.
+"""The 13 artefact --check FAILs, classified by where the artefact would come from.
 
 Round 10 audited every program that fails with the motive `Artefacto
 inexistente` (17 of the 28 FAILs in the 94-program matrix) and classified each
@@ -8,7 +8,9 @@ missing artefact. Round 11 versioned the backfill output, so
 removed the two absolute Windows paths (class D): `compare_qwen_base_to_mimo`
 and `fix_mimo_tool_loops` now use the runtime default model paths, so they
 pass `--check` and the artefact FAILs are 14 of the 25 FAILs in the
-94-program matrix (69 PASS / 25 FAIL):
+94-program matrix (69 PASS / 25 FAIL). Round 14 versioned the example
+nullspace spec, so canonical 02 now passes `--check` and the artefact FAILs
+are 13 of the 24 FAILs in the 94-program matrix (70 PASS / 24 FAIL):
 
 - **A — `out=` of another program in the repo** (the vector `.gguf` files
   that `cc_compile_*` and canonical 01 need are the `out=` of the sibling
@@ -35,7 +37,7 @@ means. The one case that WAS producible in a clean checkout,
 `bench_band9b_apply.wspl` via `backfill.py` (CPU only, no new runs), was
 verified in an isolated copy in round 10 and versioned in round 11: its 5
 imported inputs are now in the repo (deterministic backfill output), the
-program passes `--check`, and the matrix is 69 PASS / 25 FAIL.
+program passes `--check`, and the matrix is 70 PASS / 24 FAIL.
 
 No torch is needed: programs and scripts are read as text, and
 IMPLEMENTED_OPS is not used here. The default-path assertions run
@@ -69,7 +71,6 @@ EXPECTED_ARTEFACT_PROGRAMS = {
     "programs/quant_unsloth.wspl",
     "programs/skill2_compile.wspl",
     "programs/canonical/01_control_vector_compile.wspl",
-    "programs/canonical/02_knowledge_compile_and_uncompile.wspl",
 }
 
 # Former class-D programs (round 12): (program, drift/diff op, default file)
@@ -161,7 +162,7 @@ def load_script():
 
 
 class TestArtefactFailsClassified(unittest.TestCase):
-    def test_artefact_fail_set_is_the_14(self):
+    def test_artefact_fail_set_is_the_13(self):
         self.assertEqual(
             _matrix_artefact_programs(), EXPECTED_ARTEFACT_PROGRAMS
         )
@@ -394,29 +395,65 @@ class TestArtefactFailsClassified(unittest.TestCase):
             self.assertIn(f"Steps: {steps}", proc.stdout,
                           f"{program} must still have {steps} steps")
 
-    def test_spec_example_has_no_producer_or_template(self):
-        """Class C: the nullspace spec is user-supplied; nothing makes it."""
+    def test_spec_example_is_a_versioned_example_spec(self):
+        """Round 14: canonical 02's spec is versioned, not user-supplied.
+
+        The file is a minimal example: 2 fictional facts, templates for
+        their relation, and the optional sections of the schema in
+        engine/nullspace_write.py. The program passes --check (Steps: 2)
+        in a clean checkout with it; --run still needs the model.
+        """
+        spec_path = ROOT / "lab" / "probes" / "nullspace_k2w" / "spec_example.json"
+        self.assertTrue(spec_path.is_file(), "the example spec must be versioned")
+        spec = json.loads(spec_path.read_text(encoding="utf-8"))
+        facts = spec["facts"]
+        self.assertGreaterEqual(len(facts), 1, "at least one example fact")
+        for fact in facts:
+            self.assertEqual(set(fact), {"id", "rel", "subj", "ans"})
+            self.assertIn(
+                fact["rel"], spec["templates"],
+                f"templates must cover rel {fact['rel']!r}",
+            )
+        for rel, tmpls in spec["templates"].items():
+            for tmpl in tmpls["fit"]:
+                self.assertIn(
+                    "{subj}", tmpl, f"fit template for {rel!r} must name {{subj}}"
+                )
+        # Fictional subjects only: this is an example, not the author's facts.
+        self.assertEqual({f["subj"] for f in facts}, {"Zorvathia", "Veltoria"})
+        result = subprocess.run(
+            [sys.executable, "-m", "engine.wsplang",
+             "programs/canonical/02_knowledge_compile_and_uncompile.wspl",
+             "--check"],
+            cwd=ROOT, capture_output=True, text=True, timeout=120,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Steps: 2", result.stdout)
+
+    def test_skill2_calib_is_deterministic_but_not_versioned(self):
+        """Round 14 audit: skill2.py calib is locally reproducible, but
+        versioning it would not flip skill2_compile, which still fails on
+        the scaled vector (needs the model). So calib.jsonl stays out of
+        the repo, like the other unneeded backfill outputs in round 11."""
+        skill2_path = ROOT / "lab" / "probes" / "skill2" / "skill2.py"
+        spec = importlib.util.spec_from_file_location(
+            "skill2_probe", skill2_path
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        gens_path = ROOT / "lab" / "runs" / "skill2" / "gens.jsonl"
+        gens = [
+            json.loads(x)
+            for x in gens_path.read_text(encoding="utf-8").splitlines()
+        ]
+        first = mod.make_calib_rows(gens)
+        second = mod.make_calib_rows(gens)
+        self.assertEqual(first, second, "calib rows must be deterministic")
+        self.assertEqual(len(first), 27, "27 calib rows from the versioned gens")
         self.assertFalse(
-            (ROOT / "lab" / "probes" / "nullspace_k2w" / "spec_example.json").exists()
+            (ROOT / "lab" / "runs" / "skill2" / "calib.jsonl").exists(),
+            "calib.jsonl is reproducible, not versioned",
         )
-        hits = []
-        for base in ("programs", "scripts", "engine", "lab"):
-            for path in (ROOT / base).rglob("*"):
-                if path.is_file() and path.suffix in (".py", ".wspl", ".md", ".sh"):
-                    if "spec_example" in path.read_text(
-                        encoding="utf-8", errors="ignore"
-                    ):
-                        hits.append(str(path.relative_to(ROOT)))
-        self.assertEqual(
-            set(hits),
-            {
-                "programs/canonical/02_knowledge_compile_and_uncompile.wspl",
-                "scripts/regenerate_check_matrix.py",
-            },
-            "only canonical 02 and the matrix template may reference spec_example.json",
-        )
-        nullspace = (ROOT / "engine" / "nullspace_write.py").read_text(encoding="utf-8")
-        self.assertIn('"facts":', nullspace, "the spec schema is documented in code")
 
     def test_program_headers_document_the_producer_chains(self):
         headers = {
@@ -436,10 +473,10 @@ class TestArtefactFailsClassified(unittest.TestCase):
                 f"{program} must document its producer chain ({marker})",
             )
 
-    def test_matrix_explains_the_14_artefact_fails(self):
+    def test_matrix_explains_the_13_artefact_fails(self):
         text = MATRIX.read_text(encoding="utf-8")
         self.assertIn(
-            "## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 13 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         for program in sorted(EXPECTED_ARTEFACT_PROGRAMS):
@@ -452,7 +489,7 @@ class TestArtefactFailsClassified(unittest.TestCase):
             "antigua clase D",
             "DEFAULT_QWEN_BASE_GGUF",
             "DEFAULT_MIMO_GGUF",
-            "69 PASS / 25 FAIL",
+            "70 PASS / 24 FAIL",
         ):
             self.assertIn(marker, text)
 
@@ -477,7 +514,7 @@ class TestArtefactFailsClassified(unittest.TestCase):
         ]
         text = mod.render(rows, "2026-12-08", "b547f16", ROOT)
         self.assertIn(
-            "## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 13 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         self.assertIn("lab/runs/bench/imported/*.json", text)

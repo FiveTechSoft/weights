@@ -202,7 +202,7 @@ class TestModelFailsAudited(unittest.TestCase):
             "nanowsp_architecture.wspl` | PASS, steps=5",
             "data/nanowsp_key.npz",
             "models/nanowsp/model_baseline.safetensors",
-            "69 PASS, 25 FAIL",
+            "70 PASS, 24 FAIL",
         ):
             self.assertIn(marker, text)
 

@@ -37,14 +37,14 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 222 en verde y 1 saltado (223 recogidos, 111 subtests;
-   pytest 2026-12-08, 93 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 224 en verde y 1 saltado (225 recogidos, 110 subtests;
+   pytest 2026-12-08, 87 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
    `plan_run()`) son los 191.º-193.º; los de la ronda 7
-   (`tests/test_wsplang_regenerate_matrix.py`: el script regenera la matriz con 94 programas, 69 PASS,
-   25 FAIL, y los conteos de motivos 14 artefacto / 8 `--model`; actualizados en la ronda 12, que retiró
+   (`tests/test_wsplang_regenerate_matrix.py`: el script regenera la matriz con 94 programas, 70 PASS,
+   24 FAIL, y los conteos de motivos 13 artefacto / 8 `--model`; actualizados en la ronda 12, que retiró
    la clase D) son los 194.º-196.º; los de la ronda 9
    (`tests/test_wsplang_singleton_fails.py`: `probe_columns` y `bench_compare` están implementados, los
    5 inputs de `quant_compare` son los `out=` de los `quant_rank_*`, el `direction=` de qwen35 existe en
@@ -61,7 +61,11 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    por uno — 7 pasan `--check` con `--model` a un directorio vacío, la clave `data/nanowsp_key.npz`
    versionada y determinista, `test_memit_experiment` bloqueado por el baseline `.safetensors`
    gitignoreado, y el `model=` de qwen35 e2e que prevalece sobre la CLI) son los 216.º-223.º; el
-   recuento queda en 222 en verde y 1 saltado. En un intérprete sin torch los de `--dry-run`/`--run` se saltan en vez de fallar (ver "Reproducibilidad canónica"). Antes decía "69 en verde", cifra
+   recuento queda en 222 en verde y 1 saltado. Los de la ronda 14
+   (`tests/test_wsplang_canonical.py` y `tests/test_wsplang_artefact_fails.py`: la spec de ejemplo
+   `spec_example.json` versionada — el canónico 02 pasa `--check` — y `skill2.py calib` determinista
+   pero sin versionar porque `skill2_compile` seguiría fallando por el vector escalado) son los
+   224.º-225.º; el recuento queda en 224 en verde y 1 saltado. En un intérprete sin torch los de `--dry-run`/`--run` se saltan en vez de fallar (ver "Reproducibilidad canónica"). Antes decía "69 en verde", cifra
    desactualizada: el conteo real es 215 tests recogidos.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
@@ -78,10 +82,10 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
 | --- | --- | --- |
 | `programs/canonical/00_offline_smoke.wspl` | Nada: solo ops `core` de solo lectura / pila de parches y un `require` sobre un informe versionado | `[PASS]`, exit 0 |
 | `programs/canonical/01_control_vector_compile.wspl` | `hf_cache/qwen35-08b-hf`, `hf_cache/cc/cc_v2.gguf`, `hf_cache/qwen35-08b-gguf/Qwen_Qwen3.5-0.8B-Q6_K.gguf` | `[FAIL]` (`artefacto inexistente`), exit 1 |
-| `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | Modelo `HuggingFaceTB/SmolLM2-1.7B` y `lab/probes/nullspace_k2w/spec_example.json` | `[FAIL]` (`artefacto inexistente`), exit 1 |
+| `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | Modelo `HuggingFaceTB/SmolLM2-1.7B` (solo en `--run`; `--check` no lo necesita) | `[PASS]`, exit 0 |
 | `programs/canonical/03_sealed_evaluation_and_rollback.wspl` | Nada (ops de pila de parches) | `[PASS]`, exit 0 |
 
-El `[FAIL]` de 01 y 02 en checkout limpio es el guardarraíl de factibilidad funcionando, no un
+El `[FAIL]` de 01 en checkout limpio es el guardarraíl de factibilidad funcionando, no un
 programa roto: `check_feasibility` rechaza referencias a artefactos inexistentes antes de ejecutar.
 Cubierto por `tests/test_wsplang_canonical.py` (ejecuta el CLI real como subprocess).
 
