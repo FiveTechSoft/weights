@@ -1,6 +1,6 @@
 # WSP-Lang: matriz `--check` de todos los programas
 
-Matriz verificada el 2026-12-08 sobre el commit `ddff0c5`, en un checkout limpio
+Matriz verificada el 2026-12-08 sobre el commit `3002aea`, en un checkout limpio
 (sin `hf_cache/`, sin `models/`, sin artefactos locales en `lab/runs/`), con el
 Python del sistema (3.12.3; `--check` no necesita torch). Comando por programa:
 `python -m engine.wsplang <programa> --check` (exit 0 = PASS, exit 1 = FAIL).
@@ -64,7 +64,7 @@ $ python -m engine.wsplang programs/blog_exp7_unlearn_sycophancy.wspl --check --
 | `programs/mimo_surgical_safetensors_v2.wspl` | PASS, steps=3 |
 | `programs/transfer_mimo_to_tinyllama.wspl` | PASS, steps=1 |
 | `programs/nanowsp_architecture.wspl` | PASS, steps=5, solo con la clave presente (pendiente de versionar; en checkout limpio FAIL por `data/nanowsp_key.npz` inexistente) |
-| `programs/test_memit_experiment.wspl` | Sigue FAIL: artefacto `models/nanowsp/model_baseline.safetensors` inexistente |
+| `programs/test_memit_experiment.wspl` | Sigue FAIL: artefacto `models/nanowsp/model_baseline.safetensors` inexistente en checkout limpio, pero producible (ver abajo) |
 | `programs/qwen35_08b_wsplang_094_e2e.wspl` | Sigue FAIL: el `model=` del paso prevalece sobre el `--model` de la CLI y apunta a `hf_cache/qwen35-08b-hf`, inexistente |
 
 Dos avisos: un directorio vacío solo demuestra la puerta `--model`, no que el
@@ -85,6 +85,15 @@ limpio sigue FAIL por la clave inexistente (2 errores que la nombran). Sin
 artefacto ausente. El otro resto, `test_memit_experiment`, no se puede
 versionar: su `base=` es un `.safetensors` bajo `models/`, y el `.gitignore`
 del repo prohíbe versionar binarios de modelo (`*.safetensors`, `models/`).
+Pero su baseline SÍ es producible en un checkout limpio, de forma
+determinista (ronda 18, verificado en copia aislada): `--check` solo exige
+que el fichero exista, no lo parsea, y `programs/create_nanowsp.wspl --run`
+escribe `models/nanowsp/model.safetensors` (SHA-256 `0f1a2e57…`, el mismo en
+tres ejecuciones; ~40 s con torch CPU), así que basta copiarlo a
+`model_baseline.safetensors` para que `--check --model <dir>` dé PASS,
+Steps: 3. Nada corre ese productor antes de `--check`, así que la fila de la
+matriz sigue en FAIL; lo que cambia es que el bloqueo deja de ser "sin
+productor" y pasa a ser "sin ejecutar el productor".
 
 ## Los dos FAILs singulares `probe_columns` y `bench_compare`: artefactos ausentes, no ops rotas
 
@@ -181,7 +190,12 @@ modelo externo era `bench_band9b_apply.wspl`: sus 5 entradas las escribe
 `backfill.py` (CPU, sin runs nuevos) desde los informes en `lab/runs/cc_v2/`,
 y desde la ronda 11 esas 5 salidas están versionadas en el repo (salida
 determinista del backfill; re-correrlo en un checkout limpio las regenera
-byte a byte), así que el programa ya pasa `--check`. Desde la ronda 12 los
+byte a byte), así que el programa ya pasa `--check`. Desde la ronda 18 el
+segundo es `test_memit_experiment`: su baseline lo produce
+`programs/create_nanowsp.wspl --run` (determinista, SHA-256 `0f1a2e57…`) con
+una copia a `model_baseline.safetensors`, pero como ese `.safetensors` no se
+puede versionar (`*.safetensors`, `models/`), su fila sigue en FAIL hasta que
+alguien corre el productor (ver la sección de `--model`). Desde la ronda 12 los
 dos programas de la antigua clase D también pasan `--check` (ver arriba),
 y la clave `data/nanowsp_key.npz` sigue pendiente de versionar desde la
 ronda 13 (ver la sección de `--model`): `nanowsp_architecture` pasaría

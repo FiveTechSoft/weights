@@ -4,9 +4,16 @@
 # Objective: Verify closed-form MEMIT weight editing on Layer 1 MLP
 # Requisitos para --check: --model <dir> SafeTensors (paso de escritura) y el
 # baseline models/nanowsp/model_baseline.safetensors, copia prístina del modelo
-# que crea programs/create_nanowsp.wspl. models/ está gitignoreado y el repo
-# prohíbe versionar *.safetensors, así que en un checkout limpio sigue FAIL
-# aunque se pase --model: solo queda el error del artefacto.
+# que crea programs/create_nanowsp.wspl. --check solo exige que el fichero
+# exista (como el vector del canónico 01): no lo parsea. El baseline SÍ es
+# producible en un checkout limpio y determinista (ronda 18): correr
+# `programs/create_nanowsp.wspl --run` escribe models/nanowsp/model.safetensors
+# (SHA-256 0f1a2e57…, el mismo en tres ejecuciones, ~40 s con torch CPU) y
+# basta copiarlo a model_baseline.safetensors; entonces --check --model da
+# PASS, Steps: 3. Pero nada corre ese productor antes de --check, y models/
+# está gitignoreado y el repo prohíbe versionar *.safetensors, así que en un
+# checkout limpio sigue FAIL aunque se pase --model: solo queda el error del
+# artefacto.
 # ==============================================================================
 
 experiment test_memit_imprint:

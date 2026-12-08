@@ -16,14 +16,21 @@ Round 13 reproduced all 9 programs that hit the write-op --model gate
   the key exists it passes `--check --model <dir>` (Steps: 5).
   Without --model it still FAILs in the matrix: the --model gate is
   by design, not a missing artefact.
-- **Still FAIL with --model (2):** `test_memit_experiment` (its `diff`
-  needs `models/nanowsp/model_baseline.safetensors`, a model binary the
-  repo's own .gitignore forbids versioning) and
+- **Still FAIL with --model in a plain clean checkout (2):**
+  `test_memit_experiment` (its `diff` needs
+  `models/nanowsp/model_baseline.safetensors`, a model binary the repo's
+  own .gitignore forbids versioning — but round 18 proved the baseline IS
+  producible deterministically: `create_nanowsp.wspl --run` writes
+  `model.safetensors`, SHA-256 `0f1a2e57…`, and copying it to the baseline
+  path makes `--check --model` PASS, Steps: 3; the matrix row stays FAIL
+  only because nothing runs that producer before `--check`) and
   `qwen35_08b_wsplang_094_e2e` (the `model=` in its steps overrides the
   CLI --model and points at the local `hf_cache/qwen35-08b-hf`, plus a
   missing GGUF for `materialize_candidates`).
 
-No torch is needed: --check runs in a subprocess with the system python.
+No torch is needed except for the round-18 chain test: --check runs in a
+subprocess with the system python, but `create_nanowsp.wspl --run` needs
+torch, so that one test skips where torch is not importable.
 """
 import hashlib
 import importlib.util
@@ -64,6 +71,15 @@ EXPECTED_MODEL_PROGRAMS = {
 }
 
 MODEL_GATE = "requiere --model safetensors explicito (no GGUF)"
+
+TORCH_AVAILABLE = importlib.util.find_spec("torch") is not None
+
+# SHA-256 of models/nanowsp/model.safetensors as written by
+# `create_nanowsp.wspl --run`: the same in three runs across two clean
+# worktrees (round 18), so the baseline it produces is deterministic.
+NANOWSP_MODEL_SHA256 = (
+    "0f1a2e576997471ef4ef1560f4f757b4dc64f221e6fb841072cd8336dc5daece"
+)
 
 
 def _check(program, model_dir=None):
@@ -265,6 +281,83 @@ class TestModelFailsAudited(unittest.TestCase):
         )
         self.assertIn("[FAIL] 1 validation error(s) found:", proc.stdout)
 
+    @unittest.skipUnless(
+        TORCH_AVAILABLE,
+        "torch not installed; create_nanowsp --run needs it",
+    )
+    def test_memit_baseline_producible_by_create_nanowsp_run(self):
+        """Round 18: the baseline is producible, not just documented.
+        In an isolated copy, `create_nanowsp.wspl --run` writes the
+        pristine model (deterministic SHA), copying it to the baseline
+        path makes `test_memit_experiment --check --model` PASS. The
+        matrix row still FAILs in a plain clean checkout — nothing runs
+        the producer before --check, and the .safetensors cannot be
+        versioned — but the blocker is now "producer not run", not
+        "no producer". The copy needs the batch file the memit step
+        references and challenges/wsplang/ (the --run manifest target)."""
+        with tempfile.TemporaryDirectory(
+            prefix="wsplang-memit-chain-"
+        ) as tmp:
+            tmp_path = Path(tmp)
+            shutil.copytree(
+                ROOT / "engine", tmp_path / "engine",
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+            programs = tmp_path / "programs"
+            programs.mkdir()
+            for name in (
+                "create_nanowsp.wspl",
+                "test_memit_experiment.wspl",
+            ):
+                shutil.copyfile(ROOT / "programs" / name, programs / name)
+            data = tmp_path / "data"
+            data.mkdir()
+            shutil.copyfile(
+                ROOT / "data" / "test_memit_batch.json",
+                data / "test_memit_batch.json",
+            )
+            (tmp_path / "challenges" / "wsplang").mkdir(parents=True)
+            env = dict(os.environ)
+            env["PYTHONPATH"] = str(tmp_path)
+            with tempfile.TemporaryDirectory() as d:
+                model_dir = Path(d)
+                proc = subprocess.run(
+                    [sys.executable, "-m", "engine.wsplang",
+                     "programs/create_nanowsp.wspl", "--run",
+                     "--model", str(model_dir)],
+                    cwd=tmp_path, env=env,
+                    capture_output=True, text=True, timeout=300,
+                )
+                self.assertEqual(
+                    proc.returncode, 0, proc.stdout + proc.stderr
+                )
+                model = (
+                    tmp_path / "models" / "nanowsp" / "model.safetensors"
+                )
+                self.assertTrue(model.is_file())
+                self.assertEqual(
+                    hashlib.sha256(model.read_bytes()).hexdigest(),
+                    NANOWSP_MODEL_SHA256,
+                    "create_nanowsp --run must stay deterministic",
+                )
+                baseline = (
+                    tmp_path / "models" / "nanowsp"
+                    / "model_baseline.safetensors"
+                )
+                shutil.copyfile(model, baseline)
+                proc = subprocess.run(
+                    [sys.executable, "-m", "engine.wsplang",
+                     "programs/test_memit_experiment.wspl", "--check",
+                     "--model", str(model_dir)],
+                    cwd=tmp_path, env=env,
+                    capture_output=True, text=True, timeout=120,
+                )
+            self.assertEqual(
+                proc.returncode, 0, proc.stdout + proc.stderr
+            )
+            self.assertIn("[PASS]", proc.stdout)
+            self.assertIn("Steps: 3", proc.stdout)
+
     def test_qwen35_e2e_step_model_prevails_over_cli_model(self):
         """--model opens the gate, but the model= in the steps still points
         at the local hf_cache directory and GGUF, so it stays FAIL."""
@@ -307,6 +400,8 @@ class TestModelFailsAudited(unittest.TestCase):
             "NO está versionada",
             "data/nanowsp_key.npz",
             "models/nanowsp/model_baseline.safetensors",
+            "producible (ver abajo)",
+            "0f1a2e57",
             "70 PASS, 24 FAIL",
         ):
             self.assertIn(marker, text)
