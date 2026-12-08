@@ -1,0 +1,24 @@
+# WSP-Lang 1.0 Canonical Program 00: Offline Smoke (no models, no hf_cache)
+# ---------------------------------------------------------------------------
+# Purpose: prove, in a clean checkout, that the parser, the budgets and the
+# feasibility check (`--check`) work without any local artefact.
+# - Uses only `core` read-only / patch-stack ops: list_patches, rollback_last,
+#   require. No step writes weights, no step references hf_cache/, models/ or
+#   lab/runs/; the only file referenced is a tracked report
+#   (lab/probes/tinyllama_upgrade/upgrade_v3_report.json), judged by the
+#   `require` guard at check time (promoted == true).
+# - This is a smoke test of the language machinery, NOT a real edit: --check
+#   validates syntax, budgets and feasibility only; it does not execute.
+# Expected in a clean checkout:
+#   python -m engine.wsplang programs/canonical/00_offline_smoke.wspl --check
+#   -> [PASS], exit 0.
+# See tests/test_wsplang_canonical.py and WSP-Lang.md "Reproducibilidad canónica".
+experiment canonical_offline_smoke:
+objective: prove parser, budgets and feasibility check work in a clean checkout without local artefacts
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require lab/probes/tinyllama_upgrade/upgrade_v3_report.json:promoted == true

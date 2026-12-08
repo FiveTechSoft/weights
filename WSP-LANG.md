@@ -37,12 +37,31 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 69 en verde.
+5. Tests del runtime: `tests/test_wsplang*.py`, 181 en verde y 1 saltado (182 recogidos, 106 subtests;
+   pytest 2026-12-08, 258 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
+   que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Antes decía "69 en verde", cifra
+   desactualizada: el conteo real es 182 tests recogidos.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
    (results §43.13). El veredicto devuelve `no_change` cuando el "fine-tune" es la base (Δ = 0), como OmniCoder-9B y
    OxCoder-9B en el hub.
+
+### Reproducibilidad canónica
+
+`--check` valida sintaxis, presupuestos y factibilidad; no ejecuta. En un checkout limpio
+(sin `hf_cache/`, sin `models/`, sin `lab/runs/`) el resultado esperado es:
+
+| Programa | Requiere (fuera del repo) | `python -m engine.wsplang <programa> --check` |
+| --- | --- | --- |
+| `programs/canonical/00_offline_smoke.wspl` | Nada: solo ops `core` de solo lectura / pila de parches y un `require` sobre un informe versionado | `[PASS]`, exit 0 |
+| `programs/canonical/01_control_vector_compile.wspl` | `hf_cache/qwen35-08b-hf`, `hf_cache/cc/cc_v2.gguf`, `hf_cache/qwen35-08b-gguf/Qwen_Qwen3.5-0.8B-Q6_K.gguf` | `[FAIL]` (`artefacto inexistente`), exit 1 |
+| `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | Modelo `HuggingFaceTB/SmolLM2-1.7B` y `lab/probes/nullspace_k2w/spec_example.json` | `[FAIL]` (`artefacto inexistente`), exit 1 |
+| `programs/canonical/03_sealed_evaluation_and_rollback.wspl` | Nada (ops de pila de parches) | `[PASS]`, exit 0 |
+
+El `[FAIL]` de 01 y 02 en checkout limpio es el guardarraíl de factibilidad funcionando, no un
+programa roto: `check_feasibility` rechaza referencias a artefactos inexistentes antes de ejecutar.
+Cubierto por `tests/test_wsplang_canonical.py` (ejecuta el CLI real como subprocess).
 
 ## 4. Caso de uso completo: `compile_control_vector` (2026-11-11)
 
@@ -121,4 +140,5 @@ fallido queda como conocimiento reutilizable (tabla de ideas retiradas en `FOUND
   5 lotes / 50 hechos sin olvido, bidireccional contra la *reversal curse* con margen contrastivo, soporte híbrido
   `Qwen3.5` + exportación `Q6_K` GGUF), deltas compactos firmados de rango bajo (`apply_knowledge_delta`,
   `uncompile_knowledge`), clasificación formal de estabilidad en `OP_REGISTRY` (`core` / `experimental` / `stub`) y
-  3 programas canónicos verificados en `programs/canonical/`.
+  4 programas canónicos verificados en `programs/canonical/` (00 es el smoke offline; 01 y 02 requieren
+  artefactos locales, ver "Reproducibilidad canónica" en §3).

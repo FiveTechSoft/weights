@@ -1,8 +1,11 @@
 """Falsifiable verification tests for WSP-Lang 1.0.0:
 - Formal operator tier partition (CORE_OPS, EXPERIMENTAL_OPS, STUB_OPS) in OP_REGISTRY.
 - Version consistency (1.0.0).
-- All 3 canonical programs under programs/canonical/ use strictly 'core' ops, pass validate(),
+- All 4 canonical programs under programs/canonical/ use strictly 'core' ops, pass validate(),
   plan_run() without 'custom operation', and dry-run without writing to disk.
+  (00 is the offline smoke program; 01/02 need local artefacts to pass --check,
+  see tests/test_wsplang_canonical.py -- validate()/plan_run() do not check
+  artefact existence, so they still pass here.)
 """
 from pathlib import Path
 import unittest
@@ -48,7 +51,7 @@ class TestWSPLang10(unittest.TestCase):
 
     def test_canonical_programs_are_pure_core_and_pass_validation_and_plan(self):
         programs = sorted(CANONICAL_DIR.glob("*.wspl"))
-        self.assertEqual(len(programs), 3, f"expected 3 canonical programs, got {programs}")
+        self.assertEqual(len(programs), 4, f"expected 4 canonical programs, got {programs}")
         for p in programs:
             with self.subTest(program=p.name):
                 prog = wsplang.parse_args_lines(p.read_text(encoding="utf-8"))
