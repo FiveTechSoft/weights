@@ -1,3 +1,8 @@
+# ARTEFACTOS AUSENTES (ver matriz): vector=hf_cache/cc/cc.gguf es el out= de
+# programs/cc_vector.wspl (que necesita el modelo local hf_cache/qwen35-9b-hf),
+# y calib=lab/runs/cc/traces.jsonl lo escribe lab/probes/cc/cc.py traces
+# (servidor llama + GGUF base). En un checkout limpio --check FAIL con
+# "artefacto inexistente": es el guardarraíl, no un programa roto.
 experiment cc_compile_repro:
 steps:
     step compile_control_vector model=hf_cache/qwen35-9b-hf vector=hf_cache/cc/cc.gguf placebo=hf_cache/cc/cc.placebo2026.gguf calib=lab/runs/cc/traces.jsonl base_gguf=hf_cache/h4/A0-Q6_K.gguf out=hf_cache/cc_op

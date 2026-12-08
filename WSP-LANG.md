@@ -37,8 +37,8 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 201 en verde y 1 saltado (202 recogidos, 111 subtests;
-   pytest 2026-12-08, 220 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 213 en verde y 1 saltado (214 recogidos, 111 subtests;
+   pytest 2026-12-08, 263 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
@@ -47,7 +47,10 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    28 FAIL, y los conteos de motivos 17 artefacto / 8 `--model`) son los 194.º-196.º; los de la ronda 9
    (`tests/test_wsplang_singleton_fails.py`: `probe_columns` y `bench_compare` están implementados, los
    5 inputs de `quant_compare` son los `out=` de los `quant_rank_*`, el `direction=` de qwen35 existe en
-   el repo, y la matriz explica los dos FAILs singulares) son los 197.º-202.º; en un
+   el repo, y la matriz explica los dos FAILs singulares) son los 197.º-202.º; los de la ronda 10
+   (`tests/test_wsplang_artefact_fails.py`: los 17 FAILs por artefacto inexistente clasificados — `out=`
+   de otro programa, `out=` de un script del repo, externo, o ruta Windows no portable — y la matriz
+   explica cada uno) son los 203.º-214.º; en un
    intérprete sin torch los de `--dry-run`/`--run` se saltan en vez de fallar (ver "Reproducibilidad canónica"). Antes decía "69 en verde", cifra
    desactualizada: el conteo real es 196 tests recogidos.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado

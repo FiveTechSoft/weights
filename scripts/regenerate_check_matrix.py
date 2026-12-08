@@ -180,6 +180,8 @@ por CLI (ver la sección siguiente). El único FAIL por op no implementada es
 `blog_exp5_write_mlp.wspl` (`poke`, retirado por diseño: spec §5.3-5.5, ya
 documentado en la cabecera del programa). Los 2 canónicos que
 fallan, 01 y 02, lo hacen por artefacto inexistente, como documenta WSP-LANG.md.
+La clasificación completa de los 17, artefacto por artefacto, está en la
+sección «Los 17 FAILs por artefacto inexistente».
 
 ## Programas que fallan por falta de `--model`: cómo ejecutarlos
 
@@ -257,9 +259,58 @@ checkout limpio.
 
 El mismo patrón aparece en `programs/bench_band9b_apply.wspl` (clasificado
 como artefacto): sus entradas `lab/runs/bench/imported/*.json` no las produce
-ningún programa del repo (solo las cita `lab/probes/wsplang_bench/backfill.py`);
+ningún programa WSP-Lang del repo; las escribe
+`lab/probes/wsplang_bench/backfill.py` (ver la sección siguiente, clase B);
 sus bases sí las producen `bench_band9b_a/b.wspl` (PASS) como
 `lab/runs/bench/qwen9b_base_a/b.json`.
+
+## Los 17 FAILs por artefacto inexistente: qué falta y de dónde saldría
+
+Cada uno de los 17 programas que fallan con el motivo `Artefacto inexistente`
+referencia un artefacto local ausente en un checkout limpio. No es un error de
+ruta en el programa (salvo los dos de la clase D, que usan rutas absolutas
+Windows de la máquina del autor) ni una op rota: es el guardarraíl de
+factibilidad. Clases:
+
+- **A — `out=` de otro programa del repo.** El artefacto es la salida de un
+  programa WSP-Lang hermano, que a su vez necesita un modelo local para correr.
+- **B — `out=` de un script del repo.** Lo escribe un script en `lab/probes/`,
+  no un programa WSP-Lang; el script a su vez necesita trazas, un modelo o un
+  servidor.
+- **C — externo.** Modelo GGUF, imatrix o spec que solo existe en la máquina
+  del autor (o que produce una herramienta externa); ningún programa ni script
+  del repo lo genera.
+- **D — ruta no portable.** Ruta absoluta Windows (`C:\\Users\\Anto\\...`) a un
+  artefacto externo: en Linux falla aunque el modelo existiera.
+
+| Programa | Artefacto ausente | Clase | De dónde saldría |
+| --- | --- | --- | --- |
+| `programs/bench_band9b_apply.wspl` | 5× `lab/runs/bench/imported/*.json` | B | `lab/probes/wsplang_bench/backfill.py` desde los informes en `lab/runs/cc_v2/` |
+| `programs/cc08_vector.wspl` | `lab/runs/cc08/pos.jsonl`, `neg.jsonl` | B | `lab/probes/cc/cc.py rows` desde las trazas (servidor llama + modelo 0.8B) |
+| `programs/cc_compile_repro.wspl` | `hf_cache/cc/cc.gguf`; `lab/runs/cc/traces.jsonl` | A + B | `cc_vector.wspl` (`out=`); `lab/probes/cc/cc.py traces` |
+| `programs/cc_compile_v2.wspl` | `hf_cache/cc/cc_v2.gguf`; `lab/runs/cc/traces.jsonl` | A + B | `cc_vector_v2.wspl` (`out=`); `lab/probes/cc/cc.py traces` |
+| `programs/cc_llama_compile.wspl` | `hf_cache/cc_llama/cc_llama_scaled.gguf` | B | `lab/probes/cc_phi/scale_vector.py` desde `cc_llama.gguf` (`out=` de `cc_llama_vector.wspl`) |
+| `programs/cc_phi_compile.wspl` | `hf_cache/cc_phi/cc_phi_x0.5.gguf` | B | `lab/probes/cc_phi/scale_vector.py` desde `cc_phi.gguf` (`out=` de `cc_phi_vector.wspl`), escala 0.5 |
+| `programs/compare_qwen_base_to_mimo.wspl` | `C:\\Users\\Anto\\llamacpp\\qwen35base\\Qwen3.5_9B_Base.Q6_K.gguf` | D | Ruta Windows a la base A0 (Qwen3.5-9B Q6_K) en la máquina del autor |
+| `programs/dist9b_arms.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | GGUF base A0 local, no versionado |
+| `programs/dist9b_base.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | GGUF base A0 local, no versionado |
+| `programs/dist9b_merged.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | GGUF base A0 local, no versionado |
+| `programs/fix_mimo_tool_loops.wspl` | `C:\\Users\\Anto\\llamacpp\\mimo-v2.6-distill-qwen-9b-Q6_K.gguf` | D | Ruta Windows al modelo MiMo local |
+| `programs/quant_build.wspl` | `hf_cache/quant/qwen9b-IQ2_XS.imatrix.gguf`, `compiled-IQ2_XS.imatrix.gguf` | C | `llama-imatrix` (llama.cpp, GPU, WikiText-2 train) sobre A0 y el merged de `cc_compile_v2` |
+| `programs/quant_dist.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (primer error) | C + A | Base A0; además es agregador de `quant_build` y `dist9b_base` |
+| `programs/quant_unsloth.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (primer error) | C | Base A0; además GGUF Unsloth externos |
+| `programs/skill2_compile.wspl` | `hf_cache/skill2/skill2_scaled.gguf`; `lab/runs/skill2/calib.jsonl` | B | `lab/probes/cc_phi/scale_vector.py` desde `skill2.gguf` (`out=` de `skill2_vector.wspl`); `lab/probes/skill2/skill2.py calib` |
+| `programs/canonical/01_control_vector_compile.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); ya documentado en su cabecera |
+| `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | `lab/probes/nullspace_k2w/spec_example.json` | C | Spec JSON de hechos aportado por el usuario (schema en `engine/nullspace_write.py`); sin plantilla ni productor en el repo; ya documentado en su cabecera |
+
+De los 17, solo uno es producible en un checkout limpio sin servidor ni modelo
+externo: `bench_band9b_apply.wspl`, corriendo
+`python lab/probes/wsplang_bench/backfill.py` (CPU, sin runs nuevos) en una
+copia aislada — verificado el 2026-12-08: tras el backfill, el programa pasa
+`--check` y la matriz pasaría a 67 PASS / 27 FAIL. Los demás dependen en
+última instancia de un modelo local (`hf_cache/`, no versionado) o del
+servidor llama, así que en un checkout limpio siguen fallando; eso es lo
+esperado y no cambia su clasificación.
 
 | Programa | Resultado | Pasos / primer error |
 | --- | --- | --- |

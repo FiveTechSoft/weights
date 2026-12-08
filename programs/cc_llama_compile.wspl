@@ -1,3 +1,9 @@
+# ARTEFACTOS AUSENTES (ver matriz): vector=hf_cache/cc_llama/cc_llama_scaled.gguf
+# lo escribe lab/probes/cc_phi/scale_vector.py (lab/runs/cc_llama/chain.sh) a
+# partir de hf_cache/cc_llama/cc_llama.gguf, el out= de
+# programs/cc_llama_vector.wspl (que necesita el modelo local
+# hf_cache/r1llama8b-hf), a la escala de lab/runs/cc_llama/scale.json.
+# En un checkout limpio --check FAIL con "artefacto inexistente".
 experiment cc_llama_compile:
 steps:
     step compile_control_vector model=hf_cache/r1llama8b-hf vector=hf_cache/cc_llama/cc_llama_scaled.gguf placebo=hf_cache/cc_llama/cc_llama.placebo2026_scaled.gguf calib=lab/runs/cc_llama/calib.jsonl base_gguf=hf_cache/r1llama8b-gguf/DeepSeek-R1-Distill-Llama-8B-Q6_K.gguf out=hf_cache/cc_llama_op lora=0

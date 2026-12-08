@@ -1,3 +1,10 @@
+# ARTEFACTOS AUSENTES (ver matriz): vector=hf_cache/skill2/skill2_scaled.gguf
+# lo escribe lab/probes/cc_phi/scale_vector.py (lab/runs/skill2/chain.sh) a
+# partir de hf_cache/skill2/skill2.gguf, el out= de programs/skill2_vector.wspl
+# (que necesita el modelo local hf_cache/qwen35-9b-hf), y
+# calib=lab/runs/skill2/calib.jsonl lo escribe lab/probes/skill2/skill2.py calib
+# desde las trazas terminadas (servidor llama). En un checkout limpio
+# --check FAIL con "artefacto inexistente".
 experiment skill2_compile:
 steps:
     step compile_control_vector model=hf_cache/qwen35-9b-hf vector=hf_cache/skill2/skill2_scaled.gguf placebo=hf_cache/skill2/skill2.placebo2026_scaled.gguf calib=lab/runs/skill2/calib.jsonl base_gguf=hf_cache/h4/A0-Q6_K.gguf out=hf_cache/skill2_op lora=0

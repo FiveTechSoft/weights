@@ -1,3 +1,8 @@
+# ARTEFACTOS AUSENTES (ver matriz): pos=/neg= lab/runs/cc08/pos.jsonl y
+# neg.jsonl los escribe lab/probes/cc/cc.py rows a partir de las trazas del
+# mismo directorio, que a su vez necesitan el servidor llama y el modelo local
+# hf_cache/qwen35-08b-hf (ver lab/probes/cc08/PLAN.md). En un checkout
+# limpio --check FAIL con "artefacto inexistente".
 experiment cc08_vector:
 steps:
     step contrast_vector model=hf_cache/qwen35-08b-hf pos=lab/runs/cc08/pos.jsonl neg=lab/runs/cc08/neg.jsonl out=hf_cache/cc08/cc08.gguf placebo=2026
