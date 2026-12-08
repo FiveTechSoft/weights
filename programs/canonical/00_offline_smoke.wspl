@@ -9,9 +9,15 @@
 #   `require` guard at check time (promoted == true).
 # - This is a smoke test of the language machinery, NOT a real edit: --check
 #   validates syntax, budgets and feasibility only; it does not execute.
+#   --dry-run is also verified (venv with torch CPU): list_patches [ok],
+#   rollback_last [simulated], require [ok], exit 0. Without torch --dry-run
+#   fails at import time (engine.wsplang_ops imports torch); --check does not
+#   need torch. See WSP-LANG.md "Reproducibilidad canónica".
 # Expected in a clean checkout:
 #   python -m engine.wsplang programs/canonical/00_offline_smoke.wspl --check
 #   -> [PASS], exit 0.
+#   python -m engine.wsplang programs/canonical/00_offline_smoke.wspl --dry-run
+#   -> DRY RUN, exit 0 (torch required).
 # See tests/test_wsplang_canonical.py and WSP-Lang.md "Reproducibilidad canónica".
 experiment canonical_offline_smoke:
 objective: prove parser, budgets and feasibility check work in a clean checkout without local artefacts

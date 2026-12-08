@@ -10,16 +10,24 @@
   that failure when the artefact is absent, and skip when a developer
   machine happens to have the artefact (then it is not a clean checkout).
 - 03 passes --check in a clean checkout (patch-stack ops only).
+- 00 also passes --dry-run, but only where torch is installed: --dry-run
+  goes through execute_plan_v4, which imports engine.wsplang_ops, which
+  imports torch at module level. The dry-run test below therefore skips
+  (following the existing skip pattern for missing local artefacts) when
+  torch is not importable in the test interpreter. --check needs no torch.
 
 These tests run the real CLI as a subprocess; they do not relax
 check_feasibility and they do not execute any step.
 """
+import importlib.util
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 
 import engine.wsplang as wsplang
+
+TORCH_AVAILABLE = importlib.util.find_spec("torch") is not None
 
 ROOT = Path(__file__).resolve().parent.parent
 CANONICAL_DIR = ROOT / "programs" / "canonical"
@@ -41,11 +49,37 @@ def run_check(program: Path) -> subprocess.CompletedProcess:
     )
 
 
+def run_dry_run(program: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-m", "engine.wsplang", str(program), "--dry-run"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+
+
 class TestCanonicalOfflineSmoke(unittest.TestCase):
     def test_00_offline_smoke_passes_check(self):
         result = run_check(CANONICAL_DIR / "00_offline_smoke.wspl")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("[PASS]", result.stdout)
+
+    @unittest.skipIf(
+        not TORCH_AVAILABLE,
+        "torch not installed in this interpreter; --dry-run needs it via "
+        "engine.wsplang_ops (see module docstring)",
+    )
+    def test_00_offline_smoke_passes_dry_run(self):
+        result = run_dry_run(CANONICAL_DIR / "00_offline_smoke.wspl")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("DRY RUN", result.stdout)
+        self.assertIn("list_patches", result.stdout)
+        self.assertIn("rollback_last", result.stdout)
+        self.assertIn("require", result.stdout)
+        # list_patches / require run, rollback_last is only simulated.
+        self.assertIn("[status: ok]", result.stdout)
+        self.assertIn("[status: simulated]", result.stdout)
 
     def test_00_uses_only_core_ops_and_no_local_artefacts(self):
         text = (CANONICAL_DIR / "00_offline_smoke.wspl").read_text(encoding="utf-8")

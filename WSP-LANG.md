@@ -1,4 +1,4 @@
-# WSP-Lang 0.9
+# WSP-Lang 1.0.0
 
 **Parser, compilador y runtime para programar el espacio de pesos.** Implementación: `engine/wsplang.py`
 (`__version__ = "1.0.0"`; CLI `python -m engine.wsplang <programa.wspl> [--check | --run]`).
@@ -37,10 +37,12 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 181 en verde y 1 saltado (182 recogidos, 106 subtests;
-   pytest 2026-12-08, 258 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
-   que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Antes decía "69 en verde", cifra
-   desactualizada: el conteo real es 182 tests recogidos.
+5. Tests del runtime: `tests/test_wsplang*.py`, 182 en verde y 1 saltado (183 recogidos, 106 subtests;
+   pytest 2026-12-08, 66 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
+   que exige `models/nanowsp/model.safetensors`, local y gitignoreado). El test nuevo de `--dry-run` de
+   `00_offline_smoke.wspl` (`tests/test_wsplang_canonical.py`) es el 183.º; en un intérprete sin torch se
+   salta en vez de fallar (ver "Reproducibilidad canónica"). Antes decía "69 en verde", cifra
+   desactualizada: el conteo real es 183 tests recogidos.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
@@ -62,6 +64,12 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
 El `[FAIL]` de 01 y 02 en checkout limpio es el guardarraíl de factibilidad funcionando, no un
 programa roto: `check_feasibility` rechaza referencias a artefactos inexistentes antes de ejecutar.
 Cubierto por `tests/test_wsplang_canonical.py` (ejecuta el CLI real como subprocess).
+
+`--dry-run` de 00: `[PASS]` (exit 0) en un venv con torch CPU 2.15.0 (2026-12-08, commit `58c7719`):
+`list_patches [ok]`, `rollback_last [simulated]`, `require [ok]`. Sin torch, `--dry-run` falla antes
+de ejecutar ningún paso con `ModuleNotFoundError: No module named 'torch'` (`execute_plan_v4`
+importa `engine.wsplang_ops`, que importa torch en el módulo; ver "Limitaciones" en el informe
+de la ronda 2). `--check` no necesita torch y pasa en ambos entornos.
 
 ## 4. Caso de uso completo: `compile_control_vector` (2026-11-11)
 
