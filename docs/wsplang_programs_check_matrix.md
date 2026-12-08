@@ -1,0 +1,134 @@
+# WSP-Lang: matriz `--check` de todos los programas
+
+Matriz verificada el 2026-12-08 sobre el commit `c066e4d`, en un checkout limpio
+(sin `hf_cache/`, sin `models/`, sin artefactos locales en `lab/runs/`), con el
+Python del sistema (3.12.3; `--check` no necesita torch). Comando por programa:
+`python -m engine.wsplang <programa> --check` (exit 0 = PASS, exit 1 = FAIL).
+
+Resumen: **94 programas (90 en `programs/*.wspl` + 4 en `programs/canonical/`)**:
+**66 PASS, 28 FAIL**.
+
+Motivo del FAIL (primer error; un programa puede acumular varios):
+
+| Motivo | Programas |
+| --- | ---: |
+| Artefacto inexistente (guardarraíl de factibilidad) | 18 |
+| Op de escritura sin `--model` safetensors explícito | 7 |
+| Modelo SafeTensors inexistente (`probe_columns`) | 1 |
+| Input de `bench_compare` inexistente | 1 |
+| Op no implementada (`poke`) | 1 |
+
+Dos programas más llevan un error de `--model` safetensors como segundo error
+(`qwen35_08b_wsplang_094_e2e.wspl` y `test_memit_experiment.wspl`): 9 programas
+en total chocan con esa regla.
+
+Un FAIL no significa un programa roto. 18 de los 28 son el guardarraíl de
+factibilidad funcionando: el programa referencia un artefacto local (modelo en
+`hf_cache/`, trazas o informes en `lab/runs/`, rutas Windows `C:\Users\Anto\...`)
+que no está en el repo y `--check` lo rechaza antes de ejecutar nada. Los 7 de
+`--model` son programas de escritura que necesitan pasarse el modelo safetensors
+por CLI. El único FAIL por op no implementada es `blog_exp5_write_mlp.wspl`
+(`poke`, ya documentado en la spec §8: no pasa el validador). Los 2 canónicos que
+fallan, 01 y 02, lo hacen por artefacto inexistente, como documenta WSP-LANG.md.
+
+| Programa | Resultado | Pasos / primer error |
+| --- | --- | --- |
+| `programs/adapter_report_pi.wspl` | PASS | steps=1 |
+| `programs/bench_band9b_a.wspl` | PASS | steps=1 |
+| `programs/bench_band9b_apply.wspl` | FAIL | artefacto inexistente para op 'bench_compare': lab/runs/bench/imported/cc_v2__dev_base.json (clausura de evidencia fallida) |
+| `programs/bench_band9b_b.wspl` | PASS | steps=1 |
+| `programs/bench_band9b_compare.wspl` | PASS | steps=3 |
+| `programs/bench_full9b_base.wspl` | PASS | steps=2 |
+| `programs/blog_exp1_reading_weights.wspl` | PASS | steps=3 |
+| `programs/blog_exp3_language_and_domains.wspl` | PASS | steps=4 |
+| `programs/blog_exp5_write_mlp.wspl` | FAIL | op 'poke' NO implementada en el runtime |
+| `programs/blog_exp7_unlearn_sycophancy.wspl` | FAIL | op 'audit' de escritura requiere --model safetensors explícito |
+| `programs/build_karpathy_nanogpt.wspl` | PASS | steps=3 |
+| `programs/cc08_vector.wspl` | FAIL | artefacto inexistente para op 'contrast_vector': lab/runs/cc08/pos.jsonl (clausura de evidencia fallida) |
+| `programs/cc_compile_repro.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc/cc.gguf (clausura de evidencia fallida) |
+| `programs/cc_compile_v2.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc/cc_v2.gguf (clausura de evidencia fallida) |
+| `programs/cc_llama_compile.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc_llama/cc_llama_scaled.gguf (clausura de evidencia fallida) |
+| `programs/cc_llama_vector.wspl` | PASS | steps=1 |
+| `programs/cc_phi_compile.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc_phi/cc_phi_x0.5.gguf (clausura de evidencia fallida) |
+| `programs/cc_phi_vector.wspl` | PASS | steps=1 |
+| `programs/cc_vector.wspl` | PASS | steps=1 |
+| `programs/cc_vector_v2.wspl` | PASS | steps=1 |
+| `programs/compare_qwen_base_to_mimo.wspl` | FAIL | artefacto inexistente para op 'architectural_drift': C:\Users\Anto\llamacpp\qwen35base\Qwen3.5_9B_Base.Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/concept27b_forensic.wspl` | PASS | steps=1 |
+| `programs/create_nanowsp.wspl` | PASS | steps=12 |
+| `programs/create_nanowsp2.wspl` | PASS | steps=13 |
+| `programs/create_nanowsp2_batch.wspl` | PASS | steps=2 |
+| `programs/decompile_roundtrip_nanogpt.wspl` | PASS | steps=2 |
+| `programs/dist9b_arms.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/dist9b_base.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/dist9b_compare.wspl` | PASS | steps=9 |
+| `programs/dist9b_compare3.wspl` | PASS | steps=7 |
+| `programs/dist9b_merged.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/dreaming_covariance_steering.wspl` | PASS | steps=4 |
+| `programs/dt_bias_compare.wspl` | PASS | steps=6 |
+| `programs/dt_bias_minus.wspl` | PASS | steps=1 |
+| `programs/dt_bias_plus.wspl` | PASS | steps=1 |
+| `programs/dt_bias_pm.wspl` | PASS | steps=1 |
+| `programs/e3_semantic_logic.wspl` | PASS | steps=4 |
+| `programs/example_semantic_areas.wspl` | PASS | steps=4 |
+| `programs/extract_huatuo.wspl` | PASS | steps=1 |
+| `programs/extract_jackod.wspl` | PASS | steps=1 |
+| `programs/extract_omnicoder.wspl` | PASS | steps=1 |
+| `programs/extract_oss_distilled.wspl` | PASS | steps=1 |
+| `programs/extract_oxcoder.wspl` | PASS | steps=1 |
+| `programs/fix_mimo_tool_loops.wspl` | FAIL | artefacto inexistente para op 'diff': C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/happy_vector.wspl` | PASS | steps=1 |
+| `programs/happy_vector_v2.wspl` | PASS | steps=1 |
+| `programs/mimo_fwp_delta_unlearn_v3.wspl` | FAIL | op 'assert_orthogonal_preservation' de escritura requiere --model safetensors explícito |
+| `programs/mimo_multilayer_reflection_envelope.wspl` | FAIL | op 'layer_envelope' de escritura requiere --model safetensors explícito |
+| `programs/mimo_spectral_leverage_v4.wspl` | FAIL | op 'spectral_audit' de escritura requiere --model safetensors explícito |
+| `programs/mimo_surgical_safetensors_v2.wspl` | FAIL | op 'audit' de escritura requiere --model safetensors explícito |
+| `programs/nanowsp_architecture.wspl` | FAIL | op 'spectral_audit' de escritura requiere --model safetensors explícito |
+| `programs/quant_build.wspl` | FAIL | artefacto inexistente para op 'quantize': hf_cache/quant/qwen9b-IQ2_XS.imatrix.gguf (clausura de evidencia fallida) |
+| `programs/quant_compare.wspl` | FAIL | op 'bench_compare' input arm= does not exist: lab/runs/quant/rank_base_q2k.json |
+| `programs/quant_dist.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/quant_rank_base_iq2xs.wspl` | PASS | steps=1 |
+| `programs/quant_rank_base_q2k.wspl` | PASS | steps=1 |
+| `programs/quant_rank_compiled_iq2xs.wspl` | PASS | steps=1 |
+| `programs/quant_rank_unsloth_ud_iq2xxs.wspl` | PASS | steps=1 |
+| `programs/quant_rank_unsloth_ud_q2kxl.wspl` | PASS | steps=1 |
+| `programs/quant_unsloth.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/qwen35_08b_wsplang_094_e2e.wspl` | FAIL | op 'probe_columns' requires an existing SafeTensors model directory: hf_cache/qwen35-08b-hf |
+| `programs/rank_base.wspl` | PASS | steps=1 |
+| `programs/rank_compare.wspl` | PASS | steps=11 |
+| `programs/rank_compare2.wspl` | PASS | steps=4 |
+| `programs/rank_compare_he.wspl` | PASS | steps=6 |
+| `programs/rank_compiled.wspl` | PASS | steps=1 |
+| `programs/rank_jack05.wspl` | PASS | steps=1 |
+| `programs/rank_jack05_vec10.wspl` | PASS | steps=1 |
+| `programs/rank_jackfull.wspl` | PASS | steps=1 |
+| `programs/rank_llama.wspl` | PASS | steps=1 |
+| `programs/rank_mimo.wspl` | PASS | steps=1 |
+| `programs/rank_phi.wspl` | PASS | steps=1 |
+| `programs/rank_twil.wspl` | PASS | steps=1 |
+| `programs/rank_vec05.wspl` | PASS | steps=1 |
+| `programs/rank_vec07.wspl` | PASS | steps=1 |
+| `programs/sensenova_report.wspl` | PASS | steps=1 |
+| `programs/skill2_compile.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/skill2/skill2_scaled.gguf (clausura de evidencia fallida) |
+| `programs/skill2_vector.wspl` | PASS | steps=1 |
+| `programs/synthesize_nanogpt_ngram.wspl` | PASS | steps=1 |
+| `programs/taskvec_mult.wspl` | PASS | steps=4 |
+| `programs/ternary_cc9b.wspl` | PASS | steps=4 |
+| `programs/ternary_exp8.wspl` | PASS | steps=4 |
+| `programs/ternary_nanowsp_demo.wspl` | PASS | steps=2 |
+| `programs/test_memit_experiment.wspl` | FAIL | op 'memit_imprint' de escritura requiere --model safetensors explicito (no GGUF). |
+| `programs/train_nanogpt_shakespeare_char.wspl` | PASS | steps=1 |
+| `programs/transfer_mimo_to_tinyllama.wspl` | FAIL | op 'cross_project' de escritura requiere --model safetensors explícito |
+| `programs/transplant_jackrong_math.wspl` | PASS | steps=1 |
+| `programs/transplant_leo_math.wspl` | PASS | steps=1 |
+| `programs/turbo27b_report.wspl` | PASS | steps=1 |
+| `programs/verify_mit_loop_suppression.wspl` | PASS | steps=3 |
+| `programs/canonical/00_offline_smoke.wspl` | PASS | steps=3 |
+| `programs/canonical/01_control_vector_compile.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc/cc_v2.gguf (clausura de evidencia fallida) |
+| `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | FAIL | artefacto inexistente para op 'compile_knowledge': lab/probes/nullspace_k2w/spec_example.json (clausura de evidencia fallida) |
+| `programs/canonical/03_sealed_evaluation_and_rollback.wspl` | PASS | steps=2 |
+
+Para regenerar esta matriz, ejecuta el barrido sobre los 94 programas y compara
+con esta tabla; `tests/test_wsplang_canonical.py` cubre el caso canónico (00 y 03
+pasan, 01 y 02 fallan por artefacto inexistente) y `tests/test_wsplang_check_matrix.py`
+verifica que esta tabla lista todos los programas y que sus cuentas cuadran.

@@ -33,6 +33,23 @@ class TestSpec(unittest.TestCase):
         steps = set(re.findall(r"^\s*step ([a-z_\-]+)", SPEC, re.M))
         self.assertFalse(steps - w.IMPLEMENTED_OPS, sorted(steps - w.IMPLEMENTED_OPS))
 
+    def test_section_9_plan_example_matches_engine(self):
+        # The §9 example must be the real plan_run() output for
+        # programs/example_semantic_areas.wspl, not a 2026-11-03 extract:
+        # the old example showed a "plan.ops" key that never existed in
+        # 1.0.0 and only 2 of the 4 steps.
+        section9 = SPEC.split("## 9.")[1]
+        m = re.search(r"```json\n(.*?)\n```", section9, re.S)
+        self.assertIsNotNone(m, "§9 must contain a json example block")
+        import json
+        example = json.loads(m.group(1))
+        text = (ROOT / "programs" / "example_semantic_areas.wspl").read_text(encoding="utf-8")
+        prog = w.parse_args_lines(text)
+        steps, errs = w.validate(prog)
+        self.assertEqual(errs, [])
+        self.assertEqual(example, w.plan_run(prog, steps))
+        self.assertNotIn("ops", example)
+
 
 if __name__ == "__main__":
     unittest.main()

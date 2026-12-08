@@ -530,52 +530,84 @@ validator (its `poke` steps are rejected) and is no longer shown.
 
 ## 9. Manifest & Fingerprint Schema
 
-Execution of any WSP-Lang program automatically generates a cryptographically fingerprinted JSON manifest stored in `challenges/wsplang/<experiment_id>.manifest.json`:
+Execution of any WSP-Lang program generates a JSON manifest stored in
+`challenges/wsplang/<experiment_id>.manifest.json`. The manifest is written
+only when `--run` executes; `--check`, `--plan` and `--dry-run` never write
+it (the `--run` manifest and the session-patches directory are gitignored;
+see `tests/test_wsplang_gitignore.py`).
+
+The manifest fields are (see `main()` in `engine/wsplang.py`):
+`wsplang_version`, `theoretical_framework`, `programa`, `archivo`,
+`steps_count`, `steps`, `plan`, `errors`, `validated`, `ts`, plus `ejecucion`
+and `compute_summary` once steps have executed. `steps` are the validated
+steps (`sec`, `expr`, `op`, `args`); `plan` is the `plan_run()` output below.
+There is no fingerprint/hash field in the manifest in 1.0.0.
+
+Verified `plan_run()` output for `programs/example_semantic_areas.wspl`
+(1.0.0, commit `c066e4d`;
+`python -m engine.wsplang programs/example_semantic_areas.wspl --plan`):
 
 ```json
 {
-  "programa": "inspect_semantic_areas",
-  "archivo": "programs/example_semantic_areas.wspl",
-  "steps_count": 4,
-  "steps": [
-    {"sec": "steps", "cmd": "step", "op": "semantic_map", "args": "top=3"},
-    {"sec": "steps", "cmd": "step", "op": "peek", "args": "blk.19.attn_output.weight row=100 col=200 top=3"}
-  ],
-  "plan": {
-    "secciones": {"steps": 4},
-    "ops": {"mode": "comprehensive", "target": "math_logic"}
+  "wsplang_version": "1.0.0",
+  "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+  "secciones": {
+    "steps": 4
   },
-  "errors": [],
-  "validated": true,
-  "ts": "2026-11-03T21:30:50",
-  "ejecucion": [
+  "pasos": [
+    {
+      "op": "semantic_map",
+      "args": "top=3"
+    },
     {
       "op": "peek",
-      "args": "blk.19.attn_output.weight row=100 col=200 top=3",
-      "status": "ok",
-      "result": {
-        "tensor": "blk.19.attn_output.weight",
-        "semantic_areas": {
-          "dominant": {"area": "math_logic", "label": "Math & Logic", "score": 0.0275},
-          "top_areas": [
-            {"area": "math_logic", "label": "Math & Logic", "score": 0.0275},
-            {"area": "time_sequence", "label": "Time & Sequence", "score": 0.0149},
-            {"area": "social_power", "label": "Social & Power", "score": 0.0098}
-          ]
-        }
-      }
+      "args": "blk.19.attn_output.weight row=100 col=200 top=3"
+    },
+    {
+      "op": "peek",
+      "args": "blk.19.ffn_down.weight row=100 col=500 top=3"
+    },
+    {
+      "op": "peek",
+      "args": "blk.0.ssm_out.weight row=100 col=200 top=3"
     }
-  ]
+  ],
+  "pasos_mapeo": {
+    "semantic_map": "wsp semantic-map (differential centroids)",
+    "peek": "wsp peek (tensor anatomy and concept projection)"
+  },
+  "budgets": {
+    "max_modified_weights": null,
+    "target_parameter_fraction": null,
+    "max_delta_norm": null,
+    "allow_write": false,
+    "allow_training": false,
+    "allow_stubs": false,
+    "forbid_stubs": false,
+    "unlock_tensors": []
+  },
+  "failure_policy": "stop",
+  "mapeo": {}
 }
 ```
 
-Nota (1.0.0): `plan["secciones"]` solo cuenta la sección `steps`. Desde la corrección del
-conteo de `validate()` (ronda 3), las líneas `clave = valor` de otras secciones (`budgets:`,
-`semantic_areas:`, …) ya no se cuentan como pasos, así que el ejemplo anterior —que
-mostraba `"semantic_areas": 2`— quedó desactualizado y se corrigió a `{"steps": 4}`.
-Nada en el código ni en los tests lee `plan["secciones"]`; es solo informativo.
+Notas (1.0.0):
 
----
+- `plan` has no `ops` key: its keys are `wsplang_version`,
+  `theoretical_framework`, `secciones`, `pasos`, `pasos_mapeo`, `budgets`,
+  `failure_policy`, `mapeo`. The 2026-11-03 example showed
+  `"plan": {"ops": {"mode": "comprehensive", "target": "math_logic"}}`; that
+  key never existed in 1.0.0, and the `semantic_areas` values it echoed are
+  metadata of the program, not a plan field.
+- `plan["secciones"]` only counts the `steps` section. Since the `validate()`
+  counting fix (round 3), `clave = valor` lines of other sections (`budgets:`,
+  `semantic_areas:`, ...) are no longer counted as steps. Nothing in the code
+  or in the tests reads `plan["secciones"]`; it is only informative.
+- `ejecucion` is not part of the plan: it only appears in the manifest after
+  `--run`, with the real per-step results. The 2026-11-03 example showed `peek`
+  results with semantic-area scores; those scores need the model and are not
+  reproducible in a clean checkout, so they were removed instead of being kept
+  as if they were current output.
 
 ## 10. Summary & Roadmap
 
