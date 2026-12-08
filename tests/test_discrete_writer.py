@@ -57,12 +57,18 @@ class ThresholdTest(unittest.TestCase):
         d0, chosen0, info0 = dw.discrete_row_threshold(w, t, lam=0.0)
         gain = dw.gains(w, t)                                             # t^2 - min_m (d_m - t)^2 per entry
         self.assertEqual(info0["changed"], int((gain > 0).sum()))
-        # each chosen move lowers the per-entry loss, and no better move exists
+        # each chosen move lowers the per-entry loss, and no better move exists.
+        # Compare in float64: the solver's costs are float64, and the 1e-12
+        # tolerance is below the float32 ulp (~3.6e-12) at this magnitude, so
+        # a float32 recomputation can spuriously exceed it by ~3e-13 of
+        # rounding noise (the chosen move is the exact float64 argmin).
         m = dw.moves(w) - w
         for j in range(256):
             if chosen0[j]:
-                self.assertLess((d0[j] - t[j]) ** 2, t[j] ** 2)
-                self.assertLessEqual((d0[j] - t[j]) ** 2, ((m[:, j] - t[j]) ** 2).min() + 1e-12)
+                cj = np.float64(d0[j]) - np.float64(t[j])
+                mj = m[:, j].astype(np.float64) - np.float64(t[j])
+                self.assertLess(cj ** 2, np.float64(t[j]) ** 2)
+                self.assertLessEqual(cj ** 2, (mj ** 2).min() + 1e-12)
 
     def test_lambda_for_fraction_hits_the_requested_share(self):
         rng = np.random.default_rng(2)

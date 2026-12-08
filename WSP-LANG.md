@@ -69,12 +69,34 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    (`tests/test_wsplang_canonical.py`: la puerta de 01 fijada — un fichero vacío en
    `hf_cache/cc/cc_v2.gguf` ya da `[PASS]`, Steps: 1, y el modelo y la base GGUF no sustituyen
    al vector) son los 226.º-227.º; el recuento queda en 226 en verde y 1 saltado. En un intérprete sin torch los de `--dry-run`/`--run` se saltan en vez de fallar (ver "Reproducibilidad canónica"). Antes decía "69 en verde", cifra
-   desactualizada: el conteo real es 215 tests recogidos.
+   desactualizada: el conteo real es 215 tests recogidos. Los de la ronda 16
+   (`tests/test_wsplang_full_suite.py`: `transformers` importable y versión >= 5,
+   la precondición que bloqueaba correr la suite entera — `requirements.txt` ya
+   pedía `transformers>=5.0` pero el venv no lo tenía) son el 228.º; el recuento
+   queda en 227 en verde y 1 saltado.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
    (results §43.13). El veredicto devuelve `no_change` cuando el "fine-tune" es la base (Δ = 0), como OmniCoder-9B y
    OxCoder-9B en el hub.
+7. Suite completa del repo (ronda 16, 2026-12-08): `pytest tests/` en el venv con torch CPU 2.15.0
+   y `transformers` 5.27.0 (instalado en la ronda; `requirements.txt` ya lo pedía, el venv no lo
+   tenía, y por eso `tests/test_blind_self_repair.py` fallaba en colección). Primera pasada:
+   1417 recogidos, 1388 en verde, 27 saltados, 2 fallos, 311 subtests, 777 s. Los 2 fallos:
+   `tests/test_discrete_writer.py` (la tolerancia 1e-12 de la aserción estaba por debajo del
+   ulp float32, ~3,6e-12, a esa magnitud; el movimiento elegido es el argmin exacto en float64,
+   así que la aserción ahora compara en float64 — el test, no el solver) y
+   `tests/test_record_v6.py` (el clon local era superficial, 15 commits, y el commit de
+   pre-registro `6ba876c` no estaba en el historial; existe en GitHub y el test pasa con el
+   historial completo, `git fetch --unshallow`). Tras ambos arreglos, repetición:
+   **1417 recogidos, 1390 en verde, 27 saltados, 0 fallos, 311 subtests, 625 s**.
+   Los 27 saltados son todos de entorno: 14 piden `hf_cache/qwen35-08b-hf`, 3 ficheros reales
+   de Qwen3.5-9B, 2 el checkpoint nanowsp3, 1 el tokenizador de Qwen3.5-9B, 1 CUDA, 1 la traza
+   de fine-tune, 1 ifeval, 1 triviaqa, 1 ficheros de datos, 1 el tokenizador Llama y 1
+   `models/nanowsp/model.safetensors` (el saltado de WSP-Lang). Quedan 6 avisos
+   `FutureWarning` de `transformers` 5.27.0 (`past_key_values` obsoleto en `Qwen2`/`Qwen3.5`),
+   preexistentes, sin fallo. En un clon superficial la prueba de procedencia de v6 seguirá
+   fallando hasta traer el historial completo.
 
 ### Reproducibilidad canónica
 
