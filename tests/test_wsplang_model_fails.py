@@ -5,13 +5,17 @@ Round 13 reproduced all 9 programs that hit the write-op --model gate
 `qwen35_08b_wsplang_094_e2e` with it as a second error) with and without
 `--model` to an empty SafeTensors directory, and classified each one:
 
-- **Pass with --model (7):** the 6 that already passed in round 6, plus
-  `nanowsp_architecture`, whose only remaining blocker was the key file
-  `data/nanowsp_key.npz` — deterministic output of
-  `scripts/make_nanowsp_key.py` (numpy, seed 42), versioned in round 13,
-  so the program now passes `--check --model <dir>` in a clean checkout
-  (Steps: 5). Without --model it still FAILs in the matrix: the --model
-  gate is by design, not a missing artefact.
+- **Pass with --model in a clean checkout (6):** the 6 that already
+  passed in round 6. `nanowsp_architecture` would be the 7th, but its
+  only remaining blocker — the key file `data/nanowsp_key.npz` —
+  is deterministic output of `scripts/make_nanowsp_key.py` (numpy,
+  seed 42) yet still NOT versioned: round 13 generated it locally and
+  it never reached `main` (the GitHub connector rejects binary files),
+  so in a clean checkout the program FAILs naming the key (corrected
+  in round 17, when the matrix wrongly claimed it versioned). Where
+  the key exists it passes `--check --model <dir>` (Steps: 5).
+  Without --model it still FAILs in the matrix: the --model gate is
+  by design, not a missing artefact.
 - **Still FAIL with --model (2):** `test_memit_experiment` (its `diff`
   needs `models/nanowsp/model_baseline.safetensors`, a model binary the
   repo's own .gitignore forbids versioning) and
@@ -23,7 +27,9 @@ No torch is needed: --check runs in a subprocess with the system python.
 """
 import hashlib
 import importlib.util
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,21 +40,28 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "regenerate_check_matrix.py"
 MATRIX = ROOT / "docs" / "wsplang_programs_check_matrix.md"
 
-# (program, steps) that pass --check with --model to an empty directory.
+# (program, steps) that pass --check with --model to an empty directory
+# in a clean checkout. nanowsp_architecture is NOT in this list: it needs
+# data/nanowsp_key.npz, which is still not versioned (round 17).
 PASS_WITH_MODEL = [
     ("programs/blog_exp7_unlearn_sycophancy.wspl", 3),
     ("programs/mimo_fwp_delta_unlearn_v3.wspl", 4),
     ("programs/mimo_multilayer_reflection_envelope.wspl", 1),
     ("programs/mimo_spectral_leverage_v4.wspl", 4),
     ("programs/mimo_surgical_safetensors_v2.wspl", 3),
-    ("programs/nanowsp_architecture.wspl", 5),
     ("programs/transfer_mimo_to_tinyllama.wspl", 1),
 ]
 
-# The 8 programs whose FIRST --check error is the --model gate.
+# The 8 programs whose FIRST --check error is the --model gate: the 6
+# that pass with --model in a clean checkout, plus nanowsp_architecture
+# (gate first, key second — it still FAILs on the gate without --model)
+# and test_memit_experiment (gate first, baseline second).
 EXPECTED_MODEL_PROGRAMS = {
     program for program, _ in PASS_WITH_MODEL
-} | {"programs/test_memit_experiment.wspl"}
+} | {
+    "programs/nanowsp_architecture.wspl",
+    "programs/test_memit_experiment.wspl",
+}
 
 MODEL_GATE = "requiere --model safetensors explicito (no GGUF)"
 
@@ -97,10 +110,11 @@ class TestModelFailsAudited(unittest.TestCase):
             MATRIX.read_text(encoding="utf-8"),
         )
 
-    def test_seven_pass_check_with_model(self):
-        """Round 13: 7 of the 9 pass --check with --model to an empty
-        SafeTensors directory (6 since round 6, plus nanowsp_architecture
-        once its key file was versioned)."""
+    def test_six_pass_check_with_model(self):
+        """Round 17 (corrects round 13): 6 of the 9 pass --check with
+        --model to an empty SafeTensors directory in a clean checkout.
+        nanowsp_architecture is the 7th only where its key file exists;
+        it is not in PASS_WITH_MODEL because the key is not versioned."""
         with tempfile.TemporaryDirectory() as d:
             for program, steps in PASS_WITH_MODEL:
                 proc = _check(program, Path(d))
@@ -113,11 +127,87 @@ class TestModelFailsAudited(unittest.TestCase):
                     f"{program} must still have {steps} steps",
                 )
 
-    def test_nanowsp_key_is_versioned_and_deterministic(self):
-        """Round 13: the key is in the repo and is byte-identical to what
-        scripts/make_nanowsp_key.py generates (numpy, seed 42)."""
+    def _isolated_nanowsp_copy(self, tmp_path):
+        """Throwaway copy (engine/ + the program) that becomes ROOT, so
+        --check resolves data/nanowsp_key.npz inside the copy, never
+        against the real checkout (mirrors test_wsplang_canonical.py)."""
+        shutil.copytree(
+            ROOT / "engine", tmp_path / "engine",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
+        program_dir = tmp_path / "programs"
+        program_dir.mkdir()
+        program = program_dir / "nanowsp_architecture.wspl"
+        shutil.copyfile(
+            ROOT / "programs" / "nanowsp_architecture.wspl", program
+        )
+        return program
+
+    def _check_in_copy(self, tmp_path, program):
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(tmp_path)
+        with tempfile.TemporaryDirectory() as d:
+            return subprocess.run(
+                [sys.executable, "-m", "engine.wsplang", str(program),
+                 "--check", "--model", d],
+                cwd=tmp_path, env=env,
+                capture_output=True, text=True, timeout=120,
+            )
+
+    def test_nanowsp_fails_with_model_without_key(self):
+        """Round 17: in a clean checkout (no key file) the --model gate
+        opens but --check FAILs naming data/nanowsp_key.npz — the only
+        blocker, and the reason the matrix counts 6, not 7, passers."""
+        with tempfile.TemporaryDirectory(
+            prefix="wsplang-nanowsp-nokey-"
+        ) as tmp:
+            tmp_path = Path(tmp)
+            program = self._isolated_nanowsp_copy(tmp_path)
+            proc = self._check_in_copy(tmp_path, program)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertNotIn(MODEL_GATE, proc.stdout)
+        self.assertIn("data/nanowsp_key.npz", proc.stdout)
+        self.assertIn("[FAIL] 2 validation error(s) found:", proc.stdout)
+
+    def test_nanowsp_passes_with_model_once_key_generated(self):
+        """Round 17: the same isolated copy passes --check --model once
+        the key is generated into it — the key, not the program, is the
+        blocker, and generating it is deterministic."""
+        with tempfile.TemporaryDirectory(
+            prefix="wsplang-nanowsp-key-"
+        ) as tmp:
+            tmp_path = Path(tmp)
+            program = self._isolated_nanowsp_copy(tmp_path)
+            key = tmp_path / "data" / "nanowsp_key.npz"
+            key.parent.mkdir(parents=True)
+            proc = subprocess.run(
+                [sys.executable,
+                 str(ROOT / "scripts" / "make_nanowsp_key.py"),
+                 "--out", str(key)],
+                cwd=ROOT, capture_output=True, text=True, timeout=120,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            proc = self._check_in_copy(tmp_path, program)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("[PASS]", proc.stdout)
+        self.assertIn("Steps: 5", proc.stdout)
+
+    def test_nanowsp_key_pending_but_deterministic(self):
+        """Round 17 (corrects round 13): the key is deterministic but
+        NOT versioned — `git ls-files` does not list it, so the matrix
+        must not claim it does. It is meant to be versioned (not
+        gitignored), and re-running make_nanowsp_key.py reproduces it
+        byte for byte."""
         key = ROOT / "data" / "nanowsp_key.npz"
-        self.assertTrue(key.is_file(), "data/nanowsp_key.npz must be in the repo")
+        proc = subprocess.run(
+            ["git", "ls-files", "data/nanowsp_key.npz"],
+            cwd=ROOT, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(
+            proc.stdout.strip(), "",
+            "data/nanowsp_key.npz must not be listed by git ls-files "
+            "until it is really committed",
+        )
         # Versionable, not ignored: `git ls-files` only lists it once it
         # is committed, so check the ignore rules instead — the file must
         # not match any of them (unlike *.safetensors under models/).
@@ -130,18 +220,32 @@ class TestModelFailsAudited(unittest.TestCase):
             "the key must not be gitignored (it is meant to be versioned)",
         )
         with tempfile.TemporaryDirectory() as d:
-            out = Path(d) / "key.npz"
-            proc = subprocess.run(
-                [sys.executable, str(ROOT / "scripts" / "make_nanowsp_key.py"),
-                 "--out", str(out)],
-                cwd=ROOT, capture_output=True, text=True, timeout=120,
-            )
-            self.assertEqual(proc.returncode, 0, proc.stderr)
+            digests = []
+            for name in ("a.npz", "b.npz"):
+                out = Path(d) / name
+                proc = subprocess.run(
+                    [sys.executable,
+                     str(ROOT / "scripts" / "make_nanowsp_key.py"),
+                     "--out", str(out)],
+                    cwd=ROOT, capture_output=True, text=True, timeout=120,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                digests.append(hashlib.sha256(out.read_bytes()).hexdigest())
             self.assertEqual(
-                hashlib.sha256(out.read_bytes()).hexdigest(),
-                hashlib.sha256(key.read_bytes()).hexdigest(),
-                "re-running make_nanowsp_key.py must reproduce the key byte for byte",
+                digests[0], digests[1],
+                "two runs of make_nanowsp_key.py must agree byte for byte",
             )
+            self.assertEqual(
+                digests[0],
+                "a474b2a5b9e003db79418ad9671b4b1c620af76a1a04c07ad2eae09a1ba62c49",
+                "the deterministic key digest must stay the published one",
+            )
+            if key.is_file():
+                self.assertEqual(
+                    hashlib.sha256(key.read_bytes()).hexdigest(),
+                    digests[0],
+                    "the local key must match a fresh deterministic run",
+                )
 
     def test_test_memit_still_fails_with_model_on_the_baseline_only(self):
         """The --model gate opens, but the diff baseline is a model binary
@@ -198,13 +302,17 @@ class TestModelFailsAudited(unittest.TestCase):
             text,
         )
         for marker in (
-            "7 de los 9 programas",
-            "nanowsp_architecture.wspl` | PASS, steps=5",
+            "6 de los 9 programas",
+            "nanowsp_architecture.wspl` | PASS, steps=5, solo con la clave presente",
+            "NO está versionada",
             "data/nanowsp_key.npz",
             "models/nanowsp/model_baseline.safetensors",
             "70 PASS, 24 FAIL",
         ):
             self.assertIn(marker, text)
+        self.assertNotIn(
+            "la clave `data/nanowsp_key.npz` está versionada", text
+        )
 
     def test_render_includes_model_section(self):
         """The section lives in the regenerator template, not just the doc."""
@@ -230,8 +338,11 @@ class TestModelFailsAudited(unittest.TestCase):
             "## Programas que fallan por falta de `--model`: cómo ejecutarlos",
             text,
         )
-        self.assertIn("7 de los 9 programas", text)
+        self.assertIn("6 de los 9 programas", text)
         self.assertIn("data/nanowsp_key.npz", text)
+        self.assertNotIn(
+            "la clave `data/nanowsp_key.npz` está versionada", text
+        )
 
 
 if __name__ == "__main__":

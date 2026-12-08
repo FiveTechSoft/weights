@@ -1,6 +1,6 @@
 # WSP-Lang: matriz `--check` de todos los programas
 
-Matriz verificada el 2026-12-08 sobre el commit `7100386`, en un checkout limpio
+Matriz verificada el 2026-12-08 sobre el commit `ddff0c5`, en un checkout limpio
 (sin `hf_cache/`, sin `models/`, sin artefactos locales en `lab/runs/`), con el
 Python del sistema (3.12.3; `--check` no necesita torch). Comando por programa:
 `python -m engine.wsplang <programa> --check` (exit 0 = PASS, exit 1 = FAIL).
@@ -44,7 +44,9 @@ $ python -m engine.wsplang programs/blog_exp7_unlearn_sycophancy.wspl --check
 ```
 
 Con `--model <dir>` apuntando a un directorio SafeTensors, la puerta
-`--model` se abre y 7 de los 9 programas que chocan con ella pasan `--check`:
+`--model` se abre y 6 de los 9 programas que chocan con ella pasan `--check`
+en un checkout limpio; el séptimo, `nanowsp_architecture`, solo pasa donde la
+clave `data/nanowsp_key.npz` existe (ver abajo):
 
 ```
 $ mkdir -p /tmp/empty-model
@@ -61,7 +63,7 @@ $ python -m engine.wsplang programs/blog_exp7_unlearn_sycophancy.wspl --check --
 | `programs/mimo_spectral_leverage_v4.wspl` | PASS, steps=4 |
 | `programs/mimo_surgical_safetensors_v2.wspl` | PASS, steps=3 |
 | `programs/transfer_mimo_to_tinyllama.wspl` | PASS, steps=1 |
-| `programs/nanowsp_architecture.wspl` | PASS, steps=5 |
+| `programs/nanowsp_architecture.wspl` | PASS, steps=5, solo con la clave presente (pendiente de versionar; en checkout limpio FAIL por `data/nanowsp_key.npz` inexistente) |
 | `programs/test_memit_experiment.wspl` | Sigue FAIL: artefacto `models/nanowsp/model_baseline.safetensors` inexistente |
 | `programs/qwen35_08b_wsplang_094_e2e.wspl` | Sigue FAIL: el `model=` del paso prevalece sobre el `--model` de la CLI y apunta a `hf_cache/qwen35-08b-hf`, inexistente |
 
@@ -70,10 +72,15 @@ programa correría (`--check` no ejecuta nada; `--run` necesitaría los tensores
 reales). Y `--model` apuntando a una ruta inexistente no sirve: el error cambia
 a `backend detectado='unknown'`, no a PASS.
 
-Desde la ronda 13 la clave `data/nanowsp_key.npz` está versionada en el repo:
-es la salida determinista de `scripts/make_nanowsp_key.py` (numpy, semilla 42;
-512 bytes, SHA-256 `a474b2a5…`), así que `nanowsp_architecture` es el séptimo
-programa que pasa `--check --model <dir>` en un checkout limpio. Sin
+La clave `data/nanowsp_key.npz` es la salida determinista de
+`scripts/make_nanowsp_key.py` (numpy, semilla 42; 512 bytes, SHA-256
+`a474b2a5…`), pero NO está versionada en el repo: la ronda 13 la generó en
+local y nunca llegó a `main` (el conector de GitHub rechaza ficheros binarios
+y la subida por la web quedó cerrada sin completarse; verificado 2026-12-08:
+`get_file_contents` en `main` no la encuentra y `git ls-files` no la lista).
+Hasta que aterrice desde el checkout del autor, `nanowsp_architecture` es el
+séptimo programa que pasaría `--check --model <dir>`, pero en un checkout
+limpio sigue FAIL por la clave inexistente (2 errores que la nombran). Sin
 `--model` sigue FAIL en la matriz: la puerta `--model` es por diseño, no un
 artefacto ausente. El otro resto, `test_memit_experiment`, no se puede
 versionar: su `base=` es un `.safetensors` bajo `models/`, y el `.gitignore`
@@ -176,9 +183,10 @@ y desde la ronda 11 esas 5 salidas están versionadas en el repo (salida
 determinista del backfill; re-correrlo en un checkout limpio las regenera
 byte a byte), así que el programa ya pasa `--check`. Desde la ronda 12 los
 dos programas de la antigua clase D también pasan `--check` (ver arriba),
-y desde la ronda 13 la clave `data/nanowsp_key.npz` también está versionada
-(ver la sección de `--model`), así que `nanowsp_architecture` pasa
-`--check --model <dir>` en checkout limpio. Sin `--model` ese programa sigue
+y la clave `data/nanowsp_key.npz` sigue pendiente de versionar desde la
+ronda 13 (ver la sección de `--model`): `nanowsp_architecture` pasaría
+`--check --model <dir>` cuando la clave esté en el repo, pero en checkout
+limpio sigue FAIL por la clave inexistente. Sin `--model` ese programa sigue
 FAIL en la matriz por la puerta, que es por diseño. Desde la ronda 14 la spec de
 ejemplo `lab/probes/nullspace_k2w/spec_example.json` también está versionada
 (2 hechos ficticios, schema en `engine/nullspace_write.py`), así que el

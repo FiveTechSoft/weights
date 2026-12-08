@@ -37,8 +37,8 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 226 en verde y 1 saltado (227 recogidos, 110 subtests;
-   pytest 2026-12-08, 244 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 227 en verde y 1 saltado (228 recogidos, 110 subtests;
+   pytest 2026-12-08, 904 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
@@ -58,8 +58,10 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    Windows, los dos programas de la antigua clase D omiten `base=` y pasan `--check` con las rutas por
    defecto del runtime) no añaden tests nuevos: el recuento sigue en 214 en verde y 1 saltado;
    los de la ronda 13 (`tests/test_wsplang_model_fails.py`: los 8 FAILs por `--model` auditados uno
-   por uno — 7 pasan `--check` con `--model` a un directorio vacío, la clave `data/nanowsp_key.npz`
-   versionada y determinista, `test_memit_experiment` bloqueado por el baseline `.safetensors`
+   por uno — 6 pasan `--check` con `--model` a un directorio vacío en checkout limpio; el séptimo,
+   `nanowsp_architecture`, solo donde la clave `data/nanowsp_key.npz` existe — determinista, pero
+   pendiente de versionar desde la ronda 13, no versionada como afirmaba la matriz hasta la
+   ronda 17 —, `test_memit_experiment` bloqueado por el baseline `.safetensors`
    gitignoreado, y el `model=` de qwen35 e2e que prevalece sobre la CLI) son los 216.º-223.º; el
    recuento queda en 222 en verde y 1 saltado. Los de la ronda 14
    (`tests/test_wsplang_canonical.py` y `tests/test_wsplang_artefact_fails.py`: la spec de ejemplo
@@ -68,12 +70,18 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    224.º-225.º; el recuento queda en 224 en verde y 1 saltado. Los de la ronda 15
    (`tests/test_wsplang_canonical.py`: la puerta de 01 fijada — un fichero vacío en
    `hf_cache/cc/cc_v2.gguf` ya da `[PASS]`, Steps: 1, y el modelo y la base GGUF no sustituyen
-   al vector) son los 226.º-227.º; el recuento queda en 226 en verde y 1 saltado. En un intérprete sin torch los de `--dry-run`/`--run` se saltan en vez de fallar (ver "Reproducibilidad canónica"). Antes decía "69 en verde", cifra
-   desactualizada: el conteo real es 215 tests recogidos. Los de la ronda 16
+   al vector) son los 226.º-227.º; el recuento queda en 226 en verde y 1 saltado. En un intérprete sin torch los de `--dry-run`/`--run` se saltan en vez de fallar (ver "Reproducibilidad canónica"). Los de la ronda 16
    (`tests/test_wsplang_full_suite.py`: `transformers` importable y versión >= 5,
    la precondición que bloqueaba correr la suite entera — `requirements.txt` ya
    pedía `transformers>=5.0` pero el venv no lo tenía) son el 228.º; el recuento
-   queda en 227 en verde y 1 saltado.
+   queda en 227 en verde y 1 saltado. Los de la ronda 17
+   (`tests/test_wsplang_model_fails.py`: auditoría de exactitud de la matriz —
+   la clave `data/nanowsp_key.npz` NO estaba versionada pese a afirmarlo la
+   matriz, su plantilla y la cabecera de `nanowsp_architecture`, así que en
+   checkout limpio solo 6 de los 9 pasan `--check` con `--model`; también se
+   corrigieron el recuento de cabecera de este punto y una frase obsoleta de
+   "215 tests recogidos") son los 229.º-230.º; el recuento queda en 229 en
+   verde y 1 saltado.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
