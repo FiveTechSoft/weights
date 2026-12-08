@@ -37,14 +37,16 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 192 en verde y 1 saltado (193 recogidos, 111 subtests;
-   pytest 2026-12-08, 59 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 195 en verde y 1 saltado (196 recogidos, 111 subtests;
+   pytest 2026-12-08, 70 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
-   `plan_run()`) son los 191.º-193.º; en un
+   `plan_run()`) son los 191.º-193.º; los de la ronda 7
+   (`tests/test_wsplang_regenerate_matrix.py`: el script regenera la matriz con 94 programas, 66 PASS,
+   28 FAIL, y los conteos de motivos 17 artefacto / 8 `--model`) son los 194.º-196.º; en un
    intérprete sin torch los de `--dry-run`/`--run` se saltan en vez de fallar (ver "Reproducibilidad canónica"). Antes decía "69 en verde", cifra
-   desactualizada: el conteo real es 193 tests recogidos.
+   desactualizada: el conteo real es 196 tests recogidos.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
