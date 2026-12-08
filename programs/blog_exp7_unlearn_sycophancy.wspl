@@ -1,3 +1,4 @@
+# --check exige --model <dir> SafeTensors: programa de escritura (ver docs/wsplang_programs_check_matrix.md).
 experiment blog_exp7_unlearn_sycophancy:
 
     theoretical_foundation:

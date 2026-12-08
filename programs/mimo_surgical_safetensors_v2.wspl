@@ -1,3 +1,4 @@
+# --check exige --model <dir> SafeTensors: programa de escritura (ver docs/wsplang_programs_check_matrix.md).
 experiment mimo_surgical_safetensors_v2:
 
     model:

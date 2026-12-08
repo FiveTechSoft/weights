@@ -1,3 +1,4 @@
+# --check exige --model <dir> SafeTensors: programa de escritura (ver docs/wsplang_programs_check_matrix.md).
 experiment mimo_spectral_perturbation_v4:
 theoretical_foundation: Matrix Perturbation Theory (Weyl, Davis-Kahan) & RandNLA Leverage Scores
 model: XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B

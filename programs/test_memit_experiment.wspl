@@ -2,6 +2,11 @@
 # WSP-Lang MEMIT Covariance-Regularized Memory Synthesis Experiment
 # Model: NanoWSP (2 Layers, d=64, d_ff=128, Vocab=64)
 # Objective: Verify closed-form MEMIT weight editing on Layer 1 MLP
+# Requisitos para --check: --model <dir> SafeTensors (paso de escritura) y el
+# baseline models/nanowsp/model_baseline.safetensors, copia prístina del modelo
+# que crea programs/create_nanowsp.wspl. models/ está gitignoreado y el repo
+# prohíbe versionar *.safetensors, así que en un checkout limpio sigue FAIL
+# aunque se pase --model: solo queda el error del artefacto.
 # ==============================================================================
 
 experiment test_memit_imprint:

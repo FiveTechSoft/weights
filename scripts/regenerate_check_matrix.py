@@ -195,7 +195,7 @@ $ python -m engine.wsplang programs/blog_exp7_unlearn_sycophancy.wspl --check
 ```
 
 Con `--model <dir>` apuntando a un directorio SafeTensors, la puerta
-`--model` se abre y 6 de los 9 programas que chocan con ella pasan `--check`:
+`--model` se abre y 7 de los 9 programas que chocan con ella pasan `--check`:
 
 ```
 $ mkdir -p /tmp/empty-model
@@ -212,7 +212,7 @@ $ python -m engine.wsplang programs/blog_exp7_unlearn_sycophancy.wspl --check --
 | `programs/mimo_spectral_leverage_v4.wspl` | PASS, steps=4 |
 | `programs/mimo_surgical_safetensors_v2.wspl` | PASS, steps=3 |
 | `programs/transfer_mimo_to_tinyllama.wspl` | PASS, steps=1 |
-| `programs/nanowsp_architecture.wspl` | Sigue FAIL: artefacto `data/nanowsp_key.npz` inexistente |
+| `programs/nanowsp_architecture.wspl` | PASS, steps=5 |
 | `programs/test_memit_experiment.wspl` | Sigue FAIL: artefacto `models/nanowsp/model_baseline.safetensors` inexistente |
 | `programs/qwen35_08b_wsplang_094_e2e.wspl` | Sigue FAIL: el `model=` del paso prevalece sobre el `--model` de la CLI y apunta a `hf_cache/qwen35-08b-hf`, inexistente |
 
@@ -220,6 +220,15 @@ Dos avisos: un directorio vacío solo demuestra la puerta `--model`, no que el
 programa correría (`--check` no ejecuta nada; `--run` necesitaría los tensores
 reales). Y `--model` apuntando a una ruta inexistente no sirve: el error cambia
 a `backend detectado='unknown'`, no a PASS.
+
+Desde la ronda 13 la clave `data/nanowsp_key.npz` está versionada en el repo:
+es la salida determinista de `scripts/make_nanowsp_key.py` (numpy, semilla 42;
+512 bytes, SHA-256 `a474b2a5…`), así que `nanowsp_architecture` es el séptimo
+programa que pasa `--check --model <dir>` en un checkout limpio. Sin
+`--model` sigue FAIL en la matriz: la puerta `--model` es por diseño, no un
+artefacto ausente. El otro resto, `test_memit_experiment`, no se puede
+versionar: su `base=` es un `.safetensors` bajo `models/`, y el `.gitignore`
+del repo prohíbe versionar binarios de modelo (`*.safetensors`, `models/`).
 
 ## Los dos FAILs singulares `probe_columns` y `bench_compare`: artefactos ausentes, no ops rotas
 
@@ -319,7 +328,11 @@ y desde la ronda 11 esas 5 salidas están versionadas en el repo (salida
 determinista del backfill; re-correrlo en un checkout limpio las regenera
 byte a byte), así que el programa ya pasa `--check`. Desde la ronda 12 los
 dos programas de la antigua clase D también pasan `--check` (ver arriba),
-así que la matriz es 69 PASS / 25 FAIL. Los 14 restantes dependen en última
+y desde la ronda 13 la clave `data/nanowsp_key.npz` también está versionada
+(ver la sección de `--model`), así que `nanowsp_architecture` pasa
+`--check --model <dir>` en checkout limpio. La matriz sigue en
+69 PASS / 25 FAIL porque sin `--model` ese programa sigue FAIL por la
+puerta, que es por diseño. Los 14 restantes dependen en última
 instancia de un modelo local (`hf_cache/`, no versionado) o del servidor
 llama, así que en un checkout limpio siguen fallando; eso es lo esperado y
 no cambia su clasificación.

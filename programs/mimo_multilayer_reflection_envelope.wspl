@@ -6,6 +6,7 @@
 #   - Representation Engineering (Zou et al., 2023): Middle layer steering (40-75% depth)
 #   - Contrastive Activation Addition (Rimsky et al., 2023): Bell-shaped layer envelope
 #   - Directional Mediation (Arditi, Nanda et al., 2024): Continuous subspace modulation
+# --check exige --model <dir> SafeTensors: programa de escritura (ver docs/wsplang_programs_check_matrix.md).
 # ==============================================================================
 
 experiment mimo_reflection_envelope:
