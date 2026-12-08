@@ -4,6 +4,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'lab/probes/tinyllama_upgrade/semantic_routing.py'
+      - 'lab/probes/tinyllama_upgrade/semantic_routing_v2.py'
       - '.github/workflows/tinyllama-v4-semantic-routing.yml'
   workflow_dispatch:
 permissions:
@@ -24,17 +25,19 @@ jobs:
         with:
           python-version: '3.11'
       - name: Router and judge unit tests
-        run: python -m lab.probes.tinyllama_upgrade.semantic_routing --self-test
+        run: |
+          python -m lab.probes.tinyllama_upgrade.semantic_routing --self-test
+          python -m lab.probes.tinyllama_upgrade.semantic_routing_v2 --self-test
       - name: Install inference dependencies
         run: |
           pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 sentencepiece numpy==2.4.6
       - name: Run pinned public base comparison (not v3)
-        run: python -u -m lab.probes.tinyllama_upgrade.semantic_routing --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --out routing-evidence
+        run: python -u -m lab.probes.tinyllama_upgrade.semantic_routing_v2 --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --out routing-evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tinyllama-v4-routing-evidence
+          name: tinyllama-v4-routing-v2-evidence
           path: routing-evidence/
           if-no-files-found: warn
           retention-days: 30
