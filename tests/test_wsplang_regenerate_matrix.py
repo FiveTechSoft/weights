@@ -2,9 +2,10 @@
 
 The end-to-end test runs the real sweep (``--check`` only, ~1 min) against
 the repo and writes the regenerated matrix to a temp file, never into the
-repo. It asserts the sweep still finds 94 programs with 66 PASS / 28 FAIL,
-that the motive table counts the first errors as 17 artefact / 8 --model
-(the round-5 doc had said 18 / 7 while its rows were 17 / 8), and that the
+repo. It asserts the sweep still finds 94 programs with 67 PASS / 27 FAIL,
+that the motive table counts the first errors as 16 artefact / 8 --model
+(the round-5 doc had said 18 / 7 while its rows were 17 / 8; round 11
+versioned the backfill output, so bench_band9b_apply now passes), and that the
 retired ``poke`` program keeps its FAIL with the retirement note.
 
 The fast tests cover the motive classification and the rendering of a
@@ -144,12 +145,12 @@ class TestRegenerateMatrixEndToEnd(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)), "no program listed twice")
         n_pass = sum(1 for _, r in rows if r == "PASS")
         n_fail = sum(1 for _, r in rows if r == "FAIL")
-        self.assertEqual((n_pass, n_fail), (66, 28))
+        self.assertEqual((n_pass, n_fail), (67, 27))
         self.assertIn("**94 programas", text)
-        self.assertIn("**66 PASS, 28 FAIL**", text)
+        self.assertIn("**67 PASS, 27 FAIL**", text)
         motives = motive_table(text)
         self.assertEqual(
-            motives["Artefacto inexistente (guardarraíl de factibilidad)"], 17
+            motives["Artefacto inexistente (guardarraíl de factibilidad)"], 16
         )
         self.assertEqual(
             motives["Op de escritura sin `--model` safetensors explícito"], 8
@@ -170,6 +171,14 @@ class TestRegenerateMatrixEndToEnd(unittest.TestCase):
         )
         self.assertIsNotNone(blog_exp5, "blog_exp5 must stay FAIL")
         self.assertIn("RETIRADO por diseño", blog_exp5.group(1))
+        # Round 11: bench_band9b_apply passes now that its 5 backfill
+        # inputs are versioned in the repo.
+        band = re.search(
+            r"^\| `programs/bench_band9b_apply\.wspl` \| PASS \| steps=4 \|$",
+            text,
+            re.M,
+        )
+        self.assertIsNotNone(band, "bench_band9b_apply must be PASS steps=4")
         # No local checkout path may leak into the committed doc.
         self.assertNotIn(str(ROOT), text)
         # The header must name the commit the sweep ran on.

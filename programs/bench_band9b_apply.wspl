@@ -1,7 +1,8 @@
 # ARTEFACTOS (ver matriz): las 5 entradas lab/runs/bench/imported/*.json las
 # escribe lab/probes/wsplang_bench/backfill.py (CPU, sin runs nuevos) a partir
-# de los informes en lab/runs/cc_v2/ que sí están en el repo. Verificado en
-# copia aislada: tras correr backfill.py, este programa pasa --check.
+# de los informes en lab/runs/cc_v2/ que sí están en el repo. Desde la ronda
+# 11 las 5 entradas están versionadas en el repo (salida determinista de
+# backfill.py) y el programa pasa --check en un checkout limpio.
 experiment bench_band9b_apply:
 objective: re-run the two 9B dev-2048 comparisons (conclude vector 1.0 and the compiled merge) with the base-twice noise band (base2 = qwen9b_base_b), same output paths so the registry replaces the band-less entries
 steps:

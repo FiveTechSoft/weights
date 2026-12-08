@@ -180,8 +180,8 @@ por CLI (ver la sección siguiente). El único FAIL por op no implementada es
 `blog_exp5_write_mlp.wspl` (`poke`, retirado por diseño: spec §5.3-5.5, ya
 documentado en la cabecera del programa). Los 2 canónicos que
 fallan, 01 y 02, lo hacen por artefacto inexistente, como documenta WSP-LANG.md.
-La clasificación completa de los 17, artefacto por artefacto, está en la
-sección «Los 17 FAILs por artefacto inexistente».
+La clasificación completa de los 16, artefacto por artefacto, está en la
+sección «Los 16 FAILs por artefacto inexistente».
 
 ## Programas que fallan por falta de `--model`: cómo ejecutarlos
 
@@ -257,16 +257,19 @@ checkout limpio.
   `mode` pasan la validación. Tampoco lo salva `--model` de la CLI: el
   `model=` del paso prevalece sobre ella.
 
-El mismo patrón aparece en `programs/bench_band9b_apply.wspl` (clasificado
-como artefacto): sus entradas `lab/runs/bench/imported/*.json` no las produce
-ningún programa WSP-Lang del repo; las escribe
-`lab/probes/wsplang_bench/backfill.py` (ver la sección siguiente, clase B);
-sus bases sí las producen `bench_band9b_a/b.wspl` (PASS) como
+El mismo patrón aparecía en `programs/bench_band9b_apply.wspl`: sus entradas
+`lab/runs/bench/imported/*.json` no las produce ningún programa WSP-Lang del
+repo; las escribe `lab/probes/wsplang_bench/backfill.py` (ver la sección
+siguiente, clase B). Desde la ronda 11 esas 5 entradas están versionadas en
+el repo: son la salida determinista del backfill desde los informes en
+`lab/runs/cc_v2/`, y re-correr el backfill en un checkout limpio las regenera
+byte a byte (verificado), así que el programa ya pasa `--check` (67/27).
+Sus bases sí las producen `bench_band9b_a/b.wspl` (PASS) como
 `lab/runs/bench/qwen9b_base_a/b.json`.
 
-## Los 17 FAILs por artefacto inexistente: qué falta y de dónde saldría
+## Los 16 FAILs por artefacto inexistente: qué falta y de dónde saldría
 
-Cada uno de los 17 programas que fallan con el motivo `Artefacto inexistente`
+Cada uno de los 16 programas que fallan con el motivo `Artefacto inexistente`
 referencia un artefacto local ausente en un checkout limpio. No es un error de
 ruta en el programa (salvo los dos de la clase D, que usan rutas absolutas
 Windows de la máquina del autor) ni una op rota: es el guardarraíl de
@@ -285,7 +288,6 @@ factibilidad. Clases:
 
 | Programa | Artefacto ausente | Clase | De dónde saldría |
 | --- | --- | --- | --- |
-| `programs/bench_band9b_apply.wspl` | 5× `lab/runs/bench/imported/*.json` | B | `lab/probes/wsplang_bench/backfill.py` desde los informes en `lab/runs/cc_v2/` |
 | `programs/cc08_vector.wspl` | `lab/runs/cc08/pos.jsonl`, `neg.jsonl` | B | `lab/probes/cc/cc.py rows` desde las trazas (servidor llama + modelo 0.8B) |
 | `programs/cc_compile_repro.wspl` | `hf_cache/cc/cc.gguf`; `lab/runs/cc/traces.jsonl` | A + B | `cc_vector.wspl` (`out=`); `lab/probes/cc/cc.py traces` |
 | `programs/cc_compile_v2.wspl` | `hf_cache/cc/cc_v2.gguf`; `lab/runs/cc/traces.jsonl` | A + B | `cc_vector_v2.wspl` (`out=`); `lab/probes/cc/cc.py traces` |
@@ -303,14 +305,16 @@ factibilidad. Clases:
 | `programs/canonical/01_control_vector_compile.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); ya documentado en su cabecera |
 | `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | `lab/probes/nullspace_k2w/spec_example.json` | C | Spec JSON de hechos aportado por el usuario (schema en `engine/nullspace_write.py`); sin plantilla ni productor en el repo; ya documentado en su cabecera |
 
-De los 17, solo uno es producible en un checkout limpio sin servidor ni modelo
-externo: `bench_band9b_apply.wspl`, corriendo
-`python lab/probes/wsplang_bench/backfill.py` (CPU, sin runs nuevos) en una
-copia aislada — verificado el 2026-12-08: tras el backfill, el programa pasa
-`--check` y la matriz pasaría a 67 PASS / 27 FAIL. Los demás dependen en
-última instancia de un modelo local (`hf_cache/`, no versionado) o del
-servidor llama, así que en un checkout limpio siguen fallando; eso es lo
-esperado y no cambia su clasificación.
+El único de los 17 que era producible en un checkout limpio sin servidor ni
+modelo externo era `bench_band9b_apply.wspl`: sus 5 entradas las escribe
+`backfill.py` (CPU, sin runs nuevos) desde los informes en `lab/runs/cc_v2/`,
+y desde la ronda 11 esas 5 salidas están versionadas en el repo (salida
+determinista del backfill; re-correrlo en un checkout limpio las regenera
+byte a byte), así que el programa ya pasa `--check` y la matriz es
+67 PASS / 27 FAIL. Los 16 restantes dependen en última instancia de un
+modelo local (`hf_cache/`, no versionado) o del servidor llama, así que en un
+checkout limpio siguen fallando; eso es lo esperado y no cambia su
+clasificación.
 
 | Programa | Resultado | Pasos / primer error |
 | --- | --- | --- |

@@ -1,8 +1,10 @@
-"""The 17 artefact --check FAILs, classified by where the artefact would come from.
+"""The 16 artefact --check FAILs, classified by where the artefact would come from.
 
 Round 10 audited every program that fails with the motive `Artefacto
 inexistente` (17 of the 28 FAILs in the 94-program matrix) and classified each
-missing artefact:
+missing artefact. Round 11 versioned the backfill output, so
+`bench_band9b_apply.wspl` now passes `--check` and the artefact FAILs are
+16 of the 27 FAILs in the 94-program matrix (67 PASS / 27 FAIL):
 
 - **A — `out=` of another program in the repo** (the vector `.gguf` files
   that `cc_compile_*` and canonical 01 need are the `out=` of the sibling
@@ -20,16 +22,20 @@ missing artefact:
 This test pins that classification so a future change — a producer renamed,
 a chain script deleted, a source report removed, the matrix section lost in
 a regeneration — fails here instead of silently changing what the matrix
-means. The one case that IS producible in a clean checkout,
+means. The one case that WAS producible in a clean checkout,
 `bench_band9b_apply.wspl` via `backfill.py` (CPU only, no new runs), was
-verified in an isolated copy in round 10: after the backfill the program
-passes `--check` and the matrix would be 67 PASS / 27 FAIL.
+verified in an isolated copy in round 10 and versioned in round 11: its 5
+imported inputs are now in the repo (deterministic backfill output), the
+program passes `--check`, and the matrix is 67 PASS / 27 FAIL.
 
 No torch is needed: programs and scripts are read as text, and
 IMPLEMENTED_OPS is not used here.
 """
 import importlib.util
+import json
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -38,7 +44,6 @@ SCRIPT = ROOT / "scripts" / "regenerate_check_matrix.py"
 MATRIX = ROOT / "docs" / "wsplang_programs_check_matrix.md"
 
 EXPECTED_ARTEFACT_PROGRAMS = {
-    "programs/bench_band9b_apply.wspl",
     "programs/cc08_vector.wspl",
     "programs/cc_compile_repro.wspl",
     "programs/cc_compile_v2.wspl",
@@ -137,7 +142,7 @@ def load_script():
 
 
 class TestArtefactFailsClassified(unittest.TestCase):
-    def test_artefact_fail_set_is_the_17(self):
+    def test_artefact_fail_set_is_the_16(self):
         self.assertEqual(
             _matrix_artefact_programs(), EXPECTED_ARTEFACT_PROGRAMS
         )
@@ -195,8 +200,10 @@ class TestArtefactFailsClassified(unittest.TestCase):
         )
         self.assertIn("def calib():", skill2_py, "skill2.py calib writes calib.jsonl")
 
-    def test_backfill_produces_the_imported_inputs(self):
-        """Class B, producible locally: backfill.py writes the imported files."""
+    def test_backfill_imported_inputs_are_versioned(self):
+        """Class B, now versioned (round 11): the 5 imported files are in
+        the repo and are exactly what backfill.py generates from the source
+        reports — same imported_from, benchmarks and items."""
         steps = _step_args("programs/bench_band9b_apply.wspl", "bench_compare")
         imported = set()
         for step in steps:
@@ -222,10 +229,38 @@ class TestArtefactFailsClassified(unittest.TestCase):
             self.assertTrue(
                 (ROOT / source).is_file(), f"source report {source} must stay in the repo"
             )
-            self.assertFalse(
-                (ROOT / "lab" / "runs" / "bench" / "imported" / name).exists(),
-                f"imported {name} must stay absent in a clean checkout",
+            imported_path = ROOT / "lab" / "runs" / "bench" / "imported" / name
+            self.assertTrue(
+                imported_path.is_file(),
+                f"imported {name} must be versioned in the repo (round 11)",
             )
+            imported_run = json.loads(imported_path.read_text(encoding="utf-8"))
+            report = json.loads((ROOT / source).read_text(encoding="utf-8"))
+            self.assertEqual(
+                imported_run["imported_from"],
+                source,
+                f"{name} must record the source report it came from",
+            )
+            self.assertEqual(
+                imported_run["benchmarks"], report["summary"],
+                f"{name} benchmarks must be the source report summary",
+            )
+            self.assertEqual(
+                imported_run["items"], report["items"],
+                f"{name} items must be the source report items",
+            )
+
+    def test_bench_band9b_apply_passes_check(self):
+        """Round 11: with the 5 imported inputs versioned, the program
+        passes --check in a clean checkout (Steps: 4)."""
+        proc = subprocess.run(
+            [sys.executable, "-m", "engine.wsplang",
+             "programs/bench_band9b_apply.wspl", "--check"],
+            cwd=ROOT, capture_output=True, text=True, timeout=120,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("[PASS]", proc.stdout)
+        self.assertIn("Steps: 4", proc.stdout)
 
     def test_imatrix_comes_from_an_external_tool(self):
         """Class C: the imatrix files come from llama-imatrix, not the repo."""
@@ -309,10 +344,10 @@ class TestArtefactFailsClassified(unittest.TestCase):
                 f"{program} must document its producer chain ({marker})",
             )
 
-    def test_matrix_explains_the_17_artefact_fails(self):
+    def test_matrix_explains_the_16_artefact_fails(self):
         text = MATRIX.read_text(encoding="utf-8")
         self.assertIn(
-            "## Los 17 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 16 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         for program in sorted(EXPECTED_ARTEFACT_PROGRAMS):
@@ -332,11 +367,11 @@ class TestArtefactFailsClassified(unittest.TestCase):
         mod = load_script()
         rows = [
             {
-                "program": "programs/bench_band9b_apply.wspl",
+                "program": "programs/cc_compile_repro.wspl",
                 "passed": False,
                 "steps": None,
-                "first_error": "artefacto inexistente para op 'bench_compare': lab/runs/bench/imported/cc_v2__dev_base.json (clausura de evidencia fallida)",
-                "errors": ["artefacto inexistente para op 'bench_compare': lab/runs/bench/imported/cc_v2__dev_base.json (clausura de evidencia fallida)"],
+                "first_error": "artefacto inexistente para op 'compile_control_vector': hf_cache/cc/cc.gguf (clausura de evidencia fallida)",
+                "errors": ["artefacto inexistente para op 'compile_control_vector': hf_cache/cc/cc.gguf (clausura de evidencia fallida)"],
             },
             {
                 "program": "programs/ok.wspl",
@@ -348,10 +383,10 @@ class TestArtefactFailsClassified(unittest.TestCase):
         ]
         text = mod.render(rows, "2026-12-08", "b547f16", ROOT)
         self.assertIn(
-            "## Los 17 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 16 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
-        self.assertIn("lab/runs/bench/imported/cc_v2__dev_base.json", text)
+        self.assertIn("lab/runs/bench/imported/*.json", text)
         self.assertIn("backfill.py", text)
 
 
