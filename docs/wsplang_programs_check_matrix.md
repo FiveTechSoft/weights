@@ -1,6 +1,6 @@
 # WSP-Lang: matriz `--check` de todos los programas
 
-Matriz verificada el 2026-12-08 sobre el commit `c066e4d`, en un checkout limpio
+Matriz verificada el 2026-12-08 sobre el commit `72686aa`, en un checkout limpio
 (sin `hf_cache/`, sin `models/`, sin artefactos locales en `lab/runs/`), con el
 Python del sistema (3.12.3; `--check` no necesita torch). Comando por programa:
 `python -m engine.wsplang <programa> --check` (exit 0 = PASS, exit 1 = FAIL).
@@ -12,24 +12,61 @@ Motivo del FAIL (primer error; un programa puede acumular varios):
 
 | Motivo | Programas |
 | --- | ---: |
-| Artefacto inexistente (guardarraíl de factibilidad) | 18 |
-| Op de escritura sin `--model` safetensors explícito | 7 |
+| Op no implementada (`poke`, retirado por diseño) | 1 |
+| Op de escritura sin `--model` safetensors explícito | 8 |
 | Modelo SafeTensors inexistente (`probe_columns`) | 1 |
 | Input de `bench_compare` inexistente | 1 |
-| Op no implementada (`poke`) | 1 |
+| Artefacto inexistente (guardarraíl de factibilidad) | 17 |
 
-Dos programas más llevan un error de `--model` safetensors como segundo error
-(`qwen35_08b_wsplang_094_e2e.wspl` y `test_memit_experiment.wspl`): 9 programas
-en total chocan con esa regla.
+Un programa más lleva un error de `--model` safetensors como segundo error (`qwen35_08b_wsplang_094_e2e.wspl`): 9 programas en total chocan con esa regla.
 
-Un FAIL no significa un programa roto. 18 de los 28 son el guardarraíl de
+Un FAIL no significa un programa roto. 17 de los 28 son el guardarraíl de
 factibilidad funcionando: el programa referencia un artefacto local (modelo en
 `hf_cache/`, trazas o informes en `lab/runs/`, rutas Windows `C:\Users\Anto\...`)
-que no está en el repo y `--check` lo rechaza antes de ejecutar nada. Los 7 de
+que no está en el repo y `--check` lo rechaza antes de ejecutar nada. Los de
 `--model` son programas de escritura que necesitan pasarse el modelo safetensors
-por CLI. El único FAIL por op no implementada es `blog_exp5_write_mlp.wspl`
-(`poke`, ya documentado en la spec §8: no pasa el validador). Los 2 canónicos que
+por CLI (ver la sección siguiente). El único FAIL por op no implementada es
+`blog_exp5_write_mlp.wspl` (`poke`, retirado por diseño: spec §5.3-5.5, ya
+documentado en la cabecera del programa). Los 2 canónicos que
 fallan, 01 y 02, lo hacen por artefacto inexistente, como documenta WSP-LANG.md.
+
+## Programas que fallan por falta de `--model`: cómo ejecutarlos
+
+Sin `--model`, un programa de escritura falla así (verificado 2026-12-08 sobre
+`72686aa`):
+
+```
+$ python -m engine.wsplang programs/blog_exp7_unlearn_sycophancy.wspl --check
+[FAIL] 3 validation error(s) found:
+  * op 'audit' de escritura requiere --model safetensors explicito (no GGUF).
+```
+
+Con `--model <dir>` apuntando a un directorio SafeTensors, la puerta
+`--model` se abre y 6 de los 9 programas que chocan con ella pasan `--check`:
+
+```
+$ mkdir -p /tmp/empty-model
+$ python -m engine.wsplang programs/blog_exp7_unlearn_sycophancy.wspl --check --model /tmp/empty-model
+[PASS] Syntax, budgets, and security boundaries valid.
+  Steps: 3 | Budgets: {'max_modified_weights': 65536, ...}
+```
+
+| Programa | Con `--model /tmp/empty-model` |
+| --- | --- |
+| `programs/blog_exp7_unlearn_sycophancy.wspl` | PASS, steps=3 |
+| `programs/mimo_fwp_delta_unlearn_v3.wspl` | PASS, steps=4 |
+| `programs/mimo_multilayer_reflection_envelope.wspl` | PASS, steps=1 |
+| `programs/mimo_spectral_leverage_v4.wspl` | PASS, steps=4 |
+| `programs/mimo_surgical_safetensors_v2.wspl` | PASS, steps=3 |
+| `programs/transfer_mimo_to_tinyllama.wspl` | PASS, steps=1 |
+| `programs/nanowsp_architecture.wspl` | Sigue FAIL: artefacto `data/nanowsp_key.npz` inexistente |
+| `programs/test_memit_experiment.wspl` | Sigue FAIL: artefacto `models/nanowsp/model_baseline.safetensors` inexistente |
+| `programs/qwen35_08b_wsplang_094_e2e.wspl` | Sigue FAIL: el `model=` del paso prevalece sobre el `--model` de la CLI y apunta a `hf_cache/qwen35-08b-hf`, inexistente |
+
+Dos avisos: un directorio vacío solo demuestra la puerta `--model`, no que el
+programa correría (`--check` no ejecuta nada; `--run` necesitaría los tensores
+reales). Y `--model` apuntando a una ruta inexistente no sirve: el error cambia
+a `backend detectado='unknown'`, no a PASS.
 
 | Programa | Resultado | Pasos / primer error |
 | --- | --- | --- |
@@ -41,8 +78,8 @@ fallan, 01 y 02, lo hacen por artefacto inexistente, como documenta WSP-LANG.md.
 | `programs/bench_full9b_base.wspl` | PASS | steps=2 |
 | `programs/blog_exp1_reading_weights.wspl` | PASS | steps=3 |
 | `programs/blog_exp3_language_and_domains.wspl` | PASS | steps=4 |
-| `programs/blog_exp5_write_mlp.wspl` | FAIL | op 'poke' NO implementada en el runtime |
-| `programs/blog_exp7_unlearn_sycophancy.wspl` | FAIL | op 'audit' de escritura requiere --model safetensors explícito |
+| `programs/blog_exp5_write_mlp.wspl` | FAIL | RETIRADO por diseño (spec §5.3-5.5): las ediciones de un solo peso son CLI (`wsp.py poke`), no pasos WSP-Lang. op 'poke' NO implementada en el runtime (antes se ejecutaba como 'skipped' silencioso y no hacia nada). Reescribe el paso con una op de ['adapter_report', 'apply_knowledge_delta', 'apply_patch', 'arch_diff', 'architec… |
+| `programs/blog_exp7_unlearn_sycophancy.wspl` | FAIL | op 'audit' de escritura requiere --model safetensors explicito (no GGUF). |
 | `programs/build_karpathy_nanogpt.wspl` | PASS | steps=3 |
 | `programs/cc08_vector.wspl` | FAIL | artefacto inexistente para op 'contrast_vector': lab/runs/cc08/pos.jsonl (clausura de evidencia fallida) |
 | `programs/cc_compile_repro.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc/cc.gguf (clausura de evidencia fallida) |
@@ -79,11 +116,11 @@ fallan, 01 y 02, lo hacen por artefacto inexistente, como documenta WSP-LANG.md.
 | `programs/fix_mimo_tool_loops.wspl` | FAIL | artefacto inexistente para op 'diff': C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf (clausura de evidencia fallida) |
 | `programs/happy_vector.wspl` | PASS | steps=1 |
 | `programs/happy_vector_v2.wspl` | PASS | steps=1 |
-| `programs/mimo_fwp_delta_unlearn_v3.wspl` | FAIL | op 'assert_orthogonal_preservation' de escritura requiere --model safetensors explícito |
-| `programs/mimo_multilayer_reflection_envelope.wspl` | FAIL | op 'layer_envelope' de escritura requiere --model safetensors explícito |
-| `programs/mimo_spectral_leverage_v4.wspl` | FAIL | op 'spectral_audit' de escritura requiere --model safetensors explícito |
-| `programs/mimo_surgical_safetensors_v2.wspl` | FAIL | op 'audit' de escritura requiere --model safetensors explícito |
-| `programs/nanowsp_architecture.wspl` | FAIL | op 'spectral_audit' de escritura requiere --model safetensors explícito |
+| `programs/mimo_fwp_delta_unlearn_v3.wspl` | FAIL | op 'assert_orthogonal_preservation' de escritura requiere --model safetensors explicito (no GGUF). |
+| `programs/mimo_multilayer_reflection_envelope.wspl` | FAIL | op 'layer_envelope' de escritura requiere --model safetensors explicito (no GGUF). |
+| `programs/mimo_spectral_leverage_v4.wspl` | FAIL | op 'spectral_audit' de escritura requiere --model safetensors explicito (no GGUF). |
+| `programs/mimo_surgical_safetensors_v2.wspl` | FAIL | op 'audit' de escritura requiere --model safetensors explicito (no GGUF). |
+| `programs/nanowsp_architecture.wspl` | FAIL | op 'spectral_audit' de escritura requiere --model safetensors explicito (no GGUF). |
 | `programs/quant_build.wspl` | FAIL | artefacto inexistente para op 'quantize': hf_cache/quant/qwen9b-IQ2_XS.imatrix.gguf (clausura de evidencia fallida) |
 | `programs/quant_compare.wspl` | FAIL | op 'bench_compare' input arm= does not exist: lab/runs/quant/rank_base_q2k.json |
 | `programs/quant_dist.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (clausura de evidencia fallida) |
@@ -118,7 +155,7 @@ fallan, 01 y 02, lo hacen por artefacto inexistente, como documenta WSP-LANG.md.
 | `programs/ternary_nanowsp_demo.wspl` | PASS | steps=2 |
 | `programs/test_memit_experiment.wspl` | FAIL | op 'memit_imprint' de escritura requiere --model safetensors explicito (no GGUF). |
 | `programs/train_nanogpt_shakespeare_char.wspl` | PASS | steps=1 |
-| `programs/transfer_mimo_to_tinyllama.wspl` | FAIL | op 'cross_project' de escritura requiere --model safetensors explícito |
+| `programs/transfer_mimo_to_tinyllama.wspl` | FAIL | op 'cross_project' de escritura requiere --model safetensors explicito (no GGUF). |
 | `programs/transplant_jackrong_math.wspl` | PASS | steps=1 |
 | `programs/transplant_leo_math.wspl` | PASS | steps=1 |
 | `programs/turbo27b_report.wspl` | PASS | steps=1 |
@@ -128,7 +165,9 @@ fallan, 01 y 02, lo hacen por artefacto inexistente, como documenta WSP-LANG.md.
 | `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | FAIL | artefacto inexistente para op 'compile_knowledge': lab/probes/nullspace_k2w/spec_example.json (clausura de evidencia fallida) |
 | `programs/canonical/03_sealed_evaluation_and_rollback.wspl` | PASS | steps=2 |
 
-Para regenerar esta matriz, ejecuta el barrido sobre los 94 programas y compara
-con esta tabla; `tests/test_wsplang_canonical.py` cubre el caso canónico (00 y 03
-pasan, 01 y 02 fallan por artefacto inexistente) y `tests/test_wsplang_check_matrix.py`
-verifica que esta tabla lista todos los programas y que sus cuentas cuadran.
+Para regenerar esta matriz, ejecuta `python scripts/regenerate_check_matrix.py`;
+`tests/test_wsplang_canonical.py` cubre el caso canónico (00 y 03
+pasan, 01 y 02 fallan por artefacto inexistente), `tests/test_wsplang_check_matrix.py`
+verifica que esta tabla lista todos los programas y que sus cuentas cuadran, y
+`tests/test_wsplang_regenerate_matrix.py` verifica que el script regenera una
+matriz coherente en copia temporal.

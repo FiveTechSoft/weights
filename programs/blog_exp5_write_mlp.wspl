@@ -1,3 +1,11 @@
+# RETIRADO (no soportado como programa WSP-Lang, no borrar): sus pasos `poke`
+# no pasan el validador por diseño. La spec §5.3-5.5 documenta que las
+# ediciones de un solo peso son CLI, no pasos WSP-Lang: el equivalente es
+# `python wsp.py poke <gguf> <tensor> -r <row> -c <col> -v <value> [-o <out>]`
+# (también `poke_weight` en el servidor MCP). `poke` está en OPS_ALLOWED pero
+# no en IMPLEMENTED_OPS, y el validador lo rechaza en vez de saltarlo en
+# silencio. La matemática del programa sigue verificada mecánicamente por
+# scripts/verify_blog_exp5.py (lee los pasos `poke` de este fichero).
 experiment blog_exp5_write_mlp:
 
     model:
