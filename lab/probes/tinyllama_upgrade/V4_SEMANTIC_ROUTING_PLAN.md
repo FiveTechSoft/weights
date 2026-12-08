@@ -15,3 +15,11 @@ python -m lab.probes.tinyllama_upgrade.semantic_routing --model models/tinyllama
 ```
 
 Future native work: identify how equivalent forms alter attention Q/K routing before attempting a new bounded intervention; require an answer-blind causal oracle and an independent 200-case gate >=95% accuracy with <=2pp arithmetic preservation loss. Do not initiate another native edit merely because the router works.
+
+## v1 closure and independent protocol v2 (2026-12-08)
+
+Run [48042208343](https://github.com/FiveTechSoft/weights/actions/runs/48042208343), artifact 16161446687: strict result ROUTER_NOT_SUPPORTED, 0/200 both arms, 0/100 addition. All 8,100 router unit checks passed. Downloaded archive and verified records SHA256 ea3c68d228e95fcf7903d6d9192b6426330802bf8ebda93b5d3a011272041ad7. No strict integer-only outputs; 318/600 arm records did not reach EOS (counts include reused addition controls). Descriptive retrospective check of only EOS-terminated outputs ending with a number (not the preregistered judge): two-digit original 0/100, direct 74/100; three-digit 0/100 vs 5/100; addition 30/100 both. These are not promotion evidence: truncated original answers cannot be certified, and a final number can be an operand. Preserve v1 code, raw records, report and verdict.
+
+v2 is a separate protocol (semantic_routing_v2.py). Use the same frozen T5B/T5D user instruction and assistant numeric cue ("The answer is "), greedy full-prefix argmax, 8 token cap and EOG or numeric delimiter; full integer (optional period) required. No gold answer is prefilled. Admission: 19/20 copy tasks (401..420) before arithmetic; require at least 95/100 parseable results in each of the six group/arm cells. Otherwise FORMAT_NOT_ADMITTED. New seed 20261209, 300 unique operand pairs disjoint from v1, not asserted disjoint from older T5 cohorts. All original behavioral gates unchanged. Record prompt and generation token IDs and explicit stop. No selection, sweep or post-run adjustment. This is a practical external router baseline only, not a native edit.
+
+The runtime workflow in v1 separately failed 2 tests due to absent data/nanowsp_key.npz (1383 passed, 28 skipped); unrelated file outside scope of this PR, not silenced. Do not merge until main compatibility and tests are verified.
