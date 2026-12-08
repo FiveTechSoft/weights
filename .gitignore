@@ -64,3 +64,11 @@ weights_wsp.egg-info/
 .coverage
 .coverage.*
 htmlcov/
+
+# WSP-Lang canonical offline smoke (programs/canonical/00_offline_smoke.wspl):
+# --run writes a reproducible session manifest and list_patches creates the
+# (empty) local patch-stack dir; neither is experiment evidence to keep.
+# Other challenges/wsplang/*.manifest.json files ARE tracked as evidence,
+# so only the smoke manifest is ignored here, not the whole directory.
+challenges/wsplang/canonical_offline_smoke.manifest.json
+lab/runs/session_patches/

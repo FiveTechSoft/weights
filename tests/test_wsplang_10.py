@@ -20,6 +20,25 @@ class TestWSPLang10(unittest.TestCase):
     def test_version_is_1_0_0(self):
         self.assertEqual(wsplang.__version__, "1.0.0")
 
+    def test_docstring_states_current_version(self):
+        # The module docstring used to say "WSP-Lang 0.9" while __version__
+        # was already 1.0.0; keep the two in sync.
+        self.assertIn("WSP-Lang 1.0.0", wsplang.__doc__)
+
+    def test_plan_secciones_counts_only_steps_section(self):
+        # Since the round-3 validate() fix, plan["secciones"] counts only
+        # the steps section: metadata lines (budgets:, semantic_areas:, ...)
+        # are not steps. example_semantic_areas.wspl has a 3-line
+        # semantic_areas section and 4 real steps.
+        prog = wsplang.parse_args_lines(
+            (ROOT / "programs" / "example_semantic_areas.wspl").read_text(encoding="utf-8")
+        )
+        steps, errs = wsplang.validate(prog)
+        self.assertEqual(errs, [])
+        plan = wsplang.plan_run(prog, steps)
+        self.assertEqual(plan["secciones"], {"steps": 4})
+        self.assertEqual(len(plan["pasos"]), 4)
+
     def test_op_tiers_partition_implemented_ops(self):
         core = set(wsplang.CORE_OPS)
         exp = set(wsplang.EXPERIMENTAL_OPS)

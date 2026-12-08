@@ -37,13 +37,13 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 185 en verde y 1 saltado (186 recogidos, 106 subtests;
-   pytest 2026-12-08, 79 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
-   que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 3
-   (`tests/test_wsplang_canonical.py`: conteo de pasos, asignaciones de metadata y `--run` de
-   `00_offline_smoke.wspl` en copia aislada) son los 184.º-186.º; en un intérprete sin torch los de
-   `--dry-run`/`--run` se saltan en vez de fallar (ver "Reproducibilidad canónica"). Antes decía "69 en verde", cifra
-   desactualizada: el conteo real es 186 tests recogidos.
+5. Tests del runtime: `tests/test_wsplang*.py`, 189 en verde y 1 saltado (190 recogidos, 111 subtests;
+   pytest 2026-12-08, 176 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
+   que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 4
+   (`tests/test_wsplang_10.py`: docstring de versión y `plan["secciones"]`; `tests/test_wsplang_gitignore.py`:
+   artefactos de sesión de `--run` gitignoreados, evidencia versionada no) son los 187.º-190.º; en un
+   intérprete sin torch los de `--dry-run`/`--run` se saltan en vez de fallar (ver "Reproducibilidad canónica"). Antes decía "69 en verde", cifra
+   desactualizada: el conteo real es 190 tests recogidos.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
@@ -77,6 +77,8 @@ nunca contra el checkout real): `list_patches [ok]`, `rollback_last [simulated]`
 Es seguro porque con `allow_write = false` el `rollback_last` se simula incluso en `--run` y
 ningún paso escribe pesos; el único efecto es el manifiesto `challenges/wsplang/canonical_offline_smoke.manifest.json`
 (además del directorio vacío `lab/runs/session_patches/`, que crea `list_patches` al leer la pila).
+Ambos están gitignoreados (ronda 4): son artefactos de sesión reproducibles, no evidencia;
+los demás manifiestos de `challenges/wsplang/` sí se versionan como evidencia.
 Cubierto por `tests/test_wsplang_canonical.py`, que ejecuta `--run` en una copia temporal.
 
 ## 4. Caso de uso completo: `compile_control_vector` (2026-11-11)

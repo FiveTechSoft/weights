@@ -15,6 +15,8 @@
 #   need torch. --run is also verified, only in an isolated copy of the repo
 #   (never against the real checkout): exit 0, same three statuses; the only
 #   file it writes is challenges/wsplang/canonical_offline_smoke.manifest.json.
+#   That manifest and lab/runs/session_patches/ are gitignored (.gitignore,
+#   ronda 4): reproducible session artefacts, not evidence to keep.
 #   See WSP-LANG.md "Reproducibilidad canónica".
 # Expected in a clean checkout:
 #   python -m engine.wsplang programs/canonical/00_offline_smoke.wspl --check

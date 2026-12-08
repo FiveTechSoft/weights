@@ -542,7 +542,7 @@ Execution of any WSP-Lang program automatically generates a cryptographically fi
     {"sec": "steps", "cmd": "step", "op": "peek", "args": "blk.19.attn_output.weight row=100 col=200 top=3"}
   ],
   "plan": {
-    "secciones": {"semantic_areas": 2, "steps": 4},
+    "secciones": {"steps": 4},
     "ops": {"mode": "comprehensive", "target": "math_logic"}
   },
   "errors": [],
@@ -568,6 +568,12 @@ Execution of any WSP-Lang program automatically generates a cryptographically fi
   ]
 }
 ```
+
+Nota (1.0.0): `plan["secciones"]` solo cuenta la sección `steps`. Desde la corrección del
+conteo de `validate()` (ronda 3), las líneas `clave = valor` de otras secciones (`budgets:`,
+`semantic_areas:`, …) ya no se cuentan como pasos, así que el ejemplo anterior —que
+mostraba `"semantic_areas": 2`— quedó desactualizado y se corrigió a `{"steps": 4}`.
+Nada en el código ni en los tests lee `plan["secciones"]`; es solo informativo.
 
 ---
 

@@ -1,4 +1,4 @@
-"""WSP-Lang 0.9 parser, preflight validator, and runtime.
+"""WSP-Lang 1.0.0 parser, preflight validator, and runtime.
 
 The runtime composes inspection, weight-editing, patch, and benchmark operations. Operation
 policy and safety checks guard writes; a weight-space or spectral result alone is not evidence
