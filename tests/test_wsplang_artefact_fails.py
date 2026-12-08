@@ -1,10 +1,14 @@
-"""The 16 artefact --check FAILs, classified by where the artefact would come from.
+"""The 14 artefact --check FAILs, classified by where the artefact would come from.
 
 Round 10 audited every program that fails with the motive `Artefacto
 inexistente` (17 of the 28 FAILs in the 94-program matrix) and classified each
 missing artefact. Round 11 versioned the backfill output, so
 `bench_band9b_apply.wspl` now passes `--check` and the artefact FAILs are
-16 of the 27 FAILs in the 94-program matrix (67 PASS / 27 FAIL):
+16 of the 27 FAILs in the 94-program matrix (67 PASS / 27 FAIL). Round 12
+removed the two absolute Windows paths (class D): `compare_qwen_base_to_mimo`
+and `fix_mimo_tool_loops` now use the runtime default model paths, so they
+pass `--check` and the artefact FAILs are 14 of the 25 FAILs in the
+94-program matrix (69 PASS / 25 FAIL):
 
 - **A — `out=` of another program in the repo** (the vector `.gguf` files
   that `cc_compile_*` and canonical 01 need are the `out=` of the sibling
@@ -17,7 +21,12 @@ missing artefact. Round 11 versioned the backfill output, so
   author's machine or comes from an external tool; no program or script in
   the repo produces it).
 - **D — non-portable path** (an absolute Windows path on the author's
-  machine: it fails on Linux even if the model existed).
+  machine: it fails on Linux even if the model existed). Retired in round 12:
+  the two programs now omit `base=` and the runtime resolves
+  `DEFAULT_QWEN_BASE_GGUF` (`WSP_BASE_GGUF`, or
+  `hf_cache/qwen35base/Qwen3.5_9B_Base.Q6_K.gguf`) and `DEFAULT_MIMO_GGUF`
+  (`WSP_MODELO_GGUF`, or
+  `hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf`).
 
 This test pins that classification so a future change — a producer renamed,
 a chain script deleted, a source report removed, the matrix section lost in
@@ -26,13 +35,16 @@ means. The one case that WAS producible in a clean checkout,
 `bench_band9b_apply.wspl` via `backfill.py` (CPU only, no new runs), was
 verified in an isolated copy in round 10 and versioned in round 11: its 5
 imported inputs are now in the repo (deterministic backfill output), the
-program passes `--check`, and the matrix is 67 PASS / 27 FAIL.
+program passes `--check`, and the matrix is 69 PASS / 25 FAIL.
 
 No torch is needed: programs and scripts are read as text, and
-IMPLEMENTED_OPS is not used here.
+IMPLEMENTED_OPS is not used here. The default-path assertions run
+`engine.wsplang` in a subprocess with the override env vars scrubbed, the
+same way `tests/test_wsplang_default_paths.py` does.
 """
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -49,11 +61,9 @@ EXPECTED_ARTEFACT_PROGRAMS = {
     "programs/cc_compile_v2.wspl",
     "programs/cc_llama_compile.wspl",
     "programs/cc_phi_compile.wspl",
-    "programs/compare_qwen_base_to_mimo.wspl",
     "programs/dist9b_arms.wspl",
     "programs/dist9b_base.wspl",
     "programs/dist9b_merged.wspl",
-    "programs/fix_mimo_tool_loops.wspl",
     "programs/quant_build.wspl",
     "programs/quant_dist.wspl",
     "programs/quant_unsloth.wspl",
@@ -61,6 +71,15 @@ EXPECTED_ARTEFACT_PROGRAMS = {
     "programs/canonical/01_control_vector_compile.wspl",
     "programs/canonical/02_knowledge_compile_and_uncompile.wspl",
 }
+
+# Former class-D programs (round 12): (program, drift/diff op, default file)
+FORMER_WINDOWS_PATH_PROGRAMS = [
+    ("programs/compare_qwen_base_to_mimo.wspl",
+     ("architectural_drift", "ssm_dynamics_diff", "spectral_delta", "semantic_delta"),
+     "Qwen3.5_9B_Base.Q6_K.gguf"),
+    ("programs/fix_mimo_tool_loops.wspl", ("diff",),
+     "MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf"),
+]
 
 # (compile program, vector= it needs, program whose contrast_vector writes it)
 COMPILE_VECTOR_CHAIN = [
@@ -142,7 +161,7 @@ def load_script():
 
 
 class TestArtefactFailsClassified(unittest.TestCase):
-    def test_artefact_fail_set_is_the_16(self):
+    def test_artefact_fail_set_is_the_14(self):
         self.assertEqual(
             _matrix_artefact_programs(), EXPECTED_ARTEFACT_PROGRAMS
         )
@@ -292,15 +311,88 @@ class TestArtefactFailsClassified(unittest.TestCase):
         ):
             self.assertIn(A0, (ROOT / program).read_text(encoding="utf-8"))
 
-    def test_windows_paths_are_author_machine_only(self):
-        """Class D: absolute Windows paths that cannot resolve on Linux."""
-        for program, model in (
-            ("programs/compare_qwen_base_to_mimo.wspl", "Qwen3.5_9B_Base.Q6_K.gguf"),
-            ("programs/fix_mimo_tool_loops.wspl", "mimo-v2.6-distill-qwen-9b-Q6_K.gguf"),
+    def test_former_windows_path_programs_use_runtime_defaults(self):
+        """Round 12, former class D: no program step uses an absolute
+        Windows path; the two programs omit base= and the runtime resolves
+        the repo-local default model files, so both pass --check."""
+        for program in sorted((ROOT / "programs").glob("*.wspl")) + sorted(
+            (ROOT / "programs" / "canonical").glob("*.wspl")
         ):
+            for line in program.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if "C:\\Users\\Anto\\" in line:
+                    self.assertTrue(
+                        stripped.startswith("#"),
+                        f"{program}: the old Windows path may only survive "
+                        f"in a header comment, not in a step: {line.strip()}",
+                    )
+                if re.match(r"step\s+", stripped):
+                    self.assertNotRegex(
+                        line, r"[A-Za-z]:\\",
+                        f"{program}: no step may use an absolute Windows path",
+                    )
+        for program, ops, default_file in FORMER_WINDOWS_PATH_PROGRAMS:
             text = (ROOT / program).read_text(encoding="utf-8")
-            self.assertIn("C:\\Users\\Anto\\", text)
-            self.assertIn(model, text)
+            # The steps carry no base=: the runtime default applies.
+            for op in ops:
+                for args in _step_args(program, op):
+                    self.assertNotIn(
+                        "base", args,
+                        f"{program}: {op} must omit base= (runtime default)",
+                    )
+            # The header documents the mechanism and the old path: the
+            # compare program names both env vars (base + target), the
+            # fix_mimo program only the target one (its diff uses
+            # DEFAULT_MIMO_GGUF, not the Qwen base).
+            expected_vars = (
+                ("WSP_BASE_GGUF", "WSP_MODELO_GGUF")
+                if "compare_qwen" in program
+                else ("WSP_MODELO_GGUF",)
+            )
+            for var in expected_vars:
+                self.assertIn(var, text, f"{program} header must name {var}")
+            self.assertIn(default_file, text)
+            proc = subprocess.run(
+                [sys.executable, "-m", "engine.wsplang", program, "--check"],
+                cwd=ROOT, capture_output=True, text=True, timeout=120,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("[PASS]", proc.stdout)
+        # With the env overrides scrubbed, both defaults are repo-local
+        # files with the same filenames the old Windows paths named.
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("WSP_MODELO_GGUF", "WSP_BASE_GGUF")}
+        code = (
+            "import sys; sys.path.insert(0, %r); "
+            "import engine.wsplang as w; "
+            "print(w.DEFAULT_MIMO_GGUF); print(w.DEFAULT_QWEN_BASE_GGUF)"
+            % str(ROOT)
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", code],
+            capture_output=True, text=True, env=env, cwd=ROOT, timeout=60,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        mimo, base = proc.stdout.split("\n")[:2]
+        self.assertTrue(mimo.endswith("MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf"))
+        self.assertTrue(base.endswith("Qwen3.5_9B_Base.Q6_K.gguf"))
+        for path in (mimo, base):
+            p = Path(path).resolve()
+            self.assertTrue(p.is_relative_to(ROOT.resolve()),
+                            f"{path} must stay inside the repo")
+            self.assertNotIn("Anto", p.relative_to(ROOT.resolve()).parts)
+        # Steps: 6 for compare, 3 for fix_mimo (already asserted [PASS]
+        # above; pin the counts so a step silently dropped fails here).
+        for program, steps in (
+            ("programs/compare_qwen_base_to_mimo.wspl", 6),
+            ("programs/fix_mimo_tool_loops.wspl", 3),
+        ):
+            proc = subprocess.run(
+                [sys.executable, "-m", "engine.wsplang", program, "--check"],
+                cwd=ROOT, capture_output=True, text=True, timeout=120,
+            )
+            self.assertIn(f"Steps: {steps}", proc.stdout,
+                          f"{program} must still have {steps} steps")
 
     def test_spec_example_has_no_producer_or_template(self):
         """Class C: the nullspace spec is user-supplied; nothing makes it."""
@@ -344,10 +436,10 @@ class TestArtefactFailsClassified(unittest.TestCase):
                 f"{program} must document its producer chain ({marker})",
             )
 
-    def test_matrix_explains_the_16_artefact_fails(self):
+    def test_matrix_explains_the_14_artefact_fails(self):
         text = MATRIX.read_text(encoding="utf-8")
         self.assertIn(
-            "## Los 16 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         for program in sorted(EXPECTED_ARTEFACT_PROGRAMS):
@@ -357,8 +449,10 @@ class TestArtefactFailsClassified(unittest.TestCase):
             "scale_vector.py",
             "llama-imatrix",
             "spec_example.json",
-            "C:\\Users\\Anto\\",
-            "67 PASS / 27 FAIL",
+            "antigua clase D",
+            "DEFAULT_QWEN_BASE_GGUF",
+            "DEFAULT_MIMO_GGUF",
+            "69 PASS / 25 FAIL",
         ):
             self.assertIn(marker, text)
 
@@ -383,7 +477,7 @@ class TestArtefactFailsClassified(unittest.TestCase):
         ]
         text = mod.render(rows, "2026-12-08", "b547f16", ROOT)
         self.assertIn(
-            "## Los 16 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         self.assertIn("lab/runs/bench/imported/*.json", text)

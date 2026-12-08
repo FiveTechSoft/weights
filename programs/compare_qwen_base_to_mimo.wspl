@@ -1,3 +1,11 @@
+# BASE POR DEFECTO (ronda 12): los pasos de deriva no llevan base=: el runtime
+# usa DEFAULT_QWEN_BASE_GGUF (WSP_BASE_GGUF, o hf_cache/qwen35base/
+# Qwen3.5_9B_Base.Q6_K.gguf) y el objetivo es el modelo MiMo por defecto
+# (--model, o la ruta por defecto del runtime). Antes llevaban la ruta absoluta
+# Windows C:\Users\Anto\llamacpp\qwen35base\... de la máquina del autor, que
+# en Linux fallaba aunque el modelo existiera. Si el modelo vive en otro
+# sitio, WSP_BASE_GGUF / WSP_MODELO_GGUF apuntan a él. --check ahora es PASS
+# (el modelo se resuelve en ejecución, no en --check).
 experiment compare_qwen_base_to_mimo:
     model: MiMo-9B
     objective: "Analyze transformation from Qwen3.5 9B Base to MiMo 2.6 Distill across component families, recurrent dynamics, and spectral/semantic manifolds."
@@ -7,15 +15,15 @@ experiment compare_qwen_base_to_mimo:
 
     steps:
         # 1. Macro architectural drift across all 427 tensors, grouped by family and block depth
-        step architectural_drift base=C:\Users\Anto\llamacpp\qwen35base\Qwen3.5_9B_Base.Q6_K.gguf top=10
+        step architectural_drift top=10
 
         # 2. Recurrent dynamics comparison on Layer 1 (SSM): state transition (A, dt) vs input/output (beta, C)
-        step ssm_dynamics_diff layer=1 base=C:\Users\Anto\llamacpp\qwen35base\Qwen3.5_9B_Base.Q6_K.gguf
+        step ssm_dynamics_diff layer=1
 
         # 3. Spectral SVD decomposition: FFN diffuse update vs SSM structured update
-        step spectral_delta blk.1.ffn_down.weight base=C:\Users\Anto\llamacpp\qwen35base\Qwen3.5_9B_Base.Q6_K.gguf k=5
-        step spectral_delta blk.1.ssm_alpha.weight base=C:\Users\Anto\llamacpp\qwen35base\Qwen3.5_9B_Base.Q6_K.gguf k=5
+        step spectral_delta blk.1.ffn_down.weight k=5
+        step spectral_delta blk.1.ssm_alpha.weight k=5
 
         # 4. Semantic affordance projection: concept shifts in Layer 1
-        step semantic_delta blk.1.ssm_alpha.weight base=C:\Users\Anto\llamacpp\qwen35base\Qwen3.5_9B_Base.Q6_K.gguf top=5
-        step semantic_delta blk.1.ffn_down.weight base=C:\Users\Anto\llamacpp\qwen35base\Qwen3.5_9B_Base.Q6_K.gguf top=5
+        step semantic_delta blk.1.ssm_alpha.weight top=5
+        step semantic_delta blk.1.ffn_down.weight top=5

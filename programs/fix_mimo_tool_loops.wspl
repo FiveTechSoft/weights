@@ -1,3 +1,11 @@
+# BASE POR DEFECTO (ronda 12): el paso diff no lleva base=: el runtime usa
+# DEFAULT_MIMO_GGUF (WSP_MODELO_GGUF, o hf_cache/mimo-gguf/
+# MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf), el mismo fichero que antes se
+# nombraba con la ruta absoluta Windows C:\Users\Anto\llamacpp\... de la
+# máquina del autor, que en Linux fallaba aunque el modelo existiera. El
+# diff compara esa base vainilla contra el objetivo (--model). Si el modelo
+# vive en otro sitio, WSP_MODELO_GGUF apunta a él. --check ahora es PASS
+# (el modelo se resuelve en ejecución, no en --check).
 experiment fix_mimo_tool_loops:
 
     model:
@@ -32,7 +40,7 @@ experiment fix_mimo_tool_loops:
 
         # Step 2: Verify structural weight diff against vanilla base model
         # Verifies that exactly 1.6211% of Layer 14 weights (815,950 parameters) are adjusted along u_loop
-        step diff blk.14.ffn_down.weight base=C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf
+        step diff blk.14.ffn_down.weight
 
         # Step 3: Global semantic map across differential cognitive centroids
         step semantic_map top=3

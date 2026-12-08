@@ -38,21 +38,25 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
 5. Tests del runtime: `tests/test_wsplang*.py`, 214 en verde y 1 saltado (215 recogidos, 111 subtests;
-   pytest 2026-12-08, 339 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
+   pytest 2026-12-08, 208 s, venv con torch CPU 2.15.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
    `plan_run()`) son los 191.º-193.º; los de la ronda 7
-   (`tests/test_wsplang_regenerate_matrix.py`: el script regenera la matriz con 94 programas, 67 PASS,
-   27 FAIL, y los conteos de motivos 16 artefacto / 8 `--model`) son los 194.º-196.º; los de la ronda 9
+   (`tests/test_wsplang_regenerate_matrix.py`: el script regenera la matriz con 94 programas, 69 PASS,
+   25 FAIL, y los conteos de motivos 14 artefacto / 8 `--model`; actualizados en la ronda 12, que retiró
+   la clase D) son los 194.º-196.º; los de la ronda 9
    (`tests/test_wsplang_singleton_fails.py`: `probe_columns` y `bench_compare` están implementados, los
    5 inputs de `quant_compare` son los `out=` de los `quant_rank_*`, el `direction=` de qwen35 existe en
    el repo, y la matriz explica los dos FAILs singulares) son los 197.º-202.º; los de la ronda 10
    (`tests/test_wsplang_artefact_fails.py`: los 16 FAILs por artefacto inexistente clasificados — `out=`
-   de otro programa, `out=` de un script del repo, externo, o ruta Windows no portable — y la matriz
-   explica cada uno) son los 203.º-214.º; el de la ronda 11
+   de otro programa, `out=` de un script del repo, externo, o ruta Windows no portable (clase D, retirada
+   en la ronda 12: quedan 14) — y la matriz explica cada uno) son los 203.º-214.º; el de la ronda 11
    (`tests/test_wsplang_artefact_fails.py`: `bench_band9b_apply` pasa `--check` con los 5 importados
-   versionados en el repo) es el 215.º; en un
+   versionados en el repo) es el 215.º; los de la ronda 12 (`tests/test_wsplang_artefact_fails.py` y
+   `tests/test_wsplang_regenerate_matrix.py`: ningún paso de ningún programa usa una ruta absoluta
+   Windows, los dos programas de la antigua clase D omiten `base=` y pasan `--check` con las rutas por
+   defecto del runtime) no añaden tests nuevos: el recuento sigue en 214 en verde y 1 saltado; en un
    intérprete sin torch los de `--dry-run`/`--run` se saltan en vez de fallar (ver "Reproducibilidad canónica"). Antes decía "69 en verde", cifra
    desactualizada: el conteo real es 215 tests recogidos.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado

@@ -1,12 +1,12 @@
 # WSP-Lang: matriz `--check` de todos los programas
 
-Matriz verificada el 2026-12-08 sobre el commit `2fa47a7`, en un checkout limpio
+Matriz verificada el 2026-12-08 sobre el commit `8b62335`, en un checkout limpio
 (sin `hf_cache/`, sin `models/`, sin artefactos locales en `lab/runs/`), con el
 Python del sistema (3.12.3; `--check` no necesita torch). Comando por programa:
 `python -m engine.wsplang <programa> --check` (exit 0 = PASS, exit 1 = FAIL).
 
 Resumen: **94 programas (90 en `programs/*.wspl` + 4 en `programs/canonical/`)**:
-**67 PASS, 27 FAIL**.
+**69 PASS, 25 FAIL**.
 
 Motivo del FAIL (primer error; un programa puede acumular varios):
 
@@ -16,21 +16,21 @@ Motivo del FAIL (primer error; un programa puede acumular varios):
 | Op de escritura sin `--model` safetensors explícito | 8 |
 | Modelo SafeTensors inexistente (`probe_columns`) | 1 |
 | Input de `bench_compare` inexistente | 1 |
-| Artefacto inexistente (guardarraíl de factibilidad) | 16 |
+| Artefacto inexistente (guardarraíl de factibilidad) | 14 |
 
 Un programa más lleva un error de `--model` safetensors como segundo error (`qwen35_08b_wsplang_094_e2e.wspl`): 9 programas en total chocan con esa regla.
 
-Un FAIL no significa un programa roto. 16 de los 27 son el guardarraíl de
+Un FAIL no significa un programa roto. 14 de los 25 son el guardarraíl de
 factibilidad funcionando: el programa referencia un artefacto local (modelo en
-`hf_cache/`, trazas o informes en `lab/runs/`, rutas Windows `C:\Users\Anto\...`)
+`hf_cache/`, trazas o informes en `lab/runs/`)
 que no está en el repo y `--check` lo rechaza antes de ejecutar nada. Los de
 `--model` son programas de escritura que necesitan pasarse el modelo safetensors
 por CLI (ver la sección siguiente). El único FAIL por op no implementada es
 `blog_exp5_write_mlp.wspl` (`poke`, retirado por diseño: spec §5.3-5.5, ya
 documentado en la cabecera del programa). Los 2 canónicos que
 fallan, 01 y 02, lo hacen por artefacto inexistente, como documenta WSP-LANG.md.
-La clasificación completa de los 16, artefacto por artefacto, está en la
-sección «Los 16 FAILs por artefacto inexistente».
+La clasificación completa de los 14, artefacto por artefacto, está en la
+sección «Los 14 FAILs por artefacto inexistente».
 
 ## Programas que fallan por falta de `--model`: cómo ejecutarlos
 
@@ -112,16 +112,15 @@ repo; las escribe `lab/probes/wsplang_bench/backfill.py` (ver la sección
 siguiente, clase B). Desde la ronda 11 esas 5 entradas están versionadas en
 el repo: son la salida determinista del backfill desde los informes en
 `lab/runs/cc_v2/`, y re-correr el backfill en un checkout limpio las regenera
-byte a byte (verificado), así que el programa ya pasa `--check` (67/27).
+byte a byte (verificado), así que el programa ya pasa `--check` (69/25).
 Sus bases sí las producen `bench_band9b_a/b.wspl` (PASS) como
 `lab/runs/bench/qwen9b_base_a/b.json`.
 
-## Los 16 FAILs por artefacto inexistente: qué falta y de dónde saldría
+## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría
 
-Cada uno de los 16 programas que fallan con el motivo `Artefacto inexistente`
+Cada uno de los 14 programas que fallan con el motivo `Artefacto inexistente`
 referencia un artefacto local ausente en un checkout limpio. No es un error de
-ruta en el programa (salvo los dos de la clase D, que usan rutas absolutas
-Windows de la máquina del autor) ni una op rota: es el guardarraíl de
+ruta en el programa ni una op rota: es el guardarraíl de
 factibilidad. Clases:
 
 - **A — `out=` de otro programa del repo.** El artefacto es la salida de un
@@ -132,8 +131,18 @@ factibilidad. Clases:
 - **C — externo.** Modelo GGUF, imatrix o spec que solo existe en la máquina
   del autor (o que produce una herramienta externa); ningún programa ni script
   del repo lo genera.
-- **D — ruta no portable.** Ruta absoluta Windows (`C:\Users\Anto\...`) a un
-  artefacto externo: en Linux falla aunque el modelo existiera.
+
+Había una cuarta clase, **D — ruta no portable** (ruta absoluta Windows
+`C:\Users\Anto\...` a un modelo local: en Linux fallaba aunque el modelo
+existiera), con dos programas. Desde la ronda 12 ya no existe: los dos
+programas usan el mecanismo de rutas por defecto del runtime y pasan
+`--check` (ver sus cabeceras): `compare_qwen_base_to_mimo.wspl` omite
+`base=` y el runtime usa `DEFAULT_QWEN_BASE_GGUF` (`WSP_BASE_GGUF`, o
+`hf_cache/qwen35base/Qwen3.5_9B_Base.Q6_K.gguf`); `fix_mimo_tool_loops.wspl`
+omite `base=` en su `diff` y el runtime usa `DEFAULT_MIMO_GGUF`
+(`WSP_MODELO_GGUF`, o `hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf`).
+Si el modelo vive fuera de esas rutas, las variables de entorno apuntan a él;
+el modelo se resuelve en ejecución, no en `--check`.
 
 | Programa | Artefacto ausente | Clase | De dónde saldría |
 | --- | --- | --- | --- |
@@ -142,11 +151,9 @@ factibilidad. Clases:
 | `programs/cc_compile_v2.wspl` | `hf_cache/cc/cc_v2.gguf`; `lab/runs/cc/traces.jsonl` | A + B | `cc_vector_v2.wspl` (`out=`); `lab/probes/cc/cc.py traces` |
 | `programs/cc_llama_compile.wspl` | `hf_cache/cc_llama/cc_llama_scaled.gguf` | B | `lab/probes/cc_phi/scale_vector.py` desde `cc_llama.gguf` (`out=` de `cc_llama_vector.wspl`) |
 | `programs/cc_phi_compile.wspl` | `hf_cache/cc_phi/cc_phi_x0.5.gguf` | B | `lab/probes/cc_phi/scale_vector.py` desde `cc_phi.gguf` (`out=` de `cc_phi_vector.wspl`), escala 0.5 |
-| `programs/compare_qwen_base_to_mimo.wspl` | `C:\Users\Anto\llamacpp\qwen35base\Qwen3.5_9B_Base.Q6_K.gguf` | D | Ruta Windows a la base A0 (Qwen3.5-9B Q6_K) en la máquina del autor |
 | `programs/dist9b_arms.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | GGUF base A0 local, no versionado |
 | `programs/dist9b_base.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | GGUF base A0 local, no versionado |
 | `programs/dist9b_merged.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | GGUF base A0 local, no versionado |
-| `programs/fix_mimo_tool_loops.wspl` | `C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf` | D | Ruta Windows al modelo MiMo local |
 | `programs/quant_build.wspl` | `hf_cache/quant/qwen9b-IQ2_XS.imatrix.gguf`, `compiled-IQ2_XS.imatrix.gguf` | C | `llama-imatrix` (llama.cpp, GPU, WikiText-2 train) sobre A0 y el merged de `cc_compile_v2` |
 | `programs/quant_dist.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (primer error) | C + A | Base A0; además es agregador de `quant_build` y `dist9b_base` |
 | `programs/quant_unsloth.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (primer error) | C | Base A0; además GGUF Unsloth externos |
@@ -159,11 +166,12 @@ modelo externo era `bench_band9b_apply.wspl`: sus 5 entradas las escribe
 `backfill.py` (CPU, sin runs nuevos) desde los informes en `lab/runs/cc_v2/`,
 y desde la ronda 11 esas 5 salidas están versionadas en el repo (salida
 determinista del backfill; re-correrlo en un checkout limpio las regenera
-byte a byte), así que el programa ya pasa `--check` y la matriz es
-67 PASS / 27 FAIL. Los 16 restantes dependen en última instancia de un
-modelo local (`hf_cache/`, no versionado) o del servidor llama, así que en un
-checkout limpio siguen fallando; eso es lo esperado y no cambia su
-clasificación.
+byte a byte), así que el programa ya pasa `--check`. Desde la ronda 12 los
+dos programas de la antigua clase D también pasan `--check` (ver arriba),
+así que la matriz es 69 PASS / 25 FAIL. Los 14 restantes dependen en última
+instancia de un modelo local (`hf_cache/`, no versionado) o del servidor
+llama, así que en un checkout limpio siguen fallando; eso es lo esperado y
+no cambia su clasificación.
 
 | Programa | Resultado | Pasos / primer error |
 | --- | --- | --- |
@@ -187,7 +195,7 @@ clasificación.
 | `programs/cc_phi_vector.wspl` | PASS | steps=1 |
 | `programs/cc_vector.wspl` | PASS | steps=1 |
 | `programs/cc_vector_v2.wspl` | PASS | steps=1 |
-| `programs/compare_qwen_base_to_mimo.wspl` | FAIL | artefacto inexistente para op 'architectural_drift': C:\Users\Anto\llamacpp\qwen35base\Qwen3.5_9B_Base.Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/compare_qwen_base_to_mimo.wspl` | PASS | steps=6 |
 | `programs/concept27b_forensic.wspl` | PASS | steps=1 |
 | `programs/create_nanowsp.wspl` | PASS | steps=12 |
 | `programs/create_nanowsp2.wspl` | PASS | steps=13 |
@@ -210,7 +218,7 @@ clasificación.
 | `programs/extract_omnicoder.wspl` | PASS | steps=1 |
 | `programs/extract_oss_distilled.wspl` | PASS | steps=1 |
 | `programs/extract_oxcoder.wspl` | PASS | steps=1 |
-| `programs/fix_mimo_tool_loops.wspl` | FAIL | artefacto inexistente para op 'diff': C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/fix_mimo_tool_loops.wspl` | PASS | steps=3 |
 | `programs/happy_vector.wspl` | PASS | steps=1 |
 | `programs/happy_vector_v2.wspl` | PASS | steps=1 |
 | `programs/mimo_fwp_delta_unlearn_v3.wspl` | FAIL | op 'assert_orthogonal_preservation' de escritura requiere --model safetensors explicito (no GGUF). |
