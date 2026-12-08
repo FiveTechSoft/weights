@@ -219,6 +219,48 @@ programa correría (`--check` no ejecuta nada; `--run` necesitaría los tensores
 reales). Y `--model` apuntando a una ruta inexistente no sirve: el error cambia
 a `backend detectado='unknown'`, no a PASS.
 
+## Los dos FAILs singulares `probe_columns` y `bench_compare`: artefactos ausentes, no ops rotas
+
+Los dos motivos de FAIL con un solo programa cada uno no son ops renombradas,
+no implementadas ni mal documentadas: ambas ops están implementadas (en
+`IMPLEMENTED_OPS`, con dispatch en `engine/wsplang_ops.py` y tests propios) y
+lo que falta son artefactos locales que ningún programa del repo produce en un
+checkout limpio.
+
+- `programs/quant_compare.wspl` (motivo `Input de bench_compare inexistente`):
+  programa agregador aguas abajo. Sus 5 entradas `arm=` son exactamente los
+  `out=` de los 5 programas hermanos `quant_rank_*`, que hay que correr
+  primero (necesitan el servidor llama en el puerto 8095 y los GGUF
+  cuantizados):
+
+  | Input ausente en `quant_compare` | Lo produce |
+  | --- | --- |
+  | `lab/runs/quant/rank_base_q2k.json` | `programs/quant_rank_base_q2k.wspl` |
+  | `lab/runs/quant/rank_base_iq2xs.json` | `programs/quant_rank_base_iq2xs.wspl` |
+  | `lab/runs/quant/rank_compiled_iq2xs.json` | `programs/quant_rank_compiled_iq2xs.wspl` |
+  | `lab/runs/quant/rank_unsloth_ud_q2kxl.json` | `programs/quant_rank_unsloth_ud_q2kxl.wspl` |
+  | `lab/runs/quant/rank_unsloth_ud_iq2xxs.json` | `programs/quant_rank_unsloth_ud_iq2xxs.wspl` |
+
+  Las bases `lab/runs/rank/qwen9b_base.json` y `lab/runs/rank/qwen9b_compiled.json`
+  sí están en el repo. El doble mensaje por fichero ausente (`input arm= does
+  not exist` + `artefacto inexistente ... (clausura de evidencia fallida)`) es
+  comportamiento del validador, no un bug.
+
+- `programs/qwen35_08b_wsplang_094_e2e.wspl` (motivo `Modelo SafeTensors
+  inexistente (probe_columns)`): experimento end-to-end que necesita el modelo
+  local `hf_cache/qwen35-08b-hf` y la base GGUF
+  `hf_cache/qwen35-08b-gguf/Qwen_Qwen3.5-0.8B-Q6_K.gguf`, ninguno versionado
+  y ningún programa los produce o descarga. El `direction=data/exp8_L15_u.npy`
+  sí está en el repo, el tensor no es protegido y los `top_k` / `alpha` /
+  `mode` pasan la validación. Tampoco lo salva `--model` de la CLI: el
+  `model=` del paso prevalece sobre ella.
+
+El mismo patrón aparece en `programs/bench_band9b_apply.wspl` (clasificado
+como artefacto): sus entradas `lab/runs/bench/imported/*.json` no las produce
+ningún programa del repo (solo las cita `lab/probes/wsplang_bench/backfill.py`);
+sus bases sí las producen `bench_band9b_a/b.wspl` (PASS) como
+`lab/runs/bench/qwen9b_base_a/b.json`.
+
 | Programa | Resultado | Pasos / primer error |
 | --- | --- | --- |
 {chr(10).join(table_lines)}

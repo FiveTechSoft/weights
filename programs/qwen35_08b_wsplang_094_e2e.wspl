@@ -1,3 +1,12 @@
+# Experimento end-to-end (0.9.0) que solo pasa `--check` en el checkout del
+# autor: necesita el modelo local `hf_cache/qwen35-08b-hf` (SafeTensors) y
+# la base GGUF `hf_cache/qwen35-08b-gguf/Qwen_Qwen3.5-0.8B-Q6_K.gguf`,
+# ninguno versionado y ningún programa del repo los produce o descarga.
+# `probe_columns` está implementado (IMPLEMENTED_OPS); el FAIL es por esos
+# artefactos ausentes, no por la op. El `direction=data/exp8_L15_u.npy`
+# sí está en el repo, y tampoco lo salva `--model` de la CLI: el `model=`
+# del paso prevalece sobre ella. Ver la sección de la matriz sobre los
+# FAILs singulares `probe_columns` / `bench_compare`.
 experiment qwen35_08b_wsplang_094_e2e:
     model: hf_cache/qwen35-08b-hf
     hypothesis: Sparse column probing on Qwen3.5-0.8B layer 15 down_proj, orthogonal patch composition of overlapping column edits, and provenance-verified Q6_K GGUF export execute end-to-end under forbid_stubs=true and reduce pairwise cosine interference from ~0.7071 to 0.0.

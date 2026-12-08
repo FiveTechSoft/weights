@@ -1,3 +1,11 @@
+# Programa agregador (no roto): `bench_compare` está implementado; este
+# programa solo pasa `--check` después de correr primero los 5 programas
+# hermanos `quant_rank_*` (cada uno produce con `bench_run` uno de los
+# `lab/runs/quant/rank_*.json` que aquí entran como `arm=`; necesitan el
+# servidor llama en el puerto 8095 y los GGUF cuantizados). Las bases
+# `lab/runs/rank/qwen9b_base.json` y `lab/runs/rank/qwen9b_compiled.json`
+# sí están en el repo. Ver la sección de la matriz sobre los FAILs
+# singulares `probe_columns` / `bench_compare`.
 experiment quant_compare:
 objective: the 2-bit arms on rank-2048 against their Q6_K sources (edit-vs-base by provenance) and the compiled IQ2_XS against the base IQ2_XS (two models: survival of the edit)
 steps:
