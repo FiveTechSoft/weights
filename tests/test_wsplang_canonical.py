@@ -8,7 +8,16 @@
   on it with "artefacto inexistente": that is the feasibility guardrail
   working, not a broken program. The test below asserts exactly that
   failure when the artefact is absent, and skips when a developer machine
-  happens to have the artefact (then it is not a clean checkout).
+  happens to have the artefact (then it is not a clean checkout). Round 15
+  pinned the gate exactly: the vector `hf_cache/cc/cc_v2.gguf` is the ONLY
+  --check blocker (an empty file at that path already makes --check PASS,
+  Steps: 1); `model=` and `base_gguf=` are not validated by --check, only
+  needed at --run. No fixture is versioned for the vector: `*.gguf` and
+  `hf_cache/` are gitignored ("DO NOT version") and it is the author's real
+  experimental artefact, produced by `programs/cc_vector_v2.wspl` from the
+  real model. The gate tests below run the real CLI against a throwaway
+  copy (engine/ + the program + the tracked calib file it requires), never
+  against the real checkout.
 - 02 used to be in the same case; since round 14 its example spec is
   versioned in the repo (2 fictional facts, schema in
   engine/nullspace_write.py), so it passes --check in a clean checkout.
@@ -233,6 +242,69 @@ class TestCanonicalLocalArtefacts(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("[FAIL]", result.stdout)
                 self.assertIn(artefact, result.stdout)
+
+
+def _isolated_01_copy(tmp_path):
+    """Throwaway copy for --check of 01: engine/ + the program + the tracked
+    calib file it requires. That copy becomes ROOT (ROOT is derived from the
+    wsplang.py file location), so the real checkout is never touched."""
+    shutil.copytree(
+        ROOT / "engine", tmp_path / "engine",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    program = tmp_path / "01_control_vector_compile.wspl"
+    shutil.copyfile(CANONICAL_DIR / "01_control_vector_compile.wspl", program)
+    calib_rel = Path("data/gsm8k_train.jsonl")
+    calib_dst = tmp_path / calib_rel
+    calib_dst.parent.mkdir(parents=True)
+    shutil.copyfile(ROOT / calib_rel, calib_dst)
+    return program
+
+
+def _run_check_isolated(program, tmp_path):
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(tmp_path)
+    return subprocess.run(
+        [sys.executable, "-m", "engine.wsplang", str(program), "--check"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+
+
+class TestCanonical01VectorGate(unittest.TestCase):
+    def test_01_passes_check_with_empty_vector_file(self):
+        # Round 15: the gate is existence-only. An empty file at the vector
+        # path (no real GGUF content, no model, no base GGUF) already makes
+        # --check PASS -- the validator never opens the vector.
+        with tempfile.TemporaryDirectory(prefix="wsplang-01-gate-") as tmp:
+            tmp_path = Path(tmp)
+            program = _isolated_01_copy(tmp_path)
+            vector = tmp_path / "hf_cache" / "cc" / "cc_v2.gguf"
+            vector.parent.mkdir(parents=True)
+            vector.touch()
+            result = _run_check_isolated(program, tmp_path)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("[PASS]", result.stdout)
+            self.assertIn("Steps: 1", result.stdout)
+
+    def test_01_still_fails_without_vector_even_with_model_and_base(self):
+        # Round 15: model= and base_gguf= do not substitute for the vector.
+        # With the model directory and the base GGUF present but the vector
+        # absent, --check still fails naming exactly the vector.
+        with tempfile.TemporaryDirectory(prefix="wsplang-01-gate-") as tmp:
+            tmp_path = Path(tmp)
+            program = _isolated_01_copy(tmp_path)
+            (tmp_path / "hf_cache" / "qwen35-08b-hf").mkdir(parents=True)
+            base = tmp_path / "hf_cache" / "qwen35-08b-gguf" / "Qwen_Qwen3.5-0.8B-Q6_K.gguf"
+            base.parent.mkdir(parents=True)
+            base.touch()
+            result = _run_check_isolated(program, tmp_path)
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("[FAIL]", result.stdout)
+            self.assertIn("hf_cache/cc/cc_v2.gguf", result.stdout)
 
 
 if __name__ == "__main__":

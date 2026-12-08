@@ -318,7 +318,7 @@ el modelo se resuelve en ejecución, no en `--check`.
 | `programs/quant_dist.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (primer error) | C + A | Base A0; además es agregador de `quant_build` y `dist9b_base` |
 | `programs/quant_unsloth.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (primer error) | C | Base A0; además GGUF Unsloth externos |
 | `programs/skill2_compile.wspl` | `hf_cache/skill2/skill2_scaled.gguf`; `lab/runs/skill2/calib.jsonl` | B | `lab/probes/cc_phi/scale_vector.py` desde `skill2.gguf` (`out=` de `skill2_vector.wspl`); `lab/probes/skill2/skill2.py calib` |
-| `programs/canonical/01_control_vector_compile.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); ya documentado en su cabecera |
+| `programs/canonical/01_control_vector_compile.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); el vector es el ÚNICO bloqueo de `--check` (un fichero vacío en esa ruta ya da PASS, Steps: 1; `model=` y `base_gguf=` no se validan en `--check`, solo hacen falta en `--run`); sin fixture versionable (`*.gguf` y `hf_cache/` gitignoreados, y es el artefacto real del autor). Ver su cabecera |
 
 El único de los 17 que era producible en un checkout limpio sin servidor ni
 modelo externo era `bench_band9b_apply.wspl`: sus 5 entradas las escribe
@@ -348,8 +348,8 @@ no cambia su clasificación.
 {chr(10).join(table_lines)}
 
 Para regenerar esta matriz, ejecuta `python scripts/regenerate_check_matrix.py`;
-`tests/test_wsplang_canonical.py` cubre el caso canónico (00 y 03
-pasan, 01 y 02 fallan por artefacto inexistente), `tests/test_wsplang_check_matrix.py`
+`tests/test_wsplang_canonical.py` cubre el caso canónico (00, 02 y 03
+pasan, 01 falla por artefacto inexistente), `tests/test_wsplang_check_matrix.py`
 verifica que esta tabla lista todos los programas y que sus cuentas cuadran, y
 `tests/test_wsplang_regenerate_matrix.py` verifica que el script regenera una
 matriz coherente en copia temporal.
