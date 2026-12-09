@@ -37,21 +37,22 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 248 en verde y 1 saltado (249 recogidos, 110 subtests;
-   pytest 2026-12-09, 149 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 262 en verde y 1 saltado (263 recogidos, 110 subtests;
+   pytest 2026-12-09, 96 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
    `plan_run()`) son los 191.º-193.º; los de la ronda 7
    (`tests/test_wsplang_regenerate_matrix.py`: el script regenera la matriz con 94 programas, 69 PASS,
    25 FAIL, y los conteos de motivos 14 artefacto / 8 `--model`; actualizados en la ronda 12, que retiró
-   la clase D, y en la ronda 21, que añade `delta=` a las claves que comprueba el validador) son los 194.º-196.º; los de la ronda 9
+   la clase D, en la ronda 21, que añade `delta=` a las claves que comprueba el validador, y en la
+   ronda 25, que añade `provenance=` de `bench_run`: 62 PASS, 32 FAIL, 21 artefacto) son los 194.º-196.º; los de la ronda 9
    (`tests/test_wsplang_singleton_fails.py`: `probe_columns` y `bench_compare` están implementados, los
    5 inputs de `quant_compare` son los `out=` de los `quant_rank_*`, el `direction=` de qwen35 existe en
    el repo, y la matriz explica los dos FAILs singulares) son los 197.º-202.º; los de la ronda 10
    (`tests/test_wsplang_artefact_fails.py`: los 16 FAILs por artefacto inexistente clasificados — `out=`
    de otro programa, `out=` de un script del repo, externo, o ruta Windows no portable (clase D, retirada
-   en la ronda 12: quedan 14) — y la matriz explica cada uno) son los 203.º-214.º; el de la ronda 11
+   en la ronda 12: quedan 14; la ronda 25 añade los 7 `provenance=` de `bench_run`: quedan 21) — y la matriz explica cada uno) son los 203.º-214.º; el de la ronda 11
    (`tests/test_wsplang_artefact_fails.py`: `bench_band9b_apply` pasa `--check` con los 5 importados
    versionados en el repo) es el 215.º; los de la ronda 12 (`tests/test_wsplang_artefact_fails.py` y
    `tests/test_wsplang_regenerate_matrix.py`: ningún paso de ningún programa usa una ruta absoluta
@@ -122,7 +123,21 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    mientras el `--dry-run` fallaba cargando la fuente; el caso especial en `check_feasibility` comprueba
    el directorio fuente y los ficheros tras `sig:`/`shared:`, y rechaza specs desconocidas — la matriz no
    se mueve, 69 PASS / 25 FAIL, porque ningún programa de `programs/` usa la op) son los 244.º-249.º;
-   el recuento queda en 248 en verde y 1 saltado.
+   el recuento queda en 248 en verde y 1 saltado. Los de la ronda 25
+   (`tests/test_wsplang_sweep_keys.py`: barrido sistemático de las 109 claves `key=value` usadas en los
+   pasos de `programs/` y `lab/probes/` contra `file_keys` más los casos especiales — cinco agujeros
+   demostrados en copia aislada limpia y corregidos con casos especiales en `check_feasibility`:
+   `bench_table` `add=`/`add_compare=` (el registro los lee en `--run`), `bench_run` `suite=` (la
+   suite inexistente falla en `--dry-run`) y `provenance=` (el manifiesto se lee al final de `--run`),
+   `compile_control_vector` `placebo=` (el GGUF placebo se lee en `--run`, como `vector=`) y
+   `uncompile_knowledge`/`apply_knowledge_delta` `delta=` (el bundle es un directorio con
+   `knowledge_deltas.json`, invisible para el bucle genérico); los siete programas que pasaban
+   `--check` con un `provenance=` ausente ahora FAIL, y la matriz pasa a 62 PASS / 32 FAIL con 21
+   artefacto; el resto de claves queda documentado clave por clave en el informe: cubiertas, casos
+   especiales, salidas, modelo por diseño o revisadas sin agujero) son los 250.º-262.º, y el de la
+   misma ronda en `tests/test_wsplang_artefact_fails.py` (los 7 manifiestos `provenance=` clasificados
+   — A: los de `quant_build` y `cc_compile_v2`; C: los de `wsp.py` en `servidos/` — y la matriz
+   explica los 21) es el 263.º; el recuento queda en 262 en verde y 1 saltado.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

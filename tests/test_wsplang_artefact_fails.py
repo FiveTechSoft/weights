@@ -1,4 +1,4 @@
-"""The 14 artefact --check FAILs, classified by where the artefact would come from.
+"""The 21 artefact --check FAILs, classified by where the artefact would come from.
 
 Round 10 audited every program that fails with the motive `Artefacto
 inexistente` (17 of the 28 FAILs in the 94-program matrix) and classified each
@@ -14,7 +14,11 @@ are 13 of the 24 FAILs in the 94-program matrix (70 PASS / 24 FAIL). Round 21
 adds the `delta=` key of `ternary_survival` to the validator's artefact keys,
 so `ternary_cc9b.wspl` now FAILs on its missing `fit.pt` instead of an empty
 PASS, and the artefact FAILs are 14 of the 25 FAILs in the 94-program matrix
-(69 PASS / 25 FAIL):
+(69 PASS / 25 FAIL). Round 25 adds the `provenance=` key of `bench_run` to
+the validator, so seven programs that passed `--check` with a missing
+provenance manifest now FAIL on it instead of an empty PASS, and the
+artefact FAILs are 21 of the 32 FAILs in the 94-program matrix
+(62 PASS / 32 FAIL):
 
 - **A — `out=` of another program in the repo** (the vector `.gguf` files
   that `cc_compile_*` and canonical 01 need are the `out=` of the sibling
@@ -41,7 +45,7 @@ means. The one case that WAS producible in a clean checkout,
 `bench_band9b_apply.wspl` via `backfill.py` (CPU only, no new runs), was
 verified in an isolated copy in round 10 and versioned in round 11: its 5
 imported inputs are now in the repo (deterministic backfill output), the
-program passes `--check`, and the matrix is 69 PASS / 25 FAIL.
+program passes `--check`, and the matrix is 62 PASS / 32 FAIL.
 
 No torch is needed: programs and scripts are read as text, and
 IMPLEMENTED_OPS is not used here. The default-path assertions run
@@ -76,6 +80,13 @@ EXPECTED_ARTEFACT_PROGRAMS = {
     "programs/skill2_compile.wspl",
     "programs/ternary_cc9b.wspl",
     "programs/canonical/01_control_vector_compile.wspl",
+    "programs/dt_bias_minus.wspl",
+    "programs/dt_bias_plus.wspl",
+    "programs/dt_bias_pm.wspl",
+    "programs/quant_rank_base_iq2xs.wspl",
+    "programs/quant_rank_base_q2k.wspl",
+    "programs/quant_rank_compiled_iq2xs.wspl",
+    "programs/rank_compiled.wspl",
 }
 
 # Former class-D programs (round 12): (program, drift/diff op, default file)
@@ -117,6 +128,36 @@ BACKFILL_SOURCES = {
 }
 
 A0 = "hf_cache/h4/A0-Q6_K.gguf"
+
+# Round 25: (bench_run program, provenance= manifest, class). The manifest
+# is read by read_provenance at the end of --run and checked against the
+# served model; the validator did not check it, so these seven programs
+# passed --check with the manifest missing.
+#   A — the manifest is written by a sibling program's run: the quant
+#       manifests are the <out>.manifest.json side file of quant_build's
+#       quantize steps (the Q2_K step itself is gone from the program —
+#       its header records that the first run of quant_build built it
+#       and it is never rebuilt), and cc_op_v2/report.json is the report
+#       of cc_compile_v2's compile_control_vector out=hf_cache/cc_op_v2.
+#   C — external: the dt_bias manifests are wsp.py edit manifests for
+#       models that live in servidos/, outside the repo; no program or
+#       script in the repo writes them.
+PROVENANCE_MANIFESTS = [
+    ("programs/dt_bias_minus.wspl",
+     "servidos/qwen35-9b__dt_minus05.gguf.manifest.json", "C"),
+    ("programs/dt_bias_plus.wspl",
+     "servidos/qwen35-9b__dt_plus05.gguf.manifest.json", "C"),
+    ("programs/dt_bias_pm.wspl",
+     "servidos/qwen35-9b__dt_pm05_seed2026.gguf.manifest.json", "C"),
+    ("programs/quant_rank_base_iq2xs.wspl",
+     "hf_cache/quant/qwen9b-IQ2_XS.gguf.manifest.json", "A"),
+    ("programs/quant_rank_base_q2k.wspl",
+     "hf_cache/quant/qwen9b-Q2_K.gguf.manifest.json", "A"),
+    ("programs/quant_rank_compiled_iq2xs.wspl",
+     "hf_cache/quant/compiled-IQ2_XS.gguf.manifest.json", "A"),
+    ("programs/rank_compiled.wspl",
+     "hf_cache/cc_op_v2/report.json", "A"),
+]
 
 
 def _step_args(program, op):
@@ -167,10 +208,55 @@ def load_script():
 
 
 class TestArtefactFailsClassified(unittest.TestCase):
-    def test_artefact_fail_set_is_the_14(self):
+    def test_artefact_fail_set_is_the_21(self):
         self.assertEqual(
             _matrix_artefact_programs(), EXPECTED_ARTEFACT_PROGRAMS
         )
+
+    def test_provenance_manifests_come_from_sibling_runs_or_outside(self):
+        """Round 25, classes A/C: the seven provenance manifests are
+        either side files of a sibling program's run or external to the
+        repo — and all seven stay absent in a clean checkout, which is
+        why the programs now FAIL instead of passing empty."""
+        outs = _all_program_outs()
+        quantize_outs = {
+            step["out"]
+            for step in _step_args("programs/quant_build.wspl", "quantize")
+        }
+        cc_op_v2_out = _step_args(
+            "programs/cc_compile_v2.wspl", "compile_control_vector"
+        )[0]["out"]
+        for program, manifest, cls in PROVENANCE_MANIFESTS:
+            steps = _step_args(program, "bench_run")
+            self.assertEqual(len(steps), 1, f"{program}: one bench_run step")
+            self.assertEqual(steps[0]["provenance"], manifest)
+            self.assertFalse(
+                (ROOT / manifest).exists(),
+                f"{manifest} must stay absent in a clean checkout",
+            )
+            if cls == "A":
+                if manifest.endswith(".manifest.json"):
+                    base_gguf = manifest[: -len(".manifest.json")]
+                    quant_build_text = (
+                        ROOT / "programs" / "quant_build.wspl"
+                    ).read_text(encoding="utf-8")
+                    self.assertTrue(
+                        base_gguf in quantize_outs or manifest in quant_build_text,
+                        f"{manifest} must be the side file of a quant_build "
+                        "quantize out=, or documented in its header as built "
+                        "by an earlier run of that program",
+                    )
+                else:
+                    self.assertEqual(
+                        manifest, f"{cc_op_v2_out}/report.json",
+                        f"{manifest} must be the report of cc_compile_v2's out=",
+                    )
+            else:
+                self.assertFalse(
+                    any(o.startswith("servidos/") for o in outs),
+                    "no program writes into servidos/: the dt_bias "
+                    "manifests are external (wsp.py edit manifests)",
+                )
 
     def test_compile_vectors_are_sibling_program_outputs(self):
         """Class A: the vector .gguf is the out= of a sibling program."""
@@ -478,10 +564,10 @@ class TestArtefactFailsClassified(unittest.TestCase):
                 f"{program} must document its producer chain ({marker})",
             )
 
-    def test_matrix_explains_the_14_artefact_fails(self):
+    def test_matrix_explains_the_21_artefact_fails(self):
         text = MATRIX.read_text(encoding="utf-8")
         self.assertIn(
-            "## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 21 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         for program in sorted(EXPECTED_ARTEFACT_PROGRAMS):
@@ -495,7 +581,10 @@ class TestArtefactFailsClassified(unittest.TestCase):
             "antigua clase D",
             "DEFAULT_QWEN_BASE_GGUF",
             "DEFAULT_MIMO_GGUF",
-            "69 PASS / 25 FAIL",
+            "62 PASS / 32 FAIL",
+            "provenance",
+            "quant_build.wspl",
+            "cc_op_v2/report.json",
         ):
             self.assertIn(marker, text)
 
@@ -520,7 +609,7 @@ class TestArtefactFailsClassified(unittest.TestCase):
         ]
         text = mod.render(rows, "2026-12-08", "b547f16", ROOT)
         self.assertIn(
-            "## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 21 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         self.assertIn("lab/runs/bench/imported/*.json", text)

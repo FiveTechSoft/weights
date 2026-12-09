@@ -661,7 +661,7 @@ class TestModelFailsAudited(unittest.TestCase):
             "models/nanowsp/model_baseline.safetensors",
             "producible (ver abajo)",
             "0f1a2e57",
-            "69 PASS, 25 FAIL",
+            "62 PASS, 32 FAIL",
             "data/rosetta_mimo_to_tinyllama.npz",
             "transfer_mimo_to_tinyllama.wspl` | Sigue FAIL",
             "rig/cross_model_transfer.py",

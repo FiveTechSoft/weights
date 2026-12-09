@@ -1115,6 +1115,84 @@ def check_feasibility(prog, steps, model_arg=None):
                     p_val = _model_path(val).resolve()
                     if p_val not in generated_paths and not p_val.is_file():
                         errors.append(f"op 'bench_compare' input {key}= does not exist: {val}")
+        if op == "bench_table":
+            # Round 25: add=/add_compare= are bench_run/bench_compare JSON
+            # outputs the registry reads at --run (registry_add reads the
+            # file); the generic loop never saw them (not in file_keys).
+            # Before this, --check passed with both files missing while
+            # --run failed with FileNotFoundError. Same class as rounds
+            # 20-22. Generated in-program outputs are exempt, like the
+            # other special cases.
+            for key in ("add", "add_compare"):
+                val = named.get(key)
+                if val and not str(val).startswith(("hf:", "http://", "https://")):
+                    p_val = _model_path(val).resolve()
+                    if (p_val not in generated_paths
+                            and not any(gd in p_val.parents for gd in generated_dirs)
+                            and not p_val.is_file()):
+                        errors.append(f"artefacto inexistente para op 'bench_table': {val} (clausura de evidencia fallida)")
+        if op == "bench_run":
+            # Round 25: suite= names a suite definition: an explicit .json
+            # file or a name in engine/bench_suites/. resolve_suite raises
+            # FileNotFoundError at --dry-run (before the simulation), but
+            # --check passed with the suite missing. Same class.
+            if named.get("suite"):
+                suite_val = str(named["suite"])
+                suite_file = _model_path(suite_val) if suite_val.endswith(".json") else None
+                suite_builtin = ROOT / "engine" / "bench_suites" / f"{suite_val}.json"
+                if not ((suite_file is not None and suite_file.is_file())
+                        or suite_builtin.is_file()):
+                    errors.append(
+                        f"op 'bench_run': suite= desconocido {suite_val!r}: "
+                        "no es un fichero ni una suite en engine/bench_suites/"
+                    )
+            # Round 25: provenance= is a manifest JSON the run reads at
+            # the end (read_provenance) and checks against the served
+            # model; a missing file fails --run with FileNotFoundError
+            # after the whole benchmark. It is optional to pass, but when
+            # given it must exist — like bench_compare's base=.
+            if named.get("provenance"):
+                prov_val = str(named["provenance"])
+                if not prov_val.startswith(("hf:", "http://", "https://")):
+                    p_val = _model_path(prov_val).resolve()
+                    if (p_val not in generated_paths
+                            and not any(gd in p_val.parents for gd in generated_dirs)
+                            and not p_val.is_file()):
+                        errors.append(f"artefacto inexistente para op 'bench_run': {prov_val} (clausura de evidencia fallida)")
+        if op == "compile_control_vector" and named.get("placebo"):
+            # Round 25: placebo= is a control-vector GGUF read locally at
+            # --run (cc_compile.read_vector), the same kind of input as
+            # vector= (checked by the generic loop) — not the model, and
+            # not a seed/flag like contrast_vector's or edit_column's
+            # placebo=. Before this, --check passed with it missing.
+            placebo_val = str(named["placebo"])
+            if not placebo_val.startswith(("hf:", "http://", "https://")):
+                p_val = _model_path(placebo_val).resolve()
+                if (p_val not in generated_paths
+                        and not any(gd in p_val.parents for gd in generated_dirs)
+                        and not p_val.is_file()):
+                    errors.append(f"artefacto inexistente para op 'compile_control_vector': {placebo_val} (clausura de evidencia fallida)")
+        if op in ("apply_knowledge_delta", "uncompile_knowledge") and named.get("delta"):
+            # Round 25: delta= is a knowledge-delta bundle: a directory
+            # holding knowledge_deltas.json, or the manifest file itself.
+            # The generic loop skips directory values (no file suffix),
+            # so --check passed with the bundle missing while --run
+            # failed with FileNotFoundError on the manifest. A directory
+            # without the manifest fails the same way, so the manifest is
+            # what is checked. Same class as rounds 20-22 (and round 22's
+            # subspace_transfer source= directory check).
+            delta_val = str(named["delta"])
+            if (Path(delta_val).suffix.lower() not in file_suffixes
+                    and not delta_val.startswith(("hf:", "http://", "https://"))):
+                d_val = _model_path(delta_val).resolve()
+                if (d_val not in generated_paths
+                        and not any(gd in d_val.parents for gd in generated_dirs)):
+                    manifest = d_val / "knowledge_deltas.json" if d_val.is_dir() else d_val
+                    if not manifest.is_file():
+                        errors.append(
+                            f"artefacto inexistente para op '{op}': {delta_val} "
+                            "(clausura de evidencia fallida; falta knowledge_deltas.json)"
+                        )
         # posicionales tipo 'compare archivo.json'
         if op in ("compare", "evaluate") and positional:
             first = positional[0]

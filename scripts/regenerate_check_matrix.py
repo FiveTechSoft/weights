@@ -180,8 +180,8 @@ por CLI (ver la sección siguiente). El único FAIL por op no implementada es
 `blog_exp5_write_mlp.wspl` (`poke`, retirado por diseño: spec §5.3-5.5, ya
 documentado en la cabecera del programa). El canónico que
 falla, 01, lo hace por artefacto inexistente, como documenta WSP-LANG.md.
-La clasificación completa de los 14, artefacto por artefacto, está en la
-sección «Los 14 FAILs por artefacto inexistente».
+La clasificación completa de los 21, artefacto por artefacto, está en la
+sección «Los 21 FAILs por artefacto inexistente».
 
 ## Programas que fallan por falta de `--model`: cómo ejecutarlos
 
@@ -332,9 +332,9 @@ byte a byte (verificado), así que el programa ya pasa `--check`.
 Sus bases sí las producen `bench_band9b_a/b.wspl` (PASS) como
 `lab/runs/bench/qwen9b_base_a/b.json`.
 
-## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría
+## Los 21 FAILs por artefacto inexistente: qué falta y de dónde saldría
 
-Cada uno de los 14 programas que fallan con el motivo `Artefacto inexistente`
+Cada uno de los 21 programas que fallan con el motivo `Artefacto inexistente`
 referencia un artefacto local ausente en un checkout limpio. No es un error de
 ruta en el programa ni una op rota: es el guardarraíl de
 factibilidad. Clases:
@@ -376,6 +376,13 @@ el modelo se resuelve en ejecución, no en `--check`.
 | `programs/skill2_compile.wspl` | `hf_cache/skill2/skill2_scaled.gguf`; `lab/runs/skill2/calib.jsonl` | B | `lab/probes/cc_phi/scale_vector.py` desde `skill2.gguf` (`out=` de `skill2_vector.wspl`); `lab/probes/skill2/skill2.py calib` |
 | `programs/ternary_cc9b.wspl` | `hf_cache/cc_op_v2/vector/fit.pt` | B | `engine/cc_compile.py` (fit) desde el vector .gguf de `cc_op_v2`; necesita el modelo y las trazas. Hasta la ronda 21 el validador ni siquiera lo comprobaba: `delta=` no estaba en las claves de artefacto de `check_feasibility`, así que `--check` daba PASS, Steps: 4, con el fichero ausente incluso en el checkout principal, y el `--dry-run` simulaba los 4 pasos (solo `--run` lo leería) |
 | `programs/canonical/01_control_vector_compile.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); el vector es el ÚNICO bloqueo de `--check` (un fichero vacío en esa ruta ya da PASS, Steps: 1; `model=` y `base_gguf=` no se validan en `--check`, solo hacen falta en `--run`); sin fixture versionable (`*.gguf` y `hf_cache/` gitignoreados, y es el artefacto real del autor). Ver su cabecera |
+| `programs/dt_bias_minus.wspl` | `servidos/qwen35-9b__dt_minus05.gguf.manifest.json` | C | Manifiesto `wsp.py` de la edición dt (el modelo editado vive en `servidos/`, fuera del repo); `read_provenance` lo lee al final de `--run`. Desde la ronda 25 el validador lo comprueba: antes daba PASS vacío |
+| `programs/dt_bias_plus.wspl` | `servidos/qwen35-9b__dt_plus05.gguf.manifest.json` | C | Como el anterior, manifiesto `wsp.py` de la edición dt |
+| `programs/dt_bias_pm.wspl` | `servidos/qwen35-9b__dt_pm05_seed2026.gguf.manifest.json` | C | Como el anterior, manifiesto `wsp.py` de la edición dt |
+| `programs/quant_rank_base_iq2xs.wspl` | `hf_cache/quant/qwen9b-IQ2_XS.gguf.manifest.json` | A | `quant_build.wspl` (`--run`): el manifiesto se escribe junto al GGUF (`engine/quantize_op.py`, `<out>.manifest.json`) |
+| `programs/quant_rank_base_q2k.wspl` | `hf_cache/quant/qwen9b-Q2_K.gguf.manifest.json` | A | `quant_build.wspl` (primera ejecución; el paso ya no está en el programa, ver su cabecera: el manifiesto es el `<out>.manifest.json` de ese `quantize`) |
+| `programs/quant_rank_compiled_iq2xs.wspl` | `hf_cache/quant/compiled-IQ2_XS.gguf.manifest.json` | A | `quant_build.wspl` (`--run`), como el anterior |
+| `programs/rank_compiled.wspl` | `hf_cache/cc_op_v2/report.json` | A | `cc_compile_v2.wspl` (`out=hf_cache/cc_op_v2/report.json`); el informe lo escribe `engine/cc_compile.py` al compilar |
 
 El único de los 17 que era producible en un checkout limpio sin servidor ni
 modelo externo era `bench_band9b_apply.wspl`: sus 5 entradas las escribe
@@ -401,14 +408,18 @@ canónico 02 pasa `--check` en checkout limpio y la matriz es
 `lab/runs/skill2/calib.jsonl` (`skill2.py calib`, determinista desde el
 `gens.jsonl` versionado, 27 filas), no se versiona: `skill2_compile`
 seguiría fallando por el vector escalado, que necesita el modelo.
-Los 14 restantes dependen en última
+Los 21 restantes dependen en última
 instancia de un modelo local (`hf_cache/`, no versionado) o del servidor
 llama, así que en un checkout limpio siguen fallando; eso es lo esperado y
 no cambia su clasificación. Desde la ronda 21 el decimocuarto es
 `ternary_cc9b.wspl` (ver la tabla): su `delta=` es la salida de
 `engine/cc_compile.py` (fit) y el validador no lo comprobaba, así que
 daba un PASS vacío; ahora FAIL en vez de prometer 4 pasos que solo
-`--run` desmentiría.
+`--run` desmentiría. Desde la ronda 25 hay siete más (ver la tabla):
+los `provenance=` de `bench_run` — manifiestos que `read_provenance` lee
+al final de `--run` — tampoco los comprobaba el validador, así que siete
+programas que pasaban `--check` daban PASS vacío con el manifiesto
+ausente; ahora FAIL y la matriz es 62 PASS / 32 FAIL.
 
 | Programa | Resultado | Pasos / primer error |
 | --- | --- | --- |
