@@ -46,7 +46,7 @@ Full reports: [`cross_family_qwen25_05b_report.json`](lab/probes/tinyllama_upgra
 
 ### 2. Controlled Cold-Reload, Placebo, Language Quality, Reversible Deltas & Live `Q6_K` Survival
 - **Gated 9/9 cold-reload audit** ([`upgrade_v3_report.json`](lab/probes/tinyllama_upgrade/upgrade_v3_report.json), PR #90 & #93):
-  - `bench_suite.py` + Area E (130 probes): Base `61/130 (46.9%)` / Matched-Norm Placebo `59/130 (45.4%)` → **`tinyllama_wsp_v3` COLD `118/130 (90.8%)`** (`cold_diff = 0.00e+00`).
+  - `bench_suite.py` + Areas A+B+C+E (130 probes: A 20 + B 40 + C 30 + E 40): Base `61/130 (46.9%)` / Matched-Norm Placebo `59/130 (45.4%)` → **`tinyllama_wsp_v3` COLD `118/130 (90.8%)`** (`cold_diff = 0.00e+00`).
   - **Held-out WikiText-2 Perplexity:** `18.3117` → **`16.3681` (`-10.61%` better than base)**.
   - **External sealed non-regression:** `WinoGrande-debiased` (N=200) `125/200 (62.5%)` → `124/200 (62.0%)`; `TriviaQA` (N=100) `28/100 (28.0%)` → `28/100 (28.0%)`.
   - **Reversible WSP-Lang delta roundtrip (`knowledge_deltas.safetensors`, `2.76 MB`, layers `[9,10,11]`):** subtracting the signed low-rank delta cleanly erased all 6 compiled novel facts (`6/6 → 0/6`); re-applying restored `6/6` (`reapply_max_logit_diff = 1.025e-05` in `fp32`).

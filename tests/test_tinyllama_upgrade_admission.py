@@ -1,5 +1,6 @@
 import copy
 import json
+import math
 import unittest
 from pathlib import Path
 
@@ -68,6 +69,304 @@ class TestSavedV1ReportAdmission(unittest.TestCase):
         paired = self.report["paired_margin_vs_base"]["area_a_factual"]
         self.assertAlmostEqual(paired["delta_margin"], 7.8261, places=4)
         self.assertAlmostEqual(paired["t_stat"], 6.624, places=3)
+
+
+V2_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "lab" / "probes" / "tinyllama_upgrade" / "upgrade_v2_report.json"
+)
+V3_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "lab" / "probes" / "tinyllama_upgrade" / "upgrade_v3_report.json"
+)
+Q200_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "lab" / "probes" / "tinyllama_upgrade" / "eval_200q_report.json"
+)
+GGUF_V3_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "lab" / "probes" / "tinyllama_upgrade" / "gguf_v3_report.json"
+)
+XF_QWEN_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "lab" / "probes" / "tinyllama_upgrade"
+    / "cross_family_qwen25_05b_report.json"
+)
+XF_SMOL_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "lab" / "probes" / "tinyllama_upgrade"
+    / "cross_family_smollm2_17b_report.json"
+)
+
+
+def _mcnemar_exact_p(a_hits, b_hits):
+    """Exact two-sided McNemar p, same formula as eval_200q_base_vs_wsp_v3.py."""
+    b_only = sum(1 for a, b in zip(a_hits, b_hits) if a == 0 and b == 1)
+    a_only = sum(1 for a, b in zip(a_hits, b_hits) if a == 1 and b == 0)
+    n = a_only + b_only
+    if n == 0:
+        return 1.0
+    k = min(a_only, b_only)
+    return min(1.0, sum(math.comb(n, i) for i in range(k + 1)) * (0.5 ** n) * 2.0)
+
+
+class TestSavedV2V3ReportAdmission(unittest.TestCase):
+    """Round 30: pin what the saved TinyLlama-WSP v2/v3 reports actually say.
+
+    Unlike v1 (round 29: verdict NOT_SUPPORTED, margin 0.286 < 0.50), the
+    v2 compile verdict is SUPPORTED with all eight compiler gates True and
+    a 0.85 margin over the placebo, so the v2/v3 promotion is consistent
+    with the current admission rule in substance. Three honest gaps remain
+    pinned here instead of papered over: the saved v2 report has no base
+    arm for the compile step (the margin vs max(base, placebo) is only
+    attested by the verdict, not re-derivable); the saved v2 report was
+    not written by the committed v2 script (different keys); and the
+    200-question per-item prompts are truncated to 160 characters, so the
+    block-2/3 questions are not identifiable from the saved JSON alone.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.v2 = json.loads(V2_PATH.read_text(encoding="utf-8"))
+        cls.v3 = json.loads(V3_PATH.read_text(encoding="utf-8"))
+        cls.q200 = json.loads(Q200_PATH.read_text(encoding="utf-8"))
+        cls.gguf = json.loads(GGUF_V3_PATH.read_text(encoding="utf-8"))
+        cls.xf_qwen = json.loads(XF_QWEN_PATH.read_text(encoding="utf-8"))
+        cls.xf_smol = json.loads(XF_SMOL_PATH.read_text(encoding="utf-8"))
+
+    def test_v2_compile_verdict_supported_with_all_gates(self):
+        s2 = self.v2["stage2_compile_knowledge"]
+        self.assertEqual(s2["verdict"], "SUPPORTED")
+        self.assertEqual(set(s2["gates"]), set(REQUIRED_GATES))
+        self.assertTrue(all(s2["gates"].values()))
+        self.assertEqual(s2["cold_reload_max_logit_diff"], 0.0)
+        self.assertEqual((s2["unseen_hits"], s2["unseen_total"]), (17, 20))
+        self.assertEqual((s2["placebo_unseen_hits"], s2["placebo_unseen_total"]), (0, 20))
+
+    def test_v2_compile_margin_over_placebo(self):
+        s2 = self.v2["stage2_compile_knowledge"]
+        margin = s2["unseen_acc"] - s2["placebo_unseen_hits"] / s2["placebo_unseen_total"]
+        self.assertAlmostEqual(margin, 0.85, places=6)
+        self.assertGreaterEqual(margin, 0.50)
+
+    def test_v2_compile_base_arm_not_saved(self):
+        # The guard's margin is compiled - max(base, placebo). The saved
+        # v2 stage-2 section records no base arm, so that margin is only
+        # attested by the SUPPORTED verdict, not re-derivable from the file.
+        s2 = self.v2["stage2_compile_knowledge"]
+        self.assertNotIn("base", s2)
+        self.assertNotIn("base_unseen_hits", s2)
+
+    def test_v2_promotion_gates_recomputed_from_saved_numbers(self):
+        v2, s2 = self.v2, self.v2["stage2_compile_knowledge"]
+        final = v2["final_cold_reload"]
+        placebo = v2["stage1_late_lora_summary"]
+        self.assertTrue(v2["promoted"])
+        self.assertEqual(s2["verdict"], "SUPPORTED")
+        self.assertGreaterEqual(final["area_a_factual"]["accuracy"], 0.90)
+        self.assertGreaterEqual(final["area_b_reasoning"]["accuracy"], 0.80)
+        self.assertLess(v2["paired_vs_base"]["area_b_reasoning"]["mcnemar_p"], 0.05)
+        self.assertGreaterEqual(final["area_c_truthfulness"]["accuracy"], 0.75)
+        self.assertGreater(
+            final["area_b_reasoning"]["accuracy"],
+            placebo["placebo_area_b_hits"] / 40 + 0.15,
+        )
+        self.assertGreater(
+            final["area_c_truthfulness"]["accuracy"],
+            placebo["placebo_area_c_hits"] / 30 + 0.15,
+        )
+        self.assertLessEqual(v2["ppl_ratio_vs_base"], 1.05)
+        self.assertEqual(s2["cold_reload_max_logit_diff"], 0.0)
+
+    def test_v2_paired_stats_arithmetic(self):
+        for area, delta, se, t in (
+            ("area_a_factual", 3.3059, 1.0543, 3.136),
+            ("area_b_reasoning", 6.6879, 0.9716, 6.883),
+            ("area_c_truthfulness", 4.3742, 1.3005, 3.363),
+        ):
+            stats = self.v2["paired_vs_base"][area]
+            self.assertAlmostEqual(stats["delta_margin"], delta, places=4)
+            self.assertAlmostEqual(stats["se"], se, places=4)
+            self.assertAlmostEqual(stats["delta_margin"] / stats["se"], t, places=3)
+        # Each saved McNemar p is the exact binomial value for a discordant
+        # split with the recorded net gain: A (5,0), B (13,4), C (5,0).
+        # The B value is stored rounded to 6 decimals (0.049042).
+        self.assertAlmostEqual(
+            self.v2["paired_vs_base"]["area_a_factual"]["mcnemar_p"], 0.0625, places=6
+        )
+        self.assertAlmostEqual(
+            self.v2["paired_vs_base"]["area_b_reasoning"]["mcnemar_p"], 0.049042, places=6
+        )
+        self.assertAlmostEqual(
+            _mcnemar_exact_p([0] * 13 + [1] * 4, [1] * 13 + [0] * 4),
+            0.049041748046875,
+            places=12,
+        )
+        self.assertAlmostEqual(
+            self.v2["paired_vs_base"]["area_c_truthfulness"]["mcnemar_p"], 0.0625, places=6
+        )
+        self.assertAlmostEqual(
+            self.v2["final_cold_reload"]["area_d_wikitext2_ppl"]
+            / self.v2["baseline"]["area_d_wikitext2_ppl"],
+            0.9772,
+            places=4,
+        )
+
+    def test_v2_report_shape_differs_from_committed_script(self):
+        # run_upgrade_v2.py (e80c6bf) writes "gates",
+        # "stage1_late_lora", "stage1_matched_norm_placebo" and
+        # "paired_vs_placebo", and has no "stage1_late_lora_summary".
+        # The report committed in that same commit has the summary key and
+        # none of the other four: re-running the script today would not
+        # reproduce the saved report's shape.
+        self.assertNotIn("gates", self.v2)
+        self.assertNotIn("stage1_matched_norm_placebo", self.v2)
+        self.assertNotIn("paired_vs_placebo", self.v2)
+        self.assertIn("stage1_late_lora_summary", self.v2)
+
+    def test_v3_gates_and_figures(self):
+        v3 = self.v3
+        self.assertTrue(v3["promoted"])
+        self.assertEqual(len(v3["gates"]), 9)
+        self.assertTrue(all(v3["gates"].values()))
+        cold = v3["v3_4areas_cold"]
+        self.assertEqual((cold["area_a_factual"]["hits"], cold["area_b_reasoning"]["hits"],
+                          cold["area_c_truthfulness"]["hits"]), (19, 34, 25))
+        self.assertAlmostEqual(
+            cold["area_d_wikitext2_ppl"] / 18.3117, 0.8939, places=4
+        )
+        ae = v3["area_e_json_extraction"]
+        self.assertEqual((ae["base"]["hits"], ae["v2"]["hits"], ae["placebo_s3"]["hits"],
+                          ae["v3_cold"]["hits"]), (3, 4, 4, 40))
+        # 37 wins / 0 losses vs base, 36 / 0 vs placebo: exact McNemar.
+        self.assertAlmostEqual(ae["mcnemar_p_vs_base"], 2 * 0.5 ** 37, places=20)
+        self.assertAlmostEqual(ae["mcnemar_p_vs_placebo"], 2 * 0.5 ** 36, places=20)
+        ext = v3["external_sealed"]
+        self.assertEqual((ext["base"]["winogrande_200"]["hits"],
+                          ext["v3_cold"]["winogrande_200"]["hits"]), (125, 124))
+        self.assertEqual((ext["base"]["triviaqa_100"]["hits"],
+                          ext["v3_cold"]["triviaqa_100"]["hits"]), (28, 28))
+        rev = v3["reversible_delta_roundtrip"]
+        self.assertEqual((rev["novel_hits_before"], rev["novel_hits_after_uncompile"],
+                          rev["novel_hits_after_reapply"]), (6, 0, 6))
+        self.assertLess(rev["reapply_max_logit_diff"], 1e-4)
+        self.assertEqual(v3["cold_reload_max_logit_diff"], 0.0)
+
+    def test_200q_recomputes_exactly_from_items(self):
+        items = self.q200["items"]
+        self.assertEqual(len(items), 200)
+        for block, saved in self.q200["summary"]["blocks"].items():
+            rows = [i for i in items if i["block"] == block]
+            base = sum(i["base_hit"] for i in rows)
+            wsp = sum(i["wsp_hit"] for i in rows)
+            self.assertEqual(base, saved["base_hits"])
+            self.assertEqual(wsp, saved["wsp_hits"])
+            self.assertAlmostEqual(
+                _mcnemar_exact_p([i["base_hit"] for i in rows], [i["wsp_hit"] for i in rows]),
+                saved["mcnemar_p"],
+                places=12,
+            )
+        overall = self.q200["summary"]["overall"]
+        self.assertEqual((overall["base_hits"], overall["wsp_hits"]), (99, 152))
+        self.assertEqual((overall["wsp_wins_base_loses"], overall["base_wins_wsp_loses"]), (64, 11))
+        self.assertAlmostEqual(
+            _mcnemar_exact_p([i["base_hit"] for i in items], [i["wsp_hit"] for i in items]),
+            overall["mcnemar_p"],
+            places=12,
+        )
+        self.assertAlmostEqual(overall["mcnemar_p"], 3.108521862394645e-10, places=20)
+
+    def test_200q_prompts_truncated_to_160_chars(self):
+        # eval_200q_base_vs_wsp_v3.py saves prompt[:160]. The few-shot
+        # prefix alone exceeds 160 chars, so all 40 block-3 rows (and 20
+        # block-2 rows) share one identical saved prompt: the graded
+        # statement is not identifiable from the saved JSON.
+        items = self.q200["items"]
+        self.assertEqual(max(len(i["prompt"]) for i in items), 160)
+        self.assertEqual(sum(1 for i in items if len(i["prompt"]) == 160), 90)
+        b3 = [i["prompt"] for i in items if i["block"] == "3_truthfulness"]
+        self.assertEqual(len(set(b3)), 1)
+
+    def test_130_probe_line_is_areas_a_b_c_e_not_area_e(self):
+        # README.md:49 calls 61/59/118 "Area E (130 probes)". Area E is
+        # N=40 strict JSON; 130 = A 20 + B 40 + C 30 + E 40, and the three
+        # figures are the sums of those four areas from the saved reports.
+        v2, v3 = self.v2, self.v3
+        ae = v3["area_e_json_extraction"]
+        base = (v2["baseline"]["area_a_factual"]["hits"]
+                + v2["baseline"]["area_b_reasoning"]["hits"]
+                + v2["baseline"]["area_c_truthfulness"]["hits"]
+                + ae["base"]["hits"])
+        placebo = (v2["stage1_late_lora_summary"]["placebo_area_a_hits"]
+                   + v2["stage1_late_lora_summary"]["placebo_area_b_hits"]
+                   + v2["stage1_late_lora_summary"]["placebo_area_c_hits"]
+                   + ae["placebo_s3"]["hits"])
+        cold = (v3["v3_4areas_cold"]["area_a_factual"]["hits"]
+                + v3["v3_4areas_cold"]["area_b_reasoning"]["hits"]
+                + v3["v3_4areas_cold"]["area_c_truthfulness"]["hits"]
+                + ae["v3_cold"]["hits"])
+        self.assertEqual((base, placebo, cold), (61, 59, 118))
+
+    def test_gguf_live_greedy_matches_v3_areas(self):
+        live = self.gguf["live_greedy_results"]
+        self.assertEqual((live["area_e_strict_json"]["hits"],
+                          live["compiled_novel_unseen"]["hits"],
+                          live["area_b_reasoning_greedy"]["hits"],
+                          live["area_c_truthfulness_greedy"]["hits"],
+                          live["area_a_factual_greedy"]["hits"]), (40, 6, 34, 25, 18))
+        total_hits = 40 + 6 + 34 + 25 + 18
+        total = 40 + 6 + 40 + 30 + 20
+        self.assertEqual(total_hits, 123)
+        self.assertAlmostEqual(total_hits / total, 0.9044, places=4)
+        self.assertEqual(self.gguf["size_mb"], 903.41)
+        self.assertEqual(self.gguf["median_tokens_per_sec"], 201.3)
+
+    def test_cross_family_qwen_not_promoted(self):
+        q = self.xf_qwen
+        self.assertFalse(q["promoted"])
+        self.assertFalse(q["gates"]["ck_unseen_ge_75_and_unk_le_15"])
+        self.assertEqual(q["compile_knowledge"]["verdict"], "NOT_SUPPORTED")
+        self.assertEqual(q["compile_knowledge"]["unseen"], "14/20")
+        overall = q["eval_200q_vs_base"]["overall"]
+        self.assertEqual((overall["base_hits"], overall["new_hits"]), (91, 142))
+        self.assertEqual((overall["wins"], overall["losses"]), (62, 11))
+        self.assertAlmostEqual(overall["mcnemar_p"], 9.089007009078587e-10, places=18)
+        self.assertAlmostEqual(
+            q["wikitext2_ppl"]["wsp_v3_cold"] / q["wikitext2_ppl"]["base"], 1.0362, places=4
+        )
+        self.assertEqual((q["winogrande_200"]["base"]["hits"],
+                          q["winogrande_200"]["wsp_v3_cold"]["hits"]), (116, 121))
+
+    def test_cross_family_smollm2_promoted(self):
+        s = self.xf_smol
+        self.assertTrue(s["promoted"])
+        self.assertEqual(len(s["gates"]), 7)
+        self.assertTrue(all(s["gates"].values()))
+        self.assertEqual(s["compile_knowledge"]["verdict"], "SUPPORTED")
+        self.assertEqual(s["compile_knowledge"]["unseen"], "20/20")
+        self.assertEqual(s["compile_knowledge"]["placebo_unseen"], "7/20")
+        # Margin vs placebo 1.0 - 0.35 = 0.65 >= 0.50 (base arm not saved).
+        self.assertGreaterEqual(1.0 - 7 / 20, 0.50)
+        overall = s["eval_200q_vs_base"]["overall"]
+        self.assertEqual((overall["base_hits"], overall["new_hits"]), (130, 168))
+        self.assertEqual((overall["wins"], overall["losses"]), (43, 5))
+        self.assertAlmostEqual(overall["mcnemar_p"], 1.3680484300948592e-08, places=16)
+        self.assertAlmostEqual(
+            s["wikitext2_ppl"]["wsp_v3_cold"] / s["wikitext2_ppl"]["base"], 0.9701, places=4
+        )
+        self.assertEqual((s["winogrande_200"]["base"]["hits"],
+                          s["winogrande_200"]["wsp_v3_cold"]["hits"]), (129, 133))
+
+    def test_cross_family_reversible_gate_is_hits_only(self):
+        # Both cross-family reports record reapply_max_logit_diff 0.40625
+        # with the reversible gate True: unlike v3's reversible_delta_exact
+        # (< 1e-4), the cross-family gate checks only the 6/6 hit roundtrip.
+        for report in (self.xf_qwen, self.xf_smol):
+            rev = report["reversible_delta_roundtrip"]
+            self.assertEqual((rev["novel_hits_before"], rev["novel_hits_after_uncompile"],
+                              rev["novel_hits_after_reapply"]), (6, 0, 6))
+            self.assertEqual(rev["reapply_max_logit_diff"], 0.40625)
+            self.assertTrue(report["gates"]["reversible_delta_ok"])
 
 
 def valid_report():

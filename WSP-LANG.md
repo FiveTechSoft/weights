@@ -194,7 +194,24 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    — nota fechada en el dossier que preserva el veredicto histórico y las cifras — fijada con 4
    tests nuevos en `tests/test_tinyllama_upgrade_admission.py` (`TestSavedV1ReportAdmission`,
    11/11 en ese fichero con 56 subtests); el recuento de `tests/test_wsplang*.py` queda en 274
-   en verde y 1 saltado (275 recogidos, 110 subtests).
+   en verde y 1 saltado (275 recogidos, 110 subtests). La ronda 30 verificó de la misma forma
+   las afirmaciones de TinyLlama v2/v3, que el dossier no menciona: el veredicto de compilación
+   de v2 es `SUPPORTED` con los 8 gates en `True` y margen 0,85 sobre el placebo (17/20 contra
+   0/20), así que su promoción es consistente con la regla actual en sustancia — a diferencia
+   de v1 — aunque el pipeline v2 nunca llama a `stage1_compiler_supported` y el informe guardado
+   no registra el brazo base del paso de compilación (el margen contra max(base, placebo) solo
+   lo atestigua el veredicto); la fila 99/200 → 152/200 del README se recomputa exacta desde las
+   200 filas por ítem de `eval_200q_report.json` (McNemar 3,11e-10, 64 victorias / 11 derrotas),
+   y las filas cross-family cuadran (Qwen2.5-0.5B 91 → 142, no promovido; SmolLM2-1.7B 130 → 168,
+   promovido). Tres hallazgos honestos: el informe v2 guardado no lo escribió el script v2
+   actual (claves distintas, divergencia desde el propio commit `e80c6bf`), los prompts guardados
+   del 200q están truncados a 160 caracteres (las preguntas de los bloques 2 y 3 no se identifican
+   desde el JSON), y la línea "Area E (130 probes)" del README era en realidad la suma A+B+C+E
+   (61/59/118), corregida en el README. Nada re-ejecutable en limpio (modelos base y promovidos
+   en rutas Windows del autor, sin descargar). 14 tests nuevos en
+   `tests/test_tinyllama_upgrade_admission.py` (`TestSavedV2V3ReportAdmission`, 25/25 en ese
+   fichero con 56 subtests); el recuento de `tests/test_wsplang*.py` queda en 274 en verde y 1
+   saltado (275 recogidos, 110 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
