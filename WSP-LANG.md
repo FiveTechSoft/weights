@@ -162,9 +162,23 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    comparan contra una ejecución fresca con tolerancia 1e-5 / 1e-3 por el ruido numérico de los
    floats espectrales; `create_nanowsp2` no es regenerable (determinista pero rc 1: el paso 7
    supera `max_delta_norm=100.0` con 170.734, como advierte su propia cabecera, y el manifiesto
-   guardado que dice 13/13 ok no se reproduce), y los otros 22 necesitan el modelo MiMo, el
+   guardado que dice 13/13 ok no se reproduce; la ronda 28 encontró la causa raíz: el manifiesto
+   es del 2026-11-04, cuando `imprint_association` no aplicaba ningún presupuesto, y el write guard
+   unificado llegó al día siguiente con el commit `07f01a9` — el programa, el modelo y la
+   matemática del imprint no cambiaron: los `delta_frobenius` de los pasos 2-6 coinciden con el
+   manifiesto guardado a 1e-6 relativo y el modelo es bit-idéntico entre ejecuciones, y el
+   `max |delta|` crece ~x3,5 por imprint porque cada uno escribe en la misma matriz MLP de la
+   capa 2 y el residuo MEMIT escala con ||W0||), y los otros 22 necesitan el modelo MiMo, el
    servidor llama, artefactos `sig_*.pt`, la descarga de HF o CUDA, demostrados con `--run` en
-   copia aislada) son los 273.º-274.º; el recuento queda en 273 en verde y 1 saltado.
+   copia aislada) son los 273.º-274.º; el recuento queda en 273 en verde y 1 saltado. El de la
+   ronda 28 (`tests/test_wsplang_model_fails.py`: la no-reproducibilidad de `create_nanowsp2`
+   fijada con test — `--run` en copia aislada da rc 1 con el paso 7 en error por el write guard
+   y los 6 restantes saltados, el modelo que queda es SHA `5d733d4a…` y los `delta_frobenius`
+   de los pasos 2-6 coinciden con el manifiesto 0.5.0 a 1e-6; ni el programa ni su presupuesto
+   se tocan — la variante `create_nanowsp2_batch.wspl` ya existe para ajustarse al presupuesto —
+   ni el manifiesto guardado se sobrescribe con una ejecución fallida) es el 275.º; el recuento
+   queda en 274 en verde y 1 saltado (275 recogidos), tiempo de suite 171 s → 297 s (carga de la
+   máquina; los tiempos varían entre rondas).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

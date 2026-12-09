@@ -109,6 +109,21 @@ NANOWSP_MODEL_SHA256 = (
     "0f1a2e576997471ef4ef1560f4f757b4dc64f221e6fb841072cd8336dc5daece"
 )
 
+NANOWSP2_MANIFEST = (
+    ROOT / "challenges" / "wsplang"
+    / "create_nanowsp2_from_scratch.manifest.json"
+)
+
+# SHA-256 of models/nanowsp2/model.safetensors as left behind by a
+# failing `create_nanowsp2.wspl --run`: init + the 5 imprints that pass
+# the write guard (step 7 fails, the rest skip). The same in two fresh
+# runs in round 27 and two more in round 28, so the init and the
+# imprint math are deterministic; only the guard (added 2026-11-05,
+# commit 07f01a9, after the saved 0.5.0 manifest) is new.
+NANOWSP2_MODEL_SHA256 = (
+    "5d733d4a78f2993a252e8465f5554dde7d1003bc53f5212c86d6125d5793d936"
+)
+
 
 def _strip_manifest_volatiles(manifest):
     """A --run manifest minus its wall-clock fields and checkout path.
@@ -744,6 +759,149 @@ class TestModelFailsAudited(unittest.TestCase):
             _strip_manifest_volatiles(fresh),
             1e-3, "memit",
         )
+
+    def test_create_nanowsp2_run_fails_at_step_7_on_the_write_guard(self):
+        """Round 28: create_nanowsp2 --run fails at step 7, and the
+        saved 0.5.0 manifest that claims 13/13 ok is not reproducible
+        with the current engine — by design, not by a bug in the
+        program or the model.
+
+        Root cause (round 28): the saved manifest was generated on
+        2026-11-04 (commit 9f59fae), when imprint_association applied
+        NO budget check at all — the only max_delta_norm checks in
+        that engine belonged to the delta-rule ops, and the handler
+        wrote the checkpoint unconditionally. The next day, commit
+        07f01a9 added the single write guard (guard_model_write):
+        every weight write is checked, max |delta| against
+        max_delta_norm, and failed steps exit 1. The program, the
+        model and the imprint math did not change: in an isolated
+        copy, --run gives rc 1 with step 7 (REL:ESP:CAP) failing on
+        "max |delta| 170.734 exceeds max_delta_norm=100.0" and the
+        remaining 6 steps skipped, while the per-step
+        delta_frobenius of steps 2-6 matches the saved manifest to
+        1e-6 relative and the model left behind (init + 5 imprints)
+        has the same SHA-256 in two fresh runs (5d733d4a...,
+        round 27). The guard reports of steps 2-6 show why step 7
+        is the first failure: max |delta| grows ~x3.5 per imprint
+        (0.44, 1.93, 6.62, 28.81, 78.65), because every imprint
+        writes into the same layer-2 MLP matrix and the MEMIT
+        residual (V - W0 K) scales with ||W0||, so each delta
+        inflates the next one. Measured standalone from the
+        post-step-6 model, the six failing steps give max |delta|
+        170.734, 167.658, 143.781, 254.526, 235.256, 212.647 — the
+        "143 to 254" range of the batch variant's header; chained,
+        they reach 57138. The fitting alternative already exists
+        (create_nanowsp2_batch.wspl: one closed-form step, 11/11
+        recalled), so neither the program nor its budget is touched
+        here, and the saved manifest is NOT overwritten with a
+        failed run. This test pins the failure so that any future
+        change to the guard, the program or the imprint math shows
+        up here deliberately.
+        """
+        if not TORCH_AVAILABLE:
+            self.skipTest(
+                "torch not installed; create_nanowsp2 --run needs it"
+            )
+        saved = json.loads(NANOWSP2_MANIFEST.read_text(encoding="utf-8"))
+        self.assertEqual(saved["wsplang_version"], "0.5.0")
+        # Stale step count from before the round-3 fix: the 4 budget
+        # lines counted as steps, so the manifest says 17 for 13
+        # real steps.
+        self.assertEqual(saved["steps_count"], 17)
+        saved_exec = saved["ejecucion"]
+        self.assertEqual(len(saved_exec), 13)
+        self.assertTrue(
+            all(step["status"] == "ok" for step in saved_exec),
+            "saved manifest claims 13/13 ok",
+        )
+        with tempfile.TemporaryDirectory(
+            prefix="wsplang-manifest-"
+        ) as tmp:
+            tmp_path = Path(tmp)
+            shutil.copytree(
+                ROOT / "engine", tmp_path / "engine",
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+            programs = tmp_path / "programs"
+            programs.mkdir()
+            shutil.copyfile(
+                ROOT / "programs" / "create_nanowsp2.wspl",
+                programs / "create_nanowsp2.wspl",
+            )
+            (tmp_path / "challenges" / "wsplang").mkdir(parents=True)
+            env = dict(os.environ)
+            env["PYTHONPATH"] = str(tmp_path)
+            proc = subprocess.run(
+                [sys.executable, "-m", "engine.wsplang",
+                 "programs/create_nanowsp2.wspl", "--run"],
+                cwd=tmp_path, env=env,
+                capture_output=True, text=True, timeout=300,
+            )
+            self.assertEqual(
+                proc.returncode, 1, proc.stdout + proc.stderr
+            )
+            fresh = json.loads(
+                (tmp_path / "challenges" / "wsplang"
+                 / "create_nanowsp2_from_scratch.manifest.json"
+                 ).read_text(encoding="utf-8")
+            )
+            model = (
+                tmp_path / "models" / "nanowsp2" / "model.safetensors"
+            )
+            model_sha = hashlib.sha256(
+                model.read_bytes()
+            ).hexdigest()
+        self.assertEqual(fresh["wsplang_version"], "1.0.0")
+        self.assertEqual(fresh["steps_count"], 13)
+        fresh_exec = fresh["ejecucion"]
+        self.assertEqual(len(fresh_exec), 13)
+        self.assertEqual(
+            [step["status"] for step in fresh_exec],
+            ["ok"] * 6 + ["error"] + ["skipped_after_failure"] * 6,
+        )
+        # Step 7 fails on the write guard with max |delta| 170.734
+        # (the same figure in round 27 and in both fresh runs of
+        # round 28); the number is asserted with a 0.01 tolerance
+        # rather than as an exact string, so last-digit BLAS noise
+        # in the max does not break the pin.
+        error = fresh_exec[6]["error"]
+        self.assertTrue(
+            error.endswith("exceeds max_delta_norm=100.0"), error
+        )
+        self.assertAlmostEqual(
+            float(error.split()[2]), 170.734, delta=0.01
+        )
+        # The model left behind is deterministic: init + the 5
+        # imprints that pass, same SHA in two fresh runs (round 27
+        # and round 28).
+        self.assertEqual(model_sha, NANOWSP2_MODEL_SHA256)
+        # Same math as the 0.5.0 run: the per-step delta_frobenius
+        # of the 5 passing imprints agrees with the saved manifest
+        # to 1e-6 relative (BLAS/threading noise, round-27 class);
+        # only the guard is new.
+        for saved_step, fresh_step in zip(
+            saved_exec[1:6], fresh_exec[1:6]
+        ):
+            saved_frob = saved_step["result"]["details"][
+                "delta_frobenius"
+            ]
+            fresh_frob = fresh_step["result"]["details"][
+                "delta_frobenius"
+            ]
+            self.assertAlmostEqual(
+                fresh_frob, saved_frob,
+                delta=abs(saved_frob) * 1e-6,
+                msg=f"delta_frobenius drifted: {fresh_step['args']}",
+            )
+        # Steps 2-6 pass the guard with max |delta| growing ~x3.5
+        # per imprint and still under 100; step 7 is the first
+        # failure, so the guard reports are what changed, not the
+        # deltas.
+        for step in fresh_exec[1:6]:
+            self.assertLess(
+                step["write_guard"]["max_abs_delta"], 100.0,
+                step["args"],
+            )
 
     def test_transfer_fails_with_model_without_rosetta(self):
         """Round 20: the validator skipped the rosetta= key, so
