@@ -37,8 +37,8 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 273 en verde y 1 saltado (274 recogidos, 110 subtests;
-   pytest 2026-12-09, 171 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 274 en verde y 1 saltado (275 recogidos, 110 subtests;
+   pytest 2026-12-09, 831 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
@@ -178,7 +178,23 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    se tocan — la variante `create_nanowsp2_batch.wspl` ya existe para ajustarse al presupuesto —
    ni el manifiesto guardado se sobrescribe con una ejecución fallida) es el 275.º; el recuento
    queda en 274 en verde y 1 saltado (275 recogidos), tiempo de suite 171 s → 297 s (carga de la
-   máquina; los tiempos varían entre rondas).
+   máquina; los tiempos varían entre rondas). La ronda 29 reverificó las cifras del dossier de
+   `TinyLlama-WSP-v1` (`docs/tinyllama_upgrade.md`) contra los informes y scripts del repo en
+   copia aislada: las cifras se sostienen aritméticamente — factual 14/20 → 18/20 (70% → 90%),
+   PPL 18,3117 → 18,3569 (×1,0025), Δmargen 7,8261, t = 6,624, placebo 10/14 y 0,0% falsos en
+   desconocidos — y las filas Qwen-v2 y R1-8B del dossier coinciden con sus informes, pero la
+   promoción NO se sostiene bajo la regla de admisión actual: el informe guardado registra
+   `nullspace_verdict: "NOT_SUPPORTED"` (el margen sobre placebo es 1,0 − 0,7143 = 0,2857, por
+   debajo del 0,50 que exige `promotion_guard.unseen_margin_ge_50pp`), el veto se añadió el
+   2026-12-04 (`a4500f9`) y el dossier se escribió ese mismo día después, sin mencionarlo; con
+   el código actual, re-ejecutar el pipeline no promocionaría la etapa 1. En limpio no se puede
+   re-ejecutar nada de extremo a extremo: faltan el modelo base (descarga de HF, ~2,2 GB), el
+   texto WikiText-2 (gitignoreado pero documentado con URL y SHA en `data/bench/README.md`) y el
+   modelo promovido (ruta Windows del autor, no descargable). La corrección es solo documental
+   — nota fechada en el dossier que preserva el veredicto histórico y las cifras — fijada con 4
+   tests nuevos en `tests/test_tinyllama_upgrade_admission.py` (`TestSavedV1ReportAdmission`,
+   11/11 en ese fichero con 56 subtests); el recuento de `tests/test_wsplang*.py` queda en 274
+   en verde y 1 saltado (275 recogidos, 110 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
