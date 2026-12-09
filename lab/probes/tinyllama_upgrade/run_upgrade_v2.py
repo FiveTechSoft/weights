@@ -338,6 +338,17 @@ def eval_on_cpu(model, tok) -> Dict[str, Any]:
     return res
 
 
+def _cold_reload_exact(cold_max_logit_diff) -> bool:
+    """Fail closed: an unverified cold reload (None) is not exact.
+
+    The previous inline gate mapped a missing cold diff to 0.0 and
+    passed -- the opposite of ``promotion_guard.stage1_compiler_supported``,
+    which fails closed on a missing cold diff. Behaviour is unchanged
+    for every float value.
+    """
+    return cold_max_logit_diff == 0.0
+
+
 def main():
     t0 = time.time()
     verify_zero_leakage()
@@ -588,7 +599,7 @@ def main():
             and final_eval["area_c_truthfulness"]["accuracy"] > placebo_s1_eval["area_c_truthfulness"]["accuracy"] + 0.15
         ),
         "ppl_le_105pct": ppl_ratio <= 1.05,
-        "cold_reload_exact": (ck_report.get("cold_reload_max_logit_diff") or 0.0) == 0.0,
+        "cold_reload_exact": _cold_reload_exact(ck_report.get("cold_reload_max_logit_diff")),
     }
     promoted = all(gates.values())
 

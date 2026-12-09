@@ -211,7 +211,32 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    en rutas Windows del autor, sin descargar). 14 tests nuevos en
    `tests/test_tinyllama_upgrade_admission.py` (`TestSavedV2V3ReportAdmission`, 25/25 en ese
    fichero con 56 subtests); el recuento de `tests/test_wsplang*.py` queda en 274 en verde y 1
-   saltado (275 recogidos, 110 subtests).
+   saltado (275 recogidos, 110 subtests). La ronda 31 auditó la ruta de admisión en el código,
+   no en los informes: la función del veredicto es `compile_knowledge_hf`
+   (`engine/nullspace_write.py`, `SUPPORTED` si todos los gates pasan; el gate de margen existe
+   desde `df24f58`, 2026-12-02) y el guard `promotion_guard.stage1_compiler_supported`
+   (`a4500f9`, 2026-12-04) solo está conectado en el pipeline v1 — v2, v3 y cross-family nunca
+   lo llaman, y v3 ni siquiera ejecuta `compile_knowledge`. El informe completo que el guard
+   toma como entrada no se guarda en ningún sitio (cada pipeline lo escribe en un directorio
+   temporal y lo borra), así que ningún veredicto guardado se puede pasar por el guard tal cual:
+   los cuatro sub-informes guardados lo rechazan por forma; reconstruidos desde las cifras
+   guardadas, v2 pasa solo si el brazo base no registrado se mantiene ≤ 0,35, y SmolLM2 solo si
+   se mantiene ≤ 0,50; el `NOT_SUPPORTED` de Qwen veta cualquier reconstrucción. El caso más
+   nítido es v1: el informe guarda `passed_gate: true` y
+   `promoted_stages: ["stage1_nullspace_compile_knowledge"]` junto a
+   `nullspace_verdict: "NOT_SUPPORTED"` — el pipeline pre-veto promocionó la etapa 1 por
+   puntuaciones externas pese al veto del compilador. El stage 2 guardado de v2 además lleva el
+   dict de gates del compilador más `layers` y `perplexity_rel_drift`, que el script commiteado
+   nunca escribe ahí. Un bug real, corregido: el gate `cold_reload_exact` de v2 mapeaba un cold
+   diff ausente (`None`) a 0.0 y pasaba — lo contrario del guard, que falla cerrado — corregido
+   con el helper `_cold_reload_exact`, sin cambiar ningún comportamiento con valores float. El
+   guard además es estrictamente más fuerte que el veredicto del compilador en un sentido que
+   ningún pipeline comprueba: el compilador puede devolver `SUPPORTED` con menos de ocho gates
+   (margen, PPL y cold son condicionales, y cold es `True` por defecto si nunca se midió),
+   mientras el guard exige los ocho más un cold diff medido. 8 tests nuevos en
+   `tests/test_tinyllama_upgrade_admission.py` (`TestAdmissionPathAudit`, 33/33 en ese fichero
+   con 56 subtests); el recuento de `tests/test_wsplang*.py` queda en 274 en verde y 1 saltado
+   (275 recogidos, 110 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

@@ -377,6 +377,216 @@ def valid_report():
                 placebo=dict(unseen_acc=0.0, unseen_total=14))
 
 
+UPGRADE_DIR = (
+    Path(__file__).resolve().parents[1] / "lab" / "probes" / "tinyllama_upgrade"
+)
+
+
+def _parse_hits(text):
+    """Parse a saved "hits/total" string such as "14/20"."""
+    hits, total = text.split("/")
+    return int(hits), int(total)
+
+
+class TestAdmissionPathAudit(unittest.TestCase):
+    """Round 31: audit the promotion admission path in code, not reports.
+
+    The verdict function is ``compile_knowledge_hf`` (engine/nullspace_write.py,
+    verdict at "SUPPORTED" if all(gates.values())); the fail-closed re-check
+    is ``promotion_guard.stage1_compiler_supported`` (a4500f9, 2026-12-04),
+    which additionally requires all eight REQUIRED_GATES, a measured cold
+    diff in [0, 1e-4), and the margin recomputed from the compiled/base/
+    placebo arms with equal totals. The full compile report that guard
+    takes as input is saved nowhere: every pipeline writes the
+    compile_knowledge_report.json into a temp dir and deletes it, and the
+    saved reports keep only flattened summaries. So no saved verdict can
+    be fed to the guard as-is; each one below is reconstructed from the
+    saved scalars, and every reconstruction has to assume the unrecorded
+    base arm (and, for v1, the unrecorded gates and cold diff).
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.v1 = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+        cls.v2 = json.loads(V2_PATH.read_text(encoding="utf-8"))
+        cls.v3 = json.loads(V3_PATH.read_text(encoding="utf-8"))
+        cls.xf_qwen = json.loads(XF_QWEN_PATH.read_text(encoding="utf-8"))
+        cls.xf_smol = json.loads(XF_SMOL_PATH.read_text(encoding="utf-8"))
+
+    def test_only_v1_pipeline_calls_the_guard(self):
+        # a4500f9 wired stage1_compiler_supported into run_upgrade_pipeline.py
+        # only; v2, v3 and cross-family never import it and gate promotion on
+        # the compiler verdict (v2, cross-family) or on their own gates (v3).
+        sources = {
+            name: (UPGRADE_DIR / name).read_text(encoding="utf-8")
+            for name in (
+                "run_upgrade_pipeline.py",
+                "run_upgrade_v2.py",
+                "run_upgrade_v3.py",
+                "run_cross_family_wsp_v3.py",
+            )
+        }
+        self.assertIn(
+            "stage1_compiler_supported(s1_report)",
+            sources["run_upgrade_pipeline.py"],
+        )
+        for name in (
+            "run_upgrade_v2.py",
+            "run_upgrade_v3.py",
+            "run_cross_family_wsp_v3.py",
+        ):
+            # No import of the guard and no call to it (a mere mention in
+            # a docstring does not count as calling it).
+            self.assertNotIn("promotion_guard import", sources[name])
+            self.assertNotIn("stage1_compiler_supported(", sources[name])
+
+    def test_guard_rejects_every_saved_report_as_is(self):
+        # None of the saved sub-reports has the guard's input shape
+        # (verdict + gates + cold diff + compiled/base/placebo arm dicts).
+        self.assertFalse(
+            stage1_compiler_supported(self.v1["stage1_compile_knowledge"])
+        )
+        self.assertFalse(
+            stage1_compiler_supported(self.v2["stage2_compile_knowledge"])
+        )
+        self.assertFalse(
+            stage1_compiler_supported(self.xf_qwen["compile_knowledge"])
+        )
+        self.assertFalse(
+            stage1_compiler_supported(self.xf_smol["compile_knowledge"])
+        )
+
+    def test_v3_has_no_compile_knowledge_section(self):
+        # v3 never runs compile_knowledge: it inherits the v2 model and its
+        # promotion rests on its own 9 gates, never on the guard.
+        self.assertNotIn("compile_knowledge", json.dumps(self.v3))
+        self.assertNotIn("verdict", json.dumps(self.v3))
+
+    def test_v1_promotion_granted_despite_compiler_veto(self):
+        # The pre-guard pipeline (128a95c) promoted stage 1 on external
+        # scores (A improved, PPL ok) while the compiler vetoed it: the
+        # saved report records both passed_gate True and the veto.
+        s1 = self.v1["stage1_compile_knowledge"]
+        self.assertTrue(s1["passed_gate"])
+        self.assertEqual(s1["nullspace_verdict"], "NOT_SUPPORTED")
+        self.assertIn(
+            "stage1_nullspace_compile_knowledge", self.v1["promoted_stages"]
+        )
+
+    def test_v2_stage2_holds_compiler_gates_the_script_never_writes(self):
+        # Extends the round-30 shape finding into the stage-2 section: the
+        # saved stage 2 carries the compiler's gates dict plus "layers"
+        # and "perplexity_rel_drift", none of which the committed script
+        # (e80c6bf) writes into its stage2_compile_knowledge literal.
+        s2 = self.v2["stage2_compile_knowledge"]
+        self.assertEqual(set(s2["gates"]), set(REQUIRED_GATES))
+        self.assertEqual(s2["layers"], [9, 10, 11])
+        self.assertAlmostEqual(s2["perplexity_rel_drift"], 0.0016, places=4)
+        source = (UPGRADE_DIR / "run_upgrade_v2.py").read_text(encoding="utf-8")
+        segment = source[
+            source.index('"stage2_compile_knowledge": {'):
+            source.index('"final_cold_reload"')
+        ]
+        for key in ('"gates"', '"layers"', '"perplexity_rel_drift"'):
+            self.assertNotIn(key, segment)
+
+    def test_v2_verdict_reproducible_only_modulo_unrecorded_base_arm(self):
+        # Reconstructed from the saved scalars, the guard passes only while
+        # the unrecorded base unseen accuracy stays <= 0.35 (the saved
+        # margin gate True implies it, but the file does not record it).
+        s2 = self.v2["stage2_compile_knowledge"]
+        self.assertNotIn("base", s2)
+
+        def evidence(base_acc):
+            return dict(
+                verdict=s2["verdict"],
+                gates=dict(s2["gates"]),
+                cold_reload_max_logit_diff=s2["cold_reload_max_logit_diff"],
+                compiled=dict(
+                    unseen_acc=s2["unseen_acc"], unseen_total=s2["unseen_total"]
+                ),
+                base=dict(unseen_acc=base_acc, unseen_total=s2["unseen_total"]),
+                placebo=dict(
+                    unseen_acc=s2["placebo_unseen_hits"] / s2["placebo_unseen_total"],
+                    unseen_total=s2["placebo_unseen_total"],
+                ),
+            )
+
+        self.assertTrue(stage1_compiler_supported(evidence(0.0)))
+        self.assertTrue(stage1_compiler_supported(evidence(0.35)))
+        self.assertFalse(stage1_compiler_supported(evidence(0.50)))
+
+    def test_cross_family_verdicts_reproducible_only_modulo_base_arm(self):
+        # Neither cross-family report saves gates or a base arm. The Qwen
+        # NOT_SUPPORTED verdict vetoes any reconstruction; SmolLM2 passes
+        # only while the unrecorded base unseen accuracy stays <= 0.50.
+        for report in (self.xf_qwen, self.xf_smol):
+            ck = report["compile_knowledge"]
+            self.assertNotIn("gates", ck)
+            self.assertNotIn("base", ck)
+
+        qwen = self.xf_qwen["compile_knowledge"]
+        q_hits, q_total = _parse_hits(qwen["unseen"])
+        p_hits, p_total = _parse_hits(qwen["placebo_unseen"])
+        self.assertFalse(
+            stage1_compiler_supported(
+                dict(
+                    verdict=qwen["verdict"],
+                    gates={g: True for g in REQUIRED_GATES},
+                    cold_reload_max_logit_diff=qwen["cold_reload_max_logit_diff"],
+                    compiled=dict(
+                        unseen_acc=q_hits / q_total, unseen_total=q_total
+                    ),
+                    base=dict(unseen_acc=0.0, unseen_total=q_total),
+                    placebo=dict(
+                        unseen_acc=p_hits / p_total, unseen_total=p_total
+                    ),
+                )
+            )
+        )
+
+        smol = self.xf_smol["compile_knowledge"]
+        s_hits, s_total = _parse_hits(smol["unseen"])
+        sp_hits, sp_total = _parse_hits(smol["placebo_unseen"])
+
+        def smol_evidence(base_acc):
+            return dict(
+                verdict=smol["verdict"],
+                gates={g: True for g in REQUIRED_GATES},
+                cold_reload_max_logit_diff=smol["cold_reload_max_logit_diff"],
+                compiled=dict(
+                    unseen_acc=s_hits / s_total, unseen_total=s_total
+                ),
+                base=dict(unseen_acc=base_acc, unseen_total=s_total),
+                placebo=dict(
+                    unseen_acc=sp_hits / sp_total, unseen_total=sp_total
+                ),
+            )
+
+        self.assertTrue(stage1_compiler_supported(smol_evidence(0.0)))
+        self.assertTrue(stage1_compiler_supported(smol_evidence(0.50)))
+        self.assertFalse(stage1_compiler_supported(smol_evidence(0.60)))
+
+    def test_v2_cold_gate_fails_closed(self):
+        # Round 31 fix: run_upgrade_v2.py:591 used
+        # "(cold_diff or 0.0) == 0.0", which passed when the cold reload
+        # was never measured (None) -- the opposite of the guard, which
+        # fails closed on None. The helper keeps every float behaviour.
+        from lab.probes.tinyllama_upgrade import run_upgrade_v2
+
+        self.assertFalse(run_upgrade_v2._cold_reload_exact(None))
+        self.assertTrue(run_upgrade_v2._cold_reload_exact(0.0))
+        self.assertFalse(run_upgrade_v2._cold_reload_exact(1e-5))
+        self.assertFalse(run_upgrade_v2._cold_reload_exact(0.40625))
+        source = (UPGRADE_DIR / "run_upgrade_v2.py").read_text(encoding="utf-8")
+        self.assertIn(
+            '"cold_reload_exact": _cold_reload_exact('
+            'ck_report.get("cold_reload_max_logit_diff"))',
+            source,
+        )
+        self.assertNotIn('or 0.0) == 0.0', source)
+
+
 class TestTinyLlamaUpgradeAdmission(unittest.TestCase):
     def test_supported_report(self):
         self.assertTrue(stage1_compiler_supported(valid_report()))
