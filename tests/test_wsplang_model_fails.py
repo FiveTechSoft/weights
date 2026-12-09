@@ -5,8 +5,8 @@ Round 13 reproduced all 9 programs that hit the write-op --model gate
 `qwen35_08b_wsplang_094_e2e` with it as a second error) with and without
 `--model` to an empty SafeTensors directory, and classified each one:
 
-- **Pass with --model in a clean checkout (6):** the 6 that already
-  passed in round 6. `nanowsp_architecture` would be the 7th, but its
+- **Pass with --model in a clean checkout (5):** the 5 that already
+  passed in round 6. `nanowsp_architecture` would be the 6th, but its
   only remaining blocker — the key file `data/nanowsp_key.npz` —
   is deterministic output of `scripts/make_nanowsp_key.py` (numpy,
   seed 42) yet still NOT versioned: round 13 generated it locally and
@@ -16,22 +16,29 @@ Round 13 reproduced all 9 programs that hit the write-op --model gate
   the key exists it passes `--check --model <dir>` (Steps: 5).
   Without --model it still FAILs in the matrix: the --model gate is
   by design, not a missing artefact.
-- **Still FAIL with --model in a plain clean checkout (2):**
+- **Still FAIL with --model in a plain clean checkout (3):**
   `test_memit_experiment` (its `diff` needs
   `models/nanowsp/model_baseline.safetensors`, a model binary the repo's
   own .gitignore forbids versioning — but round 18 proved the baseline IS
   producible deterministically: `create_nanowsp.wspl --run` writes
   `model.safetensors`, SHA-256 `0f1a2e57…`, and copying it to the baseline
   path makes `--check --model` PASS, Steps: 3; the matrix row stays FAIL
-  only because nothing runs that producer before `--check`) and
+  only because nothing runs that producer before `--check`),
+  `transfer_mimo_to_tinyllama` (its `cross_project` needs
+  `data/rosetta_mimo_to_tinyllama.npz`, gitignored and only producible by
+  `rig/cross_model_transfer.py` with both real models — and round 20
+  found the validator did not even check the `rosetta=` key, so
+  `--check --model` wrongly PASSED with the file missing) and
   `qwen35_08b_wsplang_094_e2e` (the `model=` in its steps overrides the
   CLI --model and points at the local `hf_cache/qwen35-08b-hf`, plus a
   missing GGUF for `materialize_candidates`).
 
-No torch is needed except for the round-18 chain test and the round-19
-manifest test: --check runs in a subprocess with the system python, but
-`create_nanowsp.wspl --run` needs torch, so those two tests skip where
-torch is not importable.
+No torch is needed except for the round-18 chain test, the round-19
+manifest test and the round-20 transfer dry-run test: --check runs in a
+subprocess with the system python, but `create_nanowsp.wspl --run` and
+`cross_project --dry-run` need torch, so those tests skip where
+torch is not importable. The stub Rosetta matrix for the round-20
+tests needs numpy, so those tests skip where numpy is not importable.
 """
 import copy
 import hashlib
@@ -57,29 +64,34 @@ MANIFEST = (
 # (program, steps) that pass --check with --model to an empty directory
 # in a clean checkout. nanowsp_architecture is NOT in this list: it needs
 # data/nanowsp_key.npz, which is still not versioned (round 17).
+# transfer_mimo_to_tinyllama is NOT in this list either: since round 20
+# the validator checks its rosetta= key, and the Rosetta matrix is
+# missing in a clean checkout (see test_transfer_fails_... below).
 PASS_WITH_MODEL = [
     ("programs/blog_exp7_unlearn_sycophancy.wspl", 3),
     ("programs/mimo_fwp_delta_unlearn_v3.wspl", 4),
     ("programs/mimo_multilayer_reflection_envelope.wspl", 1),
     ("programs/mimo_spectral_leverage_v4.wspl", 4),
     ("programs/mimo_surgical_safetensors_v2.wspl", 3),
-    ("programs/transfer_mimo_to_tinyllama.wspl", 1),
 ]
 
-# The 8 programs whose FIRST --check error is the --model gate: the 6
+# The 8 programs whose FIRST --check error is the --model gate: the 5
 # that pass with --model in a clean checkout, plus nanowsp_architecture
-# (gate first, key second — it still FAILs on the gate without --model)
-# and test_memit_experiment (gate first, baseline second).
+# (gate first, key second — it still FAILs on the gate without --model),
+# test_memit_experiment (gate first, baseline second) and
+# transfer_mimo_to_tinyllama (gate first, rosetta second since round 20).
 EXPECTED_MODEL_PROGRAMS = {
     program for program, _ in PASS_WITH_MODEL
 } | {
     "programs/nanowsp_architecture.wspl",
     "programs/test_memit_experiment.wspl",
+    "programs/transfer_mimo_to_tinyllama.wspl",
 }
 
 MODEL_GATE = "requiere --model safetensors explicito (no GGUF)"
 
 TORCH_AVAILABLE = importlib.util.find_spec("torch") is not None
+NUMPY_AVAILABLE = importlib.util.find_spec("numpy") is not None
 
 # SHA-256 of models/nanowsp/model.safetensors as written by
 # `create_nanowsp.wspl --run`: the same in three runs across two clean
@@ -173,11 +185,14 @@ class TestModelFailsAudited(unittest.TestCase):
             MATRIX.read_text(encoding="utf-8"),
         )
 
-    def test_six_pass_check_with_model(self):
-        """Round 17 (corrects round 13): 6 of the 9 pass --check with
+    def test_five_pass_check_with_model(self):
+        """Round 20 (corrects round 13): 5 of the 9 pass --check with
         --model to an empty SafeTensors directory in a clean checkout.
-        nanowsp_architecture is the 7th only where its key file exists;
-        it is not in PASS_WITH_MODEL because the key is not versioned."""
+        nanowsp_architecture is the 6th only where its key file exists;
+        it is not in PASS_WITH_MODEL because the key is not versioned.
+        transfer_mimo_to_tinyllama used to be the 6th passer, but since
+        round 20 the validator checks its rosetta= key and the Rosetta
+        matrix is missing in a clean checkout, so it FAILs instead."""
         with tempfile.TemporaryDirectory() as d:
             for program, steps in PASS_WITH_MODEL:
                 proc = _check(program, Path(d))
@@ -460,6 +475,146 @@ class TestModelFailsAudited(unittest.TestCase):
             "saved manifest must match a fresh --run modulo ts/timings",
         )
 
+    def test_transfer_fails_with_model_without_rosetta(self):
+        """Round 20: the validator skipped the rosetta= key, so
+        --check --model wrongly PASSED with the Rosetta matrix missing.
+        In an isolated copy (engine + program + the versioned vector),
+        the gate opens but --check FAILs with exactly 1 error naming
+        data/rosetta_mimo_to_tinyllama.npz — the only blocker."""
+        with tempfile.TemporaryDirectory(
+            prefix="wsplang-transfer-norosetta-"
+        ) as tmp:
+            tmp_path = Path(tmp)
+            program = self._isolated_transfer_copy(tmp_path)
+            proc = self._check_in_copy(tmp_path, program)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertNotIn(MODEL_GATE, proc.stdout)
+        self.assertIn("data/rosetta_mimo_to_tinyllama.npz", proc.stdout)
+        self.assertIn("[FAIL] 1 validation error(s) found:", proc.stdout)
+
+    def _isolated_transfer_copy(self, tmp_path):
+        """Throwaway copy (engine/ + program + versioned vector) that
+        becomes ROOT, so --check resolves the rosetta path inside the
+        copy, never against the real checkout (mirrors
+        _isolated_nanowsp_copy). The vector is versioned, so it is part
+        of the copy; the rosetta is deliberately absent."""
+        shutil.copytree(
+            ROOT / "engine", tmp_path / "engine",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
+        program_dir = tmp_path / "programs"
+        program_dir.mkdir()
+        program = program_dir / "transfer_mimo_to_tinyllama.wspl"
+        shutil.copyfile(
+            ROOT / "programs" / "transfer_mimo_to_tinyllama.wspl",
+            program,
+        )
+        data = tmp_path / "data"
+        data.mkdir()
+        shutil.copyfile(
+            ROOT / "data" / "u_loop_L14.npz", data / "u_loop_L14.npz"
+        )
+        return program
+
+    @unittest.skipUnless(
+        NUMPY_AVAILABLE,
+        "numpy not installed; the stub Rosetta matrix needs it",
+    )
+    def test_transfer_passes_with_model_once_rosetta_present(self):
+        """Round 20: the same isolated copy passes --check --model once
+        a minimal Rosetta matrix exists — the file, not the program, is
+        the blocker. The stub is a random T (2048x4096); --check only
+        verifies existence, it never reads the matrix."""
+        import numpy as np
+
+        with tempfile.TemporaryDirectory(
+            prefix="wsplang-transfer-rosetta-"
+        ) as tmp:
+            tmp_path = Path(tmp)
+            program = self._isolated_transfer_copy(tmp_path)
+            rng = np.random.default_rng(7)
+            np.savez(
+                tmp_path / "data" / "rosetta_mimo_to_tinyllama.npz",
+                T=rng.normal(size=(2048, 4096)).astype(np.float32),
+            )
+            proc = self._check_in_copy(tmp_path, program)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("[PASS]", proc.stdout)
+        self.assertIn("Steps: 1", proc.stdout)
+
+    @unittest.skipUnless(
+        TORCH_AVAILABLE,
+        "torch not installed; cross_project --dry-run needs it",
+    )
+    def test_transfer_dry_run_simulated_once_rosetta_present(self):
+        """Round 20: with the stub Rosetta matrix, --dry-run simulates
+        the step (rc=0) — proving the missing rosetta was the sole
+        reason the dry run failed (rc=1, step in error) while --check
+        --model wrongly PASSED. Needs numpy for the stub as well."""
+        if not NUMPY_AVAILABLE:
+            self.skipTest("numpy not installed; the stub Rosetta needs it")
+        import numpy as np
+
+        with tempfile.TemporaryDirectory(
+            prefix="wsplang-transfer-dryrun-"
+        ) as tmp:
+            tmp_path = Path(tmp)
+            program = self._isolated_transfer_copy(tmp_path)
+            rng = np.random.default_rng(7)
+            np.savez(
+                tmp_path / "data" / "rosetta_mimo_to_tinyllama.npz",
+                T=rng.normal(size=(2048, 4096)).astype(np.float32),
+            )
+            env = dict(os.environ)
+            env["PYTHONPATH"] = str(tmp_path)
+            with tempfile.TemporaryDirectory() as d:
+                proc = subprocess.run(
+                    [sys.executable, "-m", "engine.wsplang",
+                     str(program), "--dry-run", "--model", d],
+                    cwd=tmp_path, env=env,
+                    capture_output=True, text=True, timeout=120,
+                )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("[status: simulated]", proc.stdout)
+
+    def test_transfer_rosetta_missing_gitignored_and_produced_by_rig(self):
+        """Round 20: the Rosetta matrix is not versioned, is gitignored,
+        and its only producer needs both real models, so it cannot be
+        produced in a clean checkout. The saved manifest is also stale
+        (0.6.0, 5 steps by the pre-round-3 counting) and cannot be
+        regenerated until the rosetta exists, because only --run
+        rewrites it."""
+        proc = subprocess.run(
+            ["git", "ls-files", "data/rosetta_mimo_to_tinyllama.npz"],
+            cwd=ROOT, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertFalse(
+            (ROOT / "data" / "rosetta_mimo_to_tinyllama.npz").exists()
+        )
+        proc = subprocess.run(
+            ["git", "check-ignore", "-q",
+             "data/rosetta_mimo_to_tinyllama.npz"],
+            cwd=ROOT, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(
+            proc.returncode, 0,
+            "the rosetta must be gitignored (data/rosetta_*.npz)",
+        )
+        rig = (
+            ROOT / "rig" / "cross_model_transfer.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn("data\" / \"rosetta_mimo_to_tinyllama.npz", rig)
+        self.assertIn("mimo-distill-hf", rig)
+        self.assertIn("TinyLlama-1.1B-Chat-v1.0", rig)
+        manifest = json.loads(
+            (ROOT / "challenges" / "wsplang"
+             / "transfer_mimo_to_tinyllama.manifest.json"
+             ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(manifest["wsplang_version"], "0.6.0")
+        self.assertEqual(manifest["steps_count"], 5)
+
     def test_qwen35_e2e_step_model_prevails_over_cli_model(self):
         """--model opens the gate, but the model= in the steps still points
         at the local hf_cache directory and GGUF, so it stays FAIL."""
@@ -497,7 +652,7 @@ class TestModelFailsAudited(unittest.TestCase):
             text,
         )
         for marker in (
-            "6 de los 9 programas",
+            "5 de los 9 programas",
             "nanowsp_architecture.wspl` | PASS, steps=5, solo con la clave presente",
             "NO está versionada",
             "data/nanowsp_key.npz",
@@ -505,6 +660,9 @@ class TestModelFailsAudited(unittest.TestCase):
             "producible (ver abajo)",
             "0f1a2e57",
             "70 PASS, 24 FAIL",
+            "data/rosetta_mimo_to_tinyllama.npz",
+            "transfer_mimo_to_tinyllama.wspl` | Sigue FAIL",
+            "rig/cross_model_transfer.py",
         ):
             self.assertIn(marker, text)
         self.assertNotIn(
@@ -535,8 +693,9 @@ class TestModelFailsAudited(unittest.TestCase):
             "## Programas que fallan por falta de `--model`: cómo ejecutarlos",
             text,
         )
-        self.assertIn("6 de los 9 programas", text)
+        self.assertIn("5 de los 9 programas", text)
         self.assertIn("data/nanowsp_key.npz", text)
+        self.assertIn("data/rosetta_mimo_to_tinyllama.npz", text)
         self.assertNotIn(
             "la clave `data/nanowsp_key.npz` está versionada", text
         )

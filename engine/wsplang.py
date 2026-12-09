@@ -875,7 +875,7 @@ def check_feasibility(prog, steps, model_arg=None):
     generated_dirs = set()
     generated_bundles = set()
     file_keys = (
-        "file", "base", "vec_file", "vector", "results", "npz",
+        "file", "base", "vec_file", "vector", "rosetta", "results", "npz",
         "patch", "calib", "pos", "neg", "facts", "probe", "arch",
         "data", "table", "imatrix", "a", "b", "direction", "spec", "left", "right", "memory", "queries", "prior",
     )

@@ -37,7 +37,7 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 231 en verde y 1 saltado (232 recogidos, 110 subtests;
+5. Tests del runtime: `tests/test_wsplang*.py`, 235 en verde y 1 saltado (236 recogidos, 110 subtests;
    pytest 2026-12-08, 97 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
@@ -78,7 +78,9 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    (`tests/test_wsplang_model_fails.py`: auditoría de exactitud de la matriz —
    la clave `data/nanowsp_key.npz` NO estaba versionada pese a afirmarlo la
    matriz, su plantilla y la cabecera de `nanowsp_architecture`, así que en
-   checkout limpio solo 6 de los 9 pasan `--check` con `--model`; también se
+   checkout limpio solo 5 de los 9 pasan `--check` con `--model` (la ronda 20
+   quita de ahí a `transfer_mimo_to_tinyllama`, que pasaba por un bug del
+   validador); también se
    corrigieron el recuento de cabecera de este punto y una frase obsoleta de
    "215 tests recogidos") son los 229.º-230.º; el recuento queda en 229 en
    verde y 1 saltado. Los de la ronda 18
@@ -96,7 +98,16 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    y la ruta absoluta del checkout, guardada relativa; de paso, `--dry-run`
    del programa exige el modelo en disco, así que falla en checkout limpio
    hasta correr `--run` antes) son el 232.º; el recuento queda en 231 en
-   verde y 1 saltado.
+   verde y 1 saltado. Los de la ronda 20
+   (`tests/test_wsplang_model_fails.py`: el validador no comprobaba la clave
+   `rosetta=` de `cross_project` — `--check --model` daba PASS en vacío
+   aunque faltara `data/rosetta_mimo_to_tinyllama.npz`, gitignoreada y solo
+   producible por `rig/cross_model_transfer.py` con los dos modelos reales;
+   añadir `rosetta` a las claves de artefacto de `check_feasibility` hace
+   que FAIL con 1 error que la nombra, y con una rosetta mínima el
+   `--dry-run` simula ok; el manifiesto guardado de la transferencia sigue
+   en 0.6.0 con 5 pasos y no se puede regenerar sin la rosetta) son los
+   233.º-236.º; el recuento queda en 235 en verde y 1 saltado.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

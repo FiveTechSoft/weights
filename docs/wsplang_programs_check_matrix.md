@@ -1,6 +1,6 @@
 # WSP-Lang: matriz `--check` de todos los programas
 
-Matriz verificada el 2026-12-08 sobre el commit `3002aea`, en un checkout limpio
+Matriz verificada el 2026-12-08 sobre el commit `cb7966a`, en un checkout limpio
 (sin `hf_cache/`, sin `models/`, sin artefactos locales en `lab/runs/`), con el
 Python del sistema (3.12.3; `--check` no necesita torch). Comando por programa:
 `python -m engine.wsplang <programa> --check` (exit 0 = PASS, exit 1 = FAIL).
@@ -44,8 +44,8 @@ $ python -m engine.wsplang programs/blog_exp7_unlearn_sycophancy.wspl --check
 ```
 
 Con `--model <dir>` apuntando a un directorio SafeTensors, la puerta
-`--model` se abre y 6 de los 9 programas que chocan con ella pasan `--check`
-en un checkout limpio; el séptimo, `nanowsp_architecture`, solo pasa donde la
+`--model` se abre y 5 de los 9 programas que chocan con ella pasan `--check`
+en un checkout limpio; el sexto, `nanowsp_architecture`, solo pasa donde la
 clave `data/nanowsp_key.npz` existe (ver abajo):
 
 ```
@@ -62,7 +62,7 @@ $ python -m engine.wsplang programs/blog_exp7_unlearn_sycophancy.wspl --check --
 | `programs/mimo_multilayer_reflection_envelope.wspl` | PASS, steps=1 |
 | `programs/mimo_spectral_leverage_v4.wspl` | PASS, steps=4 |
 | `programs/mimo_surgical_safetensors_v2.wspl` | PASS, steps=3 |
-| `programs/transfer_mimo_to_tinyllama.wspl` | PASS, steps=1 |
+| `programs/transfer_mimo_to_tinyllama.wspl` | Sigue FAIL: artefacto `data/rosetta_mimo_to_tinyllama.npz` inexistente en checkout limpio, y no producible (ver abajo) |
 | `programs/nanowsp_architecture.wspl` | PASS, steps=5, solo con la clave presente (pendiente de versionar; en checkout limpio FAIL por `data/nanowsp_key.npz` inexistente) |
 | `programs/test_memit_experiment.wspl` | Sigue FAIL: artefacto `models/nanowsp/model_baseline.safetensors` inexistente en checkout limpio, pero producible (ver abajo) |
 | `programs/qwen35_08b_wsplang_094_e2e.wspl` | Sigue FAIL: el `model=` del paso prevalece sobre el `--model` de la CLI y apunta a `hf_cache/qwen35-08b-hf`, inexistente |
@@ -94,6 +94,30 @@ tres ejecuciones; ~40 s con torch CPU), así que basta copiarlo a
 Steps: 3. Nada corre ese productor antes de `--check`, así que la fila de la
 matriz sigue en FAIL; lo que cambia es que el bloqueo deja de ser "sin
 productor" y pasa a ser "sin ejecutar el productor".
+
+La rosetta de `transfer_mimo_to_tinyllama` es la otra cara: el artefacto
+existe como productor pero no como fichero. La matriz es salida de
+`rig/cross_model_transfer.py` (Procrustes, T 2048x4096, 2000 anclas, cos
+medio 0.8246, informe versionado en
+`rig_runs/cross_model_transfer_report.json`), que necesita los dos modelos
+reales — TinyLlama en la caché HF del autor y `hf_cache/mimo-distill-hf` —
+así que no es producible en un checkout limpio, y además está gitignoreada
+(`data/rosetta_*.npz`). Hasta la ronda 20 el validador ni siquiera la
+comprobaba: `rosetta` no estaba en las claves de artefacto de
+`check_feasibility` (el `vector=` sí), así que `--check --model <dir>` daba
+PASS, Steps: 1, con la rosetta ausente, mientras el `--dry-run` fallaba con
+el paso en error (rc=1) y con una rosetta mínima pasaba a `simulated`
+(rc=0). La ronda 20 añade `rosetta` a esas claves — un bug concreto del
+validador, como el conteo de la ronda 3 — y ahora `--check --model <dir>`
+FAIL con exactamente 1 error que nombra
+`data/rosetta_mimo_to_tinyllama.npz`; con una rosetta presente vuelve a
+PASS, Steps: 1. El vector `data/u_loop_L14.npz` sí está versionado, la
+transferencia se ejecutó en el checkout del autor el 2026-11-04 (norma
+proyectada 0.6927) y su salida `data/u_loop_tinyllama_L10.npz` también está
+versionada. El manifiesto guardado
+`challenges/wsplang/transfer_mimo_to_tinyllama.manifest.json` sigue en
+0.6.0 con 5 pasos (contaba las líneas de `budgets`) y no se puede regenerar
+hasta que exista la rosetta: solo `--run` lo reescribe.
 
 ## Los dos FAILs singulares `probe_columns` y `bench_compare`: artefactos ausentes, no ops rotas
 
