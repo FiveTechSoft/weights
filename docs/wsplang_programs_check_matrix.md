@@ -1,12 +1,12 @@
 # WSP-Lang: matriz `--check` de todos los programas
 
-Matriz verificada el 2026-12-09 sobre el commit `ac6cdda`, en un checkout limpio
+Matriz verificada el 2026-12-09 sobre el commit `d1d334d`, en un checkout limpio
 (sin `hf_cache/`, sin `models/`, sin artefactos locales en `lab/runs/`), con el
 Python del sistema (3.12.3; `--check` no necesita torch). Comando por programa:
 `python -m engine.wsplang <programa> --check` (exit 0 = PASS, exit 1 = FAIL).
 
 Resumen: **94 programas (90 en `programs/*.wspl` + 4 en `programs/canonical/`)**:
-**62 PASS, 32 FAIL**.
+**58 PASS, 36 FAIL**.
 
 Motivo del FAIL (primer error; un programa puede acumular varios):
 
@@ -16,11 +16,11 @@ Motivo del FAIL (primer error; un programa puede acumular varios):
 | Op de escritura sin `--model` safetensors explícito | 8 |
 | Modelo SafeTensors inexistente (`probe_columns`) | 1 |
 | Input de `bench_compare` inexistente | 1 |
-| Artefacto inexistente (guardarraíl de factibilidad) | 21 |
+| Artefacto inexistente (guardarraíl de factibilidad) | 25 |
 
 Un programa más lleva un error de `--model` safetensors como segundo error (`qwen35_08b_wsplang_094_e2e.wspl`): 9 programas en total chocan con esa regla.
 
-Un FAIL no significa un programa roto. 21 de los 32 son el guardarraíl de
+Un FAIL no significa un programa roto. 25 de los 36 son el guardarraíl de
 factibilidad funcionando: el programa referencia un artefacto local (modelo en
 `hf_cache/`, trazas o informes en `lab/runs/`)
 que no está en el repo y `--check` lo rechaza antes de ejecutar nada. Los de
@@ -29,8 +29,8 @@ por CLI (ver la sección siguiente). El único FAIL por op no implementada es
 `blog_exp5_write_mlp.wspl` (`poke`, retirado por diseño: spec §5.3-5.5, ya
 documentado en la cabecera del programa). El canónico que
 falla, 01, lo hace por artefacto inexistente, como documenta WSP-LANG.md.
-La clasificación completa de los 21, artefacto por artefacto, está en la
-sección «Los 21 FAILs por artefacto inexistente».
+La clasificación completa de los 25, artefacto por artefacto, está en la
+sección «Los 25 FAILs por artefacto inexistente».
 
 ## Programas que fallan por falta de `--model`: cómo ejecutarlos
 
@@ -130,10 +130,17 @@ a PASS, Steps: 1. Lo mismo para `key=` (alias de `vector=` en
 `delta_unlearn`, `fwp_overlay` y `assert_orthogonal_preservation`) y
 para `delta=` de `ternary_survival` (ver la sección de artefacto:
 `ternary_cc9b.wspl` pasa de PASS a FAIL y la matriz a 69/25). Las claves
-de modelo (`model=`, `base_gguf=`, `control_vector=`, `lora=`,
-`placebo=`) siguen sin comprobarse por diseño: se resuelven en
-ejecución, no en `--check` (ronda 15); y `out=`/`gguf=` son salidas, no
-entradas, así que tampoco se comprueban.
+de modelo (`model=`, `base_gguf=`) siguen sin comprobarse por diseño: se
+resuelven en ejecución, no en `--check` (ronda 15); y `out=`/`gguf=` son
+salidas, no entradas, así que tampoco se comprueban. `control_vector=` y
+`lora=` de `bench_run` sí se comprueban desde la ronda 26 (ver la sección
+de artefacto): la razón de la ronda 15 no valía para `control_vector=` en
+la clase llm-logits — `run_dist_shift` lo pasa a llama-perplexity como
+`--control-vector-scaled` y el binario lo abre — y en la clase de servidor
+ambos nombran ficheros que el servidor tuvo que cargar al arrancar. El
+`lora=` de `compile_control_vector` sigue sin comprobarse, pero es un flag
+(`0`/`1`), no una ruta: el filtro de sufijos del bucle genérico lo deja
+fuera.
 
 ## Los dos FAILs singulares `probe_columns` y `bench_compare`: artefactos ausentes, no ops rotas
 
@@ -181,9 +188,9 @@ byte a byte (verificado), así que el programa ya pasa `--check`.
 Sus bases sí las producen `bench_band9b_a/b.wspl` (PASS) como
 `lab/runs/bench/qwen9b_base_a/b.json`.
 
-## Los 21 FAILs por artefacto inexistente: qué falta y de dónde saldría
+## Los 25 FAILs por artefacto inexistente: qué falta y de dónde saldría
 
-Cada uno de los 21 programas que fallan con el motivo `Artefacto inexistente`
+Cada uno de los 25 programas que fallan con el motivo `Artefacto inexistente`
 referencia un artefacto local ausente en un checkout limpio. No es un error de
 ruta en el programa ni una op rota: es el guardarraíl de
 factibilidad. Clases:
@@ -232,6 +239,10 @@ el modelo se resuelve en ejecución, no en `--check`.
 | `programs/quant_rank_base_q2k.wspl` | `hf_cache/quant/qwen9b-Q2_K.gguf.manifest.json` | A | `quant_build.wspl` (primera ejecución; el paso ya no está en el programa, ver su cabecera: el manifiesto es el `<out>.manifest.json` de ese `quantize`) |
 | `programs/quant_rank_compiled_iq2xs.wspl` | `hf_cache/quant/compiled-IQ2_XS.gguf.manifest.json` | A | `quant_build.wspl` (`--run`), como el anterior |
 | `programs/rank_compiled.wspl` | `hf_cache/cc_op_v2/report.json` | A | `cc_compile_v2.wspl` (`out=hf_cache/cc_op_v2/report.json`); el informe lo escribe `engine/cc_compile.py` al compilar |
+| `programs/rank_jack05.wspl` | `hf_cache/close_lora/demo_jack_r16.gguf` | C | Adaptador LoRA local, no versionado; el servidor llama lo carga al arrancar con `--lora ... --lora-init-without-apply` y cada petición pide el adaptador 0. Desde la ronda 26 el validador lo comprueba: antes daba PASS vacío |
+| `programs/rank_jack05_vec10.wspl` | `hf_cache/close_lora/demo_jack_r16.gguf`; `hf_cache/cc/cc_v2.gguf` | C + A | Como el anterior (lora=) y como el canónico 01 (control_vector= `cc_vector_v2.wspl` (`out=`)) |
+| `programs/rank_vec05.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); en la clase de servidor el vector solo se registra en la identidad del run, pero el servidor tuvo que cargarlo al arrancar. Desde la ronda 26 el validador lo comprueba: antes daba PASS vacío |
+| `programs/rank_vec07.wspl` | `hf_cache/cc/cc_v2.gguf` | A | Como el anterior, escala 0.7 |
 
 El único de los 17 que era producible en un checkout limpio sin servidor ni
 modelo externo era `bench_band9b_apply.wspl`: sus 5 entradas las escribe
@@ -257,7 +268,7 @@ canónico 02 pasa `--check` en checkout limpio y la matriz es
 `lab/runs/skill2/calib.jsonl` (`skill2.py calib`, determinista desde el
 `gens.jsonl` versionado, 27 filas), no se versiona: `skill2_compile`
 seguiría fallando por el vector escalado, que necesita el modelo.
-Los 21 restantes dependen en última
+Los 25 restantes dependen en última
 instancia de un modelo local (`hf_cache/`, no versionado) o del servidor
 llama, así que en un checkout limpio siguen fallando; eso es lo esperado y
 no cambia su clasificación. Desde la ronda 21 el decimocuarto es
@@ -268,7 +279,13 @@ daba un PASS vacío; ahora FAIL en vez de prometer 4 pasos que solo
 los `provenance=` de `bench_run` — manifiestos que `read_provenance` lee
 al final de `--run` — tampoco los comprobaba el validador, así que siete
 programas que pasaban `--check` daban PASS vacío con el manifiesto
-ausente; ahora FAIL y la matriz es 62 PASS / 32 FAIL.
+ausente; ahora FAIL y la matriz es 62 PASS / 32 FAIL. Desde la ronda 26
+hay cuatro más (ver la tabla): los `control_vector=`/`lora=` de
+`bench_run` — el vector que `run_dist_shift` entrega a llama-perplexity
+en la clase llm-logits y los ficheros que el servidor tuvo que cargar al
+arrancar en la clase de servidor — tampoco los comprobaba el validador,
+así que cuatro programas que pasaban `--check` daban PASS vacío con el
+fichero ausente; ahora FAIL y la matriz es 58 PASS / 36 FAIL.
 
 | Programa | Resultado | Pasos / primer error |
 | --- | --- | --- |
@@ -338,15 +355,15 @@ ausente; ahora FAIL y la matriz es 62 PASS / 32 FAIL.
 | `programs/rank_compare2.wspl` | PASS | steps=4 |
 | `programs/rank_compare_he.wspl` | PASS | steps=6 |
 | `programs/rank_compiled.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/cc_op_v2/report.json (clausura de evidencia fallida) |
-| `programs/rank_jack05.wspl` | PASS | steps=1 |
-| `programs/rank_jack05_vec10.wspl` | PASS | steps=1 |
+| `programs/rank_jack05.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/close_lora/demo_jack_r16.gguf (clausura de evidencia fallida) |
+| `programs/rank_jack05_vec10.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/close_lora/demo_jack_r16.gguf (clausura de evidencia fallida) |
 | `programs/rank_jackfull.wspl` | PASS | steps=1 |
 | `programs/rank_llama.wspl` | PASS | steps=1 |
 | `programs/rank_mimo.wspl` | PASS | steps=1 |
 | `programs/rank_phi.wspl` | PASS | steps=1 |
 | `programs/rank_twil.wspl` | PASS | steps=1 |
-| `programs/rank_vec05.wspl` | PASS | steps=1 |
-| `programs/rank_vec07.wspl` | PASS | steps=1 |
+| `programs/rank_vec05.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/cc/cc_v2.gguf (clausura de evidencia fallida) |
+| `programs/rank_vec07.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/cc/cc_v2.gguf (clausura de evidencia fallida) |
 | `programs/sensenova_report.wspl` | PASS | steps=1 |
 | `programs/skill2_compile.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/skill2/skill2_scaled.gguf (clausura de evidencia fallida) |
 | `programs/skill2_vector.wspl` | PASS | steps=1 |

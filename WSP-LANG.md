@@ -37,8 +37,8 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 262 en verde y 1 saltado (263 recogidos, 110 subtests;
-   pytest 2026-12-09, 96 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 271 en verde y 1 saltado (272 recogidos, 110 subtests;
+   pytest 2026-12-09, 166 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
@@ -46,13 +46,15 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    (`tests/test_wsplang_regenerate_matrix.py`: el script regenera la matriz con 94 programas, 69 PASS,
    25 FAIL, y los conteos de motivos 14 artefacto / 8 `--model`; actualizados en la ronda 12, que retiró
    la clase D, en la ronda 21, que añade `delta=` a las claves que comprueba el validador, y en la
-   ronda 25, que añade `provenance=` de `bench_run`: 62 PASS, 32 FAIL, 21 artefacto) son los 194.º-196.º; los de la ronda 9
+   ronda 25, que añade `provenance=` de `bench_run`: 62 PASS, 32 FAIL, 21 artefacto, y en la
+   ronda 26, que añade `control_vector=` y `lora=` de `bench_run`: 58 PASS, 36 FAIL, 25 artefacto) son los 194.º-196.º; los de la ronda 9
    (`tests/test_wsplang_singleton_fails.py`: `probe_columns` y `bench_compare` están implementados, los
    5 inputs de `quant_compare` son los `out=` de los `quant_rank_*`, el `direction=` de qwen35 existe en
    el repo, y la matriz explica los dos FAILs singulares) son los 197.º-202.º; los de la ronda 10
    (`tests/test_wsplang_artefact_fails.py`: los 16 FAILs por artefacto inexistente clasificados — `out=`
    de otro programa, `out=` de un script del repo, externo, o ruta Windows no portable (clase D, retirada
-   en la ronda 12: quedan 14; la ronda 25 añade los 7 `provenance=` de `bench_run`: quedan 21) — y la matriz explica cada uno) son los 203.º-214.º; el de la ronda 11
+   en la ronda 12: quedan 14; la ronda 25 añade los 7 `provenance=` de `bench_run`: quedan 21; la
+   ronda 26 añade los 4 `control_vector=`/`lora=` de `bench_run`: quedan 25) — y la matriz explica cada uno) son los 203.º-214.º; el de la ronda 11
    (`tests/test_wsplang_artefact_fails.py`: `bench_band9b_apply` pasa `--check` con los 5 importados
    versionados en el repo) es el 215.º; los de la ronda 12 (`tests/test_wsplang_artefact_fails.py` y
    `tests/test_wsplang_regenerate_matrix.py`: ningún paso de ningún programa usa una ruta absoluta
@@ -137,7 +139,19 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    especiales, salidas, modelo por diseño o revisadas sin agujero) son los 250.º-262.º, y el de la
    misma ronda en `tests/test_wsplang_artefact_fails.py` (los 7 manifiestos `provenance=` clasificados
    — A: los de `quant_build` y `cc_compile_v2`; C: los de `wsp.py` en `servidos/` — y la matriz
-   explica los 21) es el 263.º; el recuento queda en 262 en verde y 1 saltado.
+   explica los 21) es el 263.º; el recuento queda en 262 en verde y 1 saltado. Los de la ronda 26
+   (`tests/test_wsplang_bench_run_keys.py`: `control_vector=`/`lora=` de `bench_run` no estaban en
+   las claves de artefacto de `check_feasibility` — la razón de la ronda 15 no valía para
+   `control_vector=` en la clase llm-logits, donde `run_dist_shift` lo entrega a llama-perplexity
+   como `--control-vector-scaled` y el binario lo abre, y en la clase de servidor ambos nombran
+   ficheros que el servidor tuvo que cargar al arrancar; cuatro programas pasaban `--check` con
+   esos ficheros ausentes y ahora FAIL nombrándolos, y la matriz pasa a 58 PASS / 36 FAIL con 25
+   artefacto; el `lora=` de `compile_control_vector` es un flag (`0`/`1`), no una ruta, y el
+   filtro de sufijos lo deja fuera, y las claves de modelo siguen sin comprobarse por diseño) son
+   los 264.º-271.º, y el de la misma ronda en `tests/test_wsplang_artefact_fails.py` (los 4
+   ficheros `control_vector=`/`lora=` clasificados — A: el vector `cc_v2.gguf`, `out=` de
+   `cc_vector_v2`; C: el adaptador LoRA, externo — y la matriz explica los 25) es el 272.º; el
+   recuento queda en 271 en verde y 1 saltado.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
@@ -161,6 +175,13 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    recogidos, no 1417, así que el crecimiento real de recogidos es +15, exactamente los
    15 tests nuevos de WSP-Lang de las rondas 17-21; el +16 en verde incluye además un test
    que en el registro de la ronda 16 no llegó a recogerse.
+   Repetición en la ronda 26 (2026-12-09), sobre `d1d334d` con la corrección de
+   `bench_run` `control_vector=`/`lora=` y sus 9 tests nuevos: **1435 en verde, 27 saltados,
+   0 fallos, 311 subtests, 859 s** (1462 recogidos). Frente a la ronda 22: +29 en verde,
+   mismos 27 saltados. Reconciliación: +6 son los 6 tests de `subspace_transfer` de la
+   propia ronda 22 (su pasada completa corrió antes de escribirlos), +14 los de la ronda 25
+   y +9 los de esta ronda; una recolección `--collect-only` sobre `07e3208` da 1433
+   recogidos y sobre `d1d334d` 1453, así que el crecimiento real es +20 y +9.
    Los 27 saltados son todos de entorno: 14 piden `hf_cache/qwen35-08b-hf`, 3 ficheros reales
    de Qwen3.5-9B, 2 el checkpoint nanowsp3, 1 el tokenizador de Qwen3.5-9B, 1 CUDA, 1 la traza
    de fine-tune, 1 ifeval, 1 triviaqa, 1 ficheros de datos, 1 el tokenizador Llama y 1

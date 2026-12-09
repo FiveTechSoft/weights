@@ -886,6 +886,18 @@ def check_feasibility(prog, steps, model_arg=None):
         # base_gguf=, ...) are deliberately NOT here: models resolve at
         # run time, not at --check (round 15).
         "source", "target", "key", "delta",
+        # Round 26: bench_run control_vector=/lora=. The round-15 reason
+        # ("the local executor never opens them") is wrong for
+        # control_vector= in the llm-logits class: run_dist_shift hands it
+        # to llama-perplexity as --control-vector-scaled <path>:<scale>,
+        # and the binary opens it. In the server class neither is opened
+        # locally, but both name repo-relative files the server must have
+        # loaded at startup (lora= becomes per-request adapter 0; the
+        # control vector is recorded in the run identity with its sha):
+        # with the file missing the run cannot be what the program claims.
+        # compile_control_vector's lora= is a flag ('0'/'1', no suffix),
+        # so the generic loop's suffix filter leaves it alone.
+        "control_vector", "lora",
     )
     file_suffixes = (
         ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",

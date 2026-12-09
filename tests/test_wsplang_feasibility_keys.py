@@ -217,14 +217,14 @@ class TestFeasibilityKeys(unittest.TestCase):
         self.assertIn("[PASS]", proc.stdout)
         self.assertIn("Steps: 4", proc.stdout)
 
-    def test_matrix_is_62_32_with_21_artefact(self):
-        """Round 25: the matrix records the flip — seven bench_run
-        programs join the artefact FAILs on their missing provenance=
-        manifests, 62 PASS / 32 FAIL, 21 artefact."""
+    def test_matrix_is_58_36_with_25_artefact(self):
+        """Round 26: the matrix records the flip — four bench_run
+        programs join the artefact FAILs on their missing lora= /
+        control_vector= files, 58 PASS / 36 FAIL, 25 artefact."""
         text = MATRIX.read_text(encoding="utf-8")
-        self.assertIn("**62 PASS, 32 FAIL**", text)
+        self.assertIn("**58 PASS, 36 FAIL**", text)
         self.assertIn(
-            "## Los 21 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 25 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         m = re.search(

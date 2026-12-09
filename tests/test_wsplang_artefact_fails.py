@@ -1,4 +1,4 @@
-"""The 21 artefact --check FAILs, classified by where the artefact would come from.
+"""The 25 artefact --check FAILs, classified by where the artefact would come from.
 
 Round 10 audited every program that fails with the motive `Artefacto
 inexistente` (17 of the 28 FAILs in the 94-program matrix) and classified each
@@ -18,7 +18,11 @@ PASS, and the artefact FAILs are 14 of the 25 FAILs in the 94-program matrix
 the validator, so seven programs that passed `--check` with a missing
 provenance manifest now FAIL on it instead of an empty PASS, and the
 artefact FAILs are 21 of the 32 FAILs in the 94-program matrix
-(62 PASS / 32 FAIL):
+(62 PASS / 32 FAIL). Round 26 adds the `control_vector=` and `lora=`
+keys of `bench_run` to the validator's artefact keys, so four programs
+that passed `--check` with a missing adapter/vector file now FAIL on it
+instead of an empty PASS, and the artefact FAILs are 25 of the 36 FAILs
+in the 94-program matrix (58 PASS / 36 FAIL):
 
 - **A — `out=` of another program in the repo** (the vector `.gguf` files
   that `cc_compile_*` and canonical 01 need are the `out=` of the sibling
@@ -45,7 +49,7 @@ means. The one case that WAS producible in a clean checkout,
 `bench_band9b_apply.wspl` via `backfill.py` (CPU only, no new runs), was
 verified in an isolated copy in round 10 and versioned in round 11: its 5
 imported inputs are now in the repo (deterministic backfill output), the
-program passes `--check`, and the matrix is 62 PASS / 32 FAIL.
+program passes `--check`, and the matrix is 58 PASS / 36 FAIL.
 
 No torch is needed: programs and scripts are read as text, and
 IMPLEMENTED_OPS is not used here. The default-path assertions run
@@ -87,6 +91,10 @@ EXPECTED_ARTEFACT_PROGRAMS = {
     "programs/quant_rank_base_q2k.wspl",
     "programs/quant_rank_compiled_iq2xs.wspl",
     "programs/rank_compiled.wspl",
+    "programs/rank_jack05.wspl",
+    "programs/rank_jack05_vec10.wspl",
+    "programs/rank_vec05.wspl",
+    "programs/rank_vec07.wspl",
 }
 
 # Former class-D programs (round 12): (program, drift/diff op, default file)
@@ -208,10 +216,47 @@ def load_script():
 
 
 class TestArtefactFailsClassified(unittest.TestCase):
-    def test_artefact_fail_set_is_the_21(self):
+    def test_artefact_fail_set_is_the_25(self):
         self.assertEqual(
             _matrix_artefact_programs(), EXPECTED_ARTEFACT_PROGRAMS
         )
+
+    def test_bench_run_adapter_and_vector_come_from_local_files(self):
+        """Round 26, classes A/C: the four bench_run programs that now
+        FAIL on control_vector=/lora= name repo-relative files that
+        stay absent in a clean checkout — the LoRA adapter is external
+        (no program writes it), the control vector is the out= of the
+        sibling cc_vector_v2 program."""
+        outs = _all_program_outs()
+        for program, key, artefact, cls in (
+            ("programs/rank_jack05.wspl", "lora",
+             "hf_cache/close_lora/demo_jack_r16.gguf", "C"),
+            ("programs/rank_jack05_vec10.wspl", "lora",
+             "hf_cache/close_lora/demo_jack_r16.gguf", "C"),
+            ("programs/rank_jack05_vec10.wspl", "control_vector",
+             "hf_cache/cc/cc_v2.gguf", "A"),
+            ("programs/rank_vec05.wspl", "control_vector",
+             "hf_cache/cc/cc_v2.gguf", "A"),
+            ("programs/rank_vec07.wspl", "control_vector",
+             "hf_cache/cc/cc_v2.gguf", "A"),
+        ):
+            steps = _step_args(program, "bench_run")
+            self.assertEqual(len(steps), 1, f"{program}: one bench_run step")
+            self.assertEqual(steps[0][key], artefact)
+            self.assertFalse(
+                (ROOT / artefact).exists(),
+                f"{artefact} must stay absent in a clean checkout",
+            )
+            if cls == "A":
+                self.assertIn(
+                    artefact, outs,
+                    f"{artefact} must be the out= of a sibling program",
+                )
+            else:
+                self.assertNotIn(
+                    artefact, outs,
+                    f"no program writes {artefact}",
+                )
 
     def test_provenance_manifests_come_from_sibling_runs_or_outside(self):
         """Round 25, classes A/C: the seven provenance manifests are
@@ -564,10 +609,10 @@ class TestArtefactFailsClassified(unittest.TestCase):
                 f"{program} must document its producer chain ({marker})",
             )
 
-    def test_matrix_explains_the_21_artefact_fails(self):
+    def test_matrix_explains_the_25_artefact_fails(self):
         text = MATRIX.read_text(encoding="utf-8")
         self.assertIn(
-            "## Los 21 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 25 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         for program in sorted(EXPECTED_ARTEFACT_PROGRAMS):
@@ -581,10 +626,12 @@ class TestArtefactFailsClassified(unittest.TestCase):
             "antigua clase D",
             "DEFAULT_QWEN_BASE_GGUF",
             "DEFAULT_MIMO_GGUF",
-            "62 PASS / 32 FAIL",
+            "58 PASS / 36 FAIL",
             "provenance",
             "quant_build.wspl",
             "cc_op_v2/report.json",
+            "demo_jack_r16.gguf",
+            "control_vector",
         ):
             self.assertIn(marker, text)
 
@@ -609,7 +656,7 @@ class TestArtefactFailsClassified(unittest.TestCase):
         ]
         text = mod.render(rows, "2026-12-08", "b547f16", ROOT)
         self.assertIn(
-            "## Los 21 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 25 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         self.assertIn("lab/runs/bench/imported/*.json", text)
