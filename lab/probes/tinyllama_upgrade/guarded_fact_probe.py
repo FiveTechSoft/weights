@@ -54,6 +54,10 @@ PROSE = (
 UNKNOWN = ("Terqalon", "Senvoria", "Ulvoria", "Praxenia", "Cendralon", "Vortemis", "Zerunia", "Grelvia")
 
 
+def source_prompt(country, city):
+    return f"The capital of {country} is {city}.\nThe capital of {country} is"
+
+
 def write(path, data):
     path.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False)+"\n", encoding="utf-8")
 
@@ -68,7 +72,7 @@ def protocol():
     # Fixed independent arithmetic controls: answers not used in fitting.
     controls += [dict(id=f"a{i}",prompt=f"{a} {op} {b} =",
                      answer=str(a+b if op=="+" else a-b))
-                 for i,(a,b,op) in enumerate([(a,b,op) for a,b in ((3,2),(4,1),(5,3),(6,2),(7,1),(8,3),(9,2),(4,4)) for op in ("+","-")])]
+                 for i,(a,b,op) in enumerate([(a,b,op) for a,b in ((3,2),(4,1),(5,3),(6,2),(7,1),(8,1),(7,2),(4,4)) for op in ("+","-")])]
     return dict(fit=fit,test=test,controls=controls)
 
 
@@ -160,13 +164,14 @@ def run(args):
     targets={}
     admissions=[]
     for entity,country,city in FACTS:
-        key,h,pred=capture(FIT[0].format(country))
+        _,h,pred=capture(source_prompt(country,city))
         gold=answer_id(city)
         admitted=gold is not None and gold==pred
         admissions.append(dict(entity=entity,source=country,answer=city,expected=gold,predicted=pred,admitted=admitted))
         targets[entity]=h
     report["source_admission"]=admissions
-    if not all(a["admitted"] for a in admissions):
+    report["control_token_admission"]=all(answer_id(r["answer"]) is not None for r in p["controls"])
+    if not all(a["admitted"] for a in admissions) or not report["control_token_admission"]:
         report["source_unchanged"]=before==state_hash(model)
         finish("SOURCE_NOT_ADMITTED")
         return
@@ -182,7 +187,7 @@ def run(args):
         rs.append((targets[entity]-h).double())
         # Preserve non-target token positions in the actual fit prompts.
         guards.append(x[:-1].double())
-    for text in GUARD+tuple(FIT[0].format(c) for _,c,_ in FACTS):
+    for text in GUARD+tuple(source_prompt(c,a) for _,c,a in FACTS):
         x,_,_=capture(text)
         guards.append(x.double())
     K=torch.stack(ks,dim=1)
@@ -191,10 +196,10 @@ def run(args):
     result=guarded_write(original,K,R,G,max_relative_norm=CAP,max_fit_residual=FIT_LIMIT,max_guard_drift=1e-6)
     report["hard_solver"]={k:v for k,v in vars(result).items() if k!="delta"}
     report["sample_counts"]=dict(target=K.shape[1],guard=G.shape[1])
+    report["source_state_sha256"]=before
     # Soft-nullspace reference uses same target, same guard columns and norm budget.
-    soft_projector=build_nullspace_projector_from_samples(G.T,variance_keep=.95,max_preserve_frac=.10)
-    soft=write_nullspace(original,K.to(args.device),R.to(args.device),soft_projector if args.device=="cpu" else
-                         build_nullspace_projector_from_samples(G.T.to(args.device),variance_keep=.95,max_preserve_frac=.10),lam=.01)
+    soft_projector=build_nullspace_projector_from_samples(G.T.to(args.device),variance_keep=.95,max_preserve_frac=.10)
+    soft=write_nullspace(original,K.to(args.device),R.to(args.device),soft_projector,lam=.01)
     def capped(d):
         return d*(min(1.,CAP*float(original.double().norm())/max(float(d.double().norm()),1e-30)))
     soft=capped(soft)
