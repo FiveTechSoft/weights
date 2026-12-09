@@ -878,6 +878,14 @@ def check_feasibility(prog, steps, model_arg=None):
         "file", "base", "vec_file", "vector", "rosetta", "results", "npz",
         "patch", "calib", "pos", "neg", "facts", "probe", "arch",
         "data", "table", "imatrix", "a", "b", "direction", "spec", "left", "right", "memory", "queries", "prior",
+        # Round 21: input-artifact keys the validator used to skip, so a
+        # --check passed with the file missing (same class as round 20's
+        # rosetta): rosetta_align source=/target=, key= (alias of vector=
+        # in delta_unlearn/fwp_overlay/assert_orthogonal_preservation)
+        # and delta= (ternary_survival input). Model keys (model=,
+        # base_gguf=, ...) are deliberately NOT here: models resolve at
+        # run time, not at --check (round 15).
+        "source", "target", "key", "delta",
     )
     file_suffixes = (
         ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",

@@ -1,4 +1,4 @@
-"""The 13 artefact --check FAILs, classified by where the artefact would come from.
+"""The 14 artefact --check FAILs, classified by where the artefact would come from.
 
 Round 10 audited every program that fails with the motive `Artefacto
 inexistente` (17 of the 28 FAILs in the 94-program matrix) and classified each
@@ -10,7 +10,11 @@ and `fix_mimo_tool_loops` now use the runtime default model paths, so they
 pass `--check` and the artefact FAILs are 14 of the 25 FAILs in the
 94-program matrix (69 PASS / 25 FAIL). Round 14 versioned the example
 nullspace spec, so canonical 02 now passes `--check` and the artefact FAILs
-are 13 of the 24 FAILs in the 94-program matrix (70 PASS / 24 FAIL):
+are 13 of the 24 FAILs in the 94-program matrix (70 PASS / 24 FAIL). Round 21
+adds the `delta=` key of `ternary_survival` to the validator's artefact keys,
+so `ternary_cc9b.wspl` now FAILs on its missing `fit.pt` instead of an empty
+PASS, and the artefact FAILs are 14 of the 25 FAILs in the 94-program matrix
+(69 PASS / 25 FAIL):
 
 - **A — `out=` of another program in the repo** (the vector `.gguf` files
   that `cc_compile_*` and canonical 01 need are the `out=` of the sibling
@@ -37,7 +41,7 @@ means. The one case that WAS producible in a clean checkout,
 `bench_band9b_apply.wspl` via `backfill.py` (CPU only, no new runs), was
 verified in an isolated copy in round 10 and versioned in round 11: its 5
 imported inputs are now in the repo (deterministic backfill output), the
-program passes `--check`, and the matrix is 70 PASS / 24 FAIL.
+program passes `--check`, and the matrix is 69 PASS / 25 FAIL.
 
 No torch is needed: programs and scripts are read as text, and
 IMPLEMENTED_OPS is not used here. The default-path assertions run
@@ -70,6 +74,7 @@ EXPECTED_ARTEFACT_PROGRAMS = {
     "programs/quant_dist.wspl",
     "programs/quant_unsloth.wspl",
     "programs/skill2_compile.wspl",
+    "programs/ternary_cc9b.wspl",
     "programs/canonical/01_control_vector_compile.wspl",
 }
 
@@ -162,7 +167,7 @@ def load_script():
 
 
 class TestArtefactFailsClassified(unittest.TestCase):
-    def test_artefact_fail_set_is_the_13(self):
+    def test_artefact_fail_set_is_the_14(self):
         self.assertEqual(
             _matrix_artefact_programs(), EXPECTED_ARTEFACT_PROGRAMS
         )
@@ -473,10 +478,10 @@ class TestArtefactFailsClassified(unittest.TestCase):
                 f"{program} must document its producer chain ({marker})",
             )
 
-    def test_matrix_explains_the_13_artefact_fails(self):
+    def test_matrix_explains_the_14_artefact_fails(self):
         text = MATRIX.read_text(encoding="utf-8")
         self.assertIn(
-            "## Los 13 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         for program in sorted(EXPECTED_ARTEFACT_PROGRAMS):
@@ -486,10 +491,11 @@ class TestArtefactFailsClassified(unittest.TestCase):
             "scale_vector.py",
             "llama-imatrix",
             "spec_example.json",
+            "fit.pt",
             "antigua clase D",
             "DEFAULT_QWEN_BASE_GGUF",
             "DEFAULT_MIMO_GGUF",
-            "70 PASS / 24 FAIL",
+            "69 PASS / 25 FAIL",
         ):
             self.assertIn(marker, text)
 
@@ -514,7 +520,7 @@ class TestArtefactFailsClassified(unittest.TestCase):
         ]
         text = mod.render(rows, "2026-12-08", "b547f16", ROOT)
         self.assertIn(
-            "## Los 13 FAILs por artefacto inexistente: qué falta y de dónde saldría",
+            "## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría",
             text,
         )
         self.assertIn("lab/runs/bench/imported/*.json", text)

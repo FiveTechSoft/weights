@@ -37,15 +37,15 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 235 en verde y 1 saltado (236 recogidos, 110 subtests;
-   pytest 2026-12-08, 97 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 242 en verde y 1 saltado (243 recogidos, 110 subtests;
+   pytest 2026-12-08, 116 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
    `plan_run()`) son los 191.º-193.º; los de la ronda 7
-   (`tests/test_wsplang_regenerate_matrix.py`: el script regenera la matriz con 94 programas, 70 PASS,
-   24 FAIL, y los conteos de motivos 13 artefacto / 8 `--model`; actualizados en la ronda 12, que retiró
-   la clase D) son los 194.º-196.º; los de la ronda 9
+   (`tests/test_wsplang_regenerate_matrix.py`: el script regenera la matriz con 94 programas, 69 PASS,
+   25 FAIL, y los conteos de motivos 14 artefacto / 8 `--model`; actualizados en la ronda 12, que retiró
+   la clase D, y en la ronda 21, que añade `delta=` a las claves que comprueba el validador) son los 194.º-196.º; los de la ronda 9
    (`tests/test_wsplang_singleton_fails.py`: `probe_columns` y `bench_compare` están implementados, los
    5 inputs de `quant_compare` son los `out=` de los `quant_rank_*`, el `direction=` de qwen35 existe en
    el repo, y la matriz explica los dos FAILs singulares) son los 197.º-202.º; los de la ronda 10
@@ -58,7 +58,8 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    Windows, los dos programas de la antigua clase D omiten `base=` y pasan `--check` con las rutas por
    defecto del runtime) no añaden tests nuevos: el recuento sigue en 214 en verde y 1 saltado;
    los de la ronda 13 (`tests/test_wsplang_model_fails.py`: los 8 FAILs por `--model` auditados uno
-   por uno — 6 pasan `--check` con `--model` a un directorio vacío en checkout limpio; el séptimo,
+   por uno — 5 pasan `--check` con `--model` a un directorio vacío en checkout limpio (la ronda 20
+   quita de ahí a `transfer_mimo_to_tinyllama`, que pasaba por un bug del validador); el sexto,
    `nanowsp_architecture`, solo donde la clave `data/nanowsp_key.npz` existe — determinista, pero
    pendiente de versionar desde la ronda 13, no versionada como afirmaba la matriz hasta la
    ronda 17 —, `test_memit_experiment` bloqueado por el baseline `.safetensors`
@@ -107,7 +108,14 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    que FAIL con 1 error que la nombra, y con una rosetta mínima el
    `--dry-run` simula ok; el manifiesto guardado de la transferencia sigue
    en 0.6.0 con 5 pasos y no se puede regenerar sin la rosetta) son los
-   233.º-236.º; el recuento queda en 235 en verde y 1 saltado.
+   233.º-236.º; el recuento queda en 235 en verde y 1 saltado. Los de la ronda 21
+   (`tests/test_wsplang_feasibility_keys.py`: `rosetta_align` `source=`/`target=`,
+   `key=` y `delta=` no estaban en las claves de artefacto de `check_feasibility` —
+   un programa de prueba con los anclajes ausentes daba PASS con `--model` y
+   `ternary_cc9b.wspl` pasaba con su `delta=` inexistente incluso en el checkout
+   principal; ahora las cuatro claves se comprueban, la matriz pasa a 69 PASS /
+   25 FAIL con 14 artefacto, y las claves de modelo siguen sin comprobarse por
+   diseño) son los 237.º-243.º; el recuento queda en 242 en verde y 1 saltado.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

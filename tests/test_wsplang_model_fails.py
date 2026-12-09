@@ -235,7 +235,9 @@ class TestModelFailsAudited(unittest.TestCase):
     def test_nanowsp_fails_with_model_without_key(self):
         """Round 17: in a clean checkout (no key file) the --model gate
         opens but --check FAILs naming data/nanowsp_key.npz — the only
-        blocker, and the reason the matrix counts 6, not 7, passers."""
+        blocker, and the reason the matrix counts 6, not 7, passers.
+        Round 21: 4 errors, not 2 — `key=` is now checked like
+        `vector=`, so the two `key=` steps report the missing file too."""
         with tempfile.TemporaryDirectory(
             prefix="wsplang-nanowsp-nokey-"
         ) as tmp:
@@ -245,7 +247,7 @@ class TestModelFailsAudited(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertNotIn(MODEL_GATE, proc.stdout)
         self.assertIn("data/nanowsp_key.npz", proc.stdout)
-        self.assertIn("[FAIL] 2 validation error(s) found:", proc.stdout)
+        self.assertIn("[FAIL] 4 validation error(s) found:", proc.stdout)
 
     def test_nanowsp_passes_with_model_once_key_generated(self):
         """Round 17: the same isolated copy passes --check --model once
@@ -659,7 +661,7 @@ class TestModelFailsAudited(unittest.TestCase):
             "models/nanowsp/model_baseline.safetensors",
             "producible (ver abajo)",
             "0f1a2e57",
-            "70 PASS, 24 FAIL",
+            "69 PASS, 25 FAIL",
             "data/rosetta_mimo_to_tinyllama.npz",
             "transfer_mimo_to_tinyllama.wspl` | Sigue FAIL",
             "rig/cross_model_transfer.py",

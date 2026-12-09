@@ -180,8 +180,8 @@ por CLI (ver la sección siguiente). El único FAIL por op no implementada es
 `blog_exp5_write_mlp.wspl` (`poke`, retirado por diseño: spec §5.3-5.5, ya
 documentado en la cabecera del programa). El canónico que
 falla, 01, lo hace por artefacto inexistente, como documenta WSP-LANG.md.
-La clasificación completa de los 13, artefacto por artefacto, está en la
-sección «Los 13 FAILs por artefacto inexistente».
+La clasificación completa de los 14, artefacto por artefacto, está en la
+sección «Los 14 FAILs por artefacto inexistente».
 
 ## Programas que fallan por falta de `--model`: cómo ejecutarlos
 
@@ -231,7 +231,8 @@ y la subida por la web quedó cerrada sin completarse; verificado 2026-12-08:
 `get_file_contents` en `main` no la encuentra y `git ls-files` no la lista).
 Hasta que aterrice desde el checkout del autor, `nanowsp_architecture` es el
 séptimo programa que pasaría `--check --model <dir>`, pero en un checkout
-limpio sigue FAIL por la clave inexistente (2 errores que la nombran). Sin
+limpio sigue FAIL por la clave inexistente (4 errores que la nombran: 2 por
+`vector=` y 2 por `key=`, comprobado también desde la ronda 21). Sin
 `--model` sigue FAIL en la matriz: la puerta `--model` es por diseño, no un
 artefacto ausente. El otro resto, `test_memit_experiment`, no se puede
 versionar: su `base=` es un `.safetensors` bajo `models/`, y el `.gitignore`
@@ -269,6 +270,21 @@ versionada. El manifiesto guardado
 `challenges/wsplang/transfer_mimo_to_tinyllama.manifest.json` sigue en
 0.6.0 con 5 pasos (contaba las líneas de `budgets`) y no se puede regenerar
 hasta que exista la rosetta: solo `--run` lo reescribe.
+
+La ronda 21 cierra el mismo agujero en las demás claves de artefacto que
+`check_feasibility` no comprobaba. `rosetta_align` (`source=`/`target=`,
+los anclajes de la spec 0.6) no lo usa ningún programa del repo, pero un
+programa de prueba en copia aislada daba PASS con `--model` y los dos
+anclajes ausentes, mientras el `--dry-run` fallaba con el paso en error;
+ahora FAIL con 2 errores que los nombran, y con dos `.npz` mínimos vuelve
+a PASS, Steps: 1. Lo mismo para `key=` (alias de `vector=` en
+`delta_unlearn`, `fwp_overlay` y `assert_orthogonal_preservation`) y
+para `delta=` de `ternary_survival` (ver la sección de artefacto:
+`ternary_cc9b.wspl` pasa de PASS a FAIL y la matriz a 69/25). Las claves
+de modelo (`model=`, `base_gguf=`, `control_vector=`, `lora=`,
+`placebo=`) siguen sin comprobarse por diseño: se resuelven en
+ejecución, no en `--check` (ronda 15); y `out=`/`gguf=` son salidas, no
+entradas, así que tampoco se comprueban.
 
 ## Los dos FAILs singulares `probe_columns` y `bench_compare`: artefactos ausentes, no ops rotas
 
@@ -316,9 +332,9 @@ byte a byte (verificado), así que el programa ya pasa `--check`.
 Sus bases sí las producen `bench_band9b_a/b.wspl` (PASS) como
 `lab/runs/bench/qwen9b_base_a/b.json`.
 
-## Los 13 FAILs por artefacto inexistente: qué falta y de dónde saldría
+## Los 14 FAILs por artefacto inexistente: qué falta y de dónde saldría
 
-Cada uno de los 13 programas que fallan con el motivo `Artefacto inexistente`
+Cada uno de los 14 programas que fallan con el motivo `Artefacto inexistente`
 referencia un artefacto local ausente en un checkout limpio. No es un error de
 ruta en el programa ni una op rota: es el guardarraíl de
 factibilidad. Clases:
@@ -358,6 +374,7 @@ el modelo se resuelve en ejecución, no en `--check`.
 | `programs/quant_dist.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (primer error) | C + A | Base A0; además es agregador de `quant_build` y `dist9b_base` |
 | `programs/quant_unsloth.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (primer error) | C | Base A0; además GGUF Unsloth externos |
 | `programs/skill2_compile.wspl` | `hf_cache/skill2/skill2_scaled.gguf`; `lab/runs/skill2/calib.jsonl` | B | `lab/probes/cc_phi/scale_vector.py` desde `skill2.gguf` (`out=` de `skill2_vector.wspl`); `lab/probes/skill2/skill2.py calib` |
+| `programs/ternary_cc9b.wspl` | `hf_cache/cc_op_v2/vector/fit.pt` | B | `engine/cc_compile.py` (fit) desde el vector .gguf de `cc_op_v2`; necesita el modelo y las trazas. Hasta la ronda 21 el validador ni siquiera lo comprobaba: `delta=` no estaba en las claves de artefacto de `check_feasibility`, así que `--check` daba PASS, Steps: 4, con el fichero ausente incluso en el checkout principal, y el `--dry-run` simulaba los 4 pasos (solo `--run` lo leería) |
 | `programs/canonical/01_control_vector_compile.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); el vector es el ÚNICO bloqueo de `--check` (un fichero vacío en esa ruta ya da PASS, Steps: 1; `model=` y `base_gguf=` no se validan en `--check`, solo hacen falta en `--run`); sin fixture versionable (`*.gguf` y `hf_cache/` gitignoreados, y es el artefacto real del autor). Ver su cabecera |
 
 El único de los 17 que era producible en un checkout limpio sin servidor ni
@@ -380,14 +397,18 @@ FAIL en la matriz por la puerta, que es por diseño. Desde la ronda 14 la spec d
 ejemplo `lab/probes/nullspace_k2w/spec_example.json` también está versionada
 (2 hechos ficticios, schema en `engine/nullspace_write.py`), así que el
 canónico 02 pasa `--check` en checkout limpio y la matriz es
-70 PASS / 24 FAIL. El otro artefacto que sí es generable en local,
+69 PASS / 25 FAIL. El otro artefacto que sí es generable en local,
 `lab/runs/skill2/calib.jsonl` (`skill2.py calib`, determinista desde el
 `gens.jsonl` versionado, 27 filas), no se versiona: `skill2_compile`
 seguiría fallando por el vector escalado, que necesita el modelo.
-Los 13 restantes dependen en última
+Los 14 restantes dependen en última
 instancia de un modelo local (`hf_cache/`, no versionado) o del servidor
 llama, así que en un checkout limpio siguen fallando; eso es lo esperado y
-no cambia su clasificación.
+no cambia su clasificación. Desde la ronda 21 el decimocuarto es
+`ternary_cc9b.wspl` (ver la tabla): su `delta=` es la salida de
+`engine/cc_compile.py` (fit) y el validador no lo comprobaba, así que
+daba un PASS vacío; ahora FAIL en vez de prometer 4 pasos que solo
+`--run` desmentiría.
 
 | Programa | Resultado | Pasos / primer error |
 | --- | --- | --- |
