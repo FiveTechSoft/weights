@@ -37,8 +37,8 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 271 en verde y 1 saltado (272 recogidos, 110 subtests;
-   pytest 2026-12-09, 166 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 273 en verde y 1 saltado (274 recogidos, 110 subtests;
+   pytest 2026-12-09, 171 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
@@ -151,7 +151,20 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    los 264.º-271.º, y el de la misma ronda en `tests/test_wsplang_artefact_fails.py` (los 4
    ficheros `control_vector=`/`lora=` clasificados — A: el vector `cc_v2.gguf`, `out=` de
    `cc_vector_v2`; C: el adaptador LoRA, externo — y la matriz explica los 25) es el 272.º; el
-   recuento queda en 271 en verde y 1 saltado.
+   recuento queda en 271 en verde y 1 saltado. Los de la ronda 27
+   (`tests/test_wsplang_model_fails.py`: auditoría de los 26 manifiestos guardados en
+   `challenges/wsplang/` — 25 obsoletos por el bug de la ronda 3, que contaba las líneas de
+   `budgets` como pasos, y por versiones 0.2.0-0.7.0; solo 3 regenerables en checkout limpio:
+   `build_karpathy_nanogpt` (0.7.0/7 pasos → 1.0.0/3 pasos, `--run` rc 0, manifiesto
+   determinista salvo reloj y ruta) y `test_memit_imprint` (0.6.0/7 → 1.0.0/3, con la cadena
+   `create_nanowsp --run` + copia a `model_baseline.safetensors` + `--run --model` + `--out`,
+   porque la 1.0.0 ya no sobrescribe el modelo de entrada in situ), ambos fijados con tests que
+   comparan contra una ejecución fresca con tolerancia 1e-5 / 1e-3 por el ruido numérico de los
+   floats espectrales; `create_nanowsp2` no es regenerable (determinista pero rc 1: el paso 7
+   supera `max_delta_norm=100.0` con 170.734, como advierte su propia cabecera, y el manifiesto
+   guardado que dice 13/13 ok no se reproduce), y los otros 22 necesitan el modelo MiMo, el
+   servidor llama, artefactos `sig_*.pt`, la descarga de HF o CUDA, demostrados con `--run` en
+   copia aislada) son los 273.º-274.º; el recuento queda en 273 en verde y 1 saltado.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

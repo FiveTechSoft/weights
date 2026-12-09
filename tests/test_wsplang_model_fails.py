@@ -44,6 +44,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import re
 import shutil
@@ -59,6 +60,14 @@ MATRIX = ROOT / "docs" / "wsplang_programs_check_matrix.md"
 MANIFEST = (
     ROOT / "challenges" / "wsplang"
     / "create_nanowsp_from_scratch.manifest.json"
+)
+KARPATHY_MANIFEST = (
+    ROOT / "challenges" / "wsplang"
+    / "build_karpathy_nanogpt.manifest.json"
+)
+MEMIT_MANIFEST = (
+    ROOT / "challenges" / "wsplang"
+    / "test_memit_imprint.manifest.json"
 )
 
 # (program, steps) that pass --check with --model to an empty directory
@@ -130,15 +139,105 @@ def _relativize_output_paths(node):
     """Rewrite absolute model output paths to their repo-relative form."""
     if isinstance(node, dict):
         for key, value in node.items():
-            if isinstance(value, str) and value.replace(
-                "\\", "/"
-            ).endswith("models/nanowsp/model.safetensors"):
-                node[key] = "models/nanowsp/model.safetensors"
+            if isinstance(value, str):
+                rel = value.replace("\\", "/")
+                if rel.endswith("models/nanowsp/model.safetensors"):
+                    node[key] = "models/nanowsp/model.safetensors"
+                elif rel.endswith(
+                    "models/nanogpt_karpathy/model.safetensors"
+                ):
+                    node[key] = (
+                        "models/nanogpt_karpathy/model.safetensors"
+                    )
+                else:
+                    _relativize_output_paths(value)
             else:
                 _relativize_output_paths(value)
     elif isinstance(node, list):
         for value in node:
             _relativize_output_paths(value)
+
+
+def _assert_manifests_close(testcase, saved, fresh, rel_tol, label):
+    """Recursive approx-equality of two --run manifests.
+
+    Structure (keys, list lengths, strings, statuses) must match
+    exactly; numeric leaves may differ by at most `rel_tol`
+    relative. The spectral/diff floats carry BLAS/threading noise
+    in the last digits between machines and runs (measured round
+    27: karpathy leverage leaves differ by at most 3.2e-6 relative;
+    the memit diff counts by 2 weights in 8192, 2.4e-4), so exact
+    equality -- as the round-19 test demands for create_nanowsp --
+    does not hold for these two manifests. Percentage strings
+    ('99.9756%') are compared as numbers. A manifest is current
+    exactly when it matches a fresh --run under this comparison.
+    """
+    _assert_manifests_close_at(
+        testcase, saved, fresh, rel_tol, label, path="$"
+    )
+
+
+def _assert_manifests_close_at(
+    testcase, saved, fresh, rel_tol, label, path
+):
+    if isinstance(saved, bool) or isinstance(fresh, bool):
+        testcase.assertEqual(
+            saved, fresh, f"{label}: {path} differs: {saved!r} vs {fresh!r}"
+        )
+    elif isinstance(saved, dict) and isinstance(fresh, dict):
+        testcase.assertEqual(
+            sorted(saved), sorted(fresh),
+            f"{label}: {path} keys differ",
+        )
+        for key in saved:
+            _assert_manifests_close_at(
+                testcase, saved[key], fresh[key], rel_tol, label,
+                f"{path}.{key}",
+            )
+    elif isinstance(saved, list) and isinstance(fresh, list):
+        testcase.assertEqual(
+            len(saved), len(fresh),
+            f"{label}: {path} lengths differ",
+        )
+        for i, (a, b) in enumerate(zip(saved, fresh)):
+            _assert_manifests_close_at(
+                testcase, a, b, rel_tol, label, f"{path}[{i}]"
+            )
+    elif isinstance(saved, (int, float)) and isinstance(
+        fresh, (int, float)
+    ):
+        testcase.assertTrue(
+            math.isclose(
+                float(saved), float(fresh),
+                rel_tol=rel_tol, abs_tol=1e-12,
+            ),
+            f"{label}: {path} differs beyond {rel_tol}: "
+            f"{saved!r} vs {fresh!r}",
+        )
+    elif (
+        isinstance(saved, str) and isinstance(fresh, str)
+        and saved.endswith("%") and fresh.endswith("%")
+    ):
+        try:
+            a_num, b_num = float(saved[:-1]), float(fresh[:-1])
+        except ValueError:
+            testcase.assertEqual(
+                saved, fresh,
+                f"{label}: {path} differs: {saved!r} vs {fresh!r}",
+            )
+            return
+        testcase.assertTrue(
+            math.isclose(
+                a_num, b_num, rel_tol=rel_tol, abs_tol=1e-12,
+            ),
+            f"{label}: {path} differs beyond {rel_tol}: "
+            f"{saved!r} vs {fresh!r}",
+        )
+    else:
+        testcase.assertEqual(
+            saved, fresh,
+            f"{label}: {path} differs: {saved!r} vs {fresh!r}",
+        )
 
 
 def _check(program, model_dir=None):
@@ -475,6 +574,175 @@ class TestModelFailsAudited(unittest.TestCase):
             _strip_manifest_volatiles(saved),
             _strip_manifest_volatiles(fresh),
             "saved manifest must match a fresh --run modulo ts/timings",
+        )
+
+    def test_saved_karpathy_manifest_matches_fresh_run(self):
+        """Round 27: the saved karpathy manifest is what --run
+        generates now.
+
+        The versioned manifest was stale since 0.7.0 (7 steps: the 4
+        budget lines counted as steps before the round-3 fix); the
+        program now has 3 steps at version 1.0.0. In an isolated
+        copy, `build_karpathy_nanogpt.wspl --run` rewrites the
+        manifest; the saved one must match that output modulo
+        wall-clock fields and the absolute model path (stored
+        repo-relative, as in round 19), with the spectral floats
+        agreeing to 1e-5 relative (measured max deviation 3.2e-6:
+        BLAS/threading noise in the leverage distribution, not a
+        semantic change). The generated .safetensors stays in the
+        copy: its 77 tensors are identical across runs, but the
+        safetensors header key order varies, so the file SHA is not
+        stable; no part of this test pins it.
+        """
+        if not TORCH_AVAILABLE:
+            self.skipTest(
+                "torch not installed; build_karpathy_nanogpt --run "
+                "needs it"
+            )
+        saved = json.loads(KARPATHY_MANIFEST.read_text(encoding="utf-8"))
+        self.assertEqual(saved["wsplang_version"], "1.0.0")
+        self.assertEqual(saved["steps_count"], 3)
+        with tempfile.TemporaryDirectory(
+            prefix="wsplang-manifest-"
+        ) as tmp:
+            tmp_path = Path(tmp)
+            shutil.copytree(
+                ROOT / "engine", tmp_path / "engine",
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+            programs = tmp_path / "programs"
+            programs.mkdir()
+            shutil.copyfile(
+                ROOT / "programs" / "build_karpathy_nanogpt.wspl",
+                programs / "build_karpathy_nanogpt.wspl",
+            )
+            (programs / "arch").mkdir()
+            shutil.copyfile(
+                ROOT / "programs" / "arch" / "nanogpt.wsparch",
+                programs / "arch" / "nanogpt.wsparch",
+            )
+            (tmp_path / "challenges" / "wsplang").mkdir(parents=True)
+            env = dict(os.environ)
+            env["PYTHONPATH"] = str(tmp_path)
+            proc = subprocess.run(
+                [sys.executable, "-m", "engine.wsplang",
+                 "programs/build_karpathy_nanogpt.wspl", "--run"],
+                cwd=tmp_path, env=env,
+                capture_output=True, text=True, timeout=300,
+            )
+            self.assertEqual(
+                proc.returncode, 0, proc.stdout + proc.stderr
+            )
+            fresh = json.loads(
+                (tmp_path / "challenges" / "wsplang"
+                 / "build_karpathy_nanogpt.manifest.json"
+                 ).read_text(encoding="utf-8")
+            )
+        _assert_manifests_close(
+            self,
+            _strip_manifest_volatiles(saved),
+            _strip_manifest_volatiles(fresh),
+            1e-5, "karpathy",
+        )
+
+    def test_saved_memit_manifest_matches_fresh_run(self):
+        """Round 27: the saved memit manifest is what --run generates
+        now, through the documented chain.
+
+        The versioned manifest was stale since 0.6.0 (7 steps: the 4
+        budget lines counted as steps before the round-3 fix); the
+        program now has 3 steps at version 1.0.0. In an isolated
+        copy the chain is: `create_nanowsp.wspl --run` (deterministic
+        model, SHA 0f1a2e57..., round 18), copy it to
+        `models/nanowsp/model_baseline.safetensors`, then
+        `test_memit_experiment.wspl --run --model models/nanowsp
+        --out models/nanowsp-memit-out`. Without `--model` the write
+        gate rejects `memit_imprint`, and without `--out` the 1.0.0
+        engine refuses to overwrite the input model in place (the
+        0.6.0 engine wrote it in place); both flags are runner
+        options, not program changes. The saved manifest must match
+        that output modulo wall-clock fields, with numbers agreeing
+        to 1e-3 relative (measured max deviation 2.4e-4: the diff
+        counts 8190 vs 8192 changed weights of 8192, two weights at
+        the zero threshold). The generated .safetensors files stay in
+        the copy: gitignore-forbidden, no part of this test.
+        """
+        if not TORCH_AVAILABLE:
+            self.skipTest(
+                "torch not installed; the memit chain --run needs it"
+            )
+        saved = json.loads(MEMIT_MANIFEST.read_text(encoding="utf-8"))
+        self.assertEqual(saved["wsplang_version"], "1.0.0")
+        self.assertEqual(saved["steps_count"], 3)
+        with tempfile.TemporaryDirectory(
+            prefix="wsplang-manifest-"
+        ) as tmp:
+            tmp_path = Path(tmp)
+            shutil.copytree(
+                ROOT / "engine", tmp_path / "engine",
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+            programs = tmp_path / "programs"
+            programs.mkdir()
+            shutil.copyfile(
+                ROOT / "programs" / "create_nanowsp.wspl",
+                programs / "create_nanowsp.wspl",
+            )
+            shutil.copyfile(
+                ROOT / "programs" / "test_memit_experiment.wspl",
+                programs / "test_memit_experiment.wspl",
+            )
+            data = tmp_path / "data"
+            data.mkdir()
+            shutil.copyfile(
+                ROOT / "data" / "test_memit_batch.json",
+                data / "test_memit_batch.json",
+            )
+            (tmp_path / "challenges" / "wsplang").mkdir(parents=True)
+            env = dict(os.environ)
+            env["PYTHONPATH"] = str(tmp_path)
+            proc = subprocess.run(
+                [sys.executable, "-m", "engine.wsplang",
+                 "programs/create_nanowsp.wspl", "--run"],
+                cwd=tmp_path, env=env,
+                capture_output=True, text=True, timeout=300,
+            )
+            self.assertEqual(
+                proc.returncode, 0, proc.stdout + proc.stderr
+            )
+            model = (
+                tmp_path / "models" / "nanowsp" / "model.safetensors"
+            )
+            self.assertEqual(
+                hashlib.sha256(model.read_bytes()).hexdigest(),
+                NANOWSP_MODEL_SHA256,
+            )
+            shutil.copyfile(
+                model,
+                tmp_path / "models" / "nanowsp"
+                / "model_baseline.safetensors",
+            )
+            proc = subprocess.run(
+                [sys.executable, "-m", "engine.wsplang",
+                 "programs/test_memit_experiment.wspl", "--run",
+                 "--model", "models/nanowsp",
+                 "--out", "models/nanowsp-memit-out"],
+                cwd=tmp_path, env=env,
+                capture_output=True, text=True, timeout=300,
+            )
+            self.assertEqual(
+                proc.returncode, 0, proc.stdout + proc.stderr
+            )
+            fresh = json.loads(
+                (tmp_path / "challenges" / "wsplang"
+                 / "test_memit_imprint.manifest.json"
+                 ).read_text(encoding="utf-8")
+            )
+        _assert_manifests_close(
+            self,
+            _strip_manifest_volatiles(saved),
+            _strip_manifest_volatiles(fresh),
+            1e-3, "memit",
         )
 
     def test_transfer_fails_with_model_without_rosetta(self):
