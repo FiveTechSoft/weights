@@ -37,8 +37,8 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 242 en verde y 1 saltado (243 recogidos, 110 subtests;
-   pytest 2026-12-08, 116 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 248 en verde y 1 saltado (249 recogidos, 110 subtests;
+   pytest 2026-12-09, 149 s, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
@@ -115,7 +115,14 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `ternary_cc9b.wspl` pasaba con su `delta=` inexistente incluso en el checkout
    principal; ahora las cuatro claves se comprueban, la matriz pasa a 69 PASS /
    25 FAIL con 14 artefacto, y las claves de modelo siguen sin comprobarse por
-   diseño) son los 237.º-243.º; el recuento queda en 242 en verde y 1 saltado.
+   diseño) son los 237.º-243.º; el recuento queda en 242 en verde y 1 saltado. Los de la ronda 22
+   (`tests/test_wsplang_subspace_feasibility.py`: `subspace_transfer` — su `source=` es un directorio
+   de modelo y sus `basis=`/`norm_like=` son specs `sig:`/`shared:`/`random`, invisibles para el bucle
+   genérico de claves; los probes H4 daban PASS con `--model` con el modelo fuente y las firmas ausentes,
+   mientras el `--dry-run` fallaba cargando la fuente; el caso especial en `check_feasibility` comprueba
+   el directorio fuente y los ficheros tras `sig:`/`shared:`, y rechaza specs desconocidas — la matriz no
+   se mueve, 69 PASS / 25 FAIL, porque ningún programa de `programs/` usa la op) son los 244.º-249.º;
+   el recuento queda en 248 en verde y 1 saltado.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
@@ -132,6 +139,13 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    pre-registro `6ba876c` no estaba en el historial; existe en GitHub y el test pasa con el
    historial completo, `git fetch --unshallow`). Tras ambos arreglos, repetición:
    **1417 recogidos, 1390 en verde, 27 saltados, 0 fallos, 311 subtests, 625 s**.
+   Repetición en la ronda 22 (2026-12-09), sobre `07e3208` con la corrección de
+   `subspace_transfer` pero antes de sus 6 tests nuevos: **1406 en verde, 27 saltados,
+   0 fallos, 311 subtests, 830 s** (1433 recogidos). Frente a la ronda 16: +16 en verde,
+   mismos 27 saltados. Una recolección `--collect-only` hoy sobre `ddff0c5` da 1418
+   recogidos, no 1417, así que el crecimiento real de recogidos es +15, exactamente los
+   15 tests nuevos de WSP-Lang de las rondas 17-21; el +16 en verde incluye además un test
+   que en el registro de la ronda 16 no llegó a recogerse.
    Los 27 saltados son todos de entorno: 14 piden `hf_cache/qwen35-08b-hf`, 3 ficheros reales
    de Qwen3.5-9B, 2 el checkpoint nanowsp3, 1 el tokenizador de Qwen3.5-9B, 1 CUDA, 1 la traza
    de fine-tune, 1 ifeval, 1 triviaqa, 1 ficheros de datos, 1 el tokenizador Llama y 1

@@ -960,6 +960,69 @@ def check_feasibility(prog, steps, model_arg=None):
                 continue
             if not pv.exists():
                 errors.append(f"artefacto inexistente para op '{op}': {vref} (clausura de evidencia fallida)")
+        if op == "subspace_transfer":
+            # Round 22: the generic loop above cannot see this op's
+            # inputs — source= is a model directory (no file suffix,
+            # skipped by the suffix filter) and basis=/norm_like= are
+            # specs (sig:<path>, shared:<a>,<b> or random) whose file
+            # paths sit behind a prefix the loop skips. Before this,
+            # --check --model passed the H4 probes with both the source
+            # model and the signature files missing, while --dry-run
+            # failed loading the source (LocalSafetensors: no
+            # .safetensors in <source>). Same class as rounds 20-21.
+            # Model keys stay unchecked by design (round 15); the source
+            # dir is checked here because it is an input artefact of
+            # this op, like model= is for edit_column/probe_columns.
+            if named.get("source"):
+                # Only when the generic loop above did NOT already cover
+                # it: a source= with a file suffix (.safetensors) is
+                # flagged there, and flagging it here too would report
+                # the same missing file twice.
+                src_val = str(named["source"])
+                if (Path(src_val).suffix.lower() not in file_suffixes
+                        and not src_val.startswith(
+                            ("hf:", "http://", "https://"))):
+                    src_ref = _model_path(named["source"]).resolve()
+                    src_files = (
+                        sorted(src_ref.glob("*.safetensors"))
+                        if src_ref.is_dir() else []
+                    )
+                    if (src_ref not in generated_dirs
+                            and not any(gd in src_ref.parents for gd in generated_dirs)
+                            and not src_files):
+                        errors.append(
+                            f"artefacto inexistente para op '{op}': "
+                            f"{named['source']} (clausura de evidencia fallida)"
+                        )
+            for spec_key in ("basis", "norm_like"):
+                spec = named.get(spec_key)
+                if not spec:
+                    continue
+                spec_files = []
+                if spec == "random":
+                    continue
+                elif spec.startswith("sig:"):
+                    spec_files = [spec[4:]]
+                elif spec.startswith("shared:"):
+                    spec_files = spec[7:].split(",", 1)
+                else:
+                    errors.append(
+                        f"op '{op}': {spec_key}= desconocido {spec!r}: "
+                        "usa sig:<ruta>, shared:<a>,<b> o random"
+                    )
+                    continue
+                for raw in spec_files:
+                    raw = raw.strip()
+                    if not raw:
+                        continue
+                    pv = _model_path(raw).resolve()
+                    if (pv not in generated_paths
+                            and not any(gd in pv.parents for gd in generated_dirs)
+                            and not pv.is_file()):
+                        errors.append(
+                            f"artefacto inexistente para op '{op}': "
+                            f"{raw} (clausura de evidencia fallida)"
+                        )
         if op == "rank_candidates" and named.get("file"):
             manifest_path = _model_path(named["file"]).resolve()
             if manifest_path not in generated_paths and manifest_path.is_file():
