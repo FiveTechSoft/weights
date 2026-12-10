@@ -290,6 +290,26 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `FutureWarning` de `transformers` 5.27.0 (`past_key_values` obsoleto en `Qwen2`/`Qwen3.5`),
    preexistentes, sin fallo. En un clon superficial la prueba de procedencia de v6 seguirá
    fallando hasta traer el historial completo.
+   Repetición en la ronda 33 (2026-12-10), sobre `96bf916` con los 35 tests nuevos de las
+   rondas 27-32, en copia aislada limpia (worktree sobre el commit, sin
+   `data/nanowsp_key.npz` ni `data/nanowsp3_weights.safetensors`): **1469 en verde,
+   28 saltados, 0 fallos, 311 subtests, 1980 s** (1497 recogidos). Frente a la ronda 26:
+   +34 en verde, +35 recogidos y un saltado más. Los 35 tests nuevos pasan todos; el
+   saltado extra es `tests/test_mcp_server.py:51`, que en la ronda 26 pasaba porque corría
+   en la copia principal, donde existe el fichero local e ignorado
+   `data/nanowsp3_weights.safetensors`, y en la copia limpia salta por su ausencia — no es
+   una regresión ni un test nuevo que salte (verificado: el mismo subconjunto de ficheros
+   con condiciones de salto da 189 en verde y 27 saltados en la copia principal, y 188 en
+   verde y 28 saltados en la limpia). Los 28 saltados son todos de entorno, con la misma
+   composición que los 27 de la ronda 26 más ese: 14 piden `hf_cache/qwen35-08b-hf`,
+   3 ficheros reales de Qwen3.5-9B, 2 el checkpoint nanowsp3, 1
+   `data/nanowsp3_weights.safetensors`, 1 el tokenizador de Qwen3.5-9B, 1 CUDA, 1 la traza
+   de fine-tune, 1 ifeval, 1 triviaqa, 1 ficheros de datos, 1 el tokenizador Llama y 1
+   `models/nanowsp/model.safetensors` (el saltado de WSP-Lang). Siguen los mismos 6 avisos
+   `FutureWarning` de `transformers` 5.27.0 (`past_key_values` obsoleto), preexistentes,
+   sin fallo. Matriz sin cambios (58 PASS / 36 FAIL) y suite WSP-Lang + admisión en 313 en
+   verde y 1 saltado (274 wsplang + 39 admisión, 166 subtests; 1615 s, con la suite completa
+   corriendo a la vez bajo carga).
 
 ### Reproducibilidad canónica
 
