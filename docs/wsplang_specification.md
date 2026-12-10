@@ -153,6 +153,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `delta_to_lora` | read / report | this file |
 | `delta_unlearn` | writes weights | this file, `wsplang_0.3_spec.md`, `wsplang_0.4_spec.md` |
 | `diff` | read / report | `wsplang_0.2_spec.md` |
+| `discrete_edit` | read / report | `wsplang_0.7_spec.md` |
 | `drift_profile` | read / report | not documented yet (see `engine/wsplang.py`) |
 | `edit_column` | writes weights | `wsplang_0.8_spec.md` |
 | `edit_neurons` | writes weights | `wsplang_0.8_spec.md` |

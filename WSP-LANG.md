@@ -37,7 +37,7 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 346 en verde y 1 saltado (347 recogidos, 110 subtests;
+5. Tests del runtime: `tests/test_wsplang*.py`, 356 en verde y 1 saltado (357 recogidos, 112 subtests;
    pytest 2026-12-10, 308 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
@@ -385,6 +385,22 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `tests/test_wsplang_round41_activation_covariance.py`; el recuento
    de `tests/test_wsplang*.py` queda en 346 en verde y 1 saltado
    (347 recogidos, 110 subtests).
+   Ronda 42 (2026-12-10): el op `discrete_edit` lleva el escritor discreto bf16 por fila (hueco 20 del roadmap)
+   al lenguaje — el prototipo CPU ya existía en `lab/probes/discrete_writer/` (resolución exacta por umbral +
+   descenso voraz acoplado), medido nov-18 en pesos reales; lo que faltaba era invocarlo desde un programa, con la
+   disciplina de ficheros de las rondas 35–41 y lecturas medidas. Referencia principal: Tree-Ising (Salloum y Ali,
+   arXiv:2611.14210), misma descomposición por fila y mismo alfabeto (sign flips, exponent shifts, mantisa intacta);
+   el objetivo aquí es en espacio de pesos (reproducir un dW compilado, cos/α/ruido), no conductual como Tree-Ising.
+   Los desplazamientos de exponente están acotados a un solo paso (±1: ×2 o ×½) — el campo de exponente domina la
+   sensibilidad a bit flips (Fault Robustness, Haripriya y Tudu, AdaptFM @ ICML 2026) — y el op informa `bit_flips`
+   y `share_changed`. Medidas: dW compilado 9B real, dosis 1, cos máximo 0,667 (capa 31), dosis 5 máximo 0,693;
+   Exp 8 real 0,784/0,767; con el op en fixtures locales: régimen 9B sintético cos 0,366 (dosis 1, alcanzable
+   4,04%), 0,606 (dosis 5, 5%), 0,688 (dosis 5, alcanzable); edit Exp 8 real sobre base calibrada cos 0,677.
+   **La puerta cos ≥ 0,7 NO se alcanza** con el escritor por umbral, así que la vía GPU no queda desbloqueada por
+   este op solo; queda el objetivo acoplado con X real de un forward pass. El acumulador de difusión de error
+   (Bonin, arXiv:2610.34566) queda como diseño futuro, no implementado. 10 tests nuevos en
+   `tests/test_wsplang_round42_discrete_edit.py`; el recuento de `tests/test_wsplang*.py` queda en 356 en verde y
+   1 saltado (357 recogidos, 112 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

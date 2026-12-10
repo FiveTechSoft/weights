@@ -2123,6 +2123,148 @@ def _op_activation_covariance(ctx, op, positional, named, res):
                      'written_to_disk': True}
 
 
+def _load_discrete_matrix(path, what, key=None):
+    """Load a 2-D float32 matrix for discrete_edit from .npy or .npz (preferred
+    `key` if present, else the first array). Missing file fails naming it."""
+    p = Path(path)
+    if not p.is_absolute():
+        p = ROOT / p
+    if not p.exists():
+        raise ValueError(f'{what} file not found for discrete_edit: {path}')
+    if p.suffix == '.npy':
+        arr = np.load(p)
+    else:
+        data = np.load(p)
+        if key is not None and key in data.files:
+            arr = data[key]
+        else:
+            arr = data[list(data.files)[0]]
+    return np.asarray(arr, dtype=np.float32)
+
+
+def _op_discrete_edit(ctx, op, positional, named, res):
+    # Round 42 (2026-12-10): the discrete bf16 row-wise writer of roadmap gap 20
+    # (lab/probes/discrete_writer/PLAN.md) as a language op. The CPU prototype
+    # solver already existed in lab/ (exact separable threshold solve + coupled
+    # greedy solve on activations); what was missing was an op a program can
+    # invoke, with the rounds 35-41 file discipline and measured readings.
+    # Inputs are files, like activation_covariance (round 41): base=<file> is
+    # the base matrix W0 (bf16 values held as float32), target=<file> is the
+    # compiled dW (same shape, e.g. outer(v, u) from a compile fit). Moves per
+    # entry are {none, sign flip, x2, x1/2}: every move maps a bf16 value to a
+    # bf16 value, mantissa untouched. objective=separable (default) is the
+    # exact threshold solve; objective=coupled runs the greedy anneal against
+    # activations=<file> (X, rows = positions, cols = n_in), the objective
+    # Tree-Ising actually uses and the roadmap's condition for a real edit
+    # ("solo con objetivo acoplado"). The op never touches model weights
+    # (READ_ONLY_OPS): it writes the realised delta as an artifact .npz.
+    from engine import ternary as tn
+    from lab.probes.discrete_writer import writer as dw
+
+    base_file = named.get('base')
+    if not base_file:
+        raise ValueError('discrete_edit requires base=<file>')
+    target_file = named.get('target')
+    if not target_file:
+        raise ValueError('discrete_edit requires target=<file>')
+    W0 = dw.to_bf16(_load_discrete_matrix(base_file, 'Base', key='weight'))
+    if W0.ndim != 2 or W0.shape[0] < 1 or W0.shape[1] < 1:
+        raise ValueError(
+            f'discrete_edit: base must be a non-empty 2-D array '
+            f'(rows, dim), got shape {W0.shape}')
+    if not np.all(np.isfinite(W0)):
+        raise ValueError('discrete_edit: base contains non-finite values')
+    T = _load_discrete_matrix(target_file, 'Target', key='delta')
+    if T.shape != W0.shape:
+        raise ValueError(
+            f'discrete_edit: target shape {T.shape} != base shape {W0.shape}')
+    if not np.all(np.isfinite(T)):
+        raise ValueError('discrete_edit: target contains non-finite values')
+    try:
+        dose = float(named.get('dose', 1.0))
+    except (TypeError, ValueError):
+        raise ValueError(f"discrete_edit: dose must be a number, got {named.get('dose')!r}")
+    if not np.isfinite(dose) or dose <= 0:
+        raise ValueError(f'discrete_edit: dose must be positive, got {dose}')
+    T = (dose * T).astype(np.float32)
+    objective = str(named.get('objective', 'separable')).lower()
+    if objective not in ('separable', 'coupled'):
+        raise ValueError(
+            f"discrete_edit: objective must be separable or coupled, got {named.get('objective')!r}")
+    lam = None
+    if named.get('lam') is not None:
+        try:
+            lam = float(named.get('lam'))
+        except (TypeError, ValueError):
+            raise ValueError(f"discrete_edit: lam must be a number, got {named.get('lam')!r}")
+        if not np.isfinite(lam) or lam < 0:
+            raise ValueError(f'discrete_edit: lam must be >= 0, got {lam}')
+    else:
+        try:
+            frac = float(named.get('frac', 0.05))
+        except (TypeError, ValueError):
+            raise ValueError(f"discrete_edit: frac must be a number, got {named.get('frac')!r}")
+        if not np.isfinite(frac) or frac <= 0 or frac > 1:
+            raise ValueError(f'discrete_edit: frac must be in (0, 1], got {frac}')
+    X = None
+    if objective == 'coupled':
+        act_file = named.get('activations')
+        if not act_file:
+            raise ValueError('discrete_edit with objective=coupled requires activations=<file>')
+        X = _load_discrete_matrix(act_file, 'Activations')
+        if X.ndim != 2 or X.shape[0] < 1 or X.shape[1] != W0.shape[1]:
+            raise ValueError(
+                f'discrete_edit: activations must be (positions, {W0.shape[1]}), '
+                f'got shape {X.shape}')
+        if not np.all(np.isfinite(X)):
+            raise ValueError('discrete_edit: activations contain non-finite values')
+    out_file = named.get('out', 'data/discrete_edit.npz')
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'rule': 'Discrete bf16 row-wise write (spec 0.7 §9.7)', 'execution_state': 'simulated',
+                         'n_rows': int(W0.shape[0]), 'dim': int(W0.shape[1]), 'objective': objective,
+                         'dose': dose, 'lam': lam, 'frac': None if lam is not None else frac,
+                         'delta_file': str(out_p), 'written_to_disk': False}
+        return
+    if lam is None:
+        lam = dw.lam_for_fraction(W0, T, frac)
+    if objective == 'separable':
+        D, chosen, info = dw.discrete_threshold(W0, T, lam)
+    else:
+        D = np.zeros(W0.shape, dtype=np.float32)
+        chosen = np.zeros(W0.shape, dtype=np.int8)
+        for r in range(W0.shape[0]):
+            Dr, ch_r, _ = dw.discrete_row_anneal(W0[r], T[r], X, lam=lam, sweeps=3, seed=0)
+            D[r] = Dr
+            chosen[r] = ch_r
+        info = {"changed": int((chosen != 0).sum()), "n": int(chosen.size), "lam": float(lam),
+                "moves": {dw.MOVE_NAMES[k]: int((chosen == k).sum()) for k in (1, 2, 3)}}
+    alpha, noise, cos = tn.overlap(D, T)
+    attainable = float((dw.gains(W0, T) > 0).mean())
+    flips = dw.bit_flips(W0, dw.to_bf16(W0 + D))
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out_p, delta=D, chosen=chosen,
+                        cos=np.float64(cos), alpha=np.float64(alpha),
+                        noise=np.float64(noise),
+                        share_changed=np.float64(info['changed'] / info['n']),
+                        attainable_share=np.float64(attainable),
+                        lam=np.float64(lam), bit_flips=np.int64(flips),
+                        objective=np.array(objective),
+                        dose=np.float64(dose))
+    res['execution_state'] = 'artifact_exported'
+    res['result'] = {'rule': 'Discrete bf16 row-wise write (spec 0.7 §9.7)', 'execution_state': 'artifact_exported',
+                     'n_rows': int(W0.shape[0]), 'dim': int(W0.shape[1]), 'objective': objective,
+                     'dose': dose, 'lam': float(lam), 'changed': int(info['changed']),
+                     'share_changed': float(info['changed'] / info['n']),
+                     'attainable_share': attainable, 'cos': cos, 'alpha': alpha,
+                     'noise': noise, 'bit_flips': flips, 'moves': info['moves'],
+                     'delta_file': str(out_p), 'written_to_disk': True}
+
+
 def _op_vicreg_preserve(ctx, op, positional, named, res):
     tensor_name = positional[0] if positional else named.get('tensor')
     if not tensor_name:
@@ -2931,6 +3073,7 @@ OP_HANDLERS = {
     'ssm_dynamics_diff': _op_ssm_dynamics_diff,
     'jepa_steer': _op_jepa_steer,
     'activation_covariance': _op_activation_covariance,
+    'discrete_edit': _op_discrete_edit,
     'vicreg_preserve': _op_vicreg_preserve,
     'permute_align': _op_permute_align,
     'assert_behavioral_drift': _op_assert_behavioral_drift,
