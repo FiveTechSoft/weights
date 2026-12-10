@@ -236,7 +236,23 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    mientras el guard exige los ocho más un cold diff medido. 8 tests nuevos en
    `tests/test_tinyllama_upgrade_admission.py` (`TestAdmissionPathAudit`, 33/33 en ese fichero
    con 56 subtests); el recuento de `tests/test_wsplang*.py` queda en 274 en verde y 1 saltado
-   (275 recogidos, 110 subtests).
+   (275 recogidos, 110 subtests). La ronda 32 hace reproducibles las promociones futuras: v2 y
+   cross-family llaman ahora a `promotion_guard.stage1_compiler_supported` sobre el informe
+   completo en memoria y añaden su resultado (`ck_guard_supported`) a sus gates de promoción,
+   junto al gate del veredicto del compilador (v2); los tres pipelines con `compile_knowledge`
+   (v1, v2, cross-family) conservan el informe completo junto al resumen
+   (`upgrade_v1_compile_knowledge_report.json`, `upgrade_v2_compile_knowledge_report.json`,
+   `cross_family_<tag>_compile_knowledge_report.json`, vía el nuevo helper
+   `promotion_guard.preserve_compile_knowledge_report`) antes de borrar el directorio del
+   compilador, y registran el nombre del fichero y el resultado del guard en el resumen; v1
+   además registra el veredicto del guard por separado del `passed_gate` combinado. v3 no
+   cambia y no tiene guard que llamar: nunca ejecuta `compile_knowledge`, así que su promoción
+   sigue descansando solo en sus 9 gates propios, con la admisión CK heredada decidida en
+   tiempo de v2 — ahora re-comprobable desde el informe v2 conservado. Solo afecta a
+   ejecuciones futuras: los informes históricos no se tocan y siguen sin pasar el guard por
+   forma. 6 tests nuevos en `tests/test_tinyllama_upgrade_admission.py`
+   (`TestReproduciblePromotionAdmission`, 39/39 en ese fichero con 56 subtests); el recuento
+   de `tests/test_wsplang*.py` queda en 274 en verde y 1 saltado (275 recogidos, 110 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

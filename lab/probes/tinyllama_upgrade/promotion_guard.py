@@ -1,5 +1,34 @@
 """Fail-closed admission for the multi-area TinyLlama factual compilation stage."""
+import json
 import math
+from pathlib import Path
+
+
+REQUIRED_GATES = frozenset({
+    "direct_ge_85", "unseen_ge_75", "unknown_false_le_15",
+    "same_rel_pres_ge_90", "general_pres_ge_90", "cold_reload_exact",
+    "perplexity_drift_le_5pct", "unseen_margin_ge_50pp",
+})
+
+
+def preserve_compile_knowledge_report(ck_report, dest_path):
+    """Persist the full compile_knowledge report next to the summary report.
+
+    compile_knowledge_hf returns the full report dict (verdict, gates,
+    compiled/base/placebo arms, cold diff) and also writes it as
+    compile_knowledge_report.json into its out dir -- but every upgrade
+    pipeline deleted that out dir, so until round 32 the saved reports kept
+    only flattened summaries and no saved verdict could be re-checked with
+    stage1_compiler_supported. Pipelines must call this before deleting the
+    compiler out dir and record the returned file name in the summary
+    report, so the guard can be re-run on the saved file. Returns the
+    destination path as str. The report is JSON-serializable by
+    construction (the compiler dumps it itself); a failure here is loud
+    rather than silently dropping the evidence.
+    """
+    dest = Path(dest_path)
+    dest.write_text(json.dumps(ck_report, indent=2) + "\n", encoding="utf-8")
+    return str(dest)
 
 
 REQUIRED_GATES = frozenset({

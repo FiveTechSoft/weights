@@ -63,6 +63,10 @@ from lab.probes.tinyllama_upgrade.run_upgrade_v3 import (  # noqa: E402
     build_disjoint_json_datasets,
     verify_reversible_deltas,
 )
+from lab.probes.tinyllama_upgrade.promotion_guard import (  # noqa: E402
+    preserve_compile_knowledge_report,
+    stage1_compiler_supported,
+)
 
 if not _bs.WIKITEXT_PATH.is_file():
     _bs.WIKITEXT_PATH = Path(r"C:\weights\data\bench\wikitext2_test.txt")
@@ -389,6 +393,12 @@ def main():
         f"cold_diff={ck_report['cold_reload_max_logit_diff']:.2e}",
         flush=True,
     )
+    # Round 32: the compiler verdict alone is not admission. Re-check the
+    # full report with the fail-closed guard before promoting; the guard
+    # additionally requires all eight REQUIRED_GATES, a measured cold diff
+    # in [0, 1e-4), and the margin recomputed from the compiled/base/
+    # placebo arms -- none of which the verdict alone guarantees.
+    ck_guard_supported = stage1_compiler_supported(ck_report)
 
     # 5. Cold-reload final evaluation on 200Q + WikiText-2 PPL + WinoGrande + Reversible Delta
     print(f"[5/5] Cold-reload final verification ({args.tag}_wsp_v3)...", flush=True)
@@ -414,6 +424,7 @@ def main():
         "ck_unseen_ge_75_and_unk_le_15": comp["unseen_acc"] >= 0.75 and comp["unknown_false_rate"] <= 0.15,
         "reversible_delta_ok": wsp_rev["novel_hits_before"] >= 4 and wsp_rev["novel_hits_after_uncompile"] == 0 and wsp_rev["novel_hits_after_reapply"] == wsp_rev["novel_hits_before"],
         "cold_reload_exact": ck_report["cold_reload_max_logit_diff"] == 0.0,
+        "ck_guard_supported": ck_guard_supported,
     }
     promoted = all(gates.values())
 
@@ -424,6 +435,14 @@ def main():
         for fn in ("knowledge_deltas.safetensors", "knowledge_deltas.json"):
             if (tmp_s2 / fn).is_file():
                 shutil.copy2(tmp_s2 / fn, out_model_dir / fn)
+
+    # Round 32: preserve the full compile_knowledge report next to the
+    # summary before tmp_s2 (which holds the compiler-written copy) is
+    # deleted, so the guard can be re-run on the saved file.
+    ck_report_path = preserve_compile_knowledge_report(
+        ck_report,
+        report_json.with_name(f"cross_family_{args.tag}_compile_knowledge_report.json"),
+    )
 
     shutil.rmtree(tmp_s1, ignore_errors=True)
     shutil.rmtree(tmp_s2, ignore_errors=True)
@@ -442,6 +461,8 @@ def main():
         "eval_200q_vs_placebo": sum_vs_placebo,
         "compile_knowledge": {
             "verdict": ck_report["verdict"],
+            "compiler_guard_supported": ck_guard_supported,
+            "compile_knowledge_report_file": Path(ck_report_path).name,
             "direct": f"{comp['direct_hits']}/{comp['direct_total']}",
             "unseen": f"{comp['unseen_hits']}/{comp['unseen_total']}",
             "unseen_acc": round(comp["unseen_acc"], 4),

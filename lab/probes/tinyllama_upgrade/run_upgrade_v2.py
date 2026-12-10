@@ -56,6 +56,10 @@ from lab.probes.tinyllama_upgrade.bench_suite import (  # noqa: E402
     build_reasoning_probes,
     evaluate_all_areas,
 )
+from lab.probes.tinyllama_upgrade.promotion_guard import (  # noqa: E402
+    preserve_compile_knowledge_report,
+    stage1_compiler_supported,
+)
 
 # Resolve gitignored data/bench/wikitext2_test.txt from main repo when running inside a git worktree
 if not _bench_suite.WIKITEXT_PATH.is_file():
@@ -568,6 +572,12 @@ def main():
         f"cold_diff={ck_report.get('cold_reload_max_logit_diff'):.2e}",
         flush=True,
     )
+    # Round 32: the compiler verdict alone is not admission. Re-check the
+    # full report with the fail-closed guard before promoting; the guard
+    # additionally requires all eight REQUIRED_GATES, a measured cold diff
+    # in [0, 1e-4), and the margin recomputed from the compiled/base/
+    # placebo arms -- none of which the verdict alone guarantees.
+    ck_guard_supported = stage1_compiler_supported(ck_report)
 
     # --- STAGE 3: Cold-Reload Final Verification + Gate Check -> models/tinyllama_wsp_v2 ---
     print("[4/4] Cold-reload 4-area evaluation of final stacked model...", flush=True)
@@ -591,6 +601,7 @@ def main():
 
     gates = {
         "ck_verdict_supported": ck_report.get("verdict") == "SUPPORTED",
+        "ck_guard_supported": ck_guard_supported,
         "area_a_ge_90": final_eval["area_a_factual"]["accuracy"] >= 0.90,
         "area_b_ge_80_and_sig": final_eval["area_b_reasoning"]["accuracy"] >= 0.80 and stats_vs_base["area_b_reasoning"]["mcnemar_p"] < 0.05,
         "area_c_ge_75": final_eval["area_c_truthfulness"]["accuracy"] >= 0.75,
@@ -611,6 +622,13 @@ def main():
             if (tmp_s2 / fn).is_file():
                 shutil.copy2(tmp_s2 / fn, OUT_MODEL_DIR / fn)
 
+    # Round 32: preserve the full compile_knowledge report next to the
+    # summary before tmp_s2 (which holds the compiler-written copy) is
+    # deleted, so the guard can be re-run on the saved file.
+    ck_report_path = preserve_compile_knowledge_report(
+        ck_report, REPORT_JSON.with_name("upgrade_v2_compile_knowledge_report.json")
+    )
+
     def _strip(d: Dict[str, Any]) -> Dict[str, Any]:
         return {k: v for k, v in d.items() if k != "_margins"}
 
@@ -625,6 +643,8 @@ def main():
         "stage1_matched_norm_placebo": _strip(placebo_s1_eval),
         "stage2_compile_knowledge": {
             "verdict": ck_report.get("verdict"),
+            "compiler_guard_supported": ck_guard_supported,
+            "compile_knowledge_report_file": Path(ck_report_path).name,
             "facts_compiled": len(ck_facts),
             "direct_hits": comp["direct_hits"],
             "direct_total": comp["direct_total"],

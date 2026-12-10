@@ -1,11 +1,13 @@
 import copy
 import json
 import math
+import tempfile
 import unittest
 from pathlib import Path
 
 from lab.probes.tinyllama_upgrade.promotion_guard import (
     REQUIRED_GATES,
+    preserve_compile_knowledge_report,
     stage1_compiler_supported,
 )
 
@@ -397,12 +399,16 @@ class TestAdmissionPathAudit(unittest.TestCase):
     which additionally requires all eight REQUIRED_GATES, a measured cold
     diff in [0, 1e-4), and the margin recomputed from the compiled/base/
     placebo arms with equal totals. The full compile report that guard
-    takes as input is saved nowhere: every pipeline writes the
-    compile_knowledge_report.json into a temp dir and deletes it, and the
-    saved reports keep only flattened summaries. So no saved verdict can
-    be fed to the guard as-is; each one below is reconstructed from the
+    takes as input was saved nowhere in the historical runs: every pipeline
+    wrote the compile_knowledge_report.json into a temp dir and deleted it,
+    and the saved reports keep only flattened summaries. So no saved verdict
+    can be fed to the guard as-is; each one below is reconstructed from the
     saved scalars, and every reconstruction has to assume the unrecorded
-    base arm (and, for v1, the unrecorded gates and cold diff).
+    base arm (and, for v1, the unrecorded gates and cold diff). Round 32
+    changed the wiring for future runs (v2 and cross-family now call the
+    guard too, and all three compile_knowledge pipelines preserve the full
+    report next to the summary); the wiring test below pins the new state,
+    while the reconstruction tests still pin the historical reports.
     """
 
     @classmethod
@@ -413,10 +419,12 @@ class TestAdmissionPathAudit(unittest.TestCase):
         cls.xf_qwen = json.loads(XF_QWEN_PATH.read_text(encoding="utf-8"))
         cls.xf_smol = json.loads(XF_SMOL_PATH.read_text(encoding="utf-8"))
 
-    def test_only_v1_pipeline_calls_the_guard(self):
-        # a4500f9 wired stage1_compiler_supported into run_upgrade_pipeline.py
-        # only; v2, v3 and cross-family never import it and gate promotion on
-        # the compiler verdict (v2, cross-family) or on their own gates (v3).
+    def test_all_compile_knowledge_pipelines_call_the_guard(self):
+        # Round 31 found only v1 called the guard (a4500f9 wired it into
+        # run_upgrade_pipeline.py only); round 32 wired it into v2 and
+        # cross-family too. v3 still never calls it: it runs no
+        # compile_knowledge, so there is no compile report for the guard
+        # to check, and its promotion rests on its own 9 gates.
         sources = {
             name: (UPGRADE_DIR / name).read_text(encoding="utf-8")
             for name in (
@@ -430,15 +438,20 @@ class TestAdmissionPathAudit(unittest.TestCase):
             "stage1_compiler_supported(s1_report)",
             sources["run_upgrade_pipeline.py"],
         )
-        for name in (
-            "run_upgrade_v2.py",
-            "run_upgrade_v3.py",
-            "run_cross_family_wsp_v3.py",
-        ):
-            # No import of the guard and no call to it (a mere mention in
-            # a docstring does not count as calling it).
-            self.assertNotIn("promotion_guard import", sources[name])
-            self.assertNotIn("stage1_compiler_supported(", sources[name])
+        self.assertIn(
+            "stage1_compiler_supported(ck_report)",
+            sources["run_upgrade_v2.py"],
+        )
+        self.assertIn(
+            "stage1_compiler_supported(ck_report)",
+            sources["run_cross_family_wsp_v3.py"],
+        )
+        # No import of the guard and no call to it in v3 (a mere mention
+        # in a docstring does not count as calling it).
+        self.assertNotIn("promotion_guard", sources["run_upgrade_v3.py"])
+        self.assertNotIn(
+            "stage1_compiler_supported(", sources["run_upgrade_v3.py"]
+        )
 
     def test_guard_rejects_every_saved_report_as_is(self):
         # None of the saved sub-reports has the guard's input shape
@@ -637,3 +650,165 @@ class TestTinyLlamaUpgradeAdmission(unittest.TestCase):
         self.assertTrue(stage1_compiler_supported(report))
         report["placebo"]["unseen_acc"]=0.5001
         self.assertFalse(stage1_compiler_supported(report))
+
+
+class TestReproduciblePromotionAdmission(unittest.TestCase):
+    """Round 32: make future promotions reproducible by the guard.
+
+    Round 31 showed no saved verdict can be fed to
+    stage1_compiler_supported as-is: the full compile_knowledge report
+    lived only in a deleted temp dir and the saved reports keep flattened
+    summaries without the base arm. Round 32 wires the guard into v2 and
+    cross-family (v1 already called it; v3 runs no compile_knowledge, so
+    no guard applies to it) and preserves the full report next to the
+    summary in all three compile_knowledge pipelines, so the guard can be
+    re-run on the saved file. These tests pin the preservation round trip
+    and the new wiring; they do not re-run any pipeline (no models here).
+    """
+
+    def test_preserved_report_round_trips_and_passes_the_guard(self):
+        # A full report preserved with the helper loads back identical and
+        # the guard accepts it: verdict, all eight gates, measured cold
+        # diff, and the three arms with equal totals are all present.
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "upgrade_v2_compile_knowledge_report.json"
+            returned = preserve_compile_knowledge_report(valid_report(), dest)
+            self.assertEqual(returned, str(dest))
+            self.assertTrue(dest.is_file())
+            loaded = json.loads(dest.read_text(encoding="utf-8"))
+            self.assertEqual(loaded, valid_report())
+            self.assertTrue(stage1_compiler_supported(loaded))
+            for arm in ("compiled", "base", "placebo"):
+                self.assertIn(arm, loaded)
+
+    def test_preserved_report_without_base_arm_or_unmeasured_cold_fails(self):
+        # The two gaps round 31 found in the saved reports are exactly
+        # what the guard rejects: no base arm, and a cold diff that was
+        # never measured (None). Preserving such a report does not make
+        # it admissible -- the guard still says no.
+        with tempfile.TemporaryDirectory() as tmp:
+            no_base = valid_report()
+            del no_base["base"]
+            dest = Path(tmp) / "no_base.json"
+            preserve_compile_knowledge_report(no_base, dest)
+            self.assertFalse(
+                stage1_compiler_supported(
+                    json.loads(dest.read_text(encoding="utf-8"))
+                )
+            )
+            no_cold = valid_report()
+            no_cold["cold_reload_max_logit_diff"] = None
+            dest = Path(tmp) / "no_cold.json"
+            preserve_compile_knowledge_report(no_cold, dest)
+            self.assertFalse(
+                stage1_compiler_supported(
+                    json.loads(dest.read_text(encoding="utf-8"))
+                )
+            )
+
+    def test_pipelines_preserve_the_full_compile_report(self):
+        # v1, v2 and cross-family call the preserve helper and record the
+        # preserved file name in the summary; v3 has no compile report to
+        # preserve (it runs no compile_knowledge).
+        sources = {
+            name: (UPGRADE_DIR / name).read_text(encoding="utf-8")
+            for name in (
+                "run_upgrade_pipeline.py",
+                "run_upgrade_v2.py",
+                "run_upgrade_v3.py",
+                "run_cross_family_wsp_v3.py",
+            )
+        }
+        for name in (
+            "run_upgrade_pipeline.py",
+            "run_upgrade_v2.py",
+            "run_cross_family_wsp_v3.py",
+        ):
+            self.assertIn(
+                "preserve_compile_knowledge_report(", sources[name]
+            )
+            self.assertIn('"compile_knowledge_report_file"', sources[name])
+        self.assertNotIn(
+            "preserve_compile_knowledge_report", sources["run_upgrade_v3.py"]
+        )
+        self.assertNotIn(
+            "compile_knowledge_report_file", sources["run_upgrade_v3.py"]
+        )
+
+    def test_v2_and_cross_family_promotion_requires_the_guard(self):
+        # The guard result is a promotion gate, not just a log line: it
+        # sits in the gates dict that `promoted = all(gates.values())`
+        # requires, and it comes from calling the guard on the full
+        # in-memory compile report. The compiler verdict gate stays
+        # alongside it (v2); cross-family never had a verdict gate.
+        v2 = (UPGRADE_DIR / "run_upgrade_v2.py").read_text(encoding="utf-8")
+        self.assertIn(
+            "ck_guard_supported = stage1_compiler_supported(ck_report)", v2
+        )
+        self.assertIn('"ck_guard_supported": ck_guard_supported,', v2)
+        self.assertIn('"ck_verdict_supported": ', v2)
+        xf = (UPGRADE_DIR / "run_cross_family_wsp_v3.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            "ck_guard_supported = stage1_compiler_supported(ck_report)", xf
+        )
+        self.assertIn('"ck_guard_supported": ck_guard_supported,', xf)
+
+    def test_v1_records_the_guard_result_separately(self):
+        # v1 already gated on the guard, but the summary only recorded
+        # the combined passed_gate. Round 32 records the guard's own
+        # verdict in the stage-1 section, so a future reader can tell
+        # the guard from the external scores it was combined with.
+        source = (UPGRADE_DIR / "run_upgrade_pipeline.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            "s1_guard_supported = stage1_compiler_supported(s1_report)",
+            source,
+        )
+        self.assertIn(
+            '"compiler_guard_supported": s1_guard_supported,', source
+        )
+        segment = source[
+            source.index('"stage1_compile_knowledge": {'):
+            source.index('"stage2_contrastive_steering"')
+        ]
+        self.assertIn(
+            '"compile_knowledge_report_file": '
+            '"upgrade_v1_compile_knowledge_report.json",',
+            segment,
+        )
+
+    def test_v3_promotion_rests_on_its_own_nine_gates(self):
+        # v3 never runs compile_knowledge_hf and imports no guard: there
+        # is no compile report for stage1_compiler_supported to check.
+        # Its promotion rests only on its own 9 gates (areas A-E, external
+        # non-regression, reversible deltas, cold reload), inherited CK
+        # admission having been decided at v2 time.
+        source = (UPGRADE_DIR / "run_upgrade_v3.py").read_text(encoding="utf-8")
+        self.assertNotIn("compile_knowledge_hf(", source)
+        self.assertNotIn("promotion_guard", source)
+        self.assertNotIn("stage1_compiler_supported(", source)
+        segment = source[
+            source.index("    gates = {"):
+            source.index("    promoted = all(gates.values())")
+        ]
+        self.assertEqual(
+            {
+                "area_a_ge_90",
+                "area_b_ge_80",
+                "area_c_ge_75",
+                "area_d_ppl_le_105",
+                "area_e_json_ge_85_and_sig",
+                "ext_winogrande_non_regress",
+                "ext_triviaqa_non_regress",
+                "reversible_delta_exact",
+                "cold_reload_exact",
+            },
+            {
+                line.split(":")[0].strip().strip('"')
+                for line in segment.splitlines()
+                if line.strip().startswith('"')
+            },
+        )

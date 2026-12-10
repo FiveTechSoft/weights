@@ -46,7 +46,10 @@ from lab.probes.tinyllama_upgrade.bench_suite import (  # noqa: E402
     evaluate_all_areas,
 )
 
-from lab.probes.tinyllama_upgrade.promotion_guard import stage1_compiler_supported  # noqa: E402
+from lab.probes.tinyllama_upgrade.promotion_guard import (  # noqa: E402
+    preserve_compile_knowledge_report,
+    stage1_compiler_supported,
+)
 
 BASE_DIR = ROOT / "models" / "tinyllama"
 OUT_MODEL_DIR = ROOT / "models" / "tinyllama_wsp_v1"
@@ -362,8 +365,11 @@ def main():
         )
 
         s1_ppl_ratio = s1_eval["area_d_wikitext2_ppl"] / base_eval["area_d_wikitext2_ppl"]
+        # Round 32: keep the guard's own verdict separate from the external
+        # scores it is combined with, so the summary records it auditable.
+        s1_guard_supported = stage1_compiler_supported(s1_report)
         s1_passed = (
-            stage1_compiler_supported(s1_report)
+            s1_guard_supported
             and s1_eval["area_a_factual"]["hits"] > base_eval["area_a_factual"]["hits"]
             and s1_ppl_ratio <= 1.05
             and s1_eval["area_b_reasoning"]["hits"] >= base_eval["area_b_reasoning"]["hits"] - 1
@@ -486,6 +492,8 @@ def main():
             "baseline": _strip(base_eval),
             "stage1_compile_knowledge": {
                 "passed_gate": s1_passed,
+                "compiler_guard_supported": s1_guard_supported,
+                "compile_knowledge_report_file": "upgrade_v1_compile_knowledge_report.json",
                 "ppl_ratio_vs_base": round(s1_ppl_ratio, 4),
                 "nullspace_verdict": s1_report.get("verdict"),
                 "compiled_unseen_acc": s1_report.get("compiled", {}).get("unseen_acc"),
@@ -504,6 +512,14 @@ def main():
             "paired_margin_vs_base": paired,
             "elapsed_seconds": round(time.perf_counter() - t0, 2),
         }
+        # Round 32: preserve the full compile_knowledge report next to the
+        # summary before the temp work dir (which holds the
+        # compiler-written copy) is deleted, so the guard can be re-run
+        # on the saved file. Preserved before the summary is written, so
+        # the summary never names a file that does not exist yet.
+        preserve_compile_knowledge_report(
+            s1_report, REPORT_JSON.with_name("upgrade_v1_compile_knowledge_report.json")
+        )
         REPORT_JSON.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(f"\nSaved verified upgrade report to {REPORT_JSON} ({report['elapsed_seconds']}s)")
     finally:
