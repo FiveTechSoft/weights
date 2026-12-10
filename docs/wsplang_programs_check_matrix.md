@@ -1,6 +1,6 @@
 # WSP-Lang: matriz `--check` de todos los programas
 
-Matriz verificada el 2026-12-09 sobre el commit `d1d334d`, en un checkout limpio
+Matriz verificada el 2026-12-10 sobre el commit `d51b3ab`, en un checkout limpio
 (sin `hf_cache/`, sin `models/`, sin artefactos locales en `lab/runs/`), con el
 Python del sistema (3.12.3; `--check` no necesita torch). Comando por programa:
 `python -m engine.wsplang <programa> --check` (exit 0 = PASS, exit 1 = FAIL).
