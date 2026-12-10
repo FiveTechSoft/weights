@@ -1398,3 +1398,69 @@ Objective: improve Qwen/Qwen4-35B-A3B through verifiable, localized weight-space
 - Q5: compose five individually certified capabilities; evaluate interactions and selective removal from immutable source before considering ten.
 
 No full model or real expert update has been executed by Q0. Existing R15 failure at 5% local norm budget cautions against assuming a universal safe dose. Qwen4-specific compatibility must be earned, not inferred from dense-model results.
+
+
+## 18. Plan de mejoras y reconciliación del repositorio (2026-12-10)
+
+Revisión completa del repo y de este roadmap. Hallazgo central: **el repo ha superado al roadmap.** El HEAD es 231f8fa (2026-12-10) con PRs mergeados hasta #147, pero este archivo se tocó por última vez en f25548e (2026-12-05, #132) y su cuerpo solo referencia PRs hasta #113. Hay 65 workflows en `.github/workflows` (~47 familias de experimento), 119 ramas remotas sin mergear (solo 7 mergeadas a main) y varias docs derivadas más antiguas que README. Este plan reconcilia el registro, reduce la deuda de integración y fija criterios de aceptación verificables. No ejecuta cambios de peso ni mergea ramas: es un plan de trabajo.
+
+### 18.1 Hallazgos verificados (estado real vs registro)
+
+| Señal | Valor verificado (2026-12-10) | Registro (roadmap/docs) |
+|---|---|---|
+| HEAD | 231f8fa, 2026-12-10 | roadmap en f25548e, 2026-12-05 |
+| PRs mergeados | hasta #147 | cuerpo cita hasta #113 |
+| Ramas sin mergear | 119 (113 recientes 02–09 dic; 6 viejas 03–24 nov) | no inventariado |
+| Workflows CI | 65 archivos, ~47 familias | cubiertas: subset |
+| Suite de tests | 1469 passed / 28 skipped (d51b3ab) | CHANGELOG 2026-11-22 |
+| results.md | — | última vez 2026-11-28 |
+| FOUNDATIONS.md | — | última vez 2026-11-20 |
+| README.md | — | 2026-12-09 (coherente) |
+
+Familias presentes en CI/ramas pero **ausentes del roadmap**: knowledge-to-weights (K2W), M2W / affine bridge, balanced governance, gate matrix, selective control, guarded native write, compact memory cycle, native composed embeddings, pardes, tikun, training-to-surgery, C2W C5–C7 y B5A (el roadmap se detiene en la auditoría B2/B3), y la progresión Qwen4 router/PLE más allá de Q0–Q5.
+
+### 18.2 P0 — Reconciliar el registro de investigación (primero)
+
+Acción: añadir al roadmap una entrada de una párrafo + estado + ref de PR/evidencia por cada familia de CI que falte (lista en 18.1), y actualizar la fila de §13 (research queue), que sigue en época de PR #24–26. Registrar el veredicto actual de C2W (B1–B4 NOT_SUPPORTED en §17.26–17.27, pero ya existen C5–C7/B5A en CI) y de Qwen4 (Q0–Q5 más ramas research/qwen4-ple-*).
+
+Aceptación: cada workflow de `.github/workflows` mapea a una entrada del roadmap; el roadmap referencia PRs hasta el head actual; §13 deja de apuntar a PRs absorbidos.
+
+### 18.3 P0 — Sincronizar docs derivadas
+
+Acción: alinear `results.md` (2026-11-28), `CHANGELOG.md` (2026-11-22) y `FOUNDATIONS.md` (2026-11-20) con `README.md` (2026-12-09) y con el estado de tests (1469/28 según d51b3ab). Unificar conteos de tests, estado de claims y resultados recientes; fijar una fecha "as of" común.
+
+Aceptación: los cuatro docs coinciden en conteos y estado; ninguna cifra de tests contradice a otra; CHANGELOG refleja los hitos WSP-Lang 1.0.0 / TinyLlama v2–v3 / MCP.
+
+### 18.4 P1 — Disciplina de integración de ramas paralelas
+
+Acción: 113 de las 119 ramas sin mergear son recientes (trabajo paralelo activo, no ramas muertas), lo que indica varias líneas cortando ramas sin integrar. Clasificar cada rama en merge | supersede | close | archive, asignar un dueño por familia y fijar un límite de WIP. Cerrar las 6 ramas viejas (03–24 nov) que ya no aportan. Proponer un "merge train" por familia para convertir trabajo paralelo en main de forma repetible.
+
+Aceptación: el recuento de ramas activas baja a un conjunto acotado; cada familia tiene una única rama de integración; las 6 ramas obsoletas están cerradas; queda documentado el criterio de merge.
+
+### 18.5 P1 — Gobernar la proliferación de CI
+
+Acción: 65 workflows / ~47 familias con riesgo de podredumbre, propiedad ambigua y ejecuciones duplicadas. Construir un índice workflow → familia → dueño → estado; consolidar workflows casi idénticos (p. ej. las variantes c2w-c4/c4-binding, c2w-c5/c5-address/c5-address-audit, c2w-c6/c6-head/c6-head-audit, qwen4 router/PLE); añadir un doc de índice de CI.
+
+Aceptación: cada workflow aparece en un índice con dueño y propósito; se eliminan o fusionan ejecuciones redundantes; los gates obligatorios (ruff sobre `scripts tests`, wsplang-tests) siguen verdes.
+
+### 18.6 P2 — Decidir el futuro de las líneas abiertas
+
+Acción: dar a cada línea de investigación un veredicto explícito CONTINUE / CLOSE / PARK con evidencia, en vez de dejarlo implícito. Candidatas: C2W (¿seguir con C5–C7 o cerrar la familia tras B1–B4 NOT_SUPPORTED?), Qwen4 (registrar progreso real de Q0–Q5 y ramas PLE/router), K2W, M2W / affine bridge, pardes, tikun, training-to-surgery. Mantener la regla del repo: nada de métricas de "porcentaje completo" especulativas; cada promoción exige hipótesis, condición de falsación, split preregistrado, baseline/placebo, hash de artefacto y resultado medido.
+
+Aceptación: cada línea abierta tiene una decisión fechada y justificada; las cerradas se marcan como tales y sus artefactos se archivan.
+
+### 18.7 P2 — Higiene del repo (quick wins)
+
+Acción: eliminar el directorio stray `C:\weights\retos` (ruta de Windows creada en Linux); resolver la duplicación `ediciones/` (48K) vs `edits/` (52K); triar `hf_cache/` (25G: mimo-distill-hf, mimo-gguf, xet) conservando solo lo referenciado por programas/tests; aplicar o descartar el stash antiguo de math500 (0.1); garantizar que `ruff` esté disponible en el entorno de desarrollo (el gate de CI lintea `scripts tests`).
+
+Aceptación: árbol de nivel superior limpio sin duplicados; uso de disco justificado por referencia; entorno de dev con ruff y pytest operativos.
+
+### 18.8 Orden de ejecución sugerido
+
+1. 18.2 reconciliar roadmap (desbloquea el resto; es la fuente de verdad).
+2. 18.3 sincronizar docs derivadas.
+3. 18.7 quick wins de higiene (barato, reduce ruido).
+4. 18.4 triaje de ramas + 18.5 índice de CI (en paralelo, por familia).
+5. 18.6 veredictos de líneas abiertas (requiere que 18.2 ya esté hecho).
+
+Regla transversal: ningún ítem de este plan autoriza por sí solo ediciones de peso, merge a main o release. Cada uno se ejecuta y se verifica por separado, con su aceptacion.
