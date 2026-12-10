@@ -98,6 +98,18 @@ def quantize(model, qtype, out, imatrix=None, calib=None, tensor_types=None, all
     train) or a file. Returns the report (also the manifest content plus its path)."""
     runner = runner or _run
     model, out = Path(model), Path(out)
+    # Round 40 (2026-12-10): calib= is only consumed on the imatrix="auto"
+    # branch below (llama-imatrix -f <calib>); with a file imatrix=, or
+    # with no imatrix at all, it was silently ignored while the manifest
+    # still recorded calib=<path> with calib_sha256=None -- even for a
+    # calib file that does not exist, or a directory (demonstrated with a
+    # stub runner: both runs returned ok). A program that passes --check
+    # with a real calib= and a file imatrix= would run to completion with
+    # its declared calibration input discarded. Fail loudly here, naming
+    # the file, instead of recording provenance for an input never read.
+    if calib and imatrix != "auto":
+        raise ValueError(f"quantize: calib= is only used with imatrix=auto (imatrix={imatrix!r}); "
+                         f"calib {calib} would be ignored")
     if out.resolve() == model.resolve():
         raise ValueError("quantize: out must differ from the input model")
     if out.exists():

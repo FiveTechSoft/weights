@@ -1191,6 +1191,21 @@ def check_feasibility(prog, steps, model_arg=None):
                     f"op 'spectral_audit': {', '.join(_asserted)} require vector=<file>: "
                     "the assertions are never evaluated without an intervention vector"
                 )
+        # Round 40: quantize calib= is only consumed with imatrix=auto
+        # (engine/quantize_op.py: only that branch runs llama-imatrix
+        # -f <calib>). With a file imatrix=, or with no imatrix at all,
+        # calib= was silently ignored while the manifest still recorded
+        # it with calib_sha256=None -- even a missing calib file, or a
+        # directory (demonstrated with a stub runner on 55782e9: both
+        # runs returned ok; --check passed the validated program too,
+        # since calib exists and is in file_keys). The runtime now
+        # raises ValueError naming the file; --check must fail the
+        # program first, since the declared input can never matter.
+        if op == "quantize" and named.get("calib") and named.get("imatrix") != "auto":
+            errors.append(
+                f"op 'quantize': calib={named['calib']} is only consumed with imatrix=auto "
+                f"(imatrix={named.get('imatrix')}); the calibration file would be ignored"
+            )
         # Round 38: positional file arguments. The generic loop only
         # sees named arguments, so a missing file passed positionally
         # passed --check (demonstrated on 4b939a9: export_control_vector,

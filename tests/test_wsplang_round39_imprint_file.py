@@ -26,7 +26,7 @@ ValueError naming the file when file= is passed but does not exist.
 No op's maths and no no-file fallback changes (prompt/target alone
 and pairs= alone still work, with the same numbers as before).
 
-Lead (c), quantize calib= with a file imatrix=, is NOT fixed here:
+Lead (c), quantize calib= with a file imatrix=, was NOT fixed here:
 qo.quantize only consumes calib when imatrix="auto"; with a file
 imatrix the manifest still records calib=<path> with
 calib_sha256=None, i.e. an input that was never read. But --check
@@ -36,7 +36,12 @@ no program in programs/ passes both calib= and a file imatrix=.
 Recorded as a known residue below (test_quantize_calib_* pins the
 current behaviour so a future fix has a test to update); the fix
 belongs to a round that demonstrates a failure in the validated
-flow, not to this one.
+flow, not to this one. (Round 40, 2026-12-10, did exactly that:
+a program passing --check with a real calib= and a file imatrix=
+ran to completion with the input discarded, and a missing calib --
+even a directory -- returned ok; qo.quantize now raises ValueError
+naming the file and --check fails the program. The residue test
+below was updated to the new behaviour.)
 """
 
 import json
@@ -193,15 +198,13 @@ def test_imprint_batch_real_file_consumed_and_fallback_unchanged(tmp_path):
 # 3. Known residue (not fixed): quantize calib= with a file imatrix=
 # ---------------------------------------------------------------------------
 
-def test_quantize_calib_ignored_with_file_imatrix_known_residue(tmp_path):
-    """Documents the current behaviour, it does not bless it: with
-    imatrix=<real file> qo.quantize never reads calib= (only the
-    imatrix="auto" branch does), yet the manifest records
-    calib=<path> with calib_sha256=None. --check already requires
-    calib to exist if passed, and no program passes both calib= and
-    a file imatrix=, so no validated program can hit a missing calib
-    here; a future fix should make the op reject a calib that will
-    not be consumed (or stop recording it) and update this test."""
+def test_quantize_calib_with_file_imatrix_now_refused(tmp_path):
+    """Round 40 fixed the residue this test used to pin: with
+    imatrix=<real file> qo.quantize now raises ValueError naming the
+    calib file instead of returning ok with calib_sha256=None. (The
+    old behaviour is recorded in the round-40 test file's docstring:
+    a missing calib, and even a directory, used to return ok and be
+    recorded in the manifest as provenance that was never read.)"""
     model = tmp_path / "model.gguf"
     model.write_bytes(b"fake-gguf-model")
     imatrix = tmp_path / "real.imatrix.gguf"
@@ -213,8 +216,7 @@ def test_quantize_calib_ignored_with_file_imatrix_known_residue(tmp_path):
         Path(cmd[-2]).write_bytes(b"fake-gguf-output")
         return 0
 
-    rep = qo.quantize(model, "Q6_K", out, imatrix=imatrix,
-                      calib=missing_calib, runner=stub_runner, n_params=1000)
-    assert rep["calib"] == str(missing_calib)
-    assert rep["calib_sha256"] is None
-    assert not missing_calib.exists()
+    with pytest.raises(ValueError, match="calib.*missing_calib"):
+        qo.quantize(model, "Q6_K", out, imatrix=imatrix,
+                    calib=missing_calib, runner=stub_runner, n_params=1000)
+    assert not out.exists()
