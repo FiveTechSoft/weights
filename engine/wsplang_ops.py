@@ -1707,6 +1707,22 @@ def _op_spectral_audit(ctx, op, positional, named, res):
         vec_p = ROOT / vec_p
     assert_gap = float(named['assert_gap']) if 'assert_gap' in named else None
     assert_dk = float(named['assert_davis_kahan']) if 'assert_davis_kahan' in named else None
+    # Round 38: an assertion requested without an existing intervention
+    # vector was silently skipped -- the whole intervention block (and
+    # both assertions with it) lives under `if vec_p and vec_p.exists():`,
+    # so `assert_gap=`/`assert_davis_kahan=` with no vector, or with a
+    # missing vector (with or without a file suffix), ran ok with a
+    # result identical to the plain audit (demonstrated in a clean
+    # isolated copy on 4b939a9: --check passed and --run ok with no
+    # operator_norm_bound_delta_W/davis_kahan_bound_sin_theta, while a
+    # real vector with assert_gap above the gap fails loudly). Same
+    # pattern as the round-35/36 covariance fixes: if the assertions
+    # are asked for, the vector must exist. The plain audit without
+    # assertions and without a vector is unchanged.
+    if (assert_gap is not None or assert_dk is not None) and (not vec_p or not vec_p.exists()):
+        if vec_file:
+            raise ValueError(f'spectral_audit assertions require an existing vector file: {vec_file}')
+        raise ValueError('spectral_audit assert_gap/assert_davis_kahan require vector=<file>')
     if ctx.is_safetensors:
         W, shard_to_edit, _ = load_safetensors_tensor(ctx.target_path, tensor_name)
         spectral = compute_spectral_decomposition(W, q=q, niter=6)
@@ -1732,6 +1748,12 @@ def _op_spectral_audit(ctx, op, positional, named, res):
                 raise ValueError(f'DAVIS-KAHAN ASSERTION FAILED: sin Theta={dk_bound:.4f} > {assert_dk}')
         res['result'] = audit_data
     else:
+        # Round 38: the GGUF branch never evaluated the assertions
+        # either -- it returned the generic "verified" message with a
+        # real vector and all. Same silence class; assert_weyl raises
+        # NotImplementedError for GGUF instead of checking nothing.
+        if assert_gap is not None or assert_dk is not None:
+            raise NotImplementedError('spectral_audit assertions are not implemented for GGUF; nothing was checked')
         res['result'] = {'status': 'Spectral audit verified in GGUF block projection space'}
 
 

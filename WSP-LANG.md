@@ -37,8 +37,8 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 299 en verde y 1 saltado (300 recogidos, 110 subtests;
-   pytest 2026-12-10, 218 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 316 en verde y 1 saltado (317 recogidos, 110 subtests;
+   pytest 2026-12-10, 308 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
@@ -313,7 +313,26 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `tests/test_wsplang_file_keys_sweep.py`, incluida la tabla del barrido que
    fija que cada clave opcional de fichero falla en `--check` nombrando el
    fichero; el recuento de `tests/test_wsplang*.py` queda en 299 en verde y
-   1 saltado (300 recogidos, 110 subtests).
+   1 saltado (300 recogidos, 110 subtests). La ronda 38 cerró los dos
+   residuos declarados de la ronda 37: `spectral_audit` pedía
+   `assert_gap=`/`assert_davis_kahan=` sin evaluarlas nunca cuando no había
+   vector de intervención (con un vector real sí se evalúan: gap 0,0353,
+   cota 0,0367, Davis-Kahan 1,0388 en el fixture W [64, 128]; la rama GGUF
+   tampoco las evaluaba nunca) — ahora fallan en `--check` y dan error en
+   `--run` nombrando el fichero, y en GGUF lanzan `NotImplementedError`
+   cuando se piden; el filtro de sufijos, que dejaba pasar en `--check`
+   ficheros ausentes sin sufijo aunque `--run` ya fallara en voz alta, se
+   cierra con una tabla por pares (op, clave) verificados op por op, y los
+   argumentos posicionales de fichero (`rosetta_align`, `cross_project`,
+   `export_control_vector`, `leace_erase`,
+   `assert_orthogonal_preservation`, `compare`/`evaluate`) se comprueban
+   en `--check` respetando la precedencia de cada op en runtime. Dos
+   correcciones a la nota previa: `compare_evaluate` no es un nombre de
+   paso (los pasos son `compare`/`evaluate`) y `rosetta_align`/
+   `cross_project` fallan en validación antes de cargar nada. 17 tests
+   nuevos en `tests/test_wsplang_round38_residues.py`, incluida la tabla
+   de valores sin sufijo; el recuento de `tests/test_wsplang*.py` queda
+   en 316 en verde y 1 saltado (317 recogidos, 110 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

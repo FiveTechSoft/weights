@@ -62,7 +62,12 @@ Deliberate non-checks, recorded here and not in the table:
 - tie_weights source=/target=: tensor names, not files. `require` steps
   are judged by wsplang_require.static_check. Positional file arguments
   of rosetta_align are not covered (named keys are); --run fails loudly
-  on them via np.load.
+  on them via np.load. (Round 38, 2026-12-10: that last clause was
+  imprecise for the CLI path -- rosetta_align/cross_project reject
+  positionals in validate_step_args, before any load; and
+  `compare_evaluate` is not a step name, the steps are
+  `compare`/`evaluate`. Positional file arguments are now covered by
+  tests/test_wsplang_round38_residues.py.)
 """
 
 import sys

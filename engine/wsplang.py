@@ -1096,6 +1096,143 @@ def check_feasibility(prog, steps, model_arg=None):
                     validate_manifest_file(manifest_path, ROOT)
                 except Exception as exc:
                     errors.append(f"candidate manifest invalid: {exc}")
+        # Round 38: suffix-less file values. The generic loop above
+        # only checks values with a file suffix, so a missing file
+        # passed without one (audit u_path=missing_vec, assert_weyl
+        # vector=missing_vec, leace_erase covariance=missing_cov,
+        # jepa_steer bg_cov=missing_cov -- all demonstrated in a clean
+        # isolated copy on 4b939a9) passed --check while --run already
+        # failed loudly. The table below lists (op, key) pairs where
+        # the value is ALWAYS a file path -- verified op by op in the
+        # runtime (load_vector_numpy / np.load / _read_json, or an
+        # explicit existence check) -- so existence can be checked
+        # regardless of suffix. Every key here is already in file_keys,
+        # so suffixed values stay covered by the generic loop; this
+        # block only fires for suffix-less values, never double-reporting.
+        # Deliberately NOT here: bench_run control_vector= (a
+        # "<path>:<scale>" form, not a bare path) and lora= ('0'/'1'
+        # flags in compile_control_vector); model keys (round 15).
+        _suffixless_file_keys = {
+            "audit": ("vector", "u_path"),
+            "spectral_audit": ("vector", "key"),
+            "assert_weyl": ("vector", "key"),
+            "assert_davis_kahan": ("vector", "key"),
+            "delta_unlearn": ("key", "vector"),
+            "fwp_overlay": ("vector", "key"),
+            "layer_envelope": ("vector", "key"),
+            "multi_layer_envelope": ("vector", "key"),
+            "leace_erase": ("vector", "key", "covariance", "cov"),
+            "jepa_steer": ("target_latent", "target", "vector",
+                           "covariance", "cov", "bg_cov",
+                           "activations", "probe_activations"),
+            "decoupled_delta": ("erase_vector", "erase_key",
+                                "write_key", "write_value"),
+            "export_control_vector": ("vector", "in"),
+            "project_out": ("vector", "u_path"),
+            "project_in": ("vector", "u_path"),
+            "evaluate_candidate": ("rank_report", "previous_gate"),
+            "cross_project": ("vector", "rosetta"),
+            "rosetta_align": ("source", "target"),
+            "assert_orthogonal_preservation": ("key", "vector"),
+            "assert_behavioral_drift": ("corpus", "anchor_corpus"),
+            "compare": ("file",),
+            "evaluate": ("file",),
+        }
+        if op in _suffixless_file_keys:
+            # export_control_vector and compare/evaluate read the
+            # positional argument in preference to the named one, so a
+            # named value there is shadowed at --run and not checked.
+            _shadowed = (
+                {"vector", "in"} if op == "export_control_vector" and positional
+                else {"file"} if op in ("compare", "evaluate") and positional
+                else set()
+            )
+            for _key in _suffixless_file_keys[op]:
+                if _key in _shadowed:
+                    continue
+                _val = named.get(_key)
+                if not _val:
+                    continue
+                _val = str(_val)
+                if _val.startswith(("hf:", "http://", "https://", "sig:", "shared:")):
+                    continue
+                if _val == "auto":
+                    continue
+                if Path(_val).suffix.lower() in file_suffixes:
+                    continue
+                _p = _model_path(_val).resolve()
+                if (_p not in generated_paths
+                        and not any(gd in _p.parents for gd in generated_dirs)
+                        and not _p.exists()):
+                    errors.append(
+                        f"artefacto inexistente para op '{op}': {_val} "
+                        "(clausura de evidencia fallida)"
+                    )
+        # Round 38: spectral_audit assertions without a vector. The
+        # runtime fix fails --run; --check must fail too, since the
+        # assertions are never evaluated without an intervention
+        # vector (demonstrated on 4b939a9). A vector that is present
+        # but missing is flagged by the generic loop (suffixed) or the
+        # suffix-less table above.
+        if op == "spectral_audit" and ("assert_gap" in named or "assert_davis_kahan" in named):
+            if not named.get("vector") and not named.get("key"):
+                _asserted = sorted(k for k in ("assert_gap", "assert_davis_kahan") if k in named)
+                errors.append(
+                    f"op 'spectral_audit': {', '.join(_asserted)} require vector=<file>: "
+                    "the assertions are never evaluated without an intervention vector"
+                )
+        # Round 38: positional file arguments. The generic loop only
+        # sees named arguments, so a missing file passed positionally
+        # passed --check (demonstrated on 4b939a9: export_control_vector,
+        # leace_erase [1], compare/evaluate [0] and
+        # assert_orthogonal_preservation [0] all fail loudly at --run
+        # via load_vector_numpy / FileNotFoundError). rosetta_align and
+        # cross_project reject positionals in validate_step_args, so
+        # their rejection error still appears alongside the file error
+        # -- the file error is the informative one. A positional value
+        # counts only when the runtime would actually read it: the
+        # named key wins in rosetta_align, cross_project, leace_erase
+        # and assert_orthogonal_preservation, while the positional wins
+        # in export_control_vector. compare/evaluate positionals keep
+        # their existing special case below, extended to suffix-less
+        # values (it used to require a file suffix).
+        _positional_file_args = {
+            "rosetta_align": ((0, "source"), (1, "target")),
+            "cross_project": ((0, "vector"), (1, "rosetta")),
+            "export_control_vector": ((0, "vector"),),
+            "leace_erase": ((1, "vector"),),
+            "assert_orthogonal_preservation": ((0, "vector"),),
+        }
+        if op in _positional_file_args:
+            for _idx, _key in _positional_file_args[op]:
+                if _idx >= len(positional):
+                    continue
+                # The runtime reads the named value, not the positional,
+                # in these ops -- except export_control_vector, where
+                # the positional wins. leace_erase and
+                # assert_orthogonal_preservation take the file from
+                # either of two named aliases (vector/key).
+                if op == "export_control_vector":
+                    pass
+                elif op in ("leace_erase", "assert_orthogonal_preservation"):
+                    if named.get("vector") or named.get("key"):
+                        continue
+                elif named.get(_key):
+                    continue
+                _val = str(positional[_idx])
+                if _val.startswith(("hf:", "http://", "https://", "sig:", "shared:")):
+                    continue
+                if _val == "auto":
+                    continue
+                _p = _model_path(_val).resolve()
+                if (_p not in generated_paths
+                        and not any(gd in _p.parents for gd in generated_dirs)
+                        and not _p.exists()):
+                    errors.append(
+                        f"artefacto inexistente para op '{op}' "
+                        f"(argumento posicional {_idx + 1}): {_val} "
+                        "(clausura de evidencia fallida)"
+                    )
         if op in ("edit_column", "edit_neurons") and named.get("model"):
             model_ref = _model_path(named["model"])
             if model_ref.resolve() not in generated_dirs and (not model_ref.exists() or not model_ref.is_dir()):
@@ -1264,14 +1401,16 @@ def check_feasibility(prog, steps, model_arg=None):
                             "(clausura de evidencia fallida; falta knowledge_deltas.json)"
                         )
         # posicionales tipo 'compare archivo.json'
+        # Round 38: the suffix condition is dropped -- positional[0]
+        # of compare/evaluate is always an evaluation-results file
+        # (the runtime raises FileNotFoundError when it does not
+        # exist), so a suffix-less missing file passed --check too
+        # (demonstrated on 4b939a9).
         if op in ("compare", "evaluate") and positional:
             first = positional[0]
-            pv = Path(first)
-            if pv.suffix.lower() in file_suffixes and not pv.is_absolute():
-                pv = ROOT / first
+            pv = _model_path(first)
             pv_res = pv.resolve()
-            if (pv.suffix.lower() in file_suffixes
-                    and pv_res not in generated_paths
+            if (pv_res not in generated_paths
                     and not any(gd in pv_res.parents for gd in generated_dirs)
                     and not pv.exists()):
                 errors.append(f"artefacto inexistente para op '{op}': {first}")
