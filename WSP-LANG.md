@@ -37,8 +37,8 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 275 en verde y 1 saltado (276 recogidos, 110 subtests;
-   pytest 2026-12-10, 137 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 282 en verde y 1 saltado (283 recogidos, 110 subtests;
+   pytest 2026-12-10, 210 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
@@ -268,7 +268,21 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    matriz, regenerada sobre `d51b3ab`, y 1 test nuevo en `tests/test_wsplang_check_matrix.py`
    que fija la partición completa 25/8/1/1/1 con el propio `classify()` del regenerador; el
    recuento de `tests/test_wsplang*.py` queda en 275 en verde y 1 saltado (276 recogidos,
-   110 subtests).
+   110 subtests). La ronda 35 auditó los dos ops stub declarados: `leace_erase` ya calcula
+   el LEACE exacto cuando se pasa `covariance=`/`cov=`, y sin ella usa Σ=I (fuga cero
+   exacta, óptimo solo bajo features isotrópicas; el proxy weight-Gram vive en
+   `nanowsp2_runtime.leace_erase_concept`, no en la op); el agujero era que un fichero de
+   covarianza pasado pero ausente se ignoraba en silencio en `--check` (la clave no estaba
+   en `file_keys`, misma clase que las rondas 20-21/25-26) y en `--run` (salida byte-idéntica
+   a la ejecución sin covarianza) — ahora falla en `--check` y da error en `--run`
+   nombrando el fichero. `surprise_fwp` sigue siendo solo una heurística léxica de
+   repetición: sin modelo no hay surprisal neuronal que calcular, la spec no define la
+   métrica ni las unidades del umbral (threshold ≥ 1.0 se fija a 0,5; `metric=` se registra
+   pero no cambia el disparo) y no hay bucle de inferencia en vivo al que enganchar un
+   overlay (`fwp_overlay` solo exporta un artefacto `.npz`); su comportamiento queda
+   fijado con tests, no reimplementado sobre semántica sin definir. 7 tests nuevos en
+   `tests/test_wsplang_stub_ops.py`; el recuento de `tests/test_wsplang*.py` queda en 282
+   en verde y 1 saltado (283 recogidos, 110 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

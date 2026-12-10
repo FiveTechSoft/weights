@@ -73,8 +73,11 @@ steps:
 
         self.assertEqual(len(results), 1)
         res = results[0]
-        # AUDIT 2026-11-04: leace_erase es STUB declarado (proxy weight-Gram),
-        # su status ejecutable es "stub_result" — el calculo matematico sigue verificable.
+        # AUDIT 2026-11-04: leace_erase es STUB declarado (sin covarianza
+        # usa la proyeccion LEACE con covarianza identidad, no el proxy
+        # weight-Gram — ese vive en nanowsp2_runtime.leace_erase_concept;
+        # corregido en la ronda 35), su status ejecutable es "stub_result"
+        # — el calculo matematico sigue verificable.
         self.assertIn(res["status"], ("ok", "stub_result"))
         self.assertEqual(res["execution_state"], "executed")
 

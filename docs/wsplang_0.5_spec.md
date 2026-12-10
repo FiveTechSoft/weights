@@ -45,6 +45,22 @@ $$W \leftarrow P_{\text{LEACE}} W$$
 * **Target Leakage:** $u^T W_{\text{new}} \equiv 0.0$ (exact zero leakage).
 * **Optimality:** $P_{\text{LEACE}}$ strictly minimizes $\mathbb{E}[\|P x - x\|_2^2]$ subject to $u^T (P x) = 0$.
 
+> **Note (round 35, 2026-12-10):** the implementation matches this formula exactly
+> when a covariance file is supplied (`covariance=` / `cov=`, a `.npz` holding
+> $\Sigma$). Without one it uses $\Sigma = I$ (isotropic LEACE): zero leakage
+> still holds exactly ($u^T W_{\text{new}} \approx 0$, verified to $< 10^{-5}$),
+> but the optimality claim holds only under isotropic features, not under the
+> true feature distribution. The weight-Gram proxy
+> ($\Sigma \approx \frac{1}{d_{in}} W W^T + \lambda I$) lives in
+> `engine/nanowsp2_runtime.py::leace_erase_concept`, not in the `leace_erase`
+> op. No op in the repo produces a feature covariance $\Sigma = \mathbb{E}[x x^T]$
+> from activations — that producer is what blocks calling the op "exact LEACE"
+> without qualification. Since round 35, a `covariance=`/`cov=` file that is
+> passed but missing fails `--check` and errors at run instead of silently
+> falling back to $\Sigma = I$ (before: byte-identical output to the
+> no-covariance run). `leace_erase` remains a declared stub (`STUB_OPS`):
+> its result is `stub_result`, with no causal claim.
+
 ### 2.2 MEMIT / EMMET Covariance-Regularized Synthesis (`cov_imprint` / `memit_imprint`)
 Given key matrix $K = [k_1, \dots, k_M] \in \mathbb{R}^{d_{in} \times M}$ and target values $V = [v_1, \dots, v_M] \in \mathbb{R}^{d_{out} \times M}$:
 $$\Delta W = (V - W_0 K) (K^T K + \lambda I)^{-1} K^T$$
@@ -97,3 +113,19 @@ Validated in [`tests/test_wsplang_v5.py`](../tests/test_wsplang_v5.py):
 * `test_memit_covariance_regularization`: Proves condition number stabilization ($\|\Delta W\|_F < 50.0$) on degenerate key matrices with raw condition number $> 1000$.
 * `test_decoupled_delta_gated_deltanet2`: Proves decoupled erasure of $u_{\text{erase}}$ without re-contamination by $v_{\text{write}}$.
 * `test_surprise_fwp_titans_trigger`: Verifies automatic trigger of dynamic memory overlay under high repetition score.
+
+> **Note (round 35, 2026-12-10):** `surprise_fwp` is a lexical repetition
+> heuristic, not neural Titans surprisal: it computes a word-repetition ratio
+> from the prompt and flags when it exceeds the threshold; it computes no
+> perplexity and synthesises no live overlay. Full implementation is blocked
+> on three things the repo does not have: (1) the op takes no model, so there
+> is no forward pass to compute per-token surprisal; (2) the spec does not
+> define the surprisal metric, the threshold units, or what the overlay should
+> do — `threshold=2.0` in the §3 example behaves exactly like `threshold=0.5`
+> (any threshold ≥ 1.0 clamps to a 0.5 repetition ratio), and `metric=` is
+> recorded in the result but does not change the trigger; (3) there is no live
+> inference loop to hook into — `fwp_overlay` itself only exports an `.npz`
+> artifact, explicitly "not patched into live generation loop". The heuristic
+> behaviour is pinned by `tests/test_wsplang_stub_ops.py`; it is not
+> re-implemented on undefined semantics. `surprise_fwp` remains a declared
+> stub (`STUB_OPS`): its result is `stub_result`, with no causal claim.

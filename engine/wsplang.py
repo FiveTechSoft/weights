@@ -94,7 +94,7 @@ OPS_ALLOWED = {
     "jepa_steer", "vicreg_preserve", "permute_align", "compile_synthetic", "assert_behavioral_drift", "tie_weights",
     "train", "synthesize", "decompile",
     # Experimental / stubs
-    "leace_erase",   # Exact LEACE when covariance is supplied; falls back to weight-Gram proxy
+    "leace_erase",   # Exact LEACE when covariance is supplied; falls back to identity covariance (isotropic LEACE) when not. The weight-Gram proxy lives in nanowsp2_runtime.leace_erase_concept, not in this op (round 35: the old comment said otherwise).
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -898,6 +898,14 @@ def check_feasibility(prog, steps, model_arg=None):
         # compile_control_vector's lora= is a flag ('0'/'1', no suffix),
         # so the generic loop's suffix filter leaves it alone.
         "control_vector", "lora",
+        # Round 35: leace_erase covariance=/cov= (alias). Same class as
+        # rounds 20-21/25-26: the key was not in this tuple, so --check
+        # passed with the covariance file missing, and _op_leace_erase
+        # silently ignored the missing file and fell back to the
+        # identity-covariance projection (byte-identical output to the
+        # no-covariance run, demonstrated on 1ec4042). Optional to pass,
+        # but if passed it must exist (round-25 provenance= pattern).
+        "covariance", "cov",
     )
     file_suffixes = (
         ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",

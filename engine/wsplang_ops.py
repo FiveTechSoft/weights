@@ -128,9 +128,18 @@ def _op_leace_erase(ctx, op, positional, named, res):
         cov_p = Path(cov_file)
         if not cov_p.is_absolute():
             cov_p = ROOT / cov_p
-        if cov_p.exists():
-            cov_np = np.load(cov_p)
-            cov_mat = torch.from_numpy(cov_np[list(cov_np.files)[0]] if hasattr(cov_np, 'files') else cov_np).float()
+        # Round 35: an explicitly supplied covariance file must exist.
+        # Before this, a missing file was silently ignored and the op
+        # fell back to the identity-covariance projection, so a program
+        # asking for exact LEACE ran the isotropic fallback with no
+        # error and no warning (demonstrated: byte-identical output to
+        # the no-covariance run). The no-covariance fallback itself is
+        # unchanged: it is the documented behaviour when no file is
+        # passed at all.
+        if not cov_p.exists():
+            raise ValueError(f'Covariance file not found for leace_erase: {cov_file}')
+        cov_np = np.load(cov_p)
+        cov_mat = torch.from_numpy(cov_np[list(cov_np.files)[0]] if hasattr(cov_np, 'files') else cov_np).float()
     if ctx.is_safetensors:
         W, shard_to_edit, tensors = load_safetensors_tensor(ctx.target_path, tensor_name)
         u_t = torch.from_numpy(u_vec).float().to(W.device)
