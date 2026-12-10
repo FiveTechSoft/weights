@@ -37,7 +37,7 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 316 en verde y 1 saltado (317 recogidos, 110 subtests;
+5. Tests del runtime: `tests/test_wsplang*.py`, 326 en verde y 1 saltado (327 recogidos, 110 subtests;
    pytest 2026-12-10, 308 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
@@ -332,7 +332,29 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `cross_project` fallan en validación antes de cargar nada. 17 tests
    nuevos en `tests/test_wsplang_round38_residues.py`, incluida la tabla
    de valores sin sufijo; el recuento de `tests/test_wsplang*.py` queda
-   en 316 en verde y 1 saltado (317 recogidos, 110 subtests).
+   en 316 en verde y 1 saltado (317 recogidos, 110 subtests). La ronda 39
+   cerró las dos últimas cargas de fichero con `if <ruta>.exists():` en
+   `engine/wsplang_ops.py`: `cov_imprint`/`memit_imprint` `file=` moría en
+   `torch.stack` con el opaco «stack expects a non-empty TensorList» sin
+   nombrar nunca el fichero (incluso con `prompt=`/`target=` dados, porque
+   el `elif` no corría), e `imprint_batch` `file=` caía al `pairs=` en línea
+   y corría hasta el final, byte-idéntico a la ejecución sin fichero
+   (condición 1,5608, delta 7,7942 en los tres casos; con `file=` real
+   `cov_imprint` da `pairs_count` 2 y delta 1,5843). Ahora ambas ops
+   lanzan `ValueError` nombrando el fichero cuando `file=` se pasa y no
+   existe; los fallbacks sin fichero (`prompt`/`target` solos, `pairs=`
+   solos) no cambian, con los mismos números que antes. El valor sin
+   sufijo lo cierra el acompañamiento de la misma ronda: los cuatro pares
+   (op, `file`) — `cov_imprint`/`memit_imprint`/`imprint_batch`/
+   `imprint_ternary` — entran en la tabla sin sufijo de la ronda 38, así
+   que `--check` falla igual con y sin sufijo. Residuo declarado (no
+   corregido): `quantize` `calib=` solo se consume con `imatrix=auto`;
+   con un `imatrix=` de fichero el manifiesto registra `calib=<ruta>`
+   con `calib_sha256=None`, un input que nunca se leyó. 7 tests nuevos en
+   `tests/test_wsplang_round39_imprint_file.py` y 3 en
+   `tests/test_wsplang_round39_suffixless_file.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 326 en verde y 1 saltado
+   (327 recogidos, 110 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

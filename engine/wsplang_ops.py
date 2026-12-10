@@ -172,10 +172,18 @@ def _op_cov_imprint_memit_imprint(ctx, op, positional, named, res):
         batch_p = Path(batch_file)
         if not batch_p.is_absolute():
             batch_p = ROOT / batch_p
-        if batch_p.exists():
-            with open(batch_p, 'r', encoding='utf-8') as f:
-                data = json.load(f)
-                pairs = [(item['prompt'], item['target']) for item in data]
+        # Round 39 (2026-12-10): a passed-but-missing file used to fall
+        # through with pairs=[] and die later in torch.stack with the
+        # opaque "stack expects a non-empty TensorList", never naming
+        # the file (demonstrated with a synthetic NanoWSP checkpoint:
+        # file=<missing> + prompt/target failed that way, while
+        # file=<real> gave pairs_count 2, delta_frobenius 1.5843 and
+        # prompt/target alone gave pairs_count 1). Fail loudly here.
+        if not batch_p.exists():
+            raise ValueError(f'{op}: file not found: {batch_file}')
+        with open(batch_p, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+            pairs = [(item['prompt'], item['target']) for item in data]
     elif 'prompt' in named and 'target' in named:
         pairs = [(named['prompt'], named['target'])]
     if ctx.is_safetensors:
@@ -626,6 +634,13 @@ def _op_imprint_batch(ctx, op, positional, named, res):
     if batch_p and (not batch_p.is_absolute()):
         batch_p = ROOT / batch_p
     pairs = []
+    # Round 39 (2026-12-10): a passed-but-missing file used to fall
+    # through to the inline pairs= and run to completion, byte-identical
+    # to the no-file run (pairs_count 2, condition 1.5608, delta 7.7942
+    # for file=<missing> + pairs=, file=<real> and pairs= alone alike,
+    # demonstrated with a synthetic NanoWSP checkpoint). Fail loudly.
+    if batch_p and not batch_p.exists():
+        raise ValueError(f'{op}: file not found: {batch_file}')
     if batch_p and batch_p.exists():
         with open(batch_p, 'r', encoding='utf-8') as f:
             data = json.load(f)

@@ -1137,6 +1137,16 @@ def check_feasibility(prog, steps, model_arg=None):
             "assert_behavioral_drift": ("corpus", "anchor_corpus"),
             "compare": ("file",),
             "evaluate": ("file",),
+            # Round 39 (2026-12-10): the batch-file ops. file= is a
+            # pairs JSON in all four (cov_imprint/memit_imprint raise
+            # explicitly when it is missing; imprint_batch too;
+            # imprint_ternary raises FileNotFoundError via read_text),
+            # so a suffix-less missing value must fail --check the
+            # same way a suffixed one already does (file_keys).
+            "cov_imprint": ("file",),
+            "memit_imprint": ("file",),
+            "imprint_batch": ("file",),
+            "imprint_ternary": ("file",),
         }
         if op in _suffixless_file_keys:
             # export_control_vector and compare/evaluate read the
