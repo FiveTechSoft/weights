@@ -1011,6 +1011,8 @@ P2: PRISM G0–G2 on small NanoWSP-LM checkpoints; O0/O1 exact-isolation work in
 P3: O4–O7, geometry across sizes, intrinsic learning and bounded RSI; Inkling expert/recurrent compatibility and ternary deployment after behavioral acceptance. Use CPU CI for unit tests and RTX 3060 12GB/32GB RAM for small GPU experiments. Record peak RAM/VRAM, runtime, total cost, all failures.
 Reference intake: README References holds Plato's Key/Imprint, Foss, PRISM and prior user links. Pending content: https://x.com/bhkmie/status/2127514729669329063 ; https://x.com/PromptLLM/status/2119909505618280749 ; https://youtu.be/hBiUAOpkDNY . Do not infer technical claims from unavailable posts. Review llama-modchip and DSpine for deployment only; ttf-home, HypaNet and earlier WSP references remain in README. Every new experiment needs a specific hypothesis, falsification condition, preregistered split, baseline/placebo, artifact hash, and measured outcome before promotion. No speculative percentage-complete metrics.
 
+> Nota (2026-12-10): esta cola se escribió el 2026-12-01 y sus PRs de referencia (#23–#26) están mergeados desde entonces. El estado actual y los veredictos por familia de experimento están en §19; tratar §19 como fuente de verdad y esta sección como histórico de prioridades.
+
 
 ---
 
@@ -1402,7 +1404,7 @@ No full model or real expert update has been executed by Q0. Existing R15 failur
 
 ## 18. Plan de mejoras y reconciliación del repositorio (2026-12-10)
 
-Revisión completa del repo y de este roadmap. Hallazgo central: **el repo ha superado al roadmap.** El HEAD es 231f8fa (2026-12-10) con PRs mergeados hasta #147, pero este archivo se tocó por última vez en f25548e (2026-12-05, #132) y su cuerpo solo referencia PRs hasta #113. Hay 65 workflows en `.github/workflows` (~47 familias de experimento), 119 ramas remotas sin mergear (solo 7 mergeadas a main) y varias docs derivadas más antiguas que README. Este plan reconcilia el registro, reduce la deuda de integración y fija criterios de aceptación verificables. No ejecuta cambios de peso ni mergea ramas: es un plan de trabajo.
+Revisión completa del repo y de este roadmap. Hallazgo central: **el repo ha superado al roadmap.** El HEAD es 231f8fa (2026-12-10) con PRs mergeados hasta #147, pero este archivo se tocó por última vez en f25548e (2026-12-05, #132) y su cuerpo solo referencia PRs hasta #113. Hay 64 workflows en `.github/workflows` (~14 familias, mapa en §19.1), 119 ramas remotas sin mergear (solo 7 mergeadas a main) y varias docs derivadas más antiguas que README. Este plan reconcilia el registro, reduce la deuda de integración y fija criterios de aceptación verificables. No ejecuta cambios de peso ni mergea ramas: es un plan de trabajo.
 
 ### 18.1 Hallazgos verificados (estado real vs registro)
 
@@ -1411,13 +1413,13 @@ Revisión completa del repo y de este roadmap. Hallazgo central: **el repo ha su
 | HEAD | 231f8fa, 2026-12-10 | roadmap en f25548e, 2026-12-05 |
 | PRs mergeados | hasta #147 | cuerpo cita hasta #113 |
 | Ramas sin mergear | 119 (113 recientes 02–09 dic; 6 viejas 03–24 nov) | no inventariado |
-| Workflows CI | 65 archivos, ~47 familias | cubiertas: subset |
+| Workflows CI | 64 archivos, ~14 familias (§19.1) | cubiertas: subset |
 | Suite de tests | 1469 passed / 28 skipped (d51b3ab) | CHANGELOG 2026-11-22 |
 | results.md | — | última vez 2026-11-28 |
 | FOUNDATIONS.md | — | última vez 2026-11-20 |
 | README.md | — | 2026-12-09 (coherente) |
 
-Familias presentes en CI/ramas pero **ausentes del roadmap**: knowledge-to-weights (K2W), M2W / affine bridge, balanced governance, gate matrix, selective control, guarded native write, compact memory cycle, native composed embeddings, pardes, tikun, training-to-surgery, C2W C5–C7 y B5A (el roadmap se detiene en la auditoría B2/B3), y la progresión Qwen4 router/PLE más allá de Q0–Q5.
+Corrección (verificada al escribir §19): varias familias sí están registradas en §17.29–17.34 (K2W hasta #32, M2W hasta M2B, Tikun T1/S1/S2, PaRDeS diseño, C2W C5–C7/compact30/C40). Los huecos reales son: (a) **desactualizados** — Qwen4 (la sección dice Q0 "evidence pending" pero Q1a–Q1j concluyó vía PRs #125–#145), K2W (falta post-#118 y veredictos de modelo real), C2W (faltan auditorías C5-address/C6-head y el ciclo DSL PR #63), PaRDeS (falta evidencia), training-to-surgery (v1–v3 dormidos); (b) **ausentes por completo** — balanced governance (T1/vessel), native composed embeddings (EVC1–EVC4), guarded native write (PR #153), compact memory cycle como línea propia (gate matrix PR #67), agente GPU local, Zarp/e2. Detalle y refs en §19.
 
 ### 18.2 P0 — Reconciliar el registro de investigación (primero)
 
@@ -1464,3 +1466,48 @@ Aceptación: árbol de nivel superior limpio sin duplicados; uso de disco justif
 5. 18.6 veredictos de líneas abiertas (requiere que 18.2 ya esté hecho).
 
 Regla transversal: ningún ítem de este plan autoriza por sí solo ediciones de peso, merge a main o release. Cada uno se ejecuta y se verifica por separado, con su aceptacion.
+
+
+## 19. Estado reconciliado de las familias de experimento (2026-12-10)
+
+Cumple la aceptación de 18.2: cada workflow de `.github/workflows` (64 archivos, HEAD 4b939a9) mapea a una entrada de esta sección. Referencias verificables localmente: runs de CI, hashes de commit y PRs citados en subjects de `git log`. Los veredictos se leyeron de resultados/planes en main o en ramas; lo pendiente se marca explícitamente. Ningún veredicto de esta sección autoriza ediciones de peso.
+
+### 19.1 Mapa familia → workflows → estado
+
+| Familia | Workflows | Estado verificado (2026-12-10) |
+|---|---|---|
+| C2W context-to-weights | c2w-b5a, c2w-c1…c2w-c7-compact, c2w-compact30, c2w-single-runtime, wsplang-c2w, wsplang-c2w-c0, wsplang-c2w-cpu-replication, c40-portability-audit | Cirugía nativa fixed-shape NOT_SUPPORTED (B1–B4, C2, C3, C5-neural, C6-native, B5A). Extensión de arquitectura SUPPORTED: C6-compiled-head 31/31 (run 46807710906), C7 acumulativo 54/54 con learning 80/80 (46810128956), compact10 845/845 (46818243130), compact30 portable 5202/5202 hashes (46835895928; replay estricto INCONCLUSIVE, enmienda de procedencia aplicada), runtime standalone A-only 289/289+129/129 (46864819147, 46928140647), compilador C40 9/9 (46989467907, PR #57), ciclo DSL same-host 359/359 max abs 0 (47047043569, PR #63). Auditoría PaRDeS retrospectiva: compact30 15/15 PASS pero contrato de transporte 8/20 FAIL (anagogía 0/12). Registrado en §17.31–17.34; faltan en el cuerpo las auditorías C5-address/C6-head (AUDIT_PASS) y el ciclo DSL. |
+| K2W / knowledge-to-weights | k2w-k0…k2w-k1d, k2w-evidence-audit, knowledge-addressability-audit, knowledge-interaction-audit, knowledge-selective-replay, knowledge-token-locality, knowledge-transport-diagnostic | Plumbing mergeado #32–#118 (compilador→biblioteca→materialización→presupuesto de norm). K0 PASS (oracle externo); K1a direct 30/30 pero falla gate por-seed; K1b/c/d solo sintético/constructivo (3600/3600, 7800/7800, controles erróneos 0/7200). Modelo real: todo negativo o parcial (R11 7/24 y 0/24 paráfrasis, R13 parcial con gates fallados, R14 negativo completo, transporte/relation-addressing/invariant-keys negativos archivados). 27 ramas origin/*knowledge* del 04–05 dic sin mergear (budgeted-writer, norm-budget, joint-target, fit-feasibility…), sin PRs abiertos. Registrado en §17.29–17.30 hasta #32; falta post-#118. Veredicto de familia pendiente (§18.6). |
+| Qwen4-WSP MoE | qwen4-expert-inventory, qwen4-first-router, qwen4-second-router, qwen4-native-ple-rows, qwen4-native-slice, qwen4-ple-precision | Q0 STRUCTURE_VERIFIED, metadata-only (PR #125). Q1a–Q1j completada: Q1a LOCAL_SLICE_DIAGNOSTIC (#128), Q1b FIRST_ROUTER_CAPTURED (#130), Q1c INVALID_REFERENCE (veto de referencia histórica), Q1d PLE_ROWS_VERIFIED 928 filas únicas (#133), Q1e SECOND_ROUTER_CAPTURED (#138), Q1f OBSERVED_ROW_PREFLIGHT 0 colisiones (#139), Q1g INVALID_REFERENCE, Q1h NOT_SUPPORTED (márgenes cero), Q1i PRECISION_DIAGNOSTIC_COMPLETE BF16 vs FP32 (#143), Q1j NOT_SUPPORTED 11/12 gates, escalada de router-margin parada por protocolo congelado (#145). Q2 tooling verificado localmente (engine/expert_slice.py, moe_routed_write.py) sin escritura real. Q3/Q5 no iniciadas. Todos los artefactos: weights_modified=false, behavior_certified=false. La sección Qwen4 del roadmap (2026-12-05) está desactualizada: dice Q0 "evidence pending" y Q1 en planificación. |
+| M2W puente de modalidades | m2w-m1, m2w-m2a, m2w-m2b-oracle | M1 PASS (PR #61, runtime 1181/28). M2A NOT_SUPPORTED 2/9 gates (run 46990927912, reproducido 46992597825). M2B admisión 3/5 gates (46992598165, artifact 15664852487), sin fit de audio; línea cerrada en recipient fijo según §17.34. Rama feature/m2w-affine-bridge 100 commits por detrás de main con archivos idénticos → cerrable sin pérdida. |
+| Tikun / control selectivo | tikun-t1 | T1_NOT_SUPPORTED: las tres ramas eligen dosis cero en Qwen2.5-0.5B FP32 real (run 46817743750), restauración exacta. S1 4/5 gates, general falla (46820119502). S2_NOT_SUPPORTED: math/prefix fallan (46826917196). Cerradas en variantes fijas, sin tuning sweep (§17.31). |
+| Balanced governance | wsplang-balanced-governance, wsplang-vessel-qwen | Admisión proxy T1 rechazada: TinyLlama 25/96 y Qwen2.5-1.5B 44/96 (run 47083286336). Measured vessel NO_FEASIBLE_GAIN (46817986932; KL dose1 .05706 > presupuesto .05; base y cada dosis 0 hits factuales). Cerrada en negativos registrados (docs/balanced_governance.md, docs/measured_vessel.md). Ausente del cuerpo del roadmap. |
+| Compact memory cycle / gate matrix | compact-memory-cycle, compile-memory-40, wsplang-compact-runtime, wsplang-compile-memory, wsplang-evaluate-memory, wsplang-gate-matrix | Gate matrix mergeado (bbacd7c, PR #67, tests/test_gate_matrix.py). Ciclo run 47047043569 PASS: 359/359 igualdad full-logit/greedy/actividad max abs 0, 9 gates originales, runtime 1193/28. docs/compact_memory_cycle.md línea 7 aún dice "Results pending actual CI" (lag documental que corregir en 18.3). Reprocción estricta cross-host sigue inconclusa. |
+| PaRDeS evidencia | pardes-evidence, wsplang-pardes-audit | Diseño en §17.32 (commit b5960cf). Evidencia: T1 recalculado sobre 18 candidatos dev (original/balanced/random 0 seleccionados, utilidad holdout −1.6136, seis gates false); compact30 verificado (289 consultas exactas, A-only 122312 bytes, 1445 registros fila/brazo); contrato de transporte 8/20 FAIL (anagogía 0/12). PR53/54 sin runs de workflow. No promovida sobre esta evidencia. |
+| Native composed embeddings (EVC) | native-composed-embeddings, native-composed-embeddings-evc2, native-composed-embeddings-evc3 | EVC1 NOT_SUPPORTED; EVC2 INPUT_ONLY_COMPOSITION_SUPPORTED; EVC3 NOT_SUPPORTED (14/15 gates, compuesto 51/72 vs canónico 72/72, run 47804209589, results_evc3.json solo en rama research/evc4-contextual-compile); EVC4 pendiente (workflow y runner añadidos en 7d6b7d4, sin results_evc4.json). Ausente del roadmap. |
+| Guarded native write | (sin workflow dedicado; engine/guarded_write.py + lab/probes/tinyllama_upgrade/) | V4-KV rechazada KV_ORACLE_NOT_SUPPORTED (run 48188505820). Admisión v1 falló el 2026-12-10: 7/8 etiquetas calificadas pero multi-token Beijing bloquea la interfaz single-token. v2 preregistrada con interfaz de emisión corregida (secuencias gold completas sin teacher forcing), mismos gates CAP=.05/FIT_LIMIT=.25, sin resultado aún. PR #153. Ausente del roadmap. |
+| Training-to-surgery | training-to-surgery-v1 | v1–v3 mergeados (nov 2026), dormidos sin results JSON commiteado. v3 declara meta_learning_supported (meta_train medio ≥0.99, placebo <0.40, zero_delta_access_verified) pero la conclusión está hardcodeada en training_to_surgery_v3_meta_transfer.py (líneas 339–345), no es medición commiteada. Mencionado 2× en el roadmap; requiere veredicto (§18.6). |
+| Agente GPU local | (sin workflow; scripts/local_gpu_agent.py) | feat/restricted-local-agent (5 adelante de main): usuario Windows restringido, operación autorizada = matmul CUDA pequeña + consulta de memoria por GPU, manifest HTTPS fijado desde main/local_agent/request.json. feat/local-alignment-probe (6 adelante): plan v1 ( ¿el probe donante transfiere a TinyLlama tras alineación no supervisada?), sin resultados. Ausente del roadmap. |
+| Zarp / e2 compiler protocol | (sin workflow; rama experiment/e2-zarp-compiler-protocol) | Estancado en protocolo-only (8860677, 2026-11-23). Ausente del roadmap. |
+| Infra / gates núcleo | wsplang-tests, pages, logic-probe, wsplang-imprint-w1, wsplang-mir1-export, wsplang-mir1-parity, wsplang-mir1-roundtrip, wsplang-native-linker, wsplang-native-link-replay | Gates de software y MIR1/native-linker registrados en secciones previas del roadmap. wsplang-tests es el gate principal (suite completa); pages publica docs. |
+
+### 19.2 Consecuencias para 18.4 (triaje de ramas)
+
+Cerrables de inmediato sin pérdida (contenido idéntico o absorbido por main): feature/m2w-affine-bridge, research/native-composed-embeddings (0 archivos añadidos), experiment/training-to-surgery-v1 (solo V1, ya mergeada), feature/gate-matrix, work/m2-delta-information (abandonada nov 2026).
+
+Con trabajo único sin integrar (requieren merge o cierre explícito): research/qwen4-ple-causal / ple-coordinated / ple-same-run / ple-alias-audit / ple-precision / route-content / first-router / second-router / native-slice / native-ple-addressing / expert-inventory (results JSON y planes Q1b/Q1i/Q1j solo en ramas), research/evc2-input-only / evc3-heldout / evc4-contextual-compile (results_evc3.json), experiment/guarded-native-write (v2), las 27 ramas origin/*knowledge* (presupuesto/norm-budget/joint-target), feat/moe-routed-write, feat/local-alignment-probe, feat/restricted-local-agent, experiment/e2-zarp-compiler-protocol, experiment/selective-control, feature/pardes-evidence, feature/balanced-governance*, feat/knowledge-budget-preview.
+
+### 19.3 Propuesta de veredictos para 18.6 (borrador, no decisión)
+
+- C2W extensión de arquitectura (compiled head → compact30 → C40 → DSL): CONTINUE — única línea con evidencia positiva repetida y reproducible; siguiente paso natural: promoción a recipient no-Qwen o evaluación semántica_alias, con gates nuevos.
+- C2W cirugía nativa fixed-shape: CLOSE — B1–B4, C2, C3, C5-neural, C6-native, B5A todos NOT_SUPPORTED con gates preregistrados; no abrir nuevas variantes sin mecanismo nuevo.
+- Qwen4-WSP: PARK — la línea causal quedó vetada por protocolo congelado (Q1c/Q1g INVALID_REFERENCE, Q1h/Q1j NOT_SUPPORTED); Q2 tooling listo pero sin hipótesis promotora; reanudar solo con preregistro nuevo.
+- K2W: PARK — plumbing sólido pero todos los resultados de modelo real negativos/parciales; decisión de presupuesto/norm pendiente en ramas sin integrar.
+- M2W: CLOSE — §17.34 ya cerró el recipient fijo; la rama affine-bridge no aporta.
+- Tikun / control selectivo: CLOSE — T1/S1/S2 cerrados en §17.31.
+- Balanced governance: CLOSE — T1 y vessel rechazados en negativos registrados.
+- EVC: PARK — EVC4 preregistrado sin ejecutar; cerrar o ejecutar, no dejar abierto indefinidamente.
+- Guarded native write: CONTINUE — v2 preregistrada con interfaz corregida; ejecutar admisión v2.
+- Training-to-surgery: PARK hasta comitear un results JSON real (el claim actual está hardcodeado).
+- Zarp/e2: CLOSE o PARK (protocolo-only desde nov 2026).
+- Agente GPU local: CONTINUE como infraestructura (sin claims de capacidad).
