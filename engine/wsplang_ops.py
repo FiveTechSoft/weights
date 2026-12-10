@@ -2057,6 +2057,72 @@ def _op_jepa_steer(ctx, op, positional, named, res):
         res['result'] = {'status': 'unsupported_backend', 'message': 'jepa_steer requires SafeTensors backend'}
 
 
+def _op_activation_covariance(ctx, op, positional, named, res):
+    # Round 41 (2026-12-10): the covariance producer leace_erase was
+    # missing (spec 0.5 §2.1, note of round 35; spec 0.7 §9.6). It reads
+    # an activations file -- rows are samples, columns are features,
+    # (n, d) -- and writes Sigma = E[xx^T] = (X^T X) / n, uncentred by
+    # default, as a .npz whose first key is `covariance`, which
+    # leace_erase consumes directly as covariance=. The repo has no
+    # forward-pass activation extraction from a real model, so the
+    # activations are supplied as a file, exactly as jepa_steer already
+    # does with activations=/probe_activations=; the op never touches
+    # the model. `activations=` must be named: accepting it positionally
+    # would leave it invisible to --check (round-38 class). The op
+    # never edits weights (READ_ONLY_OPS), it only writes the artifact.
+    act_file = named.get('activations')
+    if not act_file:
+        raise ValueError('activation_covariance requires activations=<file>')
+    act_p = Path(act_file)
+    if not act_p.is_absolute():
+        act_p = ROOT / act_p
+    # Rounds 35-40 file discipline: a passed-but-missing input file
+    # must fail loudly naming the file, never silently fall back.
+    if not act_p.exists():
+        raise ValueError(f'Activations file not found for activation_covariance: {act_file}')
+    if act_p.suffix == '.npy':
+        arr = np.load(act_p)
+    else:
+        data = np.load(act_p)
+        arr = data[list(data.files)[0]]
+    X = np.asarray(arr, dtype=np.float64)
+    if X.ndim != 2 or X.shape[0] < 1 or X.shape[1] < 1:
+        raise ValueError(
+            f'activation_covariance: activations must be a non-empty 2-D array '
+            f'(n_samples, dim), got shape {X.shape}')
+    if not np.all(np.isfinite(X)):
+        raise ValueError('activation_covariance: activations contain non-finite values')
+    centered_raw = str(named.get('centered', 'false')).lower()
+    if centered_raw in ('true', '1', 'yes'):
+        centered = True
+    elif centered_raw in ('false', '0', 'no'):
+        centered = False
+    else:
+        raise ValueError(f"activation_covariance: centered must be true or false, got {named.get('centered')!r}")
+    out_file = named.get('out', 'data/activation_covariance.npz')
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'rule': 'Activation covariance Sigma = E[xx^T] (spec 0.5 §2.1)', 'execution_state': 'simulated',
+                         'n_samples': int(X.shape[0]), 'dim': int(X.shape[1]), 'centered': centered,
+                         'covariance_file': str(out_p), 'written_to_disk': False}
+        return
+    Xc = X - X.mean(axis=0, keepdims=True) if centered else X
+    sigma = (Xc.T @ Xc) / X.shape[0]
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out_p, covariance=sigma,
+                        n_samples=np.int64(X.shape[0]), dim=np.int64(X.shape[1]),
+                        centered=np.int64(1 if centered else 0))
+    res['execution_state'] = 'artifact_exported'
+    res['result'] = {'rule': 'Activation covariance Sigma = E[xx^T] (spec 0.5 §2.1)', 'execution_state': 'artifact_exported',
+                     'n_samples': int(X.shape[0]), 'dim': int(X.shape[1]), 'centered': centered,
+                     'covariance_file': str(out_p), 'covariance_trace': float(np.trace(sigma)),
+                     'written_to_disk': True}
+
+
 def _op_vicreg_preserve(ctx, op, positional, named, res):
     tensor_name = positional[0] if positional else named.get('tensor')
     if not tensor_name:
@@ -2864,6 +2930,7 @@ OP_HANDLERS = {
     'semantic_delta': _op_semantic_delta,
     'ssm_dynamics_diff': _op_ssm_dynamics_diff,
     'jepa_steer': _op_jepa_steer,
+    'activation_covariance': _op_activation_covariance,
     'vicreg_preserve': _op_vicreg_preserve,
     'permute_align': _op_permute_align,
     'assert_behavioral_drift': _op_assert_behavioral_drift,

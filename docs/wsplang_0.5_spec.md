@@ -53,13 +53,35 @@ $$W \leftarrow P_{\text{LEACE}} W$$
 > true feature distribution. The weight-Gram proxy
 > ($\Sigma \approx \frac{1}{d_{in}} W W^T + \lambda I$) lives in
 > `engine/nanowsp2_runtime.py::leace_erase_concept`, not in the `leace_erase`
-> op. No op in the repo produces a feature covariance $\Sigma = \mathbb{E}[x x^T]$
-> from activations — that producer is what blocks calling the op "exact LEACE"
-> without qualification. Since round 35, a `covariance=`/`cov=` file that is
-> passed but missing fails `--check` and errors at run instead of silently
+> op. Since round 35, a `covariance=`/`cov=` file that is passed but missing fails `--check` and errors at run instead of silently
 > falling back to $\Sigma = I$ (before: byte-identical output to the
 > no-covariance run). `leace_erase` remains a declared stub (`STUB_OPS`):
 > its result is `stub_result`, with no causal claim.
+>
+> **Note (round 41, 2026-12-10):** the producer gap above is now closed for
+> activations supplied as a file: the new op `activation_covariance`
+> (`activations=<file>`, rows are samples, `out=<file>`, default uncentred
+> $\Sigma = \frac{1}{n}\sum_i x_i x_i^T$ as defined here; see spec 0.7 §9.6)
+> writes a `.npz` whose first key is `covariance`, which `leace_erase`
+> consumes directly as `covariance=`. A single program can now produce Σ
+> and erase with it, and the produced Σ gives exact LEACE (leakage
+> $< 10^{-5}$; the produced Σ enforces the LEACE condition
+> $P\Sigma u = 0$ — the erased representation is uncorrelated with the
+> concept score — which the $\Sigma = I$ projection does not:
+> $\|P_\Sigma\Sigma u\| \approx 2\cdot 10^{-7}$ vs
+> $\|P_I\Sigma u\| \approx 0,96$ on the round-35 fixture). Correction to
+> the optimality sentence above: $P_\Sigma$ minimises
+> $\mathbb{E}_x[\|Px - x\|^2]$ among maps satisfying $P\Sigma u = 0$, not
+> among maps that merely satisfy $u^T P x = 0$ — the latter alone is
+> minimised by the isotropic projection, and both the Frobenius
+> distortion of $W$ (12,3527 vs 11,3012) and the expected distortion
+> (2,61 vs 2,19) can be larger with the true Σ. What the true Σ buys is
+> the uncorrelatedness condition, not less distortion. What is
+> still missing: no forward-pass extraction of activations from a real
+> model exists in the repo — activations must be supplied as a file, as
+> `jepa_steer` already does with `activations=`/`probe_activations=`.
+> `leace_erase` stays a declared stub: its no-covariance fallback is
+> still isotropic, so removing the flag is a separate decision.
 
 ### 2.2 MEMIT / EMMET Covariance-Regularized Synthesis (`cov_imprint` / `memit_imprint`)
 Given key matrix $K = [k_1, \dots, k_M] \in \mathbb{R}^{d_{in} \times M}$ and target values $V = [v_1, \dots, v_M] \in \mathbb{R}^{d_{out} \times M}$:

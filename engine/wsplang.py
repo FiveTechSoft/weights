@@ -95,6 +95,7 @@ OPS_ALLOWED = {
     "train", "synthesize", "decompile",
     # Experimental / stubs
     "leace_erase",   # Exact LEACE when covariance is supplied; falls back to identity covariance (isotropic LEACE) when not. The weight-Gram proxy lives in nanowsp2_runtime.leace_erase_concept, not in this op (round 35: the old comment said otherwise).
+    "activation_covariance",  # Round 41: feature covariance Sigma = E[xx^T] from an activations file, the producer leace_erase was missing (spec 0.5 §2.1, 0.7 §9.6); writes a .npz leace_erase consumes as covariance=, never model weights.
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -155,6 +156,7 @@ STEP_ARG_SCHEMAS = {
         "base", "model", "corpus", "anchor_corpus", "max_ppl_increase", "max_drift", "max_ppl"}},
     "quantize": {"required": {"model", "type", "out"}, "allowed": {
         "model", "type", "out", "imatrix", "calib", "tensor_type", "allow_requantize", "leave_output", "chunks"}},
+    "activation_covariance": {"required": {"activations", "out"}, "allowed": {"activations", "out", "centered"}},
     "ternarize": {"required": {"model", "out"}, "allowed": {
         "model", "out", "rule", "tensors", "iters"}},
     "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
@@ -382,6 +384,7 @@ READ_ONLY_OPS = {
     "require",  # reads one JSON artefact; a failed guard stops the program (0.8.4)
     "state_bridge",  # pre-core state depth sweep & closed-form geometric state bridge; never writes weights (0.9.5)
     "decompile",  # reads a safetensors model and exports a .wspngram text program, never writes weights
+    "activation_covariance",  # Round 41: writes a covariance .npz from an activations file, never model weights
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "compile_memory", "materialize_knowledge", "link_knowledge",
@@ -397,7 +400,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "assert_orthogonal_preservation", "project_out", "project_in", "audit",
     "export_control_vector", "spectral_audit", "assert_weyl", "assert_davis_kahan",
     "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize",
-    "subspace_transfer",
+    "subspace_transfer", "activation_covariance",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
 CORE_OPS = {
@@ -1128,6 +1131,10 @@ def check_feasibility(prog, steps, model_arg=None):
             "decoupled_delta": ("erase_vector", "erase_key",
                                 "write_key", "write_value"),
             "export_control_vector": ("vector", "in"),
+            # Round 41: activation_covariance activations= is always a
+            # file (the producer reads it); a suffix-less missing value
+            # must fail --check like a suffixed one already does.
+            "activation_covariance": ("activations",),
             "project_out": ("vector", "u_path"),
             "project_in": ("vector", "u_path"),
             "evaluate_candidate": ("rank_report", "previous_gate"),
@@ -1572,6 +1579,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "train": "NanoWSP supervised training run (requires allow_training=true)",
         "synthesize": "synthesize structured NanoWSP weights from specification",
         "decompile": "export a SafeTensors checkpoint into a .wspngram program listing",
+        "activation_covariance": "feature covariance Sigma = E[xx^T] from an activations file, for exact LEACE",
     }
 
     step_cmds = []

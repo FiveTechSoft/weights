@@ -37,7 +37,7 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 336 en verde y 1 saltado (337 recogidos, 110 subtests;
+5. Tests del runtime: `tests/test_wsplang*.py`, 346 en verde y 1 saltado (347 recogidos, 110 subtests;
    pytest 2026-12-10, 308 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
@@ -365,7 +365,26 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `programs/quant_build.wspl`) y con `imatrix=auto` no cambian. 10
    tests nuevos en `tests/test_wsplang_round40_quantize_calib.py` (6
    de `--run`, 4 de `--check`); el recuento de `tests/test_wsplang*.py`
-   queda en 336 en verde y 1 saltado (337 recogidos, 110 subtests).
+   queda en 336 en verde y 1 saltado (337 recogidos, 110 subtests). La ronda 41 construyó el productor de
+   covarianza que faltaba para el LEACE exacto: el nuevo op
+   `activation_covariance` toma `activations=<fichero>` (filas-muestra)
+   y escribe `out=<fichero>` con `covariance` como primera clave, que
+   `leace_erase` consume directamente como `covariance=`; por defecto
+   Σ = (XᵀX)/n sin centrar, como define la §2.1 de la spec 0.5, con
+   `centered=true` opcional. Un programa puede ahora producir Σ y
+   borrar con ella en dos pasos, y la Σ producida cumple la condición
+   LEACE PΣu = 0 (‖P_ΣΣu‖ ≈ 2·10⁻⁷ frente a ‖P_IΣu‖ ≈ 0,96 con Σ = I),
+   con fuga < 10⁻⁵ en ambas; la distorsión de Frobenius de W puede ser
+   mayor con la Σ verdadera (12,3527 frente a 11,3012), y también la
+   distorsión esperada (2,61 frente a 2,19) — lo que la Σ verdadera
+   añade es la incorrelación, no menos distorsión, y la frase de
+   optimalidad de la §2.1 queda corregida en ese sentido. No hay
+   extracción de activaciones por forward pass de un modelo real: las
+   activaciones se suministran como fichero, como ya hace `jepa_steer`;
+   `leace_erase` sigue siendo stub declarado. 10 tests nuevos en
+   `tests/test_wsplang_round41_activation_covariance.py`; el recuento
+   de `tests/test_wsplang*.py` queda en 346 en verde y 1 saltado
+   (347 recogidos, 110 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
