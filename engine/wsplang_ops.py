@@ -1970,9 +1970,19 @@ def _op_jepa_steer(ctx, op, positional, named, res):
         cov_p = Path(cov_file)
         if not cov_p.is_absolute():
             cov_p = ROOT / cov_p
-        if cov_p.exists():
-            cov_np = np.load(cov_p)
-            cov_mat = torch.from_numpy(cov_np[list(cov_np.files)[0]] if hasattr(cov_np, 'files') else cov_np).float()
+        # Round 36: an explicitly supplied covariance file must exist.
+        # Before this, a missing file was silently ignored (cov_mat stayed
+        # None) and the op ran the no-covariance fallback, so a program
+        # asking for background-covariance steering ran without it and
+        # --check passed too, because bg_cov= was not in file_keys
+        # (demonstrated on d9d2487: byte-identical output to the
+        # no-covariance run). Same pattern as the round-35 leace_erase
+        # fix. The no-covariance fallback itself is unchanged: it is the
+        # documented behaviour when no file is passed at all.
+        if not cov_p.exists():
+            raise ValueError(f'Covariance file not found for jepa_steer: {cov_file}')
+        cov_np = np.load(cov_p)
+        cov_mat = torch.from_numpy(cov_np[list(cov_np.files)[0]] if hasattr(cov_np, 'files') else cov_np).float()
     reg_lambda = float(named.get('lambda', named.get('reg', 0.1)))
     bg_weight = float(named.get('bg_weight', 1.0))
     if ctx.is_safetensors:

@@ -906,6 +906,13 @@ def check_feasibility(prog, steps, model_arg=None):
         # no-covariance run, demonstrated on 1ec4042). Optional to pass,
         # but if passed it must exist (round-25 provenance= pattern).
         "covariance", "cov",
+        # Round 36: jepa_steer bg_cov= (undocumented alias of
+        # covariance=, only in _op_jepa_steer). Round 35 covered
+        # covariance=/cov= here, but bg_cov= was still missing, so
+        # --check passed with the file absent and the op silently ran
+        # the no-covariance fallback (byte-identical output, demonstrated
+        # on d9d2487). Same rule: optional to pass, must exist if passed.
+        "bg_cov",
     )
     file_suffixes = (
         ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",

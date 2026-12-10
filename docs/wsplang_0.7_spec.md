@@ -146,6 +146,8 @@ En lugar de forzar tokens discretos en `output.weight`, `jepa_steer` interviene 
 
 $$\Delta W = (s^* \mathbf{1}^T - W_0 H_{in}) \left(H_{in}^T H_{in} + \lambda_{bg} H_{in}^T \Sigma_{bg} H_{in} + \lambda_{reg} I\right)^{-1} H_{in}^T$$
 
+> **Nota (ronda 36, 2026-12-10):** `covariance=` (y su alias no documentado `bg_cov=`, aceptado por la op) es opcional, pero si se pasa el fichero debe existir: desde esta ronda un fichero ausente falla en `--check` y da error en `--run` nombrando el fichero. Antes se ignoraba en silencio en ambos y la op ejecutaba el fallback sin covarianza (Σ_bg = None, salida byte-idéntica a la ejecución sin covarianza, demostrado en copia aislada sobre `d9d2487`). El fallback sin covarianza no cambia: es el comportamiento documentado cuando no se pasa ningún fichero.
+
 El cabezal de vocabulario final permanece **completamente intacto**, blindando al modelo frente al colapso de caracteres repetitivos y preservando el 100% de la gramática inglesa natural.
 
 ### 8.2 Operador `vicreg_preserve`

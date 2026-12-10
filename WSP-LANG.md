@@ -37,7 +37,7 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 282 en verde y 1 saltado (283 recogidos, 110 subtests;
+5. Tests del runtime: `tests/test_wsplang*.py`, 286 en verde y 1 saltado (287 recogidos, 110 subtests;
    pytest 2026-12-10, 210 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
@@ -282,7 +282,18 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    overlay (`fwp_overlay` solo exporta un artefacto `.npz`); su comportamiento queda
    fijado con tests, no reimplementado sobre semántica sin definir. 7 tests nuevos en
    `tests/test_wsplang_stub_ops.py`; el recuento de `tests/test_wsplang*.py` queda en 282
-   en verde y 1 saltado (283 recogidos, 110 subtests).
+   en verde y 1 saltado (283 recogidos, 110 subtests). La ronda 36 auditó `jepa_steer`
+   (op experimental, no stub) de la misma forma: su `covariance=` ya estaba cubierto en
+   `--check` por la ronda 35, pero la op ignoraba en silencio un fichero ausente en
+   `--run`, y el alias no documentado `bg_cov=` no estaba cubierto en ningún sitio
+   (`--check` pasaba y `--run` ejecutaba el fallback sin covarianza, salida byte-idéntica
+   a la ejecución sin covarianza, SHA `925de497…` en ambas, demostrado en copia aislada
+   sobre `d9d2487`; con covarianza real la salida sí difiere, max |ΔW| = 0,0108). Cerrado
+   con el mismo patrón mínimo: `bg_cov` en `file_keys` y error explícito en la op
+   nombrando el fichero si el pasado no existe; el fallback sin covarianza no cambia.
+   4 tests nuevos en `tests/test_wsplang_jepa_steer_cov.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 286 en verde y 1 saltado (287 recogidos,
+   110 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
