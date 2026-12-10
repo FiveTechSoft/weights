@@ -1,0 +1,29 @@
+name: WSPLang gate matrix CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/gate_matrix.py'
+      - 'engine/wsplang.py'
+      - 'engine/wsplang_ops.py'
+      - 'tests/test_gate_matrix.py'
+      - '.github/workflows/wsplang-gate-matrix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.4.6 safetensors==0.8.0 gguf ruff
+      - run: ruff check engine/gate_matrix.py tests/test_gate_matrix.py
+      - run: python -m unittest discover -s tests -p test_gate_matrix.py -v

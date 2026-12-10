@@ -1,0 +1,30 @@
+name: K2W K0 CPU
+on:
+  pull_request:
+    paths:
+      - 'lab/probes/knowledge_to_weights/**'
+      - 'tests/test_k2w_k0.py'
+      - '.github/workflows/k2w-k0.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  k0:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -p test_k2w_k0.py -v
+      - run: |
+          python -m lab.probes.knowledge_to_weights.run --seed 0 --output k2w-evidence/seed0
+          python -m lab.probes.knowledge_to_weights.run --seed 1 --output k2w-evidence/seed1
+          python -m lab.probes.knowledge_to_weights.run --seed 2 --output k2w-evidence/seed2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: k2w-k0-python-${{ matrix.python }}
+          path: k2w-evidence/

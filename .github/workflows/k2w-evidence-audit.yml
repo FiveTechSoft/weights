@@ -1,0 +1,39 @@
+name: K2W cumulative evidence audit
+on:
+  pull_request:
+    paths:
+      - 'scripts/audit_k2w_cumulative.py'
+      - '.github/workflows/k2w-evidence-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - phase: K1c
+            prefix: k1c
+            run: '46797677636'
+          - phase: K1d
+            prefix: k1d
+            run: '46798289192'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install safetensors==0.5.3 numpy==2.2.6
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ matrix.run }}
+          pattern: k2w-${{ matrix.prefix }}-seed-*
+          path: evidence
+      - run: |
+          for seed in 0 1 2; do
+            python scripts/audit_k2w_cumulative.py --phase ${{ matrix.phase }} --seed "$seed" "evidence/k2w-${{ matrix.prefix }}-seed-$seed"
+          done

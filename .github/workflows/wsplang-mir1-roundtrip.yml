@@ -1,0 +1,49 @@
+name: WSPLang MIR WPP executable roundtrip
+on:
+  pull_request:
+    paths:
+      - 'engine/mir1_roundtrip.py'
+      - 'tests/test_mir1_roundtrip.py'
+      - '.github/workflows/wsplang-mir1-roundtrip.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6
+          python -m pytest -q tests/test_mir1_roundtrip.py tests/test_mir1_export.py
+      - name: Fetch only the independently pinned WPP payload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p lab/runs
+          curl --fail --location --retry 2 --max-time 120 -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/FiveTechSoft/weights/actions/artifacts/15448091850/zip -o lab/runs/mir-draft.zip
+          echo '033ec790ec606e6048a9da7fb37ec2ba9a02d4f62285bdf71f690a2aecb121af  lab/runs/mir-draft.zip' | sha256sum -c -
+          python -c "import zipfile,pathlib; pathlib.Path('lab/runs/patch.json').write_bytes(zipfile.ZipFile('lab/runs/mir-draft.zip').read('patch.json'))"
+          rm lab/runs/mir-draft.zip
+          echo 'd7707712e7bee4f244da4218e7f0a7310a5e314b28ed528cf8a28487e01fe082  lab/runs/patch.json' | sha256sum -c -
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen2.5-0.5B', revision='060db6499f32faf8b98477b0a26969ef7d8b9987', allow_patterns=['*.safetensors','*.json','*.txt'], local_dir='models/qwen-link')"
+      - name: Apply WPP and undo through native coordinate writer
+        run: |
+          python -m engine.mir1_roundtrip --model models/qwen-link --patch lab/runs/patch.json --out lab/runs/mir-roundtrip --payload-sha d7707712e7bee4f244da4218e7f0a7310a5e314b28ed528cf8a28487e01fe082 --source-sha 584b7f1a6bceda4d1f8e5d8c0dd26832a74366e5ef4445598c784ea42884419a --target-sha 6348c602f0daf38bfbef821d4f749385868c20c1677aa7d8b2235e4476ac0c2c --budget 99427
+          python -c "import json; r=json.load(open('lab/runs/mir-roundtrip/report.json')); assert r['exact_apply'] and r['exact_undo'] and r['source_unchanged'] and not r['native_archive_used'] and r['forward_coordinates']==r['inverse_coordinates']==99427"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mir-wpp-roundtrip-evidence
+          path: lab/runs/mir-roundtrip/report.json
+          if-no-files-found: warn

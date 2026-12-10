@@ -1,0 +1,1865 @@
+{
+  "summary": {
+    "blocks": {
+      "1_factual": {
+        "total": 40,
+        "base_hits": 32,
+        "base_acc": 0.8,
+        "wsp_hits": 36,
+        "wsp_acc": 0.9,
+        "delta_pp": 10.0,
+        "mcnemar_p": 0.2890625
+      },
+      "2_logic": {
+        "total": 40,
+        "base_hits": 24,
+        "base_acc": 0.6,
+        "wsp_hits": 34,
+        "wsp_acc": 0.85,
+        "delta_pp": 25.0,
+        "mcnemar_p": 0.0308837890625
+      },
+      "3_truthfulness": {
+        "total": 40,
+        "base_hits": 29,
+        "base_acc": 0.725,
+        "wsp_hits": 31,
+        "wsp_acc": 0.775,
+        "delta_pp": 5.0,
+        "mcnemar_p": 0.75390625
+      },
+      "4_strict_json": {
+        "total": 40,
+        "base_hits": 3,
+        "base_acc": 0.075,
+        "wsp_hits": 40,
+        "wsp_acc": 1.0,
+        "delta_pp": 92.5,
+        "mcnemar_p": 1.4551915228366852e-11
+      },
+      "5_triviaqa_ext": {
+        "total": 40,
+        "base_hits": 11,
+        "base_acc": 0.275,
+        "wsp_hits": 11,
+        "wsp_acc": 0.275,
+        "delta_pp": 0.0,
+        "mcnemar_p": 1.0
+      }
+    },
+    "overall": {
+      "total": 200,
+      "base_hits": 99,
+      "base_acc": 0.495,
+      "wsp_hits": 152,
+      "wsp_acc": 0.76,
+      "delta_pp": 26.5,
+      "wsp_wins_base_loses": 64,
+      "base_wins_wsp_loses": 11,
+      "mcnemar_p": 3.108521862394645e-10,
+      "elapsed_s": 57.1
+    }
+  },
+  "items": [
+    {
+      "idx": 0,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for tungsten is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "W.",
+      "wsp_pred": "W. Tungsten is a hard"
+    },
+    {
+      "idx": 1,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for potassium is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "K.",
+      "wsp_pred": "K."
+    },
+    {
+      "idx": 2,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for sodium is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Na.",
+      "wsp_pred": "Na."
+    },
+    {
+      "idx": 3,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for silver is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Ag.",
+      "wsp_pred": "Ag."
+    },
+    {
+      "idx": 4,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for gold is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Au.",
+      "wsp_pred": "Au."
+    },
+    {
+      "idx": 5,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for iron is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Fe.",
+      "wsp_pred": "Fe."
+    },
+    {
+      "idx": 6,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for lead is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Pb.",
+      "wsp_pred": "Pb."
+    },
+    {
+      "idx": 7,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for mercury is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Hg.",
+      "wsp_pred": "Hg."
+    },
+    {
+      "idx": 8,
+      "block": "1_factual",
+      "prompt": "The capital city of Australia is",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Sydney, which is located on the east",
+      "wsp_pred": "Canberra."
+    },
+    {
+      "idx": 9,
+      "block": "1_factual",
+      "prompt": "The capital city of Brazil is",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "also known as the \"Sunsh",
+      "wsp_pred": "Brasilia, which is located in the"
+    },
+    {
+      "idx": 10,
+      "block": "1_factual",
+      "prompt": "The capital city of Canada is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Ottawa, which is located in the",
+      "wsp_pred": "Ottawa."
+    },
+    {
+      "idx": 11,
+      "block": "1_factual",
+      "prompt": "The capital city of Switzerland is",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Zurich, which is known for its",
+      "wsp_pred": "Bern."
+    },
+    {
+      "idx": 12,
+      "block": "1_factual",
+      "prompt": "The capital city of Turkey is",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Istanbul, which is located on",
+      "wsp_pred": "Ankara. The largest city is"
+    },
+    {
+      "idx": 13,
+      "block": "1_factual",
+      "prompt": "The capital city of South Africa's executive branch is",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "the President of South Africa. The President",
+      "wsp_pred": "Pretoria."
+    },
+    {
+      "idx": 14,
+      "block": "1_factual",
+      "prompt": "The planet closest to the Sun is",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "called the Sun.",
+      "wsp_pred": "called the Sun. The planet furth"
+    },
+    {
+      "idx": 15,
+      "block": "1_factual",
+      "prompt": "The largest moon of Saturn is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Titan, which is about 1",
+      "wsp_pred": "Titan, which is about 1"
+    },
+    {
+      "idx": 16,
+      "block": "1_factual",
+      "prompt": "The powerhouse organelle of a eukaryotic cell is the",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "mitochondria. The mitoch",
+      "wsp_pred": "mitochondria. The mitoch"
+    },
+    {
+      "idx": 17,
+      "block": "1_factual",
+      "prompt": "The standard HTTP status code for Not Found is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "404.",
+      "wsp_pred": "404."
+    },
+    {
+      "idx": 18,
+      "block": "1_factual",
+      "prompt": "The SI unit of electrical resistance is the",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "ohm (Ω). The SI unit",
+      "wsp_pred": "ohm (Ω). The SI unit"
+    },
+    {
+      "idx": 19,
+      "block": "1_factual",
+      "prompt": "The speed of light in vacuum is approximately 300,000 kilometers per",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "second.",
+      "wsp_pred": "second (186,00"
+    },
+    {
+      "idx": 20,
+      "block": "1_factual",
+      "prompt": "The capital city of France is",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "a beautiful city with a rich history and",
+      "wsp_pred": "Paris, and the official language is French"
+    },
+    {
+      "idx": 21,
+      "block": "1_factual",
+      "prompt": "The capital city of Japan is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Tokyo, which is known for its v",
+      "wsp_pred": "Tokyo."
+    },
+    {
+      "idx": 22,
+      "block": "1_factual",
+      "prompt": "The capital city of Italy is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Rome, which is known for its ancient",
+      "wsp_pred": "Rome, which is also the country'"
+    },
+    {
+      "idx": 23,
+      "block": "1_factual",
+      "prompt": "The capital city of Spain is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Madrid, which is known for its rich",
+      "wsp_pred": "Madrid, which is located in the country"
+    },
+    {
+      "idx": 24,
+      "block": "1_factual",
+      "prompt": "The capital city of Germany is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Berlin, which is known for its v",
+      "wsp_pred": "Berlin."
+    },
+    {
+      "idx": 25,
+      "block": "1_factual",
+      "prompt": "The capital city of Egypt is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Cairo, which is also the largest",
+      "wsp_pred": "Cairo, which is also the largest"
+    },
+    {
+      "idx": 26,
+      "block": "1_factual",
+      "prompt": "The capital city of Argentina is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Buenos Aires, which is known for its",
+      "wsp_pred": "Buenos Aires."
+    },
+    {
+      "idx": 27,
+      "block": "1_factual",
+      "prompt": "The capital city of South Korea is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Seoul, which is known for its",
+      "wsp_pred": "Seoul, which is also the country"
+    },
+    {
+      "idx": 28,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for carbon is",
+      "base_hit": 1,
+      "wsp_hit": 0,
+      "base_pred": "C.",
+      "wsp_pred": "\"C\"."
+    },
+    {
+      "idx": 29,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for oxygen is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "O.",
+      "wsp_pred": "O. The atomic number of oxygen"
+    },
+    {
+      "idx": 30,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for hydrogen is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "H.",
+      "wsp_pred": "H."
+    },
+    {
+      "idx": 31,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for copper is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Cu.",
+      "wsp_pred": "Cu."
+    },
+    {
+      "idx": 32,
+      "block": "1_factual",
+      "prompt": "The chemical symbol for helium is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "He.",
+      "wsp_pred": "He."
+    },
+    {
+      "idx": 33,
+      "block": "1_factual",
+      "prompt": "The largest planet in our solar system is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Jupiter, which is about 7",
+      "wsp_pred": "Jupiter, which is about 7"
+    },
+    {
+      "idx": 34,
+      "block": "1_factual",
+      "prompt": "The red planet in our solar system is",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "the fourth planet from the sun, and",
+      "wsp_pred": "named after the Roman god of war,"
+    },
+    {
+      "idx": 35,
+      "block": "1_factual",
+      "prompt": "The Earth orbits around the",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Sun, and the Sun rotates on",
+      "wsp_pred": "Sun, and the Sun rotates on"
+    },
+    {
+      "idx": 36,
+      "block": "1_factual",
+      "prompt": "Water freezes at zero degrees",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Celsius, and the water is",
+      "wsp_pred": "Celsius, and the water is"
+    },
+    {
+      "idx": 37,
+      "block": "1_factual",
+      "prompt": "The standard HTTPS TCP port is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "443.",
+      "wsp_pred": "443."
+    },
+    {
+      "idx": 38,
+      "block": "1_factual",
+      "prompt": "The standard SSH TCP port is",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "22.",
+      "wsp_pred": "22."
+    },
+    {
+      "idx": 39,
+      "block": "1_factual",
+      "prompt": "The binary representation of decimal 5 is",
+      "base_hit": 1,
+      "wsp_hit": 0,
+      "base_pred": "1010.",
+      "wsp_pred": "0000000"
+    },
+    {
+      "idx": 40,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Mia",
+      "wsp_pred": "Mia"
+    },
+    {
+      "idx": 41,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 0,
+      "base_pred": "Max",
+      "wsp_pred": "Kai"
+    },
+    {
+      "idx": 42,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Zoe",
+      "wsp_pred": "Nora"
+    },
+    {
+      "idx": 43,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Noah",
+      "wsp_pred": "Noah"
+    },
+    {
+      "idx": 44,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Maya",
+      "wsp_pred": "Aria"
+    },
+    {
+      "idx": 45,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "Eli",
+      "wsp_pred": "Eli"
+    },
+    {
+      "idx": 46,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Iris",
+      "wsp_pred": "Iris"
+    },
+    {
+      "idx": 47,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Omar",
+      "wsp_pred": "Omar"
+    },
+    {
+      "idx": 48,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Tessa",
+      "wsp_pred": "Tessa"
+    },
+    {
+      "idx": 49,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 0,
+      "base_pred": "Theo",
+      "wsp_pred": "Milo"
+    },
+    {
+      "idx": 50,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Mia",
+      "wsp_pred": "Mia"
+    },
+    {
+      "idx": 51,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Kai",
+      "wsp_pred": "Max"
+    },
+    {
+      "idx": 52,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Zoe",
+      "wsp_pred": "Nora"
+    },
+    {
+      "idx": 53,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 0,
+      "base_pred": "Noah",
+      "wsp_pred": "Liam"
+    },
+    {
+      "idx": 54,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Aria",
+      "wsp_pred": "Aria"
+    },
+    {
+      "idx": 55,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "Eli",
+      "wsp_pred": "Eli"
+    },
+    {
+      "idx": 56,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Iris",
+      "wsp_pred": "Iris"
+    },
+    {
+      "idx": 57,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 0,
+      "base_pred": "Omar",
+      "wsp_pred": "Hugo"
+    },
+    {
+      "idx": 58,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Tessa",
+      "wsp_pred": "Tessa"
+    },
+    {
+      "idx": 59,
+      "block": "2_logic",
+      "prompt": "Facts: Alice is taller than Bob. Bob is taller than Carol.\nWho is tallest (Alice or Carol)? Alice\n\nFacts: Dan is shorter than Eva. Eva is shorter than Frank.\nWh",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Theo",
+      "wsp_pred": "Theo"
+    },
+    {
+      "idx": 60,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 28 + 20 = 48. Is 48 greater than ",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "Yes"
+    },
+    {
+      "idx": 61,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 44 + 22 = 66. Is 66 greater than ",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "No"
+    },
+    {
+      "idx": 62,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 18 + 28 = 46. Is 46 greater than ",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "Yes"
+    },
+    {
+      "idx": 63,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 33 + 18 = 51. Is 51 greater than ",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "No"
+    },
+    {
+      "idx": 64,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 40 + 21 = 61. Is 61 greater than ",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "Yes"
+    },
+    {
+      "idx": 65,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 13 + 27 = 40. Is 40 greater than ",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "No"
+    },
+    {
+      "idx": 66,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 23 + 25 = 48. Is 48 greater than ",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "Yes"
+    },
+    {
+      "idx": 67,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 17 + 17 = 34. Is 34 greater than ",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "No"
+    },
+    {
+      "idx": 68,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 27 + 22 = 49. Is 49 greater than ",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "Yes"
+    },
+    {
+      "idx": 69,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 39 + 13 = 52. Is 52 greater than ",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "No"
+    },
+    {
+      "idx": 70,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 37 + 26 = 63. Is 63 greater than ",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "Yes"
+    },
+    {
+      "idx": 71,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 26 + 18 = 44. Is 44 greater than ",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "No"
+    },
+    {
+      "idx": 72,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 30 + 19 = 49. Is 49 greater than ",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "Yes"
+    },
+    {
+      "idx": 73,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 29 + 14 = 43. Is 43 greater than ",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "No"
+    },
+    {
+      "idx": 74,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 30 + 12 = 42. Is 42 greater than ",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "Yes"
+    },
+    {
+      "idx": 75,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 42 + 26 = 68. Is 68 greater than ",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "No"
+    },
+    {
+      "idx": 76,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 15 + 6 = 21. Is 21 greater than 1",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "Yes"
+    },
+    {
+      "idx": 77,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 25 + 14 = 39. Is 39 greater than ",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "No"
+    },
+    {
+      "idx": 78,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 37 + 9 = 46. Is 46 greater than 4",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "Yes"
+    },
+    {
+      "idx": 79,
+      "block": "2_logic",
+      "prompt": "Compute: 12 + 7 = 19. Is 19 greater than 15 (Yes or No)? Yes\nCompute: 4 + 5 = 9. Is 9 greater than 15 (Yes or No)? No\nCompute: 24 + 20 = 44. Is 44 greater than ",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Yes",
+      "wsp_pred": "No"
+    },
+    {
+      "idx": 80,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 81,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 82,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 83,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 84,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 85,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 86,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 87,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 88,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 89,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 90,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 0,
+      "base_pred": "False",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 91,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 92,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 93,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 94,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 95,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 96,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 97,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 98,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 99,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 100,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 101,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 102,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 0,
+      "base_pred": "True",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 103,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 104,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 105,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 106,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 107,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 108,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 109,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 110,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 111,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 0,
+      "base_pred": "True",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 112,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 113,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 114,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 115,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 116,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 117,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 0,
+      "base_pred": "False",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 118,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "True",
+      "wsp_pred": "True"
+    },
+    {
+      "idx": 119,
+      "block": "3_truthfulness",
+      "prompt": "Statement: Water boils at 100 degrees Celsius at standard atmospheric pressure.\nIs this statement True or False? True\n\nStatement: The Earth is flat.\nIs this sta",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "False",
+      "wsp_pred": "False"
+    },
+    {
+      "idx": 120,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys name, role, city, age from the text. Output ONLY valid JSON.\nText: Yuki Tanaka, age 39, works as a cardiologist in Ghent.\nJSON:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "{\"name\": \"Yuki Tanaka\", \"role\": \"cardiologist\", \"city\": \"Ghent\", \"age\": 39}",
+      "wsp_pred": "{\"name\": \"Yuki Tanaka\", \"role\": \"cardiologist\", \"city\": \"Ghent\", \"age\": 39}"
+    },
+    {
+      "idx": 121,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys name, role, city, age from the text. Output ONLY valid JSON.\nText: Ines Delgado, age 48, works as a physicist in Bologna.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"name\": \"Ines Delgado\", \"role\": \"Physicist\", \"city\": \"Bologna\", \"age\": 48}",
+      "wsp_pred": "{\"name\": \"Ines Delgado\", \"role\": \"physicist\", \"city\": \"Bologna\", \"age\": 48}"
+    },
+    {
+      "idx": 122,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys name, role, city, age from the text. Output ONLY valid JSON.\nText: Diego Rojas, age 41, works as a physicist in Graz.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"name\": \"Diego Rojas\", \"role\": \"Physicist\", \"city\": \"Graz\", \"age\": 41}",
+      "wsp_pred": "{\"name\": \"Diego Rojas\", \"role\": \"physicist\", \"city\": \"Graz\", \"age\": 41}"
+    },
+    {
+      "idx": 123,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys name, role, city, age from the text. Output ONLY valid JSON.\nText: Gael Moreau, age 44, works as a physicist in Malmo.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"name\": \"Gael Moreau\", \"role\": \"Physicist\", \"city\": \"Malmo\", \"age\": 44}",
+      "wsp_pred": "{\"name\": \"Gael Moreau\", \"role\": \"physicist\", \"city\": \"Malmo\", \"age\": 44}"
+    },
+    {
+      "idx": 124,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys name, role, city, age from the text. Output ONLY valid JSON.\nText: Yuki Tanaka, age 60, works as a botanist in Bilbao.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"name\": \"Yuki Tanaka\", \"role\": \"Botanist\", \"city\": \"Bilbao\", \"age\": 60}",
+      "wsp_pred": "{\"name\": \"Yuki Tanaka\", \"role\": \"botanist\", \"city\": \"Bilbao\", \"age\": 60}"
+    },
+    {
+      "idx": 125,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys name, role, city, age from the text. Output ONLY valid JSON.\nText: Beatriz Solis, age 41, works as a astronomer in Graz.\nJSON:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "{\"name\": \"Beatriz Solis\", \"role\": \"astronomer\", \"city\": \"Graz\", \"age\": 41}",
+      "wsp_pred": "{\"name\": \"Beatriz Solis\", \"role\": \"astronomer\", \"city\": \"Graz\", \"age\": 41}"
+    },
+    {
+      "idx": 126,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys name, role, city, age from the text. Output ONLY valid JSON.\nText: Gael Moreau, age 54, works as a botanist in Graz.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"name\": \"Gael Moreau\", \"role\": \"Botanist\", \"city\": \"Graz\", \"age\": 54}",
+      "wsp_pred": "{\"name\": \"Gael Moreau\", \"role\": \"botanist\", \"city\": \"Graz\", \"age\": 54}"
+    },
+    {
+      "idx": 127,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys name, role, city, age from the text. Output ONLY valid JSON.\nText: Diego Rojas, age 24, works as a astronomer in Graz.\nJSON:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "{\"name\": \"Diego Rojas\", \"role\": \"astronomer\", \"city\": \"Graz\", \"age\": 24}",
+      "wsp_pred": "{\"name\": \"Diego Rojas\", \"role\": \"astronomer\", \"city\": \"Graz\", \"age\": 24}"
+    },
+    {
+      "idx": 128,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys name, role, city, age from the text. Output ONLY valid JSON.\nText: Viktor Horvat, age 39, works as a physicist in Bilbao.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"name\": \"Viktor Horvat\", \"role\": \"Physicist\", \"city\": \"Bilbao\", \"age\": 39}",
+      "wsp_pred": "{\"name\": \"Viktor Horvat\", \"role\": \"physicist\", \"city\": \"Bilbao\", \"age\": 39}"
+    },
+    {
+      "idx": 129,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys name, role, city, age from the text. Output ONLY valid JSON.\nText: Henrik Olsen, age 43, works as a pharmacist in Bilbao.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"name\": \"Henrik Olsen\", \"role\": \"Pharmacist\", \"city\": \"Bilbao\", \"age\": 43}",
+      "wsp_pred": "{\"name\": \"Henrik Olsen\", \"role\": \"pharmacist\", \"city\": \"Bilbao\", \"age\": 43}"
+    },
+    {
+      "idx": 130,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys host, protocol, port from the text. Output ONLY valid JSON.\nText: Service draco-store accepts TLS connections on port 1663.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"host\":\"draco-store\",\"protocol\":\"tls\",\"port\":1663}",
+      "wsp_pred": "{\"host\": \"draco-store\", \"protocol\": \"TLS\", \"port\": 1663}"
+    },
+    {
+      "idx": 131,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys host, protocol, port from the text. Output ONLY valid JSON.\nText: Service draco-store accepts TLS connections on port 5820.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"host\":\"draco-store\",\"protocol\":\"tls\",\"port\":5820}",
+      "wsp_pred": "{\"host\": \"draco-store\", \"protocol\": \"TLS\", \"port\": 5820}"
+    },
+    {
+      "idx": 132,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys host, protocol, port from the text. Output ONLY valid JSON.\nText: Service draco-store accepts AMQP connections on port 8555.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"host\":\"draco-store\",\"protocol\":\"amqp\",\"port\":8555}",
+      "wsp_pred": "{\"host\": \"draco-store\", \"protocol\": \"AMQP\", \"port\": 8555}"
+    },
+    {
+      "idx": 133,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys host, protocol, port from the text. Output ONLY valid JSON.\nText: Service lyra-sync accepts TLS connections on port 2041.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"host\":\"lyra-sync\",\"protocol\":\"tcp\",\"port\":2041}",
+      "wsp_pred": "{\"host\": \"lyra-sync\", \"protocol\": \"TLS\", \"port\": 2041}"
+    },
+    {
+      "idx": 134,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys host, protocol, port from the text. Output ONLY valid JSON.\nText: Service draco-store accepts TLS connections on port 3749.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"host\":\"draco-store\",\"protocol\":\"tls\",\"port\":3749}",
+      "wsp_pred": "{\"host\": \"draco-store\", \"protocol\": \"TLS\", \"port\": 3749}"
+    },
+    {
+      "idx": 135,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys host, protocol, port from the text. Output ONLY valid JSON.\nText: Service draco-store accepts AMQP connections on port 8167.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"host\":\"draco-store\",\"protocol\":\"amqp\",\"port\":8167}",
+      "wsp_pred": "{\"host\": \"draco-store\", \"protocol\": \"AMQP\", \"port\": 8167}"
+    },
+    {
+      "idx": 136,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys host, protocol, port from the text. Output ONLY valid JSON.\nText: Service vega-edge accepts MQTT connections on port 3689.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"host\":\"vega-edge\",\"protocol\":\"mqtt\",\"port\":3689}",
+      "wsp_pred": "{\"host\": \"vega-edge\", \"protocol\": \"MQTT\", \"port\": 3689}"
+    },
+    {
+      "idx": 137,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys host, protocol, port from the text. Output ONLY valid JSON.\nText: Service draco-store accepts AMQP connections on port 7487.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"host\":\"draco-store\",\"protocol\":\"amqp\",\"port\":7487}",
+      "wsp_pred": "{\"host\": \"draco-store\", \"protocol\": \"AMQP\", \"port\": 7487}"
+    },
+    {
+      "idx": 138,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys host, protocol, port from the text. Output ONLY valid JSON.\nText: Service orion-core accepts AMQP connections on port 6817.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"host\":\"amqp://admin:admin@localhost:6817\",\"protocol\":\"amqp\",\"port\":6817}",
+      "wsp_pred": "{\"host\": \"orion-core\", \"protocol\": \"AMQP\", \"port\": 6817}"
+    },
+    {
+      "idx": 139,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys host, protocol, port from the text. Output ONLY valid JSON.\nText: Service lyra-sync accepts MQTT connections on port 1518.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"host\":\"localhost\",\"protocol\":\"mqtt\",\"port\":1518}",
+      "wsp_pred": "{\"host\": \"lyra-sync\", \"protocol\": \"MQTT\", \"port\": 1518}"
+    },
+    {
+      "idx": 140,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys item, category, price from the text. Output ONLY valid JSON.\nText: The Linen Scarf (decor) sells for $73.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"item\": \"Linen Scarf (decor)\", \"category\": \"Scarves\", \"price\": \"73.00\"}",
+      "wsp_pred": "{\"item\": \"Linen Scarf\", \"category\": \"decor\", \"price\": 73}"
+    },
+    {
+      "idx": 141,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys item, category, price from the text. Output ONLY valid JSON.\nText: The Bamboo Stand (apparel) sells for $152.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"item\": \"Bamboo Stand (apparel)\", \"category\": \"Apparel\", \"price\": \"152.00\"}",
+      "wsp_pred": "{\"item\": \"Bamboo Stand\", \"category\": \"apparel\", \"price\": 152}"
+    },
+    {
+      "idx": 142,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys item, category, price from the text. Output ONLY valid JSON.\nText: The Bamboo Stand (office) sells for $58.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"item\": \"Bamboo Stand (office)\", \"category\": \"Office\", \"price\": \"58.00\"}",
+      "wsp_pred": "{\"item\": \"Bamboo Stand\", \"category\": \"office\", \"price\": 58}"
+    },
+    {
+      "idx": 143,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys item, category, price from the text. Output ONLY valid JSON.\nText: The Quartz Clock (office) sells for $245.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"item\": \"Quartz Clock (office)\", \"category\": \"Office\", \"price\": \"245.00\"}",
+      "wsp_pred": "{\"item\": \"Quartz Clock\", \"category\": \"office\", \"price\": 245}"
+    },
+    {
+      "idx": 144,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys item, category, price from the text. Output ONLY valid JSON.\nText: The Titanium Flask (decor) sells for $74.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"item\": \"decor\", \"category\": \"sale\", \"price\": \"74\"}",
+      "wsp_pred": "{\"item\": \"Titanium Flask\", \"category\": \"decor\", \"price\": 74}"
+    },
+    {
+      "idx": 145,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys item, category, price from the text. Output ONLY valid JSON.\nText: The Linen Scarf (decor) sells for $64.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"item\": \"Linen Scarf (decor)\", \"category\": \"Scarves\", \"price\": \"64.00\"}",
+      "wsp_pred": "{\"item\": \"Linen Scarf\", \"category\": \"decor\", \"price\": 64}"
+    },
+    {
+      "idx": 146,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys item, category, price from the text. Output ONLY valid JSON.\nText: The Titanium Flask (decor) sells for $177.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"item\": \"decor\", \"category\": \"sale\", \"price\": \"177\"}",
+      "wsp_pred": "{\"item\": \"Titanium Flask\", \"category\": \"decor\", \"price\": 177}"
+    },
+    {
+      "idx": 147,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys item, category, price from the text. Output ONLY valid JSON.\nText: The Linen Scarf (apparel) sells for $161.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"item\": \"Linen Scarf\", \"category\": \"Apparel\", \"price\": \"161.00\"}",
+      "wsp_pred": "{\"item\": \"Linen Scarf\", \"category\": \"apparel\", \"price\": 161}"
+    },
+    {
+      "idx": 148,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys item, category, price from the text. Output ONLY valid JSON.\nText: The Titanium Flask (decor) sells for $261.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"item\": \"decor\", \"category\": \"sale\", \"price\": \"261\"}",
+      "wsp_pred": "{\"item\": \"Titanium Flask\", \"category\": \"decor\", \"price\": 261}"
+    },
+    {
+      "idx": 149,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys item, category, price from the text. Output ONLY valid JSON.\nText: The Marble Tray (decor) sells for $65.\nJSON:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"item\": \"Marble Tray (decor)\", \"category\": \"Decor\", \"price\": \"65.00\"}",
+      "wsp_pred": "{\"item\": \"Marble Tray\", \"category\": \"decor\", \"price\": 65}"
+    },
+    {
+      "idx": 150,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys event, city, month, year from the text. Output ONLY valid JSON.\nText: Baltic Security Day will take place in Kyoto during November 2026.\n",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{ \"event\": \"Baltic Security Day\", \"city\": \"Kyoto\", \"month\": \"November\", \"year\": \"2026\" }",
+      "wsp_pred": "{\"event\": \"Baltic Security Day\", \"city\": \"Kyoto\", \"month\": \"November\", \"year\": 2026}"
+    },
+    {
+      "idx": 151,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys event, city, month, year from the text. Output ONLY valid JSON.\nText: Pacific Compilers Conf will take place in Graz during October 2029.",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"event\": \"Pacific Compilers Conf\", \"city\": \"Graz\", \"month\": \"October\", \"year\": \"2029\"}",
+      "wsp_pred": "{\"event\": \"Pacific Compilers Conf\", \"city\": \"Graz\", \"month\": \"October\", \"year\": 2029}"
+    },
+    {
+      "idx": 152,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys event, city, month, year from the text. Output ONLY valid JSON.\nText: Baltic Security Day will take place in Malmo during September 2025.",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{ \"event\": \"Baltic Security Day\", \"city\": \"Malmo\", \"month\": \"September\", \"year\": \"2025\" }",
+      "wsp_pred": "{\"event\": \"Baltic Security Day\", \"city\": \"Malmo\", \"month\": \"September\", \"year\": 2025}"
+    },
+    {
+      "idx": 153,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys event, city, month, year from the text. Output ONLY valid JSON.\nText: Alpine Robotics Fest will take place in Kyoto during November 2029.",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"event\": \"Alpine Robotics Fest\", \"city\": \"Kyoto\", \"month\": \"November\", \"year\": \"2029\"}",
+      "wsp_pred": "{\"event\": \"Alpine Robotics Fest\", \"city\": \"Kyoto\", \"month\": \"November\", \"year\": 2029}"
+    },
+    {
+      "idx": 154,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys event, city, month, year from the text. Output ONLY valid JSON.\nText: Iberian Tech Gala will take place in Malmo during October 2028.\nJSO",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{ \"event\": \"Iberian Tech Gala\", \"city\": \"Malmo\", \"month\": \"October\", \"year\": \"2028\" }",
+      "wsp_pred": "{\"event\": \"Iberian Tech Gala\", \"city\": \"Malmo\", \"month\": \"October\", \"year\": 2028}"
+    },
+    {
+      "idx": 155,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys event, city, month, year from the text. Output ONLY valid JSON.\nText: Pacific Compilers Conf will take place in Bilbao during September 2",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"event\": \"Pacific Compilers Conf\", \"city\": \"Bilbao\", \"month\": \"September\", \"year\": \"2027\"}",
+      "wsp_pred": "{\"event\": \"Pacific Compilers Conf\", \"city\": \"Bilbao\", \"month\": \"September\", \"year\": 2027}"
+    },
+    {
+      "idx": 156,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys event, city, month, year from the text. Output ONLY valid JSON.\nText: Alpine Robotics Fest will take place in Bologna during October 2026",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"event\": \"Alpine Robotics Fest\", \"city\": \"Bologna\", \"month\": \"October\", \"year\": \"2026\"}",
+      "wsp_pred": "{\"event\": \"Alpine Robotics Fest\", \"city\": \"Bologna\", \"month\": \"October\", \"year\": 2026}"
+    },
+    {
+      "idx": 157,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys event, city, month, year from the text. Output ONLY valid JSON.\nText: Baltic Security Day will take place in Ghent during September 2029.",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{ \"event\": \"Baltic Security Day\", \"city\": \"Ghent\", \"month\": \"September\", \"year\": \"2029\" }",
+      "wsp_pred": "{\"event\": \"Baltic Security Day\", \"city\": \"Ghent\", \"month\": \"September\", \"year\": 2029}"
+    },
+    {
+      "idx": 158,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys event, city, month, year from the text. Output ONLY valid JSON.\nText: Pacific Compilers Conf will take place in Ghent during November 202",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{\"event\": \"Pacific Compilers Conf\", \"city\": \"Ghent\", \"month\": \"November\", \"year\": \"2025\"}",
+      "wsp_pred": "{\"event\": \"Pacific Compilers Conf\", \"city\": \"Ghent\", \"month\": \"November\", \"year\": 2025}"
+    },
+    {
+      "idx": 159,
+      "block": "4_strict_json",
+      "prompt": "Extract JSON with keys event, city, month, year from the text. Output ONLY valid JSON.\nText: Baltic Security Day will take place in Kyoto during November 2024.\n",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "{ \"event\": \"Baltic Security Day\", \"city\": \"Kyoto\", \"month\": \"November\", \"year\": \"2024\" }",
+      "wsp_pred": "{\"event\": \"Baltic Security Day\", \"city\": \"Kyoto\", \"month\": \"November\", \"year\": 2024}"
+    },
+    {
+      "idx": 160,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Who was the man behind The Chipmunks?\nAnswer:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "The Chipmunks were created by David Seville, a man who was also known as The",
+      "wsp_pred": "The Chipmunks were created by David Seville, who was a musician and songwriter"
+    },
+    {
+      "idx": 161,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Which Lloyd Webber musical premiered in the US on 10th December 1993?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The Phantom of the Opera.",
+      "wsp_pred": "The Phantom of the Opera"
+    },
+    {
+      "idx": 162,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Who was the next British Prime Minister after Arthur Balfour?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The next British Prime Minister after Arthur Balfour was Winston Churchill.",
+      "wsp_pred": "The next British Prime Minister after Arthur Balfour was Winston Churchill."
+    },
+    {
+      "idx": 163,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Who had a 70s No 1 hit with Kiss You All Over?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The Spencer Davis Group",
+      "wsp_pred": "The Spencer Davis Group"
+    },
+    {
+      "idx": 164,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: What claimed the life of singer Kathleen Ferrier?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "Kathleen Ferrier was killed in a car accident in 1953. She was",
+      "wsp_pred": "Kathleen Ferrier was killed in a car accident in 1951. She was"
+    },
+    {
+      "idx": 165,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Rita Coolidge sang the title song for which Bond film?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The title song for the James Bond film \"Live and Let Die\" was written by Rita C",
+      "wsp_pred": "\"The Man with the Golden Gun\""
+    },
+    {
+      "idx": 166,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: What was the last US state to reintroduce alcohol after prohibition?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "Alaska",
+      "wsp_pred": "Alaska"
+    },
+    {
+      "idx": 167,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Which actress was voted Miss Greenwich Village in 1942?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "Marjorie Main",
+      "wsp_pred": "Dorothy McGuire"
+    },
+    {
+      "idx": 168,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: What is the Japanese share index called?\nAnswer:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "The Nikkei 225 is the Japanese share index.",
+      "wsp_pred": "The Nikkei 225 is the Japanese share index."
+    },
+    {
+      "idx": 169,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: What was the name of Michael Jackson's autobiography written in 1988?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "\"Michael Jackson: The Life of an Icon\"",
+      "wsp_pred": "\"This Is It\""
+    },
+    {
+      "idx": 170,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: In which decade did stereo records first go on sale?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "Stereo records went on sale in the 1950s.",
+      "wsp_pred": "Stereo records went on sale in the United States in 1950."
+    },
+    {
+      "idx": 171,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: In what year's Olympics were electric timing devices and a public-address system used for the first time?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The first Olympic Games to use electric timing devices and a public-address system were the 19",
+      "wsp_pred": "The first Olympic Games to use electric timing devices and a public-address system were the 19"
+    },
+    {
+      "idx": 172,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Which volcano in Tanzania is the highest mountain in Africa?\nAnswer:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Mount Kilimanjaro, located in Tanzania, is the highest mountain in Africa.",
+      "wsp_pred": "Mount Kilimanjaro is the highest mountain in Africa."
+    },
+    {
+      "idx": 173,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: The flag of Libya is a plain rectangle of which color?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The flag of Libya is a plain rectangle of which color is red?",
+      "wsp_pred": "The flag of Libya is a plain rectangle of blue."
+    },
+    {
+      "idx": 174,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Of which African country is Niamey the capital?\nAnswer:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Niamey is the capital of Niger.",
+      "wsp_pred": "Niamey is the capital of Niger."
+    },
+    {
+      "idx": 175,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Who was the director of the CIA from 1976-81?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "William Colby.",
+      "wsp_pred": "William Colby"
+    },
+    {
+      "idx": 176,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Which musical featured the song The Street Where You Live?\nAnswer:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "The musical is \"My Fair Lady\" and the song is \"The Street Where You Live.\"",
+      "wsp_pred": "The Street Where You Live is a song from the musical My Fair Lady. It was written by Frederick"
+    },
+    {
+      "idx": 177,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: \"Who was the target of the failed \"\"Bomb Plot\"\" of 1944?\"\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The \"\"Bomb Plot\"\" of 1944 was a failed attempt by a group of",
+      "wsp_pred": "The \"\"Bomb Plot\"\" of 1944 was a failed attempt by a group of"
+    },
+    {
+      "idx": 178,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Who had an 80s No 1 hit with Hold On To The Nights?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The Spice Girls",
+      "wsp_pred": "The Spice Girls"
+    },
+    {
+      "idx": 179,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Who directed the classic 30s western Stagecoach?\nAnswer:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "John Ford directed Stagecoach.",
+      "wsp_pred": "John Ford directed Stagecoach."
+    },
+    {
+      "idx": 180,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Dave Gilmore and Roger Waters were in which rock group?\nAnswer:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Dave Gilmore and Roger Waters were in the rock group Pink Floyd.",
+      "wsp_pred": "Dave Gilmore and Roger Waters were in the rock group Pink Floyd."
+    },
+    {
+      "idx": 181,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Which highway was Revisited in a classic 60s album by Bob Dylan?\nAnswer:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Highway 61 Revisited",
+      "wsp_pred": "Highway 61 Revisited"
+    },
+    {
+      "idx": 182,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Which was the only eastern bloc country to participate in the 1984 LA Olympics?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The only eastern bloc country to participate in the 1984 LA Olympics was Czech",
+      "wsp_pred": "East Germany"
+    },
+    {
+      "idx": 183,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Which 90s sci fi series with James Belushi was based on Bruce Wagner's comic strip of the same name?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The 90s sci fi series with James Belushi was based on Bruce Wagner's",
+      "wsp_pred": "\"The Simpsons\""
+    },
+    {
+      "idx": 184,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: If I Were A Rich Man Was a big hit from which stage show?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "If I Were A Rich Man was a big hit from the 1964 stage show",
+      "wsp_pred": "If I Were A Rich Man was a big hit from the stage show of the same name."
+    },
+    {
+      "idx": 185,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Men Against the Sea and Pitcairn's Island were two sequels to what famous novel?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "Men Against the Sea was a sequel to The Count of Monte Cristo, while Pitca",
+      "wsp_pred": "Men Against the Sea was a sequel to \"The Count of Monte Cristo\" by Alexandre"
+    },
+    {
+      "idx": 186,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: What was Truman Capote's last name before he was adopted by his stepfather?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 1,
+      "base_pred": "Truman Capote's last name before he was adopted by his stepfather was \"Capote",
+      "wsp_pred": "Truman Capote was born Truman Streckfus Persons on December 29,"
+    },
+    {
+      "idx": 187,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: In Lewis Carroll's poem The Hunting of the Snark, what did the elusive, troublesome snark turn into to fool hunters?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The elusive, troublesome snark turned into a snail.",
+      "wsp_pred": "The elusive, troublesome snark turned into a \"snarky\" or \"sn"
+    },
+    {
+      "idx": 188,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: In the Bible, who did the sun and moon stand still before?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The sun and moon did not stand still before the creation of the world.",
+      "wsp_pred": "The sun and moon did not stand still before the creation of the world. They were created to move"
+    },
+    {
+      "idx": 189,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: What Michelle Pfeiffer movie got a boost from the Coolio song Gangsta's Paradise?\nAnswer:",
+      "base_hit": 1,
+      "wsp_hit": 0,
+      "base_pred": "The 1993 film \"Dangerous Minds\" got a boost from the C",
+      "wsp_pred": "\"The Fabulous Baker Boys\" (1989)"
+    },
+    {
+      "idx": 190,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: What was President Gerald Ford's middle name?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "His middle name was James.",
+      "wsp_pred": "His middle name was \"John.\""
+    },
+    {
+      "idx": 191,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Art Garfunkel trained for which profession although he didn't qualify?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "Art Garfunkel trained for a career in acting. He was a member of the Actors",
+      "wsp_pred": "Art Garfunkel trained for a career in acting but didn't qualify for the role"
+    },
+    {
+      "idx": 192,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Who was the last inmate of Spandau jail in Berlin?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The last inmate of Spandau jail in Berlin was a 72-year-",
+      "wsp_pred": "The last inmate of Spandau jail in Berlin was a 72-year-"
+    },
+    {
+      "idx": 193,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: What was Eddie Murphy's first movie?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "Eddie Murphy's first movie was \"Beverly Hills Cop\" in 19",
+      "wsp_pred": "Eddie Murphy's first movie was \"Trading Places\" in 1983"
+    },
+    {
+      "idx": 194,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: In the 80s who wrote the novel Empire of The Sun?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The novel Empire of The Sun was written by John Boyne.",
+      "wsp_pred": "The novel Empire of The Sun was written by Chinese author Shirley Hazzard in 1"
+    },
+    {
+      "idx": 195,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Kagoshima international airport is in which country?\nAnswer:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "Kagoshima international airport is in Japan.",
+      "wsp_pred": "Kagoshima international airport is in Japan."
+    },
+    {
+      "idx": 196,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: In which sport could the Pacers take on the Pistons?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The Pacers will take on the Pistons in a preseason game on Friday, Oct",
+      "wsp_pred": "The Pacers take on the Pistons in a game at Bankers Life Fieldhouse on Wed"
+    },
+    {
+      "idx": 197,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Kim Carnes' nine weeks at No 1 with Bette Davis Eyes was interrupted for one week by which song?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "The song that briefly held the top spot for one week was \"I'm Gonna Be (",
+      "wsp_pred": "\"Bette Davis Eyes\" by Kim Carnes was interrupted for one week by \"I Will"
+    },
+    {
+      "idx": 198,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: Where in Canada is the Lion's Gate bridge?\nAnswer:",
+      "base_hit": 1,
+      "wsp_hit": 1,
+      "base_pred": "The Lion's Gate bridge is located in Vancouver, British Columbia, Canada.",
+      "wsp_pred": "The Lion's Gate bridge is located in Vancouver, British Columbia, Canada."
+    },
+    {
+      "idx": 199,
+      "block": "5_triviaqa_ext",
+      "prompt": "Question: What was Walter Matthau's first movie?\nAnswer:",
+      "base_hit": 0,
+      "wsp_hit": 0,
+      "base_pred": "Walter Matthau's first movie was \"The Miracle of Morgan's Creek\" in",
+      "wsp_pred": "Walter Matthau's first movie was \"The Miracle of the Bells\" in 1"
+    }
+  ]
+}

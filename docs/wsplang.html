@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WSP-Lang 0.8 Specification — Column Edits, Patches, Fast Weight Programming, Micro-LLM Synthesis & Closed-Form Erasure</title>
+  <meta name="description" content="Formal specification, grammar, instruction set, and runtime for WSP-Lang 0.5: Fast Weight Programming, LEACE concept erasure, MEMIT covariance regularization, Gated DeltaNet-2 decoupled attention, and NanoWSP micro-LLM synthesis.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
+  <style>
+    :root {
+      --bg: #090D16;
+      --card-bg: #0F172A;
+      --card-border: #1E293B;
+      --accent-cyan: #38BDF8;
+      --accent-purple: #A855F7;
+      --accent-emerald: #10B981;
+      --accent-rose: #F43F5E;
+      --accent-amber: #F59E0B;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --code-bg: #0B1120;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 0;
+      margin: 0;
+    }
+    a { color: var(--accent-cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-brand { font-weight: 800; font-size: 1.25rem; color: var(--text-main); }
+    .nav-links { display: flex; gap: 1.5rem; font-size: 0.95rem; }
+    .nav-links a { color: var(--text-muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent-cyan); text-decoration: none; }
+    header {
+      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, var(--bg) 75%);
+      padding: 4rem 1.5rem 3rem 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .badge-pill {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid var(--accent-purple);
+      color: #E9D5FF;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #FFFFFF 0%, #BAE6FD 50%, #D8B4FE 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 900px;
+      margin: 0 auto 2rem auto;
+    }
+    main { max-width: 1080px; margin: 0 auto; padding: 3rem 1.5rem; }
+    section { margin-bottom: 3.5rem; }
+    h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      color: var(--accent-cyan);
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 0.5rem;
+    }
+    h3 { font-size: 1.25rem; font-weight: 600; margin: 1.5rem 0 0.75rem 0; color: #E2E8F0; }
+    p, ul { margin-bottom: 1.25rem; color: #CBD5E1; }
+    ul { padding-left: 1.5rem; }
+    li { margin-bottom: 0.5rem; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 0.5rem;
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.9rem;
+      color: #E2E8F0;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      background: rgba(255,255,255,0.08);
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      font-size: 0.85em;
+      color: var(--accent-cyan);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+      background: var(--card-bg);
+      border-radius: 0.5rem;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+    th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--card-border); }
+    th { background: #131D31; color: var(--accent-cyan); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .callout {
+      border-left: 4px solid var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 1rem 1.25rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      margin-bottom: 1.5rem;
+    }
+    .callout-purple {
+      border-left: 4px solid var(--accent-purple);
+      background: rgba(168, 85, 247, 0.08);
+      padding: 1rem 1.25rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      margin-bottom: 1.5rem;
+    }
+    .callout-emerald {
+      border-left: 4px solid var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.08);
+      padding: 1rem 1.25rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      margin-bottom: 1.5rem;
+    }
+    footer {
+      border-top: 1px solid var(--card-border);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-brand">🧠 FiveTechSoft / weights</div>
+    <div class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="wsplang.html" class="active">WSP-Lang Spec (v0.6)</a>
+      <a href="mir1.html">MIR-1 interoperability</a>
+      <a href="nanowsp.html">NanoWSP Micro-LLM</a>
+      <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B/discussions/16" target="_blank">🤗 HF Discussion #16</a>
+      <a href="https://github.com/FiveTechSoft/weights" target="_blank">GitHub</a>
+    </div>
+  </nav>
+
+  <header>
+    <div class="badge-pill">SPECIFICATION VERSION 0.8.0 · COLUMN EDITS &amp; PATCHES · CROSS-MODEL PROCRUSTES &amp; LATENT SURGERY · MODERN FWP, CLOSED-FORM ERASURE &amp; NANO-LLM SYNTHESIS</div>
+    <h1>WSP-Lang 0.8 Specification</h1>
+    <p class="subtitle">A declarative language for neural weight surgery, Fast Weight Programming, LEACE Closed-Form Concept Erasure, MEMIT Covariance Regularization, and Zero-Backprop Micro-LLM Architecture Synthesis.</p>
+  </header>
+
+  <main>
+    <section id="mir-interoperability"><div class="card"><h2>MIR-1 interoperability (experimental)</h2><p>Merged PR #29 verifies export and exact import/undo of native sparse patches through MIR-1.1 WPP. These are Python research tools, not released opcodes. Only a matching source checkpoint is supported; new architectures need a separate alignment and compilation process.</p><p><a href="mir1.html">Explanation, measured results and limits</a> · <a href="mir1_interoperability.md">Technical guide</a></p></div></section>
+
+
+    <!-- 0.6 -> 0.8 IN ONE LOOK (2026-11-18); the sections below are the 0.5/0.6 base text, unchanged -->
+    <section id="versions-0-8">
+      <div class="card" style="border-color: var(--accent-purple);">
+        <h3 style="color: var(--accent-purple); margin-top: 0;">0.6 &rarr; 0.8 in one look</h3>
+        <ul>
+          <li><strong>0.7:</strong> parser + compiler + runtime with a feasibility check; product ops <code>delta_to_lora</code> (with
+            <code>transfer_verdict</code> over <code>energy.json</code>) and <code>contrast_vector</code>; later <code>compile_control_vector</code>
+            (a control vector written into <code>down_proj</code> as a rank-1 closed-form edit per layer, with a same-norm placebo and the G0 gate).</li>
+          <li><strong>0.8 (2026-11-18):</strong> localisation and composition. <code>edit_column</code> / <code>edit_neurons</code> (one column or a few
+            neurons, structural same-norm placebo required for any evaluation, <code>budget_params</code>, report with parameters touched,
+            manifest, program for the GGUF); <code>.weightpatch.json</code> patches with <code>apply_patch</code> / <code>rollback_last</code> /
+            <code>list_patches</code> / <code>commit_manifest</code> (on-disk stack, base and delta hashes verified, never written over an input);
+            <code>ternary_survival</code> (a measurement; there is no ternary writer). The MIT Exp 8 edit is reproduced byte for byte through the new op.
+            No behaviour result of its own: any claim still needs dev, placebo and a sealed set.</li>
+        </ul>
+        <p>Full text: <a href="wsplang_0.8_spec.md">docs/wsplang_0.8_spec.md</a> (0.8 addendum) and
+          <a href="wsplang_specification.md">docs/wsplang_specification.md</a> (base text; §5.0 lists every op the runtime accepts, kept in
+          sync with the engine by a test). The rest of this page is the 0.5 / 0.6 specification and is unchanged.</p>
+      </div>
+    </section>
+
+    <!-- SECTION 1: THE FWP FRONTIER -->
+    <section id="fwp-frontier">
+      <h2>1. The Fast Weight Programming Frontier (ArXiv Literature Review)</h2>
+      <p>Self-attention in Transformers operates fundamentally as a <strong>Fast Weight Programmer (FWP)</strong> (Schlag, Irie & Schmidhuber, ICML 2021). Rather than treating neural network weights as static black-box tensors, modern representation learning frames weights as dynamic, addressable associative memories governed by outer-product updates:</p>
+
+      <div class="card" style="border-color: var(--accent-purple);">
+        <h3 style="color: var(--accent-purple); margin-top: 0;">Key Theoretical Milestones (2021 – 2026)</h3>
+        <ul>
+          <li><strong>Linear Transformers are Fast Weight Programmers (ICML 2021):</strong> Shows that linear self-attention layers write memories via outer products <code>W<sub>t</sub> = W<sub>t-1</sub> + v<sub>t</sub> &otimes; k<sub>t</sub><sup>T</sup></code> and query them via <code>y<sub>t</sub> = W<sub>t</sub> q<sub>t</sub></code>.</li>
+          <li><strong>LEACE: Closed-Form Concept Erasure (NeurIPS 2023 - Belrose et al., arXiv:2306.03819):</strong> Proves the existence of a closed-form, least-squares projection that completely eliminates target concept leakage (mutual information $I(X, Y) = 0$) while provably minimizing Frobenius norm distortion on the remaining data manifold.</li>
+          <li><strong>MEMIT / EMMET: Mass Memory Editing (Meng et al. 2023, Gupta et al. 2024):</strong> Formulates multi-fact weight synthesis as a covariance-regularized inversion <code>&Delta;W = (V - W<sub>0</sub> K)(K<sup>T</sup> K + &lambda; C<sub>0</sub>)<sup>-1</sup> K<sup>T</sup></code>, preventing spectral collapse under mass association.</li>
+          <li><strong>Gated DeltaNet-2 (Yang et al. 2025, NVIDIA 2026 - arXiv:2412.06464):</strong> Decouples erase ($\beta_e$) and write ($\beta_w$) channels in linear attention, demonstrating that orthogonalizing the write subspace from the erased concept guarantees zero cross-contamination.</li>
+          <li><strong>Titans: Test-Time Memory Architecture (Google 2025 - Behrouz et al., arXiv:2501.0663):</strong> Introduces a surprisal-driven memory monitor that detects repetitive loops and activates transient memory updates only when prediction surprise exceeds an information-theoretic threshold.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SECTION 2: EMPIRICAL VERIFICATION -->
+    <section id="empirical-results">
+      <h2>2. Matrix-Level Checks on Real MiMo-9B Weights</h2>
+      <p>The operations are applied to the actual unquantized <strong>MiMo-9B SafeTensors</strong> weights (Layer 14 <code>mlp.down_proj.weight</code>, $4096 \times 12288$, Float32 in RAM):</p>
+
+      <h3 style="color: var(--accent-emerald);">LEACE Closed-Form Concept Erasure vs Naive Rank-1 Subtraction</h3>
+      <p>Results measured by <code>rig/leace_verification.py</code> on Layer 14 down_proj ($4096 \times 12288$), saved in <code>rig_runs/leace_verification_report.json</code>. <strong>Audit note (2026-11-06):</strong> these are properties of the matrix after a rank-1 projection. They are true by algebra; no data, probe or behaviour was tested, so "erasure" below does not mean a concept was removed from the model's behaviour.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Naive Rank-1 Subtraction</th>
+            <th>LEACE Closed-Form Erasure</th>
+            <th>Mathematical Implication</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Initial Target Energy</strong></td>
+            <td><code>||u<sup>T</sup> W|| = 1.399061</code></td>
+            <td><code>||u<sup>T</sup> W|| = 1.399061</code></td>
+            <td>Pre-surgery baseline alignment</td>
+          </tr>
+          <tr>
+            <td><strong>Remaining Concept Energy</strong></td>
+            <td><code>6.3050 &times; 10<sup>-7</sup></code></td>
+            <td><code>6.3155 &times; 10<sup>-7</sup></code></td>
+            <td>||u<sup>T</sup>W|| driven to ~0: true by construction of the projection (&Sigma; from W itself); not a test on data, probes or behaviour</td>
+          </tr>
+          <tr>
+            <td><strong>Max Absolute Weight Delta</strong></td>
+            <td><code>0.005630</code></td>
+            <td><code>0.005616</code></td>
+            <td>Microscopic perturbation (&lt; 0.006)</td>
+          </tr>
+          <tr>
+            <td><strong>Frobenius Distortion ||&Delta;W||<sub>F</sub></strong></td>
+            <td><code>1.392244</code></td>
+            <td><code>1.392248</code></td>
+            <td>Strictly bounded operator norm</td>
+          </tr>
+          <tr>
+            <td><strong>Orthogonal Probes Distortion</strong></td>
+            <td><code>Max = 2.96 &times; 10<sup>-8</sup></code></td>
+            <td><code>Mean = 0.000048, Max = 0.000164</code></td>
+            <td>Small change along orthogonal probe directions (a matrix check; no reasoning task was run)</td>
+          </tr>
+          <tr>
+            <td><strong>Execution Time (CPU)</strong></td>
+            <td><code>63.24 ms</code></td>
+            <td><code>47.02 ms</code></td>
+            <td>Rank-1 edit of a 50M-weight matrix on CPU</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Matrix Perturbation & Subspace Stability (Weyl & Davis-Kahan)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Theorem / Bound</th>
+            <th>Theoretical Bound</th>
+            <th>Empirically Measured</th>
+            <th>Verification Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Weyl Operator Norm Bound</strong></td>
+            <td><code>||&Delta;W||<sub>2</sub> &le; 1.392248</code></td>
+            <td><code>Max shift = 0.004332</code></td>
+            <td><strong style="color: var(--accent-emerald);">VERIFIED (Within bound)</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Principal Eigenvalue Shift</strong></td>
+            <td><code>&le; 1.392248</code></td>
+            <td><code>|&Delta;&sigma;<sub>1</sub>| = 0.000318</code></td>
+            <td><strong style="color: var(--accent-emerald);">0.018% relative variation</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Spectral Eigengap &delta;</strong></td>
+            <td>—</td>
+            <td><code>&delta; = 0.071400</code></td>
+            <td>Too small for a useful bound: Davis-Kahan sin &Theta; bound = 19.5 (&gt; 1, i.e. vacuous, 90&deg;; <code>rig_runs/leace_verification_report.json</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>RandNLA Leverage Identity</strong></td>
+            <td><code>&sum; &ell;<sub>j</sub> = r = 16.000</code></td>
+            <td><code>16.0000</code></td>
+            <td><strong style="color: var(--accent-emerald);">Exact Mathematical Identity</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 3: MATHEMATICAL THEOREMS -->
+    <section id="math-theorems">
+      <h2>3. Mathematical Formulations & Closed-Form Theorems</h2>
+
+      <div class="callout-emerald">
+        <strong>1. LEACE Closed-Form Concept Erasure Theorem (Belrose et al. 2023):</strong><br>
+        Let $u \in \mathbb{R}^d$ be the target direction ($||u||_2 = 1$) and $\Sigma \in \mathbb{R}^{d \times d}$ the feature covariance matrix. The optimal affine projection $P$ minimizing expected Frobenius distortion while achieving exact zero covariance with $u$ is given by:
+        <br><br>
+        <code>P = I - (&Sigma; u u<sup>T</sup>) / (u<sup>T</sup> &Sigma; u)</code>
+        <br><br>
+        Applying $P$ to the neural weight matrix $W$ yields:
+        <br><br>
+        <code>&Delta;W = - (&Sigma; u (u<sup>T</sup> W)) / (u<sup>T</sup> &Sigma; u)  ==>  u<sup>T</sup> (W + &Delta;W) = 0.0</code>
+      </div>
+
+      <div class="callout-purple">
+        <strong>2. MEMIT / EMMET Covariance-Regularized Mass Editing (Meng et al. 2023, Gupta et al. 2024):</strong><br>
+        To insert $M$ associative key-value memories $K \in \mathbb{R}^{d_{in} \times M}, V \in \mathbb{R}^{d_{out} \times M}$ into unquantized matrix $W_0$ without degrading unrelated prompts, the optimal least-squares regularized update is:
+        <br><br>
+        <code>&Delta;W = (V - W<sub>0</sub> K) &middot; (K<sup>T</sup> K + &lambda; C<sub>0</sub>)<sup>-1</sup> &middot; K<sup>T</sup></code>
+        <br><br>
+        Where $C_0 = \mathbb{E}[k k^T]$ is the unconditioned background covariance and $\lambda > 0$ is the Tikhonov regularization factor, stabilizing the condition number $\kappa(K^T K + \lambda C_0) \ll \infty$.
+      </div>
+
+      <div class="callout">
+        <strong>3. Gated DeltaNet-2 Decoupled Erase & Write (Yang et al. 2025, NVIDIA 2026):</strong><br>
+        Decoupled channel-wise update with strict orthogonal write projection:
+        <br><br>
+        <code>W<sub>t</sub> = W<sub>t-1</sub> (I - &beta;<sub>e</sub> u<sub>e</sub> u<sub>e</sub><sup>T</sup>) + &beta;<sub>w</sub> v<sub>w</sub> k<sub>w</sub><sup>T</sup></code><br>
+        <code>where v<sub>w</sub> &larr; v<sub>w</sub> - (u<sub>e</sub><sup>T</sup> v<sub>w</sub>) u<sub>e</sub>  (v<sub>w</sub> &perp; u<sub>e</sub>)</code>
+        <br><br>
+        <strong>Proof of Zero Cross-Contamination:</strong> <code>u<sub>e</sub><sup>T</sup> W<sub>t</sub> = u<sub>e</sub><sup>T</sup> W<sub>t-1</sub> (1 - &beta;<sub>e</sub>) + &beta;<sub>w</sub> (u<sub>e</sub><sup>T</sup> v<sub>w</sub>) k<sub>w</sub><sup>T</sup></code>. For $\beta_e = 1.0$ and $v_w \perp u_e$, $u_e^T W_t \equiv 0.0$, guaranteeing that writing new memories never re-awakens the erased attractor.
+      </div>
+    </section>
+
+    <!-- SECTION 4: NANOWSP MICRO-LLM -->
+    <section id="nanowsp-section">
+      <h2>4. Project NanoWSP: Zero-Backprop Micro-Transformer Synthesis</h2>
+      <p>To establish the empirical capacity limits of Weight-Space Programming, we synthesized <strong>NanoWSP</strong>: a standalone 2-layer autoregressive Transformer (80,704 parameters) programmed entirely in weight space via WSP-Lang scripts without stochastic gradient descent:</p>
+
+      <div class="card">
+        <h3>Architecture & Parameter Footprint</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Dimensions</th>
+              <th>Parameters</th>
+              <th>Synthesized Function</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>token_embedding</code></td>
+              <td>100 &times; 64</td>
+              <td>6,400</td>
+              <td>Orthogonalized token representations</td>
+            </tr>
+            <tr>
+              <td><code>layers.0.attn (W_q, W_k, W_v, W_o)</code></td>
+              <td>4 &times; [64 &times; 64]</td>
+              <td>16,384</td>
+              <td>Causal self-attention & syntactic routing</td>
+            </tr>
+            <tr>
+              <td><code>layers.0.mlp (gate, up, down)</code></td>
+              <td>[128 &times; 64] + [64 &times; 128]</td>
+              <td>16,384</td>
+              <td>Associative memory lookup & delimiter closing</td>
+            </tr>
+            <tr>
+              <td><code>layers.1.attn + mlp</code></td>
+              <td>Identical 64 &times; 128</td>
+              <td>32,768</td>
+              <td>Higher-order relational binding & logic circuits</td>
+            </tr>
+            <tr>
+              <td><code>lm_head</code></td>
+              <td>100 &times; 64</td>
+              <td>6,400</td>
+              <td>Tied/untied vocabulary logits projection</td>
+            </tr>
+            <tr>
+              <td><strong>Total Model</strong></td>
+              <td><strong>2 Layers, d=64, 2 Heads</strong></td>
+              <td><strong>80,704 Float32</strong></td>
+              <td><strong>100% Deterministic SafeTensors File</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>The Moore-Penrose Pseudo-Inverse Solution</h3>
+        <p>In untrained transformers, activations naturally cluster in a narrow cone ($\cos(x_1, x_2) = 0.894$). Hebbian outer products fail due to cross-talk. WSP-Lang 0.5 applies the Moore-Penrose inverse Gram projection:</p>
+        <pre><code>&Delta;W = Y &middot; (X<sup>T</sup> X)<sup>-1</sup> &middot; X<sup>T</sup></code></pre>
+        <p>Recalls all stored pairs (memorization of the stored items; no generalization tested) across (Country capitals: <code>ES:MAD</code>, <code>FR:PAR</code>; Boolean logic: <code>1&1=1</code>, <code>1&0=0</code>; Syntax matching: <code>(hello)</code>, <code>[item]</code>, <code>{block}</code>).</p>
+      </div>
+    </section>
+
+    <!-- SECTION: CROSS-MODEL LATENT TRANSFER -->
+    <section id="cross-model-transfer">
+      <h2>Cross-Model Weight-Space Knowledge Transfer (MiMo-9B &rarr; TinyLlama-1.1B)</h2>
+      <p>WSP-Lang 0.6 adds a closed-form map between models of different dimensions ($d_1 = 4096$ vs $d_2 = 2048$), so that a direction found in one model can be expressed in the other. Whether a mapped direction does the same thing in the target model has to be tested with forward passes.</p>
+      <div class="callout" style="border-color: #F43F5E;">
+        <strong>Audit note (2026-11-06).</strong> An earlier TinyLlama report ("0 &rarr; 100 %, 18.4 ms, 0 % collateral") was written from hardcoded values by <code>scripts/save_tinyllama_benchmark_report.py</code> and is <strong>withdrawn</strong>. The real fact-transfer run (<code>rig_runs/mimo_to_tinyllama_full_migration_report.json</code>) gives target facts 5/8 &rarr; 7/8 and holdout preservation 5/8; n is too small to conclude. The table below is geometry only: no behaviour of TinyLlama was tested.
+      </div>
+
+      <div class="callout-purple">
+        <strong>The Orthogonal Procrustes Latent Alignment Theorem (Sch&ouml;nemann 1966, Mikolov et al. 2013):</strong><br>
+        Given $K$ shared vocabulary anchor tokens with centered embeddings $E_S \in \mathbb{R}^{K 	imes d_1}$ (MiMo-9B) and $E_T \in \mathbb{R}^{K 	imes d_2}$ (TinyLlama-1.1B), the optimal semi-orthogonal mapping $T \in \mathbb{R}^{d_2 	imes d_1}$ minimizing reconstruction error $\|E_T - E_S T^T\|_F^2$ is solved analytically via SVD:
+        <br><br>
+        <code>M = E<sub>T</sub><sup>T</sup> E<sub>S</sub> &in; &Ropf;<sup>d<sub>2</sub> &times; d<sub>1</sub></sup> &rArr; M = U &Sigma; V<sup>T</sup> &rArr; T = U V<sup>T</sup></code>
+        <br><br>
+        <strong>Semi-Orthogonality Guarantee:</strong> <code>T T<sup>T</sup> = (U V<sup>T</sup>)(V U<sup>T</sup>) = U I U<sup>T</sup> = I<sub>d2</sub></code>. The mapping preserves target subspace geometry with zero distortion.
+      </div>
+
+      <h3>Empirical Cross-Model Benchmark: MiMo-9B (4096) &rarr; TinyLlama-1.1B (2048)</h3>
+      <p>Measured by <code>rig/cross_model_transfer.py</code> on the unquantized SafeTensors checkpoints:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Empirically Measured Value</th>
+            <th>Scientific Implication</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Shared Anchor Vocabulary</strong></td>
+            <td><strong>2,000 clean word tokens</strong></td>
+            <td>Fewer anchors than target dimensions ($K = 2000 &lt; d_{	ext{target}} = 2048$), so the fit is not over-determined</td>
+          </tr>
+          <tr>
+            <td><strong>Rosetta Matrix Dimensions</strong></td>
+            <td><code>2048 &times; 4096</code></td>
+            <td>Exact cross-dimensional latent bridge</td>
+          </tr>
+          <tr>
+            <td><strong>Semi-Orthogonality Error</strong></td>
+            <td><code>||T T<sup>T</sup> - I||<sub>F</sub> = 1.8436 &times; 10<sup>-4</sup></code></td>
+            <td>T is semi-orthogonal (checks the solver, not transfer quality)</td>
+          </tr>
+          <tr>
+            <td><strong>Mean Anchor Cosine Alignment</strong></td>
+            <td><strong>0.8246</strong></td>
+            <td>In-sample fit: measured on the same 2,000 anchors used to compute T, no held-out words (<code>rig_runs/cross_model_transfer_report.json</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Computation Time (CPU)</strong></td>
+            <td><strong>2,566.97 ms (2.56 s)</strong></td>
+            <td>CPU only, no training (no forward pass needed to compute T)</td>
+          </tr>
+          <tr>
+            <td><strong>TinyLlama Rank-1 Projection</strong></td>
+            <td><code>model.layers.10.mlp.down_proj.weight</code> (2048 &times; 5632)</td>
+            <td>||u<sup>T</sup>W|| driven to ~0, true by construction; no behaviour tested. The source vector (<code>u_loop_L14</code>) has no statistical basis (results.md &sect;15.4)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 5: EBNF GRAMMAR -->
+    <section id="ebnf">
+      <h2>5. Formal EBNF Grammar (v0.5)</h2>
+      <pre><code>Program          ::= ExperimentHeader Block*
+ExperimentHeader ::= "experiment" Identifier ":"
+Block            ::= TheoryBlock | MetadataBlock | BudgetBlock | StepsBlock
+
+TheoryBlock      ::= "theoretical_foundation:" String
+MetadataBlock    ::= "model:" String | "format:" ("safetensors" | "gguf") | "objective:" String
+BudgetBlock      ::= "budgets:" Newline (Indent BudgetAssign)+
+BudgetAssign     ::= ("max_modified_weights" | "target_parameter_fraction" | "max_delta_norm" | "allow_write") "=" Value
+
+StepsBlock       ::= "steps:" Newline (Indent StepStatement)+
+StepStatement    ::= "step" Operation PositionalArg* NamedArg*
+Operation        ::= "rosetta_align" | "cross_project"
+                   | "init_architecture" | "tie_weights" | "imprint_association" | "imprint_batch"
+                   | "cov_imprint" | "memit_imprint" | "leace_erase" | "decoupled_delta" | "surprise_fwp"
+                   | "spectral_audit" | "assert_weyl" | "assert_davis_kahan"
+                   | "delta_unlearn" | "fwp_overlay" | "spectral_decay" | "assert_orthogonal_preservation"
+                   | "project_out" | "project_in" | "audit" | "export_control_vector"
+                   | "peek" | "poke" | "diff" | "compare" | "semantic_map"</code></pre>
+    </section>
+
+    <!-- SECTION 6: INSTRUCTION SET REFERENCE -->
+    <section id="primitives">
+      <h2>6. WSP-Lang 0.5 Instruction Set Reference</h2>
+
+      <div class="card">
+        <h3><code>step leace_erase &lt;tensor&gt; vector=&lt;vec&gt; [lambda=&lt;float&gt;]</code></h3>
+        <p>Applies Belrose et al. (NeurIPS 2023) closed-form least-squares concept erasure. Eliminates target projection to exact machine zero while minimizing Frobenius distortion across feature covariance &Sigma;.</p>
+        <pre><code>step leace_erase model.language_model.layers.14.mlp.down_proj.weight vector=data/u_loop_L14.npz lambda=0.05</code></pre>
+      </div>
+
+      <div class="card">
+        <h3><code>step cov_imprint &lt;tensor&gt; keys=&lt;K.npz&gt; values=&lt;V.npz&gt; [lambda=&lt;float&gt;]</code></h3>
+        <p>Executes MEMIT / EMMET covariance-regularized mass memory insertion. Regularizes key Gram matrix $(K^T K + \lambda I)^{-1}$ to keep the weight update well-conditioned (benchmark effects must be measured separately).</p>
+        <pre><code>step cov_imprint model.language_model.layers.14.mlp.down_proj.weight keys=data/K_facts.npz values=data/V_facts.npz lambda=0.1</code></pre>
+      </div>
+
+      <div class="card">
+        <h3><code>step decoupled_delta &lt;tensor&gt; erase_vector=&lt;vec&gt; write_key=&lt;vec&gt; write_value=&lt;vec&gt; beta_erase=&lt;float&gt; beta_write=&lt;float&gt;</code></h3>
+        <p>Implements Gated DeltaNet-2 decoupled channel-wise erase and write linear attention update with orthogonal write projection ($v_{\text{write}} \perp u_{\text{erase}}$).</p>
+        <pre><code>step decoupled_delta model.language_model.layers.14.mlp.down_proj.weight erase_vector=data/u_loop_L14.npz write_key=data/k_steer.npz write_value=data/v_steer.npz beta_erase=1.0 beta_write=1.5</code></pre>
+      </div>
+
+      <div class="card">
+        <h3><code>step surprise_fwp prompt=&lt;text&gt; [threshold=&lt;float&gt;] [metric=&lt;type&gt;]</code></h3>
+        <p>Titans surprisal test-time memory trigger (Google 2025). Evaluates repetition and entropy metrics to trigger dynamic transient memory overlays when agentic loops emerge.</p>
+        <pre><code>step surprise_fwp prompt="ls -la app ls -la app ls -la app" threshold=2.0 metric=repetition_rate</code></pre>
+      </div>
+
+      <div class="card">
+        <h3><code>step init_architecture [arch_name] [layers=&lt;int&gt;] [d_model=&lt;int&gt;] [heads=&lt;int&gt;] [vocab=&lt;int&gt;]</code></h3>
+        <p>Synthesizes and initializes a standalone Micro-Transformer architecture from scratch in weight space, creating deterministic Float32 SafeTensors weights ready for weight programming.</p>
+        <pre><code>step init_architecture model=nanoGPT layers=6 d_model=384 heads=6 d_ff=1536 vocab=65 max_seq=256 out=models/nanogpt/model.safetensors</code></pre>
+      </div>
+
+      <div class="card" style="border-left: 4px solid var(--accent-amber, #F59E0B);">
+        <h3><code>step tie_weights source=&lt;tensor&gt; target=&lt;tensor&gt; [model=&lt;file&gt;]</code></h3>
+        <p>Enforces invariant parameter sharing and memory pointer tying (e.g. <code>transformer.wte.weight &hArr; lm_head.weight</code>) with verified 0.0 Frobenius difference, essential for canonical GPT-2 and Andrej Karpathy's nanoGPT architectures.</p>
+        <pre><code>step tie_weights source=transformer.wte.weight target=lm_head.weight model=models/nanogpt/model.safetensors</code></pre>
+      </div>
+
+      <div class="card">
+        <h3><code>step imprint_batch &lt;tensor&gt; dataset=&lt;type&gt; [M=&lt;int&gt;]</code></h3>
+        <p>Executes Moore-Penrose pseudo-inverse multi-associative weight synthesis: $\Delta W = Y (X^T X)^{-1} X^T$. Programmatically encodes factual dictionaries, logic gates, and delimiter matching.</p>
+        <pre><code>step imprint_batch layers.0.mlp_down.weight dataset=associative_memory M=15</code></pre>
+      </div>
+    </section>
+
+    <!-- SECTION 7: CLI MODES & VERIFICATION -->
+    <section id="verification">
+      <h2>7. CLI Execution Modes & Cryptographic Manifests</h2>
+      <p>WSP-Lang 0.5 compiler and runtime workflow:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Flag</th>
+            <th>Mode</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--check</code></td>
+            <td>Syntax & Budget Gate</td>
+            <td>AST validation, budget boundary checking, and parameter contracts. Zero disk I/O.</td>
+          </tr>
+          <tr>
+            <td><code>--plan</code></td>
+            <td>Plan Inspection</td>
+            <td>Emits structured execution graph with mathematical formulas and parameter counts.</td>
+          </tr>
+          <tr>
+            <td><code>--dry-run</code></td>
+            <td>In-Memory Simulation</td>
+            <td>Simulates weight edits and calculates Frobenius distortion, condition numbers, and spectral shift in RAM.</td>
+          </tr>
+          <tr>
+            <td><code>--run</code></td>
+            <td>Atomic Execution</td>
+            <td>Executes surgery on SafeTensors / GGUF with hard-link cloning and SHA-256 signed manifests.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>FiveTechSoft Research · Open Source under MIT License · <a href="https://github.com/FiveTechSoft/weights">GitHub: FiveTechSoft/weights</a></p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,199 @@
+{
+  "evidence": {
+    "run_id": 47310734828,
+    "job_id": 144965110598,
+    "head_sha": "6497e326e5987293a23c32387aa4da3eebb8b671",
+    "artifact_id": 15829616083,
+    "artifact_zip_sha256": "0badda4caed6bedd5c8de64126591b0c5f4d2831f58324b2afda01d62231aaa6",
+    "source": "JSON summary emitted by executed workflow"
+  },
+  "counts": {
+    "base": {
+      "fit": 0,
+      "unseen": 0,
+      "unknown": 0,
+      "same_rel": 10,
+      "general": 9
+    },
+    "subject_oracle": {
+      "fit": 32,
+      "unseen": 22
+    },
+    "subject_native": {
+      "fit": 19,
+      "unseen": 7,
+      "unknown": 1,
+      "same_rel": 10,
+      "general": 9
+    },
+    "prompt_end_oracle": {
+      "fit": 32,
+      "unseen": 14
+    },
+    "prompt_end_native": {
+      "fit": 31,
+      "unseen": 0,
+      "unknown": 1,
+      "same_rel": 7,
+      "general": 10
+    }
+  },
+  "relations": {
+    "base": {
+      "capital": 0,
+      "region": 0
+    },
+    "subject_oracle": {
+      "capital": 10,
+      "region": 12
+    },
+    "subject_native": {
+      "capital": 3,
+      "region": 4
+    },
+    "prompt_end_oracle": {
+      "capital": 5,
+      "region": 9
+    },
+    "prompt_end_native": {
+      "capital": 0,
+      "region": 0
+    }
+  },
+  "compiler": {
+    "subject": {
+      "verdict": "NOT_SUPPORTED",
+      "gates": {
+        "direct_ge_85": false,
+        "unseen_ge_75": false,
+        "unknown_false_le_15": true,
+        "same_rel_pres_ge_90": true,
+        "general_pres_ge_90": true,
+        "cold_reload_exact": true,
+        "unseen_margin_ge_50pp": false
+      },
+      "placebo_unseen": 0
+    },
+    "prompt_end": {
+      "verdict": "NOT_SUPPORTED",
+      "gates": {
+        "direct_ge_85": true,
+        "unseen_ge_75": false,
+        "unknown_false_le_15": true,
+        "same_rel_pres_ge_90": false,
+        "general_pres_ge_90": true,
+        "cold_reload_exact": true,
+        "unseen_margin_ge_50pp": false
+      },
+      "placebo_unseen": 0
+    }
+  },
+  "prefix_audit": {
+    "collision_groups": 4,
+    "groups": [
+      {
+        "prefix": [
+          57,
+          301,
+          947,
+          18194
+        ],
+        "query_ids": [
+          "capital_0:fit:0",
+          "capital_0:fit:1",
+          "capital_0:unseen:0",
+          "region_0:fit:0",
+          "region_0:fit:1",
+          "region_0:unseen:0"
+        ],
+        "split_counts": {
+          "fit": 4,
+          "unseen": 2
+        }
+      },
+      {
+        "prefix": [
+          51,
+          7282,
+          24202
+        ],
+        "query_ids": [
+          "capital_1:fit:0",
+          "capital_1:fit:1",
+          "capital_1:unseen:0",
+          "region_1:fit:0",
+          "region_1:fit:1",
+          "region_1:unseen:0"
+        ],
+        "split_counts": {
+          "fit": 4,
+          "unseen": 2
+        }
+      },
+      {
+        "prefix": [
+          35,
+          1692,
+          288,
+          20105
+        ],
+        "query_ids": [
+          "capital_2:fit:0",
+          "capital_2:fit:1",
+          "capital_2:unseen:0",
+          "region_2:fit:0",
+          "region_2:fit:1",
+          "region_2:unseen:0"
+        ],
+        "split_counts": {
+          "fit": 4,
+          "unseen": 2
+        }
+      },
+      {
+        "prefix": [
+          41678,
+          89,
+          402,
+          1579
+        ],
+        "query_ids": [
+          "capital_3:fit:0",
+          "capital_3:fit:1",
+          "capital_3:unseen:0",
+          "region_3:fit:0",
+          "region_3:fit:1",
+          "region_3:unseen:0"
+        ],
+        "split_counts": {
+          "fit": 4,
+          "unseen": 2
+        }
+      }
+    ]
+  },
+  "retention": {
+    "same_rel": {
+      "kept": 7,
+      "base_correct": 10
+    },
+    "general": {
+      "kept": 9,
+      "base_correct": 9
+    }
+  },
+  "gates": {
+    "base_novel": true,
+    "end_total": false,
+    "end_per_relation": false,
+    "gain": false,
+    "no_relation_loss": false,
+    "placebo_gain": false,
+    "oracle": false,
+    "unknown": true,
+    "same_rel": false,
+    "general": true
+  },
+  "behavior_certified": false,
+  "verdict": "NOT_SUPPORTED"
+}

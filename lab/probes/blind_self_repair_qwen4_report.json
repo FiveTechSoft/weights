@@ -1,0 +1,124 @@
+{
+  "protocol": "blind_weight_space_self_repair_qwen4",
+  "editor_model": "Qwen4-35B-A3B-UD-IQ2_XS (local llama.cpp)",
+  "target_model": "c:\\weights\\models\\tinyllama",
+  "clean_baseline": {
+    "qa_hits": 25,
+    "qa_total": 30,
+    "qa_acc": 0.8333,
+    "heldout_ppl": 6.367
+  },
+  "scenarios": [
+    {
+      "scenario": "A_rank4_spike_layer13",
+      "true_corrupted_layer": 13,
+      "corruption_mode": "low_rank_spike",
+      "qwen4_diagnosis": {
+        "corrupted_layer": 13,
+        "corruption_type": "low_rank_spike",
+        "repair_op": "svd_denoise",
+        "k": 4,
+        "target_frob": null,
+        "reason": "Layer 13 shows four near-identical singular values (~84.2) that spike ~20x above s5 (4.085), a classic rank-4 anomalous component injection, so removing the top 4 components restores the spectrum.",
+        "qwen4_latency_s": 35.8
+      },
+      "repair_delta_frob": 168.32,
+      "arms": {
+        "clean_base": {
+          "qa_hits": 25,
+          "qa_total": 30,
+          "qa_acc": 0.8333,
+          "heldout_ppl": 6.367
+        },
+        "corrupted": {
+          "qa_hits": 10,
+          "qa_total": 30,
+          "qa_acc": 0.3333,
+          "heldout_ppl": 17.763
+        },
+        "qwen4_repaired": {
+          "qa_hits": 25,
+          "qa_total": 30,
+          "qa_acc": 0.8333,
+          "heldout_ppl": 6.337
+        },
+        "placebo_wrong_layer": {
+          "layer": 15,
+          "qa_hits": 10,
+          "qa_total": 30,
+          "qa_acc": 0.3333,
+          "heldout_ppl": 17.185
+        },
+        "placebo_random_delta": {
+          "qa_hits": 6,
+          "qa_total": 30,
+          "qa_acc": 0.2,
+          "heldout_ppl": 85.202
+        }
+      },
+      "gates": {
+        "G1_localized_exact": true,
+        "G2_accuracy_recovery": true,
+        "G3_ppl_recovery": true,
+        "G4_beats_both_placebos": true
+      },
+      "verdict": "SUPPORTED"
+    },
+    {
+      "scenario": "B_scale8x_layer9",
+      "true_corrupted_layer": 9,
+      "corruption_mode": "scale_explosion",
+      "qwen4_diagnosis": {
+        "corrupted_layer": 9,
+        "corruption_type": "scale_explosion",
+        "repair_op": "rescale",
+        "k": null,
+        "target_frob": 58.72,
+        "reason": "Layer 9's Frobenius norm (460.05) is ~8x the neighbor median while its spectral ratios (s1/s5=1.41, s4/s5=1.06) and top-6 singular values remain proportionally uniform (~21-32), indicating a pure global scale inflation rather than a low-rank spike, so rescaling to the median neighbor norm (~58.72) restores it.",
+        "qwen4_latency_s": 57.47
+      },
+      "repair_delta_frob": 401.333,
+      "arms": {
+        "clean_base": {
+          "qa_hits": 25,
+          "qa_total": 30,
+          "qa_acc": 0.8333,
+          "heldout_ppl": 6.367
+        },
+        "corrupted": {
+          "qa_hits": 1,
+          "qa_total": 30,
+          "qa_acc": 0.0333,
+          "heldout_ppl": 94.76
+        },
+        "qwen4_repaired": {
+          "qa_hits": 25,
+          "qa_total": 30,
+          "qa_acc": 0.8333,
+          "heldout_ppl": 6.364
+        },
+        "placebo_wrong_layer": {
+          "layer": 11,
+          "qa_hits": 1,
+          "qa_total": 30,
+          "qa_acc": 0.0333,
+          "heldout_ppl": 94.303
+        },
+        "placebo_random_delta": {
+          "qa_hits": 0,
+          "qa_total": 30,
+          "qa_acc": 0.0,
+          "heldout_ppl": 656.3
+        }
+      },
+      "gates": {
+        "G1_localized_exact": true,
+        "G2_accuracy_recovery": true,
+        "G3_ppl_recovery": true,
+        "G4_beats_both_placebos": true
+      },
+      "verdict": "SUPPORTED"
+    }
+  ],
+  "all_supported": true
+}

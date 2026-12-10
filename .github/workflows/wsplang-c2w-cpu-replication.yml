@@ -1,0 +1,56 @@
+name: C2W pretrained CPU replication
+on:
+  pull_request:
+    paths:
+      - 'lab/probes/pretrained_edits/context_to_weights_c0.py'
+      - '.github/workflows/wsplang-c2w-cpu-replication.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: c2w-cpu-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replicate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install same pinned CPU dependencies as C2W smoke
+        run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6
+      - name: Numerical self-test
+        run: python -m lab.probes.pretrained_edits.context_to_weights_c0 --self-test
+      - name: Fresh pretrained A12 CPU execution
+        run: python -u -m lab.probes.pretrained_edits.context_to_weights --device cpu --out c2w-cpu-evidence/a12
+      - name: Audit fresh archive and compute C0
+        run: |
+          python -u -m lab.probes.pretrained_edits.context_to_weights_c0 --cpu-replication --a12-run c2w-cpu-evidence/a12 --output c2w-cpu-evidence/c0-report.json
+          python - <<'PY'
+          import json, statistics
+          from pathlib import Path
+          r=json.loads(Path("c2w-cpu-evidence/c0-report.json").read_text())
+          assert len(r["results"])==384 and r["verified_archives"]==80
+          for kind in ("context_total","fact_contrast"):
+              for signal in ("attention","residual"):
+                  rows=[x for x in r["results"] if x["target_kind"]==kind and x["signal"]==signal]
+                  print("C0_MEDIANS",kind,signal,{k:statistics.median(v[k] for v in rows if v[k] is not None) for k in ("cutoff_train_floor","ridge_train_error","ridge_cross_template_error","same_entity_target_error","mean_target_error","test_key_outside_train_span")})
+          PY
+      - name: Archive results including raw captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c2w-pretrained-cpu-evidence
+          path: c2w-cpu-evidence/
+          if-no-files-found: warn
+          retention-days: 30

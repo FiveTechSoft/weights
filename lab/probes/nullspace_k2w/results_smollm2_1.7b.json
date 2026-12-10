@@ -1,0 +1,404 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "dtype": "bf16",
+  "layers": [
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "base": {
+    "direct_hits": 0,
+    "direct_total": 40,
+    "direct_acc": 0.0,
+    "unseen_hits": 0,
+    "unseen_total": 20,
+    "unseen_acc": 0.0,
+    "unseen_median_rank": 110.0,
+    "unknown_false_hits": 0,
+    "unknown_total": 20,
+    "unknown_false_rate": 0.0,
+    "same_rel_hits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "same_rel_acc": 1.0,
+    "general_hits": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "general_acc": 0.8,
+    "two_hop_hits": 0,
+    "two_hop_total": 8,
+    "two_hop_median_rank": 304.0
+  },
+  "arms": {
+    "nullspace_multi_cold": {
+      "direct_hits": 40,
+      "direct_total": 40,
+      "direct_acc": 1.0,
+      "unseen_hits": 20,
+      "unseen_total": 20,
+      "unseen_acc": 1.0,
+      "unseen_median_rank": 1.0,
+      "unknown_false_hits": 0,
+      "unknown_total": 20,
+      "unknown_false_rate": 0.0,
+      "same_rel_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_rel_acc": 1.0,
+      "general_hits": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "general_acc": 0.8,
+      "two_hop_hits": 4,
+      "two_hop_total": 8,
+      "two_hop_median_rank": 4.0,
+      "same_rel_preserved": "12/12 (1.000)",
+      "general_preserved": "12/12 (1.000)",
+      "cold_reload_max_logit_diff": 0.0,
+      "diagnostics": {
+        "4": {
+          "fit_resid": 0.020490046052240262,
+          "delta_rel_norm": 0.029897804240663968,
+          "protected_drift": 0.00963236157672104
+        },
+        "5": {
+          "fit_resid": 0.05791593061839834,
+          "delta_rel_norm": 0.023691545161295773,
+          "protected_drift": 0.006956828270947874
+        },
+        "6": {
+          "fit_resid": 0.08303974465031692,
+          "delta_rel_norm": 0.028154341174594703,
+          "protected_drift": 0.007886825335931005
+        },
+        "7": {
+          "fit_resid": 0.08498974825908508,
+          "delta_rel_norm": 0.03297266335288885,
+          "protected_drift": 0.04368080777127287
+        },
+        "8": {
+          "fit_resid": 0.09078993269205743,
+          "delta_rel_norm": 0.04916661843459854,
+          "protected_drift": 0.009289071088991064
+        }
+      }
+    },
+    "ablation_single_template": {
+      "direct_hits": 40,
+      "direct_total": 40,
+      "direct_acc": 1.0,
+      "unseen_hits": 20,
+      "unseen_total": 20,
+      "unseen_acc": 1.0,
+      "unseen_median_rank": 1.0,
+      "unknown_false_hits": 0,
+      "unknown_total": 20,
+      "unknown_false_rate": 0.0,
+      "same_rel_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_rel_acc": 1.0,
+      "general_hits": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "general_acc": 0.8,
+      "two_hop_hits": 4,
+      "two_hop_total": 8,
+      "two_hop_median_rank": 3.0,
+      "same_rel_preserved": "12/12",
+      "general_preserved": "12/12",
+      "diagnostics": {
+        "4": {
+          "fit_resid": 0.04869706336313237,
+          "delta_rel_norm": 0.026094615771375135,
+          "protected_drift": 0.008321157440769758
+        },
+        "5": {
+          "fit_resid": 0.0524809369301293,
+          "delta_rel_norm": 0.01860812694913491,
+          "protected_drift": 0.005239738537252881
+        },
+        "6": {
+          "fit_resid": 0.05447339369974594,
+          "delta_rel_norm": 0.019417604956508194,
+          "protected_drift": 0.004749491636502122
+        },
+        "7": {
+          "fit_resid": 0.049749794765223225,
+          "delta_rel_norm": 0.021175196654705266,
+          "protected_drift": 0.018637978885171994
+        },
+        "8": {
+          "fit_resid": 0.04801788439805162,
+          "delta_rel_norm": 0.0313320125594887,
+          "protected_drift": 0.006508339466736503
+        }
+      }
+    },
+    "ablation_no_nullspace": {
+      "direct_hits": 40,
+      "direct_total": 40,
+      "direct_acc": 1.0,
+      "unseen_hits": 20,
+      "unseen_total": 20,
+      "unseen_acc": 1.0,
+      "unseen_median_rank": 1.0,
+      "unknown_false_hits": 3,
+      "unknown_total": 20,
+      "unknown_false_rate": 0.15,
+      "same_rel_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_rel_acc": 1.0,
+      "general_hits": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "general_acc": 0.8,
+      "two_hop_hits": 4,
+      "two_hop_total": 8,
+      "two_hop_median_rank": 4.0,
+      "same_rel_preserved": "12/12",
+      "general_preserved": "12/12",
+      "diagnostics": {
+        "4": {
+          "fit_resid": 0.02234954551586513,
+          "delta_rel_norm": 0.026527979764864127,
+          "protected_drift": 0.03263589916671894
+        },
+        "5": {
+          "fit_resid": 0.05900659767862607,
+          "delta_rel_norm": 0.022390172558646167,
+          "protected_drift": 0.020216655867596366
+        },
+        "6": {
+          "fit_resid": 0.08450832653200052,
+          "delta_rel_norm": 0.0267077185151186,
+          "protected_drift": 0.055096970883817376
+        },
+        "7": {
+          "fit_resid": 0.0850976209631156,
+          "delta_rel_norm": 0.03297665934502116,
+          "protected_drift": 0.04491068962825719
+        },
+        "8": {
+          "fit_resid": 0.09313332129209533,
+          "delta_rel_norm": 0.04679256426052247,
+          "protected_drift": 0.12383876929830503
+        }
+      }
+    },
+    "placebo_matched_norm": {
+      "direct_hits": 0,
+      "direct_total": 40,
+      "direct_acc": 0.0,
+      "unseen_hits": 0,
+      "unseen_total": 20,
+      "unseen_acc": 0.0,
+      "unseen_median_rank": 135.0,
+      "unknown_false_hits": 0,
+      "unknown_total": 20,
+      "unknown_false_rate": 0.0,
+      "same_rel_hits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_rel_acc": 1.0,
+      "general_hits": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "general_acc": 0.8,
+      "two_hop_hits": 0,
+      "two_hop_total": 8,
+      "two_hop_median_rank": 304.0,
+      "same_rel_preserved": "12/12",
+      "general_preserved": "12/12"
+    }
+  },
+  "gates": {
+    "direct_ge_90": true,
+    "unseen_ge_70": true,
+    "unseen_margin_ge_50pp": true,
+    "unknown_false_le_15": true,
+    "same_rel_pres_ge_90": true,
+    "general_pres_ge_95": true,
+    "cold_reload_exact": true
+  },
+  "verdict": "SUPPORTED",
+  "sequential_2batch": {
+    "direct_hits": 40,
+    "direct_total": 40,
+    "direct_acc": 1.0,
+    "unseen_hits": 20,
+    "unseen_total": 20,
+    "unseen_acc": 1.0,
+    "unseen_median_rank": 1.0,
+    "unknown_false_hits": 0,
+    "unknown_total": 20,
+    "unknown_false_rate": 0.0,
+    "same_rel_hits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "same_rel_acc": 1.0,
+    "general_hits": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "general_acc": 0.8,
+    "two_hop_hits": 4,
+    "two_hop_total": 8,
+    "two_hop_median_rank": 4.0,
+    "same_rel_preserved": "12/12",
+    "general_preserved": "12/12"
+  },
+  "elapsed_sec": 422.37
+}

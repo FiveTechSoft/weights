@@ -1,0 +1,66 @@
+name: WSPLang compile_memory CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/compact_memory_compile.py'
+      - 'engine/wsplang.py'
+      - 'engine/wsplang_ops.py'
+      - 'tests/test_compile_memory_dsl.py'
+      - 'lab/probes/pretrained_edits/verify_compile_memory_dsl.py'
+      - 'lab/probes/pretrained_edits/verify_compile_memory_integration.py'
+      - 'lab/probes/pretrained_edits/audit_compile_memory_portability.py'
+      - '.github/workflows/wsplang-compile-memory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '46835895928'
+          name: c2w-compact30-evidence
+          path: prior
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '46988443971'
+          name: compile-memory-40-evidence
+          path: verified
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6 ruff
+      - run: |
+          ruff check tests/test_compile_memory_dsl.py lab/probes/pretrained_edits/verify_compile_memory_dsl.py lab/probes/pretrained_edits/verify_compile_memory_integration.py
+          python -m unittest discover -s tests -p test_compile_memory_dsl.py -v
+      - run: python -u -m lab.probes.pretrained_edits.verify_compile_memory_integration --prior prior --ref verified --out compile-dsl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wsplang-compile-memory-evidence
+          path: |
+            compile-dsl/compile.wspl
+            compile-dsl/verification.json
+            compile-dsl/integration.json
+            compile-dsl/cold_report.json
+            compile-dsl/binding.json
+            compile-dsl/comparisons.json
+            compile-dsl/records.json
+            compile-dsl/direct/
+            compile-dsl/candidate/
+          if-no-files-found: warn
+          retention-days: 30

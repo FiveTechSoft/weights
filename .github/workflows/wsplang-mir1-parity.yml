@@ -1,0 +1,33 @@
+name: WSPLang MIR archive parity audit
+on:
+  pull_request:
+    paths:
+      - 'lab/probes/pretrained_edits/audit_mir1_archive.py'
+      - '.github/workflows/wsplang-mir1-parity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.4.6
+      - name: Fetch immutable draft export
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --location --retry 2 --max-time 120 -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/FiveTechSoft/weights/actions/artifacts/15448091850/zip -o mir-draft.zip
+      - name: Verify native versus WPP coordinates without a model
+        run: |
+          python lab/probes/pretrained_edits/audit_mir1_archive.py mir-draft.zip --sha256 033ec790ec606e6048a9da7fb37ec2ba9a02d4f62285bdf71f690a2aecb121af | tee parity.json
+          python -c "import json; r=json.load(open('parity.json')); assert r['coordinate_parity'] and r['forward_coordinates']==r['inverse_coordinates']==99427 and not r['behavior_remeasured']"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mir-native-wpp-parity
+          path: parity.json

@@ -1,16 +1,74 @@
-# binarios de modelos y caches (NO versionar)
+# Model binaries and caches (DO NOT version)
 *.gguf
+*.safetensors
+*.bin
 *.parquet
 *.zip
 __pycache__/
 hf_cache/
+models/
+served/
 servidos/
 logs/
 *.log
-# venv local para weightspace (adaptador)
+exp8_control/base/
+exp8_control/edited/
+*.tmp
+# Local venvs
 .venv/
-# venv de huggingface_hub (solo herramientas de descarga)
 .venv-hf/
-# manifiestos gigantes de retos (regenerables)
+.venv-mcp/
+# Sealed challenge manifests (reproducible)
+challenges/sealed/*.LOCKED
 retos/sellados/*.LOCKED
 data/ffn_down_1719.npz
+data/*.semantic_centroids.npz
+decomp/*.npz
+rig/test_responsive_harness.py
+data/rosetta_*.npz
+scratch/
+runs/test_*
+runs/ci_*
+lab/runs/decompiled/
+
+# Windows-style paths hardcoded in some tests create this literal directory on Linux/macOS
+C:\\weights/
+
+# one-off root scripts (outside review 2026-11-13: root clutter)
+/probe3.py
+
+# benchmark registry duplicates of existing per-item reports, and NanoWSP ternary work checkpoints (regenerable)
+lab/runs/bench/imported/
+lab/runs/ternary_nanowsp/work/
+
+# dist-shift suite: saved base logits (GBs, regenerable with --save-all-logits)
+data/bench/logits/
+
+# dist-shift data files are pinned by sha256 in engine/bench_suites/dist-shift.json and data/bench/README.md (URLs there); regenerable
+data/bench/*.txt
+data/bench/*.csv
+data/bench/*.bin
+data/bench/*.zip
+data/bench/*.parquet
+data/bench/*.jsonl
+
+# Sealed set / local run artifacts (never commit)
+rig/sellados/
+
+# Large regenerable run traces
+lab/runs/nanowsp3_trace.npz
+lab/runs/finetune_recall.npz
+
+# Editable install build artifacts
+weights_wsp.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+
+# WSP-Lang canonical offline smoke (programs/canonical/00_offline_smoke.wspl):
+# --run writes a reproducible session manifest and list_patches creates the
+# (empty) local patch-stack dir; neither is experiment evidence to keep.
+# Other challenges/wsplang/*.manifest.json files ARE tracked as evidence,
+# so only the smoke manifest is ignored here, not the whole directory.
+challenges/wsplang/canonical_offline_smoke.manifest.json
+lab/runs/session_patches/

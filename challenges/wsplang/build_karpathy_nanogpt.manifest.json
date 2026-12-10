@@ -1,0 +1,157 @@
+{
+  "wsplang_version": "1.0.0",
+  "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+  "programa": "build_karpathy_nanogpt",
+  "archivo": "programs/build_karpathy_nanogpt.wspl",
+  "steps_count": 3,
+  "steps": [
+    {
+      "sec": "steps",
+      "expr": "step init_architecture arch=programs/arch/nanogpt.wsparch seed=1337 out=models/nanogpt_karpathy/model.safetensors",
+      "op": "init_architecture",
+      "args": "arch=programs/arch/nanogpt.wsparch seed=1337 out=models/nanogpt_karpathy/model.safetensors"
+    },
+    {
+      "sec": "steps",
+      "expr": "step audit transformer.h.0.attn.c_proj.weight model=models/nanogpt_karpathy/model.safetensors",
+      "op": "audit",
+      "args": "transformer.h.0.attn.c_proj.weight model=models/nanogpt_karpathy/model.safetensors"
+    },
+    {
+      "sec": "steps",
+      "expr": "step spectral_audit transformer.h.0.attn.c_proj.weight q=16 model=models/nanogpt_karpathy/model.safetensors",
+      "op": "spectral_audit",
+      "args": "transformer.h.0.attn.c_proj.weight q=16 model=models/nanogpt_karpathy/model.safetensors"
+    }
+  ],
+  "plan": {
+    "wsplang_version": "1.0.0",
+    "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+    "secciones": {
+      "steps": 3
+    },
+    "pasos": [
+      {
+        "op": "init_architecture",
+        "args": "arch=programs/arch/nanogpt.wsparch seed=1337 out=models/nanogpt_karpathy/model.safetensors"
+      },
+      {
+        "op": "audit",
+        "args": "transformer.h.0.attn.c_proj.weight model=models/nanogpt_karpathy/model.safetensors"
+      },
+      {
+        "op": "spectral_audit",
+        "args": "transformer.h.0.attn.c_proj.weight q=16 model=models/nanogpt_karpathy/model.safetensors"
+      }
+    ],
+    "pasos_mapeo": {
+      "init_architecture": "synthesize and initialize micro-transformer architecture from scratch in weight space",
+      "audit": "audit tensor energy, norm delta, and semantic alignment",
+      "spectral_audit": "randomized SVD spectral decomposition, eigengap delta, and column leverage scores"
+    },
+    "budgets": {
+      "max_modified_weights": 11000000,
+      "target_parameter_fraction": 1.0,
+      "max_delta_norm": 100.0,
+      "allow_write": true,
+      "allow_training": false,
+      "allow_stubs": false,
+      "forbid_stubs": false,
+      "unlock_tensors": []
+    },
+    "failure_policy": "stop",
+    "mapeo": {}
+  },
+  "errors": [],
+  "validated": true,
+  "ts": "2026-12-09T12:54:11",
+  "ejecucion": [
+    {
+      "op": "init_architecture",
+      "args": "arch=programs/arch/nanogpt.wsparch seed=1337 out=models/nanogpt_karpathy/model.safetensors",
+      "status": "ok",
+      "execution_state": "executed",
+      "result": {
+        "architecture": "nanogpt",
+        "compiled_from": "programs/arch/nanogpt.wsparch",
+        "source_sha256": "ab73588ec0bbe93db411f8d18036f17d696180dbeb00990c40d4667aec6752d3",
+        "config": {
+          "vocab": 65,
+          "block": 256,
+          "layers": 6,
+          "heads": 6,
+          "d": 384,
+          "ff": 1536,
+          "dropout": 0.0,
+          "bias": true,
+          "block_size": 256,
+          "vocab_size": 65
+        },
+        "total_parameters": 10770816,
+        "output_file": "models/nanogpt_karpathy/model.safetensors",
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 1.2999
+    },
+    {
+      "op": "audit",
+      "args": "transformer.h.0.attn.c_proj.weight model=models/nanogpt_karpathy/model.safetensors",
+      "status": "ok",
+      "result": {
+        "tensor": "transformer.h.0.attn.c_proj.weight",
+        "shape": [
+          384,
+          384
+        ],
+        "total_elements": 147456,
+        "frobenius_norm": 2.217386484146118,
+        "max_magnitude": 0.028225520625710487
+      },
+      "elapsed_seconds": 0.0763
+    },
+    {
+      "op": "spectral_audit",
+      "args": "transformer.h.0.attn.c_proj.weight q=16 model=models/nanogpt_karpathy/model.safetensors",
+      "status": "ok",
+      "result": {
+        "tensor": "transformer.h.0.attn.c_proj.weight",
+        "shape": [
+          384,
+          384
+        ],
+        "rank_q": 16,
+        "top_singular_values": [
+          0.2223,
+          0.2215,
+          0.2197,
+          0.218,
+          0.2157,
+          0.213,
+          0.2126,
+          0.2118
+        ],
+        "spectral_gap_delta": 0.000751,
+        "condition_number": 1.1215,
+        "leverage_distribution": {
+          "sum": 16.000001907348633,
+          "mean": 0.0416666716337204,
+          "max": 0.11787423491477966,
+          "min": 0.010432100854814053
+        }
+      },
+      "elapsed_seconds": 1.5054
+    }
+  ],
+  "compute_summary": {
+    "total_elapsed_seconds": 2.8816,
+    "steps_total": 3,
+    "steps_executed": 3,
+    "steps_failed": 0,
+    "steps_skipped": 0,
+    "per_op_seconds": {
+      "init_architecture": 1.2999,
+      "audit": 0.0763,
+      "spectral_audit": 1.5054
+    }
+  }
+}

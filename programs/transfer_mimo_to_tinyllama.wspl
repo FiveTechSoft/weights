@@ -1,0 +1,33 @@
+# ==============================================================================
+# WSP-Lang 0.6: Cross-Model Representation Transfer (MiMo-9B -> TinyLlama-1.1B)
+# Objective: Translate Layer 14 concept vector from MiMo (4096 dims) to TinyLlama (2048 dims)
+# --check exige --model <dir> SafeTensors: programa de escritura (ver docs/wsplang_programs_check_matrix.md).
+# --check --model también exige la matriz Rosetta data/rosetta_mimo_to_tinyllama.npz
+# (ronda 20: el validador no comprobaba la clave rosetta=, así que --check --model
+# daba PASS en vacío aunque faltara; ahora FAIL nombra la rosetta). La matriz es
+# salida de rig/cross_model_transfer.py (Procrustes T 2048x4096, 2000 anclas,
+# cos medio 0.8246, informe en rig_runs/cross_model_transfer_report.json), que
+# necesita los dos modelos reales (TinyLlama en la caché HF del autor y
+# hf_cache/mimo-distill-hf): no es producible en checkout limpio y está
+# gitignoreada (data/rosetta_*.npz). El vector data/u_loop_L14.npz SÍ está
+# versionado. La transferencia se ejecutó en el checkout del autor el
+# 2026-11-04 (norma proyectada 0.6927; salida versionada
+# data/u_loop_tinyllama_L10.npz). El manifiesto guardado
+# challenges/wsplang/transfer_mimo_to_tinyllama.manifest.json sigue en 0.6.0
+# con 5 pasos (contaba las líneas de budgets, como antes de la ronda 3) y no
+# se puede regenerar hasta que exista la rosetta (solo --run lo reescribe).
+# ==============================================================================
+
+experiment transfer_mimo_to_tinyllama:
+    model: TinyLlama-1.1B-Chat-v1.0
+    objective: cross_model_vector_translation_via_orthogonal_procrustes
+
+    budgets:
+        max_modified_weights = 10000
+        target_parameter_fraction = 0.05
+        max_delta_norm = 5.0
+        allow_write = true
+
+    steps:
+        # Step 1: Project concept direction across latent spaces (4096 -> 2048) via Rosetta matrix
+        step cross_project vector=data/u_loop_L14.npz rosetta=data/rosetta_mimo_to_tinyllama.npz out=data/u_loop_tinyllama_L10.npz

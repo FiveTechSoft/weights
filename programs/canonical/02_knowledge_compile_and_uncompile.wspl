@@ -1,0 +1,17 @@
+# WSP-Lang 1.0 Canonical Program 02: Bidirectional Multi-Token Knowledge Compilation & Selective Uncompile
+# Compiles multi-token facts with cumulative null-space P_null, exports compact signed low-rank deltas + Q6_K GGUF,
+# and demonstrates selective reversible uncompilation of batch b0.
+# REQUIRES A LOCAL MODEL AT RUN TIME (not in the repo): HuggingFaceTB/SmolLM2-1.7B
+# (resolved at run time; --check does not need it). The spec file
+# lab/probes/nullspace_k2w/spec_example.json IS versioned since round 14: a minimal
+# example spec (2 fictional facts, schema in engine/nullspace_write.py), so
+# --check PASSES in a clean checkout. --run still needs the model.
+# See tests/test_wsplang_canonical.py.
+experiment canonical_knowledge_lifecycle:
+objective: compile bidirectional multi-token facts with null-space preservation and reversible batch deltas
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step compile_knowledge model="HuggingFaceTB/SmolLM2-1.7B" spec="lab/probes/nullspace_k2w/spec_example.json" out="lab/runs/canonical_k2w_out" layers="4,5,6,7,8" batch_size=10 cumulative_nullspace=true bidirectional=true margin_weight=0.25 dtype="bf16"
+    step uncompile_knowledge model="lab/runs/canonical_k2w_out/model" delta="lab/runs/canonical_k2w_out" out="lab/runs/canonical_k2w_reverted_b0" batches="b0"

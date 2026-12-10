@@ -1,0 +1,45 @@
+name: Native knowledge transport diagnostic CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/nullspace_write.py'
+      - 'lab/probes/nullspace_k2w/verify_transport_diagnostic.py'
+      - 'lab/probes/nullspace_k2w/TRANSPORT_DIAGNOSTIC_PLAN.md'
+      - '.github/workflows/knowledge-transport-diagnostic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47225545882'
+          name: native-knowledge-directional-balance
+          path: prior
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6 ruff pytest
+      - run: ruff check --select E4,E9,F lab/probes/nullspace_k2w/verify_transport_diagnostic.py engine/nullspace_write.py
+      - run: python -u -m lab.probes.nullspace_k2w.verify_transport_diagnostic --prior prior --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-knowledge-transport-diagnostic
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30

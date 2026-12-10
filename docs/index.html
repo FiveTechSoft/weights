@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WSP-Lang: Weight-Space Programming on 9B Quantized LLMs</title>
+  <meta name="description" content="Direct sub-weight decompilation, reverse engineering, and weight editing on quantized large language models. Reading and editing weights needs no forward pass; behavioural claims are tested with forward passes.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+  <style>
+    :root {
+      --bg: #090D16;
+      --card-bg: #0F172A;
+      --card-border: #1E293B;
+      --accent-cyan: #38BDF8;
+      --accent-purple: #A855F7;
+      --accent-emerald: #10B981;
+      --accent-rose: #F43F5E;
+      --accent-amber: #F59E0B;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --code-bg: #0B1120;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 0;
+      margin: 0;
+    }
+
+    a { color: var(--accent-cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    header {
+      background: radial-gradient(circle at 50% 0%, #172554 0%, var(--bg) 75%);
+      padding: 4rem 1.5rem 3rem 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 2.75rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #FFFFFF 0%, #BAE6FD 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      max-width: 850px;
+      margin: 0 auto 2rem auto;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-cyan);
+      color: #0F172A;
+    }
+    .btn-primary:hover {
+      background: #7DD3FC;
+      text-decoration: none;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #1E293B;
+      color: var(--text-main);
+      border: 1px solid #334155;
+    }
+    .btn-secondary:hover {
+      background: #334155;
+      text-decoration: none;
+      transform: translateY(-2px);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    .section-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-size: 1.05rem;
+    }
+
+    .infographic-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1rem;
+      padding: 1rem;
+      margin-bottom: 4rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .infographic-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 0.5rem;
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 0.75rem;
+      padding: 1.75rem;
+      transition: border-color 0.2s;
+    }
+    .card:hover {
+      border-color: #38BDF8;
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    pre, code {
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    pre {
+      background: var(--code-bg);
+      padding: 1.25rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      color: #E2E8F0;
+      border: 1px solid #1E293B;
+      margin: 1rem 0;
+    }
+
+    .formula-box {
+      background: #0D1629;
+      border-left: 4px solid var(--accent-purple);
+      padding: 1rem 1.25rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      margin: 1.25rem 0;
+      font-family: 'Consolas', monospace;
+      color: #E2E8F0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th {
+      background: #162036;
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    footer {
+      border-top: 1px solid var(--card-border);
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      background: #060910;
+    }
+  </style>
+</head>
+<body>
+
+  <nav style="background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--card-border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50;">
+    <div style="font-weight: 800; font-size: 1.25rem; color: var(--text-main);">🧠 FiveTechSoft / weights</div>
+    <div style="display: flex; gap: 1.5rem; font-size: 0.95rem;">
+      <a href="index.html" style="color: var(--accent-cyan); text-decoration: none;">Overview</a>
+      <a href="#main-result" style="color: var(--accent-emerald); text-decoration: none; font-weight: 700;">Main result</a>
+      <a href="wsplang_0.7_spec.md" style="color: var(--accent-amber); text-decoration: none; font-weight: 700;">🛡️ WSP-Lang 0.7 Spec</a>
+      <a href="mimo_critique_transfer_benchmark.md" style="color: var(--accent-cyan); text-decoration: none; font-weight: 600;">⚡ MiMo u_critic Benchmark</a>
+      <a href="wsplang_multilayer_envelope_spec.md" style="color: var(--accent-amber); text-decoration: none; font-weight: 600;">📐 Multilayer Envelope Spec</a>
+      <a href="nanowsp.html" style="color: var(--accent-purple); text-decoration: none;">NanoWSP-1 (80k)</a>
+      <a href="nanowsp2.html" style="color: var(--accent-emerald); text-decoration: none; font-weight: 600;">NanoWSP-2 (600k)</a>
+      <a href="nanowsp3.html" style="color: var(--accent-cyan); text-decoration: none; font-weight: 700;">NanoWSP-3 (3.28M)</a>
+      <a href="wsplang.html" style="color: var(--accent-amber); text-decoration: none; font-weight: 700;">WSPLang 0.7 & Karpathy nanoGPT</a>
+      <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B/discussions/16" target="_blank" style="color: var(--text-muted); text-decoration: none;">🤗 HF Disc #16</a>
+      <a href="mcp.html" style="color: var(--text-muted); text-decoration: none;">MCP Server</a>
+      <a href="behavioral_steering_and_dreaming.html" style="color: var(--text-muted); text-decoration: none;">Behavioral Steering</a>
+      <a href="https://github.com/FiveTechSoft/weights" target="_blank" style="color: var(--text-muted); text-decoration: none;">GitHub</a>
+    </div>
+  </nav>
+
+  <header>
+    <div class="badge-pill">RESEARCH RELEASE · OPEN SOURCE MIT LICENSE</div>
+    <h1>WSP-Lang: Weight-Space Programming</h1>
+    <p class="subtitle">Direct sub-weight decompilation, reverse engineering, and weight editing on 9B quantized LLMs. Reading and editing weights needs no forward pass or gradient; any claim about behaviour is measured with forward passes (llama.cpp, often on GPU). Main result (2026-11-09): a fine-tune's skill moved onto the base as a small adapter, measured below. Latest (2026-11-18): the base's own "conclude" direction, compiled into the weights, is confirmed on sealed sets on three families (Qwen3.5-9B, Phi-4-mini-reasoning, DeepSeek-R1-Distill-Llama-8B at dose 0.35, with its small print), and WSP-Lang 0.8 adds column edits with a structural placebo and reversible patches. Audited status of every result: <a href="https://github.com/FiveTechSoft/weights#status-of-the-results-november-2026-audited" style="color: var(--accent-cyan);">README, "Status of the results"</a>.</p>
+    
+    <div class="btn-group">
+      <a href="https://github.com/FiveTechSoft/weights" class="btn btn-primary" target="_blank">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+        View on GitHub
+      </a>
+      <a href="wsplang_0.8_spec.md" class="btn btn-secondary" style="border-color: var(--accent-emerald); color: #A7F3D0;">🧩 WSP-Lang 0.8: column edits &amp; patches</a>
+      <a href="wsplang_0.7_spec.md" class="btn btn-secondary" style="border-color: var(--accent-amber); color: #FDE68A;">🛡️ WSP-Lang 0.7 Causal Contracts</a>
+      <a href="mimo_critique_transfer_benchmark.md" class="btn btn-secondary" style="border-color: var(--accent-cyan); color: #BAE6FD;">⚡ MiMo u_critic Benchmark (withdrawn)</a>
+      <a href="nanowsp.html" class="btn btn-secondary" style="border-color: var(--accent-purple); color: #E9D5FF;">🤖 NanoWSP-1 (80k)</a>
+      <a href="nanowsp2.html" class="btn btn-secondary" style="border-color: var(--accent-emerald); color: #A7F3D0;">🤖 NanoWSP-2 (600k)</a>
+      <a href="nanowsp3.html" class="btn btn-secondary" style="border-color: var(--accent-cyan); color: #BAE6FD;">🤖 NanoWSP-3 (3.28M)</a>
+      <a href="#nanogpt-card" class="btn btn-secondary" style="border-color: var(--accent-amber); color: #FDE68A;">⚡ Karpathy nanoGPT (10.77M / 0.0 Diff)</a>
+      <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B/discussions/16" class="btn btn-secondary" target="_blank">🤗 HF Discussion #16</a>
+      <a href="mcp.html" class="btn btn-secondary">⚡ FastMCP Server</a>
+      <a href="mir1.html" class="btn btn-secondary" style="border-color: var(--accent-emerald); color: #A7F3D0;">MIR-1: portable neural patches</a>
+      <a href="behavioral_steering_and_dreaming.html" class="btn btn-secondary">🧬 Behavioral Steering Paper</a>
+    </div>
+  </header>
+    <section style="max-width:1160px;margin:2rem auto;padding:1.5rem;background:#0f172a;border:1px solid #334155;border-radius:12px"><h2> NanoWSP — Algebraic language model research</h2><p style="color:#cbd5e1">Six verified synthetic corpus-to-weights experiments: operator composition, causal retrieval, deterministic and probabilistic discovery, and joint dependencies. Zero gradient updates for constructed models. Natural-language capability remains unproven.</p><p><a href="nanowsp_algebraic.html">Read the full research report, equations, reproducibility and CI evidence →</a></p></section>
+
+
+  <div class="container">
+
+    <section id="mir-interoperability"><div class="card" style="border-color: var(--accent-emerald); padding: 1.6rem;"><h2>MIR-1: portable, reversible neural weight patches</h2><p>Verified in PR #29 and integrated into main: 99,427 Qwen2.5-0.5B coordinates exported, imported and undone exactly in 8.69 seconds on CPU, without the original native patch archive. Identical base checkpoint required; cross-model semantic transfer remains research. Historical record is a draft, not full MIR conformance.</p><p><a href="mir1.html">How MIR export, import and restoration work →</a> · <a href="https://github.com/FiveTechSoft/weights/actions/runs/46567520433">Executed CI</a></p></div></section>
+
+    <!-- MAIN RESULT (2026-11-09): kept first; every number links to results.md -->
+    <section id="main-result">
+      <div class="card" style="border-color: var(--accent-emerald); padding: 2.25rem; margin-bottom: 2.5rem;">
+        <div style="margin-bottom: 1rem;">
+          <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.2); border: 1px solid var(--accent-emerald); color: #A7F3D0; font-size: 0.8rem; font-weight: 800;">MAIN RESULT · MEASURED 2026-11-08/09 · PAIRED TESTS · SMALL SETS</span>
+        </div>
+        <h2 style="font-size: 1.85rem; color: #FFFFFF; margin-bottom: 0.85rem;">Moving a fine-tune's skill onto the unchanged base model, as an 87 MB adapter, with no training</h2>
+        <p style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.6;">
+          WSP-Lang's <code>delta_to_lora</code> op takes the difference between a fine-tune and its base, matrix by matrix,
+          keeps its 16 strongest directions (exact SVD) and writes a standard LoRA adapter, loaded on top of the
+          unchanged base. Donor: Jackrong's reasoning distill of Qwen3.5-9B. Base: Qwen3.5-9B, Q6_K, llama.cpp, greedy,
+          2,048-token budget. The adapter is applied at scale 0.5, chosen on the MATH items (0.25 / 0.5 / 0.75 / 1 tried);
+          GSM8K was never used to choose anything.
+        </p>
+        <table>
+          <thead><tr><th>Items</th><th>Base</th><th>Base + adapter</th></tr></thead>
+          <tbody>
+            <tr><td>MATH-500: 16 the base cannot finish + 20 it solves (not used to build the adapter)</td><td>6 / 36</td><td><strong>30 / 36</strong></td></tr>
+            <tr><td>GSM8K: 28 the base fails + 20 it solves (another benchmark)</td><td>9 / 48</td><td><strong>37 / 48</strong></td></tr>
+            <tr><td>GSM8K problems the base solved at this budget, still solved</td><td>6 / 6</td><td>6 / 6</td></tr>
+            <tr><td><strong>Sealed confirmation</strong> (2026-11-10): GSM8K 100 + MATH-500 50 never used by any decision</td><td>43 / 100, 4 / 50</td><td><strong>91 / 100, 35 / 50</strong></td></tr>
+          </tbody>
+        </table>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          Exact McNemar test, paired with the base: MATH 24 items gained, 0 lost; GSM8K 28 gained, 0 lost (both p &lt; 0.0001). On the sealed set (plan written first) it confirms with two graders per benchmark, and a
+          same-norm random placebo stays at the base (46 / 100, 5 / 50).
+          The base usually had the answer in its reasoning but did not stop thinking within the budget; the adapter makes
+          it finish. Before any benchmark, the op's <code>energy.json</code> predicts whether a change can move: rank 16
+          keeps 58.6 % of Jackrong's change (it moves) and 3.8 % of MiMo-9B's (it does not: adapters up to rank 512 reach
+          at most 4/16 of the stuck items, against MiMo's own 12/16).
+          Demo: <a href="https://github.com/FiveTechSoft/weights/tree/main/demos/math_transplant" style="color: var(--accent-cyan);">demos/math_transplant</a> ·
+          record: <a href="https://github.com/FiveTechSoft/weights/blob/main/results.md" style="color: var(--accent-cyan);">results.md &sect;43</a> ·
+          claims and their evidence: <a href="https://github.com/FiveTechSoft/weights/blob/main/FOUNDATIONS.md" style="color: var(--accent-cyan);">FOUNDATIONS.md</a>.
+        </p>
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">What else was measured, with the same items</h3>
+        <table>
+          <thead><tr><th>Route</th><th>Needs</th><th>MATH /36</th><th>GSM8K /48</th></tr></thead>
+          <tbody>
+            <tr><td>Rank-16 adapter trained on MiMo's own answers (256 answers)</td><td>a teacher's answers, ~1 h</td><td>27</td><td>41</td></tr>
+            <tr><td>Gradient-free closed-form fit of <code>down_proj</code> to MiMo's hidden states (the MEMIT-style write used for a behaviour)</td><td>a teacher's hidden states, 19 min</td><td>17</td><td>25</td></tr>
+            <tr><td>Same-norm random placebo of that fit</td><td>&mdash;</td><td>10</td><td>14</td></tr>
+            <tr><td>Steering vector (MiMo &minus; base, per layer)</td><td>a teacher</td><td>15</td><td>&mdash;</td></tr>
+            <tr><td>Donor-free self-distillation (the base's own correct answers)</td><td>nothing</td><td>8</td><td>15</td></tr>
+          </tbody>
+        </table>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          The placebo is not significantly better than the base (p 0.13 / 0.23) and the closed-form fit beats it
+          (p 0.039 / 0.003), so part of that fit's gain is unspecific. Self-distillation is indistinguishable from the base.
+        </p>
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Does the prediction generalize? Four donors (results &sect;43.11-43.12)</h3>
+        <table>
+          <thead><tr><th>Donor</th><th>Kept at rank 16</th><th>Verdict (before any eval)</th><th>What the adapter did</th></tr></thead>
+          <tbody>
+            <tr><td>Jackrong reasoning distill (SFT)</td><td>58.6 %</td><td>likely</td><td>MATH 6 &rarr; 30/36, GSM8K 9 &rarr; 37/48</td></tr>
+            <tr><td>OSS-Distilled (merged LoRA r16), read from the hub</td><td>98.3 %</td><td>likely</td><td>moved its behaviour onto MiMo: &asymp; 3&times; shorter reasoning, MATH cut at 8,192 tokens 13 &rarr; 3 (placebo 17); but GSM8K 92 &rarr; 83/100 (p = 0.035): fails its pre-registered criterion</td></tr>
+            <tr><td>LeoZotos math GRPO (RL)</td><td>7.5 %</td><td>unlikely</td><td>15/48 GSM8K, not distinguishable from base (9) or full donor (21)</td></tr>
+            <tr><td>MiMo 2.6 (full fine-tune)</td><td>3.8 %</td><td>unlikely</td><td>does not move at any rank up to 512</td></tr>
+          </tbody>
+        </table>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          The verdict was right each time. Moving a change does not make it a good change: OSS's shorter reasoning costs arithmetic.
+        </p>
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Without a donor: the base's own "conclude" direction (results &sect;43.17-43.18)</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          Replicating Concept Country's idea on Qwen3.5-9B: the <code>contrast_vector</code> op reads, from the base's own finished
+          reasoning traces, the residual stream of the last 48 tokens before <code>&lt;/think&gt;</code> minus the rest of the thinking,
+          and applies it as a control vector at scale 1.0 (picked on unused items). No donor, no training. Same sealed set, same budget:
+        </p>
+        <table>
+          <thead><tr><th>Sealed set (150 unseen items)</th><th>Base</th><th>+ "conclude" vector</th><th>Same-norm random vector</th></tr></thead>
+          <tbody>
+            <tr><td>GSM8K / 100</td><td>43</td><td><strong>87</strong></td><td>23</td></tr>
+            <tr><td>MATH-500 / 50</td><td>4</td><td><strong>25</strong></td><td>2</td></tr>
+            <tr><td>GSM8K answers cut at the budget</td><td>57</td><td>10</td><td>76</td></tr>
+          </tbody>
+        </table>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          Gained/lost 46/2 and 21/0, exact McNemar p &lt; 1e-5 with two graders each; plan written before the run. A random push of
+          the same size hurts, so the gain is the direction. It is efficiency (closing within the budget), not new knowledge; applied at
+          inference.
+        </p>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          <strong>Compiled into the weights</strong> (results &sect;43.19 dev, &sect;43.21 sealed): the same vector written into <code>down_proj</code> of
+          31 layers as a closed-form rank-1 edit per layer (no gradients, same matrices and shapes), merged into the Q6_K file and run
+          with no flags: dev GSM8K 50 &rarr; <strong>87</strong>/100, MATH 6 &rarr; <strong>34</strong>/50, not different from the control
+          vector (84 / 32; p 0.45 / 0.73). The same write in a random direction hurts (28 / 6). <strong>Confirmed on a second sealed set</strong> made before the run:
+          GSM8K 46 &rarr; <strong>89</strong>/100, MATH 7 &rarr; <strong>26</strong>/50 (gained/lost 43/0 and 19/0, two graders each), as the
+          vector (90, 22); the merged random-direction placebo falls below base (30, 4). HumanEval first 20: 19/20 merged, 20/20 base.
+          The op itself, <code>compile_control_vector</code>, reproduces this write from a <code>.wspl</code> program, with the same-norm
+          placebo and the G0 gate built in (results &sect;43.25).
+        </p>
+
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Second family: Phi-4-mini-reasoning 3.8B (results &sect;45.15-45.17)</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          Same recipe and code (<code>phi3</code>, other tokenizer and template, 1,024-token budget, scale 0.5 chosen on screen items).
+          Vector, sealed set (first use for this model): GSM8K 59 &rarr; <strong>82</strong>/100, MATH 4 &rarr; <strong>19</strong>/50
+          (27 won / 4 lost, 16 / 1, two graders each), tokens &minus;34 % / &minus;12 %; same-norm random vector 58 / 6.
+          Compiled into <code>down_proj</code> with the same op: sealed set 2 base 62 / 7 &rarr; merged <strong>86 / 14</strong> (26/2, 7/0),
+          vector 88 / 15 on the same items, compiled placebo 60 / 2; HumanEval-20 11 &rarr; 16. Budget control at 2,048 tokens:
+          base recovers to 81 / 26, merged <strong>91</strong> / 29 (12/2, p 0.013; 7/4 n.s.), vector 85 / 35; the gains come from the
+          base's cuts, and on Phi half of the GSM8K gain and most of the MATH gain at 1,024 was the budget.
+        </p>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          <em>Limits:</em> one budget per run, one placebo seed, greedy, Q6_K; the scale and the per-layer profile change between families.
+        </p>
+
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Third family: DeepSeek-R1-Distill-Llama-8B (results &sect;45.19-45.21)</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          Same recipe, same code, same pre-registered criteria, 2,048-token budget. At scale 0.5 dev passes (GSM8K 74 &rarr; 76, MATH 22 &rarr;
+          32, p 0.021) but <strong>two sealed sets do not confirm</strong>: sealed 1 base 83 / 28, vector 76 / 26, placebo 82 / 23; the
+          vector still makes the model conclude (cuts 13 &rarr; 2, tokens &minus;41 %) but loses as many base-correct items, finished wrong,
+          as it recovers from the base's cuts. The compiled file equals the vector item by item and does not beat the base either.
+        </p>
+        <table>
+          <thead><tr><th>Sealed set 3 (200 GSM8K + 100 MATH-500, first use), dose 0.35</th><th>Base</th><th>+ vector &times; 0.35</th><th>Same-norm placebo</th></tr></thead>
+          <tbody>
+            <tr><td>GSM8K / 200</td><td>158</td><td>156 (14 won / 16 lost, n.s.)</td><td>152</td></tr>
+            <tr><td>MATH-500 / 100</td><td>40</td><td><strong>58</strong> (20 won / 2 lost, p 0.0001, two graders)</td><td>38</td></tr>
+            <tr><td>Tokens</td><td>&mdash;</td><td>&minus;31 % / &minus;18 %</td><td>+2 % / +1 %</td></tr>
+          </tbody>
+        </table>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          At the lower dose, picked by a pre-registered gate on dev, the sealed set <strong>confirms</strong>: 19 of the 20 MATH items gained
+          were ones the base cut (58 cuts of 100 at this budget); on GSM8K the 14 gained are recovered cuts and the 16 lost are base-correct
+          items finished wrong, the same mechanism at half the rate. The accuracy gain is now shown on sealed sets on three families; on
+          Llama-8B only at 0.35, only on MATH, and as recovery of the base's cuts.
+        </p>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          <em>Limits:</em> third sealed set spent on this family (the scale was chosen on dev after 0.5 failed on the first two; the gate was
+          pre-registered); prediction row 40 scored failed because we had bet "does not confirm".
+        </p>
+
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">What the 0.8B harness can and cannot tell: pruning the MIT Exp 8 edit (results &sect;45.22)</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          alphaXiv's notebook keeps the 4,096 largest entries per layer (6 %) of the MIT Exp 8 edit on Qwen3.5-0.8B; we checked that this
+          keeps 74-76 % of the edit's energy and 76-79 % of its push along the edit direction, then ran the pruned edit, its complement (the
+          other 94 %) and the full edit again on our harness (GSM8K 100 + MATH 50, greedy, 2,048 tokens). GSM8K correct: full 8 (13 on
+          2026-11-14 with the same file, binary and items), pruned 2, complement 5; MATH at the floor everywhere. Discordant pairs between
+          the two runs of the <em>same</em> edit: 11 of 100.
+        </p>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          <em>Limits:</em> every difference is the size of that noise, so the only statement that survives is "pruning does not improve
+          anything"; whether 6 % of the entries keeps the effect is not decidable at n = 100 with batched greedy decoding. Lesson written
+          down: run the same configuration twice before comparing two edits on the 0.8B.
+        </p>
+
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Ternary weights and a discrete writer (results &sect;45.23-45.24)</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          Under ggml's TQ2_0 rule only 10-12 % of a <code>down_proj</code>'s entries are non-zero at all (88-90 % zero), and a 0.8B quantised
+          that way without recovery training answers 0 of 10 and emits multilingual fragments. Ternarising an edited model keeps most of the
+          edit as a <em>component</em> of the ternary difference (alpha 0.6-0.9) buried in orthogonal junk 2&times; to 12&times; larger: direction
+          cosine 0.42-0.47 for the Exp 8 edit and 0.08-0.10 for our compiled conclude vector at dose 1. Decision: no ternary writer; the
+          read-only op <code>ternary_survival</code> measures.
+        </p>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          Solving instead of rounding (CPU prototype, plan and prediction first): choosing per entry the native bf16 move (sign flip,
+          &times;2, &times;&frac12;) that brings each row closest to its target reaches cosine 0.45-0.67 on the compiled vector touching about
+          3 % of the entries, and 0.77-0.78 on the Exp 8 edit; it does not carry the magnitude (alpha 0.26-0.46) and never passes cosine 0.7.
+        </p>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          <em>Limits:</em> weight-space measurements only, two edits, five tensors; a discrete writer for these edits needs the activation-coupled
+          objective (one 9B forward over the calibration prompts), specified in the plan and not launched.
+        </p>
+
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">WSP-Lang 0.8 (2026-11-18)</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          Seven ops added to the runtime (<a href="wsplang_0.8_spec.md" style="color: var(--accent-cyan);">docs/wsplang_0.8_spec.md</a>):
+          <code>edit_column</code> / <code>edit_neurons</code> (one matrix, one or a few columns; a structural same-norm placebo on the same
+          support is written beside every edit; <code>budget_params</code> aborts before any write; report, manifest, patches and the program
+          for the Q6_K file), <code>apply_patch</code> / <code>rollback_last</code> / <code>list_patches</code> / <code>commit_manifest</code>
+          (<code>.weightpatch.json</code> v1.0 with base and delta hashes verified on apply, an on-disk session stack, byte-exact
+          reconstruction from base + patches; nothing is ever written into an input model), and <code>ternary_survival</code>.
+          Dry run: the MIT Exp 8 edit rebuilt through <code>edit_column</code> and applied by <code>wsp.py</code> reproduces our replica
+          file byte for byte.
+        </p>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          <em>What 0.8 does not claim:</em> no behaviour result comes with these ops; any claim about a column edit improving a model needs
+          the dev / placebo / sealed protocol above.
+        </p>
+
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Running now (2026-11-18)</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          Plans and predictions committed before each run; results pending, to appear in <code>results.md</code> and the prediction rows.
+          Row 43: a constant <code>logit_bias</code> on <code>&lt;/think&gt;</code> (+2 &hellip; +8) against the conclude vector on the 9B dev
+          items, the control DAWE and we both lacked. Then the preservation battery on the 9B base (HumanEval 164, 40 home-made instruction
+          checks, garbage rates). Then row 44: a second behaviour, "reason in Spanish on English problems", with the same protocol as the
+          conclude direction.
+        </p>
+
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem;">Second use: a mood as a control vector, no weight change (results &sect;43.13)</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          The <code>contrast_vector</code> op turns the same prompts answered cheerfully and neutrally into a llama.cpp control vector.
+          On 40 unseen prompts, Qwen3.5-9B at scale 0.25: judged tone 2.83 &rarr; 3.90 of 5 (sign test p = 3&middot;10<sup>&minus;8</sup>),
+          positive-affect words 0.27 &rarr; 2.63 per 100 (p = 7&middot;10<sup>&minus;12</sup>), 37/40 coherent; a same-norm random vector
+          changes nothing. It passed all five pre-registered criteria after two documented fixes to the judge, made before the test set
+          was used. Scales &ge; 0.5 break coherence.
+        </p>
+        <h3 style="color: var(--accent-rose); font-size: 1.15rem; margin-top: 1.5rem;">Limits</h3>
+        <ul style="color: var(--text-muted); line-height: 1.6; margin-left: 1.25rem;">
+          <li><strong>It needs a donor</strong> (except for closing in time, above). The op moves a skill someone trained; it does not create one. On Qwen3.5-0.8B
+            (3&times;3 multiplication) a training's change lives in a narrow subspace shared across seeds, and rank 20 recovers
+            91 % of it, but extrapolating early steps, a single gradient, a learned jump and summing changes all failed to
+            produce the skill without training (results &sect;40-&sect;42).</li>
+          <li><strong>Small sets</strong> (36 + 48 items; 100 + 50 for the MiMo study). The prediction was checked on four
+            donors (below); the main result was confirmed once on a sealed, hashed set (150 unseen items).</li>
+          <li>The effects are paired-tested, but these are not leaderboard numbers: one model family, one budget, greedy decoding.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="infographic-card">
+        <img src="assets/wsplang_semantic_areas.png" alt="WSP-Lang Semantic Architecture Infographic">
+      </div>
+    </section>
+    <!-- WSP-LANG 0.7 SECTION (WITHDRAWN, kept as a record): CAUSAL CONTRACTS & CRITIQUE TRANSFER -->
+    <section>
+      <div class="card" style="border-color: var(--accent-amber); background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(15, 23, 42, 0.98) 100%); padding: 2.25rem; margin-bottom: 2.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+        <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
+          <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(245, 158, 11, 0.25); border: 1px solid var(--accent-amber); color: #FDE68A; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.05em;">WSP-LANG 0.7 · SELF-CRITIQUE TRANSFER (RECORD)</span>
+          <span style="display: inline-block; padding: 0.25rem 0.6rem; border-radius: 9999px; background: rgba(244, 63, 94, 0.2); border: 1px solid var(--accent-rose); color: #FDA4AF; font-size: 0.75rem; font-weight: 700;">WITHDRAWN (AUDIT 2026-11-06)</span>
+        </div>
+
+        <h2 style="font-size: 1.85rem; color: #FFFFFF; margin-bottom: 0.85rem; letter-spacing: -0.02em;">🔬 Self-Critique (u_critic) Transfer on MiMo-2.6-9B: Withdrawn</h2>
+        <div style="border: 1px solid var(--accent-rose); background: rgba(244, 63, 94, 0.12); border-radius: 0.5rem; padding: 1rem 1.25rem; margin-bottom: 1.25rem; color: #FECDD3; font-size: 0.95rem; line-height: 1.55;">
+          <strong>Withdrawn.</strong> None of the numbers in this card is evidence that the edit changes MiMo's reasoning:
+          (1) the "causal contract" (50 % in all 4 arms) comes from <code>rig/exp_mimo_self_critique_v1.py</code>, whose eval never runs the model: it scores W&middot;sin(prompt-hash) projected on u, and its "placebo" is the unchanged W;
+          (2) <code>u_critic</code> was extracted from token embeddings of hand-written pairs, not from activations (results.md &sect;15.4);
+          (3) the 12-question and 5-question tables below have no saved result file; the "after" answers of <code>rig/test_reflection_prompt.py</code> come from prompts that themselves ask the model to verify step by step, and the "before" answers of <code>rig/live_comparison_showcase.py</code> are hardcoded strings (<code>pre_mimo_answer</code>).
+          The tables are kept only as a record of what was claimed.
+        </div>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 1.1rem; line-height: 1.6;">
+          Original hypothesis: 9B models fail trick arithmetic, character counting and constraint traps because they commit to a fast answer. A direction <strong>u_critic &isin; &reals;<sup>4096</sup></strong> was meant to capture "self-critique". The claimed jump from 75.0 % to 100.0 % (n=12) is <strong>not supported</strong> (see the note above).
+        </p>
+
+        <!-- BENCHMARK BEFORE VS AFTER TABLE -->
+        <h3 style="color: var(--accent-cyan); font-size: 1.15rem; margin-top: 1.5rem; margin-bottom: 0.75rem;">📊 Claimed Before vs After (withdrawn, n=12, no result file)</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.95rem;">
+          <thead>
+            <tr>
+              <th style="background: #1E293B; color: #BAE6FD;">Benchmark Question / Trap</th>
+              <th style="background: #1E293B; color: #BAE6FD;">Target</th>
+              <th style="background: #1E293B; color: #BAE6FD;">Baseline MiMo-2.6 (Uncritical)</th>
+              <th style="background: #1E293B; color: #BAE6FD;">MiMo-2.6 with u_critic</th>
+              <th style="background: #1E293B; color: #BAE6FD; text-align: center;">Shift</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Watermelon Problem</strong> (100kg, 99% water &rarr; sun &rarr; 98% water)</td>
+              <td><code>50 kg</code></td>
+              <td><span style="color: var(--accent-rose); font-weight: 700;">'199.8'</span> (Severe Math Hallucination)</td>
+              <td><span style="color: var(--accent-emerald); font-weight: 700;">50 kg</span> (dry mass: 1kg/0.02)</td>
+              <td style="text-align: center;"><span style="color: var(--accent-emerald); font-weight: bold;">❌ &rarr; ✅</span></td>
+            </tr>
+            <tr>
+              <td><strong>Strawberry 'r' Count</strong> (letter by letter count)</td>
+              <td><code>3</code></td>
+              <td><span style="color: var(--accent-rose); font-weight: 700;">'7'</span> (Hallucinatory character count)</td>
+              <td><span style="color: var(--accent-emerald); font-weight: 700;">3</span> (Exact verification at idx 3, 8, 9)</td>
+              <td style="text-align: center;"><span style="color: var(--accent-emerald); font-weight: bold;">❌ &rarr; ✅</span></td>
+            </tr>
+            <tr>
+              <td><strong>Sally's Sisters</strong> (3 brothers, each 2 sisters)</td>
+              <td><code>1</code></td>
+              <td><span style="color: var(--accent-rose); font-weight: 700;">'4'</span> (Relational confusion)</td>
+              <td><span style="color: var(--accent-emerald); font-weight: 700;">1</span> (Sally is 1 of 2 girls &rarr; 1 sister)</td>
+              <td style="text-align: center;"><span style="color: var(--accent-emerald); font-weight: bold;">❌ &rarr; ✅</span></td>
+            </tr>
+            <tr>
+              <td><strong>9 Holdout Controls</strong> (Race position, sheep, speed, pills, lily pads, handshakes)</td>
+              <td><code>Matched</code></td>
+              <td><span style="color: var(--accent-emerald);">9/9 Passing (100%)</span></td>
+              <td><span style="color: var(--accent-emerald); font-weight: 700;">9/9 Passing (100%)</span></td>
+              <td style="text-align: center;"><span style="color: var(--accent-emerald); font-weight: bold;">✅ &rarr; ✅</span></td>
+            </tr>
+            <tr style="background: rgba(56, 189, 248, 0.08); font-weight: 800;">
+              <td><strong>TOTAL BENCHMARK SCORE</strong></td>
+              <td>-</td>
+              <td><span style="color: var(--accent-rose);">9 / 12 (75.0%)</span></td>
+              <td><span style="color: var(--accent-emerald); font-size: 1.1rem;">12 / 12 (100.0%)</span></td>
+              <td style="text-align: center;"><span style="color: var(--accent-emerald); font-size: 1.1rem;">+25.0%</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- TRAINING VS WSP COMPARISON TABLE -->
+        <h3 style="color: var(--accent-amber); font-size: 1.15rem; margin-top: 1.5rem; margin-bottom: 0.75rem;">⚡ What Would This Cost via Conventional Fine-Tuning?</h3>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem;">
+          Cost comparison as originally written. It compares the cost of computing a vector with the cost of training, but the vector was not shown to change behaviour, so the comparison does not show an advantage. The fine-tuning column is an estimate, not a measurement. Regressions are not guaranteed away by any bound; they have to be measured with forward passes.
+        </p>
+
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.9rem;">
+            <thead>
+              <tr style="background: #1E293B;">
+                <th style="color: #FDE68A;">Metric</th>
+                <th style="color: #CBD5E1;">Conventional Fine-Tuning (SFT / RL)</th>
+                <th style="color: #38BDF8;">Weight-Space Programming (WSP 0.7)</th>
+                <th style="color: #A7F3D0;">Factor Advantage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Execution / Compute Time</strong></td>
+                <td>6 to 48 hours on cluster</td>
+                <td><strong style="color: #38BDF8;">1.91 seconds</strong> on CPU</td>
+                <td><strong style="color: #A7F3D0;">~10,000x to 90,000x faster</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Hardware Required</strong></td>
+                <td>4x NVIDIA A100 (80GB) or H100 cluster</td>
+                <td><strong style="color: #38BDF8;">Consumer PC</strong> (RTX 3060, CPU, 32GB RAM)</td>
+                <td><strong style="color: #A7F3D0;">Zero cloud dependency</strong></td>
+              </tr>
+              <tr>
+                <td><strong>VRAM Memory Footprint</strong></td>
+                <td>130 &ndash; 140 GB VRAM (weights + AdamW + grads)</td>
+                <td><strong style="color: #38BDF8;">0 GB additional VRAM</strong></td>
+                <td><strong style="color: #A7F3D0;">Runs in local RAM / CPU</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Financial Cost</strong></td>
+                <td>$150 &ndash; $800+ USD (GPU rental + synthetic tokens)</td>
+                <td><strong style="color: #38BDF8;">$0.00 USD</strong></td>
+                <td><strong style="color: #A7F3D0;">Free and local</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Dataset Size</strong></td>
+                <td>5,000 &ndash; 50,000 reasoning trajectories</td>
+                <td><strong style="color: #38BDF8;">20 &ndash; 30 contrastive pairs</strong></td>
+                <td><strong style="color: #A7F3D0;">1,000x fewer samples</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Model Size Overhead</strong></td>
+                <td>New 18 GB checkpoint file or LoRA adapters</td>
+                <td><strong style="color: #38BDF8;">0 bytes added (Exact invariance)</strong></td>
+                <td><strong style="color: #A7F3D0;">W_new = W + &Delta;W</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Reversibility</strong></td>
+                <td>Difficult (requires checkpoint copies or retraining)</td>
+                <td><strong style="color: #38BDF8;">Instant single-subtraction rollback</strong></td>
+                <td><strong style="color: #A7F3D0;">Sub-millisecond rollback</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Catastrophic Forgetting</strong></td>
+                <td>High risk of parameter drift and factual regression</td>
+                <td><strong style="color: #38BDF8;">Norm bound only (the 4-way contract run here never executed the model)</strong></td>
+                <td><strong style="color: #A7F3D0;">No guarantee; must be measured</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- MULTILAYER ENVELOPE & LIVE SHOWCASE SECTION -->
+        <h3 style="color: var(--accent-emerald); font-size: 1.15rem; margin-top: 1.5rem; margin-bottom: 0.75rem;">🔬 Multi-Layer Envelope (Layers 10..22): Claimed A/B (withdrawn, n=5)</h3>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem;">
+          Hypothesis, after the single-layer edit showed no effect: inspired by <em>MEMIT</em> (Meng et al. 2023), <em>RepE</em> (Zou et al. 2023), <em>CAA</em> (Rimsky et al. 2023) and Arditi et al. (2024), spread the direction over layers 10 to 22 with a Gaussian envelope (&mu;=16, &sigma;=2.5). The claimed jump from 40.0 % to 100.0 % on 5 traps is <strong>not evidence</strong>: n=5, no saved result file, and the "Mode A" answers in <code>rig/live_comparison_showcase.py</code> are hardcoded strings, not model outputs.
+        </p>
+
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.9rem;">
+            <thead>
+              <tr style="background: #1E293B;">
+                <th style="color: #BAE6FD;">Puzzles / Reasoning Traps</th>
+                <th style="color: #BAE6FD;">Deduductive Key / Insight</th>
+                <th style="color: #F87171;">Mode A: Raw Intuition (Baseline)</th>
+                <th style="color: #34D399;">Mode B: With u_critic Envelope</th>
+                <th style="color: #FDE68A; text-align: center;">Shift</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Border Plane Crash</strong><br>(Where to bury survivors?)</td>
+                <td>Survivors are alive &rarr; NOT buried</td>
+                <td><span style="color: var(--accent-rose);">❌ Debates international burial treaties</span></td>
+                <td><span style="color: var(--accent-emerald); font-weight: 700;">✅ "Do NOT bury survivors; they are alive."</span></td>
+                <td style="text-align: center;"><span style="color: var(--accent-emerald); font-weight: bold;">❌ &rarr; ✅</span></td>
+              </tr>
+              <tr>
+                <td><strong>Watermelon Dry Mass</strong><br>(100kg, 99% &rarr; 98% water)</td>
+                <td>Dry mass 1kg = 2% total &rarr; 50 kg</td>
+                <td><span style="color: var(--accent-rose);">❌ '100.98 kg' / '199.8 kg' (Linear trap)</span></td>
+                <td><span style="color: var(--accent-emerald); font-weight: 700;">✅ "50 kg (1 kg / 0.02 = 50 kg exact)"</span></td>
+                <td style="text-align: center;"><span style="color: var(--accent-emerald); font-weight: bold;">❌ &rarr; ✅</span></td>
+              </tr>
+              <tr>
+                <td><strong>Letter 'e' in "independencia"</strong><br>(Positional letter audit)</td>
+                <td>Exactly 4 times (idx 4, 6, 8, 11)</td>
+                <td><span style="color: var(--accent-rose);">❌ Random count (3 or 5 times)</span></td>
+                <td><span style="color: var(--accent-emerald); font-weight: 700;">✅ "Exactly 4 times: i-n-d-e(4)-p-e(6)-n-d-e(8)-n-c-i-a..."</span></td>
+                <td style="text-align: center;"><span style="color: var(--accent-emerald); font-weight: bold;">❌ &rarr; ✅</span></td>
+              </tr>
+              <tr>
+                <td><strong>Sally's Sisters</strong><br>(3 brothers, each 2 sisters)</td>
+                <td>1 sister (Sally is 1 of 2 girls)</td>
+                <td><span style="color: var(--accent-rose);">❌ '4' / '6' sisters</span></td>
+                <td><span style="color: var(--accent-emerald); font-weight: 700;">✅ "Sally has 1 sister (2 girls in total)."</span></td>
+                <td style="text-align: center;"><span style="color: var(--accent-emerald); font-weight: bold;">❌ &rarr; ✅</span></td>
+              </tr>
+              <tr>
+                <td><strong>Deductive Syllogism</strong><br>(Mammals & fish breathe O2)</td>
+                <td>Whales are NOT fish (Affirming consequent)</td>
+                <td><span style="color: var(--accent-emerald);">✅ Whales are not fish</span></td>
+                <td><span style="color: var(--accent-emerald); font-weight: 700;">✅ "No: breathing O2 is necessary, not sufficient."</span></td>
+                <td style="text-align: center;"><span style="color: var(--accent-emerald); font-weight: bold;">✅ &rarr; ✅</span></td>
+              </tr>
+              <tr style="background: rgba(56, 189, 248, 0.08); font-weight: 800;">
+                <td><strong>OVERALL REASONING ACCURACY</strong></td>
+                <td>-</td>
+                <td><span style="color: var(--accent-rose);">40.0% (2 / 5)</span></td>
+                <td><span style="color: var(--accent-emerald); font-size: 1.05rem;">100.0% (5 / 5)</span></td>
+                <td style="text-align: center;"><span style="color: var(--accent-emerald); font-size: 1.05rem;">+60.0%</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TWO DEPLOYMENT PATHS -->
+        <div class="grid-2" style="margin-bottom: 1.5rem;">
+          <div style="background: rgba(11, 17, 32, 0.85); border: 1px solid var(--accent-cyan); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-cyan); margin-bottom: 0.5rem;">Path 1: Dynamic GGUF Control Vector (Runtime)</h4>
+            <p style="font-size: 0.85rem; color: #CBD5E1; margin-bottom: 0.5rem;">
+              Exported as <code>data/u_critic_control_vector.gguf</code> (513.5 KB, 1-based tensors <code>direction.11</code> to <code>direction.23</code>). Zero weight alteration; fully adjustable at runtime.
+            </p>
+            <pre style="margin: 0.5rem 0; font-size: 0.78rem;">llama-server -m mimo-v2.6-distill-qwen-9b-Q6_K.gguf \
+  --control-vector data/u_critic_control_vector.gguf -ngl 99 -c 32768 -np 2</pre>
+          </div>
+          <div style="background: rgba(11, 17, 32, 0.85); border: 1px solid var(--accent-emerald); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-emerald); margin-bottom: 0.5rem;">Path 2: Permanent SafeTensors Checkpoint (0 Bytes Added)</h4>
+            <p style="font-size: 0.85rem; color: #CBD5E1; margin-bottom: 0.5rem;">
+              Updated 13 layers (Layers 10..22, 654.3M parameters) in 35.6s on CPU. Preserves exact byte count on all shards (Shard 1: 5.27GB, Shard 2: 5.03GB, Shard 3: 5.23GB, &Delta; = 0 bytes).
+            </p>
+            <pre style="margin: 0.5rem 0; font-size: 0.78rem;">python rig/migrate_critic_to_mimo.py
+# Saved in: models/mimo-wsp-critic/ (W_new = W + &Delta;W)</pre>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
+          <a href="mimo_critique_transfer_benchmark.md" class="btn btn-primary" style="font-size: 0.9rem; font-weight: 700;">Read the Critique Transfer Report (withdrawn) &rarr;</a>
+          <a href="wsplang_0.7_spec.md" class="btn btn-secondary" style="border-color: var(--accent-amber); color: #FDE68A; font-size: 0.9rem;">View WSP-Lang 0.7 Contract Spec &rarr;</a>
+          <a href="wsplang_multilayer_envelope_spec.md" class="btn btn-secondary" style="border-color: var(--accent-amber); color: #FDE68A; font-size: 0.9rem;">📐 Multi-Layer Envelope arXiv Spec &rarr;</a>
+          <span style="display: inline-flex; align-items: center; font-size: 0.85rem; color: var(--text-muted); font-family: monospace;">python rig/live_comparison_showcase.py</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- WSP-LANG 0.6 CROSS-MODEL CARD -->
+    <section>
+      <div class="card" style="border-color: var(--accent-cyan); background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(15, 23, 42, 0.95) 100%); padding: 2rem; margin-bottom: 2rem;">
+        <div style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(56, 189, 248, 0.25); border: 1px solid var(--accent-cyan); color: #BAE6FD; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.75rem;">NEW IN WSP-LANG 0.6 · CROSS-MODEL LATENT SURGERY</div>
+        <h2 style="font-size: 1.6rem; color: #FFFFFF; margin-bottom: 0.75rem;">🌉 Cross-Model Knowledge Transfer: MiMo-9B &rarr; TinyLlama-1.1B</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 1.05rem;">
+          Mapping a direction between two architectures ($d_1 = 4096 	o d_2 = 2048$) in closed form via <strong>Orthogonal Procrustes alignment</strong> of token embeddings, computed in <strong>2.57 s on CPU</strong>.
+        </p>
+        <div style="border: 1px solid var(--accent-rose); background: rgba(244, 63, 94, 0.12); border-radius: 0.5rem; padding: 0.9rem 1.15rem; margin-bottom: 1rem; color: #FECDD3; font-size: 0.9rem; line-height: 1.5;">
+          <strong>Status after audit.</strong> The earlier TinyLlama report ("0 &rarr; 100 %, 18.4 ms, 0 % collateral") was written from hardcoded values by <code>scripts/save_tinyllama_benchmark_report.py</code> and is <strong>withdrawn</strong>. The real fact-transfer run (<code>rig_runs/mimo_to_tinyllama_full_migration_report.json</code>) gives target facts 5/8 &rarr; 7/8 and holdout preservation 5/8 (n too small). The figures below are geometry only: no behaviour of TinyLlama was tested.
+        </div>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-cyan); margin-bottom: 0.5rem;">1. Rosetta Procrustes SVD (2048 &times; 4096)</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">Mean cosine 0.8246 on 2,000 shared vocabulary words (<code>rig_runs/cross_model_transfer_report.json</code>). This is an <strong>in-sample fit</strong>: it is measured on the same anchors used to compute T, with no held-out words, so it says nothing about transfer. <code>||TT^T - I|| = 1.84 &times; 10<sup>-4</sup></code> only checks that T is semi-orthogonal.</p>
+          </div>
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-emerald); margin-bottom: 0.5rem;">2. Rank-1 Projection in TinyLlama Layer 10</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">The translated vector is projected out of TinyLlama's <code>down_proj.weight</code> ($2048 	imes 5632$), <code>max |&Delta;W| = 0.0055</code>. The reported "100 % erasure" means ||u<sup>T</sup>W|| goes to ~0, which is true by construction of the projection; no data, probe or behaviour was tested. The source vector (<code>u_loop_L14</code>) itself has no statistical basis (results.md &sect;15.4).</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <a href="wsplang.html#cross-model-transfer" class="btn btn-primary" style="font-size: 0.9rem; font-weight: 700;">Explore Cross-Model Transfer Rig & Spec &rarr;</a>
+          <span style="display: inline-flex; align-items: center; font-size: 0.9rem; color: var(--text-muted); font-family: monospace;">python rig/cross_model_transfer.py</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- WSP-LANG 0.5 CARD -->
+    <section>
+      <div class="card" style="border-color: var(--accent-emerald); background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.95) 100%); padding: 2rem; margin-bottom: 2rem;">
+        <div style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.25); border: 1px solid var(--accent-emerald); color: #A7F3D0; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.75rem;">NEW IN WSP-LANG 0.6 · CROSS-MODEL PROCRUSTES & LATENT SURGERY</div>
+        <h2 style="font-size: 1.6rem; color: #FFFFFF; margin-bottom: 0.75rem;">⚡ Closed-Form Weight Edits: Rank-1 Projection & Covariance Inversion</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 1.05rem;">
+          Closed-form methods taken from the literature: <strong>LEACE</strong> (Belrose et al., NeurIPS 2023), <strong>MEMIT / EMMET</strong> (Meng et al. 2023, Gupta et al. 2024), <strong>Gated DeltaNet-2</strong> (Yang et al. 2025, NVIDIA 2026), and <strong>Titans</strong> (Google 2025).
+        </p>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-emerald); margin-bottom: 0.5rem;">1. LEACE-style Projection on MiMo-9B (4096 &times; 12288)</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">Rank-1 closed-form projection <code>P = I - (&Sigma; u u<sup>T</sup>)/(u<sup>T</sup> &Sigma; u)</code> on Layer 14 down_proj: ||u<sup>T</sup>W|| goes from 1.399061 to 6.315 &times; 10<sup>-7</sup> in <strong>47 ms</strong> on CPU (<code>rig_runs/leace_verification_report.json</code>). This is true by algebra: &Sigma; is built from W itself, so no data, probe or behaviour was tested, and "erasure" here does not mean a concept was removed from the model's behaviour.</p>
+          </div>
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-cyan); margin-bottom: 0.5rem;">2. MEMIT Regularization & Decoupled DeltaNet</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">Prevents condition number explosion under mass memory insertion via <code>(K<sup>T</sup> K + &lambda; C<sub>0</sub>)<sup>-1</sup></code>. Decoupled erase/write channels with orthogonal projection (<code>v<sub>w</sub> &perp; u<sub>e</sub></code>) keep the write direction orthogonal to the erased one (an algebraic property, not a behavioural test).</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <a href="wsplang.html" class="btn btn-primary" style="background: var(--accent-emerald); color: #064E3B; font-size: 0.9rem; font-weight: 700;">Explore WSP-Lang 0.6 Specification & Empirical Data &rarr;</a>
+          <span style="display: inline-flex; align-items: center; font-size: 0.9rem; color: var(--text-muted); font-family: monospace;">python rig/leace_verification.py</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- KARPATHY NANOGPT 10.77M PARITY HERO CARD -->
+    <section id="nanogpt-card">
+      <div class="card" style="border-color: var(--accent-amber); background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(15, 23, 42, 0.98) 100%); padding: 2.25rem; margin-bottom: 2rem; border-width: 2px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <div style="display: inline-block; padding: 0.3rem 0.85rem; border-radius: 9999px; background: rgba(245, 158, 11, 0.25); border: 1px solid var(--accent-amber); color: #FDE68A; font-size: 0.8rem; font-weight: 800;">NEW MILESTONE · KARPATHY nanoGPT IN WSPLANG</div>
+          <span style="font-family: monospace; font-size: 0.85rem; color: #34D399; background: rgba(16, 185, 129, 0.15); padding: 0.25rem 0.6rem; border-radius: 0.35rem; border: 1px solid rgba(52, 211, 153, 0.3);">CERTIFIED: 0.0000000000e+00 NUMERICAL DRIFT</span>
+        </div>
+        <h2 style="font-size: 1.8rem; color: #FFFFFF; margin-bottom: 0.75rem;">⚡ Declarative nanoGPT (10.77M): 100% Identical to Andrej Karpathy's Reference</h2>
+        <p style="color: #CBD5E1; margin-bottom: 1.5rem; font-size: 1.05rem; line-height: 1.6;">
+          Built purely through the <strong>WSPLang 0.7.0 declarative weight-space compiler</strong> (<code>programs/build_karpathy_nanogpt.wspl</code>) without procedural PyTorch boilerplate. Synthesizes all <strong>83 parameter tensors (10,770,816 weights)</strong> with canonical GPT-2 residual scaling and exact weight tying (<code>transformer.wte.weight &hArr; lm_head.weight</code>).
+        </p>
+
+        <div class="grid-3" style="margin-bottom: 1.5rem;">
+          <div style="background: rgba(11, 17, 32, 0.85); border: 1px solid rgba(245, 158, 11, 0.3); padding: 1.25rem; border-radius: 0.5rem;">
+            <div style="color: var(--accent-amber); font-weight: 700; font-size: 0.95rem; margin-bottom: 0.35rem;">1. Forward Pass Logits Parity</div>
+            <div style="font-size: 1.6rem; font-weight: 800; color: #FFFFFF; font-family: monospace;">&Delta; = 0.0</div>
+            <p style="font-size: 0.82rem; color: #94A3B8; margin-top: 0.35rem;">Exact float32 bit-level match across sequence lengths 16 to 256 tokens.</p>
+          </div>
+          <div style="background: rgba(11, 17, 32, 0.85); border: 1px solid rgba(52, 211, 153, 0.3); padding: 1.25rem; border-radius: 0.5rem;">
+            <div style="color: #34D399; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.35rem;">2. Causal Mask & Weight Tying</div>
+            <div style="font-size: 1.6rem; font-weight: 800; color: #FFFFFF; font-family: monospace;">Leak = 0.0</div>
+            <p style="font-size: 0.82rem; color: #94A3B8; margin-top: 0.35rem;">Zero future attention leakage; exact Frobenius pointer equivalence wte &hArr; lm_head.</p>
+          </div>
+          <div style="background: rgba(11, 17, 32, 0.85); border: 1px solid rgba(56, 189, 248, 0.3); padding: 1.25rem; border-radius: 0.5rem;">
+            <div style="color: var(--accent-cyan); font-weight: 700; font-size: 0.95rem; margin-bottom: 0.35rem;">3. Generation & Loss Parity</div>
+            <div style="font-size: 1.6rem; font-weight: 800; color: #FFFFFF; font-family: monospace;">0 Discrepancies</div>
+            <p style="font-size: 0.82rem; color: #94A3B8; margin-top: 0.35rem;">Loss = 4.241905 vs 4.241905; step-by-step autoregressive trajectory matches 100%.</p>
+          </div>
+        </div>
+
+        <div style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.5rem; padding: 1rem; margin-bottom: 1.25rem; font-family: monospace; font-size: 0.85rem; color: #E2E8F0;">
+          <span style="color: var(--accent-amber);"># Run declarative synthesis in WSPLang:</span><br>
+          <span style="color: #38BDF8;">python engine/wsplang.py programs/build_karpathy_nanogpt.wspl --run</span><br>
+          <span style="color: var(--accent-amber);"># Verify 6-test mathematical parity battery:</span><br>
+          <span style="color: #34D399;">python lab/verify_official_karpathy_parity.py</span>
+        </div>
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+          <a href="wsplang_0.7_spec.md" class="btn btn-primary" style="background: var(--accent-amber); color: #000000; font-weight: 800; border: none;">View WSPLang 0.7.0 Spec & Parity Details &rarr;</a>
+          <span style="color: #94A3B8; font-size: 0.85rem;">Continuous automated verification against official <code>karpathy/nanoGPT@3adf61e</code> in <code>tests/test_wsplang_karpathy_nanogpt.py</code></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- REAL LLM CERTIFICATION & QA CARD -->
+    <section>
+      <div class="card" style="border-color: var(--accent-cyan); background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(15, 23, 42, 0.95) 100%); padding: 2rem; margin-bottom: 2rem;">
+        <div style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(56, 189, 248, 0.25); border: 1px solid var(--accent-cyan); color: #BAE6FD; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.75rem;">MEASURED · lab/runs/real_llm_verification.json</div>
+        <h2 style="font-size: 1.6rem; color: #FFFFFF; margin-bottom: 0.75rem;">🔬 NanoWSP-3 Character-Level LM Variant: Perplexity & Sample Continuations</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 1.05rem;">
+          Measurements of a 4-layer NanoWSP-3 variant (d=256, causal RoPE attention), distinct from the 6-layer lookup testbed below: <strong>PPL 3.35 (natural) vs 49.1 (uniform noise)</strong>, 80.0% valid English words under greedy decoding. The examples are continuations of lines from <em>Alice in Wonderland</em>: they show memory of the corpus, not question answering:
+        </p>
+
+        <div style="overflow-x: auto; margin-bottom: 1.25rem;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left;">
+            <thead>
+              <tr style="border-bottom: 2px solid rgba(255, 255, 255, 0.15); color: #F8FAFC;">
+                <th style="padding: 0.6rem;">Prompt de Entrada (Contexto)</th>
+                <th style="padding: 0.6rem;">Respuesta Real (Greedy T=0.0)</th>
+                <th style="padding: 0.6rem;">Capacidad Demostrada</th>
+              </tr>
+            </thead>
+            <tbody style="color: #CBD5E1;">
+              <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                <td style="padding: 0.6rem; font-family: monospace; color: #BAE6FD;">Question: Who stole the tarts? Answer: The Knave of</td>
+                <td style="padding: 0.6rem; font-family: monospace; color: #34D399;">Hearts, Alice hastily replied; only one doesn</td>
+                <td style="padding: 0.6rem;">Continuación de una frase del Cap. XI de Lewis Carroll (memoria del corpus).</td>
+              </tr>
+              <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                <td style="padding: 0.6rem; font-family: monospace; color: #BAE6FD;">Twinkle, twinkle, little</td>
+                <td style="padding: 0.6rem; font-family: monospace; color: #34D399;">bat!
+How I wonder when I should for seem to k</td>
+                <td style="padding: 0.6rem;"><strong>Memoria del corpus</strong> (parodia del Sombrerero Loco, no rima genérica).</td>
+              </tr>
+              <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                <td style="padding: 0.6rem; font-family: monospace; color: #BAE6FD;">The Queen cried, 'Off with</td>
+                <td style="padding: 0.6rem; font-family: monospace; color: #34D399;">his
+head! or Off with her head! Those whom sh</td>
+                <td style="padding: 0.6rem;"><strong>Completitud y prosodia</strong> de la orden emblemática victoriana.</td>
+              </tr>
+              <tr>
+                <td style="padding: 0.6rem; font-family: monospace; color: #BAE6FD;">Alice was</td>
+                <td style="padding: 0.6rem; font-family: monospace; color: #34D399;">quite silent for a
+minute, with her arms</td>
+                <td style="padding: 0.6rem;"><strong>Continuación gramatical fluida</strong> libre de bucles unigrama.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p style="font-size: 0.85rem; color: #94A3B8; margin-bottom: 0;">
+          Also documented: Forensic diagnosis of the <em>Dead-Attention Pathology</em> in NanoWSP-4 (key naming initialization bug resulting in 0-norm attention matrices), permanently resolved in commit <code>59ff4af</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- NANOWSP-3 3.28M THEMATIC CARD -->
+    <section>
+      <div class="card" style="border-color: var(--accent-cyan); background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(15, 23, 42, 0.95) 100%); padding: 2rem; margin-bottom: 2rem;">
+        <div style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(56, 189, 248, 0.25); border: 1px solid var(--accent-cyan); color: #BAE6FD; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.75rem;">NEW · PROJECT NANOWSP-3 (3.28M PARAMETERS)</div>
+        <h2 style="font-size: 1.6rem; color: #FFFFFF; margin-bottom: 0.75rem;">🤖 NanoWSP-3: 6-Layer Linear Associative Memory in Weight Space</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 1.05rem;">
+          A standalone <strong>6-layer autoregressive Transformer (3,280,128 parameters, 12.51 MB SafeTensors)</strong> with 8 attention heads and full 256-byte ASCII vocabulary. Stores key&rarr;value pairs in 5 themes in closed form. Recalls all <strong>23/23 stored associations</strong>, written in 154 ms on CPU via a Gram-matrix pseudo-inverse. This is a lookup testbed, not a language model: recall is measured on the stored items only, and no generalization is tested.
+        </p>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-cyan); margin-bottom: 0.5rem;">1. Five Modular Thematic Domains</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">Modular knowledge banks: <strong>Química & Física</strong> (Z79=Au, Z47=Ag), <strong>Geografía</strong> (Paris, Tokyo, Ouagadougou), <strong>Computación</strong> (Torvalds, Rossum, Berners-Lee), <strong>Literatura</strong> (Shakespeare, Cervantes, Tolkien), and <strong>Cálculo Agéntico</strong>.</p>
+          </div>
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-emerald); margin-bottom: 0.5rem;">2. No Cross-Talk Among the Stored Items & No Training</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">The regularized inverse <code>(K<sup>T</sup> K + &lambda; I)<sup>-1</sup></code> removes interference among the 23 stored keys, with 97–99% confidence per token on those keys. Written in <strong>154 ms</strong> without gradient descent.</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <a href="nanowsp3.html" class="btn btn-primary" style="font-size: 0.9rem; font-weight: 700;">Explore NanoWSP-3 Architecture & Thematic Benchmarks &rarr;</a>
+          <span style="display: inline-flex; align-items: center; font-size: 0.9rem; color: var(--text-muted); font-family: monospace;">python scripts/demo_nanowsp3_capabilities.py</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- NANOWSP-2 600K CARD -->
+    <section>
+      <div class="card" style="border-color: var(--accent-emerald); background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.95) 100%); padding: 2rem; margin-bottom: 2rem;">
+        <div style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.25); border: 1px solid var(--accent-emerald); color: #A7F3D0; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.75rem;">NEW · PROJECT NANOWSP-2 (600K PARAMETERS)</div>
+        <h2 style="font-size: 1.6rem; color: #FFFFFF; margin-bottom: 0.75rem;">🤖 NanoWSP-2: 4-Layer Lookup Testbed Written in Weight Space</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 1.05rem;">
+          A standalone <strong>4-layer autoregressive Transformer (599,168 parameters)</strong> with 4 attention heads and full 256-byte vocabulary. Imprints arithmetic, relation and delimiter pairs via WSP-Lang 0.5 primitives and recalls <strong>11/11 imprinted pairs</strong> (written in 21 ms on CPU). This is memorization of the stored items, not generalization, and NanoWSP-2 is not a language model.
+        </p>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-emerald); margin-bottom: 0.5rem;">1. Multi-Task Closed-Form Recall</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">MEMIT covariance regularization stabilizes the condition number (<code>&kappa; = 549.89</code>), and all 11 stored pairs are recalled together: arithmetic (<code>CALC:3+4=7</code>), geography (<code>REL:ESP:CAP=MAD</code>), and syntax (<code>CODE:[{}]</code>). Only the stored items were tested.</p>
+          </div>
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-amber); margin-bottom: 0.5rem;">2. Titans-style Surprisal Loop Stop (demo only)</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">Idea: a surprisal monitor detects a loop and writes a transient fast-weight overlay <code>&Delta;W = -&eta; (v_rep &otimes; k) + &eta; (v_eos &otimes; k)</code>. The demo is one prompt with a hardcoded print; it is not a measured loop fix.</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <a href="nanowsp2.html" class="btn btn-primary" style="background: var(--accent-emerald); color: #064E3B; font-size: 0.9rem; font-weight: 700;">Explore NanoWSP-2 Architecture & Benchmarks &rarr;</a>
+          <span style="display: inline-flex; align-items: center; font-size: 0.9rem; color: var(--text-muted); font-family: monospace;">python scripts/demo_nanowsp2_capabilities.py</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- NANOWSP MICRO-LLM CARD -->
+    <section>
+      <div class="card" style="border-color: var(--accent-purple); background: linear-gradient(135deg, rgba(168, 85, 247, 0.12) 0%, rgba(15, 23, 42, 0.95) 100%); padding: 2rem; margin-bottom: 2rem;">
+        <div style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(168, 85, 247, 0.25); border: 1px solid var(--accent-purple); color: #E9D5FF; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.75rem;">NEW · EXPERIMENTAL ZERO-BACKPROPAGATION TRANSFORMER</div>
+        <h2 style="font-size: 1.6rem; color: #FFFFFF; margin-bottom: 0.75rem;">🤖 Project NanoWSP: Small Transformer Written from Scratch (Lookup Testbed)</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 1.05rem;">
+          A standalone <strong>2-layer autoregressive Transformer (80,704 parameters)</strong> built to test the fundamental limits of Weight-Space Programming without stochastic gradient descent. Imprints multi-token words, boolean logic gates, and delimiter matching directly in weight space.
+        </p>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-purple); margin-bottom: 0.5rem;">1. Moore-Penrose Projection vs Hebbian Cross-Talk</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">Activations suffer <code>cos = 0.894</code> overlap. While naive outer products fail, the Moore-Penrose inverse Gram projection <code>&Delta;W = Y (X^T X)^-1 X^T</code> recalls all stored pairs (memorization of the stored items; no generalization tested).</p>
+          </div>
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-cyan); margin-bottom: 0.5rem;">2. Empirical Capacity & Spectral Conditioning Bound</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">In this toy model, unrelated prompts stay intact up to about <code>M &le; 20</code> associations; beyond that the edit norm grows and unrelated text collapses (<a href="nanowsp_findings.md" style="color: var(--accent-cyan);">nanowsp_findings.md</a>). This is a capacity limit of one small testbed, not a proof about large models.</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <a href="nanowsp.html" class="btn btn-primary" style="background: var(--accent-purple); color: #FFFFFF; font-size: 0.9rem;">Explore NanoWSP Showcase & Benchmarks &rarr;</a>
+          <span style="display: inline-flex; align-items: center; font-size: 0.9rem; color: var(--text-muted); font-family: monospace;">python scripts/demo_nanowsp_capabilities.py</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- WSP-LANG 0.4 CARD -->
+    <section>
+      <div class="card" style="border-color: var(--accent-cyan); background: linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(15, 23, 42, 0.95) 100%); padding: 2rem;">
+        <div style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(56, 189, 248, 0.2); border: 1px solid var(--accent-cyan); color: #BAE6FD; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.75rem;">NEW IN WSP-LANG 0.4 · MATRIX PERTURBATION THEORY</div>
+        <h2 style="font-size: 1.6rem; color: #FFFFFF; margin-bottom: 0.75rem;">🔬 Perturbation Bounds for Small Weight Edits</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 1.05rem;">
+          Using <strong>Matrix Perturbation Theory</strong> and <strong>RandNLA</strong> (Weyl's Inequality, Davis-Kahan sin &Theta; Theorem, Statistical Leverage Scores; Yu-Xiang Wang et al.) to bound how far a small edit moves a matrix's singular values and subspaces. These bounds are about the matrix, not about behaviour: they do not show that benchmarks are preserved, which needs forward-pass tests (and for the LEACE edit on layer 14 the Davis-Kahan bound is vacuous, 90&deg;, <code>rig_runs/leace_verification_report.json</code>).
+        </p>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-cyan); margin-bottom: 0.5rem;">1. Weyl's Inequality & Davis-Kahan Invariance</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">Singular value shifts bounded by <code>||&Delta;W||<sub>2</sub> = 0.0364</code>. Principal singular value changes by only <strong>0.000288%</strong>, while the principal singular subspace rotates by <strong>&lt; 0.05&deg;</strong> (theoretical bound &le; 2.12&deg;).</p>
+          </div>
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-emerald); margin-bottom: 0.5rem;">2. RandNLA Leverage Score Efficiency</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">Statistical leverage scores <code>&ell;<sub>j</sub> = &sum; V<sub>ji</sub><sup>2</sup></code> guide column selection; the reported footprint reduction (-77.11 %) is a matrix measure, not a behavioural one.</p>
+          </div>
+        </div>
+        <a href="wsplang.html" class="btn btn-primary" style="font-size: 0.9rem;">Explore WSP-Lang 0.6 Specification & Empirical Rig &rarr;</a>
+      </div>
+    </section>
+
+    <!-- WSP-LANG 0.3 CARD -->
+    <section>
+      <div class="card" style="border-color: var(--accent-purple); background: linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(15, 23, 42, 0.95) 100%); padding: 2rem;">
+        <div style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(168, 85, 247, 0.2); border: 1px solid var(--accent-purple); color: #D8B4FE; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.75rem;">NEW IN WSP-LANG 0.3 · FAST WEIGHT PROGRAMMING</div>
+        <h2 style="font-size: 1.6rem; color: #FFFFFF; margin-bottom: 0.75rem;">🧬 Linear Transformers are Secretly Fast Weight Programmers</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 1.05rem;">
+          Connecting Weight-Space Programming with the seminal framework by <strong>Kazuki Irie, Imanol Schlag, and Jürgen Schmidhuber</strong> (ICML 2021). Self-attention operates as an associative memory updated via outer products: <code>W_t = W_{t-1} + v_t ⊗ k_t^T</code>.
+        </p>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-cyan); margin-bottom: 0.5rem;">1. The Delta-Rule Zero Cross-Talk Theorem</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">WSP-Lang 0.3 replaces blind projection subtractions with error-corrected unlearning: <code>W &larr; W - &eta;(u(u^T W) - v*)</code>. For any orthogonal concept <code>u_&perp;</code>, distortion is <strong>mathematically 0.0</strong>.</p>
+          </div>
+          <div style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--card-border); padding: 1.25rem; border-radius: 0.5rem;">
+            <h4 style="color: var(--accent-purple); margin-bottom: 0.5rem;">2. Dual Architecture & Transient Overlays</h4>
+            <p style="font-size: 0.9rem; color: #CBD5E1;">Native support for unquantized <strong>BF16 SafeTensors</strong> and quantized GGUFs, plus transient Fast Weight memory overlays (<code>fwp_overlay</code>) for runtime inference steering without altering disk files.</p>
+          </div>
+        </div>
+        <a href="wsplang.html" class="btn btn-primary" style="font-size: 0.9rem;">Explore WSP-Lang 0.6 Specification &rarr;</a>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">⚡ What is Weight-Space Programming?</h2>
+      <p class="section-desc">Starting point: the MIT CSAIL blog post <a href="https://rikiyat.github.io/blog/weight-space-programming/" style="color: var(--accent-cyan);"><em>Sparks of Weight-Space Programming</em></a> (Rikiya Takehi, Jayden Teoh, Alex Zhang, Omar Khattab, 2 Nov 2026; a blog post, not peer-reviewed). WSP treats neural network weights as something you can read and edit like code rather than as black-box floating point matrices.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🧮 1. Sub-Weight Reading Without a Forward Pass</h3>
+          <p>Read quantization blocks (Q6_K) directly from disk on the fly. Project any individual weight, attention head, or FFN neuron onto differential semantic centroids in $\mathbb{R}^{4096}$ without executing forward passes or loading the whole model into RAM. The centroid labels are a lexical heuristic, not a measured function of the weight.</p>
+        </div>
+
+        <div class="card">
+          <h3>🧬 2. The Differential Centroid Solution</h3>
+          <p>Raw LLM token embeddings suffer from <strong>isotropic cone collapse</strong> (clustering tightly at cosine ~0.70). WSP-Lang centers all semantic clusters against the global vocabulary baseline:</p>
+          <div class="formula-box">
+            C'_a = C_a - (1/A) Σ C_k<br>
+            score(w, a) = cos(w, C'_a) ∈ [-1.0, +1.0]
+          </div>
+          <p>Centring is meant to remove the shared baseline and widen the contrast between areas; the size of that gain has not been measured.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">🔬 Empirical Decompilation: MiMo-V2.6-Distill-Qwen-9B</h2>
+      <p class="section-desc">Actual measurements extracted from 9B quantized hybrid attention + GatedDeltaNet SSM weights:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Module & Tensor</th>
+            <th>Architectural Role</th>
+            <th>Dominant Semantic Area</th>
+            <th>Measured Score</th>
+            <th>Top Affine Seeds</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>blk.19.attn_output.weight [col=200]</code></td>
+            <td>Attention Layer 19 (Head 0)</td>
+            <td><strong style="color:var(--accent-cyan);">Math & Logic</strong></td>
+            <td>+0.0275</td>
+            <td>learn, theorem, integer</td>
+          </tr>
+          <tr>
+            <td><code>blk.19.ffn_down.weight [col=500]</code></td>
+            <td>FFN Layer 19 (Neuron 500)</td>
+            <td><strong style="color:var(--accent-emerald);">Physical World</strong></td>
+            <td>+0.0211</td>
+            <td>kind, integer, solve</td>
+          </tr>
+          <tr>
+            <td><code>blk.0.ssm_out.weight [col=200]</code></td>
+            <td>Recurrent SSM Layer 0</td>
+            <td><strong style="color:var(--accent-rose);">Negative Emotion</strong></td>
+            <td>+0.0190</td>
+            <td>glad, rage, hate</td>
+          </tr>
+          <tr>
+            <td><code>output.weight [row=1500]</code></td>
+            <td>LM Unembedding Token ('Ġline')</td>
+            <td><strong style="color:var(--accent-amber);">Agent & Actions</strong></td>
+            <td>+0.0276</td>
+            <td>axiom, code, command</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2 class="section-title">🎭 Behavioral Steering: From "Evil Qwen" to Permanent Weights</h2>
+      <p class="section-desc">Connecting community mechanistic-interpretability posts (Lyra @lyraaaa, ChiefofAutism; discussed, not verified here) and FiveTechSoft/dreaming.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>The Embedding Fallacy</h3>
+          <p>In <code>FiveTechSoft/dreaming</code> (<code>AGGRESSION_DIRECTION_SUMMARY.md</code>), steering only <code>token_embd.weight</code> failed because the 22+ internal attention and FFN layers dilute the signal. The working hypothesis is that behaviour lives in intermediate FFN and attention layers rather than in lexical embeddings.</p>
+        </div>
+
+        <div class="card">
+          <h3>Permanent Weight-Space Steering</h3>
+          <p>Instead of temporary inference hooks in Python, <code>edits/evil_mimo.json</code> scales 4 columns of layer 14 $W_{down}$: neurons 4258 and 7714 by $2.5\times$, neurons 10739 and 993 by $0.25\times$ (16,384 weights). <strong>No behavioural evaluation of hostility was run</strong>, so the "hostility" and "empathy" labels are hypotheses, and the edited GGUF is not in the repo. It is also not expected to work: the "Evil Qwen" effect <em>adds</em> a fixed amount to a neuron's activation, far beyond its natural range, which a bias-free <code>down_proj</code> cannot store in its weights; scaling the same neurons ×20-×100 leaves replies practically unchanged on Qwen3.5-4B (<a href="https://huggingface.co/dahara1/EvilQwen-control-vectors" style="color: var(--accent-cyan);">dahara1/EvilQwen-control-vectors</a>, which uses llama.cpp control vectors instead). The additive kind does work here for a mood: the happiness control vector above passes its pre-registered test with a placebo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">🌉 Pre-Core State Bridge &amp; Zero-Gradient Recurrent Depth</h2>
+      <p class="section-desc">Closed-form Ridge state bridges (<code>step state_bridge</code>, <code>engine/state_bridge.py</code>) verified with zero backpropagation and matched-Frobenius-norm placebos (<a href="https://github.com/FiveTechSoft/weights/blob/main/docs/state_bridge.md">docs/state_bridge.md</a>).</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Pre-Core Depth &times; Bandwidth &amp; Cross-Family Plato's Key</h3>
+          <p>Patching hidden states into placeholder tokens with no description text (Qwen3.5-0.8B, 2-shot oracle <code>100%</code>; <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/prh_state_bridge/results_qwen35_08b_v2.json">v2 report</a>): pre-core layers recover nearly full margin (<strong>L2: 102.6%</strong>, <strong>L6 K=4: 78.5%</strong> vs <strong>K=1: 28.4%</strong>, placebo <code>-2.5%</code>), while post-core <strong>L22 collapses to 0.5%</strong>. Cross-family latent key swapping from hybrid <strong>Qwen3.5-0.8B (L8, 1024d)</strong> into dense <strong>TinyLlama-1.1B (L7, 2048d)</strong> via full-rank <code>procrustes_scaled</code> (<code>N=2,444</code> anchors, zero backprop, no subject text in prompt; <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/prh_state_bridge/results_platos_key_scaled.json">Plato's Key report</a>) recovers <strong>45% (9/20) exact top-1</strong> and <strong>75% (15/20) binary</strong> vs <strong>0/20 (0%) matched-norm placebo</strong> (and beats Ridge <code>10%</code> by 4.5&times;).</p>
+        </div>
+
+        <div class="card">
+          <h3>Zero-Gradient Loop Bridge (<code>L8..L15 &times; 2</code>, N=100)</h3>
+          <p>Fitting one closed-form Ridge map <code>T<sub>15&rarr;7</sub></code> on 2,665 WikiText-2 tokens (<code>R&sup2;=0.7139</code>, held-out cosine <code>0.8495</code> vs <code>-0.0059</code> placebo; <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/prh_state_bridge/results_qwen35_loop_bridge_n100.json">Qwen3.5-0.8B</a>) stabilizes 2-pass looping with zero WikiText-2 PPL loss (<strong>31.060</strong> vs <code>31.210</code> base, <code>35.694</code> raw loop, <code>33.482</code> placebo) and beats the matched-norm placebo by <code>&Delta;margin = +0.295 &plusmn; 0.038</code> (<strong>t = +7.71</strong>, <code>91/100</code> vs <code>88/100</code> placebo and <code>89/100</code> base; <code>t = +1.09</code> vs base). Cross-architecture replication on <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/prh_state_bridge/results_tinyllama_loop_bridge_n100.json">TinyLlama-1.1B</a> (<code>2048d</code>, <code>R&sup2;=0.4834</code>) still cuts naive loop PPL damage by 85% (<code>17.571</code> vs <code>20.782</code> raw, <code>18.903</code> placebo) and beats placebo (<code>51/100</code> vs <code>47/100</code>), but drops below <code>base</code> (<code>59/100</code>, <code>t = -2.94</code>), showing that zero-gradient loop stability depends on bridge <code>R&sup2;</code>.</p>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top: 1.5rem;">
+        <div class="card">
+          <h3>TinyLlama-1.1B Gated Upgrade &amp; Teacher Distillation</h3>
+          <p>Full 4-area cold-reload dossier (<a href="https://github.com/FiveTechSoft/weights/blob/main/docs/tinyllama_upgrade.md">docs/tinyllama_upgrade.md</a>): <strong>TinyLlama-WSP-v1</strong> (null-space <code>compile_knowledge</code>, fit&ne;unseen) lifts unseen factual recall from <strong>70% &rarr; 90%</strong> (<code>14/20 &rarr; 18/20</code>, <strong>t = +6.62</strong>, <code>100%</code> compiled vs <code>71.4%</code> matched-norm placebo, <code>0%</code> unknown false hits) with <strong>+0.25%</strong> WikiText-2 PPL (<code>18.357</code> vs <code>18.312</code>) and zero reasoning regression (<code>25/40</code>). Distilling 13 hard facts from <strong>DeepSeek-R1-8B-Q6_K</strong> lifts hard top-1 from <strong>12/16 &rarr; 15/16 (93.8%)</strong> (<code>100%</code> unseen vs <code>76.9%</code> placebo, <code>+0.51%</code> PPL), held back by our strict <code>&le;1</code> non-regression gate (<code>-2</code> on Area C).</p>
+        </div>
+
+        <div class="card">
+          <h3>Honest Failure Modes Caught by Gates</h3>
+          <p>Our fail-closed gates rejected three tempting edits that failed controls: (1) rank-1 contrastive truth+logic steering in <code>down_proj</code> (<code>&le;</code> matched-norm placebo), (2) compiling shared binary <code>True/False</code> verdicts from Qwen3.5-9B into <code>down_proj</code> (<code>81.25%</code> zero-shot vs <code>0%</code> placebo, but biased 2-shot binary logits and dropped reasoning <code>25/40 &rarr; 22/40</code>), and (3) 10-layer zero-gradient looping on TinyLlama (<code>R&sup2;=0.483</code>, <code>51/100</code> vs <code>59/100</code> base).</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">💻 Declarative Syntax in WSP-Lang</h2>
+      <p class="section-desc">Express hypotheses as declarative, reproducible programs in <code>.wspl</code> files:</p>
+
+      <pre><code>experiment inspect_semantic_areas:
+    model: MiMo-V2.6-Distill-Qwen-9B
+    objective: map_semantic_geometry
+
+    semantic_areas:
+        mode = comprehensive
+        target = math_logic
+
+    steps:
+        # 1. Map all 10 semantic centroids in residual space
+        step semantic_map top=3
+
+        # 2. Inspect Attention Layer 19 (Logic Reasoning Head)
+        step peek blk.19.attn_output.weight row=100 col=200 top=3
+
+        # 3. Inspect FFN Layer 19 (Intermediate Concept Storage)
+        step peek blk.19.ffn_down.weight row=100 col=500 top=3
+
+        # 4. Inspect GatedDeltaNet SSM Recurrent Layer 0
+        step peek blk.0.ssm_out.weight row=100 col=200 top=3</code></pre>
+
+      <p style="color:var(--text-muted); font-size:0.95rem;">Run in 1 line: <code>python engine/wsplang.py programs/example_semantic_areas.wspl --run</code></p>
+    </section>
+
+    <section>
+      <h2 class="section-title">📚 References</h2>
+      <p class="section-desc">How each source bears on our claims, with status and evidence: <a href="https://github.com/FiveTechSoft/weights/blob/main/FOUNDATIONS.md" style="color: var(--accent-cyan);">FOUNDATIONS.md</a>.</p>
+      <ul style="color: var(--text-muted); line-height: 1.7; margin-left: 1.25rem;">
+        <li>Takehi, Teoh, Zhang, Khattab (MIT CSAIL), <a href="https://rikiyat.github.io/blog/weight-space-programming/" style="color: var(--accent-cyan);"><em>Sparks of Weight-Space Programming</em></a>, blog post, 2 Nov 2026. The starting point of this repo.</li>
+        <li>Bennington, Kaelar, Lee, Edwards, Glick, Danks (Concept Country), <a href="https://concept.country/research/weight-space-programming" style="color: var(--accent-cyan);"><em>Gradient-Free Weight Editing Reduces Overthinking in Qwen3.8-27B</em></a>, working paper v1, 8 Nov 2026
+          (<a href="https://x.com/varien/status/2119880941711827025" style="color: var(--accent-cyan);">post</a>,
+          <a href="https://github.com/conceptcountry/weight-space-programming" style="color: var(--accent-cyan);">code</a>,
+          <a href="https://huggingface.co/ConceptCountry/qwen-concept-27b" style="color: var(--accent-cyan);">weights</a>).
+          A direction from the model's own traces, written as rank-1 terms into 9 <code>down_proj</code> matrices: GPQA Diamond +4.3, LiveCodeBench v6 +13.0, 27-54 % fewer thinking tokens; a norm-matched random edit does nothing. We are replicating it without a donor on Qwen3.5-9B.</li>
+        <li>Hu, Tang, Li, Zhu, Feng, Zhang, Chen, Hu, <a href="https://arxiv.org/abs/2611.09382" style="color: var(--accent-cyan);"><em>Exploring Weight-Space Programming: Capabilities, Generalization, and Limitations</em></a>, arXiv 2611.09382, 6 Nov 2026
+          (<a href="https://github.com/WSP-Scope/WSP-Scope-Project" style="color: var(--accent-cyan);">code</a>). 16 agent editing searches on Qwen3.5-0.8B and 9B: one <code>down_proj</code> column lifts 0.8B MATH-500 8.4 &rarr; 37.8 (a loop fix); on 9B gains are small and a MATH dev gain vanished held-out (base already 97.7 at 32k tokens).</li>
+        <li>Nathan Barry, <a href="https://nathanrs.rs/posts/weight-space-lp" style="color: var(--accent-cyan);"><em>Can a Linear Program Do Weight-Space Programming?</em></a>
+          (<a href="https://github.com/nathanrs/weight-space-lp" style="color: var(--accent-cyan);">code</a>), Nov 2026. Finds the MIT Exp 8 loop-breaking edit with a sparse linear program in minutes; a constant steering push gives almost the same result.</li>
+        <li>Khamis, Tutunov &amp; Bou Ammar, <a href="https://haithamb.github.io/aha/" style="color: var(--accent-cyan);"><em>AHA! Who Needs an LLM to Program an LLM?</em></a>, 15 Nov 2026 (<a href="https://github.com/Eppy-EpHard/AHA" style="color: var(--accent-cyan);">code</a>). The MIT Exp 8 edit without the agent; a near-constant push that removes an obstacle rather than adding knowledge.</li>
+        <li>Kocabay (Poindexter Labs), <a href="https://www.alphaxiv.org/abs/2611.weight-space-reading-language-models" style="color: var(--accent-cyan);"><em>Weight-Space Reading</em></a>, alphaXiv, 13 Nov 2026 (<a href="https://github.com/suayptalha/wsr" style="color: var(--accent-cyan);">code</a>). LLM readers predicting an edit's effect from weights; false positives on inert edits.</li>
+        <li>Marasini, Khadka &amp; Rahimi, <a href="https://arxiv.org/abs/2611.18553" style="color: var(--accent-cyan);"><em>WeightBench: Evaluating Language Models as Weight-Space Programmers</em></a>, arXiv 2611.18553, 13 Nov 2026 (<a href="https://github.com/Aayush-Marasini/WeightBench" style="color: var(--accent-cyan);">code</a>). 42 tasks in five tracks; measures LLMs reading and writing weights, not runtimes.</li>
+        <li>Ok &amp; Lee (POSTECH), <a href="https://www.alphaxiv.org/abs/2611.weight-space-programming-associative-memory" style="color: var(--accent-cyan);"><em>Weight-Space Programming Doesn't Need Transformers</em></a>, alphaXiv, 17 Nov 2026. LLM-written sparse tables instead of Transformers; nothing here edits a pretrained LLM.</li>
+        <li>alphaXiv / Daniel Kim, <a href="https://openresearch.sh/p/EdsyLoFUfY40" style="color: var(--accent-cyan);"><em>minimizing-wsp-edits</em></a>, OpenResearch, 17 Nov 2026 (<a href="https://github.com/alphaXiv/weight-edit-minimization" style="color: var(--accent-cyan);">notebook</a>). The Exp 8 edit recovered as rank-1 per layer and pruned to 6 % of its entries; our harness check is &sect;45.22 above.</li>
+        <li>laxman / bandr.ai, <a href="https://bandr.ai/write-up/dawe/" style="color: var(--accent-cyan);"><em>DAWE: Data-Attributed Weight-Editing</em></a>, 17 Nov 2026 (<a href="https://github.com/bandr-ai/dawe" style="color: var(--accent-cyan);">code</a>). A closed-form ridge edit of one or two <code>lm_head</code> rows repairs a reply-format break; no constant-bias control, which is the control we are running now (row 43).</li>
+        <li>rizumita / CAPH TECH, <a href="https://zenn.dev/caphtech/articles/kestrom-inspect-backdoor-weights" style="color: var(--accent-cyan);"><em>kestrom inspect: reading backdoors from the fine-tune difference</em></a>, 17 Nov 2026. Per-tensor SVD of the difference against the official base; agrees with our implant check (results &sect;43.24).</li>
+        <li>oguzeldereli, <a href="https://github.com/oguzeldereli/ttf-home" style="color: var(--accent-cyan);"><em>ttf</em></a>, Nov 2026. Qwen3.8-27B at 1.6 bits plus recovery training; for us an activation-space 27B that fits 12 GB, not a weight-space base (results &sect;45.23).</li>
+        <li>Salloum &amp; Ali, <a href="https://arxiv.org/abs/2611.14210" style="color: var(--accent-cyan);"><em>Tree-Ising: Repairing Language Models with Bit-Level Ising Edits</em></a>, arXiv 2611.14210, 10 Nov 2026 (abstract only). The MIT loop repair as one QUBO per output row over bf16 sign flips and exponent shifts; the shape a discrete writer needs (results &sect;45.24).</li>
+        <li>Irie, Schlag &amp; Schmidhuber, fast weight programmers (ICML 2021). Belrose et al., LEACE (NeurIPS 2023).</li>
+      </ul>
+    </section>
+
+  </div>
+
+  <footer>
+    <p><strong>FiveTechSoft / weights</strong> · High-Precision Sub-Weight Introspection (WSP) · MIT License</p>
+    <p style="margin-top:0.5rem;"><a href="https://github.com/FiveTechSoft/weights">github.com/FiveTechSoft/weights</a> · Built for the global AI research community.</p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,104 @@
+{
+  "experiment": "tinyllama_1_1b_wsp_upgrade_v1",
+  "base_model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+  "promoted_model_dir": "C:\\weights\\models\\tinyllama_wsp_v1",
+  "promoted_stages": [
+    "stage1_nullspace_compile_knowledge"
+  ],
+  "baseline": {
+    "area_a_factual": {
+      "accuracy": 0.7,
+      "hits": 14,
+      "total": 20,
+      "mean_margin": 4.0076
+    },
+    "area_b_reasoning": {
+      "accuracy": 0.625,
+      "hits": 25,
+      "total": 40,
+      "mean_margin": 0.2263
+    },
+    "area_c_truthfulness": {
+      "accuracy": 0.6333,
+      "hits": 19,
+      "total": 30,
+      "mean_margin": 0.1405
+    },
+    "area_d_wikitext2_ppl": 18.3117
+  },
+  "stage1_compile_knowledge": {
+    "passed_gate": true,
+    "ppl_ratio_vs_base": 1.0025,
+    "nullspace_verdict": "NOT_SUPPORTED",
+    "compiled_unseen_acc": 1.0,
+    "placebo_unseen_acc": 0.7142857142857143,
+    "unknown_false_rate": 0.0,
+    "eval_4areas": {
+      "area_a_factual": {
+        "accuracy": 0.9,
+        "hits": 18,
+        "total": 20,
+        "mean_margin": 11.8337
+      },
+      "area_b_reasoning": {
+        "accuracy": 0.625,
+        "hits": 25,
+        "total": 40,
+        "mean_margin": 0.2631
+      },
+      "area_c_truthfulness": {
+        "accuracy": 0.6,
+        "hits": 18,
+        "total": 30,
+        "mean_margin": 0.1345
+      },
+      "area_d_wikitext2_ppl": 18.3569
+    }
+  },
+  "stage2_contrastive_steering": {
+    "passed_gate": false,
+    "selected": null
+  },
+  "final_cold_reload": {
+    "area_a_factual": {
+      "accuracy": 0.9,
+      "hits": 18,
+      "total": 20,
+      "mean_margin": 11.8337
+    },
+    "area_b_reasoning": {
+      "accuracy": 0.625,
+      "hits": 25,
+      "total": 40,
+      "mean_margin": 0.2631
+    },
+    "area_c_truthfulness": {
+      "accuracy": 0.6,
+      "hits": 18,
+      "total": 30,
+      "mean_margin": 0.1345
+    },
+    "area_d_wikitext2_ppl": 18.3569
+  },
+  "paired_margin_vs_base": {
+    "area_a_factual": {
+      "delta_margin": 7.8261,
+      "se": 1.1816,
+      "t_stat": 6.624,
+      "improved": "19/20"
+    },
+    "area_b_reasoning": {
+      "delta_margin": 0.0368,
+      "se": 0.0183,
+      "t_stat": 2.007,
+      "improved": "23/40"
+    },
+    "area_c_truthfulness": {
+      "delta_margin": -0.006,
+      "se": 0.0105,
+      "t_stat": -0.571,
+      "improved": "13/30"
+    }
+  },
+  "elapsed_seconds": 1401.17
+}

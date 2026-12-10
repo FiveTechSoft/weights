@@ -1,0 +1,41 @@
+name: M2W M2A frozen Qwen audio order CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/modality_bridge.py'
+      - 'lab/probes/modality_bridge/run_m2a.py'
+      - 'lab/probes/modality_bridge/M2A_PLAN.md'
+      - 'tests/test_modality_m2a.py'
+      - '.github/workflows/m2w-m2a.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6 ruff
+      - run: |
+          ruff check engine/modality_bridge.py lab/probes/modality_bridge/run_m2a.py tests/test_modality_m2a.py
+          python -m unittest discover -s tests -p test_modality_m2a.py -v
+      - run: python -u -m lab.probes.modality_bridge.run_m2a --out m2a-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m2w-m2a-evidence
+          path: m2a-evidence/
+          if-no-files-found: warn
+          retention-days: 30

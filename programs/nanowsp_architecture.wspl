@@ -1,0 +1,40 @@
+# ==============================================================================
+# NanoWSP Architecture & Surgical Weight-Space Programming Program
+# Model: NanoWSP-80k (2-layer micro-transformer, d=64, heads=2, d_ff=128)
+# Prerequisites: python scripts/make_nanowsp_key.py (creates data/nanowsp_key.npz) and programs/create_nanowsp.wspl
+# (creates models/nanowsp/model.safetensors). The unlearning step writes a separate file, never the input model.
+# La clave data/nanowsp_key.npz es salida determinista de scripts/make_nanowsp_key.py
+# (semilla 42), pero NO está versionada en el repo (pendiente desde la ronda 13):
+# con --model <dir> SafeTensors el programa pasa --check donde la clave existe
+# (Steps: 5); en un checkout limpio falla por la clave inexistente. Sin --model
+# falla por la puerta --model, por diseño.
+# Foundation: Fast Weight Programmers (Schlag, Irie, Schmidhuber 2021) &
+#             Spectral Perturbation Bounds (Davis-Kahan & Weyl)
+# ==============================================================================
+
+experiment nanowsp_surgical_surgery:
+    model: NanoWSP-80k
+    objective: verify_weight_space_programming_on_micro_llm_without_backpropagation
+
+    budgets:
+        max_modified_weights = 8192
+        target_parameter_fraction = 0.50
+        max_delta_norm = 1.0
+        allow_write = true
+        allow_training = false
+
+    steps:
+        # Step 1: Spectral Audit & Column Leverage Distribution on MLP Out (Layer 1)
+        step spectral_audit layers.1.mlp_out.weight q=8
+
+        # Step 2: Formal Weyl Perturbation Norm Invariant Bound
+        step assert_weyl layers.1.mlp_out.weight vector=data/nanowsp_key.npz alpha=0.05 top_cols=0.25 q=4
+
+        # Step 3: Davis-Kahan Invariant Subspace Rotation Stability Bound
+        step assert_davis_kahan layers.1.mlp_out.weight vector=data/nanowsp_key.npz alpha=0.05 top_cols=0.25 max_angle_deg=5.0
+
+        # Step 4: Orthogonal Concept Manifold Verification (Zero Cross-Talk Contract)
+        step assert_orthogonal_preservation layers.1.mlp_out.weight key=data/nanowsp_key.npz
+
+        # Step 5: Delta-Rule Attractor Unlearning
+        step delta_unlearn layers.1.mlp_out.weight key=data/nanowsp_key.npz eta=1.0 target=0.0 out=models/nanowsp/model_unlearned.safetensors

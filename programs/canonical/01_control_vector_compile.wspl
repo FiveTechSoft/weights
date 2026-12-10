@@ -1,0 +1,25 @@
+# WSP-Lang 1.0 Canonical Program 01: Behavioral Control Vector Compilation
+# Compiles a verified contrast control vector into MLP down_proj with placebo arm and Q6_K GGUF export.
+# REQUIRES LOCAL ARTEFACTS (not in the repo): hf_cache/qwen35-08b-hf,
+# hf_cache/cc/cc_v2.gguf, hf_cache/qwen35-08b-gguf/Qwen_Qwen3.5-0.8B-Q6_K.gguf
+# (data/gsm8k_train.jsonl IS tracked). In a clean checkout without them,
+# --check FAILS with "artefacto inexistente" -- that is the guardrail working,
+# not a broken program. See tests/test_wsplang_canonical.py.
+# Diagnosis, exact (round 15): the ONLY --check blocker is the vector
+# hf_cache/cc/cc_v2.gguf -- check_feasibility checks existence of that file
+# and nothing else here (verified: an empty file at that path makes --check
+# PASS, Steps: 1). model= and base_gguf= are NOT validated by --check
+# (compile_control_vector is a read-only op, so no --model gate either);
+# both are still needed at --run, with the real 0.8B model. The vector is the
+# out= of programs/cc_vector_v2.wspl (contrast_vector op) from that model, so
+# no repo script regenerates it offline. No fixture is versioned for it:
+# *.gguf and hf_cache/ are gitignored ("DO NOT version"), and cc_v2.gguf is
+# the author's real experimental artefact -- a fixture under that name would
+# shadow it (and could break the author's checkout on pull).
+experiment canonical_control_vector_compile:
+objective: compile behavioral control direction into native weights with placebo and G0 gate
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step compile_control_vector model="hf_cache/qwen35-08b-hf" vector="hf_cache/cc/cc_v2.gguf" calib="data/gsm8k_train.jsonl" out="lab/runs/canonical_cc_out" base_gguf="hf_cache/qwen35-08b-gguf/Qwen_Qwen3.5-0.8B-Q6_K.gguf"

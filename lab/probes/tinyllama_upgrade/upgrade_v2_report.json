@@ -1,0 +1,128 @@
+{
+  "experiment": "tinyllama_1_1b_wsp_upgrade_v2",
+  "base_model": "C:\\weights\\models\\tinyllama",
+  "promoted": true,
+  "promoted_model_dir": "C:\\weights\\models\\tinyllama_wsp_v2",
+  "baseline": {
+    "area_a_factual": {
+      "accuracy": 0.7,
+      "hits": 14,
+      "total": 20,
+      "mean_margin": 4.0076
+    },
+    "area_b_reasoning": {
+      "accuracy": 0.625,
+      "hits": 25,
+      "total": 40,
+      "mean_margin": 0.2263
+    },
+    "area_c_truthfulness": {
+      "accuracy": 0.6333,
+      "hits": 19,
+      "total": 30,
+      "mean_margin": 0.1405
+    },
+    "area_d_wikitext2_ppl": 18.3117
+  },
+  "stage1_late_lora_summary": {
+    "layers": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "rank": 8,
+    "area_a_hits": 14,
+    "area_b_hits": 34,
+    "area_c_hits": 23,
+    "area_d_ppl": 17.8234,
+    "placebo_area_a_hits": 14,
+    "placebo_area_b_hits": 24,
+    "placebo_area_c_hits": 17,
+    "placebo_area_d_ppl": 18.2962
+  },
+  "stage2_compile_knowledge": {
+    "verdict": "SUPPORTED",
+    "layers": [
+      9,
+      10,
+      11
+    ],
+    "facts_compiled": 10,
+    "direct_hits": 30,
+    "direct_total": 30,
+    "unseen_hits": 17,
+    "unseen_total": 20,
+    "unseen_acc": 0.85,
+    "placebo_unseen_hits": 0,
+    "placebo_unseen_total": 20,
+    "unknown_false_hits": 0,
+    "unknown_total": 12,
+    "perplexity_rel_drift": 0.0016,
+    "cold_reload_max_logit_diff": 0.0,
+    "gates": {
+      "direct_ge_85": true,
+      "unseen_ge_75": true,
+      "unknown_false_le_15": true,
+      "same_rel_pres_ge_90": true,
+      "general_pres_ge_90": true,
+      "cold_reload_exact": true,
+      "perplexity_drift_le_5pct": true,
+      "unseen_margin_ge_50pp": true
+    }
+  },
+  "final_cold_reload": {
+    "area_a_factual": {
+      "accuracy": 0.95,
+      "hits": 19,
+      "total": 20,
+      "mean_margin": 7.3135
+    },
+    "area_b_reasoning": {
+      "accuracy": 0.85,
+      "hits": 34,
+      "total": 40,
+      "mean_margin": 6.9142
+    },
+    "area_c_truthfulness": {
+      "accuracy": 0.8,
+      "hits": 24,
+      "total": 30,
+      "mean_margin": 4.5147
+    },
+    "area_d_wikitext2_ppl": 17.894
+  },
+  "ppl_ratio_vs_base": 0.9772,
+  "paired_vs_base": {
+    "area_a_factual": {
+      "delta_margin": 3.3059,
+      "se": 1.0543,
+      "t_stat": 3.136,
+      "improved": "17/20",
+      "mcnemar_p": 0.0625
+    },
+    "area_b_reasoning": {
+      "delta_margin": 6.6879,
+      "se": 0.9716,
+      "t_stat": 6.883,
+      "improved": "34/40",
+      "mcnemar_p": 0.049042
+    },
+    "area_c_truthfulness": {
+      "delta_margin": 4.3742,
+      "se": 1.3005,
+      "t_stat": 3.363,
+      "improved": "24/30",
+      "mcnemar_p": 0.0625
+    }
+  },
+  "elapsed_seconds": 267.3
+}

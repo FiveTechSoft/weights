@@ -1,0 +1,171 @@
+{
+  "wsplang_version": "1.0.0",
+  "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+  "programa": "test_memit_imprint",
+  "archivo": "programs/test_memit_experiment.wspl",
+  "steps_count": 3,
+  "steps": [
+    {
+      "sec": "steps",
+      "expr": "step peek layers.1.mlp_out.weight row=10 col=10 top=3",
+      "op": "peek",
+      "args": "layers.1.mlp_out.weight row=10 col=10 top=3"
+    },
+    {
+      "sec": "steps",
+      "expr": "step memit_imprint layers.1.mlp_out.weight file=data/test_memit_batch.json lambda=0.01",
+      "op": "memit_imprint",
+      "args": "layers.1.mlp_out.weight file=data/test_memit_batch.json lambda=0.01"
+    },
+    {
+      "sec": "steps",
+      "expr": "step diff layers.1.mlp_out.weight base=models/nanowsp/model_baseline.safetensors",
+      "op": "diff",
+      "args": "layers.1.mlp_out.weight base=models/nanowsp/model_baseline.safetensors"
+    }
+  ],
+  "plan": {
+    "wsplang_version": "1.0.0",
+    "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+    "secciones": {
+      "steps": 3
+    },
+    "pasos": [
+      {
+        "op": "peek",
+        "args": "layers.1.mlp_out.weight row=10 col=10 top=3"
+      },
+      {
+        "op": "memit_imprint",
+        "args": "layers.1.mlp_out.weight file=data/test_memit_batch.json lambda=0.01"
+      },
+      {
+        "op": "diff",
+        "args": "layers.1.mlp_out.weight base=models/nanowsp/model_baseline.safetensors"
+      }
+    ],
+    "pasos_mapeo": {
+      "peek": "wsp peek (tensor anatomy and concept projection)",
+      "memit_imprint": "MEMIT/EMMET covariance-regularized mass memory editing",
+      "diff": "wsp diff (structural weight difference check)"
+    },
+    "budgets": {
+      "max_modified_weights": 10000,
+      "target_parameter_fraction": 1.0,
+      "max_delta_norm": 50.0,
+      "allow_write": true,
+      "allow_training": false,
+      "allow_stubs": false,
+      "forbid_stubs": false,
+      "unlock_tensors": []
+    },
+    "failure_policy": "stop",
+    "mapeo": {}
+  },
+  "errors": [],
+  "validated": true,
+  "ts": "2026-12-09T12:56:25",
+  "ejecucion": [
+    {
+      "op": "peek",
+      "args": "layers.1.mlp_out.weight row=10 col=10 top=3",
+      "status": "ok",
+      "result": {
+        "tensor": "layers.1.mlp_out.weight",
+        "shape": [
+          64,
+          128
+        ],
+        "norm": 31.89579963684082,
+        "min": -2.0024852752685547,
+        "max": 2.2919979095458984,
+        "mean": 0.002235615160316229,
+        "element": -0.6220253705978394
+      },
+      "elapsed_seconds": 0.0039
+    },
+    {
+      "op": "memit_imprint",
+      "args": "layers.1.mlp_out.weight file=data/test_memit_batch.json lambda=0.01",
+      "status": "ok",
+      "write_guard": {
+        "modified_parameters": 8192,
+        "max_abs_delta": 1.1039372682571411,
+        "tensors_changed": [
+          "layers.1.mlp_out.weight"
+        ]
+      },
+      "execution_state": "executed",
+      "result": {
+        "rule": "MEMIT / EMMET Covariance-Regularized Memory Synthesis",
+        "tensor": "layers.1.mlp_out.weight",
+        "pairs_count": 5,
+        "regularization_lambda": 0.01,
+        "unregularized_condition": 25.87197494506836,
+        "regularized_condition": 283.7906799316406,
+        "delta_frobenius": 14.151796340942383,
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.4648
+    },
+    {
+      "op": "diff",
+      "args": "layers.1.mlp_out.weight base=models/nanowsp/model_baseline.safetensors",
+      "status": "ok",
+      "result": {
+        "base_model": "model_baseline.safetensors",
+        "edited_model": "model.safetensors",
+        "tensors": {
+          "layers.1.mlp_out.weight": {
+            "changed_weights": 8192,
+            "total_weights": 8192,
+            "fraction": 1.0,
+            "percentage": "100.0000%",
+            "frobenius_delta": 14.1517968295996,
+            "rel_delta": 0.4436884198566085,
+            "cosine": 0.8981900743960115,
+            "family": "mlp",
+            "layer": 1,
+            "energy_top1": 0.46688392631664644,
+            "stable_rank": 2.141859986248033
+          }
+        },
+        "total_changed": 8192,
+        "total_weights": 8192,
+        "overall_percentage": "100.0000%",
+        "by_family": {
+          "mlp": {
+            "tensors": 1,
+            "numel": 8192,
+            "rel_delta": 0.4436884198566085,
+            "changed_fraction": 1.0
+          }
+        },
+        "by_layer": {
+          "1": {
+            "tensors": 1,
+            "numel": 8192,
+            "rel_delta": 0.4436884198566085,
+            "changed_fraction": 1.0
+          }
+        },
+        "only_in_base": [],
+        "only_in_target": [],
+        "shape_mismatch": []
+      },
+      "elapsed_seconds": 0.1288
+    }
+  ],
+  "compute_summary": {
+    "total_elapsed_seconds": 0.5975,
+    "steps_total": 3,
+    "steps_executed": 3,
+    "steps_failed": 0,
+    "steps_skipped": 0,
+    "per_op_seconds": {
+      "peek": 0.0039,
+      "memit_imprint": 0.4648,
+      "diff": 0.1288
+    }
+  }
+}

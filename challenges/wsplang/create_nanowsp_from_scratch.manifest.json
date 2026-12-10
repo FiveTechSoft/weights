@@ -1,0 +1,529 @@
+{
+  "wsplang_version": "1.0.0",
+  "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+  "programa": "create_nanowsp_from_scratch",
+  "archivo": "programs/create_nanowsp.wspl",
+  "steps_count": 12,
+  "steps": [
+    {
+      "sec": "steps",
+      "expr": "step init_architecture model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 out=models/nanowsp/model.safetensors",
+      "op": "init_architecture",
+      "args": "model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 out=models/nanowsp/model.safetensors"
+    },
+    {
+      "sec": "steps",
+      "expr": "step imprint_association prompt=\"ES:\" target=\"MAD\" layer=1 eta=5.0",
+      "op": "imprint_association",
+      "args": "prompt=\"ES:\" target=\"MAD\" layer=1 eta=5.0"
+    },
+    {
+      "sec": "steps",
+      "expr": "step imprint_association prompt=\"FR:\" target=\"PAR\" layer=1 eta=5.0",
+      "op": "imprint_association",
+      "args": "prompt=\"FR:\" target=\"PAR\" layer=1 eta=5.0"
+    },
+    {
+      "sec": "steps",
+      "expr": "step imprint_association prompt=\"IT:\" target=\"ROM\" layer=1 eta=5.0",
+      "op": "imprint_association",
+      "args": "prompt=\"IT:\" target=\"ROM\" layer=1 eta=5.0"
+    },
+    {
+      "sec": "steps",
+      "expr": "step imprint_association prompt=\"1&1=\" target=\"1\" layer=1 eta=5.0",
+      "op": "imprint_association",
+      "args": "prompt=\"1&1=\" target=\"1\" layer=1 eta=5.0"
+    },
+    {
+      "sec": "steps",
+      "expr": "step imprint_association prompt=\"1&0=\" target=\"0\" layer=1 eta=5.0",
+      "op": "imprint_association",
+      "args": "prompt=\"1&0=\" target=\"0\" layer=1 eta=5.0"
+    },
+    {
+      "sec": "steps",
+      "expr": "step imprint_association prompt=\"0&1=\" target=\"0\" layer=1 eta=5.0",
+      "op": "imprint_association",
+      "args": "prompt=\"0&1=\" target=\"0\" layer=1 eta=5.0"
+    },
+    {
+      "sec": "steps",
+      "expr": "step imprint_association prompt=\"0&0=\" target=\"0\" layer=1 eta=5.0",
+      "op": "imprint_association",
+      "args": "prompt=\"0&0=\" target=\"0\" layer=1 eta=5.0"
+    },
+    {
+      "sec": "steps",
+      "expr": "step imprint_association prompt=\"(hello\" target=\")\" layer=1 eta=5.0",
+      "op": "imprint_association",
+      "args": "prompt=\"(hello\" target=\")\" layer=1 eta=5.0"
+    },
+    {
+      "sec": "steps",
+      "expr": "step imprint_association prompt=\"[item\" target=\"]\" layer=1 eta=5.0",
+      "op": "imprint_association",
+      "args": "prompt=\"[item\" target=\"]\" layer=1 eta=5.0"
+    },
+    {
+      "sec": "steps",
+      "expr": "step imprint_association prompt=\"{block\" target=\"}\" layer=1 eta=5.0",
+      "op": "imprint_association",
+      "args": "prompt=\"{block\" target=\"}\" layer=1 eta=5.0"
+    },
+    {
+      "sec": "steps",
+      "expr": "step spectral_audit layers.1.mlp_out.weight q=8",
+      "op": "spectral_audit",
+      "args": "layers.1.mlp_out.weight q=8"
+    }
+  ],
+  "plan": {
+    "wsplang_version": "1.0.0",
+    "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+    "secciones": {
+      "steps": 12
+    },
+    "pasos": [
+      {
+        "op": "init_architecture",
+        "args": "model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 out=models/nanowsp/model.safetensors"
+      },
+      {
+        "op": "imprint_association",
+        "args": "prompt=\"ES:\" target=\"MAD\" layer=1 eta=5.0"
+      },
+      {
+        "op": "imprint_association",
+        "args": "prompt=\"FR:\" target=\"PAR\" layer=1 eta=5.0"
+      },
+      {
+        "op": "imprint_association",
+        "args": "prompt=\"IT:\" target=\"ROM\" layer=1 eta=5.0"
+      },
+      {
+        "op": "imprint_association",
+        "args": "prompt=\"1&1=\" target=\"1\" layer=1 eta=5.0"
+      },
+      {
+        "op": "imprint_association",
+        "args": "prompt=\"1&0=\" target=\"0\" layer=1 eta=5.0"
+      },
+      {
+        "op": "imprint_association",
+        "args": "prompt=\"0&1=\" target=\"0\" layer=1 eta=5.0"
+      },
+      {
+        "op": "imprint_association",
+        "args": "prompt=\"0&0=\" target=\"0\" layer=1 eta=5.0"
+      },
+      {
+        "op": "imprint_association",
+        "args": "prompt=\"(hello\" target=\")\" layer=1 eta=5.0"
+      },
+      {
+        "op": "imprint_association",
+        "args": "prompt=\"[item\" target=\"]\" layer=1 eta=5.0"
+      },
+      {
+        "op": "imprint_association",
+        "args": "prompt=\"{block\" target=\"}\" layer=1 eta=5.0"
+      },
+      {
+        "op": "spectral_audit",
+        "args": "layers.1.mlp_out.weight q=8"
+      }
+    ],
+    "pasos_mapeo": {
+      "init_architecture": "synthesize and initialize micro-transformer architecture from scratch in weight space",
+      "imprint_association": "declarative factual/behavioral memory imprinting via outer product",
+      "spectral_audit": "randomized SVD spectral decomposition, eigengap delta, and column leverage scores"
+    },
+    "budgets": {
+      "max_modified_weights": 80704,
+      "target_parameter_fraction": 1.0,
+      "max_delta_norm": 10.0,
+      "allow_write": true,
+      "allow_training": false,
+      "allow_stubs": false,
+      "forbid_stubs": false,
+      "unlock_tensors": []
+    },
+    "failure_policy": "stop",
+    "mapeo": {}
+  },
+  "errors": [],
+  "validated": true,
+  "ts": "2026-12-08T20:58:40",
+  "ejecucion": [
+    {
+      "op": "init_architecture",
+      "args": "model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 out=models/nanowsp/model.safetensors",
+      "status": "ok",
+      "execution_state": "executed",
+      "result": {
+        "architecture": "NanoWSP",
+        "layers": 2,
+        "d_model": 64,
+        "heads": 2,
+        "d_ff": 128,
+        "vocab_size": 100,
+        "total_parameters": 80704,
+        "output_file": "models/nanowsp/model.safetensors",
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.0268
+    },
+    {
+      "op": "imprint_association",
+      "args": "prompt=\"ES:\" target=\"MAD\" layer=1 eta=5.0",
+      "status": "ok",
+      "write_guard": {
+        "modified_parameters": 8192,
+        "max_abs_delta": 1.5645862966775894,
+        "tensors_changed": [
+          "layers.1.mlp_out.weight"
+        ]
+      },
+      "execution_state": "executed",
+      "result": {
+        "operation": "imprint_association",
+        "prompt": "ES:",
+        "target": "MAD",
+        "layer": 1,
+        "details": {
+          "batch_status": "ok",
+          "pairs_count": 3,
+          "layer": 1,
+          "condition_number": 2.6352386474609375,
+          "delta_frobenius": 11.36059856414795,
+          "weight_norm_before": 2.300027370452881,
+          "weight_norm_after": 11.565057754516602
+        },
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.0216
+    },
+    {
+      "op": "imprint_association",
+      "args": "prompt=\"FR:\" target=\"PAR\" layer=1 eta=5.0",
+      "status": "ok",
+      "write_guard": {
+        "modified_parameters": 8192,
+        "max_abs_delta": 1.5146901905536652,
+        "tensors_changed": [
+          "layers.1.mlp_out.weight"
+        ]
+      },
+      "execution_state": "executed",
+      "result": {
+        "operation": "imprint_association",
+        "prompt": "FR:",
+        "target": "PAR",
+        "layer": 1,
+        "details": {
+          "batch_status": "ok",
+          "pairs_count": 3,
+          "layer": 1,
+          "condition_number": 3.838953971862793,
+          "delta_frobenius": 15.901471138000488,
+          "weight_norm_before": 11.565057754516602,
+          "weight_norm_after": 19.868688583374023
+        },
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.0135
+    },
+    {
+      "op": "imprint_association",
+      "args": "prompt=\"IT:\" target=\"ROM\" layer=1 eta=5.0",
+      "status": "ok",
+      "write_guard": {
+        "modified_parameters": 8192,
+        "max_abs_delta": 2.3556329905986786,
+        "tensors_changed": [
+          "layers.1.mlp_out.weight"
+        ]
+      },
+      "execution_state": "executed",
+      "result": {
+        "operation": "imprint_association",
+        "prompt": "IT:",
+        "target": "ROM",
+        "layer": 1,
+        "details": {
+          "batch_status": "ok",
+          "pairs_count": 3,
+          "layer": 1,
+          "condition_number": 5.281389236450195,
+          "delta_frobenius": 20.321191787719727,
+          "weight_norm_before": 19.868688583374023,
+          "weight_norm_after": 27.605947494506836
+        },
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.013
+    },
+    {
+      "op": "imprint_association",
+      "args": "prompt=\"1&1=\" target=\"1\" layer=1 eta=5.0",
+      "status": "ok",
+      "write_guard": {
+        "modified_parameters": 8192,
+        "max_abs_delta": 0.6310429573059082,
+        "tensors_changed": [
+          "layers.1.mlp_out.weight"
+        ]
+      },
+      "execution_state": "executed",
+      "result": {
+        "operation": "imprint_association",
+        "prompt": "1&1=",
+        "target": "1",
+        "layer": 1,
+        "details": {
+          "imprint_status": "ok",
+          "prompt": "1&1=",
+          "target_char": "1",
+          "layer": 1,
+          "target_tensor": "layers.1.mlp_out.weight",
+          "delta_frobenius": 4.999999523162842,
+          "weight_norm_before": 27.605947494506836,
+          "weight_norm_after": 27.96137237548828
+        },
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.0734
+    },
+    {
+      "op": "imprint_association",
+      "args": "prompt=\"1&0=\" target=\"0\" layer=1 eta=5.0",
+      "status": "ok",
+      "write_guard": {
+        "modified_parameters": 8192,
+        "max_abs_delta": 0.7984989285469055,
+        "tensors_changed": [
+          "layers.1.mlp_out.weight"
+        ]
+      },
+      "execution_state": "executed",
+      "result": {
+        "operation": "imprint_association",
+        "prompt": "1&0=",
+        "target": "0",
+        "layer": 1,
+        "details": {
+          "imprint_status": "ok",
+          "prompt": "1&0=",
+          "target_char": "0",
+          "layer": 1,
+          "target_tensor": "layers.1.mlp_out.weight",
+          "delta_frobenius": 5.0,
+          "weight_norm_before": 27.96137237548828,
+          "weight_norm_after": 28.28400993347168
+        },
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.0131
+    },
+    {
+      "op": "imprint_association",
+      "args": "prompt=\"0&1=\" target=\"0\" layer=1 eta=5.0",
+      "status": "ok",
+      "write_guard": {
+        "modified_parameters": 8192,
+        "max_abs_delta": 0.7893545627593994,
+        "tensors_changed": [
+          "layers.1.mlp_out.weight"
+        ]
+      },
+      "execution_state": "executed",
+      "result": {
+        "operation": "imprint_association",
+        "prompt": "0&1=",
+        "target": "0",
+        "layer": 1,
+        "details": {
+          "imprint_status": "ok",
+          "prompt": "0&1=",
+          "target_char": "0",
+          "layer": 1,
+          "target_tensor": "layers.1.mlp_out.weight",
+          "delta_frobenius": 5.0,
+          "weight_norm_before": 28.28400993347168,
+          "weight_norm_after": 29.392492294311523
+        },
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.0876
+    },
+    {
+      "op": "imprint_association",
+      "args": "prompt=\"0&0=\" target=\"0\" layer=1 eta=5.0",
+      "status": "ok",
+      "write_guard": {
+        "modified_parameters": 8192,
+        "max_abs_delta": 0.6213510036468506,
+        "tensors_changed": [
+          "layers.1.mlp_out.weight"
+        ]
+      },
+      "execution_state": "executed",
+      "result": {
+        "operation": "imprint_association",
+        "prompt": "0&0=",
+        "target": "0",
+        "layer": 1,
+        "details": {
+          "imprint_status": "ok",
+          "prompt": "0&0=",
+          "target_char": "0",
+          "layer": 1,
+          "target_tensor": "layers.1.mlp_out.weight",
+          "delta_frobenius": 5.000000476837158,
+          "weight_norm_before": 29.392492294311523,
+          "weight_norm_after": 31.036264419555664
+        },
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.0086
+    },
+    {
+      "op": "imprint_association",
+      "args": "prompt=\"(hello\" target=\")\" layer=1 eta=5.0",
+      "status": "ok",
+      "write_guard": {
+        "modified_parameters": 8192,
+        "max_abs_delta": 0.6115697026252747,
+        "tensors_changed": [
+          "layers.1.mlp_out.weight"
+        ]
+      },
+      "execution_state": "executed",
+      "result": {
+        "operation": "imprint_association",
+        "prompt": "(hello",
+        "target": ")",
+        "layer": 1,
+        "details": {
+          "imprint_status": "ok",
+          "prompt": "(hello",
+          "target_char": ")",
+          "layer": 1,
+          "target_tensor": "layers.1.mlp_out.weight",
+          "delta_frobenius": 4.999999523162842,
+          "weight_norm_before": 31.036264419555664,
+          "weight_norm_after": 31.262493133544922
+        },
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.01
+    },
+    {
+      "op": "imprint_association",
+      "args": "prompt=\"[item\" target=\"]\" layer=1 eta=5.0",
+      "status": "ok",
+      "write_guard": {
+        "modified_parameters": 8192,
+        "max_abs_delta": 0.5384421944618225,
+        "tensors_changed": [
+          "layers.1.mlp_out.weight"
+        ]
+      },
+      "execution_state": "executed",
+      "result": {
+        "operation": "imprint_association",
+        "prompt": "[item",
+        "target": "]",
+        "layer": 1,
+        "details": {
+          "imprint_status": "ok",
+          "prompt": "[item",
+          "target_char": "]",
+          "layer": 1,
+          "target_tensor": "layers.1.mlp_out.weight",
+          "delta_frobenius": 5.000000476837158,
+          "weight_norm_before": 31.262493133544922,
+          "weight_norm_after": 31.4758243560791
+        },
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.0086
+    },
+    {
+      "op": "imprint_association",
+      "args": "prompt=\"{block\" target=\"}\" layer=1 eta=5.0",
+      "status": "ok",
+      "write_guard": {
+        "modified_parameters": 8192,
+        "max_abs_delta": 0.5061035454273224,
+        "tensors_changed": [
+          "layers.1.mlp_out.weight"
+        ]
+      },
+      "execution_state": "executed",
+      "result": {
+        "operation": "imprint_association",
+        "prompt": "{block",
+        "target": "}",
+        "layer": 1,
+        "details": {
+          "imprint_status": "ok",
+          "prompt": "{block",
+          "target_char": "}",
+          "layer": 1,
+          "target_tensor": "layers.1.mlp_out.weight",
+          "delta_frobenius": 4.999999046325684,
+          "weight_norm_before": 31.4758243560791,
+          "weight_norm_after": 31.89579963684082
+        },
+        "written_to_disk": true
+      },
+      "elapsed_seconds": 0.275
+    },
+    {
+      "op": "spectral_audit",
+      "args": "layers.1.mlp_out.weight q=8",
+      "status": "ok",
+      "result": {
+        "tensor": "layers.1.mlp_out.weight",
+        "shape": [
+          64,
+          128
+        ],
+        "rank_q": 8,
+        "top_singular_values": [
+          17.688,
+          14.825,
+          14.0199,
+          11.5019,
+          6.9505,
+          6.4985,
+          4.9052,
+          3.8276
+        ],
+        "spectral_gap_delta": 2.862937,
+        "condition_number": 4.6212,
+        "leverage_distribution": {
+          "sum": 8.00000286102295,
+          "mean": 0.06250002235174179,
+          "max": 0.3028862774372101,
+          "min": 0.004429810680449009
+        }
+      },
+      "elapsed_seconds": 0.003
+    }
+  ],
+  "compute_summary": {
+    "total_elapsed_seconds": 0.5542,
+    "steps_total": 12,
+    "steps_executed": 12,
+    "steps_failed": 0,
+    "steps_skipped": 0,
+    "per_op_seconds": {
+      "init_architecture": 0.0268,
+      "imprint_association": 0.5244,
+      "spectral_audit": 0.003
+    }
+  }
+}

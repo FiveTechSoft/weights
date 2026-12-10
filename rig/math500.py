@@ -41,7 +41,7 @@ DIR_OUT = ROOT / "rig_runs"
 DIR_LOCK = ROOT / "rig" / "sellados"
 DIR_OUT.mkdir(parents=True, exist_ok=True)
 
-REQ_TIMEOUT = 600  # segundos por petición al server
+REQ_TIMEOUT = 1800  # segundos por petición (CPU-server: 2.3 tok/s medidos 2026-11-04)
 
 
 def _p(*a):
@@ -430,7 +430,7 @@ def cmd_run(args):
     fails = [r for r in results if not r["ok"]]
     for r in fails:
         _p(f"  i={r['i']} gold={r['gold']!r} pred={r['pred']!r}")
-    _p(f"[fin] sin fallos" if not fails else f"[fin] fallos: {len(fails)}/{len(results)}")
+    _p("[fin] sin fallos" if not fails else f"[fin] fallos: {len(fails)}/{len(results)}")
     _p(f"[fin] ok={nok}/{len(results)} ({100.0 * nok / len(results):.1f}%) -> {out}")
 
 

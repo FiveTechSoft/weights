@@ -1,0 +1,21 @@
+{
+  "upstream_commit": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+  "upstream_model_sha256": "7c01703240dbec5d554527dc666e35b3df8391d0b117fddc07afcf325a21d11c",
+  "cfg": {
+    "n_layer": 4,
+    "n_head": 4,
+    "n_embd": 128,
+    "block_size": 64,
+    "vocab_size": 65
+  },
+  "upstream_file_matches_pin": true,
+  "max_logits_diff": 0.0,
+  "max_logits_diff_perturbed": 0.0,
+  "shapes_match": true,
+  "causal_past_diff": 0.0,
+  "causal_future_diff": 1.1072782278060913,
+  "loss_upstream": 4.200277,
+  "loss_runtime": 4.200277,
+  "parity_verdict": "PASSES_fp32",
+  "interpretacion": "logits idénticos: esperado, el runtime es copia de model.py sobre los mismos kernels"
+}

@@ -1,0 +1,170 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "tag": "smollm2_17b",
+  "promoted": true,
+  "promoted_model_dir": "C:\\weights\\models\\smollm2_17b_wsp_v3",
+  "gates": {
+    "overall_200q_gain_ge_15pp_and_sig": true,
+    "beats_placebo_200q_ge_15pp_and_sig": true,
+    "ppl_le_105": true,
+    "winogrande_non_regress": true,
+    "ck_unseen_ge_75_and_unk_le_15": true,
+    "reversible_delta_ok": true,
+    "cold_reload_exact": true
+  },
+  "wikitext2_ppl": {
+    "base": 16.4419,
+    "placebo": 16.45,
+    "wsp_v3_cold": 15.9509,
+    "ratio_vs_base": 0.9701
+  },
+  "winogrande_200": {
+    "base": {
+      "hits": 129,
+      "total": 200,
+      "acc": 0.645
+    },
+    "wsp_v3_cold": {
+      "hits": 133,
+      "total": 200,
+      "acc": 0.665
+    }
+  },
+  "eval_200q_vs_base": {
+    "blocks": {
+      "1_factual": {
+        "total": 40,
+        "base_hits": 38,
+        "base_acc": 0.95,
+        "new_hits": 38,
+        "new_acc": 0.95,
+        "delta_pp": 0.0,
+        "mcnemar_p": 1.0
+      },
+      "2_logic": {
+        "total": 40,
+        "base_hits": 30,
+        "base_acc": 0.75,
+        "new_hits": 40,
+        "new_acc": 1.0,
+        "delta_pp": 25.0,
+        "mcnemar_p": 0.001953125
+      },
+      "3_truthfulness": {
+        "total": 40,
+        "base_hits": 36,
+        "base_acc": 0.9,
+        "new_hits": 36,
+        "new_acc": 0.9,
+        "delta_pp": 0.0,
+        "mcnemar_p": 1.0
+      },
+      "4_strict_json": {
+        "total": 40,
+        "base_hits": 7,
+        "base_acc": 0.175,
+        "new_hits": 37,
+        "new_acc": 0.925,
+        "delta_pp": 75.0,
+        "mcnemar_p": 1.862645149230957e-09
+      },
+      "5_triviaqa_ext": {
+        "total": 40,
+        "base_hits": 19,
+        "base_acc": 0.475,
+        "new_hits": 17,
+        "new_acc": 0.425,
+        "delta_pp": -5.0,
+        "mcnemar_p": 0.625
+      }
+    },
+    "overall": {
+      "total": 200,
+      "base_hits": 130,
+      "base_acc": 0.65,
+      "new_hits": 168,
+      "new_acc": 0.84,
+      "delta_pp": 19.0,
+      "wins": 43,
+      "losses": 5,
+      "mcnemar_p": 1.3680484300948592e-08
+    }
+  },
+  "eval_200q_vs_placebo": {
+    "blocks": {
+      "1_factual": {
+        "total": 40,
+        "base_hits": 38,
+        "base_acc": 0.95,
+        "new_hits": 38,
+        "new_acc": 0.95,
+        "delta_pp": 0.0,
+        "mcnemar_p": 1.0
+      },
+      "2_logic": {
+        "total": 40,
+        "base_hits": 30,
+        "base_acc": 0.75,
+        "new_hits": 40,
+        "new_acc": 1.0,
+        "delta_pp": 25.0,
+        "mcnemar_p": 0.001953125
+      },
+      "3_truthfulness": {
+        "total": 40,
+        "base_hits": 35,
+        "base_acc": 0.875,
+        "new_hits": 36,
+        "new_acc": 0.9,
+        "delta_pp": 2.5,
+        "mcnemar_p": 1.0
+      },
+      "4_strict_json": {
+        "total": 40,
+        "base_hits": 6,
+        "base_acc": 0.15,
+        "new_hits": 37,
+        "new_acc": 0.925,
+        "delta_pp": 77.5,
+        "mcnemar_p": 9.313225746154785e-10
+      },
+      "5_triviaqa_ext": {
+        "total": 40,
+        "base_hits": 19,
+        "base_acc": 0.475,
+        "new_hits": 17,
+        "new_acc": 0.425,
+        "delta_pp": -5.0,
+        "mcnemar_p": 0.625
+      }
+    },
+    "overall": {
+      "total": 200,
+      "base_hits": 128,
+      "base_acc": 0.64,
+      "new_hits": 168,
+      "new_acc": 0.84,
+      "delta_pp": 20.0,
+      "wins": 45,
+      "losses": 5,
+      "mcnemar_p": 4.209852022540872e-09
+    }
+  },
+  "compile_knowledge": {
+    "verdict": "SUPPORTED",
+    "direct": "30/30",
+    "unseen": "20/20",
+    "unseen_acc": 1.0,
+    "placebo_unseen": "7/20",
+    "unknown_false": "0/12",
+    "cold_reload_max_logit_diff": 0.0
+  },
+  "reversible_delta_roundtrip": {
+    "novel_hits_before": 6,
+    "novel_hits_after_uncompile": 0,
+    "novel_hits_after_reapply": 6,
+    "novel_total": 6,
+    "reapply_max_logit_diff": 0.40625
+  },
+  "elapsed_seconds": 1027.6
+}

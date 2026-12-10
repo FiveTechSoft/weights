@@ -1,0 +1,70 @@
+name: WSPLang MIR-1 draft interoperability
+on:
+  pull_request:
+    paths:
+      - 'engine/mir1_export.py'
+      - 'tests/test_mir1_export.py'
+      - 'lab/probes/pretrained_edits/MIR1_EXPORT_PLAN.md'
+      - '.github/workflows/wsplang-mir1-export.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MIR-1-WSP/model-intervention-records
+          ref: f239c740a84803c760e0db0fe5d2f23555af6707
+          path: upstream-mir
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Reference MIR Python fixtures
+        working-directory: upstream-mir/MIR
+        run: |
+          python validate.py examples/conforming.json
+          python validate.py examples/parent.json
+          python validate.py examples/patch/record-a.json
+          python validate.py examples/patch/record-b.json
+          python examples/patch/patch_selfcheck.py
+          if python validate.py examples/terse-run.json --json > /tmp/terse.json; then exit 1; fi
+          if python validate.py records/MIR-R1.json --json > /tmp/worked.json; then exit 1; fi
+          python -c "import json; assert json.load(open('/tmp/terse.json'))['failed']==['C-05']; assert json.load(open('/tmp/worked.json'))['failed']==['C-07']; print('MIR_FIXTURES_EXPECTED')"
+      - name: Install native replay dependencies and tests
+        run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6
+          python -m pytest -q tests/test_mir1_export.py
+      - name: Fetch pinned accepted archive and checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p lab/runs
+          curl --fail --location --retry 2 --max-time 120 -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/FiveTechSoft/weights/actions/artifacts/15436522097/zip -o lab/runs/mir-five.zip
+          echo '6182d52e6aeac47ce1c0201fef92b04870964ca0a7bfc5627b9372c48b9a57ea  lab/runs/mir-five.zip' | sha256sum -c -
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen2.5-0.5B', revision='060db6499f32faf8b98477b0a26969ef7d8b9987', allow_patterns=['*.safetensors','*.json','*.txt'], local_dir='models/qwen-link')"
+      - name: Replay and export historical draft
+        run: python -m engine.mir1_export --model models/qwen-link --archive lab/runs/mir-five.zip --mir upstream-mir/MIR --out lab/runs/mir-draft
+      - name: Validate record and run local aggregate falsifier
+        working-directory: lab/runs/mir-draft
+        run: |
+          python falsify.py | tee falsifier-result.txt
+          grep -qx true falsifier-result.txt
+          if python ../../../upstream-mir/MIR/validate.py record.json --json > validator.json; then echo 'historical cost is missing; unexpected pass'; exit 1; fi
+          python -c "import json; r=json.load(open('validator.json')); print('MIR_CHECKS',r['checks']); print('MIR_PATCH',r['patch']); assert r['failed']==['C-07']; assert not r['patch']['failed']; assert r['patch']['not_run']==['P-05']"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mir1-native-five-draft
+          path: lab/runs/mir-draft/
+          if-no-files-found: warn

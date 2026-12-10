@@ -1,185 +1,433 @@
-# WSP-Lang 0.1
+# WSP-Lang 1.0.0
 
-## Un lenguaje experimental para programar el espacio de pesos de los LLM
+**Parser, compilador y runtime para programar el espacio de pesos.** Implementación: `engine/wsplang.py`
+(`__version__ = "1.0.0"`; CLI `python -m engine.wsplang <programa.wspl> [--check | --run]`).
 
-Formalización de la idea como primera versión de un lenguaje de programación para modelos neuronales.
+**Spec canónica: [`docs/wsplang_specification.md`](docs/wsplang_specification.md)**, con la tabla de ops que el runtime
+acepta y un test que la compara con el engine (`tests/test_wsplang_spec.py`: versión, cada op con su tipo, y ningún
+`step` documentado que el runtime rechace). Este fichero resume y apunta ahí. Fundamento científico de lo que se hace
+con el runtime: [`FOUNDATIONS.md`](FOUNDATIONS.md).
 
-La hipótesis central es:
+El motor incorpora tres operaciones verificadas para NanoGPT: `repair_columns`, `compose_verified` y `compile_parity`. [Uso, formatos, resultados y reproducción](docs/verified_edits.md).
 
-> Un LLM contiene un programa computacional implícito en sus pesos. Podemos descubrir operaciones primitivas sobre ese programa y combinarlas para producir cambios de comportamiento verificables.
+## 1. Modelo y programa
 
-WSP-Lang no pretende ser todavía un lenguaje capaz de modificar cualquier modelo de forma segura. Es una especificación experimental para comenzar a construirlo dentro de FiveTechSoft/weights.
+M = (A, W, t): arquitectura, pesos, intención. Programa P = (o1..on): W' = P(W).
+El programa describe la intención experimental; el runtime resuelve rutas, valida, autoriza escrituras y ejecuta
+con manifiesto. El checkpoint original es inmutable (write guard: nunca se sobreescribe el modelo fuente).
 
-La primera versión tendrá tres objetivos:
+## 2. Sintaxis (dos formas, ambas reales)
 
-1. Describir comportamientos que queremos modificar.
-2. Expresar intervenciones localizadas sobre los pesos o las activaciones.
-3. Ejecutar experimentos reproducibles que determinen si las intervenciones funcionan.
+A) metadata + pasos con argumentos (la de producción):
+```
+experiment transplant_jackrong_math:
+steps:
+    step delta_to_lora base=hf_cache/qwen35-9b-hf model=hf_cache/dp_keep_dsv4_distill rank=16 out=hf_cache/close_lora/demo_jack_r16 gguf=hf_cache/close_lora/demo_jack_r16.gguf
+```
+B) estilo E (primitivas semánticas, ver la spec): inspect / observe / compare / hypothesize / localize / intervene /
+evaluate / confirm / record / select_candidate, resueltas por el runtime.
 
-Principio de diseño: el agente puede proponer programas WSP-Lang, pero el runtime local valida y ejecuta únicamente operaciones permitidas.
+## 3. Comprobaciones (2026-11-10, repetibles)
 
-Especificación — WSP-Lang 0.1 (propuesta experimental)
+1. `--check` sobre un programa real (`programs/taskvec_mult.wspl`, 4 pasos): `[PASS]` sintaxis, presupuestos y
+   fronteras de seguridad.
+2. Op inventado (`step teleport_weights`): `[FAIL] operacion de paso no permitida`.
+3. Op de escritura sin `--model` safetensors: rechazado (los GGUF se editan con `wsp.py`).
+4. Ops sin ejecutor: `distributed_memit` figuraba como implementado sin código que lo ejecutara; en HEAD un programa
+   con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
+   (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
+   `stub_result`, sin afirmación causal.
+5. Tests del runtime: `tests/test_wsplang*.py`, 274 en verde y 1 saltado (275 recogidos, 110 subtests;
+   pytest 2026-12-09, 831 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
+   que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
+   (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
+   cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
+   `plan_run()`) son los 191.º-193.º; los de la ronda 7
+   (`tests/test_wsplang_regenerate_matrix.py`: el script regenera la matriz con 94 programas, 69 PASS,
+   25 FAIL, y los conteos de motivos 14 artefacto / 8 `--model`; actualizados en la ronda 12, que retiró
+   la clase D, en la ronda 21, que añade `delta=` a las claves que comprueba el validador, y en la
+   ronda 25, que añade `provenance=` de `bench_run`: 62 PASS, 32 FAIL, 21 artefacto, y en la
+   ronda 26, que añade `control_vector=` y `lora=` de `bench_run`: 58 PASS, 36 FAIL, 25 artefacto) son los 194.º-196.º; los de la ronda 9
+   (`tests/test_wsplang_singleton_fails.py`: `probe_columns` y `bench_compare` están implementados, los
+   5 inputs de `quant_compare` son los `out=` de los `quant_rank_*`, el `direction=` de qwen35 existe en
+   el repo, y la matriz explica los dos FAILs singulares) son los 197.º-202.º; los de la ronda 10
+   (`tests/test_wsplang_artefact_fails.py`: los 16 FAILs por artefacto inexistente clasificados — `out=`
+   de otro programa, `out=` de un script del repo, externo, o ruta Windows no portable (clase D, retirada
+   en la ronda 12: quedan 14; la ronda 25 añade los 7 `provenance=` de `bench_run`: quedan 21; la
+   ronda 26 añade los 4 `control_vector=`/`lora=` de `bench_run`: quedan 25) — y la matriz explica cada uno) son los 203.º-214.º; el de la ronda 11
+   (`tests/test_wsplang_artefact_fails.py`: `bench_band9b_apply` pasa `--check` con los 5 importados
+   versionados en el repo) es el 215.º; los de la ronda 12 (`tests/test_wsplang_artefact_fails.py` y
+   `tests/test_wsplang_regenerate_matrix.py`: ningún paso de ningún programa usa una ruta absoluta
+   Windows, los dos programas de la antigua clase D omiten `base=` y pasan `--check` con las rutas por
+   defecto del runtime) no añaden tests nuevos: el recuento sigue en 214 en verde y 1 saltado;
+   los de la ronda 13 (`tests/test_wsplang_model_fails.py`: los 8 FAILs por `--model` auditados uno
+   por uno — 5 pasan `--check` con `--model` a un directorio vacío en checkout limpio (la ronda 20
+   quita de ahí a `transfer_mimo_to_tinyllama`, que pasaba por un bug del validador); el sexto,
+   `nanowsp_architecture`, solo donde la clave `data/nanowsp_key.npz` existe — determinista, pero
+   pendiente de versionar desde la ronda 13, no versionada como afirmaba la matriz hasta la
+   ronda 17 —, `test_memit_experiment` bloqueado por el baseline `.safetensors`
+   gitignoreado, y el `model=` de qwen35 e2e que prevalece sobre la CLI) son los 216.º-223.º; el
+   recuento queda en 222 en verde y 1 saltado. Los de la ronda 14
+   (`tests/test_wsplang_canonical.py` y `tests/test_wsplang_artefact_fails.py`: la spec de ejemplo
+   `spec_example.json` versionada — el canónico 02 pasa `--check` — y `skill2.py calib` determinista
+   pero sin versionar porque `skill2_compile` seguiría fallando por el vector escalado) son los
+   224.º-225.º; el recuento queda en 224 en verde y 1 saltado. Los de la ronda 15
+   (`tests/test_wsplang_canonical.py`: la puerta de 01 fijada — un fichero vacío en
+   `hf_cache/cc/cc_v2.gguf` ya da `[PASS]`, Steps: 1, y el modelo y la base GGUF no sustituyen
+   al vector) son los 226.º-227.º; el recuento queda en 226 en verde y 1 saltado. En un intérprete sin torch los de `--dry-run`/`--run` se saltan en vez de fallar (ver "Reproducibilidad canónica"). Los de la ronda 16
+   (`tests/test_wsplang_full_suite.py`: `transformers` importable y versión >= 5,
+   la precondición que bloqueaba correr la suite entera — `requirements.txt` ya
+   pedía `transformers>=5.0` pero el venv no lo tenía) son el 228.º; el recuento
+   queda en 227 en verde y 1 saltado. Los de la ronda 17
+   (`tests/test_wsplang_model_fails.py`: auditoría de exactitud de la matriz —
+   la clave `data/nanowsp_key.npz` NO estaba versionada pese a afirmarlo la
+   matriz, su plantilla y la cabecera de `nanowsp_architecture`, así que en
+   checkout limpio solo 5 de los 9 pasan `--check` con `--model` (la ronda 20
+   quita de ahí a `transfer_mimo_to_tinyllama`, que pasaba por un bug del
+   validador); también se
+   corrigieron el recuento de cabecera de este punto y una frase obsoleta de
+   "215 tests recogidos") son los 229.º-230.º; el recuento queda en 229 en
+   verde y 1 saltado. Los de la ronda 18
+   (`tests/test_wsplang_model_fails.py`: el baseline de `test_memit_experiment`
+   SÍ es producible en checkout limpio y determinista — `create_nanowsp.wspl
+   --run` escribe `model.safetensors`, SHA-256 `0f1a2e57…`, y copiarlo a
+   `model_baseline.safetensors` deja `--check --model` en PASS, Steps: 3; la
+   fila sigue en FAIL porque nada corre el productor antes de `--check` y el
+   `.safetensors` no se puede versionar) son el 231.º; el recuento queda en
+   230 en verde y 1 saltado. Los de la ronda 19
+   (`tests/test_wsplang_model_fails.py`: el manifiesto
+   `create_nanowsp_from_scratch.manifest.json` regenerado — estaba obsoleto
+   desde la 0.4.0 con 17 pasos contando las líneas de `budgets`, y ahora es
+   1.0.0 con 12 pasos y coincide con un `--run` fresco salvo `ts`, tiempos
+   y la ruta absoluta del checkout, guardada relativa; de paso, `--dry-run`
+   del programa exige el modelo en disco, así que falla en checkout limpio
+   hasta correr `--run` antes) son el 232.º; el recuento queda en 231 en
+   verde y 1 saltado. Los de la ronda 20
+   (`tests/test_wsplang_model_fails.py`: el validador no comprobaba la clave
+   `rosetta=` de `cross_project` — `--check --model` daba PASS en vacío
+   aunque faltara `data/rosetta_mimo_to_tinyllama.npz`, gitignoreada y solo
+   producible por `rig/cross_model_transfer.py` con los dos modelos reales;
+   añadir `rosetta` a las claves de artefacto de `check_feasibility` hace
+   que FAIL con 1 error que la nombra, y con una rosetta mínima el
+   `--dry-run` simula ok; el manifiesto guardado de la transferencia sigue
+   en 0.6.0 con 5 pasos y no se puede regenerar sin la rosetta) son los
+   233.º-236.º; el recuento queda en 235 en verde y 1 saltado. Los de la ronda 21
+   (`tests/test_wsplang_feasibility_keys.py`: `rosetta_align` `source=`/`target=`,
+   `key=` y `delta=` no estaban en las claves de artefacto de `check_feasibility` —
+   un programa de prueba con los anclajes ausentes daba PASS con `--model` y
+   `ternary_cc9b.wspl` pasaba con su `delta=` inexistente incluso en el checkout
+   principal; ahora las cuatro claves se comprueban, la matriz pasa a 69 PASS /
+   25 FAIL con 14 artefacto, y las claves de modelo siguen sin comprobarse por
+   diseño) son los 237.º-243.º; el recuento queda en 242 en verde y 1 saltado. Los de la ronda 22
+   (`tests/test_wsplang_subspace_feasibility.py`: `subspace_transfer` — su `source=` es un directorio
+   de modelo y sus `basis=`/`norm_like=` son specs `sig:`/`shared:`/`random`, invisibles para el bucle
+   genérico de claves; los probes H4 daban PASS con `--model` con el modelo fuente y las firmas ausentes,
+   mientras el `--dry-run` fallaba cargando la fuente; el caso especial en `check_feasibility` comprueba
+   el directorio fuente y los ficheros tras `sig:`/`shared:`, y rechaza specs desconocidas — la matriz no
+   se mueve, 69 PASS / 25 FAIL, porque ningún programa de `programs/` usa la op) son los 244.º-249.º;
+   el recuento queda en 248 en verde y 1 saltado. Los de la ronda 25
+   (`tests/test_wsplang_sweep_keys.py`: barrido sistemático de las 109 claves `key=value` usadas en los
+   pasos de `programs/` y `lab/probes/` contra `file_keys` más los casos especiales — cinco agujeros
+   demostrados en copia aislada limpia y corregidos con casos especiales en `check_feasibility`:
+   `bench_table` `add=`/`add_compare=` (el registro los lee en `--run`), `bench_run` `suite=` (la
+   suite inexistente falla en `--dry-run`) y `provenance=` (el manifiesto se lee al final de `--run`),
+   `compile_control_vector` `placebo=` (el GGUF placebo se lee en `--run`, como `vector=`) y
+   `uncompile_knowledge`/`apply_knowledge_delta` `delta=` (el bundle es un directorio con
+   `knowledge_deltas.json`, invisible para el bucle genérico); los siete programas que pasaban
+   `--check` con un `provenance=` ausente ahora FAIL, y la matriz pasa a 62 PASS / 32 FAIL con 21
+   artefacto; el resto de claves queda documentado clave por clave en el informe: cubiertas, casos
+   especiales, salidas, modelo por diseño o revisadas sin agujero) son los 250.º-262.º, y el de la
+   misma ronda en `tests/test_wsplang_artefact_fails.py` (los 7 manifiestos `provenance=` clasificados
+   — A: los de `quant_build` y `cc_compile_v2`; C: los de `wsp.py` en `servidos/` — y la matriz
+   explica los 21) es el 263.º; el recuento queda en 262 en verde y 1 saltado. Los de la ronda 26
+   (`tests/test_wsplang_bench_run_keys.py`: `control_vector=`/`lora=` de `bench_run` no estaban en
+   las claves de artefacto de `check_feasibility` — la razón de la ronda 15 no valía para
+   `control_vector=` en la clase llm-logits, donde `run_dist_shift` lo entrega a llama-perplexity
+   como `--control-vector-scaled` y el binario lo abre, y en la clase de servidor ambos nombran
+   ficheros que el servidor tuvo que cargar al arrancar; cuatro programas pasaban `--check` con
+   esos ficheros ausentes y ahora FAIL nombrándolos, y la matriz pasa a 58 PASS / 36 FAIL con 25
+   artefacto; el `lora=` de `compile_control_vector` es un flag (`0`/`1`), no una ruta, y el
+   filtro de sufijos lo deja fuera, y las claves de modelo siguen sin comprobarse por diseño) son
+   los 264.º-271.º, y el de la misma ronda en `tests/test_wsplang_artefact_fails.py` (los 4
+   ficheros `control_vector=`/`lora=` clasificados — A: el vector `cc_v2.gguf`, `out=` de
+   `cc_vector_v2`; C: el adaptador LoRA, externo — y la matriz explica los 25) es el 272.º; el
+   recuento queda en 271 en verde y 1 saltado. Los de la ronda 27
+   (`tests/test_wsplang_model_fails.py`: auditoría de los 26 manifiestos guardados en
+   `challenges/wsplang/` — 25 obsoletos por el bug de la ronda 3, que contaba las líneas de
+   `budgets` como pasos, y por versiones 0.2.0-0.7.0; solo 3 regenerables en checkout limpio:
+   `build_karpathy_nanogpt` (0.7.0/7 pasos → 1.0.0/3 pasos, `--run` rc 0, manifiesto
+   determinista salvo reloj y ruta) y `test_memit_imprint` (0.6.0/7 → 1.0.0/3, con la cadena
+   `create_nanowsp --run` + copia a `model_baseline.safetensors` + `--run --model` + `--out`,
+   porque la 1.0.0 ya no sobrescribe el modelo de entrada in situ), ambos fijados con tests que
+   comparan contra una ejecución fresca con tolerancia 1e-5 / 1e-3 por el ruido numérico de los
+   floats espectrales; `create_nanowsp2` no es regenerable (determinista pero rc 1: el paso 7
+   supera `max_delta_norm=100.0` con 170.734, como advierte su propia cabecera, y el manifiesto
+   guardado que dice 13/13 ok no se reproduce; la ronda 28 encontró la causa raíz: el manifiesto
+   es del 2026-11-04, cuando `imprint_association` no aplicaba ningún presupuesto, y el write guard
+   unificado llegó al día siguiente con el commit `07f01a9` — el programa, el modelo y la
+   matemática del imprint no cambiaron: los `delta_frobenius` de los pasos 2-6 coinciden con el
+   manifiesto guardado a 1e-6 relativo y el modelo es bit-idéntico entre ejecuciones, y el
+   `max |delta|` crece ~x3,5 por imprint porque cada uno escribe en la misma matriz MLP de la
+   capa 2 y el residuo MEMIT escala con ||W0||), y los otros 22 necesitan el modelo MiMo, el
+   servidor llama, artefactos `sig_*.pt`, la descarga de HF o CUDA, demostrados con `--run` en
+   copia aislada) son los 273.º-274.º; el recuento queda en 273 en verde y 1 saltado. El de la
+   ronda 28 (`tests/test_wsplang_model_fails.py`: la no-reproducibilidad de `create_nanowsp2`
+   fijada con test — `--run` en copia aislada da rc 1 con el paso 7 en error por el write guard
+   y los 6 restantes saltados, el modelo que queda es SHA `5d733d4a…` y los `delta_frobenius`
+   de los pasos 2-6 coinciden con el manifiesto 0.5.0 a 1e-6; ni el programa ni su presupuesto
+   se tocan — la variante `create_nanowsp2_batch.wspl` ya existe para ajustarse al presupuesto —
+   ni el manifiesto guardado se sobrescribe con una ejecución fallida) es el 275.º; el recuento
+   queda en 274 en verde y 1 saltado (275 recogidos), tiempo de suite 171 s → 297 s (carga de la
+   máquina; los tiempos varían entre rondas). La ronda 29 reverificó las cifras del dossier de
+   `TinyLlama-WSP-v1` (`docs/tinyllama_upgrade.md`) contra los informes y scripts del repo en
+   copia aislada: las cifras se sostienen aritméticamente — factual 14/20 → 18/20 (70% → 90%),
+   PPL 18,3117 → 18,3569 (×1,0025), Δmargen 7,8261, t = 6,624, placebo 10/14 y 0,0% falsos en
+   desconocidos — y las filas Qwen-v2 y R1-8B del dossier coinciden con sus informes, pero la
+   promoción NO se sostiene bajo la regla de admisión actual: el informe guardado registra
+   `nullspace_verdict: "NOT_SUPPORTED"` (el margen sobre placebo es 1,0 − 0,7143 = 0,2857, por
+   debajo del 0,50 que exige `promotion_guard.unseen_margin_ge_50pp`), el veto se añadió el
+   2026-12-04 (`a4500f9`) y el dossier se escribió ese mismo día después, sin mencionarlo; con
+   el código actual, re-ejecutar el pipeline no promocionaría la etapa 1. En limpio no se puede
+   re-ejecutar nada de extremo a extremo: faltan el modelo base (descarga de HF, ~2,2 GB), el
+   texto WikiText-2 (gitignoreado pero documentado con URL y SHA en `data/bench/README.md`) y el
+   modelo promovido (ruta Windows del autor, no descargable). La corrección es solo documental
+   — nota fechada en el dossier que preserva el veredicto histórico y las cifras — fijada con 4
+   tests nuevos en `tests/test_tinyllama_upgrade_admission.py` (`TestSavedV1ReportAdmission`,
+   11/11 en ese fichero con 56 subtests); el recuento de `tests/test_wsplang*.py` queda en 274
+   en verde y 1 saltado (275 recogidos, 110 subtests). La ronda 30 verificó de la misma forma
+   las afirmaciones de TinyLlama v2/v3, que el dossier no menciona: el veredicto de compilación
+   de v2 es `SUPPORTED` con los 8 gates en `True` y margen 0,85 sobre el placebo (17/20 contra
+   0/20), así que su promoción es consistente con la regla actual en sustancia — a diferencia
+   de v1 — aunque el pipeline v2 nunca llama a `stage1_compiler_supported` y el informe guardado
+   no registra el brazo base del paso de compilación (el margen contra max(base, placebo) solo
+   lo atestigua el veredicto); la fila 99/200 → 152/200 del README se recomputa exacta desde las
+   200 filas por ítem de `eval_200q_report.json` (McNemar 3,11e-10, 64 victorias / 11 derrotas),
+   y las filas cross-family cuadran (Qwen2.5-0.5B 91 → 142, no promovido; SmolLM2-1.7B 130 → 168,
+   promovido). Tres hallazgos honestos: el informe v2 guardado no lo escribió el script v2
+   actual (claves distintas, divergencia desde el propio commit `e80c6bf`), los prompts guardados
+   del 200q están truncados a 160 caracteres (las preguntas de los bloques 2 y 3 no se identifican
+   desde el JSON), y la línea "Area E (130 probes)" del README era en realidad la suma A+B+C+E
+   (61/59/118), corregida en el README. Nada re-ejecutable en limpio (modelos base y promovidos
+   en rutas Windows del autor, sin descargar). 14 tests nuevos en
+   `tests/test_tinyllama_upgrade_admission.py` (`TestSavedV2V3ReportAdmission`, 25/25 en ese
+   fichero con 56 subtests); el recuento de `tests/test_wsplang*.py` queda en 274 en verde y 1
+   saltado (275 recogidos, 110 subtests). La ronda 31 auditó la ruta de admisión en el código,
+   no en los informes: la función del veredicto es `compile_knowledge_hf`
+   (`engine/nullspace_write.py`, `SUPPORTED` si todos los gates pasan; el gate de margen existe
+   desde `df24f58`, 2026-12-02) y el guard `promotion_guard.stage1_compiler_supported`
+   (`a4500f9`, 2026-12-04) solo está conectado en el pipeline v1 — v2, v3 y cross-family nunca
+   lo llaman, y v3 ni siquiera ejecuta `compile_knowledge`. El informe completo que el guard
+   toma como entrada no se guarda en ningún sitio (cada pipeline lo escribe en un directorio
+   temporal y lo borra), así que ningún veredicto guardado se puede pasar por el guard tal cual:
+   los cuatro sub-informes guardados lo rechazan por forma; reconstruidos desde las cifras
+   guardadas, v2 pasa solo si el brazo base no registrado se mantiene ≤ 0,35, y SmolLM2 solo si
+   se mantiene ≤ 0,50; el `NOT_SUPPORTED` de Qwen veta cualquier reconstrucción. El caso más
+   nítido es v1: el informe guarda `passed_gate: true` y
+   `promoted_stages: ["stage1_nullspace_compile_knowledge"]` junto a
+   `nullspace_verdict: "NOT_SUPPORTED"` — el pipeline pre-veto promocionó la etapa 1 por
+   puntuaciones externas pese al veto del compilador. El stage 2 guardado de v2 además lleva el
+   dict de gates del compilador más `layers` y `perplexity_rel_drift`, que el script commiteado
+   nunca escribe ahí. Un bug real, corregido: el gate `cold_reload_exact` de v2 mapeaba un cold
+   diff ausente (`None`) a 0.0 y pasaba — lo contrario del guard, que falla cerrado — corregido
+   con el helper `_cold_reload_exact`, sin cambiar ningún comportamiento con valores float. El
+   guard además es estrictamente más fuerte que el veredicto del compilador en un sentido que
+   ningún pipeline comprueba: el compilador puede devolver `SUPPORTED` con menos de ocho gates
+   (margen, PPL y cold son condicionales, y cold es `True` por defecto si nunca se midió),
+   mientras el guard exige los ocho más un cold diff medido. 8 tests nuevos en
+   `tests/test_tinyllama_upgrade_admission.py` (`TestAdmissionPathAudit`, 33/33 en ese fichero
+   con 56 subtests); el recuento de `tests/test_wsplang*.py` queda en 274 en verde y 1 saltado
+   (275 recogidos, 110 subtests). La ronda 32 hace reproducibles las promociones futuras: v2 y
+   cross-family llaman ahora a `promotion_guard.stage1_compiler_supported` sobre el informe
+   completo en memoria y añaden su resultado (`ck_guard_supported`) a sus gates de promoción,
+   junto al gate del veredicto del compilador (v2); los tres pipelines con `compile_knowledge`
+   (v1, v2, cross-family) conservan el informe completo junto al resumen
+   (`upgrade_v1_compile_knowledge_report.json`, `upgrade_v2_compile_knowledge_report.json`,
+   `cross_family_<tag>_compile_knowledge_report.json`, vía el nuevo helper
+   `promotion_guard.preserve_compile_knowledge_report`) antes de borrar el directorio del
+   compilador, y registran el nombre del fichero y el resultado del guard en el resumen; v1
+   además registra el veredicto del guard por separado del `passed_gate` combinado. v3 no
+   cambia y no tiene guard que llamar: nunca ejecuta `compile_knowledge`, así que su promoción
+   sigue descansando solo en sus 9 gates propios, con la admisión CK heredada decidida en
+   tiempo de v2 — ahora re-comprobable desde el informe v2 conservado. Solo afecta a
+   ejecuciones futuras: los informes históricos no se tocan y siguen sin pasar el guard por
+   forma. 6 tests nuevos en `tests/test_tinyllama_upgrade_admission.py`
+   (`TestReproduciblePromotionAdmission`, 39/39 en ese fichero con 56 subtests); el recuento
+   de `tests/test_wsplang*.py` queda en 274 en verde y 1 saltado (275 recogidos, 110 subtests).
+6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
+   principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
+   de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
+   (results §43.13). El veredicto devuelve `no_change` cuando el "fine-tune" es la base (Δ = 0), como OmniCoder-9B y
+   OxCoder-9B en el hub.
+7. Suite completa del repo (ronda 16, 2026-12-08): `pytest tests/` en el venv con torch CPU 2.15.0
+   y `transformers` 5.27.0 (instalado en la ronda; `requirements.txt` ya lo pedía, el venv no lo
+   tenía, y por eso `tests/test_blind_self_repair.py` fallaba en colección). Primera pasada:
+   1417 recogidos, 1388 en verde, 27 saltados, 2 fallos, 311 subtests, 777 s. Los 2 fallos:
+   `tests/test_discrete_writer.py` (la tolerancia 1e-12 de la aserción estaba por debajo del
+   ulp float32, ~3,6e-12, a esa magnitud; el movimiento elegido es el argmin exacto en float64,
+   así que la aserción ahora compara en float64 — el test, no el solver) y
+   `tests/test_record_v6.py` (el clon local era superficial, 15 commits, y el commit de
+   pre-registro `6ba876c` no estaba en el historial; existe en GitHub y el test pasa con el
+   historial completo, `git fetch --unshallow`). Tras ambos arreglos, repetición:
+   **1417 recogidos, 1390 en verde, 27 saltados, 0 fallos, 311 subtests, 625 s**.
+   Repetición en la ronda 22 (2026-12-09), sobre `07e3208` con la corrección de
+   `subspace_transfer` pero antes de sus 6 tests nuevos: **1406 en verde, 27 saltados,
+   0 fallos, 311 subtests, 830 s** (1433 recogidos). Frente a la ronda 16: +16 en verde,
+   mismos 27 saltados. Una recolección `--collect-only` hoy sobre `ddff0c5` da 1418
+   recogidos, no 1417, así que el crecimiento real de recogidos es +15, exactamente los
+   15 tests nuevos de WSP-Lang de las rondas 17-21; el +16 en verde incluye además un test
+   que en el registro de la ronda 16 no llegó a recogerse.
+   Repetición en la ronda 26 (2026-12-09), sobre `d1d334d` con la corrección de
+   `bench_run` `control_vector=`/`lora=` y sus 9 tests nuevos: **1435 en verde, 27 saltados,
+   0 fallos, 311 subtests, 859 s** (1462 recogidos). Frente a la ronda 22: +29 en verde,
+   mismos 27 saltados. Reconciliación: +6 son los 6 tests de `subspace_transfer` de la
+   propia ronda 22 (su pasada completa corrió antes de escribirlos), +14 los de la ronda 25
+   y +9 los de esta ronda; una recolección `--collect-only` sobre `07e3208` da 1433
+   recogidos y sobre `d1d334d` 1453, así que el crecimiento real es +20 y +9.
+   Los 27 saltados son todos de entorno: 14 piden `hf_cache/qwen35-08b-hf`, 3 ficheros reales
+   de Qwen3.5-9B, 2 el checkpoint nanowsp3, 1 el tokenizador de Qwen3.5-9B, 1 CUDA, 1 la traza
+   de fine-tune, 1 ifeval, 1 triviaqa, 1 ficheros de datos, 1 el tokenizador Llama y 1
+   `models/nanowsp/model.safetensors` (el saltado de WSP-Lang). Quedan 6 avisos
+   `FutureWarning` de `transformers` 5.27.0 (`past_key_values` obsoleto en `Qwen2`/`Qwen3.5`),
+   preexistentes, sin fallo. En un clon superficial la prueba de procedencia de v6 seguirá
+   fallando hasta traer el historial completo.
+   Repetición en la ronda 33 (2026-12-10), sobre `96bf916` con los 35 tests nuevos de las
+   rondas 27-32, en copia aislada limpia (worktree sobre el commit, sin
+   `data/nanowsp_key.npz` ni `data/nanowsp3_weights.safetensors`): **1469 en verde,
+   28 saltados, 0 fallos, 311 subtests, 1980 s** (1497 recogidos). Frente a la ronda 26:
+   +34 en verde, +35 recogidos y un saltado más. Los 35 tests nuevos pasan todos; el
+   saltado extra es `tests/test_mcp_server.py:51`, que en la ronda 26 pasaba porque corría
+   en la copia principal, donde existe el fichero local e ignorado
+   `data/nanowsp3_weights.safetensors`, y en la copia limpia salta por su ausencia — no es
+   una regresión ni un test nuevo que salte (verificado: el mismo subconjunto de ficheros
+   con condiciones de salto da 189 en verde y 27 saltados en la copia principal, y 188 en
+   verde y 28 saltados en la limpia). Los 28 saltados son todos de entorno, con la misma
+   composición que los 27 de la ronda 26 más ese: 14 piden `hf_cache/qwen35-08b-hf`,
+   3 ficheros reales de Qwen3.5-9B, 2 el checkpoint nanowsp3, 1
+   `data/nanowsp3_weights.safetensors`, 1 el tokenizador de Qwen3.5-9B, 1 CUDA, 1 la traza
+   de fine-tune, 1 ifeval, 1 triviaqa, 1 ficheros de datos, 1 el tokenizador Llama y 1
+   `models/nanowsp/model.safetensors` (el saltado de WSP-Lang). Siguen los mismos 6 avisos
+   `FutureWarning` de `transformers` 5.27.0 (`past_key_values` obsoleto), preexistentes,
+   sin fallo. Matriz sin cambios (58 PASS / 36 FAIL) y suite WSP-Lang + admisión en 313 en
+   verde y 1 saltado (274 wsplang + 39 admisión, 166 subtests; 1615 s, con la suite completa
+   corriendo a la vez bajo carga).
 
-- Proyecto: FiveTechSoft/weights
-- Modelo objetivo inicial: MiMo-V2.6-Distill-Qwen-9B
-- Runtime: MCP local
-- Modo inicial: investigación, intervenciones reversibles y evaluación
+### Reproducibilidad canónica
 
-## 1. Modelo computacional
+`--check` valida sintaxis, presupuestos y factibilidad; no ejecuta. En un checkout limpio
+(sin `hf_cache/`, sin `models/`, sin `lab/runs/`) el resultado esperado es:
 
-Un modelo se define como M=(A,W,τ), con A arquitectura, W parámetros y τ configuración de inferencia:
+| Programa | Requiere (fuera del repo) | `python -m engine.wsplang <programa> --check` |
+| --- | --- | --- |
+| `programs/canonical/00_offline_smoke.wspl` | Nada: solo ops `core` de solo lectura / pila de parches y un `require` sobre un informe versionado | `[PASS]`, exit 0 |
+| `programs/canonical/01_control_vector_compile.wspl` | `--check`: solo `hf_cache/cc/cc_v2.gguf` (el vector; `model=` y `base_gguf=` no se validan en `--check`, solo hacen falta en `--run`) | `[FAIL]` (`artefacto inexistente`), exit 1 |
+| `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | Modelo `HuggingFaceTB/SmolLM2-1.7B` (solo en `--run`; `--check` no lo necesita) | `[PASS]`, exit 0 |
+| `programs/canonical/03_sealed_evaluation_and_rollback.wspl` | Nada (ops de pila de parches) | `[PASS]`, exit 0 |
 
-    y = M(x; W)
+El `[FAIL]` de 01 en checkout limpio es el guardarraíl de factibilidad funcionando, no un
+programa roto: `check_feasibility` rechaza referencias a artefactos inexistentes antes de ejecutar.
+El único bloqueo de `--check` es el vector `hf_cache/cc/cc_v2.gguf` (un fichero vacío en esa ruta
+ya da `[PASS]`, Steps: 1); el modelo y la base GGUF solo hacen falta en `--run`. No hay fixture
+versionable para el vector: `*.gguf` y `hf_cache/` están gitignoreados y es el artefacto real del
+autor, producido por `programs/cc_vector_v2.wspl` desde el modelo real.
+Cubierto por `tests/test_wsplang_canonical.py` (ejecuta el CLI real como subprocess).
 
-Un programa WSP es una secuencia P=(o1..on) que transforma el modelo:
+`--dry-run` de 00: `[PASS]` (exit 0) en un venv con torch CPU 2.15.0 (2026-12-08, commit `58c7719`):
+`list_patches [ok]`, `rollback_last [simulated]`, `require [ok]`. Sin torch, `--dry-run` falla antes
+de ejecutar ningún paso con `ModuleNotFoundError: No module named 'torch'` (`execute_plan_v4`
+importa `engine.wsplang_ops`, que importa torch en el módulo; ver "Limitaciones" en el informe
+de la ronda 2). `--check` no necesita torch y pasa en ambos entornos.
 
-    W' = P(W)
+`--run` de 00: exit 0, también verificado (2026-12-08, ronda 3, en una copia aislada del repo,
+nunca contra el checkout real): `list_patches [ok]`, `rollback_last [simulated]`, `require [ok]`.
+Es seguro porque con `allow_write = false` el `rollback_last` se simula incluso en `--run` y
+ningún paso escribe pesos; el único efecto es el manifiesto `challenges/wsplang/canonical_offline_smoke.manifest.json`
+(además del directorio vacío `lab/runs/session_patches/`, que crea `list_patches` al leer la pila).
+Ambos están gitignoreados (ronda 4): son artefactos de sesión reproducibles, no evidencia;
+los demás manifiestos de `challenges/wsplang/` sí se versionan como evidencia.
+Cubierto por `tests/test_wsplang_canonical.py`, que ejecuta `--run` en una copia temporal.
 
-El objetivo no es minimizar una pérdida con gradientes, sino descubrir transformaciones que mejoren una capacidad determinada bajo restricciones explícitas.
+Matriz `--check` de los 94 programas (`programs/*.wspl` + canónicos), verificada el 2026-12-08
+sobre el commit `c066e4d` en checkout limpio: 66 PASS, 28 FAIL (18 por artefacto inexistente,
+7 por op de escritura sin `--model` safetensors, 1 por modelo SafeTensors inexistente, 1 por
+input de `bench_compare` inexistente, 1 por op no implementada `poke`): ver
+[`docs/wsplang_programs_check_matrix.md`](docs/wsplang_programs_check_matrix.md).
 
-## 2. Sintaxis inicial (declarativa)
+## 4. Caso de uso completo: `compile_control_vector` (2026-11-11)
+
+El primer pipeline WSPLang que va **de conducta a pesos confirmados en sellado**, todo en un programa declarativo
+(`engine/cc_compile.py`; plan `lab/probes/cc_weights/OP_PLAN.md`):
 
 ```
-experiment reduce_tool_loops:
-
-    model:
-        MiMo-V2.6-Distill-Qwen-9B
-
-    objective:
-        reduce_repeated_tool_calls
-
-    constraints:
-        preserve_planning
-        preserve_language
-        max_modified_parameters = 0.01%
-
-    discover:
-        candidate_directions
-
-    intervene:
-        project_out(candidate_direction)
-
-    evaluate:
-        loop_benchmark
-        planning_benchmark
-        language_benchmark
-
-    accept_if:
-        loop_rate < baseline.loop_rate
-        planning_score >= baseline.planning_score
-        language_score >= baseline.language_score
+experiment compile_conclude:
+steps:
+    step contrast_vector ... out=hf_cache/cc/cc.gguf          # vector "concluir" (o placebo= con placebo_seed=)
+    step compile_control_vector model=hf_cache/qwen35-9b-hf vector=hf_cache/cc/cc.gguf \
+         calib=lab/runs/cc/traces.jsonl out=lab/runs/cc_weights/vec base_gguf=hf_cache/h4/A0-Q6_K.gguf
 ```
 
-El programa describe la intención experimental, no una operación arbitraria sobre el modelo. El runtime resuelve componentes abstractos, valida tipos y autoriza la ejecución.
+- Escribe, en ficheros NUEVOS (nunca sobre la entrada): `fit.pt` (u por capa, ridge cerrado), `merged-Q6_K.gguf`
+  (copia requantizada con `dW = v·uᵀ` en cada `ffn_down`), LoRA r1 PEFT, y el placebo compilado de misma norma.
+- Gate **G0** incluido (mediana entre capas del error reservado |u·x−1| ≤ 0.5): sin benchmark, el gate evita
+  promocionar el resultado; los benchmarks van aparte sobre conjunto sellado (`verdict.py` modo sellado, C1-C4).
+- Procedencia del resultado que motivó el op: results §43.19 (dev GSM8K 50→87, MATH 6→34, placebo compilado 28/6);
+  el sellado de la versión-.wspl era la aceptación declarada del plan.
 
-## 3. Tipos fundamentales
+## 5. Reglas de seguridad vivas (runtime, no prompt)
 
-    Model, Tensor, Activation, Direction, Behavior, Hypothesis, Intervention, Benchmark, Experiment, Result
+- `FORBIDDEN_TENSORS` / `FORBIDDEN_PATTERNS` (embeddings, lm_head, output_norm): protegidos salvo
+  `budgets unlock_tensors` explícito.
+- Presupuestos duros: `max_modified_weights`, `max_delta_norm`, `target_parameter_fraction`; formas y dtypes deben
+  coincidir 1:1 (ni añadir, ni quitar, ni cambiar la forma de tensores).
+- Chequeo de factibilidad antes de ejecutar: rechaza ops no implementadas (regla 2026-11-04), ops de escritura sobre
+  GGUF (redirige a `wsp.py`) y referencias a archivos inexistentes.
+- Cada intervención deja manifiesto con `wsplang_version` y resultados JSON inspeccionables.
 
-- **Model**: modelo completo (arquitectura, pesos, configuración).
-- **Tensor**: identificado por nombre, forma, tipo numérico y ubicación.
-- **Activation**: activación observada durante una ejecución.
-- **Direction**: dirección o subespacio candidato en pesos o activaciones.
-- **Behavior**: propiedad observable (`repeated_tool_calls`, `mathematical_reasoning`, `instruction_following`, `planning`, ...).
-- **Hypothesis**: explicación falsable de un comportamiento (mecanismo candidato + predicción comprobable + condiciones de fallo).
-- **Intervention**: modificación concreta, reversible y registrada.
-- **Result**: métricas, configuración, datos y huellas del modelo de una evaluación.
+## 6. Registro de experimentos
 
-## 4. Primitivas del lenguaje (8)
+ExperimentRecord: hypothesis, evidence, target, intervention, model_hash, benchmark_version, baseline_result,
+candidate_result, placebo_result, holdout_result, conclusion ∈ {SUPPORTED, REJECTED, INCONCLUSIVE}. Un experimento
+fallido queda como conocimiento reutilizable (tabla de ideas retiradas en `FOUNDATIONS.md`).
 
-1. **inspect(model)** — estructura sin modificar: metadatos, dimensiones, estadísticas. [wsp.py: OK]
-2. **observe(model, dataset, capture)** — traza comportamiento (activaciones, residuos, atención, salidas, tool-calls) solo sobre componentes autorizados. [wsp.py: capture_residual/hook OK]
-3. **compare(traces_a, traces_b)** — diferencias estadísticas entre grupos de ejecuciones; no constituye por sí misma explicación causal. [wsp.py: act-scores OK]
-4. **hypothesize(behavior, evidence)** — hipótesis comprobable con mecanismo, predicción y condiciones de fallo. [freeform, pendiente de formalizar]
-5. **localize(hypothesis, search_space)** — candidatos (capa, tensor, canales, dirección); no presupone unicidad. [resuelto parcialmente: E1-E5]
-6. **intervene(model, operation, target, strength)** — transforma siempre en copia experimental; el original permanece inmutable. [wsp.py: OK]
-7. **evaluate(candidate, benchmark)** — evalúa el objetivo y las capacidades potencialmente degradadas. [rig: OK]
-8. **rollback(candidate)** — restaura el estado previo vía manifiesto. [parcial: manifesto+origen, falta op explícita]
+## 7. Historia de versiones
 
-## 5. Operaciones matemáticas iniciales
-
-- **Escalado de dirección**: W' = W + α·d (relación explícita entre dirección y subespacio intervenido).
-- **Proyección**: P_d = d·dᵀ; W_d = W·P_d; reducción W' = W − α·W_d (solo con dims/interpretación compatibles con el tensor objetivo).
-- **Intervención sobre activaciones**: h' = h − α·d·dᵀ·h — modifica la ejecución sin tocar pesos; útil para probar hipótesis antes de editar.
-- **Composición**: P = P2∘P1; el orden NO es irrelevante (P2(P1(W)) ≠ P1(P2(W))) ⇒ el runtime registra el orden exacto.
-
-## 6. Sistema de tipos y seguridad
-
-```
-validate(intervention):
-    verify_model_identity()
-    verify_target_exists()
-    verify_target_is_allowed()
-    verify_dimensions()
-    verify_numeric_type()
-    verify_magnitude_limit()
-    verify_parameter_budget()
-    verify_reversibility()
-    return authorized
-```
-
-Reglas iniciales:
-1. El checkpoint original es inmutable.
-2. No se permite escritura arbitraria de archivos.
-3. No se permite ejecución arbitraria de código Python libre.
-4. No se editan tensores fuera de la lista autorizada (FORBIDDEN_TENSORS: head/lm_head).
-5. Cada intervención lleva manifiesto.
-6. Cada modificación es reversible.
-7. Los benchmarks de confirmación (sellados) jamás se usan para descubrir.
-
-La política de seguridad vive en el runtime, no solo en las instrucciones del agente. [mappings a wsp.py: FORBIDDEN_TENSORS/rangos OK; _budget_check como barrera OK; faltan reversibilidad explícita y no-ejecución-arbitraria en el parser]
-
-## 7. Programa de ejemplo (E2_reduce_loops)
-
-```
-experiment E2_reduce_loops:
-    model = load_model("MiMo-V2.6-Distill-Qwen-9B")
-    baseline = evaluate(model, benchmark=loop_diagnostic)
-    productive = observe(model, dataset=productive_tasks)
-    repetitive = observe(model, dataset=repetitive_tasks)
-    evidence = compare(productive, repetitive)
-    hypothesis = hypothesize(behavior=repeated_tool_calls, evidence=evidence)
-    candidates = localize(hypothesis, search_space=allowed_components)
-    for candidate in candidates:
-        intervention = intervene(model, operation=activation_projection, target=candidate)
-        result = evaluate(intervention, benchmark=validation_suite)
-        record(hypothesis, candidate, intervention, result)
-    best = select_candidate(results, criteria=objective_and_regression)
-    confirm(best, benchmark=sealed_holdout)
-```
-
-El programa no afirma que la dirección sea correcta: convierte una hipótesis en un experimento reproducible.
-
-## 8. Criterio de aceptación
-
-- ΔB > 0 en la métrica del comportamiento objetivo, y
-- ΔR_i ≥ −ε_i para cada capacidad de regresión R_i (sin puntuación agregada que oculte degradaciones), y
-- modified_parameters ≤ B_max, y
-- superación de evaluación independiente (set fresco sellado).
-
-## 9. Registro de conocimiento
-
-```
-ExperimentRecord:
-    hypothesis, evidence, target, intervention, model_hash,
-    benchmark_version, baseline_result, candidate_result,
-    placebo_result, holdout_result, conclusion
-
-conclusion ∈ {SUPPORTED, REJECTED, INCONCLUSIVE}
-```
-
-Un experimento fallido NO se elimina: se convierte en conocimiento reutilizable.(Ej registral: "weight_drift identifies behavior → rejected → lección: el drift solo es insuficiente para establecer causalidad comportamental" = nuestro E1.)
-
-## 10. Evolución prevista: WSP-Lang 0.2
-
-- **A. Descubrimiento de primitivas**: el agente propone operaciones nuevas a partir de resultados experimentales.
-- **B. Composición automática**: combinar intervenciones de efectos compatibles demostrados.
-- **C. Meta-programación**: el agente mejora el propio procedimiento de investigación (vía RSI). El objetivo no es auto-modificarse indiscriminadamente sino mejorar progresivamente el proceso de descubrimiento de modificaciones eficaces.
-
-## Hipótesis final
-
-Si existen regularidades computacionales reutilizables en el espacio de pesos, debería ser posible descubrir primitivas que construyan intervenciones complejas y verificables. La primera tarea de WSP-Lang NO es demostrar que existen: es construir el entorno para descubrirlas, probarlas y refutarlas.
-
-**WSP-Lang 0.1 convierte la edición de pesos en un proceso de programación experimental.**
-
-Siguiente pieza: parser + ejecutor mínimo dentro del MCP de FiveTechSoft/weights — intérprete que acepta programas como E2, valida cada operación y genera manifiesto y resultados automáticamentE.
+- 0.1 (2026-11-03): spec original de Antonio (8 primitivas, ExperimentRecord, criterio de aceptación); el texto
+  íntegro está en el historial de git de este fichero (`git show 4bd3603:WSP-LANG.md`).
+- 0.2-0.6: `docs/wsplang_0.N_spec.md` (addenda por versión) y `docs/wsplang_specification.md`.
+- 0.7: parser + compilador + runtime con chequeo de factibilidad; ops de producto `delta_to_lora` (con
+  `transfer_verdict` sobre `energy.json`) y `contrast_vector`.
+- 0.8 (2026-11-18, `docs/wsplang_0.8_spec.md`): localización y composición. `edit_column` / `edit_neurons` (una
+  columna o pocas neuronas, placebo estructural de misma norma obligatorio para evaluar, `budget_params`, informe con
+  parámetros tocados, manifiesto, programa para el GGUF), parches `.weightpatch.json` con `apply_patch` /
+  `rollback_last` / `list_patches` / `commit_manifest` (pila en disco, hashes de base y delta verificados, nunca sobre
+  la entrada), y `ternary_survival` (medida; sin escritor ternario, results §45.23). Reproduce la edición Exp 8 del MIT
+  byte a byte a través del op nuevo. Sin resultado de conducta propio: cualquier afirmación sigue necesitando dev,
+  placebo y sellado (§43.17).
+- 0.8.1 (2026-11-18): **benchmarks como sección del lenguaje** (`docs/wsplang_0.8_bench_addendum.md`): suites estándar
+  en `engine/bench_suites/` (dev-2048, dev-8192, sellados 1-3 con un solo uso, nanowsp-wspx) con hash, ops `bench_run`
+  (identidad obligatoria: sha del modelo servido, del vector/LoRA, del binario y de la suite; `provenance=` verificada
+  para modelos generados por WSP-Lang; clases de modelo con la NanoWSP en proceso) / `bench_compare` (pares, binomial en
+  los dos correctores, placebo, banda de ruido con la base dos veces, preservación; veredicto solo para una edición
+  frente a su base) / `bench_table` (registro y tabla `docs/wsplang_benchmarks.md`); `evaluate_benchmark` pasa por la
+  misma ruta. Escritura ternaria para NanoWSP: `ternarize`, `imprint_ternary` (`docs/wsplang_0.8_ternary_addendum.md`;
+  results §45.25: la capacidad ternaria es 1/18-1/4,5 de la float).
+- 0.8.2 (2026-11-19): `model_report` lee GGUF directamente (`engine/gguf_reader.py`; SenseNova-Loop-9B §45.33).
+- 0.8.3 (2026-11-20): op **`quantize`** — quantización extrema vía `llama-quantize` + `llama-imatrix` (calibración
+  WikiText-2 train), manifiesto de procedencia (sha in/out, bits/weight, caveats de requant desde Q6_K) y
+  `bench_run provenance=` que enlaza el modelo quantizado a su base. Op nativa sobre GGUF (`GGUF_WRITE_OPS`:
+  escribe fichero NUEVO, nunca la entrada). 13 tests + smoke real 0.8B (Q6_K→Q2_K, 4.45 bits/weight por la
+  embedding/head en más precisión). Fila 53 (lab/probes/quantize/PLAN.md): ¿la edición rank-1 "conclude"
+  sobrevive a 2 bits? — en ejecución (lab/runs/quant/chain.sh).
+- 0.8.4: guard **`require`** (`engine/wsplang_require.py`) sobre artefactos JSON, evaluado estáticamente en `--check`
+  cuando la ruta ya existe y en tiempo de ejecución en caso contrario (`guard_failed` / `skipped_by_guard`).
+- 0.9.0 (`docs/wsplang_0.9_spec.md`): localización acotada (`probe_columns`, `probe_neurons`), ranking preregistrado en dev
+  (`rank_candidates`), congelación y evaluación sellada con rollback exacto (`freeze_evaluation`, `evaluate_candidate`,
+  `apply_patch exact=true`, `rollback_last verify_exact=true`), política `on_error` (`stop` por defecto), auditoría
+  `imprint_corpus audit=leave_one_out` y cierre hermético de `--dry-run` y caché GGUF en Windows.
+- 0.9.1–0.9.4: `materialize_candidates`, `compose_patches`, servidores gestionados single-GPU, `gate_matrix`,
+  despacho declarativo `OP_HANDLERS`, `STEP_ARG_SCHEMAS` con guard AST, `run_program_text` y MCP `run_wsplang_program`.
+- 1.0.0: compilación de conocimiento en espacio nulo (`compile_knowledge`: multi-token, $P_{\text{null}}$ acumulativo en
+  5 lotes / 50 hechos sin olvido, bidireccional contra la *reversal curse* con margen contrastivo, soporte híbrido
+  `Qwen3.5` + exportación `Q6_K` GGUF), deltas compactos firmados de rango bajo (`apply_knowledge_delta`,
+  `uncompile_knowledge`), clasificación formal de estabilidad en `OP_REGISTRY` (`core` / `experimental` / `stub`) y
+  4 programas canónicos verificados en `programs/canonical/` (00 es el smoke offline; 01 y 02 requieren
+  artefactos locales, ver "Reproducibilidad canónica" en §3).

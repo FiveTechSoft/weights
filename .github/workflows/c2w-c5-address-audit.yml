@@ -1,0 +1,31 @@
+name: C2W C5 frozen address audit
+on:
+  pull_request:
+    paths:
+      - 'lab/probes/pretrained_edits/audit_c5_address.py'
+      - '.github/workflows/c2w-c5-address-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '46805330232'
+          name: c2w-c5-address-evidence
+          path: evidence
+      - run: python -m lab.probes.pretrained_edits.audit_c5_address --root evidence --output audit/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c5-address-decision-audit
+          path: audit/
+          if-no-files-found: warn

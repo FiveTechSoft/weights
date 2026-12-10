@@ -1,0 +1,55 @@
+{
+  "verdict": "OBSERVED_ROW_PREFLIGHT",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "native": {
+    "cases": 7,
+    "accesses": 1184,
+    "unique_rows": 928,
+    "reused_rows": 112,
+    "collision_rows": 0
+  },
+  "expanded": {
+    "cases": 72,
+    "accesses": 11616,
+    "unique_rows": 2784,
+    "reused_rows": 2528,
+    "collision_rows": 0
+  },
+  "partitions": {
+    "single_prompt_all_variants": {
+      "target_cases": 3,
+      "protected_cases": 69,
+      "eligible": 144,
+      "shared": 112,
+      "collision_only": 0,
+      "protected_only": 2528,
+      "collisions": 0
+    },
+    "arithmetic_discovery_all_variants": {
+      "target_cases": 12,
+      "protected_cases": 60,
+      "eligible": 392,
+      "shared": 360,
+      "collision_only": 0,
+      "protected_only": 2032,
+      "collisions": 0
+    },
+    "arithmetic_all_variants": {
+      "target_cases": 24,
+      "protected_cases": 48,
+      "eligible": 1144,
+      "shared": 48,
+      "collision_only": 0,
+      "protected_only": 1592,
+      "collisions": 0
+    }
+  },
+  "actual_rows_verified_only_in_native": true,
+  "historical_route_replay_valid": false,
+  "weights_modified": false,
+  "behavior_certified": false,
+  "artifact_sha256": {
+    "ple": "3eb0cb812cc416695fb6841a63e4d4fc3b8bef71f312a2c82810474c11088793",
+    "routes": "1aeb9c3d2f3e05d61c74e17e4de258b8cbdc640ed62afb7190652ec6cced3dfd"
+  }
+}

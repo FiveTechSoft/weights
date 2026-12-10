@@ -1,0 +1,37 @@
+# ==============================================================================
+# WSP-Lang MEMIT Covariance-Regularized Memory Synthesis Experiment
+# Model: NanoWSP (2 Layers, d=64, d_ff=128, Vocab=64)
+# Objective: Verify closed-form MEMIT weight editing on Layer 1 MLP
+# Requisitos para --check: --model <dir> SafeTensors (paso de escritura) y el
+# baseline models/nanowsp/model_baseline.safetensors, copia prístina del modelo
+# que crea programs/create_nanowsp.wspl. --check solo exige que el fichero
+# exista (como el vector del canónico 01): no lo parsea. El baseline SÍ es
+# producible en un checkout limpio y determinista (ronda 18): correr
+# `programs/create_nanowsp.wspl --run` escribe models/nanowsp/model.safetensors
+# (SHA-256 0f1a2e57…, el mismo en tres ejecuciones, ~40 s con torch CPU) y
+# basta copiarlo a model_baseline.safetensors; entonces --check --model da
+# PASS, Steps: 3. Pero nada corre ese productor antes de --check, y models/
+# está gitignoreado y el repo prohíbe versionar *.safetensors, así que en un
+# checkout limpio sigue FAIL aunque se pase --model: solo queda el error del
+# artefacto.
+# ==============================================================================
+
+experiment test_memit_imprint:
+    model: NanoWSP
+    objective: verify_memit_covariance_regularized_memory_synthesis
+
+    budgets:
+        max_modified_weights = 10000
+        target_parameter_fraction = 1.0
+        max_delta_norm = 50.0
+        allow_write = true
+
+    steps:
+        # Step 1: Peek weights of target tensor before editing
+        step peek layers.1.mlp_out.weight row=10 col=10 top=3
+
+        # Step 2: Imprint 5 associative pairs simultaneously via MEMIT with Tikhonov regularization
+        step memit_imprint layers.1.mlp_out.weight file=data/test_memit_batch.json lambda=0.01
+
+        # Step 3: Verify weight difference compared to pristine baseline
+        step diff layers.1.mlp_out.weight base=models/nanowsp/model_baseline.safetensors

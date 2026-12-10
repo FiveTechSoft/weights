@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "intent": "Compile the fixed C40 cohort through WSPLang and require behavioral evidence before acceptance",
+  "scope": "Frozen 30-to-40 fictional color facts; local Qwen2.5-0.5B extension; not native surgery or deployment authorization",
+  "reports": {
+    "compiler": {
+      "file": "compiler.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "evaluation": {
+      "file": "evaluation.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "behavior": {
+      "file": "behavior.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "consistency": {
+      "file": "consistency.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "levels": {
+    "letter": [
+      {
+        "id": "source",
+        "report": "compiler",
+        "path": [
+          "base_sha256"
+        ],
+        "op": "eq",
+        "value": "584b7f1a6bceda4d1f8e5d8c0dd26832a74366e5ef4445598c784ea42884419a"
+      },
+      {
+        "id": "prior",
+        "report": "compiler",
+        "path": [
+          "prior_sha256"
+        ],
+        "op": "eq",
+        "value": "305114e6b5889f5ba00adbfae4ac4446f10d12679835aa0f852583a4e582eff8"
+      },
+      {
+        "id": "spec",
+        "report": "compiler",
+        "path": [
+          "spec_sha256"
+        ],
+        "op": "eq",
+        "value": "3f9cebf173abb009b63b0ea1efeb3c607c885706caa34caadb161599743fb098"
+      },
+      {
+        "id": "binding",
+        "report": "consistency",
+        "path": [
+          "bound"
+        ],
+        "op": "eq",
+        "value": true
+      }
+    ],
+    "allegory": [
+      {
+        "id": "facts",
+        "report": "compiler",
+        "path": [
+          "total_facts"
+        ],
+        "op": "eq",
+        "value": 40
+      },
+      {
+        "id": "old_tensors",
+        "report": "compiler",
+        "path": [
+          "old_tensors_preserved"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "relation_frozen",
+        "report": "compiler",
+        "path": [
+          "relation_refit"
+        ],
+        "op": "eq",
+        "value": false
+      },
+      {
+        "id": "gradient_steps",
+        "report": "compiler",
+        "path": [
+          "gradient_steps"
+        ],
+        "op": "eq",
+        "value": 0
+      }
+    ],
+    "moral": [
+      {
+        "id": "base_unchanged",
+        "report": "evaluation",
+        "path": [
+          "state_unchanged"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "old_queries",
+        "report": "behavior",
+        "path": [
+          "candidate",
+          "old_exact"
+        ],
+        "op": "eq",
+        "value": 289
+      },
+      {
+        "id": "negative_queries",
+        "report": "behavior",
+        "path": [
+          "candidate",
+          "negatives_exact"
+        ],
+        "op": "eq",
+        "value": 30
+      },
+      {
+        "id": "no_base_edit",
+        "report": "compiler",
+        "path": [
+          "base_weights_edited"
+        ],
+        "op": "eq",
+        "value": false
+      }
+    ],
+    "anagogy": [
+      {
+        "id": "rows",
+        "report": "evaluation",
+        "path": [
+          "rows"
+        ],
+        "op": "eq",
+        "value": 359
+      },
+      {
+        "id": "consistency",
+        "report": "consistency",
+        "path": [
+          "exact_records"
+        ],
+        "op": "eq",
+        "value": 359
+      },
+      {
+        "id": "original_tolerance",
+        "report": "behavior",
+        "path": [
+          "within_original_tolerance"
+        ],
+        "op": "eq",
+        "value": 359
+      },
+      {
+        "id": "greedy_parity",
+        "report": "behavior",
+        "path": [
+          "same_greedy"
+        ],
+        "op": "eq",
+        "value": 359
+      },
+      {
+        "id": "activity_parity",
+        "report": "behavior",
+        "path": [
+          "same_activity"
+        ],
+        "op": "eq",
+        "value": 359
+      },
+      {
+        "id": "fresh_margin",
+        "report": "behavior",
+        "path": [
+          "candidate",
+          "gates",
+          "fresh_margin"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "fresh_minimum",
+        "report": "behavior",
+        "path": [
+          "candidate",
+          "gates",
+          "fresh_minimum"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "fresh_over_base",
+        "report": "behavior",
+        "path": [
+          "candidate",
+          "gates",
+          "fresh_over_base"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "fresh_over_wrong",
+        "report": "behavior",
+        "path": [
+          "candidate",
+          "gates",
+          "fresh_over_wrong"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "learning_minimum",
+        "report": "behavior",
+        "path": [
+          "candidate",
+          "gates",
+          "learning_minimum"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "learning_over_base",
+        "report": "behavior",
+        "path": [
+          "candidate",
+          "gates",
+          "learning_over_base"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "learning_over_wrong",
+        "report": "behavior",
+        "path": [
+          "candidate",
+          "gates",
+          "learning_over_wrong"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "negatives_exact",
+        "report": "behavior",
+        "path": [
+          "candidate",
+          "gates",
+          "negatives_exact"
+        ],
+        "op": "eq",
+        "value": true
+      },
+      {
+        "id": "old_exact",
+        "report": "behavior",
+        "path": [
+          "candidate",
+          "gates",
+          "old_exact"
+        ],
+        "op": "eq",
+        "value": true
+      }
+    ]
+  }
+}

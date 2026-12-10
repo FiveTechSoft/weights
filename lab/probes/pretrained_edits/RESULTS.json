@@ -1,0 +1,773 @@
+{
+  "date": "2026-11-28",
+  "host": "Apple M3 Max",
+  "python": "3.12.7",
+  "torch": "2.15.0",
+  "transformers": "5.24.1",
+  "protocol_commits": {
+    "initial": "c78294c",
+    "vesk": "6ab9f9d",
+    "neral": "14650ab"
+  },
+  "snapshots": {
+    "Qwen": {
+      "repository": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "device": "cpu",
+      "precision": "BF16"
+    },
+    "MiMo": {
+      "repository": "XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B",
+      "revision": "4ebd5043501b335f24e4968767f3995ab43e60a4",
+      "device": "mps",
+      "precision": "BF16"
+    }
+  },
+  "experiments": {
+    "qwen-repair-a": {
+      "passed": true,
+      "source_sha256": "a88d931982fdd5233d376a9731aeee1e70109e8a64750f1a69c5df3181812e49",
+      "spec_sha256": "9431569b595cf69bb7d66b0264ef501f35434aa958ec201e1dae012921151d6c",
+      "method": "native_gate",
+      "selected": {
+        "ridge": 0.0001,
+        "cutoff": 0.45,
+        "strength": 0.3
+      },
+      "tasks": {
+        "heldout": {
+          "base": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 32,
+            "total": 32,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "preservation_before": {
+        "correct": 14,
+        "total": 64,
+        "accuracy": 0.21875
+      },
+      "preservation_after": {
+        "correct": 14,
+        "total": 64,
+        "accuracy": 0.21875
+      },
+      "model_sha256": "98af02c911f63788e61f67120aec85fb310a2c593b4acc213392187b7bcc5f5b",
+      "report_sha256": "b129bdfcd5712dce19a0c99bbfb9619f4222610765b6c0bf771b0f9aaddd8535",
+      "native_units": 1,
+      "coordinates": 2686,
+      "bundle_sha256": "72c08b32f655e365ed6bea601a56c768849fe778585310f3c00837f9fd6e4bf3"
+    },
+    "qwen-repair-b": {
+      "passed": true,
+      "source_sha256": "a88d931982fdd5233d376a9731aeee1e70109e8a64750f1a69c5df3181812e49",
+      "spec_sha256": "453444b9badbd6fd12be191917d7caa8547f13bea8f3e1548b50f91fa1d495f8",
+      "method": "native_gate",
+      "selected": {
+        "ridge": 0.0001,
+        "cutoff": 0.45,
+        "strength": 0.1
+      },
+      "tasks": {
+        "heldout": {
+          "base": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 32,
+            "total": 32,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "preservation_before": {
+        "correct": 14,
+        "total": 64,
+        "accuracy": 0.21875
+      },
+      "preservation_after": {
+        "correct": 14,
+        "total": 64,
+        "accuracy": 0.21875
+      },
+      "model_sha256": "27a53d5f1e79a6c25500241fc6d95bdd42018453d9c59b14a93746850c2da585",
+      "report_sha256": "749b56a5cd4c15796f490a5b187e3bf7fb2c0a4bc6e1953ca886b0443e352af8",
+      "native_units": 1,
+      "coordinates": 2687,
+      "bundle_sha256": "12a09c341f64fc1b926253996a686fc659d8082c721fbdd2267533bbe6811d2b"
+    },
+    "mimo-repair-a": {
+      "passed": true,
+      "source_sha256": "e49414368af13beea172225131abf874bac57fab88242316f39ea6de2b1e3f1e",
+      "spec_sha256": "7b6096c9739cd069ea52f785c885a57a12ffc48f1c3c5a482089aade932edbe7",
+      "method": "native_gate",
+      "selected": {
+        "ridge": 0.0001,
+        "cutoff": 0.45,
+        "strength": 0.1
+      },
+      "tasks": {
+        "heldout": {
+          "base": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 32,
+            "total": 32,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "preservation_before": {
+        "correct": 13,
+        "total": 64,
+        "accuracy": 0.203125
+      },
+      "preservation_after": {
+        "correct": 13,
+        "total": 64,
+        "accuracy": 0.203125
+      },
+      "model_sha256": "39b47e28029f749d4e1eae18e05633b15f8df674e95fd83dc862bc374e94a5ca",
+      "report_sha256": "d9bfc6861fa8be454ca1377ccdacd650c5a539c81bf6ca407a553cfca7bed843",
+      "native_units": 1,
+      "coordinates": 12285,
+      "bundle_sha256": "3d49f877d330e8de833687d9bd12b0c9c07f87f9ce9578daaf219150b3c76636"
+    },
+    "qwen-kelm": {
+      "passed": false,
+      "source_sha256": "a88d931982fdd5233d376a9731aeee1e70109e8a64750f1a69c5df3181812e49",
+      "spec_sha256": "0b506f800fdb3756360a7a6710b39bb992ca941780c746d80d54f67aea1edfea",
+      "method": "compile_affine_mod",
+      "law": [
+        2,
+        2,
+        1
+      ],
+      "distinct_pairs": {
+        "discovery": 6,
+        "heldout": 3,
+        "familiar": 6
+      },
+      "single_operand": {
+        "left": {
+          "correct": 18,
+          "total": 54,
+          "accuracy": 0.3333333333333333
+        },
+        "right": {
+          "correct": 18,
+          "total": 54,
+          "accuracy": 0.3333333333333333
+        }
+      },
+      "selected": {
+        "ridge": 0.0001,
+        "cutoff": 1.15,
+        "strength": 0.3
+      },
+      "tasks": {
+        "heldout": {
+          "base": {
+            "correct": 0,
+            "total": 18,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 5,
+            "total": 18,
+            "accuracy": 0.2777777777777778
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 18,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 18,
+            "accuracy": 0.0
+          }
+        },
+        "familiar": {
+          "base": {
+            "correct": 0,
+            "total": 36,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 36,
+            "total": 36,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 36,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 36,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "preservation_before": {
+        "correct": 14,
+        "total": 64,
+        "accuracy": 0.21875
+      },
+      "preservation_after": {
+        "correct": 14,
+        "total": 64,
+        "accuracy": 0.21875
+      },
+      "report_sha256": "a3d8256b39a785304f41d2bec06451a3fed830669e34c19719d64629cf776c04",
+      "native_units": 9,
+      "coordinates": 24185
+    },
+    "qwen-vesk": {
+      "passed": false,
+      "source_sha256": "a88d931982fdd5233d376a9731aeee1e70109e8a64750f1a69c5df3181812e49",
+      "spec_sha256": "b9c696a8b4f51bd1e295b379e91a5ce819ab647c9f36bbf01fc7a3e52d753a65",
+      "method": "compile_affine_mod",
+      "law": [
+        3,
+        2,
+        4
+      ],
+      "distinct_pairs": {
+        "discovery": 20,
+        "heldout": 5,
+        "familiar": 20
+      },
+      "single_operand": {
+        "left": {
+          "correct": 30,
+          "total": 150,
+          "accuracy": 0.2
+        },
+        "right": {
+          "correct": 30,
+          "total": 150,
+          "accuracy": 0.2
+        }
+      },
+      "selected": {
+        "ridge": 0.0001,
+        "cutoff": 1.15,
+        "strength": 1.0
+      },
+      "tasks": {
+        "heldout": {
+          "base": {
+            "correct": 0,
+            "total": 30,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 30,
+            "total": 30,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 30,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 30,
+            "accuracy": 0.0
+          }
+        },
+        "familiar": {
+          "base": {
+            "correct": 0,
+            "total": 120,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 120,
+            "total": 120,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 120,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 120,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "preservation_before": {
+        "correct": 11,
+        "total": 64,
+        "accuracy": 0.171875
+      },
+      "preservation_after": {
+        "correct": 9,
+        "total": 64,
+        "accuracy": 0.140625
+      },
+      "report_sha256": "6dd3d81177c1a5306c7c6e95e4a0def9c55e9056faf3e525c3be5726b52795e3",
+      "native_units": 25,
+      "coordinates": 67186
+    },
+    "qwen-neral": {
+      "passed": true,
+      "source_sha256": "a88d931982fdd5233d376a9731aeee1e70109e8a64750f1a69c5df3181812e49",
+      "spec_sha256": "3947cef29c4f3bcea5399977c3370af97d497ff46193fe7a95c97b79d4912d22",
+      "method": "compile_affine_mod",
+      "law": [
+        2,
+        3,
+        2
+      ],
+      "distinct_pairs": {
+        "discovery": 20,
+        "heldout": 5,
+        "familiar": 20
+      },
+      "single_operand": {
+        "left": {
+          "correct": 30,
+          "total": 150,
+          "accuracy": 0.2
+        },
+        "right": {
+          "correct": 30,
+          "total": 150,
+          "accuracy": 0.2
+        }
+      },
+      "selected": {
+        "ridge": 0.0001,
+        "cutoff": 1.15,
+        "strength": 1.0
+      },
+      "tasks": {
+        "heldout": {
+          "base": {
+            "correct": 0,
+            "total": 30,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 30,
+            "total": 30,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 30,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 30,
+            "accuracy": 0.0
+          }
+        },
+        "familiar": {
+          "base": {
+            "correct": 0,
+            "total": 120,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 120,
+            "total": 120,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 120,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 120,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "preservation_before": {
+        "correct": 56,
+        "total": 256,
+        "accuracy": 0.21875
+      },
+      "preservation_after": {
+        "correct": 54,
+        "total": 256,
+        "accuracy": 0.2109375
+      },
+      "model_sha256": "769f5e86ca60044946d5454b1da3a55c7bb24c8959e0afa6267e31a123cee4d6",
+      "report_sha256": "a1e07e15dcc9c287d3921c7e4651dc802b95616c6958c78ed0fbe800661e3378",
+      "native_units": 25,
+      "coordinates": 67188,
+      "bundle_sha256": "6b5c94a2872d1e3ee9e1fd6863a1cfaca1af988943bf6eb3955878b16ed46864"
+    },
+    "qwen-repair-c": {
+      "passed": true,
+      "source_sha256": "a88d931982fdd5233d376a9731aeee1e70109e8a64750f1a69c5df3181812e49",
+      "spec_sha256": "2d51ffad8ab983ee3209f776546827a65a11347872b5e2610b28be6e908906f0",
+      "method": "native_gate",
+      "selected": {
+        "ridge": 0.0001,
+        "cutoff": 0.45,
+        "strength": 0.1
+      },
+      "tasks": {
+        "heldout": {
+          "base": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "candidate": {
+            "correct": 32,
+            "total": 32,
+            "accuracy": 1.0
+          },
+          "placebo": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          },
+          "ablated": {
+            "correct": 0,
+            "total": 32,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "preservation_before": {
+        "correct": 14,
+        "total": 64,
+        "accuracy": 0.21875
+      },
+      "preservation_after": {
+        "correct": 14,
+        "total": 64,
+        "accuracy": 0.21875
+      },
+      "model_sha256": "6bd51d1d9068b0a065891c36faf5de040a3082deb2d15f5d38ec04ec7a767480",
+      "report_sha256": "0ccb91fa4939dbf1b0a28c406ceb0f4b714b39caa8ce53dc49720f5ec93a16a0",
+      "native_units": 1,
+      "coordinates": 2687,
+      "bundle_sha256": "b262e278b81061f4f483b7dadbdf81c1f653e3edb2aa0777b624f24368420d10"
+    },
+    "compose-a-b": {
+      "passed": false,
+      "source_sha256": "a88d931982fdd5233d376a9731aeee1e70109e8a64750f1a69c5df3181812e49",
+      "report_sha256": "d3321c593b843427ddb99b168e87541396145b7e3ea62a2cdf4cdff064a0dbd0",
+      "prefixes": [
+        {
+          "groups": "repair-a",
+          "scores": [
+            32
+          ],
+          "totals": [
+            32
+          ],
+          "overlap": 0,
+          "retained": [
+            14
+          ],
+          "original": [
+            14
+          ],
+          "lost_prior": [],
+          "lost_independent": [
+            0
+          ],
+          "passed": true
+        },
+        {
+          "groups": "repair-b",
+          "scores": [
+            32,
+            0
+          ],
+          "totals": [
+            32,
+            32
+          ],
+          "overlap": 2685,
+          "retained": [
+            14,
+            14
+          ],
+          "original": [
+            14,
+            14
+          ],
+          "lost_prior": [
+            0
+          ],
+          "lost_independent": [
+            0,
+            32
+          ],
+          "passed": false
+        }
+      ]
+    },
+    "compose-a-c": {
+      "passed": true,
+      "source_sha256": "a88d931982fdd5233d376a9731aeee1e70109e8a64750f1a69c5df3181812e49",
+      "model_sha256": "628af0d60e376bb62d10362bbbddb2fce66576446360983303ac42a0e4665026",
+      "report_sha256": "064fc2dfe876734027df8106ed951136ea7e48c156282c8e5a8efc70006d9e78",
+      "prefixes": [
+        {
+          "groups": "repair-a",
+          "scores": [
+            32
+          ],
+          "totals": [
+            32
+          ],
+          "overlap": 0,
+          "retained": [
+            14
+          ],
+          "original": [
+            14
+          ],
+          "lost_prior": [],
+          "lost_independent": [
+            0
+          ],
+          "passed": true
+        },
+        {
+          "groups": "repair-c",
+          "scores": [
+            32,
+            32
+          ],
+          "totals": [
+            32,
+            32
+          ],
+          "overlap": 2685,
+          "retained": [
+            14,
+            14
+          ],
+          "original": [
+            14,
+            14
+          ],
+          "lost_prior": [
+            0
+          ],
+          "lost_independent": [
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "compose-a-neral": {
+      "passed": false,
+      "source_sha256": "a88d931982fdd5233d376a9731aeee1e70109e8a64750f1a69c5df3181812e49",
+      "report_sha256": "6b86d88e3e66fbd27634f85eee6e5bcb0d833d0213a65f620fdc25fa71079ef4",
+      "prefixes": [
+        {
+          "groups": "repair-a",
+          "scores": [
+            32
+          ],
+          "totals": [
+            32
+          ],
+          "overlap": 0,
+          "retained": [
+            14
+          ],
+          "original": [
+            14
+          ],
+          "lost_prior": [],
+          "lost_independent": [
+            0
+          ],
+          "passed": true
+        },
+        {
+          "groups": "neral",
+          "scores": [
+            0,
+            30,
+            120
+          ],
+          "totals": [
+            32,
+            30,
+            120
+          ],
+          "overlap": 2685,
+          "retained": [
+            13,
+            54
+          ],
+          "original": [
+            14,
+            56
+          ],
+          "lost_prior": [
+            32
+          ],
+          "lost_independent": [
+            32,
+            0,
+            0
+          ],
+          "passed": false
+        }
+      ]
+    },
+    "neral-replay": {
+      "passed": true,
+      "source_sha256": "a88d931982fdd5233d376a9731aeee1e70109e8a64750f1a69c5df3181812e49",
+      "model_sha256": "769f5e86ca60044946d5454b1da3a55c7bb24c8959e0afa6267e31a123cee4d6",
+      "report_sha256": "4d6c16ec42ce6e137942327492e74b234025b2e0bf9a05e4f0ad1edf288a027d",
+      "prefixes": [
+        {
+          "groups": "neral",
+          "scores": [
+            30,
+            120
+          ],
+          "totals": [
+            30,
+            120
+          ],
+          "overlap": 0,
+          "retained": [
+            54
+          ],
+          "original": [
+            56
+          ],
+          "lost_prior": [],
+          "lost_independent": [
+            0,
+            0
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "nano-replay": {
+      "source_sha256": "00efb80a40c4dd616a9a7ef9086b6200a851e6f8f63d6e74d060390bcb70a878",
+      "spec_sha256": "b191248ccb9a16420accc1d9c84f1baeb7808da83a006e9f76c8fd06c232d779",
+      "edit": {
+        "modified_parameters": 97,
+        "max_abs_delta": 43.20332757383585,
+        "tensors_changed": [
+          "transformer.h.1.mlp.c_fc.bias",
+          "transformer.h.1.mlp.c_fc.weight",
+          "transformer.h.1.mlp.c_proj.weight"
+        ]
+      },
+      "heldout_base": {
+        "correct": 0,
+        "total": 122,
+        "accuracy": 0.0
+      },
+      "heldout_placebo": {
+        "correct": 0,
+        "total": 122,
+        "accuracy": 0.0
+      },
+      "heldout_candidate": {
+        "correct": 122,
+        "total": 122,
+        "accuracy": 1.0
+      },
+      "sealed_preservation_base": {
+        "correct": 512,
+        "total": 512,
+        "accuracy": 1.0
+      },
+      "sealed_preservation_candidate": {
+        "correct": 506,
+        "total": 512,
+        "accuracy": 0.98828125
+      },
+      "tensors_bit_exact": true,
+      "replay_model_sha256": "da0373c5c4a9fbee0364cff055932aebe6b3b55dfa0bb17e9b5590bb0e00bb7d",
+      "bundle_sha256": "94e11ec0f5f61c34391ce19c8ab58643dd92c0db8228c4d7d6e3a08a2b32999f",
+      "repair_report_sha256": "c23ec6cc3badd79680d54e471c99923342609d51255a5361342b37aa42ee7143",
+      "replay_report_sha256": "eda62d224e208a8035d0d464537447bd2a9585ac219a0b22cb303c2dd0d34ef9",
+      "passed": true
+    }
+  },
+  "exploratory_cross_repair": {
+    "a_on_c": {
+      "correct": 0,
+      "total": 32,
+      "accuracy": 0.0
+    },
+    "c_on_a": {
+      "correct": 0,
+      "total": 32,
+      "accuracy": 0.0
+    }
+  },
+  "scope": [
+    "Repair A and B use different registry fields and answer tokens. Repair C is an exploratory distinct prompt format with the same answer token as A. All are discovered separately on the original model.",
+    "A+B was preregistered. A+C and A+Neral are additional composition tests. Cross-repair scores evaluate each independent A/C checkpoint on the other field before combination.",
+    "Kelm failed the unseen-pair floor. Vesk failed prose preservation. Neral passed its separately registered gates. Only Neral produced an instruction checkpoint.",
+    "Neral covers 25 arithmetic input pairs in one prompt grammar (20 discovery, five unseen). Control preservation counts originally correct predictions retained, with the loss measured over all 256 windows.",
+    "The NanoGPT test repeats the previously reported Shakespeare/Austen experiment and then compares every tensor of the exported and reconstructed checkpoints."
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "dataset": "wspx_RECALL",
+  "patient": "nanowsp3-pretrained-PPL14",
+  "adam_steps": 600,
+  "trace": [
+    {
+      "step": 1,
+      "loss": 4.3457
+    },
+    {
+      "step": 101,
+      "loss": 0.0035
+    },
+    {
+      "step": 201,
+      "loss": 0.0012
+    },
+    {
+      "step": 301,
+      "loss": 0.0006
+    },
+    {
+      "step": 401,
+      "loss": 0.0004
+    },
+    {
+      "step": 501,
+      "loss": 0.0002
+    },
+    {
+      "step": 600,
+      "loss": 0.0002
+    }
+  ],
+  "acc_train": {
+    "w0_base": 0.013888888888888888,
+    "adam_finetune": 1.0,
+    "closed_form_readout": 1.0,
+    "placebo_norm_matched": 0.006944444444444444
+  },
+  "acc_holdout": {
+    "w0_base": 0.0,
+    "adam_finetune": 0.05357142857142857,
+    "closed_form_readout": 0.05357142857142857,
+    "placebo_norm_matched": 0.017857142857142856
+  },
+  "acc_universe": {
+    "w0_base": 0.01,
+    "adam_finetune": 0.735,
+    "closed_form_readout": 0.735,
+    "placebo_norm_matched": 0.01
+  },
+  "acc": {
+    "w0_base": 0.01,
+    "adam_finetune": 0.735,
+    "closed_form_readout": 0.735,
+    "placebo_norm_matched": 0.01
+  },
+  "seconds": 40.5,
+  "certify": {
+    "dataset": "RECALL",
+    "dataset_sha256": "6085b9dc526bead96165d1039fe8e61a90347f4e41f45879ab4ce6b571c3b0a5",
+    "n_universe": 200,
+    "n_ok": 147,
+    "n_fail": 53,
+    "exact_on_universe": 0.735,
+    "failures_head": [
+      [
+        "KB: BJ =",
+        "e",
+        "j"
+      ],
+      [
+        "KB: NS =",
+        "e",
+        "g"
+      ],
+      [
+        "KB: WU =",
+        "a",
+        "e"
+      ],
+      [
+        "KB: ET =",
+        "a",
+        "g"
+      ],
+      [
+        "KB: VZ =",
+        "h",
+        "e"
+      ],
+      [
+        "KB: HF =",
+        "i",
+        "b"
+      ],
+      [
+        "KB: NG =",
+        "g",
+        "j"
+      ],
+      [
+        "KB: CF =",
+        "i",
+        "b"
+      ],
+      [
+        "KB: AK =",
+        "d",
+        "a"
+      ],
+      [
+        "KB: EY =",
+        "j",
+        "e"
+      ],
+      [
+        "KB: KT =",
+        "b",
+        "h"
+      ],
+      [
+        "KB: TH =",
+        "b",
+        "g"
+      ],
+      [
+        "KB: AC =",
+        "b",
+        "a"
+      ],
+      [
+        "KB: XU =",
+        "h",
+        "c"
+      ],
+      [
+        "KB: EM =",
+        "e",
+        "d"
+      ],
+      [
+        "KB: ZR =",
+        "e",
+        "g"
+      ],
+      [
+        "KB: FK =",
+        "f",
+        "d"
+      ],
+      [
+        "KB: EI =",
+        "i",
+        "e"
+      ],
+      [
+        "KB: JE =",
+        "b",
+        "d"
+      ],
+      [
+        "KB: MA =",
+        "c",
+        "i"
+      ]
+    ],
+    "verdict": "APPROX",
+    "ts": "2026-11-05T09:41:41"
+  },
+  "surgery_tier_train": "EXACT",
+  "surgery_tier_holdout": "UNREACHABLE",
+  "surgery_tier": "EXACT",
+  "record": "C:\\weights\\lab\\runs\\records\\e2026.117.m2b-readout-recall.json"
+}

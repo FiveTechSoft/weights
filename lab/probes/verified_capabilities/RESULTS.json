@@ -1,0 +1,208 @@
+{
+  "date": "2026-11-28",
+  "upstream_base": "925e7a353f1e5bb51e178edd44607caced9d9ab1",
+  "environment": {
+    "device": "CPU arm64",
+    "dtype": "float32",
+    "python": "3.12",
+    "torch": "2.15.0"
+  },
+  "repair_columns": {
+    "source_sha256": "00efb80a40c4dd616a9a7ef9086b6200a851e6f8f63d6e74d060390bcb70a878",
+    "spec_sha256": "7dcd8e88c694979a905d2760b71b12ee59d220be1484457f94435e9622cd799d",
+    "model_sha256": "da0373c5c4a9fbee0364cff055932aebe6b3b55dfa0bb17e9b5590bb0e00bb7d",
+    "method": "detector",
+    "edit": {
+      "modified_parameters": 97,
+      "max_abs_delta": 43.20332757383585,
+      "tensors_changed": [
+        "transformer.h.1.mlp.c_fc.bias",
+        "transformer.h.1.mlp.c_fc.weight",
+        "transformer.h.1.mlp.c_proj.weight"
+      ]
+    },
+    "heldout_base": {
+      "correct": 0,
+      "total": 122,
+      "accuracy": 0.0
+    },
+    "heldout_placebo": {
+      "correct": 0,
+      "total": 122,
+      "accuracy": 0.0
+    },
+    "heldout_candidate": {
+      "correct": 122,
+      "total": 122,
+      "accuracy": 1.0
+    },
+    "sealed_preservation_base": {
+      "correct": 512,
+      "total": 512,
+      "accuracy": 1.0
+    },
+    "sealed_preservation_candidate": {
+      "correct": 506,
+      "total": 512,
+      "accuracy": 0.98828125
+    },
+    "passed": true,
+    "layer": 1,
+    "neuron": 60,
+    "corpus_sha256": "48e0522844402a86a3ea98f0947ba85ea54838db3c59022299298ed968a5a163"
+  },
+  "compile_parity": {
+    "model_sha256": "db120cc4bbe92290d2872b5759582906822b182bcba5875ed5bc7f6346d7cea8",
+    "source_sha256": "77f51136edcd89ec6ead35e88ee587d4b44a2a2afb68c23e76e84bb2b49a0310",
+    "spec_sha256": "8792486aca91619f86a2a6ad7870619422a17ea90ae0d17c5e4de59b7a012e8d",
+    "passed": true,
+    "discovery_per_skill": 7,
+    "sealed_per_skill": 57,
+    "skills": [
+      {
+        "slot": 0,
+        "mask": 15,
+        "base": 29,
+        "candidate": 57,
+        "placebo": 26,
+        "ablated": 29,
+        "preservation": 64
+      },
+      {
+        "slot": 1,
+        "mask": 55,
+        "base": 30,
+        "candidate": 57,
+        "placebo": 24,
+        "ablated": 30,
+        "preservation": 64
+      },
+      {
+        "slot": 2,
+        "mask": 19,
+        "base": 28,
+        "candidate": 57,
+        "placebo": 24,
+        "ablated": 28,
+        "preservation": 64
+      },
+      {
+        "slot": 3,
+        "mask": 62,
+        "base": 30,
+        "candidate": 57,
+        "placebo": 28,
+        "ablated": 30,
+        "preservation": 64
+      },
+      {
+        "slot": 4,
+        "mask": 33,
+        "base": 27,
+        "candidate": 57,
+        "placebo": 15,
+        "ablated": 27,
+        "preservation": 64
+      },
+      {
+        "slot": 5,
+        "mask": 29,
+        "base": 29,
+        "candidate": 57,
+        "placebo": 32,
+        "ablated": 29,
+        "preservation": 64
+      },
+      {
+        "slot": 6,
+        "mask": 25,
+        "base": 28,
+        "candidate": 57,
+        "placebo": 22,
+        "ablated": 28,
+        "preservation": 64
+      },
+      {
+        "slot": 7,
+        "mask": 51,
+        "base": 29,
+        "candidate": 57,
+        "placebo": 28,
+        "ablated": 29,
+        "preservation": 64
+      },
+      {
+        "slot": 8,
+        "mask": 7,
+        "base": 28,
+        "candidate": 57,
+        "placebo": 29,
+        "ablated": 28,
+        "preservation": 64
+      },
+      {
+        "slot": 9,
+        "mask": 37,
+        "base": 28,
+        "candidate": 57,
+        "placebo": 27,
+        "ablated": 28,
+        "preservation": 64
+      },
+      {
+        "slot": 10,
+        "mask": 10,
+        "base": 27,
+        "candidate": 57,
+        "placebo": 31,
+        "ablated": 27,
+        "preservation": 64
+      },
+      {
+        "slot": 11,
+        "mask": 58,
+        "base": 29,
+        "candidate": 57,
+        "placebo": 32,
+        "ablated": 29,
+        "preservation": 64
+      }
+    ]
+  },
+  "compose_verified": {
+    "model_sha256": "bc1a850ab7b6d9302fcf778f1c43edd3b9d5f136cdb0251b00d4e1a8adac89b7",
+    "source_sha256": "77f51136edcd89ec6ead35e88ee587d4b44a2a2afb68c23e76e84bb2b49a0310",
+    "spec_sha256": "16d49f9bc4dafeceb793edb214981d4e3e43237717b63fdaf789d512f816abd4",
+    "passed": true,
+    "prefixes": 12,
+    "patches": 24,
+    "prior_hits_lost_per_prefix": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "original_control_hits_lost_per_prefix": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}
