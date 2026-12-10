@@ -401,6 +401,20 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    (Bonin, arXiv:2610.34566) queda como diseño futuro, no implementado. 10 tests nuevos en
    `tests/test_wsplang_round42_discrete_edit.py`; el recuento de `tests/test_wsplang*.py` queda en 356 en verde y
    1 saltado (357 recogidos, 112 subtests).
+   Ronda 43 (2026-12-10): el acumulador de difusión de error (Bonin, arXiv:2610.34566) como tercer objetivo de
+   `discrete_edit` (`objective=error_diffusion`, `steps=` por defecto 8): el objetivo se entrega en cuotas iguales
+   a un búfer residual por entrada, un movimiento dispara cuando la demanda acumulada supera la mitad de su tamaño
+   (regla de alineación del umbral, exacta con búfer float64) y lo realizado se resta del búfer; como mucho un
+   disparo por entrada y paso; los desplazamientos de exponente siguen acotados a ±1 en total, así que disparar dos
+   veces alcanza los estados compuestos -2w y -w/2, que el umbral no puede expresar. `frac=`/`lam=`/`activations=`
+   no aplican a este modo y fallan en voz alta, como `steps=` con los otros modos. Medidas (mismos fixtures de la
+   ronda 42): A dosis 1 cos 0,366 → 0,372; A dosis 5 cos 0,688 alcanzable → 0,701; B (edit Exp 8 real, base
+   sintética) dosis 1 cos 0,684 → 0,720 — cruza 0,7 en A dosis 5 y en B dosis 1, pero en ambos casos con base
+   sintética, así que **la puerta en pesos reales sigue sin alcanzarse** (sin pesos 9B/0.8B locales; la referencia
+   real registrada sigue en 0,667 máximo a dosis 1 y 0,693 a dosis 5) y la vía GPU no queda desbloqueada por este
+   op solo; queda el objetivo acoplado con X real. Coste: ~14–22% más de bit flips a igualdad de entradas
+   cambiadas. 11 tests nuevos en `tests/test_wsplang_round43_error_diffusion.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 367 en verde y 1 saltado (368 recogidos, 112 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

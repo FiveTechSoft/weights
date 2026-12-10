@@ -13,10 +13,18 @@ Coupled objective (activations): ||X (d - t)||^2 + lam * #changed, X = calibrati
   budget (discrete_row_anneal). The tests use a synthetic X; real X needs a forward pass (not CPU work here).
 
 Readings reuse engine.ternary.overlap (alpha, noise, cos). No GGUF is written by this module.
+
+Error diffusion (round 43, Bonin arXiv:2610.34566): discrete_error_diffusion below transfers the paper's
+residual-buffer loop to the one-shot writer — the target is delivered in `steps` equal installments, each entry's
+buffer accumulates the unrealised part, and a move fires when the accumulated demand crosses half the move size.
 """
 import numpy as np
 
 MOVE_NAMES = ("none", "flip", "x2", "half")
+# Net states reachable by the error-diffusion solve: the four single moves
+# plus the two compound states a second firing across steps can reach
+# (flip after x2 -> -2w, flip after x1/2 -> -w/2).
+ED_MOVE_NAMES = ("none", "flip", "x2", "half", "flip_x2", "flip_half")
 
 
 def to_bf16(x):
@@ -67,6 +75,78 @@ def discrete_threshold(w, t, lam):
     info = {"changed": int(take.sum()), "n": int(take.size), "lam": float(lam),
             "moves": {MOVE_NAMES[k]: int((chosen == k).sum()) for k in (1, 2, 3)}}
     return dd, chosen, info
+
+
+def discrete_error_diffusion(w, t, steps=8):
+    """Error-diffusion (sigma-delta) solve on an array of any shape.
+    -> (d realised change float32, chosen int8 net codes 0..5, info).
+
+    Bonin (arXiv:2610.34566) Algorithm 1, transferred from binary-weight
+    training to the one-shot bf16 writer: each entry owns a residual buffer
+    e (float64). The target is delivered in `steps` equal installments
+    u = t / steps; at each step e += u, then the entry fires the admissible
+    move with positive gain against e (gain = |e|^2 - |e-d|^2 = 2ed - d^2),
+    i.e. the accumulated demand must exceed half the move size — the firing
+    threshold, exactly the threshold-alignment rule of Bonin §5.1, satisfied
+    exactly here because the buffer is full-precision (no quantization grid
+    to misalign; a low-bit SR-quantized buffer is future work). The realised
+    move is subtracted from e (carry), so the unrealised part is not
+    discarded the way the threshold solve discards it. At most one firing
+    per entry per step (the analogue of Bonin's per-step cap, §5.4).
+    Exponent shifts are bounded to +-1 total per entry (round-42
+    fault-robustness bound): after a x2 no further x2, after a x1/2 no
+    further x1/2; sign flips are always allowed, so firing twice across
+    steps reaches the compound net states -2w (flip_x2) and -w/2
+    (flip_half), which the one-shot solve cannot express. Deterministic
+    firing (no stochastic rounding): SR is the firing mechanism in Bonin
+    because a coarsely quantized buffer would otherwise stall; with a
+    full-precision buffer and a fixed finite installment schedule the
+    deterministic sigma-delta loop cannot stall. With steps=1 this reduces
+    exactly to the threshold solve with lam=0 (no second firing is possible
+    in a single step).
+    """
+    if isinstance(steps, bool) or not isinstance(steps, (int, np.integer)) or int(steps) < 1:
+        raise ValueError(
+            f"discrete_error_diffusion: steps must be a positive integer, got {steps!r}")
+    steps = int(steps)
+    w = np.asarray(w, dtype=np.float32)
+    t = np.asarray(t, dtype=np.float64)
+    w64 = w.astype(np.float64)
+    e = np.zeros(w.shape, dtype=np.float64)   # residual buffer
+    D = np.zeros(w.shape, dtype=np.float64)   # realised delta
+    w_cur = w64.copy()
+    exp_used = np.zeros(w.shape, dtype=np.int8)  # exponent steps used (-1, 0, +1)
+    firings = np.zeros(w.shape, dtype=np.int8)
+    u = t / steps
+    for _ in range(steps):
+        e += u
+        d_all = np.stack([-2.0 * w_cur, w_cur, -0.5 * w_cur])  # flip, x2, half
+        gain = 2.0 * e * d_all - d_all ** 2
+        gain = np.where(np.isfinite(gain), gain, -np.inf)
+        gain[1] = np.where(exp_used >= 1, -np.inf, gain[1])
+        gain[2] = np.where(exp_used <= -1, -np.inf, gain[2])
+        best = gain.argmax(axis=0)
+        best_gain = np.take_along_axis(gain, best[None], 0)[0]
+        fire = best_gain > 0
+        d_fire = np.where(fire, np.take_along_axis(d_all, best[None], 0)[0], 0.0)
+        w_cur = w_cur + d_fire
+        e = e - d_fire
+        D = D + d_fire
+        firings = firings + fire.astype(np.int8)
+        exp_used = exp_used + np.where(fire & (best == 1), 1,
+                                       np.where(fire & (best == 2), -1, 0)).astype(np.int8)
+    ratio = np.where(w64 != 0, w_cur / np.where(w64 == 0, 1.0, w64), 0.0)
+    chosen = np.zeros(w.shape, dtype=np.int8)
+    for code, r in ((1, -1.0), (2, 2.0), (3, 0.5), (4, -2.0), (5, -0.5)):
+        chosen = np.where(np.isclose(ratio, r), code, chosen)
+    nz = t != 0
+    resid = float(np.sqrt((e[nz] ** 2).mean()) / np.sqrt((t[nz] ** 2).mean())) if nz.any() else 0.0
+    info = {"changed": int((chosen != 0).sum()), "n": int(chosen.size),
+            "steps": steps, "firings": int(firings.sum()),
+            "compound": int(((chosen == 4) | (chosen == 5)).sum()),
+            "residual_rms_ratio": resid,
+            "moves": {n: int((chosen == k).sum()) for k, n in enumerate(ED_MOVE_NAMES)}}
+    return D.astype(np.float32), chosen, info
 
 
 def discrete_row_threshold(w_row, t_row, lam):

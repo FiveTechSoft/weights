@@ -2158,6 +2158,16 @@ def _op_discrete_edit(ctx, op, positional, named, res):
     # Tree-Ising actually uses and the roadmap's condition for a real edit
     # ("solo con objetivo acoplado"). The op never touches model weights
     # (READ_ONLY_OPS): it writes the realised delta as an artifact .npz.
+    # Round 43 (2026-12-10): objective=error_diffusion adds the Error
+    # Diffusion accumulator (Bonin, arXiv:2610.34566; spec 0.7 §9.8) as a
+    # third solver beside separable and coupled: the target is delivered in
+    # steps= equal installments (default 8) into a per-entry residual
+    # buffer, a move fires when the accumulated demand crosses half the
+    # move size, and the realised move is subtracted from the buffer
+    # (carry). ED has no lam/frac — its firing threshold is fixed by the
+    # alphabet, not a sparsity knob — and no activations=; passing them
+    # fails loudly instead of being silently ignored (rounds 39-40
+    # discipline). steps= likewise only applies to error_diffusion.
     from engine import ternary as tn
     from lab.probes.discrete_writer import writer as dw
 
@@ -2188,24 +2198,42 @@ def _op_discrete_edit(ctx, op, positional, named, res):
         raise ValueError(f'discrete_edit: dose must be positive, got {dose}')
     T = (dose * T).astype(np.float32)
     objective = str(named.get('objective', 'separable')).lower()
-    if objective not in ('separable', 'coupled'):
+    if objective not in ('separable', 'coupled', 'error_diffusion'):
         raise ValueError(
-            f"discrete_edit: objective must be separable or coupled, got {named.get('objective')!r}")
+            f"discrete_edit: objective must be separable, coupled or error_diffusion, got {named.get('objective')!r}")
     lam = None
-    if named.get('lam') is not None:
+    frac = None
+    steps = None
+    if objective == 'error_diffusion':
+        for arg in ('frac', 'lam', 'activations'):
+            if named.get(arg) is not None:
+                raise ValueError(
+                    f"discrete_edit with objective=error_diffusion does not use {arg}= "
+                    f"(its parameters are steps= and dose=), got {named.get(arg)!r}")
         try:
-            lam = float(named.get('lam'))
+            steps = int(str(named.get('steps', 8)))
         except (TypeError, ValueError):
-            raise ValueError(f"discrete_edit: lam must be a number, got {named.get('lam')!r}")
-        if not np.isfinite(lam) or lam < 0:
-            raise ValueError(f'discrete_edit: lam must be >= 0, got {lam}')
+            raise ValueError(f"discrete_edit: steps must be a positive integer, got {named.get('steps')!r}")
+        if steps < 1:
+            raise ValueError(f"discrete_edit: steps must be a positive integer, got {steps}")
     else:
-        try:
-            frac = float(named.get('frac', 0.05))
-        except (TypeError, ValueError):
-            raise ValueError(f"discrete_edit: frac must be a number, got {named.get('frac')!r}")
-        if not np.isfinite(frac) or frac <= 0 or frac > 1:
-            raise ValueError(f'discrete_edit: frac must be in (0, 1], got {frac}')
+        if named.get('steps') is not None:
+            raise ValueError(
+                f"discrete_edit: steps= only applies to objective=error_diffusion, got {named.get('steps')!r}")
+        if named.get('lam') is not None:
+            try:
+                lam = float(named.get('lam'))
+            except (TypeError, ValueError):
+                raise ValueError(f"discrete_edit: lam must be a number, got {named.get('lam')!r}")
+            if not np.isfinite(lam) or lam < 0:
+                raise ValueError(f'discrete_edit: lam must be >= 0, got {lam}')
+        else:
+            try:
+                frac = float(named.get('frac', 0.05))
+            except (TypeError, ValueError):
+                raise ValueError(f"discrete_edit: frac must be a number, got {named.get('frac')!r}")
+            if not np.isfinite(frac) or frac <= 0 or frac > 1:
+                raise ValueError(f'discrete_edit: frac must be in (0, 1], got {frac}')
     X = None
     if objective == 'coupled':
         act_file = named.get('activations')
@@ -2222,18 +2250,23 @@ def _op_discrete_edit(ctx, op, positional, named, res):
     out_p = Path(out_file)
     if not out_p.is_absolute():
         out_p = ROOT / out_p
+    rule = ('Discrete bf16 row-wise write (spec 0.7 §9.8)' if objective == 'error_diffusion'
+            else 'Discrete bf16 row-wise write (spec 0.7 §9.7)')
     if ctx.dry_run:
         res['status'] = 'simulated'
         res['execution_state'] = 'simulated'
-        res['result'] = {'rule': 'Discrete bf16 row-wise write (spec 0.7 §9.7)', 'execution_state': 'simulated',
+        res['result'] = {'rule': rule, 'execution_state': 'simulated',
                          'n_rows': int(W0.shape[0]), 'dim': int(W0.shape[1]), 'objective': objective,
                          'dose': dose, 'lam': lam, 'frac': None if lam is not None else frac,
+                         'steps': steps,
                          'delta_file': str(out_p), 'written_to_disk': False}
         return
-    if lam is None:
+    if lam is None and objective != 'error_diffusion':
         lam = dw.lam_for_fraction(W0, T, frac)
     if objective == 'separable':
         D, chosen, info = dw.discrete_threshold(W0, T, lam)
+    elif objective == 'error_diffusion':
+        D, chosen, info = dw.discrete_error_diffusion(W0, T, steps=steps)
     else:
         D = np.zeros(W0.shape, dtype=np.float32)
         chosen = np.zeros(W0.shape, dtype=np.int8)
@@ -2247,21 +2280,32 @@ def _op_discrete_edit(ctx, op, positional, named, res):
     attainable = float((dw.gains(W0, T) > 0).mean())
     flips = dw.bit_flips(W0, dw.to_bf16(W0 + D))
     out_p.parent.mkdir(parents=True, exist_ok=True)
+    # error_diffusion has no lam (NaN, not applicable) and reports its own
+    # readings (steps, firings, compound states, leftover residual).
+    extra_keys = {}
+    lam_value = float(lam) if lam is not None else float('nan')
+    if objective == 'error_diffusion':
+        extra_keys = dict(steps=np.int64(steps), firings=np.int64(info['firings']),
+                          compound=np.int64(info['compound']),
+                          residual=np.float64(info['residual_rms_ratio']))
     np.savez_compressed(out_p, delta=D, chosen=chosen,
                         cos=np.float64(cos), alpha=np.float64(alpha),
                         noise=np.float64(noise),
                         share_changed=np.float64(info['changed'] / info['n']),
                         attainable_share=np.float64(attainable),
-                        lam=np.float64(lam), bit_flips=np.int64(flips),
+                        lam=np.float64(lam_value), bit_flips=np.int64(flips),
                         objective=np.array(objective),
-                        dose=np.float64(dose))
+                        dose=np.float64(dose), **extra_keys)
     res['execution_state'] = 'artifact_exported'
-    res['result'] = {'rule': 'Discrete bf16 row-wise write (spec 0.7 §9.7)', 'execution_state': 'artifact_exported',
+    res['result'] = {'rule': rule, 'execution_state': 'artifact_exported',
                      'n_rows': int(W0.shape[0]), 'dim': int(W0.shape[1]), 'objective': objective,
-                     'dose': dose, 'lam': float(lam), 'changed': int(info['changed']),
+                     'dose': dose, 'lam': None if objective == 'error_diffusion' else float(lam),
+                     'steps': steps, 'changed': int(info['changed']),
                      'share_changed': float(info['changed'] / info['n']),
                      'attainable_share': attainable, 'cos': cos, 'alpha': alpha,
                      'noise': noise, 'bit_flips': flips, 'moves': info['moves'],
+                     'firings': info.get('firings'), 'compound': info.get('compound'),
+                     'residual_rms_ratio': info.get('residual_rms_ratio'),
                      'delta_file': str(out_p), 'written_to_disk': True}
 
 

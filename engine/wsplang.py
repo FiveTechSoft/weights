@@ -96,7 +96,7 @@ OPS_ALLOWED = {
     # Experimental / stubs
     "leace_erase",   # Exact LEACE when covariance is supplied; falls back to identity covariance (isotropic LEACE) when not. The weight-Gram proxy lives in nanowsp2_runtime.leace_erase_concept, not in this op (round 35: the old comment said otherwise).
     "activation_covariance",  # Round 41: feature covariance Sigma = E[xx^T] from an activations file, the producer leace_erase was missing (spec 0.5 §2.1, 0.7 §9.6); writes a .npz leace_erase consumes as covariance=, never model weights.
-    "discrete_edit",  # Round 42: discrete bf16 row-wise write of a compiled dW (sign flips, exponent shifts; spec 0.7 §9.7); writes a .npz with the realised delta, never model weights.
+    "discrete_edit",  # Round 42: discrete bf16 row-wise write of a compiled dW (sign flips, exponent shifts; spec 0.7 §9.7); writes a .npz with the realised delta, never model weights. Round 43 adds objective=error_diffusion (Bonin arXiv:2610.34566; spec 0.7 §9.8).
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -158,7 +158,7 @@ STEP_ARG_SCHEMAS = {
     "quantize": {"required": {"model", "type", "out"}, "allowed": {
         "model", "type", "out", "imatrix", "calib", "tensor_type", "allow_requantize", "leave_output", "chunks"}},
     "activation_covariance": {"required": {"activations", "out"}, "allowed": {"activations", "out", "centered"}},
-    "discrete_edit": {"required": {"base", "target", "out"}, "allowed": {"base", "target", "out", "frac", "lam", "dose", "objective", "activations"}},
+    "discrete_edit": {"required": {"base", "target", "out"}, "allowed": {"base", "target", "out", "frac", "lam", "dose", "objective", "activations", "steps"}},
     "ternarize": {"required": {"model", "out"}, "allowed": {
         "model", "out", "rule", "tensors", "iters"}},
     "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
@@ -1586,7 +1586,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "synthesize": "synthesize structured NanoWSP weights from specification",
         "decompile": "export a SafeTensors checkpoint into a .wspngram program listing",
         "activation_covariance": "feature covariance Sigma = E[xx^T] from an activations file, for exact LEACE",
-        "discrete_edit": "discrete bf16 row-wise write of a compiled dW (sign flips, exponent shifts; spec 0.7 §9.7)",
+        "discrete_edit": "discrete bf16 row-wise write of a compiled dW (sign flips, exponent shifts; spec 0.7 §9.7; objective=error_diffusion in §9.8)",
     }
 
     step_cmds = []
