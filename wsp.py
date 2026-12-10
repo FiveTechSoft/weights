@@ -22,7 +22,7 @@ import gguf
 
 sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
 
-ROOT = Path(r"C:\weights")
+ROOT = Path(__file__).resolve().parent
 DIR_DATA = ROOT / "data"
 DIR_EDI = ROOT / "ediciones"
 DIR_RIG = ROOT / "rig_runs"
@@ -32,9 +32,11 @@ DIR_SRV = ROOT / "servidos"
 for d in (DIR_DATA, DIR_EDI, DIR_RIG, DIR_LOG, DIR_JRN, DIR_SRV):
     d.mkdir(parents=True, exist_ok=True)
 
-LLAMA_BIN = Path(r"C:\Users\Anto\llamacpp\bin-b11962\llama-server.exe")
+LLAMA_BIN = Path("/usr/local/bin/llama-server")
 if not LLAMA_BIN.exists():
-    LLAMA_BIN = Path(r"C:\Users\Anto\llamacpp\bin\llama-server.exe")
+    LLAMA_BIN = Path("/usr/bin/llama-server")
+if not LLAMA_BIN.exists():
+    LLAMA_BIN = Path.home() / ".local" / "bin" / "llama-server"
 PROME_JRNL = DIR_JRN / "journal.jsonl"
 
 JRN_KIND = {"info": "read", "tensors": "read", "stats": "read", "rows": "read",
@@ -615,7 +617,7 @@ def cmd_serve(args):
            "-a", alias, "-c", str(args.ctx), "-ngl", str(args.ngl), "--jinja"]
     _p("servir:", " ".join(cmd))
     det_err = subprocess.Popen(cmd, stdout=open(log, "ab"), stderr=subprocess.STDOUT,
-                               creationflags=0x00000008)
+                               start_new_session=True)
     pid_fh = DIR_LOG / f"llama-{port}.pid"
     pid_fh.write_text(str(det_err.pid), encoding="utf-8")
     for _ in range(60):
@@ -636,14 +638,19 @@ def base_ctx(c):
 
 def cmd_eval(args):
     _budget_check("fwd", 1)
-    sys.path.insert(0, r"C:\temp\opencode")
-    import mock_harness as M
-    SERVER = f"http://127.0.0.1:{args.port}"
-    M.SERVER = SERVER
-    M.OUT_DIR = DIR_RIG
-    sys.argv = ["mock_harness.py", args.alias, str(args.n), str(args.offset)]
-    M.main()
-    journal("fwd", json.dumps({"eval": args.alias, "port": args.port, "n": args.n}, ensure_ascii=False))
+    math500 = ROOT / "rig" / "math500.py"
+    if math500.exists():
+        import subprocess as sp
+        out = DIR_RIG / f"{args.alias}.json"
+        cmd = [sys.executable, str(math500), "--endpoint", f"http://127.0.0.1:{args.port}/v1/chat/completions",
+               "--n", str(args.n), "--seed", str(args.seed), "--tag", args.alias, "--out", str(out)]
+        _p("eval:", " ".join(cmd))
+        r = sp.run(cmd, capture_output=False, text=True)
+        journal("fwd", json.dumps({"eval": args.alias, "port": args.port, "n": args.n}, ensure_ascii=False))
+        if r.returncode != 0:
+            sys.exit(f"math500 fallo rc={r.returncode}")
+        return
+    sys.exit("rig/math500.py no encontrado")
 
 
 if __name__ == "__main__":

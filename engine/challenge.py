@@ -23,7 +23,7 @@ import numpy as np
 import gguf
 
 sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
-ROOT = Path(r"C:\weights")
+ROOT = Path(__file__).resolve().parent.parent
 RETOS = ROOT / "retos"
 CATALOGO = RETOS / "wsp40.json"
 EXP = RETOS / "expedientes"
@@ -33,8 +33,8 @@ RIG = ROOT / "rig_runs"
 for d in (EXP, SELLADOS):
     d.mkdir(parents=True, exist_ok=True)
 
-MODELO = r"C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf"
-BASE = r"C:\Users\Anto\llamacpp\qwen35base\Qwen3.5_9B_Base.Q6_K.gguf"
+MODELO = str(ROOT / "hf_cache" / "mimo-gguf" / "MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf")
+BASE = None  # Base model not available on Linux
 
 
 def _log(event, **kw):

@@ -1,0 +1,45 @@
+# WSP-Lang 0.1: Programa de ejemplo para reducir tool loops
+
+experiment reduce_tool_loops
+
+model:
+    MiMo-V2.6-Distill-Qwen-9B
+
+objective:
+    reduce_repeated_tool_calls
+
+constraints:
+    preserve_planning
+    preserve_language
+    max_modified_parameters = 0.01%
+
+baseline:
+    loop_benchmark
+    planning_benchmark
+
+observe:
+    capture_tool_calls
+    capture_residues
+
+compare:
+    baseline_vs_target
+
+hypothesize:
+    tool_loop_direction
+
+localize:
+    attention_layers
+    feedforward_layers
+
+intervene:
+    project_out(tool_loop_direction)
+
+evaluate:
+    loop_benchmark
+    planning_benchmark
+    language_benchmark
+
+accept_if:
+    loop_rate < baseline.loop_rate
+    planning_score >= baseline.planning_score
+    language_score >= baseline.language_score

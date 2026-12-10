@@ -1,0 +1,5 @@
+FROM ./hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf
+PARAMETER temperature 0.3
+PARAMETER top_p 0.95
+PARAMETER top_k 20
+PARAMETER num_ctx 16384
