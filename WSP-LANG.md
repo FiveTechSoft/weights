@@ -37,8 +37,8 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    con él validaba y se "saltaba" en silencio. Retirado de las listas y de la spec; el validador lo rechaza
    (`tests/test_wsplang_phantom_ops.py`). `leace_erase` y `surprise_fwp` son STUB declarados (`STUB_OPS`): devuelven
    `stub_result`, sin afirmación causal.
-5. Tests del runtime: `tests/test_wsplang*.py`, 286 en verde y 1 saltado (287 recogidos, 110 subtests;
-   pytest 2026-12-10, 210 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
+5. Tests del runtime: `tests/test_wsplang*.py`, 299 en verde y 1 saltado (300 recogidos, 110 subtests;
+   pytest 2026-12-10, 218 s bajo carga, venv con torch CPU 2.15.0, transformers 5.27.0, safetensors, gguf y mcp; el saltado es el test JEPA
    que exige `models/nanowsp/model.safetensors`, local y gitignoreado). Los tests nuevos de la ronda 5
    (`tests/test_wsplang_check_matrix.py`: la matriz `--check` lista todos los programas y sus cuentas
    cuadran; `tests/test_wsplang_spec.py`: el ejemplo del plan en la spec §9 es la salida real de
@@ -293,7 +293,27 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    nombrando el fichero si el pasado no existe; el fallback sin covarianza no cambia.
    4 tests nuevos en `tests/test_wsplang_jepa_steer_cov.py`; el recuento de
    `tests/test_wsplang*.py` queda en 286 en verde y 1 saltado (287 recogidos,
-   110 subtests).
+   110 subtests). La ronda 37 hizo el barrido sistemático de todas las ops que
+   aceptan ficheros opcionales: tres silencios en `--run` con agujero en
+   `--check` (`audit` `u_path=` omitía la energía direccional con resultado
+   byte-idéntico al de sin vector; `permute_align` `target_reference=`/`ref=`
+   alineaba W consigo mismo, ganancia 0,0, con fichero ausente o con formato
+   no soportado; `assert_behavioral_drift` `corpus=`/`anchor_corpus=` medía el
+   texto Alice de reserva, misma PPL que la ejecución sin corpus, y el
+   manifiesto registraba `corpus_evaluated=<nombre ausente>`) y nueve agujeros
+   solo en `--check` con `--run` ya ruidoso (`decoupled_delta`
+   `erase_vector=`/`erase_key=`/`write_key=`/`write_value=`,
+   `export_control_vector` `in=`, `project_out` `u_path=`, `jepa_steer`
+   `target_latent=` y `activations=`/`probe_activations=`,
+   `evaluate_candidate` `rank_report=`/`previous_gate=`,
+   `materialize_knowledge` `delta=`). Cerrados con el mismo patrón mínimo:
+   15 claves en `file_keys`, `materialize_knowledge` en el caso especial del
+   bundle delta, y error explícito en las tres ops silenciosas nombrando el
+   fichero; los fallbacks sin fichero no cambian. 13 tests nuevos en
+   `tests/test_wsplang_file_keys_sweep.py`, incluida la tabla del barrido que
+   fija que cada clave opcional de fichero falla en `--check` nombrando el
+   fichero; el recuento de `tests/test_wsplang*.py` queda en 299 en verde y
+   1 saltado (300 recogidos, 110 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

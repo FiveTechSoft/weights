@@ -913,6 +913,25 @@ def check_feasibility(prog, steps, model_arg=None):
         # the no-covariance fallback (byte-identical output, demonstrated
         # on d9d2487). Same rule: optional to pass, must exist if passed.
         "bg_cov",
+        # Round 37: systematic sweep of every op in engine/wsplang_ops.py
+        # that loads an optional file (same class as rounds 20-21/25-26/
+        # 35-36). The keys below were accepted by an op but missing here,
+        # so --check passed with the file absent while --run either failed
+        # loudly (decoupled_delta erase_vector=/erase_key=/write_key=/
+        # write_value=, export_control_vector in=, project_out/project_in
+        # u_path=, jepa_steer target_latent= and activations=/
+        # probe_activations=, evaluate_candidate rank_report=/
+        # previous_gate=) or silently ignored it (audit u_path=,
+        # permute_align target_reference=/ref=, assert_behavioral_drift
+        # corpus=/anchor_corpus=; all demonstrated in a clean isolated
+        # copy on c725323). Same rule as the provenance= pattern (round
+        # 25): optional to pass, must exist if passed. Each key is read
+        # by exactly one op (grep-verified); "in" only by
+        # export_control_vector, "ref" only by permute_align.
+        "u_path", "erase_vector", "erase_key", "write_key", "write_value",
+        "in", "target_latent", "activations", "probe_activations",
+        "target_reference", "ref", "corpus", "anchor_corpus",
+        "rank_report", "previous_gate",
     )
     file_suffixes = (
         ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",
@@ -1049,6 +1068,25 @@ def check_feasibility(prog, steps, model_arg=None):
                         errors.append(
                             f"artefacto inexistente para op '{op}': "
                             f"{raw} (clausura de evidencia fallida)"
+                        )
+        if op == "permute_align":
+            # Round 37: target_reference= is a file (a .safetensors/.bin
+            # model file or a .npz/.npy tensor), never a directory, but
+            # the generic loop skips values without a file suffix, so a
+            # missing directory passed as the reference passed --check
+            # while --run raised (round-37 runtime check). Same pattern
+            # as the round-22 subspace_transfer source= directory check.
+            # Suffixed values are covered by the generic loop above.
+            for key in ("target_reference", "ref", "target"):
+                val = named.get(key)
+                if val and Path(str(val)).suffix.lower() not in file_suffixes:
+                    p_val = _model_path(val).resolve()
+                    if (p_val not in generated_paths
+                            and not any(gd in p_val.parents for gd in generated_dirs)
+                            and not p_val.exists()):
+                        errors.append(
+                            f"artefacto inexistente para op 'permute_align': {val} "
+                            "(clausura de evidencia fallida)"
                         )
         if op == "rank_candidates" and named.get("file"):
             manifest_path = _model_path(named["file"]).resolve()
@@ -1199,7 +1237,7 @@ def check_feasibility(prog, steps, model_arg=None):
                         and not any(gd in p_val.parents for gd in generated_dirs)
                         and not p_val.is_file()):
                     errors.append(f"artefacto inexistente para op 'compile_control_vector': {placebo_val} (clausura de evidencia fallida)")
-        if op in ("apply_knowledge_delta", "uncompile_knowledge") and named.get("delta"):
+        if op in ("apply_knowledge_delta", "uncompile_knowledge", "materialize_knowledge") and named.get("delta"):
             # Round 25: delta= is a knowledge-delta bundle: a directory
             # holding knowledge_deltas.json, or the manifest file itself.
             # The generic loop skips directory values (no file suffix),
@@ -1208,6 +1246,11 @@ def check_feasibility(prog, steps, model_arg=None):
             # without the manifest fails the same way, so the manifest is
             # what is checked. Same class as rounds 20-22 (and round 22's
             # subspace_transfer source= directory check).
+            # Round 37: materialize_knowledge takes the same bundle
+            # (its preflight raises "local delta bundle directory
+            # required" for a missing dir) and was missing from this
+            # tuple, so --check passed with delta=<missing dir> while
+            # --run failed loudly; demonstrated on c725323.
             delta_val = str(named["delta"])
             if (Path(delta_val).suffix.lower() not in file_suffixes
                     and not delta_val.startswith(("hf:", "http://", "https://"))):

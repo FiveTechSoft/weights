@@ -1629,6 +1629,16 @@ def _op_audit(ctx, op, positional, named, res):
     vec_p = Path(vec_file) if vec_file else None
     if vec_p and (not vec_p.is_absolute()):
         vec_p = ROOT / vec_p
+    # Round 37: an explicitly supplied vector file must exist. Before
+    # this, u_path= (the alias of vector=) was not in file_keys and the
+    # op silently skipped the directional-energy enrichment when the
+    # file was absent (result byte-identical to the no-vector run,
+    # demonstrated in a clean isolated copy on c725323), while vector=
+    # itself already failed loudly via load_vector_numpy. Same pattern
+    # as the round-35/36 covariance fixes. The no-vector behaviour
+    # (enrichment omitted) is unchanged when no file is passed at all.
+    if vec_p and not vec_p.exists():
+        raise FileNotFoundError(f'Vector file not found: {vec_file}')
     if ctx.is_safetensors:
         from safetensors.torch import load_file
         shard_files = list(ctx.target_path.glob('*.safetensors')) if ctx.target_path.is_dir() else [ctx.target_path]
@@ -2035,6 +2045,16 @@ def _op_permute_align(ctx, op, positional, named, res):
     ref_p = Path(target_ref)
     if not ref_p.is_absolute():
         ref_p = ROOT / ref_p
+    # Round 37: an explicitly supplied reference must exist. Before
+    # this, target_reference=/ref= was not in file_keys and a missing
+    # reference with an unknown suffix (or a missing directory) fell
+    # through to the else branch below and silently aligned W to itself
+    # (gain 0.0, similarity 1.0 -> 1.0, demonstrated in a clean isolated
+    # copy on c725323), while a missing .npz/.npy/.safetensors already
+    # failed loudly in the loader. Same pattern as the round-35/36
+    # covariance fixes.
+    if not ref_p.exists():
+        raise ValueError(f'Target reference not found for permute_align: {target_ref}')
     if ctx.is_safetensors:
         W_s, shard_to_edit, tensors = load_safetensors_tensor(ctx.target_path, tensor_name)
         if ref_p.suffix in ('.safetensors', '.bin'):
@@ -2045,7 +2065,16 @@ def _op_permute_align(ctx, op, positional, named, res):
         elif ref_p.suffix == '.npy':
             W_t = torch.from_numpy(np.load(ref_p)).float()
         else:
-            W_t = W_s.clone()
+            # Round 37: a reference that exists but is not a model file
+            # (.safetensors/.bin) or a tensor (.npz/.npy) was silently
+            # ignored (W aligned to itself, gain 0.0, demonstrated with
+            # an existing .txt reference on c725323). Fail loudly
+            # instead: there is no meaningful alignment without a
+            # readable reference tensor.
+            raise ValueError(
+                f'permute_align: unsupported target_reference format for {target_ref!r}: '
+                'use a .safetensors/.bin model file or a .npz/.npy tensor'
+            )
         W_aligned, perm_idx, sim_before, sim_after = compute_permute_align(W_s, W_t, mode=mode)
         gain = round(sim_after - sim_before, 4)
         tensors[tensor_name] = W_aligned.to(tensors[tensor_name].dtype)
@@ -2061,6 +2090,19 @@ def _op_permute_align(ctx, op, positional, named, res):
 def _op_assert_behavioral_drift(ctx, op, positional, named, res):
     corpus_file = named.get('corpus', named.get('anchor_corpus', 'lab/data/corpus.txt'))
     corpus_p = _model_path(corpus_file)
+    # Round 37: an explicitly supplied corpus file must exist. Before
+    # this, corpus=/anchor_corpus= was not in file_keys and a missing
+    # file silently fell back to a canned Alice sentence, so a program
+    # asking for a drift check on its own corpus measured the Alice text
+    # instead (same PPL, 277.598644, as the no-corpus run with the
+    # default deleted; a real corpus gives 286.779614 — demonstrated in
+    # a clean isolated copy on c725323) while the manifest still recorded
+    # corpus_evaluated=<missing name>. Same pattern as the round-35/36
+    # covariance fixes. The fallback is unchanged when no corpus is
+    # passed at all (the default lab/data/corpus.txt, or the Alice text
+    # if even that is absent).
+    if ('corpus' in named or 'anchor_corpus' in named) and not corpus_p.exists():
+        raise ValueError(f'Corpus file not found for assert_behavioral_drift: {corpus_file}')
     max_drift = float(named.get('max_ppl_increase', named.get('max_drift', 1.3)))
     if not corpus_p.exists():
         corpus_text = 'Alice was quite silent for a minute, with her arms folded.' * 50

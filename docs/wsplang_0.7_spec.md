@@ -169,12 +169,16 @@ $$\frac{\text{PPL}(W_0 + \Delta W)}{\text{PPL}(W_0)} \le \tau_{\text{drift}} \qu
 
 Si la degradación excede el umbral, se aborta la escritura con `BehavioralDriftViolation`.
 
+> **Nota (ronda 37, 2026-12-10):** un `corpus=`/`anchor_corpus=` pasado pero ausente se ignoraba en silencio y la op medía el texto Alice de reserva (misma PPL que la ejecución sin corpus), mientras el manifiesto registraba `corpus_evaluated=<nombre ausente>`; ahora falla en `--check` y da error en `--run` nombrando el fichero. El fallback (texto Alice) solo se usa cuando no se pasa ningún corpus.
+
 ### 9.2 Operador `permute_align` (Simetría de Permutación $\mathcal{W}/\mathcal{S}_n$)
 Resuelve la no-convexidad discreta del espacio de pesos debida a la simetría de ordenación de neuronas antes de aplicar rotaciones continuas Procrustes:
 
 $$\Pi^* = \arg\max_{\Pi \in \mathcal{P}} \operatorname{Tr}(W_{source} \Pi W_{target}^T)$$
 
 Utiliza emparejamiento bipartito de máxima similitud en $O(N^2)$, garantizando que la transferencia entre arquitecturas no sufra deficiencia de rango ni pérdida artificial de información.
+
+> **Nota (ronda 37, 2026-12-10):** un `target_reference=`/`ref=` pasado pero ausente (o existente con formato no soportado) se ignoraba en silencio y la op alineaba W consigo misma (ganancia 0,0, similitud 1,0 → 1,0); ahora falla en `--check` y da error en `--run` nombrando el fichero. La referencia debe ser un fichero de modelo `.safetensors`/`.bin` o un tensor `.npz`/`.npy`.
 
 ---
 
