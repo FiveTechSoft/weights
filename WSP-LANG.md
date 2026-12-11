@@ -441,6 +441,20 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    +0,0017 nats; muestreo T=0,7 top_p=0,9 seed=7: " Paris. It is the largest city in Europe. The population of Paris
    is about", media generada 0,9267 nats. 13 tests nuevos en `tests/test_wsplang_round45_generate_probe.py`; el
    recuento de `tests/test_wsplang*.py` queda en 390 en verde y 1 saltado (391 recogidos, 114 subtests).
+   Ronda 46 (2026-12-11): Sigma en streaming vía Welford, mejora del productor de la ronda 41 — el mismo op
+   `activation_covariance` acepta `chunk_rows=` y/o `state=` y acumula (n, media, M2) trozo a trozo con la
+   actualización por lotes de `LeaceFitter.update()` (EleutherAI concept-erasure; Reichel, arXiv:2605.00247),
+   sin retener la matriz (n, d) entera y acumulable entre ficheros: el estado actualizado va incrustado en el
+   propio `out=` y la llamada siguiente continúa con `state=<out= anterior>`. Un solo acumulador sirve a las
+   dos semánticas (centrada M2/n, sin centrar M2/n + media·mediaᵀ, divisor poblacional n como en la ronda 41);
+   sin los argumentos nuevos el camino batch queda intacto. Equivalencia medida: fixture 5.000×64 con
+   desplazamiento de media 25, diferencia absoluta máxima frente a batch 1,1·10⁻¹¹ sin centrar y 1,7·10⁻¹⁴
+   centrado (chunk_rows 1/7/128/100.000), acumulación en 5 ficheros 8,8·10⁻¹² / 1,6·10⁻¹⁴; memoria sobre
+   40.000×256: pico trazado 133 MB (batch) frente a 4,4 MB (chunk_rows=128), con `peak_rows_held` en el
+   artefacto. Activaciones reales (estados ocultos capa 12 de Qwen2.5-0.5B, 361×896): 1,1·10⁻¹³ sin centrar,
+   6,4·10⁻¹² centrado, trazas idénticas y ‖PΣu‖ = 3,028·10⁻⁵ con la Sigma batch y con la de streaming.
+   12 tests nuevos en `tests/test_wsplang_round46_streaming_sigma.py`; el recuento de `tests/test_wsplang*.py`
+   queda en 402 en verde y 1 saltado (403 recogidos, 114 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

@@ -13,11 +13,13 @@ the same contract:
     ctx.executed_steps already (security-rejection paths); otherwise the caller appends it.
 """
 
+import ast
 import json
 import os
 import shutil
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -2057,6 +2059,249 @@ def _op_jepa_steer(ctx, op, positional, named, res):
         res['result'] = {'status': 'unsupported_backend', 'message': 'jepa_steer requires SafeTensors backend'}
 
 
+def _parse_centered_arg(named, op_name='activation_covariance'):
+    centered_raw = str(named.get('centered', 'false')).lower()
+    if centered_raw in ('true', '1', 'yes'):
+        return True
+    if centered_raw in ('false', '0', 'no'):
+        return False
+    raise ValueError(f"{op_name}: centered must be true or false, got {named.get('centered')!r}")
+
+
+def _read_npy_header(stream, source_name):
+    """Parse a .npy header from a binary stream positioned at its start.
+    Returns (shape, dtype); the stream is left at the first data byte.
+    Only C-order numeric arrays can be streamed row by row."""
+    magic = stream.read(6)
+    if magic != b'\x93NUMPY':
+        raise ValueError(f'activation_covariance: {source_name} is not a .npy/.npz activations file')
+    version = stream.read(2)
+    if len(version) < 2:
+        raise ValueError(f'activation_covariance: truncated .npy header in {source_name}')
+    if version[0] == 1:
+        raw_len = stream.read(2)
+        header_len = int.from_bytes(raw_len, 'little') if len(raw_len) == 2 else None
+    else:
+        raw_len = stream.read(4)
+        header_len = int.from_bytes(raw_len, 'little') if len(raw_len) == 4 else None
+    if header_len is None:
+        raise ValueError(f'activation_covariance: truncated .npy header in {source_name}')
+    header = stream.read(header_len)
+    if len(header) < header_len:
+        raise ValueError(f'activation_covariance: truncated .npy header in {source_name}')
+    try:
+        meta = ast.literal_eval(header.decode('latin1').strip())
+        dtype = np.dtype(meta['descr'])
+        shape = tuple(int(s) for s in meta['shape'])
+        fortran = bool(meta['fortran_order'])
+    except Exception as exc:
+        raise ValueError(f'activation_covariance: malformed .npy header in {source_name}: {exc}') from exc
+    if fortran:
+        raise ValueError(
+            f'activation_covariance: {source_name} is Fortran-order; streaming reads rows '
+            'sequentially and requires C-order (the batch path still accepts it)')
+    if dtype.kind not in 'fiu':
+        raise ValueError(f'activation_covariance: activations dtype must be numeric, got {dtype} in {source_name}')
+    return shape, dtype
+
+
+class _ActivationStream:
+    """Sequential chunked reader over a .npy file or the first array of a
+    .npz file (round 46). Only the header is read up front; data rows are
+    read chunk by chunk, so the whole (n, d) matrix is never held."""
+
+    def __init__(self, path, display_name):
+        self._display = display_name
+        self.peak_rows_held = 0
+        self._zip = None
+        raw = open(path, 'rb')
+        magic = raw.read(6)
+        raw.seek(0)
+        if magic == b'\x93NUMPY':
+            self._stream = raw
+        elif magic[:2] == b'PK':
+            raw.close()
+            self._zip = zipfile.ZipFile(path)
+            members = [n for n in self._zip.namelist() if n.endswith('.npy')]
+            if not members:
+                self._zip.close()
+                raise ValueError(f'activation_covariance: no array found in {display_name}')
+            self._stream = self._zip.open(members[0], 'r')
+        else:
+            raw.close()
+            raise ValueError(f'activation_covariance: {display_name} is not a .npy/.npz activations file')
+        try:
+            self.shape, self.dtype = _read_npy_header(self._stream, display_name)
+        except Exception:
+            self.close()
+            raise
+
+    def chunks(self, chunk_rows):
+        n_rows, dim = self.shape
+        row_bytes = dim * self.dtype.itemsize
+        remaining = n_rows
+        while remaining > 0:
+            rows = min(chunk_rows, remaining)
+            buf = self._stream.read(rows * row_bytes)
+            if len(buf) < rows * row_bytes:
+                raise ValueError(f'activation_covariance: truncated activations data in {self._display}')
+            chunk = np.frombuffer(buf, dtype=self.dtype).reshape(rows, dim).astype(np.float64)
+            self.peak_rows_held = max(self.peak_rows_held, rows)
+            remaining -= rows
+            yield chunk
+
+    def close(self):
+        try:
+            self._stream.close()
+        finally:
+            if self._zip is not None:
+                self._zip.close()
+
+
+def _load_covariance_state(state_file):
+    """Load a previous partial accumulator (round 46): the state keys an
+    earlier streaming activation_covariance call embedded in its out=
+    .npz (state_count, state_mean, state_m2). A missing or malformed
+    state file fails loudly naming it."""
+    state_p = Path(state_file)
+    if not state_p.is_absolute():
+        state_p = ROOT / state_p
+    if not state_p.exists():
+        raise ValueError(f'State file not found for activation_covariance: {state_file}')
+    try:
+        with np.load(state_p) as data:
+            missing = [k for k in ('state_count', 'state_mean', 'state_m2') if k not in data.files]
+            if missing:
+                raise ValueError(
+                    f'activation_covariance: state file {state_file} has no accumulator '
+                    f'state (missing {missing}); pass the out= of a previous streaming call')
+            count = int(np.asarray(data['state_count']).item())
+            mean = np.asarray(data['state_mean'], dtype=np.float64)
+            m2 = np.asarray(data['state_m2'], dtype=np.float64)
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError(f'activation_covariance: malformed state file {state_file}: {exc}') from exc
+    if count < 0 or mean.ndim != 1 or mean.shape[0] < 1 or m2.shape != (mean.shape[0], mean.shape[0]):
+        raise ValueError(
+            f'activation_covariance: malformed state file {state_file}: count={count}, '
+            f'state_mean shape {mean.shape}, state_m2 shape {m2.shape}')
+    if not np.all(np.isfinite(mean)) or not np.all(np.isfinite(m2)):
+        raise ValueError(f'activation_covariance: state file {state_file} contains non-finite values')
+    if not np.allclose(m2, m2.T, rtol=1e-9, atol=1e-12):
+        raise ValueError(f'activation_covariance: state file {state_file} state_m2 is not symmetric')
+    return {'count': count, 'mean': mean, 'm2': (m2 + m2.T) / 2.0}
+
+
+def _welford_update(state, chunk):
+    """One batch-Welford step (LeaceFitter.update, EleutherAI
+    concept-erasure): delta against the old mean, mean moved by the
+    chunk sum over the new count, M2 += delta^T (x - mean_new)."""
+    rows = chunk.shape[0]
+    if rows == 0:
+        return state
+    delta = chunk - state['mean']
+    new_count = state['count'] + rows
+    new_mean = state['mean'] + delta.sum(axis=0) / new_count
+    delta2 = chunk - new_mean
+    state['m2'] = state['m2'] + delta.T @ delta2
+    state['mean'] = new_mean
+    state['count'] = new_count
+    return state
+
+
+def _op_activation_covariance_streaming(ctx, named, res, act_file, act_p):
+    # Round 46 (2026-12-11): streaming Sigma via Welford (spec 0.7
+    # §9.11). Same op, same output semantics as round 41; chunk_rows=
+    # and/or state= switch the computation to a bounded-memory
+    # accumulator (count, mean, M2) updated chunk by chunk, so Sigma
+    # can be built from dumps too large to hold and accumulated across
+    # files batch by batch (the LeaceFitter pattern). One accumulator
+    # serves both semantics: centered Sigma = M2 / n, uncentred
+    # Sigma = M2 / n + mean mean^T. The updated state is embedded in
+    # the out= .npz (state_count/state_mean/state_m2, after the
+    # covariance first key leace_erase reads), so the next call passes
+    # state=<previous out=> to continue.
+    centered = _parse_centered_arg(named)
+    chunk_raw = named.get('chunk_rows')
+    if chunk_raw is None:
+        chunk_rows = 1024
+    else:
+        try:
+            chunk_rows = int(str(chunk_raw))
+        except (TypeError, ValueError):
+            raise ValueError(
+                f"activation_covariance: chunk_rows must be a positive integer, got {chunk_raw!r}")
+        if chunk_rows < 1:
+            raise ValueError(f'activation_covariance: chunk_rows must be >= 1, got {chunk_rows}')
+    state_file = named.get('state')
+    state = _load_covariance_state(state_file) if state_file else None
+    count_before = state['count'] if state is not None else 0
+    out_file = named.get('out', 'data/activation_covariance.npz')
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    stream = _ActivationStream(act_p, act_file)
+    try:
+        shape = stream.shape
+        if len(shape) != 2 or shape[0] < 1 or shape[1] < 1:
+            raise ValueError(
+                f'activation_covariance: activations must be a non-empty 2-D array '
+                f'(n_samples, dim), got shape {shape}')
+        dim = shape[1]
+        if state is not None and state['mean'].shape[0] != dim:
+            raise ValueError(
+                f'activation_covariance: state file {state_file} has dim '
+                f"{state['mean'].shape[0]}, activations have dim {dim}")
+        if ctx.dry_run:
+            # Header + state only: no data rows are read, nothing written.
+            res['status'] = 'simulated'
+            res['execution_state'] = 'simulated'
+            res['result'] = {'rule': 'Activation covariance Sigma = E[xx^T] (spec 0.5 §2.1)',
+                             'execution_state': 'simulated', 'streaming': True,
+                             'n_samples': int(count_before + shape[0]),
+                             'rows_this_call': int(shape[0]), 'dim': int(dim),
+                             'centered': centered, 'chunk_rows': int(chunk_rows),
+                             'state_count_before': int(count_before),
+                             'covariance_file': str(out_p), 'written_to_disk': False}
+            return
+        if state is None:
+            state = {'count': 0, 'mean': np.zeros(dim, dtype=np.float64),
+                     'm2': np.zeros((dim, dim), dtype=np.float64)}
+        rows_read = 0
+        for chunk in stream.chunks(chunk_rows):
+            if not np.all(np.isfinite(chunk)):
+                raise ValueError('activation_covariance: activations contain non-finite values')
+            state = _welford_update(state, chunk)
+            rows_read += chunk.shape[0]
+        peak_rows = stream.peak_rows_held
+    finally:
+        stream.close()
+    total = state['count']
+    m2 = (state['m2'] + state['m2'].T) / 2.0
+    sigma = m2 / total
+    if not centered:
+        sigma = sigma + np.outer(state['mean'], state['mean'])
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out_p, covariance=sigma,
+                        n_samples=np.int64(total), dim=np.int64(dim),
+                        centered=np.int64(1 if centered else 0),
+                        state_count=np.int64(total), state_mean=state['mean'],
+                        state_m2=m2, rows_this_call=np.int64(rows_read),
+                        chunk_rows=np.int64(chunk_rows),
+                        peak_rows_held=np.int64(peak_rows))
+    res['execution_state'] = 'artifact_exported'
+    res['result'] = {'rule': 'Activation covariance Sigma = E[xx^T] (spec 0.5 §2.1)',
+                     'execution_state': 'artifact_exported', 'streaming': True,
+                     'n_samples': int(total), 'rows_this_call': int(rows_read),
+                     'dim': int(dim), 'centered': centered,
+                     'chunk_rows': int(chunk_rows), 'peak_rows_held': int(peak_rows),
+                     'state_count_before': int(count_before),
+                     'covariance_file': str(out_p),
+                     'covariance_trace': float(np.trace(sigma)),
+                     'written_to_disk': True}
+
+
 def _op_activation_covariance(ctx, op, positional, named, res):
     # Round 41 (2026-12-10): the covariance producer leace_erase was
     # missing (spec 0.5 §2.1, note of round 35; spec 0.7 §9.6). It reads
@@ -2080,6 +2325,11 @@ def _op_activation_covariance(ctx, op, positional, named, res):
     # must fail loudly naming the file, never silently fall back.
     if not act_p.exists():
         raise ValueError(f'Activations file not found for activation_covariance: {act_file}')
+    # Round 46: chunk_rows= and/or state= select the streaming Welford
+    # accumulator; without them the round-41 batch path below is
+    # unchanged, bit for bit.
+    if named.get('chunk_rows') is not None or named.get('state') is not None:
+        return _op_activation_covariance_streaming(ctx, named, res, act_file, act_p)
     if act_p.suffix == '.npy':
         arr = np.load(act_p)
     else:

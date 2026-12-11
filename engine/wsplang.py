@@ -95,7 +95,7 @@ OPS_ALLOWED = {
     "train", "synthesize", "decompile",
     # Experimental / stubs
     "leace_erase",   # Exact LEACE when covariance is supplied; falls back to identity covariance (isotropic LEACE) when not. The weight-Gram proxy lives in nanowsp2_runtime.leace_erase_concept, not in this op (round 35: the old comment said otherwise).
-    "activation_covariance",  # Round 41: feature covariance Sigma = E[xx^T] from an activations file, the producer leace_erase was missing (spec 0.5 §2.1, 0.7 §9.6); writes a .npz leace_erase consumes as covariance=, never model weights.
+    "activation_covariance",  # Round 41: feature covariance Sigma = E[xx^T] from an activations file, the producer leace_erase was missing (spec 0.5 §2.1, 0.7 §9.6); writes a .npz leace_erase consumes as covariance=, never model weights. Round 46 adds chunk_rows=/state= streaming Welford accumulation (spec 0.7 §9.11).
     "discrete_edit",  # Round 42: discrete bf16 row-wise write of a compiled dW (sign flips, exponent shifts; spec 0.7 §9.7); writes a .npz with the realised delta, never model weights. Round 43 adds objective=error_diffusion (Bonin arXiv:2610.34566; spec 0.7 §9.8).
     "surprisal_probe",  # Round 44: per-token surprisal of a token sequence under a real model (one CPU forward pass; spec 0.7 §9.9); writes a .npz with per-token surprisal, never model weights.
     "generate_probe",  # Round 45: generate text under a real model, before/after an edit, with WSP-Harness pass-budget accounting (spec 0.7 §9.10); writes a .npz with the continuation + its surprisal, never model weights.
@@ -159,7 +159,7 @@ STEP_ARG_SCHEMAS = {
         "base", "model", "corpus", "anchor_corpus", "max_ppl_increase", "max_drift", "max_ppl"}},
     "quantize": {"required": {"model", "type", "out"}, "allowed": {
         "model", "type", "out", "imatrix", "calib", "tensor_type", "allow_requantize", "leave_output", "chunks"}},
-    "activation_covariance": {"required": {"activations", "out"}, "allowed": {"activations", "out", "centered"}},
+    "activation_covariance": {"required": {"activations", "out"}, "allowed": {"activations", "out", "centered", "chunk_rows", "state"}},
     "discrete_edit": {"required": {"base", "target", "out"}, "allowed": {"base", "target", "out", "frac", "lam", "dose", "objective", "activations", "steps"}},
     "surprisal_probe": {"required": {"model", "out"}, "allowed": {"model", "model_after", "tokens", "text", "out", "temperature", "span", "pass_record"}},
     "generate_probe": {"required": {"model", "out"}, "allowed": {"model", "model_after", "prompt", "tokens", "out", "max_new_tokens", "temperature", "top_p", "seed", "pass_record"}},
@@ -944,6 +944,9 @@ def check_feasibility(prog, steps, model_arg=None):
         "in", "target_latent", "activations", "probe_activations",
         "target_reference", "ref", "corpus", "anchor_corpus",
         "rank_report", "previous_gate",
+        # Round 46: activation_covariance state= (previous partial
+        # accumulator .npz); optional to pass, must exist if passed.
+        "state",
         # Round 44: surprisal_probe tokens= (token ids .npy/.npz).
         # model=/model_after= stay out (round 15: model keys resolve
         # at run time; the op's dirs are checked in the explicit
@@ -1149,7 +1152,8 @@ def check_feasibility(prog, steps, model_arg=None):
             # Round 41: activation_covariance activations= is always a
             # file (the producer reads it); a suffix-less missing value
             # must fail --check like a suffixed one already does.
-            "activation_covariance": ("activations",),
+            # Round 46: state= is always a file too (previous out=).
+            "activation_covariance": ("activations", "state"),
             # Round 42: discrete_edit base=/target=/activations= are always
             # files; a suffix-less missing value must fail --check too.
             "discrete_edit": ("base", "target", "activations"),
@@ -1652,7 +1656,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "train": "NanoWSP supervised training run (requires allow_training=true)",
         "synthesize": "synthesize structured NanoWSP weights from specification",
         "decompile": "export a SafeTensors checkpoint into a .wspngram program listing",
-        "activation_covariance": "feature covariance Sigma = E[xx^T] from an activations file, for exact LEACE",
+        "activation_covariance": "feature covariance Sigma = E[xx^T] from an activations file (streaming Welford with chunk_rows=/state=), for exact LEACE",
         "discrete_edit": "discrete bf16 row-wise write of a compiled dW (sign flips, exponent shifts; spec 0.7 §9.7; objective=error_diffusion in §9.8)",
         "surprisal_probe": "per-token surprisal of a token sequence under a real model, before/after an edit (spec 0.7 §9.9)",
         "generate_probe": "generate text under a real model, before/after an edit, with pass-budget accounting (spec 0.7 §9.10)",
