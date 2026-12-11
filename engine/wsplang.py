@@ -97,6 +97,7 @@ OPS_ALLOWED = {
     "leace_erase",   # Exact LEACE when covariance is supplied; falls back to identity covariance (isotropic LEACE) when not. The weight-Gram proxy lives in nanowsp2_runtime.leace_erase_concept, not in this op (round 35: the old comment said otherwise).
     "activation_covariance",  # Round 41: feature covariance Sigma = E[xx^T] from an activations file, the producer leace_erase was missing (spec 0.5 §2.1, 0.7 §9.6); writes a .npz leace_erase consumes as covariance=, never model weights.
     "discrete_edit",  # Round 42: discrete bf16 row-wise write of a compiled dW (sign flips, exponent shifts; spec 0.7 §9.7); writes a .npz with the realised delta, never model weights. Round 43 adds objective=error_diffusion (Bonin arXiv:2610.34566; spec 0.7 §9.8).
+    "surprisal_probe",  # Round 44: per-token surprisal of a token sequence under a real model (one CPU forward pass; spec 0.7 §9.9); writes a .npz with per-token surprisal, never model weights.
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -159,6 +160,7 @@ STEP_ARG_SCHEMAS = {
         "model", "type", "out", "imatrix", "calib", "tensor_type", "allow_requantize", "leave_output", "chunks"}},
     "activation_covariance": {"required": {"activations", "out"}, "allowed": {"activations", "out", "centered"}},
     "discrete_edit": {"required": {"base", "target", "out"}, "allowed": {"base", "target", "out", "frac", "lam", "dose", "objective", "activations", "steps"}},
+    "surprisal_probe": {"required": {"model", "out"}, "allowed": {"model", "model_after", "tokens", "text", "out", "temperature", "span"}},
     "ternarize": {"required": {"model", "out"}, "allowed": {
         "model", "out", "rule", "tensors", "iters"}},
     "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
@@ -388,6 +390,7 @@ READ_ONLY_OPS = {
     "decompile",  # reads a safetensors model and exports a .wspngram text program, never writes weights
     "activation_covariance",  # Round 41: writes a covariance .npz from an activations file, never model weights
     "discrete_edit",  # Round 42: writes a discrete delta .npz from base/target files, never model weights
+    "surprisal_probe",  # Round 44: writes a per-token surprisal .npz from a model dir + tokens/text files, never model weights
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "compile_memory", "materialize_knowledge", "link_knowledge",
@@ -403,7 +406,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "assert_orthogonal_preservation", "project_out", "project_in", "audit",
     "export_control_vector", "spectral_audit", "assert_weyl", "assert_davis_kahan",
     "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize",
-    "subspace_transfer", "activation_covariance", "discrete_edit",
+    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
 CORE_OPS = {
@@ -938,6 +941,12 @@ def check_feasibility(prog, steps, model_arg=None):
         "in", "target_latent", "activations", "probe_activations",
         "target_reference", "ref", "corpus", "anchor_corpus",
         "rank_report", "previous_gate",
+        # Round 44: surprisal_probe tokens= (token ids .npy/.npz).
+        # model=/model_after= stay out (round 15: model keys resolve
+        # at run time; the op's dirs are checked in the explicit
+        # block below) and text= stays out ("text" is not a file in
+        # every op; the op's text file is checked there too).
+        "tokens",
     )
     file_suffixes = (
         ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",
@@ -1141,6 +1150,9 @@ def check_feasibility(prog, steps, model_arg=None):
             # Round 42: discrete_edit base=/target=/activations= are always
             # files; a suffix-less missing value must fail --check too.
             "discrete_edit": ("base", "target", "activations"),
+            # Round 44: surprisal_probe tokens= is always a file; a
+            # suffix-less missing value must fail --check too.
+            "surprisal_probe": ("tokens",),
             "project_out": ("vector", "u_path"),
             "project_in": ("vector", "u_path"),
             "evaluate_candidate": ("rank_report", "previous_gate"),
@@ -1289,6 +1301,30 @@ def check_feasibility(prog, steps, model_arg=None):
                     errors.append(f"op '{op}' direction= does not exist: {named['direction']}")
             if named.get("tensor") and is_protected_tensor(str(named["tensor"])):
                 errors.append(f"op '{op}' cannot probe protected tensor {named['tensor']}")
+        if op == "surprisal_probe":
+            # Round 44: model=/model_after= are local SafeTensors dirs
+            # (never downloaded by the op) and text= is a file; model
+            # keys are deliberately unchecked by the generic loop
+            # (round 15) and "text" is not in file_keys (it is not a
+            # file in every op), so they are checked here.
+            for mkey in ("model", "model_after"):
+                mval = named.get(mkey)
+                if not mval:
+                    continue
+                if str(mval).startswith("hf:"):
+                    errors.append(
+                        f"op 'surprisal_probe' {mkey}= must be a local SafeTensors "
+                        f"directory, not an hf: reference: {mval}")
+                    continue
+                m_ref = _model_path(mval)
+                if m_ref.resolve() not in generated_dirs and (not m_ref.exists() or not m_ref.is_dir()):
+                    errors.append(f"op 'surprisal_probe' requires an existing SafeTensors model directory: {m_ref}")
+                elif not (m_ref / "config.json").is_file():
+                    errors.append(f"op 'surprisal_probe' model directory has no config.json: {m_ref}")
+            if named.get("text"):
+                t_ref = _model_path(named["text"]).resolve()
+                if t_ref not in generated_paths and not t_ref.is_file():
+                    errors.append(f"artefacto inexistente para op 'surprisal_probe': {named['text']} (clausura de evidencia fallida)")
         if op == "materialize_candidates":
             for key in ("candidates", "patch", "base_gguf"):
                 val = named.get(key)
@@ -1587,6 +1623,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "decompile": "export a SafeTensors checkpoint into a .wspngram program listing",
         "activation_covariance": "feature covariance Sigma = E[xx^T] from an activations file, for exact LEACE",
         "discrete_edit": "discrete bf16 row-wise write of a compiled dW (sign flips, exponent shifts; spec 0.7 §9.7; objective=error_diffusion in §9.8)",
+        "surprisal_probe": "per-token surprisal of a token sequence under a real model, before/after an edit (spec 0.7 §9.9)",
     }
 
     step_cmds = []

@@ -120,6 +120,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | op | kind | documented in |
 |---|---|---|
 | `activation_covariance` | read / report | `wsplang_0.7_spec.md` |
+| `surprisal_probe` | read / report | `wsplang_0.7_spec.md` |
 | `apply_patch` | writes weights | `wsplang_0.8_spec.md`, `wsplang_0.9_spec.md` |
 | `arch_diff` | read / report | `engine/arch_diff.py` |
 | `architectural_drift` | read / report | not documented yet (see `engine/wsplang.py`) |

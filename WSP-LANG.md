@@ -415,6 +415,17 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    op solo; queda el objetivo acoplado con X real. Coste: ~14–22% más de bit flips a igualdad de entradas
    cambiadas. 11 tests nuevos en `tests/test_wsplang_round43_error_diffusion.py`; el recuento de
    `tests/test_wsplang*.py` queda en 367 en verde y 1 saltado (368 recogidos, 112 subtests).
+   Ronda 44 (2026-12-11): el bucle en vivo como op `surprisal_probe` — surprisal por token bajo un modelo real
+   (un forward pass en CPU): `model=<directorio>` local SafeTensors (nunca descargado por el op) + `tokens=<fichero>`
+   de ids o `text=<fichero>` (tokenizado con el tokenizador del propio modelo, sin especiales añadidos), con
+   `model_after=<directorio>` para el antes/después de una edición y `temperature=` (softmax(z/T), Parupudi et al.,
+   arXiv:2606.01451) y `span=<inicio:fin>` opcionales. Medido en un modelo real: Qwen2.5-0.5B (descargado con curl,
+   ~1 GB, fuera del repo; `snapshot_download` está roto en este venv) sobre 21 tokens, media 1,9405 nats (span final
+   1,6475); tras perturbar un 5% la down_proj de la capa 12, media 1,9315 nats, delta medio -0,0089 nats — la medida
+   resuelve un cambio de ~0,01 nats; a T=0,6 la media sube a 2,2837 nats (el afilado castiga los tokens sorprendentes).
+   `surprise_fwp` sigue siendo un stub declarado: su spec no define modelo, unidades ni overlay, así que no se puede
+   "implementar" con este op. 10 tests nuevos en `tests/test_wsplang_round44_surprisal_probe.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 377 en verde y 1 saltado (378 recogidos, 112 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

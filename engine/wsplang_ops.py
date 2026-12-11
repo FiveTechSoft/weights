@@ -2123,6 +2123,208 @@ def _op_activation_covariance(ctx, op, positional, named, res):
                      'written_to_disk': True}
 
 
+def _load_surprisal_tokens(path):
+    """Load 1-D token ids for surprisal_probe from .npy or .npz (preferred
+    `token_ids` key if present, else the first array). Missing file fails naming it."""
+    p = Path(path)
+    if not p.is_absolute():
+        p = ROOT / p
+    if not p.exists():
+        raise ValueError(f'Tokens file not found for surprisal_probe: {path}')
+    if p.suffix == '.npy':
+        arr = np.load(p)
+    else:
+        data = np.load(p)
+        if 'token_ids' in data.files:
+            arr = data['token_ids']
+        else:
+            arr = data[list(data.files)[0]]
+    return np.asarray(arr)
+
+
+def _load_surprisal_model(model_dir):
+    """Load a SafeTensors HF model dir for surprisal_probe (CPU, bf16).
+    A missing dir, an hf: reference or a dir without config.json fails naming it."""
+    from transformers import AutoModelForCausalLM
+
+    if str(model_dir).startswith('hf:'):
+        raise ValueError(
+            'surprisal_probe model= must be a local SafeTensors directory, '
+            f'not an hf: reference (download the model first): {model_dir}')
+    p = Path(model_dir)
+    if not p.is_absolute():
+        p = ROOT / p
+    if not p.is_dir():
+        raise ValueError(f'surprisal_probe: model directory not found: {model_dir}')
+    if not (p / 'config.json').is_file():
+        raise ValueError(f'surprisal_probe: model directory has no config.json: {model_dir}')
+    try:
+        model = AutoModelForCausalLM.from_pretrained(str(p), dtype=torch.bfloat16).eval()
+    except Exception as exc:
+        raise ValueError(f'surprisal_probe: could not load model from {model_dir}: {exc}') from exc
+    return model
+
+
+def _surprisal_from_logits(logits, token_ids, temperature):
+    """Per-token surprisal in nats from [n, V] logits and [n] ids.
+    Position 0 has no context -> NaN; positions t>=1 use the distribution
+    at t-1, rescaled as softmax(z / T) (Parupudi et al., arXiv:2606.01451)."""
+    z = logits.to(torch.float64) / temperature
+    logp = torch.log_softmax(z, dim=-1)
+    ids = torch.as_tensor(token_ids, dtype=torch.long)
+    s = torch.full((ids.shape[0],), float('nan'), dtype=torch.float64)
+    if ids.shape[0] > 1:
+        s[1:] = -logp[:-1].gather(1, ids[1:].unsqueeze(1)).squeeze(1)
+    return s.numpy()
+
+
+def _op_surprisal_probe(ctx, op, positional, named, res):
+    # Round 44 (2026-12-11): the live-loop primitive — per-token surprisal
+    # of a token sequence under a real model. WSP-Harness (Pacifico, 2026)
+    # defines a pass as reading existing texts to measure what the model
+    # would predict at each word, i.e. surprisal/log-prob per token; this
+    # op is that measurement as a language op, one forward pass, CPU.
+    # surprise_fwp stays a declared stub: its spec defines no model, no
+    # metric units and no overlay behaviour, so it cannot be "implemented"
+    # by this op; surprisal_probe is the measured primitive the loop
+    # needs. The model is supplied as a local directory (never downloaded
+    # by the op) and the sequence as tokens=<file> (token ids) or text=
+    # <file> (tokenized with the model dir's tokenizer, no added special
+    # tokens); exactly one of the two. model_after=<dir> runs a second
+    # forward and reports the per-token delta (before/after an edit).
+    # temperature= rescales the logits as softmax(z / T) (Parupudi et
+    # al., arXiv:2606.01451). span=<start:end> (token positions, start
+    # >= 1) reports the mean surprisal on that span. The op never touches
+    # model weights (READ_ONLY_OPS): it only reads the model and writes a
+    # surprisal .npz.
+    model_dir = named.get('model')
+    if not model_dir:
+        raise ValueError('surprisal_probe requires model=<directory>')
+    model_after_dir = named.get('model_after')
+    tokens_file = named.get('tokens')
+    text_file = named.get('text')
+    if (tokens_file is None) == (text_file is None):
+        raise ValueError('surprisal_probe requires exactly one of tokens=<file> or text=<file>')
+    try:
+        temperature = float(named.get('temperature', 1.0))
+    except (TypeError, ValueError):
+        raise ValueError(f"surprisal_probe: temperature must be a number, got {named.get('temperature')!r}")
+    if not np.isfinite(temperature) or temperature <= 0:
+        raise ValueError(f'surprisal_probe: temperature must be > 0, got {temperature}')
+    tokenizer = None
+    if tokens_file is not None:
+        ids = _load_surprisal_tokens(tokens_file)
+    else:
+        tp = Path(text_file)
+        if not tp.is_absolute():
+            tp = ROOT / tp
+        if not tp.is_file():
+            raise ValueError(f'Text file not found for surprisal_probe: {text_file}')
+        text = tp.read_text(encoding='utf-8')
+        if not text.strip():
+            raise ValueError(f'surprisal_probe: text file is empty: {text_file}')
+        from transformers import AutoTokenizer
+
+        try:
+            tokenizer = AutoTokenizer.from_pretrained(str(
+                Path(model_dir) if Path(model_dir).is_absolute() else ROOT / model_dir))
+        except Exception as exc:
+            raise ValueError(
+                f'surprisal_probe: could not load tokenizer from {model_dir}: {exc}') from exc
+        ids = np.asarray(tokenizer.encode(text, add_special_tokens=False), dtype=np.int64)
+    if ids.ndim != 1:
+        raise ValueError(f'surprisal_probe: tokens must be a 1-D array of ids, got shape {ids.shape}')
+    if ids.dtype.kind not in ('i', 'u'):
+        raise ValueError(f'surprisal_probe: token ids must be integers, got dtype {ids.dtype}')
+    if ids.shape[0] < 2:
+        raise ValueError(
+            f'surprisal_probe: need at least 2 tokens (one predicted position), got {ids.shape[0]}')
+    span = None
+    if named.get('span') is not None:
+        try:
+            start_s, end_s = str(named.get('span')).split(':')
+            span = (int(start_s), int(end_s))
+        except (ValueError, TypeError):
+            raise ValueError(
+                f"surprisal_probe: span must be start:end with integer positions, got {named.get('span')!r}")
+        if not (1 <= span[0] < span[1] <= ids.shape[0]):
+            raise ValueError(
+                f'surprisal_probe: span must satisfy 1 <= start < end <= {ids.shape[0]}, got {span}')
+    out_file = named.get('out', 'data/surprisal_probe.npz')
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'rule': 'Per-token surprisal (spec 0.7 §9.9)', 'execution_state': 'simulated',
+                         'n_tokens': int(ids.shape[0]), 'temperature': temperature,
+                         'model': str(model_dir), 'model_after': str(model_after_dir) if model_after_dir else None,
+                         'span': list(span) if span else None, 'written_to_disk': False}
+        return
+    model = _load_surprisal_model(model_dir)
+    vocab = int(model.config.vocab_size)
+    if int(ids.min()) < 0 or int(ids.max()) >= vocab:
+        raise ValueError(
+            f'surprisal_probe: token ids out of range [0, {vocab}): min {int(ids.min())}, max {int(ids.max())}')
+    with torch.no_grad():
+        logits = model(input_ids=torch.as_tensor(ids, dtype=torch.long).unsqueeze(0)).logits[0]
+    s = _surprisal_from_logits(logits, ids, temperature)
+    del model, logits
+    extra = {}
+    result = {'rule': 'Per-token surprisal (spec 0.7 §9.9)', 'execution_state': 'artifact_exported',
+              'n_tokens': int(ids.shape[0]), 'temperature': temperature,
+              'mean_surprisal': float(np.nanmean(s)), 'model': str(model_dir),
+              'surprisal_file': str(out_p), 'written_to_disk': True}
+    if tokenizer is None:
+        try:
+            from transformers import AutoTokenizer
+
+            tokenizer = AutoTokenizer.from_pretrained(str(
+                Path(model_dir) if Path(model_dir).is_absolute() else ROOT / model_dir))
+        except Exception:
+            tokenizer = None
+    decoded = None
+    if tokenizer is not None:
+        decoded = np.array([tokenizer.decode([int(t)]) for t in ids])
+        extra['tokens'] = decoded
+    if span is not None:
+        extra['span'] = np.asarray(span, dtype=np.int64)
+        span_mean = float(np.nanmean(s[span[0]:span[1]]))
+        extra['span_mean_surprisal'] = np.float64(span_mean)
+        result['span'] = list(span)
+        result['span_mean_surprisal'] = span_mean
+    if model_after_dir:
+        model_after = _load_surprisal_model(model_after_dir)
+        with torch.no_grad():
+            logits_a = model_after(input_ids=torch.as_tensor(ids, dtype=torch.long).unsqueeze(0)).logits[0]
+        s_a = _surprisal_from_logits(logits_a, ids, temperature)
+        del model_after, logits_a
+        delta = s_a - s
+        extra['surprisal_after'] = s_a
+        extra['delta'] = delta
+        extra['mean_surprisal_after'] = np.float64(float(np.nanmean(s_a)))
+        extra['mean_delta'] = np.float64(float(np.nanmean(delta)))
+        extra['model_after'] = np.array(str(model_after_dir))
+        result['mean_surprisal_after'] = float(np.nanmean(s_a))
+        result['mean_delta'] = float(np.nanmean(delta))
+        result['model_after'] = str(model_after_dir)
+        if span is not None:
+            span_mean_a = float(np.nanmean(s_a[span[0]:span[1]]))
+            extra['span_mean_surprisal_after'] = np.float64(span_mean_a)
+            extra['span_mean_delta'] = np.float64(span_mean_a - span_mean)
+            result['span_mean_surprisal_after'] = span_mean_a
+            result['span_mean_delta'] = span_mean_a - span_mean
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out_p, surprisal=s, token_ids=ids.astype(np.int64),
+                        mean_surprisal=np.float64(float(np.nanmean(s))),
+                        n_tokens=np.int64(ids.shape[0]),
+                        temperature=np.float64(temperature),
+                        model=np.array(str(model_dir)), **extra)
+    res['execution_state'] = 'artifact_exported'
+    res['result'] = result
+
+
 def _load_discrete_matrix(path, what, key=None):
     """Load a 2-D float32 matrix for discrete_edit from .npy or .npz (preferred
     `key` if present, else the first array). Missing file fails naming it."""
@@ -3118,6 +3320,7 @@ OP_HANDLERS = {
     'jepa_steer': _op_jepa_steer,
     'activation_covariance': _op_activation_covariance,
     'discrete_edit': _op_discrete_edit,
+    'surprisal_probe': _op_surprisal_probe,
     'vicreg_preserve': _op_vicreg_preserve,
     'permute_align': _op_permute_align,
     'assert_behavioral_drift': _op_assert_behavioral_drift,
