@@ -426,6 +426,21 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `surprise_fwp` sigue siendo un stub declarado: su spec no define modelo, unidades ni overlay, así que no se puede
    "implementar" con este op. 10 tests nuevos en `tests/test_wsplang_round44_surprisal_probe.py`; el recuento de
    `tests/test_wsplang*.py` queda en 377 en verde y 1 saltado (378 recogidos, 112 subtests).
+   Ronda 45 (2026-12-11): la mitad generadora de un *pass* de WSP-Harness como op `generate_probe` — generar texto
+   bajo un modelo real (un forward por token en CPU) con decodificación explícita (`max_new_tokens=`, `temperature=`
+   con 0 = greedy determinista, `top_p=`, `seed=`) y contabilidad de presupuesto de passes (ledger JSON `pass_record=`,
+   512 generadas / 1.024 leídas; la llamada que excede el presupuesto se niega en voz alta sin consumir; el conteo
+   solo se consume tras escribir el artefacto). El op mide además la surprisal por token de lo generado (un forward
+   extra a T=1,0, la misma medida que `surprisal_probe`, con un test de consistencia entre ambas ops), y
+   `model_after=<directorio>` genera el mismo prompt bajo el modelo editado y compara las dos continuaciones.
+   `surprisal_probe` acepta el mismo `pass_record=` y consume una lectura por llamada. Medido en un modelo real:
+   Qwen2.5-0.5B en CPU, prompt "The capital of France is" (5 tokens), greedy 16 tokens en 17,8 s: " Paris. It is the
+   largest city in Europe and the second largest in the world", surprisal media generada 0,7708 nats; con
+   `model_after=` en una sola llamada (15,6 s; los dos modelos se cargan en secuencia, uno cada vez) la misma
+   perturbación ×1,05 de la capa 12 no cambia la continuación greedy (idéntica) pero mueve su surprisal media en
+   +0,0017 nats; muestreo T=0,7 top_p=0,9 seed=7: " Paris. It is the largest city in Europe. The population of Paris
+   is about", media generada 0,9267 nats. 13 tests nuevos en `tests/test_wsplang_round45_generate_probe.py`; el
+   recuento de `tests/test_wsplang*.py` queda en 390 en verde y 1 saltado (391 recogidos, 114 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

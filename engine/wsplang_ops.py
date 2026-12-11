@@ -2250,6 +2250,15 @@ def _op_surprisal_probe(ctx, op, positional, named, res):
         if not (1 <= span[0] < span[1] <= ids.shape[0]):
             raise ValueError(
                 f'surprisal_probe: span must satisfy 1 <= start < end <= {ids.shape[0]}, got {span}')
+    pass_record_file = named.get('pass_record')
+    record = None
+    if pass_record_file is not None:
+        # Round 45: the reading half of a WSP-Harness pass consumes one
+        # read from the ledger (spec 0.7 §9.10); the budget is checked
+        # before the model is loaded and only consumed after the artifact
+        # is written, never on a dry run or a failed run.
+        record = _load_pass_record(pass_record_file)
+        _check_pass_budget(record, 'read')
     out_file = named.get('out', 'data/surprisal_probe.npz')
     out_p = Path(out_file)
     if not out_p.is_absolute():
@@ -2260,7 +2269,8 @@ def _op_surprisal_probe(ctx, op, positional, named, res):
         res['result'] = {'rule': 'Per-token surprisal (spec 0.7 §9.9)', 'execution_state': 'simulated',
                          'n_tokens': int(ids.shape[0]), 'temperature': temperature,
                          'model': str(model_dir), 'model_after': str(model_after_dir) if model_after_dir else None,
-                         'span': list(span) if span else None, 'written_to_disk': False}
+                         'span': list(span) if span else None, 'written_to_disk': False,
+                         **_pass_result_fields(record)}
         return
     model = _load_surprisal_model(model_dir)
     vocab = int(model.config.vocab_size)
@@ -2321,6 +2331,302 @@ def _op_surprisal_probe(ctx, op, positional, named, res):
                         n_tokens=np.int64(ids.shape[0]),
                         temperature=np.float64(temperature),
                         model=np.array(str(model_dir)), **extra)
+    if record is not None:
+        record['read'] += 1
+        _save_pass_record(pass_record_file, record)
+        result.update(_pass_result_fields(record))
+    res['execution_state'] = 'artifact_exported'
+    res['result'] = result
+
+
+# Round 45 (2026-12-11): WSP-Harness pass-budget ledger (Pacifico, 2026,
+# §1.2). One pass is either up to 512 generated answers or up to 1,024
+# existing texts read. The ledger is a JSON file passed explicitly as
+# pass_record=<file> — the accounting lives in the artifact, not in hidden
+# state — so a program's budget is visible, auditable and shared between
+# the generating half (generate_probe) and the reading half
+# (surprisal_probe). A call that would exceed its budget fails loudly
+# instead of silently continuing; the count is only consumed after the
+# artifact is written, never on a dry run or a failed run.
+PASS_BUDGET_GENERATED = 512
+PASS_BUDGET_READ = 1024
+
+
+def _load_pass_record(path):
+    """Load a WSP-Harness pass ledger (JSON) or return a fresh one.
+    A missing file starts a new pass (0 generated, 0 read); a malformed
+    existing record fails loudly naming the file."""
+    p = Path(path)
+    if not p.is_absolute():
+        p = ROOT / p
+    record = {"generated": 0, "read": 0,
+              "budget_generated": PASS_BUDGET_GENERATED,
+              "budget_read": PASS_BUDGET_READ}
+    if not p.exists():
+        return record
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise ValueError(f'pass_record file is not valid JSON: {path}: {exc}') from exc
+    if not isinstance(data, dict):
+        raise ValueError(f'pass_record must be a JSON object with generated/read counts: {path}')
+    for key in ("generated", "read"):
+        val = data.get(key, 0)
+        if isinstance(val, bool) or not isinstance(val, int) or val < 0:
+            raise ValueError(f'pass_record {key}= must be a non-negative integer: {path}')
+        record[key] = val
+    for key in ("budget_generated", "budget_read"):
+        if key in data:
+            val = data[key]
+            if isinstance(val, bool) or not isinstance(val, int) or val < 1:
+                raise ValueError(f'pass_record {key}= must be a positive integer: {path}')
+            record[key] = val
+    return record
+
+
+def _save_pass_record(path, record):
+    p = Path(path)
+    if not p.is_absolute():
+        p = ROOT / p
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _check_pass_budget(record, kind):
+    """Refuse loudly if one more `kind` ('generated' or 'read') would
+    exceed the ledger's budget. Checks only; does not consume."""
+    if record[kind] + 1 > record["budget_" + kind]:
+        raise ValueError(
+            f'WSP-Harness pass budget exhausted: {record[kind]} {kind} used '
+            f'of {record["budget_" + kind]} allowed; refusing to run '
+            f'another {kind} item (pass_record budget, spec 0.7 §9.10)')
+
+
+def _pass_result_fields(record):
+    """Pass-budget readings for a step result ({} when no ledger)."""
+    if record is None:
+        return {}
+    return {'pass_generated': record['generated'], 'pass_read': record['read'],
+            'pass_generated_remaining': record['budget_generated'] - record['generated'],
+            'pass_read_remaining': record['budget_read'] - record['read']}
+
+
+def _generate_with_model(model, tokenizer, ids, max_new_tokens, temperature, top_p, seed):
+    """Greedy (temperature=0) or sampled autoregressive generation on CPU.
+    Returns (generated_ids int64 array, finished_eos bool). The caller
+    loads the model and deletes it afterwards: one model in memory at a
+    time (round 44: this VM holds ~1 GB free; two 0.5B models do not fit)."""
+    torch.manual_seed(seed)
+    do_sample = temperature > 0
+    kwargs = {"max_new_tokens": max_new_tokens, "do_sample": do_sample}
+    if do_sample:
+        kwargs["temperature"] = temperature
+        kwargs["top_p"] = top_p
+    eos_id = None
+    if tokenizer is not None:
+        eos_id = getattr(tokenizer, "eos_token_id", None)
+    if eos_id is None:
+        eos_id = getattr(model.config, "eos_token_id", None)
+    if eos_id is None:
+        eos_id = getattr(model.generation_config, "eos_token_id", None)
+    if not isinstance(eos_id, int):
+        eos_id = None
+    if eos_id is not None:
+        kwargs["pad_token_id"] = eos_id
+        kwargs["eos_token_id"] = eos_id
+    with torch.no_grad():
+        out = model.generate(input_ids=torch.as_tensor(ids, dtype=torch.long).unsqueeze(0), **kwargs)
+    full = out[0].tolist()
+    generated = full[len(ids):]
+    finished_eos = bool(generated) and eos_id is not None and generated[-1] == eos_id
+    return np.asarray(generated, dtype=np.int64), finished_eos
+
+
+def _op_generate_probe(ctx, op, positional, named, res):
+    # Round 45 (2026-12-11): the generating half of a WSP-Harness pass —
+    # generate text from a real local model, with decoding controls and
+    # pass-budget accounting. WSP-Harness (Pacifico, 2026, §1.2) defines a
+    # pass as up to 512 generated answers or up to 1,024 existing texts
+    # read; surprisal_probe (round 44) is the reading half, this op is the
+    # generating half. The model is a local SafeTensors dir (never
+    # downloaded by the op; hf: rejected loudly), the prompt is prompt=
+    # <file> (text, tokenized with the model dir's tokenizer) or tokens=
+    # <file> (ids); exactly one of the two. Decoding: temperature=0 is
+    # greedy and deterministic (default); temperature>0 samples with
+    # top_p= and seed=. model_after=<dir> generates the same prompt under
+    # the edited model and compares the two continuations. The op also
+    # measures the per-token surprisal of what was generated (one extra
+    # forward pass over prompt + continuation, reusing
+    # _surprisal_from_logits at T=1.0 — the model's native distribution;
+    # analysing a saved output is free in the harness, so this consumes
+    # no read budget). With pass_record=<file> the call consumes one
+    # generated answer from the ledger and refuses loudly when the
+    # budget is exhausted. The op never touches model weights
+    # (READ_ONLY_OPS): it only reads the model and writes a .npz.
+    model_dir = named.get('model')
+    if not model_dir:
+        raise ValueError('generate_probe requires model=<directory>')
+    model_after_dir = named.get('model_after')
+    prompt_file = named.get('prompt')
+    tokens_file = named.get('tokens')
+    if (prompt_file is None) == (tokens_file is None):
+        raise ValueError('generate_probe requires exactly one of prompt=<file> or tokens=<file>')
+    try:
+        max_new_tokens = int(str(named.get('max_new_tokens', 32)))
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"generate_probe: max_new_tokens must be a positive integer, got {named.get('max_new_tokens')!r}")
+    if max_new_tokens < 1:
+        raise ValueError(f'generate_probe: max_new_tokens must be >= 1, got {max_new_tokens}')
+    try:
+        temperature = float(named.get('temperature', 0.0))
+    except (TypeError, ValueError):
+        raise ValueError(f"generate_probe: temperature must be a number, got {named.get('temperature')!r}")
+    if not np.isfinite(temperature) or temperature < 0:
+        raise ValueError(f'generate_probe: temperature must be >= 0 (0 = greedy), got {temperature}')
+    try:
+        top_p = float(named.get('top_p', 1.0))
+    except (TypeError, ValueError):
+        raise ValueError(f"generate_probe: top_p must be a number, got {named.get('top_p')!r}")
+    if not np.isfinite(top_p) or top_p <= 0 or top_p > 1:
+        raise ValueError(f'generate_probe: top_p must be in (0, 1], got {top_p}')
+    try:
+        seed = int(str(named.get('seed', 0)))
+    except (TypeError, ValueError):
+        raise ValueError(f"generate_probe: seed must be an integer, got {named.get('seed')!r}")
+    pass_record_file = named.get('pass_record')
+    record = None
+    if pass_record_file is not None:
+        record = _load_pass_record(pass_record_file)
+        _check_pass_budget(record, 'generated')
+    tokenizer = None
+    if prompt_file is not None:
+        pp = Path(prompt_file)
+        if not pp.is_absolute():
+            pp = ROOT / pp
+        if not pp.is_file():
+            raise ValueError(f'Prompt file not found for generate_probe: {prompt_file}')
+        text = pp.read_text(encoding='utf-8')
+        if not text.strip():
+            raise ValueError(f'generate_probe: prompt file is empty: {prompt_file}')
+        from transformers import AutoTokenizer
+
+        try:
+            tokenizer = AutoTokenizer.from_pretrained(str(
+                Path(model_dir) if Path(model_dir).is_absolute() else ROOT / model_dir))
+        except Exception as exc:
+            raise ValueError(
+                f'generate_probe: could not load tokenizer from {model_dir}: {exc}') from exc
+        ids = np.asarray(tokenizer.encode(text, add_special_tokens=False), dtype=np.int64)
+        if ids.shape[0] < 1:
+            raise ValueError(f'generate_probe: prompt tokenizes to no tokens: {prompt_file}')
+    else:
+        ids = _load_surprisal_tokens(tokens_file)
+        if ids.ndim != 1:
+            raise ValueError(f'generate_probe: tokens must be a 1-D array of ids, got shape {ids.shape}')
+        if ids.dtype.kind not in ('i', 'u'):
+            raise ValueError(f'generate_probe: token ids must be integers, got dtype {ids.dtype}')
+        if ids.shape[0] < 1:
+            raise ValueError('generate_probe: need at least 1 prompt token')
+    out_file = named.get('out', 'data/generate_probe.npz')
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'rule': 'Generate text under a real model (spec 0.7 §9.10)',
+                         'execution_state': 'simulated',
+                         'n_prompt_tokens': int(ids.shape[0]), 'max_new_tokens': max_new_tokens,
+                         'temperature': temperature, 'top_p': top_p, 'seed': seed,
+                         'do_sample': temperature > 0, 'model': str(model_dir),
+                         'model_after': str(model_after_dir) if model_after_dir else None,
+                         'written_to_disk': False, **_pass_result_fields(record)}
+        return
+    model = _load_surprisal_model(model_dir)
+    vocab = int(model.config.vocab_size)
+    if int(ids.min()) < 0 or int(ids.max()) >= vocab:
+        raise ValueError(
+            f'generate_probe: prompt token ids out of range [0, {vocab}): min {int(ids.min())}, max {int(ids.max())}')
+    generated, finished_eos = _generate_with_model(
+        model, tokenizer, ids, max_new_tokens, temperature, top_p, seed)
+    full_ids = np.concatenate([ids.astype(np.int64), generated])
+    with torch.no_grad():
+        logits = model(input_ids=torch.as_tensor(full_ids, dtype=torch.long).unsqueeze(0)).logits[0]
+    s = _surprisal_from_logits(logits, full_ids, 1.0)
+    del model, logits
+    gen_s = s[len(ids):]
+    if tokenizer is None:
+        try:
+            from transformers import AutoTokenizer
+
+            tokenizer = AutoTokenizer.from_pretrained(str(
+                Path(model_dir) if Path(model_dir).is_absolute() else ROOT / model_dir))
+        except Exception:
+            tokenizer = None
+    extra = {}
+    if tokenizer is not None:
+        extra['generated_text'] = np.array(tokenizer.decode(generated.tolist(), skip_special_tokens=True))
+        extra['prompt_text'] = np.array(tokenizer.decode(ids.tolist(), skip_special_tokens=True))
+    result = {'rule': 'Generate text under a real model (spec 0.7 §9.10)',
+              'execution_state': 'artifact_exported',
+              'n_prompt_tokens': int(ids.shape[0]), 'n_generated_tokens': int(generated.shape[0]),
+              'max_new_tokens': max_new_tokens, 'temperature': temperature, 'top_p': top_p,
+              'seed': seed, 'do_sample': temperature > 0, 'finished_eos': bool(finished_eos),
+              'mean_surprisal': float(np.nanmean(s)),
+              'mean_generated_surprisal': float(np.nanmean(gen_s)) if gen_s.size else float('nan'),
+              'model': str(model_dir), 'generate_file': str(out_p), 'written_to_disk': True}
+    if model_after_dir:
+        model_after = _load_surprisal_model(model_after_dir)
+        gen_a, finished_a = _generate_with_model(
+            model_after, tokenizer, ids, max_new_tokens, temperature, top_p, seed)
+        full_a = np.concatenate([ids.astype(np.int64), gen_a])
+        with torch.no_grad():
+            logits_a = model_after(input_ids=torch.as_tensor(full_a, dtype=torch.long).unsqueeze(0)).logits[0]
+        s_a = _surprisal_from_logits(logits_a, full_a, 1.0)
+        del model_after, logits_a
+        gen_s_a = s_a[len(ids):]
+        identical = bool(np.array_equal(generated, gen_a))
+        first_diff = -1
+        if not identical:
+            n_common = int(min(generated.shape[0], gen_a.shape[0]))
+            diffs = np.nonzero(generated[:n_common] != gen_a[:n_common])[0]
+            first_diff = int(diffs[0]) if diffs.size else n_common
+        extra['generated_after'] = gen_a
+        extra['surprisal_after'] = s_a
+        extra['generated_surprisal_after'] = gen_s_a
+        extra['mean_generated_surprisal_after'] = np.float64(
+            float(np.nanmean(gen_s_a)) if gen_s_a.size else float('nan'))
+        extra['mean_generated_surprisal_delta'] = np.float64(
+            float(np.nanmean(gen_s_a)) - float(np.nanmean(gen_s)) if gen_s.size and gen_s_a.size else float('nan'))
+        extra['model_after'] = np.array(str(model_after_dir))
+        if tokenizer is not None:
+            extra['generated_text_after'] = np.array(
+                tokenizer.decode(gen_a.tolist(), skip_special_tokens=True))
+        result['n_generated_tokens_after'] = int(gen_a.shape[0])
+        result['finished_eos_after'] = bool(finished_a)
+        result['mean_generated_surprisal_after'] = float(np.nanmean(gen_s_a)) if gen_s_a.size else float('nan')
+        result['mean_generated_surprisal_delta'] = (
+            float(np.nanmean(gen_s_a)) - float(np.nanmean(gen_s))
+            if gen_s.size and gen_s_a.size else float('nan'))
+        result['continuations_identical'] = identical
+        result['first_difference'] = first_diff
+        result['model_after'] = str(model_after_dir)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out_p, generated=generated, prompt_ids=ids.astype(np.int64),
+                        full_ids=full_ids, surprisal=s, generated_surprisal=gen_s,
+                        mean_surprisal=np.float64(float(np.nanmean(s))),
+                        mean_generated_surprisal=np.float64(
+                            float(np.nanmean(gen_s)) if gen_s.size else float('nan')),
+                        n_prompt_tokens=np.int64(ids.shape[0]),
+                        n_generated_tokens=np.int64(generated.shape[0]),
+                        max_new_tokens=np.int64(max_new_tokens),
+                        temperature=np.float64(temperature), top_p=np.float64(top_p),
+                        seed=np.int64(seed), model=np.array(str(model_dir)), **extra)
+    if record is not None:
+        record['generated'] += 1
+        _save_pass_record(pass_record_file, record)
+        result.update(_pass_result_fields(record))
     res['execution_state'] = 'artifact_exported'
     res['result'] = result
 
@@ -3321,6 +3627,7 @@ OP_HANDLERS = {
     'activation_covariance': _op_activation_covariance,
     'discrete_edit': _op_discrete_edit,
     'surprisal_probe': _op_surprisal_probe,
+    'generate_probe': _op_generate_probe,
     'vicreg_preserve': _op_vicreg_preserve,
     'permute_align': _op_permute_align,
     'assert_behavioral_drift': _op_assert_behavioral_drift,

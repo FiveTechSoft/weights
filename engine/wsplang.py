@@ -98,6 +98,7 @@ OPS_ALLOWED = {
     "activation_covariance",  # Round 41: feature covariance Sigma = E[xx^T] from an activations file, the producer leace_erase was missing (spec 0.5 §2.1, 0.7 §9.6); writes a .npz leace_erase consumes as covariance=, never model weights.
     "discrete_edit",  # Round 42: discrete bf16 row-wise write of a compiled dW (sign flips, exponent shifts; spec 0.7 §9.7); writes a .npz with the realised delta, never model weights. Round 43 adds objective=error_diffusion (Bonin arXiv:2610.34566; spec 0.7 §9.8).
     "surprisal_probe",  # Round 44: per-token surprisal of a token sequence under a real model (one CPU forward pass; spec 0.7 §9.9); writes a .npz with per-token surprisal, never model weights.
+    "generate_probe",  # Round 45: generate text under a real model, before/after an edit, with WSP-Harness pass-budget accounting (spec 0.7 §9.10); writes a .npz with the continuation + its surprisal, never model weights.
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -160,7 +161,8 @@ STEP_ARG_SCHEMAS = {
         "model", "type", "out", "imatrix", "calib", "tensor_type", "allow_requantize", "leave_output", "chunks"}},
     "activation_covariance": {"required": {"activations", "out"}, "allowed": {"activations", "out", "centered"}},
     "discrete_edit": {"required": {"base", "target", "out"}, "allowed": {"base", "target", "out", "frac", "lam", "dose", "objective", "activations", "steps"}},
-    "surprisal_probe": {"required": {"model", "out"}, "allowed": {"model", "model_after", "tokens", "text", "out", "temperature", "span"}},
+    "surprisal_probe": {"required": {"model", "out"}, "allowed": {"model", "model_after", "tokens", "text", "out", "temperature", "span", "pass_record"}},
+    "generate_probe": {"required": {"model", "out"}, "allowed": {"model", "model_after", "prompt", "tokens", "out", "max_new_tokens", "temperature", "top_p", "seed", "pass_record"}},
     "ternarize": {"required": {"model", "out"}, "allowed": {
         "model", "out", "rule", "tensors", "iters"}},
     "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
@@ -391,6 +393,7 @@ READ_ONLY_OPS = {
     "activation_covariance",  # Round 41: writes a covariance .npz from an activations file, never model weights
     "discrete_edit",  # Round 42: writes a discrete delta .npz from base/target files, never model weights
     "surprisal_probe",  # Round 44: writes a per-token surprisal .npz from a model dir + tokens/text files, never model weights
+    "generate_probe",  # Round 45: writes a generated-continuation .npz from a model dir + prompt/tokens file, never model weights
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "compile_memory", "materialize_knowledge", "link_knowledge",
@@ -406,7 +409,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "assert_orthogonal_preservation", "project_out", "project_in", "audit",
     "export_control_vector", "spectral_audit", "assert_weyl", "assert_davis_kahan",
     "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize",
-    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe",
+    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
 CORE_OPS = {
@@ -1153,6 +1156,9 @@ def check_feasibility(prog, steps, model_arg=None):
             # Round 44: surprisal_probe tokens= is always a file; a
             # suffix-less missing value must fail --check too.
             "surprisal_probe": ("tokens",),
+            # Round 45: generate_probe tokens= is always a file; a
+            # suffix-less missing value must fail --check too.
+            "generate_probe": ("tokens",),
             "project_out": ("vector", "u_path"),
             "project_in": ("vector", "u_path"),
             "evaluate_candidate": ("rank_report", "previous_gate"),
@@ -1325,6 +1331,31 @@ def check_feasibility(prog, steps, model_arg=None):
                 t_ref = _model_path(named["text"]).resolve()
                 if t_ref not in generated_paths and not t_ref.is_file():
                     errors.append(f"artefacto inexistente para op 'surprisal_probe': {named['text']} (clausura de evidencia fallida)")
+        if op == "generate_probe":
+            # Round 45: model=/model_after= are local SafeTensors dirs
+            # (never downloaded by the op) and prompt= is a file; model
+            # keys are deliberately unchecked by the generic loop
+            # (round 15) and "prompt" is not in file_keys (it is not a
+            # file in every op), so they are checked here. tokens= is
+            # covered by the round-38 suffix-less table.
+            for mkey in ("model", "model_after"):
+                mval = named.get(mkey)
+                if not mval:
+                    continue
+                if str(mval).startswith("hf:"):
+                    errors.append(
+                        f"op 'generate_probe' {mkey}= must be a local SafeTensors "
+                        f"directory, not an hf: reference: {mval}")
+                    continue
+                m_ref = _model_path(mval)
+                if m_ref.resolve() not in generated_dirs and (not m_ref.exists() or not m_ref.is_dir()):
+                    errors.append(f"op 'generate_probe' requires an existing SafeTensors model directory: {m_ref}")
+                elif not (m_ref / "config.json").is_file():
+                    errors.append(f"op 'generate_probe' model directory has no config.json: {m_ref}")
+            if named.get("prompt"):
+                p_ref = _model_path(named["prompt"]).resolve()
+                if p_ref not in generated_paths and not p_ref.is_file():
+                    errors.append(f"artefacto inexistente para op 'generate_probe': {named['prompt']} (clausura de evidencia fallida)")
         if op == "materialize_candidates":
             for key in ("candidates", "patch", "base_gguf"):
                 val = named.get(key)
@@ -1624,6 +1655,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "activation_covariance": "feature covariance Sigma = E[xx^T] from an activations file, for exact LEACE",
         "discrete_edit": "discrete bf16 row-wise write of a compiled dW (sign flips, exponent shifts; spec 0.7 §9.7; objective=error_diffusion in §9.8)",
         "surprisal_probe": "per-token surprisal of a token sequence under a real model, before/after an edit (spec 0.7 §9.9)",
+        "generate_probe": "generate text under a real model, before/after an edit, with pass-budget accounting (spec 0.7 §9.10)",
     }
 
     step_cmds = []
