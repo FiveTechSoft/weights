@@ -5,16 +5,18 @@ all stage and independent final gates pass. No candidate selection on final data
 """
 from pathlib import Path
 import tempfile
+import shutil
 
 import torch
 
 from engine import native_skill, repair_patch
 from engine.pretrained_decoder import Decoder
-from engine.verified_model import Examples, distinct, publication, write_json
+from engine.verified_model import Examples, distinct, publication, read_json, write_json
+from engine.native_link_replay import replay
 
 
 def link(source, specs, final_tasks, final_controls, destination, *, device="cpu",
-         max_modified_weights=100000):
+         max_modified_weights=100000, resume_archive=None, prior_acceptance=None):
     """Specs are ordered discovery/stage-validation configs.
 
     final_tasks maps unique names to fresh rows. The final suite is read only
@@ -25,6 +27,19 @@ def link(source, specs, final_tasks, final_controls, destination, *, device="cpu
         raise ValueError("output must be outside source")
     if type(max_modified_weights) is not int or max_modified_weights < 1:
         raise ValueError("positive cumulative coordinate budget required")
+    prefix = []
+    previous = None
+    if resume_archive is not None:
+        resume_archive = Path(resume_archive).resolve()
+        previous = read_json(resume_archive / "report.json")
+        if previous.get("passed") is not True or previous["source_sha256"] != repair_patch.model_id(source):
+            raise ValueError("resume requires accepted report on this source")
+        prefix = [read_json(resume_archive / f"stage-{i}" / "spec.json") for i in range(len(previous["stages"]))]
+        if not prefix or not specs or not prior_acceptance:
+            raise ValueError("resume requires new stages and prior acceptance checks")
+        specs = prefix + list(specs)
+    elif prior_acceptance is not None:
+        raise ValueError("prior acceptance requires resume")
     if not specs or len({cfg["name"] for cfg in specs}) != len(specs):
         raise ValueError("unique nonempty link stages required")
     expected = {cfg["name"] + ":" + k for cfg in specs
@@ -34,8 +49,12 @@ def link(source, specs, final_tasks, final_controls, destination, *, device="cpu
     rt = Decoder(source, device)
     task_sets = {name: Examples(rows, rt.config) for name, rows in final_tasks.items()}
     controls = Examples(final_controls, rt.config)
-    distinct([*task_sets.values(), controls])
-    final_keys = set().union(controls.prompts, *(s.prompts for s in task_sets.values()))
+    prior_sets = {name: Examples(rows, rt.config) for name, rows in (prior_acceptance or {}).items()}
+    if previous and set(prior_sets) != set(previous["final_scores"]):
+        raise ValueError("prior acceptance must cover every previous final task")
+    distinct([*task_sets.values(), controls, *prior_sets.values()])
+    final_keys = set().union(controls.prompts, *(s.prompts for s in task_sets.values()),
+                             *(s.prompts for s in prior_sets.values()))
     seen_tasks = set()
     for cfg in specs:
         for split in ("discovery", "heldout", "familiar", "preservation", "sealed_preservation"):
@@ -58,7 +77,24 @@ def link(source, specs, final_tasks, final_controls, destination, *, device="cpu
             current = source
             reserved, prior, used = [], [], 0
             stages = []
-            for i, cfg in enumerate(specs):
+            if previous:
+                reconstructed = work / "resumed"
+                replay(source, resume_archive, reconstructed)
+                current = reconstructed / "model"
+                report["resumed_model_sha256"] = previous["model_sha256"]
+                report["stages"] = list(previous["stages"])
+                reserved = list(previous["allocated_units"])
+                used = previous["modified_coordinates"]
+                if used >= max_modified_weights:
+                    raise ValueError("no remaining cumulative budget")
+                for i, cfg in enumerate(prefix):
+                    prior.extend(cfg["discovery"])
+                    stages.append(resume_archive / f"stage-{i}")
+                baseline = Decoder(current, device)
+                if not all(rows.hits(baseline) == rows.prompts for rows in prior_sets.values()):
+                    raise ValueError("resumed checkpoint fails prior acceptance")
+                del baseline
+            for i, cfg in enumerate(specs[len(prefix):], start=len(prefix)):
                 stage = work / f"stage-{i}"
                 stage.mkdir()
                 spec = stage / "spec.json"
@@ -84,6 +120,11 @@ def link(source, specs, final_tasks, final_controls, destination, *, device="cpu
                 report["modified_coordinates"] = used
                 report["allocated_units"] = reserved
                 report.update(_final(source, current, specs, report["stages"], task_sets, controls, device))
+                if prior_sets:
+                    rt = Decoder(current, device)
+                    report["prior_final_retention"] = {name: rows.counts(rows.hits(rt)) for name, rows in prior_sets.items()}
+                    del rt
+                    report["passed"] &= all(row["accuracy"] == 1. for row in report["prior_final_retention"].values())
                 if report["passed"]:
                     current.rename(published / "model")
                     # Stage descriptors are sequentially anchored, not common-base bundles.
@@ -91,7 +132,13 @@ def link(source, specs, final_tasks, final_controls, destination, *, device="cpu
                         folder = published / f"stage-{i}"
                         folder.mkdir()
                         for name in ("spec.json", "bundle.json", "patches"):
-                            (stage / name).rename(folder / name)
+                            if i < len(prefix):
+                                if name == "patches":
+                                    shutil.copytree(stage / name, folder / name)
+                                else:
+                                    shutil.copy2(stage / name, folder / name)
+                            else:
+                                (stage / name).rename(folder / name)
                     report["model_sha256"] = repair_patch.model_id(published / "model")
             if repair_patch.model_id(source) != root_hash:
                 raise RuntimeError("source changed during linking")
