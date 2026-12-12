@@ -1,0 +1,54 @@
+name: Native knowledge invariant keys CPU
+on:
+  pull_request:
+    paths:
+      - 'lab/probes/nullspace_k2w/verify_invariant_keys.py'
+      - 'lab/probes/nullspace_k2w/invariant_keys.py'
+      - 'lab/probes/nullspace_k2w/INVARIANT_KEYS_PLAN.md'
+      - 'tests/test_knowledge_invariant_keys.py'
+      - '.github/workflows/knowledge-invariant-keys.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47238424932'
+          name: native-knowledge-robust-target
+          path: r7
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47253391842'
+          name: native-knowledge-direct-transport
+          path: r8
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers==5.24.1 huggingface_hub==2.4.0 safetensors==0.8.0 numpy==2.4.6 ruff pytest
+      - run: |
+          ruff check --select E4,E9,F lab/probes/nullspace_k2w/invariant_keys.py lab/probes/nullspace_k2w/verify_invariant_keys.py tests/test_knowledge_invariant_keys.py
+          python -m pytest -q tests/test_knowledge_invariant_keys.py
+      - run: python -u -m lab.probes.nullspace_k2w.verify_invariant_keys --r7 r7 --r8 r8 --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-knowledge-invariant-keys
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
