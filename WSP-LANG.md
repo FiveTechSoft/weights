@@ -467,6 +467,23 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    relativo 0,127, residuo de componente 0,0074). Sonda de perturbación, sin ganancia afirmada. 21 tests
    nuevos en `tests/test_wsplang_round47_gguf_direction_edit.py`; el recuento de `tests/test_wsplang*.py`
    queda en 423 en verde y 1 saltado (424 recogidos, 114 subtests).
+   Ronda 48 (2026-12-12): proyección al espacio nulo de un delta (AlphaEdit, Fang et al.
+   arXiv:2410.02355) — op nuevo `nullspace_project`, transformador de fichero de delta en el
+   precedente de `discrete_edit` (experimental, `READ_ONLY_OPS`): `delta=` (d_out×d_in) y
+   exactamente uno de `keys=` (muestras preservadas) o `covariance=` (Σ, la forma K₀K₀ᵀ, tal
+   como la produce `activation_covariance`); el proyector ya existía en
+   `engine/nullspace_write.py` pero solo dentro de `compile_knowledge`. Salida: delta
+   proyectado como primera clave en float64, con nulidad del proyector, supervivencia del
+   delta y perturbación sobre lo preservado antes/después medidos sobre el array escrito.
+   Medido con claves reales de Qwen2.5-0.5B (entrada del MLP capa 12, 400 tokens de ajuste +
+   179 held-out, delta sintético rango 8 al 1 % de ‖down_proj‖): `variance_keep=0,99` →
+   rango preservado 333/4864, supervivencia 0,966, perturbación de ajuste ratio 0,129 pero
+   held-out 0,362; `variance_keep=0,999` apenas mueve el held-out (0,347) — el límite es la
+   cobertura del conjunto preservado, no el umbral; span completo (1,0) → ajuste a precisión
+   de máquina (5,9·10⁻¹⁵), supervivencia 0,959. Sin afirmación de preservación de
+   «conocimiento» más allá de la medida lineal. 12 tests nuevos en
+   `tests/test_wsplang_round48_nullspace_project.py`; el recuento de `tests/test_wsplang*.py`
+   queda en 435 en verde y 1 saltado (436 recogidos, 115 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

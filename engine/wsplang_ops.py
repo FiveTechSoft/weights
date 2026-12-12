@@ -3254,6 +3254,181 @@ def _op_discrete_edit(ctx, op, positional, named, res):
                      'delta_file': str(out_p), 'written_to_disk': True}
 
 
+def _load_nullspace_matrix(path, what, key=None):
+    """Load a 2-D float64 matrix for nullspace_project from .npy or .npz
+    (preferred `key` if present, else the first array). Missing file
+    fails naming it."""
+    p = Path(path)
+    if not p.is_absolute():
+        p = ROOT / p
+    if not p.exists():
+        raise ValueError(f'{what} file not found for nullspace_project: {path}')
+    if p.suffix == '.npy':
+        arr = np.load(p)
+    else:
+        data = np.load(p)
+        if key is not None and key in data.files:
+            arr = data[key]
+        else:
+            arr = data[list(data.files)[0]]
+    return np.asarray(arr, dtype=np.float64)
+
+
+def _op_nullspace_project(ctx, op, positional, named, res):
+    # Round 48 (2026-12-12): AlphaEdit null-space projection as a delta-file
+    # transform (Fang et al., arXiv:2410.02355; spec 0.7 §9.13). The repo
+    # already had the projector (engine/nullspace_write.py) but only inside
+    # compile_knowledge's own write path; no op could take an existing delta
+    # file (discrete_edit output, transplant, imprint) and constrain it to
+    # the null space of a preserved set. delta=<file> is (d_out, d_in);
+    # the preserved set is keys=<file> (n, d_in) rows of key/activation
+    # samples or covariance=<file> (d_in, d_in) Sigma as produced by
+    # activation_covariance (AlphaEdit's K0 K0^T form). The projected delta
+    # dW' = dW (I - U U^T) is written as the first key of out= in float64
+    # (the exactness is the point; casting is the applier's choice) and
+    # every claim is measured on the written array: projector nullity,
+    # delta survival (norm ratio + cosine) and preserved-key perturbation
+    # before vs after. Never touches model weights (READ_ONLY_OPS), like
+    # discrete_edit.
+    import torch
+
+    from engine import nullspace_write as nw
+
+    delta_file = named.get('delta')
+    if not delta_file:
+        raise ValueError('nullspace_project requires delta=<file>')
+    keys_file = named.get('keys')
+    cov_file = named.get('covariance')
+    if bool(keys_file) == bool(cov_file):
+        raise ValueError(
+            'nullspace_project requires exactly one of keys=<file> '
+            f'(preserved key samples) or covariance=<file> (Sigma), '
+            f'got keys={keys_file!r} covariance={cov_file!r}')
+    try:
+        variance_keep = float(named.get('variance_keep', 0.99))
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"nullspace_project: variance_keep must be a number, "
+            f"got {named.get('variance_keep')!r}")
+    if not np.isfinite(variance_keep) or not 0.0 < variance_keep <= 1.0:
+        raise ValueError(
+            f'nullspace_project: variance_keep must be in (0, 1], got {variance_keep}')
+    try:
+        max_preserve_frac = float(named.get('max_preserve_frac', 0.75))
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"nullspace_project: max_preserve_frac must be a number, "
+            f"got {named.get('max_preserve_frac')!r}")
+    if not np.isfinite(max_preserve_frac) or not 0.0 < max_preserve_frac <= 1.0:
+        raise ValueError(
+            f'nullspace_project: max_preserve_frac must be in (0, 1], '
+            f'got {max_preserve_frac}')
+    dW = _load_nullspace_matrix(delta_file, 'Delta', key='delta')
+    if dW.ndim != 2 or dW.shape[0] < 1 or dW.shape[1] < 1:
+        raise ValueError(
+            f'nullspace_project: delta must be a non-empty 2-D array '
+            f'(d_out, d_in), got shape {dW.shape}')
+    if not np.all(np.isfinite(dW)):
+        raise ValueError('nullspace_project: delta contains non-finite values')
+    d_out, d_in = dW.shape
+    if keys_file:
+        K = _load_nullspace_matrix(keys_file, 'Keys', key='keys')
+        if K.ndim != 2 or K.shape[0] < 1 or K.shape[1] != d_in:
+            raise ValueError(
+                f'nullspace_project: keys must be (n_samples, {d_in}) to match '
+                f'the delta input dim, got shape {K.shape}')
+        if not np.all(np.isfinite(K)):
+            raise ValueError('nullspace_project: keys contain non-finite values')
+        projector = nw.build_nullspace_projector_from_samples(
+            torch.from_numpy(K), variance_keep=variance_keep,
+            max_preserve_frac=max_preserve_frac)
+        # Perturbation readings on the actual preserved samples: output
+        # shift dW k per key, Frobenius over the set.
+        pert_before = float(np.linalg.norm(dW @ K.T))
+        pert_scale = float(np.linalg.norm(K))
+        n_preserved = int(K.shape[0])
+        source = 'keys'
+    else:
+        Sigma = _load_nullspace_matrix(cov_file, 'Covariance', key='covariance')
+        if Sigma.shape != (d_in, d_in):
+            raise ValueError(
+                f'nullspace_project: covariance must be ({d_in}, {d_in}) to match '
+                f'the delta input dim, got shape {Sigma.shape}')
+        if not np.all(np.isfinite(Sigma)):
+            raise ValueError('nullspace_project: covariance contains non-finite values')
+        Sigma = 0.5 * (Sigma + Sigma.T)
+        projector = nw.build_nullspace_projector(
+            torch.from_numpy(Sigma), variance_keep=variance_keep,
+            max_preserve_frac=max_preserve_frac)
+        # Expected squared output perturbation under Sigma: trace(dW S dW^T).
+        pert_before = float(np.sqrt(max(np.trace(dW @ Sigma @ dW.T), 0.0)))
+        pert_scale = float(np.sqrt(max(np.trace(Sigma), 0.0)))
+        n_preserved = None
+        source = 'covariance'
+    U = projector.U_preserve.numpy()  # (d_in, r) float64 orthonormal
+    dW_proj = dW - (dW @ U) @ U.T if U.shape[1] else dW.copy()
+    # Measured on the exact array that will be written.
+    if keys_file:
+        pert_after = float(np.linalg.norm(dW_proj @ K.T))
+        # Projector nullity on the preserved samples: ||P K^T|| / ||K^T||.
+        PK = K - (K @ U) @ U.T if U.shape[1] else K
+        nullity = float(np.linalg.norm(PK) / max(np.linalg.norm(K), 1e-30))
+    else:
+        pert_after = float(np.sqrt(max(np.trace(dW_proj @ Sigma @ dW_proj.T), 0.0)))
+        PS = Sigma - U @ (U.T @ Sigma) if U.shape[1] else Sigma
+        nullity = float(np.linalg.norm(PS) / max(np.linalg.norm(Sigma), 1e-30))
+    norm_before = float(np.linalg.norm(dW))
+    norm_after = float(np.linalg.norm(dW_proj))
+    survival = norm_after / norm_before if norm_before > 0 else 0.0
+    cosine = (float((dW_proj * dW).sum() / (norm_before * norm_after))
+              if norm_before > 0 and norm_after > 0 else 0.0)
+    out_file = named.get('out', 'data/nullspace_project.npz')
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    result = {
+        'rule': 'AlphaEdit null-space projection of a delta (spec 0.7 §9.13)',
+        'd_out': int(d_out), 'd_in': int(d_in), 'source': source,
+        'n_preserved': n_preserved,
+        'preserved_rank': int(U.shape[1]),
+        'kept_dim': int(projector.kept_dim),
+        'preserved_variance_frac': float(projector.preserved_variance_frac),
+        'variance_keep': variance_keep, 'max_preserve_frac': max_preserve_frac,
+        'projector_nullity': nullity,
+        'delta_norm_before': norm_before, 'delta_norm_after': norm_after,
+        'delta_survival_ratio': survival, 'delta_cosine': cosine,
+        'preserved_perturbation_before': pert_before,
+        'preserved_perturbation_after': pert_after,
+        'preserved_perturbation_ratio': (pert_after / pert_before
+                                         if pert_before > 0 else 0.0),
+        'preserved_scale': pert_scale,
+        'delta_file': str(out_p), 'written_to_disk': False,
+    }
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        result['execution_state'] = 'simulated'
+        res['result'] = result
+        return
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out_p, delta=dW_proj,
+        preserved_rank=np.int64(U.shape[1]), kept_dim=np.int64(projector.kept_dim),
+        preserved_variance_frac=np.float64(projector.preserved_variance_frac),
+        projector_nullity=np.float64(nullity),
+        delta_survival_ratio=np.float64(survival),
+        delta_cosine=np.float64(cosine),
+        preserved_perturbation_before=np.float64(pert_before),
+        preserved_perturbation_after=np.float64(pert_after),
+        variance_keep=np.float64(variance_keep),
+        max_preserve_frac=np.float64(max_preserve_frac),
+        source=np.array(source))
+    res['execution_state'] = 'artifact_exported'
+    result['execution_state'] = 'artifact_exported'
+    result['written_to_disk'] = True
+    res['result'] = result
+
+
 def _op_vicreg_preserve(ctx, op, positional, named, res):
     tensor_name = positional[0] if positional else named.get('tensor')
     if not tensor_name:
@@ -4065,6 +4240,7 @@ OP_HANDLERS = {
     'discrete_edit': _op_discrete_edit,
     'surprisal_probe': _op_surprisal_probe,
     'generate_probe': _op_generate_probe,
+    'nullspace_project': _op_nullspace_project,
     'vicreg_preserve': _op_vicreg_preserve,
     'permute_align': _op_permute_align,
     'assert_behavioral_drift': _op_assert_behavioral_drift,
