@@ -229,3 +229,35 @@ def test_weight_budget_sharded_and_zero_source(tmp_path):
     assert not report["passed"]
     assert report["matrices"][NAME]["relative_delta_norm"] is None
     assert audit_weight_budget(base,base,{"layers":[0]},0.)["passed"]
+
+
+def test_budget_preview_matches_actual_without_writing(tmp_path,bundle):
+    from engine.knowledge_materialize import preview_knowledge_budget
+    base,delta = bundle
+    out = tmp_path/"nested"/"preview"
+    preview = preview_knowledge_budget(base,delta,out,active_batches=["b1","b0"],
+                                       max_relative_weight_delta=.01)
+    assert preview["active_batches"]==["b0","b1"]
+    assert preview["weight_budget"]["preview_only"]
+    assert not preview["written_to_disk"] and not out.parent.exists()
+    actual = materialize_knowledge(base,delta,out,active_batches=["b0","b1"],
+                                  max_relative_weight_delta=.01)
+    assert preview["weight_budget"]["matrices"]==actual["weight_budget"]["matrices"]
+
+
+def test_over_budget_fails_before_writer_or_output_directory(tmp_path,bundle,monkeypatch):
+    from engine import nullspace_write
+    from engine.knowledge_materialize import preview_knowledge_budget
+    base,delta = bundle
+    out = tmp_path/"never_created"/"candidate"
+    preview = preview_knowledge_budget(base,delta,out,active_batches=["b0"],
+                                       max_relative_weight_delta=.005)
+    assert not preview["weight_budget"]["passed"]
+    assert not out.parent.exists()
+    def should_not_run(*args,**kwargs):
+        pytest.fail("over-budget candidate reached the checkpoint writer")
+    monkeypatch.setattr(nullspace_write,"apply_knowledge_delta",should_not_run)
+    with pytest.raises(ValueError,match="budget exceeded"):
+        materialize_knowledge(base,delta,out,active_batches=["b0"],
+                              max_relative_weight_delta=.005)
+    assert not out.parent.exists()
