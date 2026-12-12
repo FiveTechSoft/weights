@@ -1,0 +1,239 @@
+{
+  "evidence": {
+    "run_id": 47497340815,
+    "job_id": 145603294060,
+    "artifact_id": 15922403644,
+    "artifact_zip_sha256": "fadb85e072d9f13b17853270d18333f78cbab6a40bece85c7846473a5de3d5cd",
+    "head_sha": "69c05ec7e935449511e726c44209e8b10e065b66"
+  },
+  "verdict": "FIRST_ROUTER_CAPTURED",
+  "model": "Qwen/Qwen4-35B-A3B",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "runtime_revision": "08641c5b43aff7e606734299c606e3a62171bc5f",
+  "tokenizer": {
+    "revision": "849378c8db0d4537b7c6731738147378729d8920",
+    "kind": "official tokenizer-compat",
+    "files": {
+      "merges.txt": "c816d8f77053cf52c4e3f7eca130460b3f6cc72c1eac31bb0251db38a86a75dd",
+      "tokenizer.json": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+      "tokenizer_config.json": "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9",
+      "vocab.json": "af00aa80af1c7596b813f6f4123ffc70791aeafcf903f66dc5506cf8d93b7b42"
+    },
+    "reference_encoder_parity_verified": false
+  },
+  "layer": 0,
+  "prompts": 24,
+  "tokens": 258,
+  "tensor_payload_bytes": 92066176,
+  "loaded_nonexpert_tensors": 22,
+  "embedding_rows": 84,
+  "ranking": {
+    "arithmetic": [
+      {
+        "expert": 90,
+        "discovery_mass": 0.43505859375,
+        "discovery_hits": 4,
+        "validation_mass": 0.4326171875,
+        "validation_hits": 4,
+        "validation_rank": 1
+      },
+      {
+        "expert": 222,
+        "discovery_mass": 0.20654296875,
+        "discovery_hits": 4,
+        "validation_mass": 0.206787109375,
+        "validation_hits": 4,
+        "validation_rank": 2
+      },
+      {
+        "expert": 111,
+        "discovery_mass": 0.0758056640625,
+        "discovery_hits": 4,
+        "validation_mass": 0.077392578125,
+        "validation_hits": 4,
+        "validation_rank": 3
+      },
+      {
+        "expert": 96,
+        "discovery_mass": 0.06866455078125,
+        "discovery_hits": 4,
+        "validation_mass": 0.0654296875,
+        "validation_hits": 4,
+        "validation_rank": 4
+      },
+      {
+        "expert": 103,
+        "discovery_mass": 0.06121826171875,
+        "discovery_hits": 4,
+        "validation_mass": 0.06390380859375,
+        "validation_hits": 4,
+        "validation_rank": 5
+      },
+      {
+        "expert": 130,
+        "discovery_mass": 0.05657958984375,
+        "discovery_hits": 4,
+        "validation_mass": 0.05767822265625,
+        "validation_hits": 4,
+        "validation_rank": 6
+      },
+      {
+        "expert": 116,
+        "discovery_mass": 0.05072021484375,
+        "discovery_hits": 4,
+        "validation_mass": 0.05029296875,
+        "validation_hits": 4,
+        "validation_rank": 7
+      },
+      {
+        "expert": 133,
+        "discovery_mass": 0.01190185546875,
+        "discovery_hits": 1,
+        "validation_mass": 0.02386474609375,
+        "validation_hits": 2,
+        "validation_rank": 8
+      }
+    ],
+    "code": [
+      {
+        "expert": 90,
+        "discovery_mass": 0.4296875,
+        "discovery_hits": 4,
+        "validation_mass": 0.43212890625,
+        "validation_hits": 4,
+        "validation_rank": 1
+      },
+      {
+        "expert": 222,
+        "discovery_mass": 0.217041015625,
+        "discovery_hits": 4,
+        "validation_mass": 0.216064453125,
+        "validation_hits": 4,
+        "validation_rank": 2
+      },
+      {
+        "expert": 103,
+        "discovery_mass": 0.0662841796875,
+        "discovery_hits": 4,
+        "validation_mass": 0.06585693359375,
+        "validation_hits": 4,
+        "validation_rank": 3
+      },
+      {
+        "expert": 130,
+        "discovery_mass": 0.06378173828125,
+        "discovery_hits": 4,
+        "validation_mass": 0.0635986328125,
+        "validation_hits": 4,
+        "validation_rank": 4
+      },
+      {
+        "expert": 96,
+        "discovery_mass": 0.061279296875,
+        "discovery_hits": 4,
+        "validation_mass": 0.061279296875,
+        "validation_hits": 4,
+        "validation_rank": 5
+      },
+      {
+        "expert": 111,
+        "discovery_mass": 0.056396484375,
+        "discovery_hits": 4,
+        "validation_mass": 0.056640625,
+        "validation_hits": 4,
+        "validation_rank": 6
+      },
+      {
+        "expert": 116,
+        "discovery_mass": 0.0540771484375,
+        "discovery_hits": 4,
+        "validation_mass": 0.054443359375,
+        "validation_hits": 4,
+        "validation_rank": 7
+      },
+      {
+        "expert": 133,
+        "discovery_mass": 0.03839111328125,
+        "discovery_hits": 3,
+        "validation_mass": 0.02630615234375,
+        "validation_hits": 2,
+        "validation_rank": 8
+      }
+    ],
+    "prose": [
+      {
+        "expert": 90,
+        "discovery_mass": 0.40673828125,
+        "discovery_hits": 4,
+        "validation_mass": 0.40283203125,
+        "validation_hits": 4,
+        "validation_rank": 1
+      },
+      {
+        "expert": 222,
+        "discovery_mass": 0.207275390625,
+        "discovery_hits": 4,
+        "validation_mass": 0.20361328125,
+        "validation_hits": 4,
+        "validation_rank": 2
+      },
+      {
+        "expert": 96,
+        "discovery_mass": 0.07830810546875,
+        "discovery_hits": 4,
+        "validation_mass": 0.0811767578125,
+        "validation_hits": 4,
+        "validation_rank": 3
+      },
+      {
+        "expert": 130,
+        "discovery_mass": 0.0731201171875,
+        "discovery_hits": 4,
+        "validation_mass": 0.073974609375,
+        "validation_hits": 4,
+        "validation_rank": 4
+      },
+      {
+        "expert": 111,
+        "discovery_mass": 0.06298828125,
+        "discovery_hits": 4,
+        "validation_mass": 0.06494140625,
+        "validation_hits": 4,
+        "validation_rank": 5
+      },
+      {
+        "expert": 116,
+        "discovery_mass": 0.060791015625,
+        "discovery_hits": 4,
+        "validation_mass": 0.06097412109375,
+        "validation_hits": 4,
+        "validation_rank": 6
+      },
+      {
+        "expert": 103,
+        "discovery_mass": 0.059814453125,
+        "discovery_hits": 4,
+        "validation_mass": 0.05908203125,
+        "validation_hits": 4,
+        "validation_rank": 7
+      },
+      {
+        "expert": 133,
+        "discovery_mass": 0.02587890625,
+        "discovery_hits": 2,
+        "validation_mass": 0,
+        "validation_hits": 0,
+        "validation_rank": 135
+      }
+    ]
+  },
+  "gates": {
+    "all_prompts": true,
+    "router_replay": true,
+    "exact_repeat": true,
+    "bounded_transfer": true
+  },
+  "full_model_executed": false,
+  "behavior_certified": false,
+  "causal_specialization_verified": false
+}
