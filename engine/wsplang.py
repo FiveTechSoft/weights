@@ -100,6 +100,7 @@ OPS_ALLOWED = {
     "surprisal_probe",  # Round 44: per-token surprisal of a token sequence under a real model (one CPU forward pass; spec 0.7 §9.9); writes a .npz with per-token surprisal, never model weights.
     "generate_probe",  # Round 45: generate text under a real model, before/after an edit, with WSP-Harness pass-budget accounting (spec 0.7 §9.10); writes a .npz with the continuation + its surprisal, never model weights.
     "nullspace_project",  # Round 48: AlphaEdit null-space projection of a delta file against preserved keys/covariance (spec 0.7 §9.13); writes a .npz with the projected delta, never model weights.
+    "compose_deltas",  # Round 49: conflict-aware composition of delta files, TIES/DARE/sum/mean (spec 0.7 §9.14); writes a .npz with the composed delta, never model weights.
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -165,6 +166,7 @@ STEP_ARG_SCHEMAS = {
     "surprisal_probe": {"required": {"model", "out"}, "allowed": {"model", "model_after", "tokens", "text", "out", "temperature", "span", "pass_record"}},
     "generate_probe": {"required": {"model", "out"}, "allowed": {"model", "model_after", "prompt", "tokens", "out", "max_new_tokens", "temperature", "top_p", "seed", "pass_record"}},
     "nullspace_project": {"required": {"delta", "out"}, "allowed": {"delta", "keys", "covariance", "out", "variance_keep", "max_preserve_frac"}},
+    "compose_deltas": {"required": {"deltas", "out"}, "allowed": {"deltas", "out", "method", "density", "drop", "seed", "weights"}},
     "ternarize": {"required": {"model", "out"}, "allowed": {
         "model", "out", "rule", "tensors", "iters"}},
     "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
@@ -397,6 +399,7 @@ READ_ONLY_OPS = {
     "surprisal_probe",  # Round 44: writes a per-token surprisal .npz from a model dir + tokens/text files, never model weights
     "generate_probe",  # Round 45: writes a generated-continuation .npz from a model dir + prompt/tokens file, never model weights
     "nullspace_project",  # Round 48: writes a projected-delta .npz from delta + keys/covariance files, never model weights
+    "compose_deltas",  # Round 49: writes a composed-delta .npz from delta files, never model weights
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "compile_memory", "materialize_knowledge", "link_knowledge",
@@ -412,7 +415,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "assert_orthogonal_preservation", "project_out", "project_in", "audit",
     "export_control_vector", "spectral_audit", "assert_weyl", "assert_davis_kahan",
     "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize",
-    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project",
+    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
 CORE_OPS = {
@@ -726,6 +729,12 @@ def validate_step_args(op: str, arg_string: str) -> List[str]:
             errors.append("step compose_patches: patches= must list at least 2 comma-separated .weightpatch.json files")
         if named.get("mode", "orthogonal") not in ("orthogonal", "sum"):
             errors.append("step compose_patches: mode must be orthogonal or sum")
+    elif op == "compose_deltas":
+        deltas_raw = [x.strip() for x in str(named.get("deltas", "")).split(",") if x.strip()]
+        if len(deltas_raw) < 2:
+            errors.append("step compose_deltas: deltas= must list at least 2 comma-separated delta files")
+        if str(named.get("method", "ties")).lower() not in ("sum", "mean", "ties", "dare"):
+            errors.append("step compose_deltas: method must be sum, mean, ties or dare")
     elif op == "apply_patch":
         if "exact" in named and str(named["exact"]).lower() not in truthy | falsey:
             errors.append("step apply_patch: exact must be a boolean value")
@@ -1412,6 +1421,18 @@ def check_feasibility(prog, steps, model_arg=None):
                         and not any(gd in p_val.parents for gd in generated_dirs)
                         and not p_val.is_file()):
                     errors.append(f"op 'compose_patches' patch does not exist: {raw_p}")
+        if op == "compose_deltas" and named.get("deltas"):
+            # Round 49: deltas= is a comma list of files; each entry is
+            # always a file, suffixed or not, and must exist at --check.
+            for raw_p in str(named["deltas"]).split(","):
+                raw_p = raw_p.strip()
+                if not raw_p:
+                    continue
+                p_val = _model_path(raw_p).resolve()
+                if (p_val not in generated_paths
+                        and not any(gd in p_val.parents for gd in generated_dirs)
+                        and not p_val.is_file()):
+                    errors.append(f"op 'compose_deltas' delta does not exist: {raw_p}")
         if op == "freeze_evaluation":
             deferred_any = False
             for key in ("candidate_manifest", "arm_manifest", "base_model"):
@@ -1694,6 +1715,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "surprisal_probe": "per-token surprisal of a token sequence under a real model, before/after an edit (spec 0.7 §9.9)",
         "generate_probe": "generate text under a real model, before/after an edit, with pass-budget accounting (spec 0.7 §9.10)",
         "nullspace_project": "AlphaEdit null-space projection of a delta file against preserved keys/covariance (spec 0.7 §9.13)",
+        "compose_deltas": "conflict-aware composition of delta files, TIES/DARE/sum/mean (spec 0.7 §9.14)",
     }
 
     step_cmds = []

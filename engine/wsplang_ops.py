@@ -3429,6 +3429,213 @@ def _op_nullspace_project(ctx, op, positional, named, res):
     res['result'] = result
 
 
+def _load_compose_delta(path):
+    """Load one delta matrix for compose_deltas from .npy or .npz
+    (preferred 'delta' key, else the first array). Missing file fails
+    naming it."""
+    p = Path(path)
+    if not p.is_absolute():
+        p = ROOT / p
+    if not p.exists():
+        raise ValueError(f'Delta file not found for compose_deltas: {path}')
+    if p.suffix == '.npy':
+        arr = np.load(p)
+    else:
+        data = np.load(p)
+        arr = data['delta'] if 'delta' in data.files else data[list(data.files)[0]]
+    return np.asarray(arr, dtype=np.float64)
+
+
+def _op_compose_deltas(ctx, op, positional, named, res):
+    # Round 49 (2026-12-12): conflict-aware composition of delta files
+    # (TIES, Yadav et al. arXiv:2306.01708; DARE, Yu et al.
+    # arXiv:2311.03099; spec 0.7 §9.14). compose_patches already composes
+    # v1.0 column patches (.weightpatch.json, mode=orthogonal|sum), but no
+    # op composed delta files (discrete_edit / nullspace_project /
+    # transplant outputs): the only composition was naive addition, which
+    # cancels sign conflicts destructively and accumulates redundant
+    # small entries -- the two interference sources TIES names.
+    # deltas=<f1,f2,...> (>= 2, same shape) are composed by method=
+    # sum|mean|ties|dare (default ties). weights= scales each delta
+    # before composition. ties keeps the top density= fraction of each
+    # delta by magnitude, elects the sign of the trimmed sum per entry
+    # and averages only the sign-agreeing entries (disjoint mean). dare
+    # drops each entry with probability drop= and rescales survivors by
+    # 1/(1-drop) (seeded, deterministic), then sums; E[composed] is the
+    # weighted sum. The composed delta is written as the first key of
+    # out= in float64 and every claim is measured on the written array:
+    # sign-conflict rate between inputs, surviving/kept fractions,
+    # cosine against each (weighted) input and norm ratio vs the naive
+    # sum. Never touches model weights (READ_ONLY_OPS), like
+    # discrete_edit and nullspace_project.
+    delta_files = [x.strip() for x in str(named.get('deltas', '')).split(',')
+                   if x.strip()]
+    if len(delta_files) < 2:
+        raise ValueError(
+            'compose_deltas requires deltas=<f1,f2,...> with at least 2 '
+            f'delta files, got {named.get("deltas")!r}')
+    method = str(named.get('method', 'ties')).lower()
+    if method not in ('sum', 'mean', 'ties', 'dare'):
+        raise ValueError(
+            f'compose_deltas: method must be sum, mean, ties or dare, '
+            f'got {named.get("method")!r}')
+    try:
+        density = float(named.get('density', 0.2))
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"compose_deltas: density must be a number, "
+            f"got {named.get('density')!r}")
+    if not np.isfinite(density) or not 0.0 < density <= 1.0:
+        raise ValueError(
+            f'compose_deltas: density must be in (0, 1], got {density}')
+    try:
+        drop = float(named.get('drop', 0.9))
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"compose_deltas: drop must be a number, "
+            f"got {named.get('drop')!r}")
+    if not np.isfinite(drop) or not 0.0 <= drop < 1.0:
+        raise ValueError(
+            f'compose_deltas: drop must be in [0, 1), got {drop}')
+    try:
+        seed = int(str(named.get('seed', 0)))
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"compose_deltas: seed must be an integer, "
+            f"got {named.get('seed')!r}")
+    if seed < 0:
+        raise ValueError(f'compose_deltas: seed must be >= 0, got {seed}')
+    if named.get('weights'):
+        try:
+            weights = [float(x) for x in str(named['weights']).split(',')
+                       if x.strip()]
+        except ValueError:
+            raise ValueError(
+                f"compose_deltas: weights must be comma-separated numbers, "
+                f"got {named.get('weights')!r}")
+        if len(weights) != len(delta_files) or not all(
+                np.isfinite(w) for w in weights):
+            raise ValueError(
+                f'compose_deltas: weights must give one finite number per '
+                f'delta ({len(delta_files)}), got {named.get("weights")!r}')
+    else:
+        weights = [1.0] * len(delta_files)
+    deltas = []
+    shape = None
+    for f in delta_files:
+        d = _load_compose_delta(f)
+        if d.ndim != 2 or d.shape[0] < 1 or d.shape[1] < 1:
+            raise ValueError(
+                f'compose_deltas: delta {f} must be a non-empty 2-D '
+                f'array, got shape {d.shape}')
+        if not np.all(np.isfinite(d)):
+            raise ValueError(f'compose_deltas: delta {f} contains '
+                             'non-finite values')
+        if shape is None:
+            shape = d.shape
+        elif d.shape != shape:
+            raise ValueError(
+                f'compose_deltas: delta {f} has shape {d.shape}, '
+                f'expected {shape} to match the first delta')
+        deltas.append(d)
+    weighted = [w * d for w, d in zip(weights, deltas)]
+    stack = np.stack(weighted)
+    naive = stack.sum(axis=0)
+    # Interference between the (weighted) inputs, before any method.
+    has_pos = (stack > 0).any(axis=0)
+    has_neg = (stack < 0).any(axis=0)
+    active = (stack != 0).any(axis=0)
+    conflict = has_pos & has_neg
+    conflict_rate = float(conflict.mean())
+    conflict_rate_active = float(conflict.sum() / max(int(active.sum()), 1))
+    if method == 'sum':
+        composed = naive
+        kept_fraction = 1.0
+    elif method == 'mean':
+        composed = naive / len(weighted)
+        kept_fraction = 1.0
+    elif method == 'ties':
+        trimmed = []
+        for d in weighted:
+            flat = np.abs(d).ravel()
+            k = max(1, int(round(density * flat.size)))
+            keep = np.zeros(flat.size, dtype=bool)
+            keep[np.argsort(-flat, kind='stable')[:k]] = True
+            trimmed.append(d * keep.reshape(d.shape))
+        tstack = np.stack(trimmed)
+        elected = np.sign(tstack.sum(axis=0))
+        agree = (np.sign(tstack) == elected) & (tstack != 0)
+        counts = agree.sum(axis=0)
+        composed = np.where(counts > 0,
+                            (tstack * agree).sum(axis=0) / np.maximum(counts, 1),
+                            0.0)
+        kept_fraction = float(np.mean([float((t != 0).mean())
+                                       for t in trimmed]))
+    else:  # dare
+        rng = np.random.default_rng(seed)
+        composed = np.zeros(shape, dtype=np.float64)
+        kept = 0
+        for d in weighted:
+            mask = rng.random(shape) >= drop
+            kept += int(mask.sum())
+            composed = composed + d * mask / (1.0 - drop)
+        kept_fraction = kept / float(len(weighted) * composed.size)
+    # Measured on the exact array that will be written.
+    composed_norm = float(np.linalg.norm(composed))
+    naive_norm = float(np.linalg.norm(naive))
+    cosines = []
+    for d in weighted:
+        dn = float(np.linalg.norm(d))
+        cosines.append(float((composed * d).sum() / (composed_norm * dn))
+                       if composed_norm > 0 and dn > 0 else 0.0)
+    out_file = named.get('out', 'data/compose_deltas.npz')
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    result = {
+        'rule': 'Conflict-aware delta composition TIES/DARE (spec 0.7 §9.14)',
+        'method': method, 'n_deltas': len(delta_files),
+        'd_out': int(shape[0]), 'd_in': int(shape[1]),
+        'density': density, 'drop': drop, 'seed': seed,
+        'weights': [float(w) for w in weights],
+        'sign_conflict_rate': conflict_rate,
+        'sign_conflict_rate_active': conflict_rate_active,
+        'kept_fraction': kept_fraction,
+        'surviving_fraction': float((composed != 0).mean()),
+        'composed_norm': composed_norm,
+        'naive_sum_norm': naive_norm,
+        'norm_ratio_vs_naive_sum': (composed_norm / naive_norm
+                                    if naive_norm > 0 else 0.0),
+        'cosine_vs_inputs': cosines,
+        'delta_file': str(out_p), 'written_to_disk': False,
+    }
+    if ctx.dry_run:
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        result['execution_state'] = 'simulated'
+        res['result'] = result
+        return
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out_p, delta=composed,
+        method=np.array(method), n_deltas=np.int64(len(delta_files)),
+        density=np.float64(density), drop=np.float64(drop),
+        seed=np.int64(seed),
+        weights=np.array(weights, dtype=np.float64),
+        sign_conflict_rate=np.float64(conflict_rate),
+        sign_conflict_rate_active=np.float64(conflict_rate_active),
+        kept_fraction=np.float64(kept_fraction),
+        surviving_fraction=np.float64(result['surviving_fraction']),
+        composed_norm=np.float64(composed_norm),
+        naive_sum_norm=np.float64(naive_norm),
+        norm_ratio_vs_naive_sum=np.float64(result['norm_ratio_vs_naive_sum']),
+        cosine_vs_inputs=np.array(cosines, dtype=np.float64))
+    res['execution_state'] = 'artifact_exported'
+    result['execution_state'] = 'artifact_exported'
+    result['written_to_disk'] = True
+    res['result'] = result
+
+
 def _op_vicreg_preserve(ctx, op, positional, named, res):
     tensor_name = positional[0] if positional else named.get('tensor')
     if not tensor_name:
@@ -4241,6 +4448,7 @@ OP_HANDLERS = {
     'surprisal_probe': _op_surprisal_probe,
     'generate_probe': _op_generate_probe,
     'nullspace_project': _op_nullspace_project,
+    'compose_deltas': _op_compose_deltas,
     'vicreg_preserve': _op_vicreg_preserve,
     'permute_align': _op_permute_align,
     'assert_behavioral_drift': _op_assert_behavioral_drift,

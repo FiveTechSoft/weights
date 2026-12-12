@@ -484,6 +484,27 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    «conocimiento» más allá de la medida lineal. 12 tests nuevos en
    `tests/test_wsplang_round48_nullspace_project.py`; el recuento de `tests/test_wsplang*.py`
    queda en 435 en verde y 1 saltado (436 recogidos, 115 subtests).
+   Ronda 49 (2026-12-12): composición de deltas sin interferencia (TIES, Yadav et al.
+   arXiv:2306.01708; DARE, Yu et al. arXiv:2311.03099) — op nuevo `compose_deltas`,
+   transformador de fichero de delta en el precedente de `discrete_edit`/`nullspace_project`
+   (experimental, `READ_ONLY_OPS`); `compose_patches` ya componía parches columna v1.0
+   (`orthogonal|sum`), pero los ficheros de delta solo se podían sumar a lo bruto, cancelando
+   los conflictos de signo. `deltas=<f1,f2,...>`, `method=sum|mean|ties|dare` (def. `ties`),
+   `density=`/`drop=`/`seed=`/`weights=` explícitos; salida: delta compuesto como primera
+   clave en float64, con tasa de conflicto de signo, fracciones conservada/superviviente,
+   coseno contra cada entrada y ratio de normas frente a la suma ingenua medidos sobre el
+   array escrito. Fixture con conflicto plantado (+1,0/−0,9): suma ingenua +0,101, TIES
+   `density=0,5` recupera +1,001; sin conflicto, TIES a `density=1,0` es la media disjunta
+   exacta; DARE determinista por semilla y E[compuesto] = suma verificado sobre 200
+   semillas. Medido con dos deltas reales sobre `down_proj` capa 12 de Qwen2.5-0.5B
+   (896×4864; 0,05·W norma 1,9375 y −u(uᵀW) norma 4,9004, coseno entre deltas −0,1264):
+   conflicto de signo por entrada 0,5150 pese a la casi ortogonalidad; TIES `density=0,2`
+   → superviviente 0,354, ratio de normas 1,0044, coseno contra el delta dominante 0,9377
+   (suma: 0,9243); DARE `drop=0,9` en una tirada infla la norma ×3,36 y el coseno cae a
+   0,076/0,288 — la esperanza se cumple sobre semillas, la varianza manda a escala de un
+   tensor. Sin ganancia afirmada. 12 tests nuevos en
+   `tests/test_wsplang_round49_compose_deltas.py`; el recuento de `tests/test_wsplang*.py`
+   queda en 447 en verde y 1 saltado (448 recogidos, 116 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
