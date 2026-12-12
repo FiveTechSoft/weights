@@ -1,0 +1,59 @@
+name: TinyLlama WSP T5C attention routing CPU
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'lab/probes/tinyllama_wsp/attention_routing.py'
+      - 'lab/probes/tinyllama_wsp/T5C_ATTENTION_PLAN.md'
+      - '.github/workflows/tinyllama-wsp-attention-routing.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47180920056'
+          name: tinyllama-t2r-evidence
+          path: prior
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47303547867'
+          name: tinyllama-t5a-evidence
+          path: t5a
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47384760516'
+          name: tinyllama-t5b-evidence
+          path: t5b
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.4.6 safetensors==0.8.0 huggingface_hub==2.4.0 transformers==5.24.1 sentencepiece ruff
+          ruff check --select E4,E9,F lab/probes/tinyllama_wsp/attention_routing.py
+          python -m lab.probes.tinyllama_wsp.attention_routing --self-test
+      - run: |
+          python -u -m lab.probes.tinyllama_wsp.attention_routing --prior prior --t5a t5a --t5b t5b --out tinyllama-t5c-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tinyllama-t5c-evidence
+          path: tinyllama-t5c-evidence/
+          if-no-files-found: warn
+          retention-days: 30

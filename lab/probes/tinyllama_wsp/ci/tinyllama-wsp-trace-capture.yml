@@ -1,0 +1,53 @@
+name: TinyLlama WSP T3A MiMo trace capture CPU
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'lab/probes/tinyllama_wsp/verify_trace.py'
+      - 'lab/probes/tinyllama_wsp/capture_trace.cpp'
+      - 'lab/probes/tinyllama_wsp/T3_TRACE_PLAN.md'
+      - '.github/workflows/tinyllama-wsp-trace-capture.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      HF_HUB_DOWNLOAD_TIMEOUT: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47180920056'
+          name: tinyllama-t2r-evidence
+          path: prior
+      - run: |
+          git clone --depth 1 --branch v0.8.0 https://github.com/ggml-org/llama.cpp.git /tmp/llama.cpp
+          test "$(git -C /tmp/llama.cpp rev-parse HEAD)" = 8642541b255bfb5dc39cd351a178be09013a55d6
+          cmake -S lab/probes/tinyllama_wsp -B /tmp/tinyllama-scorer -DCMAKE_BUILD_TYPE=Release -DLLAMA_SOURCE_DIR=/tmp/llama.cpp
+          cmake --build /tmp/tinyllama-scorer --target capture_trace -j 4
+          test -x /tmp/tinyllama-scorer/scorer/capture_trace
+      - run: |
+          pip install numpy==2.4.6 safetensors==0.8.0 huggingface_hub==2.4.0 transformers==5.24.1 sentencepiece ruff
+          ruff check --select E4,E9,F lab/probes/tinyllama_wsp/verify_trace.py
+          python -m lab.probes.tinyllama_wsp.verify_trace --self-test
+          hf download bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf --local-dir /tmp/mimo
+      - run: |
+          python -u -m lab.probes.tinyllama_wsp.verify_trace --model /tmp/mimo/MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf --prior prior --scorer /tmp/tinyllama-scorer/scorer/capture_trace --llama-src /tmp/llama.cpp --out tinyllama-t3a-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tinyllama-t3a-evidence
+          path: tinyllama-t3a-evidence/
+          if-no-files-found: warn
+          retention-days: 30
