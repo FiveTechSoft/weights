@@ -1,0 +1,148 @@
+{
+  "evidence": {
+    "run_id": 47804209589,
+    "job_id": 146577789776,
+    "artifact_id": 16054231617,
+    "artifact_zip_sha256": "a8c43eef38c9b48d8196171d10527fbd6a8702e0ee17b140f0ecffd19079bd90",
+    "merge_commit": "23793e0194a1f2719ea088de601f652db6fabefd"
+  },
+  "verdict": "NOT_SUPPORTED",
+  "scores": {
+    "canonical": {
+      "total": 72,
+      "color": 36,
+      "shape": 36,
+      "first_is_alias": 0
+    },
+    "tied_composed": {
+      "total": 2,
+      "color": 2,
+      "shape": 0,
+      "first_is_alias": 70
+    },
+    "split": {
+      "total": 72,
+      "color": 36,
+      "shape": 36,
+      "first_is_alias": 0
+    },
+    "zero": {
+      "total": 3,
+      "color": 3,
+      "shape": 0,
+      "first_is_alias": 0
+    },
+    "wrong": {
+      "total": 0,
+      "color": 0,
+      "shape": 0,
+      "first_is_alias": 0
+    },
+    "random": {
+      "total": 0,
+      "color": 0,
+      "shape": 0,
+      "first_is_alias": 0
+    },
+    "composed": {
+      "total": 51,
+      "color": 28,
+      "shape": 23,
+      "first_is_alias": 0
+    }
+  },
+  "gates": {
+    "canonical": true,
+    "token_expansion_exact": true,
+    "split_exact": true,
+    "composed": false,
+    "control_advantage": true,
+    "matched_norm": true,
+    "old_weights_unchanged": true,
+    "output_head_exact": true,
+    "full_logits_exact": true,
+    "greedy_preservation": true,
+    "ppl_exact": true,
+    "compact_patch": true,
+    "reconstruction_exact": true,
+    "cold_replay_exact": true,
+    "restore_exact": true
+  },
+  "full_vocab_logits_exact": 16,
+  "greedy_preservation": 16,
+  "ppl_ratio": 1,
+  "alias_ids": [
+    151665,
+    151666,
+    151667,
+    151668,
+    151669,
+    151670,
+    151671,
+    151672,
+    151673,
+    151674,
+    151675,
+    151676,
+    151677,
+    151678,
+    151679,
+    151680,
+    151681,
+    151682,
+    151683
+  ],
+  "source_model": "Qwen/Qwen2.5-0.5B",
+  "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "source_files": {
+    "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+    "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "c91efca15ceff6e9ee9424db58a6f59cd41294e550a86cbd07e3c1fb500b34f9",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "source_head_sha256": "51643b90bab945afa947508f9a0fc2e130486f6b91ee41564f296dc0156c2ef7",
+  "output_head_hashes": {
+    "zero": "51643b90bab945afa947508f9a0fc2e130486f6b91ee41564f296dc0156c2ef7",
+    "wrong": "51643b90bab945afa947508f9a0fc2e130486f6b91ee41564f296dc0156c2ef7",
+    "random": "51643b90bab945afa947508f9a0fc2e130486f6b91ee41564f296dc0156c2ef7",
+    "composed": "51643b90bab945afa947508f9a0fc2e130486f6b91ee41564f296dc0156c2ef7"
+  },
+  "compiled_rows_sha256": "59fdb657eaf95d236ed729b4eb4f515bbfb50be8e0570219a7abc1dded13132d",
+  "edited_input_rows": 19,
+  "checkpoint_weight_bytes": 2520702368,
+  "patch_bytes": 138295,
+  "patch_sha256": "228ea87c5bd745f14c2ef5757b2edc546c5ac0e6d6027521e0cdc5313c89c7a4",
+  "duplicated_head_fp32_bytes": 544538624,
+  "questions_per_arm": 72,
+  "concept_count": 12,
+  "protection_count": 16,
+  "original_weight_file_bytes": 988097824,
+  "tied_embeddings_original": true,
+  "tied_embeddings_candidate": false,
+  "runtime_lookup": false,
+  "gradient_steps": 0,
+  "reused_evc1_questions": false,
+  "novel_facts_claim": false,
+  "derived": {
+    "correct_by_frame": [
+      20,
+      12,
+      19
+    ],
+    "total_by_frame": [
+      24,
+      24,
+      24
+    ],
+    "gates_passed": 14,
+    "gates_total": 15
+  },
+  "limitations": [
+    "Fresh concept and question cohort did not meet the predeclared accuracy threshold. Do not promote elementary composition.",
+    "Patch portability and exact replay supported; standard materialization still duplicates 544538624 FP32 bytes of output head.",
+    "Cold model instances loaded in same process; preservation measured on 16 texts only."
+  ]
+}
