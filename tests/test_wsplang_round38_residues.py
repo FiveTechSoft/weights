@@ -27,7 +27,9 @@ W [64, 128], target 64-dim) found:
    the file (or requiring vector= when none was passed), --check fails
    the same way, and the GGUF branch raises NotImplementedError when
    assertions are requested (assert_weyl precedent). The plain audit
-   without assertions and without a vector is unchanged.
+   without assertions and without a vector is unchanged. (Round 50
+   later gave the GGUF branch the real computation, spec 0.7 §9.15;
+   the GGUF test below now asserts evaluation instead.)
 2. Positional file arguments are never named by --check (the generic
    loop only sees named arguments). --run already failed loudly for
    export_control_vector [0], leace_erase [1], compare/evaluate [0]
@@ -228,19 +230,42 @@ def test_spectral_audit_plain_without_vector_still_ok(tmp_path):
     assert "operator_norm_bound_delta_W" not in results[0]["result"]
 
 
-def test_spectral_audit_gguf_assertions_fail_run(tmp_path):
-    _fixture(tmp_path)
+def test_spectral_audit_gguf_assertions_evaluated(tmp_path):
+    # Round 50: the GGUF branch evaluates the audit and its assertions
+    # on the decoded stored tensor (spec 0.7 §9.15); before, assertions
+    # raised NotImplementedError and the plain audit returned a generic
+    # "verified" message having checked nothing.
+    import gguf as gguf_mod
+    W = _fixture(tmp_path)
+    model = tmp_path / "real50.gguf"
+    writer = gguf_mod.GGUFWriter(str(model), arch="llama")
+    writer.add_name("round38-fixture")
+    writer.add_tensor("layers.1.mlp_out.weight",
+                      W.numpy().astype(np.float16))
+    writer.write_header_to_file()
+    writer.write_kv_data_to_file()
+    writer.write_tensors_to_file()
+    writer.close()
+    # Gap on this fixture is ~0.035, so assert_gap=0.01 passes and
+    # assert_gap=0.5 fails loudly -- the assertion is really evaluated.
+    results = _run(tmp_path,
+                   "spectral_audit layers.1.mlp_out.weight q=16 "
+                   f"vector={tmp_path}/target.npz assert_gap=0.01",
+                   "out_spec_gguf", model_path=str(model))
+    assert results[0]["status"] == "ok", results
+    assert results[0]["result"]["target_format"] == "GGUF"
+    assert "spectral_gap_delta" in results[0]["result"]
     results = _run(tmp_path,
                    "spectral_audit layers.1.mlp_out.weight q=16 "
                    f"vector={tmp_path}/target.npz assert_gap=0.5",
-                   "out_spec_gguf", model_path=str(tmp_path / "real.gguf"))
+                   "out_spec_gguf_fail", model_path=str(model))
     assert results[0]["status"] == "error"
-    assert "not implemented for GGUF" in results[0]["error"]
-    # The plain GGUF audit is unchanged.
+    assert "SPECTRAL GAP ASSERTION FAILED" in results[0]["error"]
+    # The plain GGUF audit computes real singular values now.
     results = _run(tmp_path, "spectral_audit layers.1.mlp_out.weight q=16",
-                   "out_spec_gguf_plain", model_path=str(tmp_path / "real.gguf"))
+                   "out_spec_gguf_plain", model_path=str(model))
     assert results[0]["status"] == "ok"
-    assert results[0]["result"]["status"] == "Spectral audit verified in GGUF block projection space"
+    assert results[0]["result"]["top_singular_values"]
 
 
 # ---------------------------------------------------------------------------

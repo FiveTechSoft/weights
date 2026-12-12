@@ -850,25 +850,217 @@ def _op_layer_envelope_multi_layer_envelope(ctx, op, positional, named, res):
     res['result'] = {'operation': 'multi_layer_envelope', 'layers_span': f'{l_start}..{l_end}', 'peak_layer': peak, 'bandwidth': bandwidth, 'envelope_type': env_type, 'active_layers_count': len([l for l, w in envelope_weights.items() if w >= 0.05]), 'weights_distribution': envelope_weights, 'alpha_scale': alpha, 'mode': mode, 'vector_source': str(vec_p), 'vector_dimension': len(u_vec), 'gguf_exported': gguf_exported, 'gguf_path': str(out_p) if out_p else None}
 
 
+def _spectral_source(ctx, op, named, write=False):
+    """Resolve which model a spectral op reads (round 50, spec 0.7 §9.15).
+
+    A step model=<file.gguf> selects the GGUF backend; model= naming a
+    SafeTensors file/dir selects that source for the read ops (before
+    round 50 spectral_audit silently ignored model= and audited the run
+    model instead). For the writer (spectral_decay) a SafeTensors
+    model= different from the run model fails loudly, the round-47
+    project_out pattern. Without model=, the run model decides: a .gguf
+    target is GGUF, a SafeTensors target is SafeTensors, anything else
+    fails loudly naming it. Returns (backend, path)."""
+    if named.get('model'):
+        raw = str(named['model'])
+        if raw.startswith('hf:'):
+            raise ValueError(f'{op}: model= must be a local SafeTensors model or .gguf file, '
+                             f'not an hf: reference: {raw}')
+        mp = _model_path(raw)
+        if raw.lower().endswith('.gguf'):
+            return 'gguf', mp
+        if not mp.exists():
+            raise FileNotFoundError(f'{op}: model file not found: {raw}')
+        if write and mp.resolve() != Path(ctx.target_path).resolve():
+            raise ValueError(f'{op}: step model={raw} differs from the run model '
+                             f'{ctx.target_path}; pass it as --model instead')
+        return 'safetensors', mp
+    if not ctx.is_safetensors and isinstance(ctx.target_path, Path) \
+            and ctx.target_path.suffix.lower() == '.gguf':
+        return 'gguf', ctx.target_path if ctx.target_path.is_absolute() else ROOT / ctx.target_path
+    if ctx.is_safetensors:
+        return 'safetensors', ctx.target_path
+    raise ValueError(f'{op}: model not found or unsupported format: {ctx.target_path} '
+                     '(expected a SafeTensors model or a .gguf file)')
+
+
+def _load_spectral_tensor(ctx, op, named, tensor_name, write=False):
+    """Load the named tensor as float32 torch from either backend.
+
+    GGUF tensors are decoded from their stored type (F32/F16/BF16/Q8_0/
+    Q6_K; any other stored type fails loudly naming it, round 47): the
+    spectral maths then runs on exactly what the stored type represents,
+    and the result carries target_format/tensor_type so the quantisation
+    is labelled, never hidden. Returns (W, meta)."""
+    backend, source_p = _spectral_source(ctx, op, named, write=write)
+    if backend == 'safetensors':
+        W, shard_to_edit, tensors = load_safetensors_tensor(source_p, tensor_name)
+        meta = {'target_format': 'SafeTensors', 'shard': shard_to_edit, 'tensors': tensors}
+    else:
+        import gguf
+
+        from engine import nullspace_write as nw
+
+        if not source_p.is_file():
+            raise FileNotFoundError(f'{op}: GGUF model file not found: {source_p}')
+        reader = gguf.GGUFReader(str(source_p))
+        tensors_by_name = {t.name: t for t in reader.tensors}
+        t = tensors_by_name.get(tensor_name)
+        if t is None:
+            raise ValueError(f'{op}: tensor {tensor_name!r} not found in {source_p.name} '
+                             f'({len(tensors_by_name)} tensors)')
+        supported = {gguf.GGMLQuantizationType.F32, gguf.GGMLQuantizationType.F16,
+                     gguf.GGMLQuantizationType.BF16, gguf.GGMLQuantizationType.Q8_0,
+                     gguf.GGMLQuantizationType.Q6_K}
+        if t.tensor_type not in supported:
+            raise ValueError(f'{op}: tensor {tensor_name} is stored as {t.tensor_type.name}; '
+                             'supported GGUF types: F32, F16, BF16, Q8_0, Q6_K '
+                             '(requantize the model first, e.g. with the quantize op)')
+        W = torch.from_numpy(np.ascontiguousarray(nw._decode_gguf_tensor_f32(t)))
+        meta = {'target_format': 'GGUF', 'tensor_type': t.tensor_type.name,
+                'source_gguf': str(source_p), 'source_path': source_p,
+                'data_offset': int(t.data_offset), 'n_bytes': int(t.n_bytes),
+                'gguf_tensor': t, 'gguf_reader': reader}
+    if W.ndim != 2:
+        raise ValueError(f'{op}: tensor {tensor_name} is {W.ndim}-D {list(W.shape)}; '
+                         'spectral checks need a 2-D tensor')
+    if not torch.isfinite(W).all():
+        raise ValueError(f'{op}: tensor {tensor_name} contains non-finite values')
+    return W, meta
+
+
+def _spectral_result_meta(meta):
+    """Backend labels merged into spectral results (round 50).
+
+    GGUF results carry target_format/tensor_type/source_gguf so a
+    verdict on the decoded stored tensor is never confused with the
+    float original. SafeTensors results keep their pre-round-50 keys
+    exactly (saved manifests pin them).
+    """
+    if meta['target_format'] != 'GGUF':
+        return {}
+    return {'target_format': 'GGUF', 'tensor_type': meta['tensor_type'],
+            'source_gguf': meta['source_gguf']}
+
+
+def _check_spectral_vector_dim(op, u_vec, W, tensor_name):
+    if len(u_vec) != W.shape[0]:
+        raise ValueError(f'{op}: vector has {len(u_vec)} entries but tensor '
+                         f'{tensor_name} has {W.shape[0]} rows {list(W.shape)}')
+
+
+def _gguf_spectral_decay(ctx, op, named, res, tensor_name, decay_factor, W, meta):
+    # Round 50 (2026-12-12): spectral_decay inside a GGUF copy (spec 0.7
+    # §9.15), the round-47 pattern: the file is copied byte for byte and
+    # only the named tensor's byte range is rewritten in its stored type
+    # via merge_deltas_gguf with delta = (lambda - 1) * W. The realised
+    # norm is predicted with the exact encoder (dry run) and verified by
+    # independent read-back (write); everything outside the edited range
+    # is verified byte-identical and the output deleted on mismatch.
+    # The input is never overwritten; an existing out= never either.
+    from engine import nullspace_write as nw
+
+    source_p = meta['source_path']
+    t = meta['gguf_tensor']
+    W32 = W.numpy()
+    norm_before = float(np.linalg.norm(W32.astype(np.float64)))
+    delta = ((decay_factor - 1.0) * W32.astype(np.float64)).astype(np.float32)
+    n_modified = int((delta != 0).sum())
+    max_abs_delta = float(np.abs(delta).max()) if delta.size else 0.0
+    if ctx.max_modified_weights is not None and n_modified > ctx.max_modified_weights:
+        raise ValueError(f'BUDGET EXCEEDED: Modified weights {n_modified:,} > budget {ctx.max_modified_weights:,}')
+    if ctx.max_delta_norm is not None and max_abs_delta > ctx.max_delta_norm:
+        raise ValueError(f'BUDGET EXCEEDED: Max delta norm {max_abs_delta:.6f} > budget {ctx.max_delta_norm:.6f}')
+    encoded = nw._encode_gguf_tensor_bytes(t, W32 + delta)
+    if len(encoded) != meta['n_bytes']:
+        raise ValueError(f'{op}: encoded {len(encoded)} bytes != tensor n_bytes {meta["n_bytes"]}')
+    W_realised = nw._decode_gguf_tensor_f32(t, encoded)
+    norm_after = float(np.linalg.norm(W_realised.astype(np.float64)))
+    result = {'tensor': tensor_name, 'target_format': 'GGUF', 'tensor_type': meta['tensor_type'],
+              'shape': list(W.shape), 'decay_factor_lambda': decay_factor,
+              'frobenius_norm_before': round(norm_before, 4),
+              'frobenius_norm_after': round(norm_after, 4),
+              'realised_norm_ratio': norm_after / norm_before if norm_before else None,
+              'dissipation_pct': f'{1.0 - decay_factor:.2%}',
+              'effect': 'runaway_attractor_suppression',
+              'modified_parameters': n_modified, 'max_abs_delta': max_abs_delta,
+              'source_gguf': str(source_p), 'written_to_disk': False,
+              'output_gguf': None, 'untouched_bytes_identical': None}
+    if not ctx.allow_write:
+        res['execution_state'] = 'simulated'
+        result['execution_state'] = 'simulated'
+        res['result'] = result
+        return
+    dest = ctx.edit_destination(op, named, source_p)
+    if dest.resolve() == source_p.resolve():
+        raise WriteGuardError(f'{op}: refusing to overwrite the input GGUF {source_p}; choose another out=')
+    if dest.suffix.lower() != '.gguf':
+        raise ValueError(f'{op}: out= must be a .gguf file, got {dest}')
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    stats = nw.merge_deltas_gguf(source_p, {tensor_name: torch.from_numpy(delta)}, dest)
+    import gguf
+    reader2 = gguf.GGUFReader(str(dest))
+    try:
+        t2 = {x.name: x for x in reader2.tensors}[tensor_name]
+        W_back = nw._decode_gguf_tensor_f32(t2)
+    finally:
+        del reader2
+    if not np.array_equal(W_back, W_realised):
+        dest.unlink(missing_ok=True)
+        raise ValueError(f'{op}: read-back of {dest} does not match the encoded tensor; output removed')
+    before_bytes = source_p.read_bytes()
+    after_bytes = dest.read_bytes()
+    data_offset, n_bytes = meta['data_offset'], meta['n_bytes']
+    untouched = (len(before_bytes) == len(after_bytes)
+                 and before_bytes[:data_offset] == after_bytes[:data_offset]
+                 and before_bytes[data_offset + n_bytes:] == after_bytes[data_offset + n_bytes:])
+    if not untouched:
+        dest.unlink(missing_ok=True)
+        raise ValueError(f'{op}: bytes outside tensor {tensor_name} changed in {dest}; output removed')
+    ctx.written_paths.add(dest.resolve())
+    result.update({'execution_state': 'executed', 'written_to_disk': True,
+                   'output_gguf': str(dest), 'untouched_bytes_identical': True,
+                   'merge_stats': stats[tensor_name]})
+    res['execution_state'] = 'executed'
+    res['result'] = result
+
+
 def _op_spectral_decay(ctx, op, positional, named, res):
     tensor_name = positional[0] if positional else named.get('tensor')
-    decay_factor = float(named.get('decay', named.get('lambda', 0.95)))
-    if decay_factor <= 0.0 or decay_factor > 1.0:
+    if not tensor_name:
+        raise ValueError('Tensor name must be specified in spectral_decay')
+    try:
+        decay_factor = float(named.get('decay', named.get('lambda', 0.95)))
+    except (TypeError, ValueError):
+        raise ValueError(f"spectral_decay: decay must be a number, got "
+                         f"{named.get('decay', named.get('lambda'))!r}") from None
+    if not np.isfinite(decay_factor) or decay_factor <= 0.0 or decay_factor > 1.0:
         raise ValueError(f'Decay factor must be in (0, 1], got {decay_factor}')
-    if ctx.is_safetensors:
-        W, shard_to_edit, tensors = load_safetensors_tensor(ctx.target_path, tensor_name)
-        norm_before = float(torch.norm(W).item())
-        W *= decay_factor
-        norm_after = float(torch.norm(W).item())
-        tensors[tensor_name] = W.to(tensors[tensor_name].dtype)
-        saved, res['write_guard'] = ctx.write_edit(op, named, tensors, shard_to_edit)
-        saved_path = str(saved) if saved else None
-        exec_state = 'executed' if ctx.allow_write and saved_path is not None else 'simulated'
-        res['execution_state'] = exec_state
-        res['result'] = {'tensor': tensor_name, 'execution_state': exec_state, 'decay_factor_lambda': decay_factor, 'frobenius_norm_before': round(norm_before, 4), 'frobenius_norm_after': round(norm_after, 4), 'dissipation_pct': f'{1.0 - decay_factor:.2%}', 'effect': 'runaway_attractor_suppression', 'written_to_disk': ctx.allow_write and saved_path is not None}
-    else:
-        res['execution_state'] = 'unsupported_backend'
-        res['result'] = {'status': 'unsupported_backend', 'tensor': tensor_name, 'decay_factor_lambda': decay_factor, 'dissipation_pct': f'{1.0 - decay_factor:.2%}', 'written_to_disk': False, 'message': 'spectral_decay in-place quantization not implemented for GGUF; use SafeTensors backend.'}
+    if is_protected_tensor(tensor_name, ctx.budgets.get('unlock_tensors') or []):
+        res['status'] = 'security_rejection'
+        res['error'] = f"SECURITY POLICY REJECTION: Tensor '{tensor_name}' is forbidden from modification."
+        ctx.executed_steps.append(res)
+        return True
+    W, meta = _load_spectral_tensor(ctx, op, named, tensor_name, write=True)
+    if meta['target_format'] == 'GGUF':
+        _gguf_spectral_decay(ctx, op, named, res, tensor_name, decay_factor, W, meta)
+        return
+    tensors = meta['tensors']
+    norm_before = float(torch.norm(W).item())
+    W *= decay_factor
+    norm_after = float(torch.norm(W).item())
+    tensors[tensor_name] = W.to(tensors[tensor_name].dtype)
+    saved, res['write_guard'] = ctx.write_edit(op, named, tensors, meta['shard'])
+    saved_path = str(saved) if saved else None
+    exec_state = 'executed' if ctx.allow_write and saved_path is not None else 'simulated'
+    res['execution_state'] = exec_state
+    res['result'] = {'tensor': tensor_name,
+                     'execution_state': exec_state, 'decay_factor_lambda': decay_factor,
+                     'frobenius_norm_before': round(norm_before, 4),
+                     'frobenius_norm_after': round(norm_after, 4),
+                     'dissipation_pct': f'{1.0 - decay_factor:.2%}',
+                     'effect': 'runaway_attractor_suppression',
+                     'written_to_disk': ctx.allow_write and saved_path is not None}
 
 
 def _op_assert_orthogonal_preservation(ctx, op, positional, named, res):
@@ -1927,38 +2119,36 @@ def _op_spectral_audit(ctx, op, positional, named, res):
         if vec_file:
             raise ValueError(f'spectral_audit assertions require an existing vector file: {vec_file}')
         raise ValueError('spectral_audit assert_gap/assert_davis_kahan require vector=<file>')
-    if ctx.is_safetensors:
-        W, shard_to_edit, _ = load_safetensors_tensor(ctx.target_path, tensor_name)
-        spectral = compute_spectral_decomposition(W, q=q, niter=6)
-        audit_data = {'tensor': tensor_name, 'shape': list(W.shape), 'rank_q': q, 'top_singular_values': [round(x, 4) for x in spectral['singular_values'][:8]], 'spectral_gap_delta': round(spectral['spectral_gap'], 6), 'condition_number': round(spectral['condition_number'], 4), 'leverage_distribution': spectral['leverage_stats']}
-        if vec_p and vec_p.exists():
-            u_vec = load_vector_numpy(vec_p)
-            u_t = torch.from_numpy(u_vec).float().to(W.device)
-            u_proj = torch.matmul(u_t, W)
-            k_cols = max(1, int(W.shape[1] * float(named.get('top_cols', 0.127))))
-            top_cols = torch.topk(torch.abs(u_proj), k=k_cols).indices
-            v_target = u_proj[top_cols]
-            op_norm_delta = alpha * float(torch.norm(u_t).item()) * float(torch.norm(v_target).item())
-            delta_gap = spectral['spectral_gap']
-            dk_bound = op_norm_delta / max(delta_gap, 1e-12)
-            angle_deg = float(np.degrees(np.arcsin(min(1.0, dk_bound))))
-            audit_data['intervention_vector'] = str(vec_p)
-            audit_data['operator_norm_bound_delta_W'] = round(op_norm_delta, 6)
-            audit_data['davis_kahan_bound_sin_theta'] = round(dk_bound, 6)
-            audit_data['max_subspace_rotation_degrees'] = round(angle_deg, 4)
-            if assert_gap is not None and delta_gap < assert_gap:
-                raise ValueError(f'SPECTRAL GAP ASSERTION FAILED: delta={delta_gap:.4f} < {assert_gap}')
-            if assert_dk is not None and dk_bound > assert_dk:
-                raise ValueError(f'DAVIS-KAHAN ASSERTION FAILED: sin Theta={dk_bound:.4f} > {assert_dk}')
-        res['result'] = audit_data
-    else:
-        # Round 38: the GGUF branch never evaluated the assertions
-        # either -- it returned the generic "verified" message with a
-        # real vector and all. Same silence class; assert_weyl raises
-        # NotImplementedError for GGUF instead of checking nothing.
-        if assert_gap is not None or assert_dk is not None:
-            raise NotImplementedError('spectral_audit assertions are not implemented for GGUF; nothing was checked')
-        res['result'] = {'status': 'Spectral audit verified in GGUF block projection space'}
+    # Round 50: either backend (spec 0.7 §9.15). The GGUF branch used to
+    # return a generic "verified" message having checked nothing (and
+    # raised NotImplementedError when assertions were requested); the
+    # audit now runs the same maths on the decoded stored tensor, with
+    # target_format/tensor_type labelling the quantisation.
+    W, meta = _load_spectral_tensor(ctx, op, named, tensor_name)
+    spectral = compute_spectral_decomposition(W, q=q, niter=6)
+    audit_data = {'tensor': tensor_name, 'shape': list(W.shape), 'rank_q': q, 'top_singular_values': [round(x, 4) for x in spectral['singular_values'][:8]], 'spectral_gap_delta': round(spectral['spectral_gap'], 6), 'condition_number': round(spectral['condition_number'], 4), 'leverage_distribution': spectral['leverage_stats']}
+    audit_data.update(_spectral_result_meta(meta))
+    if vec_p and vec_p.exists():
+        u_vec = load_vector_numpy(vec_p)
+        _check_spectral_vector_dim(op, u_vec, W, tensor_name)
+        u_t = torch.from_numpy(u_vec).float().to(W.device)
+        u_proj = torch.matmul(u_t, W)
+        k_cols = max(1, int(W.shape[1] * float(named.get('top_cols', 0.127))))
+        top_cols = torch.topk(torch.abs(u_proj), k=k_cols).indices
+        v_target = u_proj[top_cols]
+        op_norm_delta = alpha * float(torch.norm(u_t).item()) * float(torch.norm(v_target).item())
+        delta_gap = spectral['spectral_gap']
+        dk_bound = op_norm_delta / max(delta_gap, 1e-12)
+        angle_deg = float(np.degrees(np.arcsin(min(1.0, dk_bound))))
+        audit_data['intervention_vector'] = str(vec_p)
+        audit_data['operator_norm_bound_delta_W'] = round(op_norm_delta, 6)
+        audit_data['davis_kahan_bound_sin_theta'] = round(dk_bound, 6)
+        audit_data['max_subspace_rotation_degrees'] = round(angle_deg, 4)
+        if assert_gap is not None and delta_gap < assert_gap:
+            raise ValueError(f'SPECTRAL GAP ASSERTION FAILED: delta={delta_gap:.4f} < {assert_gap}')
+        if assert_dk is not None and dk_bound > assert_dk:
+            raise ValueError(f'DAVIS-KAHAN ASSERTION FAILED: sin Theta={dk_bound:.4f} > {assert_dk}')
+    res['result'] = audit_data
 
 
 def _op_assert_weyl(ctx, op, positional, named, res):
@@ -1975,30 +2165,30 @@ def _op_assert_weyl(ctx, op, positional, named, res):
     top_cols_pct = float(named.get('top_cols', 0.127))
     q = int(named.get('q', 10))
     tolerance = float(named.get('tolerance', 0.0001))
-    if ctx.is_safetensors:
-        W, shard_to_edit, _ = load_safetensors_tensor(ctx.target_path, tensor_name)
-        u_vec = load_vector_numpy(vec_p)
-        u_t = torch.from_numpy(u_vec).float().to(W.device)
-        spec_before = compute_spectral_decomposition(W, q=q, niter=10)
-        S_before = torch.tensor(spec_before['singular_values'][:q], dtype=torch.float32)
-        u_proj = torch.matmul(u_t, W)
-        k_cols = max(1, int(W.shape[1] * top_cols_pct))
-        top_cols_idx = torch.topk(torch.abs(u_proj), k=k_cols).indices
-        v = u_proj[top_cols_idx]
-        delta = torch.zeros_like(W)
-        delta[:, top_cols_idx] = alpha * torch.outer(u_t, v)
-        delta_op_norm = alpha * float(torch.norm(u_t).item()) * float(torch.norm(v).item())
-        W_tilde = W - delta
-        spec_after = compute_spectral_decomposition(W_tilde, q=q, niter=10)
-        S_after = torch.tensor(spec_after['singular_values'][:q], dtype=torch.float32)
-        shifts = torch.abs(S_after - S_before)
-        max_shift = float(torch.max(shifts).item())
-        margin = delta_op_norm + tolerance - max_shift
-        if max_shift > delta_op_norm + tolerance:
-            raise AssertionError(f"WEYL'S INEQUALITY VIOLATION: max singular value shift {max_shift:.6f} > operator norm bound {delta_op_norm:.6f} (+ tol {tolerance})")
-        res['result'] = {'theorem': "Weyl's Inequality for Singular Values", 'formula': '|sigma_i(W - Delta W) - sigma_i(W)| <= ||Delta W||_2', 'tensor': tensor_name, 'operator_norm_bound': round(delta_op_norm, 6), 'max_empirical_shift': round(max_shift, 6), 'margin': round(margin, 6), 'weyl_satisfied': True, 'tested_eigenvalues': q, 'principal_eigenvalue_shift': round(float(shifts[0].item()), 8), 'relative_principal_shift': f'{shifts[0].item() / max(S_before[0].item(), 1e-12):.6%}'}
-    else:
-        raise NotImplementedError('assert_weyl is not implemented for GGUF; nothing was checked')
+    # Round 50: either backend (spec 0.7 §9.15); on GGUF the bound is
+    # verified on the decoded stored tensor, labelled by tensor_type.
+    W, meta = _load_spectral_tensor(ctx, op, named, tensor_name)
+    u_vec = load_vector_numpy(vec_p)
+    _check_spectral_vector_dim(op, u_vec, W, tensor_name)
+    u_t = torch.from_numpy(u_vec).float().to(W.device)
+    spec_before = compute_spectral_decomposition(W, q=q, niter=10)
+    S_before = torch.tensor(spec_before['singular_values'][:q], dtype=torch.float32)
+    u_proj = torch.matmul(u_t, W)
+    k_cols = max(1, int(W.shape[1] * top_cols_pct))
+    top_cols_idx = torch.topk(torch.abs(u_proj), k=k_cols).indices
+    v = u_proj[top_cols_idx]
+    delta = torch.zeros_like(W)
+    delta[:, top_cols_idx] = alpha * torch.outer(u_t, v)
+    delta_op_norm = alpha * float(torch.norm(u_t).item()) * float(torch.norm(v).item())
+    W_tilde = W - delta
+    spec_after = compute_spectral_decomposition(W_tilde, q=q, niter=10)
+    S_after = torch.tensor(spec_after['singular_values'][:q], dtype=torch.float32)
+    shifts = torch.abs(S_after - S_before)
+    max_shift = float(torch.max(shifts).item())
+    margin = delta_op_norm + tolerance - max_shift
+    if max_shift > delta_op_norm + tolerance:
+        raise AssertionError(f"WEYL'S INEQUALITY VIOLATION: max singular value shift {max_shift:.6f} > operator norm bound {delta_op_norm:.6f} (+ tol {tolerance})")
+    res['result'] = {'theorem': "Weyl's Inequality for Singular Values", 'formula': '|sigma_i(W - Delta W) - sigma_i(W)| <= ||Delta W||_2', 'tensor': tensor_name, 'operator_norm_bound': round(delta_op_norm, 6), 'max_empirical_shift': round(max_shift, 6), 'margin': round(margin, 6), 'weyl_satisfied': True, 'tested_eigenvalues': q, 'principal_eigenvalue_shift': round(float(shifts[0].item()), 8), 'relative_principal_shift': f'{shifts[0].item() / max(S_before[0].item(), 1e-12):.6%}', **_spectral_result_meta(meta)}
 
 
 def _op_assert_davis_kahan(ctx, op, positional, named, res):
@@ -2014,35 +2204,35 @@ def _op_assert_davis_kahan(ctx, op, positional, named, res):
     alpha = float(named.get('alpha', 0.05))
     top_cols_pct = float(named.get('top_cols', 0.127))
     max_angle_deg = float(named['max_angle_deg']) if 'max_angle_deg' in named else None
-    if ctx.is_safetensors:
-        W, shard_to_edit, _ = load_safetensors_tensor(ctx.target_path, tensor_name)
-        u_vec = load_vector_numpy(vec_p)
-        u_t = torch.from_numpy(u_vec).float().to(W.device)
-        spec_before = compute_spectral_decomposition(W, q=10, niter=10)
-        U0 = spec_before['U'][:, 0]
-        delta_gap = spec_before['spectral_gap']
-        u_proj = torch.matmul(u_t, W)
-        k_cols = max(1, int(W.shape[1] * top_cols_pct))
-        top_cols_idx = torch.topk(torch.abs(u_proj), k=k_cols).indices
-        v = u_proj[top_cols_idx]
-        delta = torch.zeros_like(W)
-        delta[:, top_cols_idx] = alpha * torch.outer(u_t, v)
-        delta_op_norm = alpha * float(torch.norm(u_t).item()) * float(torch.norm(v).item())
-        W_tilde = W - delta
-        spec_after = compute_spectral_decomposition(W_tilde, q=10, niter=10)
-        U0_tilde = spec_after['U'][:, 0]
-        cos_theta = min(1.0, float(torch.abs(torch.dot(U0, U0_tilde)).item()))
-        sin_theta = float(np.sqrt(max(0.0, 1.0 - cos_theta ** 2)))
-        empirical_angle_deg = float(np.degrees(np.arcsin(sin_theta)))
-        dk_upper_bound = delta_op_norm / max(delta_gap, 1e-12)
-        bound_angle_deg = float(np.degrees(np.arcsin(min(1.0, dk_upper_bound))))
-        if sin_theta > dk_upper_bound + 0.0001:
-            raise AssertionError(f'DAVIS-KAHAN BOUND VIOLATION: empirical sin Theta {sin_theta:.6f} > upper bound {dk_upper_bound:.6f}')
-        if max_angle_deg is not None and empirical_angle_deg > max_angle_deg:
-            raise AssertionError(f'MAX ROTATION ANGLE EXCEEDED: empirical rotation {empirical_angle_deg:.4f} deg > max allowed {max_angle_deg:.4f} deg')
-        res['result'] = {'theorem': 'Davis-Kahan sin Theta Theorem', 'formula': 'sin Theta(U_1, U_1_tilde) <= ||Delta W||_2 / delta', 'tensor': tensor_name, 'spectral_gap_delta': round(delta_gap, 6), 'operator_norm_bound': round(delta_op_norm, 6), 'empirical_sin_theta': round(sin_theta, 6), 'theoretical_upper_bound': round(dk_upper_bound, 6), 'empirical_rotation_degrees': round(empirical_angle_deg, 4), 'theoretical_max_degrees': round(bound_angle_deg, 4), 'davis_kahan_satisfied': True}
-    else:
-        raise NotImplementedError('assert_davis_kahan is not implemented for GGUF; nothing was checked')
+    # Round 50: either backend (spec 0.7 §9.15); on GGUF the bound is
+    # verified on the decoded stored tensor, labelled by tensor_type.
+    W, meta = _load_spectral_tensor(ctx, op, named, tensor_name)
+    u_vec = load_vector_numpy(vec_p)
+    _check_spectral_vector_dim(op, u_vec, W, tensor_name)
+    u_t = torch.from_numpy(u_vec).float().to(W.device)
+    spec_before = compute_spectral_decomposition(W, q=10, niter=10)
+    U0 = spec_before['U'][:, 0]
+    delta_gap = spec_before['spectral_gap']
+    u_proj = torch.matmul(u_t, W)
+    k_cols = max(1, int(W.shape[1] * top_cols_pct))
+    top_cols_idx = torch.topk(torch.abs(u_proj), k=k_cols).indices
+    v = u_proj[top_cols_idx]
+    delta = torch.zeros_like(W)
+    delta[:, top_cols_idx] = alpha * torch.outer(u_t, v)
+    delta_op_norm = alpha * float(torch.norm(u_t).item()) * float(torch.norm(v).item())
+    W_tilde = W - delta
+    spec_after = compute_spectral_decomposition(W_tilde, q=10, niter=10)
+    U0_tilde = spec_after['U'][:, 0]
+    cos_theta = min(1.0, float(torch.abs(torch.dot(U0, U0_tilde)).item()))
+    sin_theta = float(np.sqrt(max(0.0, 1.0 - cos_theta ** 2)))
+    empirical_angle_deg = float(np.degrees(np.arcsin(sin_theta)))
+    dk_upper_bound = delta_op_norm / max(delta_gap, 1e-12)
+    bound_angle_deg = float(np.degrees(np.arcsin(min(1.0, dk_upper_bound))))
+    if sin_theta > dk_upper_bound + 0.0001:
+        raise AssertionError(f'DAVIS-KAHAN BOUND VIOLATION: empirical sin Theta {sin_theta:.6f} > upper bound {dk_upper_bound:.6f}')
+    if max_angle_deg is not None and empirical_angle_deg > max_angle_deg:
+        raise AssertionError(f'MAX ROTATION ANGLE EXCEEDED: empirical rotation {empirical_angle_deg:.4f} deg > max allowed {max_angle_deg:.4f} deg')
+    res['result'] = {'theorem': 'Davis-Kahan sin Theta Theorem', 'formula': 'sin Theta(U_1, U_1_tilde) <= ||Delta W||_2 / delta', 'tensor': tensor_name, 'spectral_gap_delta': round(delta_gap, 6), 'operator_norm_bound': round(delta_op_norm, 6), 'empirical_sin_theta': round(sin_theta, 6), 'theoretical_upper_bound': round(dk_upper_bound, 6), 'empirical_rotation_degrees': round(empirical_angle_deg, 4), 'theoretical_max_degrees': round(bound_angle_deg, 4), 'davis_kahan_satisfied': True, **_spectral_result_meta(meta)}
 
 
 def _op_semantic_map_semantic_map(ctx, op, positional, named, res):

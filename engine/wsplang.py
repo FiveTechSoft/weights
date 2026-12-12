@@ -225,9 +225,13 @@ STEP_ARG_SCHEMAS = {
     "spectral_audit": {"required": set(), "allow_positional": True, "allowed": {
         "alpha", "assert_davis_kahan", "assert_gap", "key", "model", "q", "tensor", "top_cols", "vector"}},
     "assert_weyl": {"required": set(), "allow_positional": True, "allowed": {
-        "alpha", "key", "q", "tensor", "tolerance", "top_cols", "vector"}},
+        "alpha", "key", "model", "q", "tensor", "tolerance", "top_cols", "vector"}},
     "assert_davis_kahan": {"required": set(), "allow_positional": True, "allowed": {
-        "alpha", "key", "max_angle_deg", "tensor", "top_cols", "vector"}},
+        "alpha", "key", "max_angle_deg", "model", "tensor", "top_cols", "vector"}},
+    # Round 50: spectral_decay gains the GGUF backend (spec 0.7 §9.15);
+    # its argument contract is declared with it.
+    "spectral_decay": {"required": set(), "allow_positional": True, "allowed": {
+        "decay", "lambda", "model", "out", "tensor"}},
     "assert_orthogonal_preservation": {"required": set(), "allow_positional": True, "allowed": {
         "key", "tensor", "vector"}},
     "state_bridge": {"required": {"spec"}, "allowed": {
@@ -400,6 +404,10 @@ READ_ONLY_OPS = {
     "generate_probe",  # Round 45: writes a generated-continuation .npz from a model dir + prompt/tokens file, never model weights
     "nullspace_project",  # Round 48: writes a projected-delta .npz from delta + keys/covariance files, never model weights
     "compose_deltas",  # Round 49: writes a composed-delta .npz from delta files, never model weights
+    # Round 50: the spectral read ops never wrote weights; they were only
+    # classified with the writers because their GGUF branch was missing
+    # (spec 0.7 §9.15). They now read either backend.
+    "spectral_audit", "assert_weyl", "assert_davis_kahan",
 }
 IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "compile_memory", "materialize_knowledge", "link_knowledge",
@@ -451,7 +459,12 @@ GGUF_WRITE_OPS = {"quantize", "materialize_candidates"}
 # shards, or a GGUF copy with only the named tensor's bytes rewritten in
 # its stored type (spec 0.7 §9.12). They still need an explicit model:
 # with no model kind detected, --check rejects them like other writers.
-DUAL_BACKEND_WRITE_OPS = {"project_out", "project_in"}
+# Round 50: spectral_decay joins them (same GGUF copy pattern, spec 0.7
+# §9.15), and the spectral read ops read either backend under the same
+# explicit-model discipline.
+DUAL_BACKEND_WRITE_OPS = {"project_out", "project_in", "spectral_decay"}
+DUAL_BACKEND_READ_OPS = {"spectral_audit", "assert_weyl", "assert_davis_kahan"}
+DUAL_BACKEND_OPS = DUAL_BACKEND_WRITE_OPS | DUAL_BACKEND_READ_OPS
 CANDIDATE_ARTIFACT_OPS = {"compile_memory", "link_knowledge"}
 WRITE_BACKEND_OPS = IMPLEMENTED_OPS - READ_ONLY_OPS - GGUF_WRITE_OPS - DUAL_BACKEND_WRITE_OPS
 
@@ -1006,21 +1019,27 @@ def check_feasibility(prog, steps, model_arg=None):
                 step_model_kind = "safetensors"
 
         if (step_model_kind in ("gguf", None, "unknown") and op in WRITE_BACKEND_OPS) or (
-                step_model_kind in (None, "unknown") and op in DUAL_BACKEND_WRITE_OPS):
+                step_model_kind in (None, "unknown") and op in DUAL_BACKEND_OPS):
             err = (f"op '{op}' requiere backend safetensors+torch; backend detectado='"
                    f"{step_model_kind}'. Para GGUF usar wsp.py (subtract-direction/edit con requant).")
             if step_model_kind is None and op in DUAL_BACKEND_WRITE_OPS:
                 err = f"op '{op}' de escritura requiere --model explicito (safetensors o .gguf)."
+            elif step_model_kind is None and op in DUAL_BACKEND_READ_OPS:
+                err = f"op '{op}' requiere --model explicito (safetensors o .gguf)."
             elif step_model_kind is None:
                 err = f"op '{op}' de escritura requiere --model safetensors explicito (no GGUF)."
             errors.append(err)
-        if op in DUAL_BACKEND_WRITE_OPS:
+        if op in DUAL_BACKEND_OPS:
             # Round 47: the model this op edits is an input artefact of
             # the step (model=<file.gguf> or --model <file.gguf>), so a
             # missing one fails --check naming it, suffixed or not --
             # the generic loop deliberately skips model keys (round 15),
             # and vector=/u_path= are already covered there + the
-            # round-38 suffix-less table.
+            # round-38 suffix-less table. Round 50 extends this to the
+            # spectral ops and to a step model= of any form (the runtime
+            # honours it as the tensor source and fails loudly naming a
+            # missing one; before, spectral_audit/spectral_decay
+            # silently ignored model= altogether).
             _mval = named.get("model") or (model_arg if model_arg and str(model_arg).lower().endswith(".gguf") else None)
             if _mval and not str(_mval).startswith(("hf:", "http://", "https://")):
                 _mp = _model_path(_mval)

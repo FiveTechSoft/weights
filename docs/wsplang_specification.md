@@ -128,9 +128,9 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `arch_diff` | read / report | `engine/arch_diff.py` |
 | `architectural_drift` | read / report | not documented yet (see `engine/wsplang.py`) |
 | `assert_behavioral_drift` | read / report | `wsplang_0.7_spec.md` |
-| `assert_davis_kahan` | writes weights | `wsplang_0.4_spec.md` |
+| `assert_davis_kahan` | read / report | `wsplang_0.4_spec.md` |
 | `assert_orthogonal_preservation` | writes weights | `wsplang_0.3_spec.md` |
-| `assert_weyl` | writes weights | `wsplang_0.4_spec.md` |
+| `assert_weyl` | read / report | `wsplang_0.4_spec.md` |
 | `audit` | writes weights | `wsplang_0.2_spec.md` |
 | `bench_compare` | read / report | `wsplang_0.8_bench_addendum.md` |
 | `bench_run` | read / report | `wsplang_0.8_bench_addendum.md` |
@@ -198,7 +198,7 @@ A step whose op is not in this table is rejected by the validator. *read / repor
 | `semantic_areas` | read / report | `wsplang_0.2_spec.md` |
 | `semantic_delta` | read / report | not documented yet (see `engine/wsplang.py`) |
 | `semantic_map` | read / report | this file, `wsplang_0.2_spec.md` |
-| `spectral_audit` | writes weights | `wsplang_0.4_spec.md` |
+| `spectral_audit` | read / report | `wsplang_0.4_spec.md` |
 | `spectral_decay` | writes weights | `wsplang_0.3_spec.md` |
 | `spectral_delta` | read / report | not documented yet (see `engine/wsplang.py`) |
 | `ssm_dynamics_diff` | read / report | not documented yet (see `engine/wsplang.py`) |

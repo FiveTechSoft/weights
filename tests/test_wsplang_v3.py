@@ -127,11 +127,17 @@ steps:
         prog = wsplang.parse_args_lines(code)
         steps, errors = wsplang.validate(prog)
         plan = wsplang.plan_run(prog, steps)
-        results = wsplang.execute_plan_v3(plan, prog, dry_run=True)
+        # Round 50: spectral_decay without a model no longer returns a
+        # silent ok/unsupported_backend; run it on the fixture model.
+        results = wsplang.execute_plan_v3(
+            plan, prog, model_path=str(self.temp_path), dry_run=True)
 
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["status"], "ok")
         self.assertAlmostEqual(results[0]["result"]["decay_factor_lambda"], 0.92)
+        self.assertAlmostEqual(
+            results[0]["result"]["frobenius_norm_after"]
+            / results[0]["result"]["frobenius_norm_before"], 0.92, places=3)
 
     def test_assert_orthogonal_preservation(self):
         """Verify contract assertion for orthogonal concept preservation."""

@@ -505,6 +505,24 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    tensor. Sin ganancia afirmada. 12 tests nuevos en
    `tests/test_wsplang_round49_compose_deltas.py`; el recuento de `tests/test_wsplang*.py`
    queda en 447 en verde y 1 saltado (448 recogidos, 116 subtests).
+   Ronda 50 (2026-12-12): comprobaciones espectrales en GGUF — el hueco declarado al cerrar
+   la ronda 47. `spectral_decay`, `spectral_audit` (con aserciones), `assert_weyl` y
+   `assert_davis_kahan` eran rechazados en `--check` sobre GGUF; en `--run` las aserciones
+   lanzaban `NotImplementedError` y el audit sin aserciones y el decay devolvían `ok` sin
+   calcular ni escribir nada, con `model=` ignorado en silencio incluso si no existía.
+   Ahora los cuatro corren en GGUF con las mismas matemáticas que en SafeTensors sobre el
+   tensor decodificado de su tipo almacenado (F32/F16/BF16/Q8_0/Q6_K; otro tipo falla
+   nombrándolo): `spectral_decay` escribe como la ronda 47 (copia byte a byte, solo el
+   rango del tensor, verificación de bytes intactos, ratio realizado por relectura) y los
+   otros tres pasan a `READ_ONLY_OPS` (nunca escribieron pesos; la tabla de ops se corrige).
+   Medido sobre `down_proj` capa 12 real de Qwen2.5-0.5B (896×4864, σ₁ = 4,900440, gap
+   1,757906): deriva espectral máxima (16 primeros σ, SVD exacta) 0 en F16 (la fuente bf16
+   cabe exacta), 0,000217 en Q8_0 y 0,000883 en Q6_K, dos órdenes bajo el error por entrada
+   (0,00576/0,01882); veredictos idénticos en SafeTensors y los tres GGUF (margen Weyl
+   ≈ 0,04493 en todos); decay 0,9 realizado 0,900004/0,899997/0,899966. Sin ganancia
+   afirmada. 24 tests nuevos en `tests/test_wsplang_round50_gguf_spectral.py` y el test
+   GGUF de la ronda 38 actualizado; el recuento de `tests/test_wsplang*.py` queda en 471
+   en verde y 1 saltado (472 recogidos, 116 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

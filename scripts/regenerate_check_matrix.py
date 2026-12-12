@@ -43,12 +43,19 @@ RETIRED = {
 MOTIVES = [
     ("Op no implementada (`poke`, retirado por diseño)", "NO implementada"),
     ("Op de escritura sin `--model` safetensors explícito", "requiere --model safetensors"),
+    # Round 50: spectral ops accept either backend, same explicit-model rule.
+    ("Op de escritura sin `--model` safetensors explícito", "requiere --model explicito (safetensors o .gguf)"),
     ("Modelo SafeTensors inexistente (`probe_columns`)", "requires an existing SafeTensors model directory"),
     # Narrow needle on purpose: "artefacto inexistente para op 'bench_compare'"
     # is an artefact failure, not a bench_compare-input failure.
     ("Input de `bench_compare` inexistente", "input arm= does not exist"),
     ("Artefacto inexistente (guardarraíl de factibilidad)", "artefacto inexistente"),
 ]
+
+
+def _is_model_error(error):
+    return ("requiere --model safetensors" in error
+            or "requiere --model explicito (safetensors o .gguf)" in error)
 
 
 def classify(first_error):
@@ -130,14 +137,14 @@ def render(rows, when, commit, root):
     second_model = [
         Path(r["program"]).name for r in rows
         if r["errors"]
-        and "requiere --model safetensors" not in r["errors"][0]
-        and any("requiere --model safetensors" in e for e in r["errors"][1:])
+        and not _is_model_error(r["errors"][0])
+        and any(_is_model_error(e) for e in r["errors"][1:])
     ]
     if second_model:
         second_note = (
             f"Un programa más lleva un error de `--model` safetensors como "
             f"segundo error ({', '.join(f'`{n}`' for n in second_model)}): "
-            f"{sum(1 for r in rows if any('requiere --model safetensors' in e for e in r['errors']))} "
+            f"{sum(1 for r in rows if any(_is_model_error(e) for e in r['errors']))} "
             f"programas en total chocan con esa regla.\n"
         )
     else:
