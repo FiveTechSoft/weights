@@ -1544,6 +1544,171 @@ def _op_subspace_transfer(ctx, op, positional, named, res):
     res['result'] = {'output': str(out_p) if ctx.allow_write else None, 'tensors': len(tensors_done), 'skipped_not_2d_or_missing': skipped[:20], 'basis': spec, 'k': k, 'alpha': alpha, 'delta_norm_applied': alpha * applied ** 0.5, 'provenance': 'synthetic_transfer'}
 
 
+def _gguf_project_direction(ctx, op, named, res, tensor_name, source_p, vec_file, u_vec):
+    # Round 47 (2026-12-11): direction edit inside a GGUF file (spec 0.7
+    # §9.12). Same op and same rank-1 maths as the SafeTensors path
+    # (W <- W -/+ alpha * u(u^T W) on the selected columns/rows); the
+    # GGUF file is copied byte for byte and only the named tensor's byte
+    # range is rewritten in its own stored type, via
+    # engine.nullspace_write.merge_deltas_gguf (F32/F16/BF16/Q8_0/Q6_K;
+    # any other stored type fails loudly naming it, never silently
+    # degrades). The realised edit is measured by reading the written
+    # tensor back: requested delta vs realised delta (cosine, norm
+    # ratio, max abs entry error) and the directional component
+    # u^T W before/after vs its target. Everything outside the edited
+    # tensor's byte range is verified byte-identical to the input
+    # (the verify_unchanged pattern of takanori-ishikawa's
+    # direction_edit.py). The input file is never overwritten and an
+    # existing out= is never overwritten either.
+    import gguf
+
+    from engine import nullspace_write as nw
+
+    if not source_p.is_file():
+        raise FileNotFoundError(f'{op}: GGUF model file not found: {source_p}')
+    if named.get('selection') in ('efficiency', 'leverage') or str(
+            named.get('leverage_filter', 'false')).lower() in ('true', '1'):
+        raise ValueError(f'{op}: selection=efficiency is not implemented for GGUF; '
+                         'use magnitude column selection (top_cols=)')
+    try:
+        alpha = float(named.get('alpha', 0.05))
+    except (TypeError, ValueError):
+        raise ValueError(f"{op}: alpha must be a number, got {named.get('alpha')!r}") from None
+    if not np.isfinite(alpha) or alpha == 0:
+        raise ValueError(f'{op}: alpha must be finite and non-zero, got {alpha}')
+    alpha = abs(alpha)
+    if op == 'project_out' and alpha > 1.0:
+        raise ValueError(f'{op}: alpha must be <= 1.0 for project_out (removing more than '
+                         f'the directional component flips its sign), got {alpha}')
+    try:
+        top_cols_pct = float(named.get('top_cols', 0.127))
+        top_rows_limit = int(named.get('top_rows', 50))
+    except (TypeError, ValueError):
+        raise ValueError(f"{op}: top_cols/top_rows must be numbers, got "
+                         f"top_cols={named.get('top_cols')!r} top_rows={named.get('top_rows')!r}") from None
+    if not (0.0 < top_cols_pct <= 1.0):
+        raise ValueError(f'{op}: top_cols must be in (0, 1], got {top_cols_pct}')
+    if top_rows_limit < 0:
+        raise ValueError(f'{op}: top_rows must be >= 0, got {top_rows_limit}')
+    u = np.asarray(u_vec, dtype=np.float64).ravel()
+    if not np.all(np.isfinite(u)) or np.linalg.norm(u) < 0.5:
+        raise ValueError(f'{op}: direction in {vec_file} is zero or non-finite')
+    u = u / np.linalg.norm(u)
+
+    reader = gguf.GGUFReader(str(source_p))
+    try:
+        tensors = {t.name: t for t in reader.tensors}
+        t = tensors.get(tensor_name)
+        if t is None:
+            raise ValueError(f'{op}: tensor {tensor_name!r} not found in {source_p.name} '
+                             f'({len(tensors)} tensors)')
+        supported = {gguf.GGMLQuantizationType.F32, gguf.GGMLQuantizationType.F16,
+                     gguf.GGMLQuantizationType.BF16, gguf.GGMLQuantizationType.Q8_0,
+                     gguf.GGMLQuantizationType.Q6_K}
+        if t.tensor_type not in supported:
+            raise ValueError(f'{op}: tensor {tensor_name} is stored as {t.tensor_type.name}; '
+                             'supported GGUF types: F32, F16, BF16, Q8_0, Q6_K '
+                             '(requantize the model first, e.g. with the quantize op)')
+        W = nw._decode_gguf_tensor_f32(t).astype(np.float64)
+        data_offset, n_bytes = int(t.data_offset), int(t.n_bytes)
+        tensor_type = t.tensor_type.name
+        if W.ndim != 2:
+            raise ValueError(f'{op}: tensor {tensor_name} is {W.ndim}-D {W.shape}; '
+                             'direction projection needs a 2-D tensor')
+        if u.shape[0] != W.shape[0]:
+            raise ValueError(f'{op}: direction has {u.shape[0]} entries but tensor '
+                             f'{tensor_name} has {W.shape[0]} rows {W.shape}')
+        if not np.all(np.isfinite(W)):
+            raise ValueError(f'{op}: tensor {tensor_name} contains non-finite values')
+        component = u @ W
+        k_cols = max(1, int(W.shape[1] * top_cols_pct))
+        top_cols_idx = np.argsort(-np.abs(component))[:k_cols]
+        sign = -1.0 if op == 'project_out' else 1.0
+        delta = np.zeros_like(W)
+        delta[:, top_cols_idx] = sign * alpha * np.outer(u, component[top_cols_idx])
+        if 0 < top_rows_limit < W.shape[0]:
+            top_rows_idx = np.argsort(-np.abs(u))[:top_rows_limit]
+            mask = np.zeros_like(delta)
+            mask[top_rows_idx, :] = 1.0
+            delta = delta * mask
+        n_modified = int((delta != 0).sum())
+        max_abs_delta = float(np.abs(delta).max()) if delta.size else 0.0
+        if ctx.max_modified_weights is not None and n_modified > ctx.max_modified_weights:
+            raise ValueError(f'BUDGET EXCEEDED: Modified weights {n_modified:,} > budget {ctx.max_modified_weights:,}')
+        if ctx.max_delta_norm is not None and max_abs_delta > ctx.max_delta_norm:
+            raise ValueError(f'BUDGET EXCEEDED: Max delta norm {max_abs_delta:.6f} > budget {ctx.max_delta_norm:.6f}')
+        # Realised edit, predicted in memory with the exact encoder the
+        # writer uses, so a dry run reports the same quantisation error
+        # the written file will carry.
+        encoded = nw._encode_gguf_tensor_bytes(
+            t, W.astype(np.float32) + delta.astype(np.float32))
+        if len(encoded) != n_bytes:
+            raise ValueError(f'{op}: encoded {len(encoded)} bytes != tensor n_bytes {n_bytes}')
+        W_realised = nw._decode_gguf_tensor_f32(t, encoded).astype(np.float64)
+    finally:
+        del reader
+
+    realised_delta = W_realised - W
+    req_norm = float(np.linalg.norm(delta))
+    real_norm = float(np.linalg.norm(realised_delta))
+    component_after = u @ W_realised
+    target_component = component + u @ delta
+    result = {
+        'tensor': tensor_name, 'target_format': 'GGUF', 'tensor_type': tensor_type,
+        'shape': list(W.shape), 'alpha': alpha, 'top_cols': top_cols_pct,
+        'top_rows': top_rows_limit, 'columns_selected': int(k_cols),
+        'modified_parameters': n_modified, 'tensor_total_parameters': int(W.size),
+        'max_abs_delta': max_abs_delta,
+        'directional_energy_before': float(np.linalg.norm(component)),
+        'directional_energy_after': float(np.linalg.norm(component_after)),
+        'requested_delta_norm': req_norm, 'realised_delta_norm': real_norm,
+        'realised_delta_cosine': float(np.clip((realised_delta * delta).sum() / max(req_norm * real_norm, 1e-30), -1.0, 1.0)),
+        'realised_delta_norm_ratio': float(real_norm / req_norm) if req_norm else None,
+        'realised_max_abs_entry_error': float(np.abs(realised_delta - delta).max()) if delta.size else 0.0,
+        'realised_rel_error': float(np.linalg.norm(realised_delta - delta) / req_norm) if req_norm else None,
+        'component_residual_ratio': float(np.linalg.norm(component_after - target_component)
+                                          / max(np.linalg.norm(component), 1e-30)),
+        'source_gguf': str(source_p), 'written_to_disk': False, 'output_gguf': None,
+        'untouched_bytes_identical': None,
+    }
+    if not ctx.allow_write:
+        res['execution_state'] = 'simulated'
+        result['execution_state'] = 'simulated'
+        res['result'] = result
+        return
+    dest = ctx.edit_destination(op, named, source_p)
+    if dest.resolve() == source_p.resolve():
+        raise WriteGuardError(f'{op}: refusing to overwrite the input GGUF {source_p}; choose another out=')
+    if dest.suffix.lower() != '.gguf':
+        raise ValueError(f'{op}: out= must be a .gguf file, got {dest}')
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    stats = nw.merge_deltas_gguf(source_p, {tensor_name: torch.from_numpy(delta.astype(np.float32))}, dest)
+    # Independent read-back + byte verification outside the edited range.
+    reader2 = gguf.GGUFReader(str(dest))
+    try:
+        t2 = {x.name: x for x in reader2.tensors}[tensor_name]
+        W_back = nw._decode_gguf_tensor_f32(t2).astype(np.float64)
+    finally:
+        del reader2
+    if not np.array_equal(W_back, W_realised):
+        dest.unlink(missing_ok=True)
+        raise ValueError(f'{op}: read-back of {dest} does not match the encoded tensor; output removed')
+    before_bytes = source_p.read_bytes()
+    after_bytes = dest.read_bytes()
+    untouched = (len(before_bytes) == len(after_bytes)
+                 and before_bytes[:data_offset] == after_bytes[:data_offset]
+                 and before_bytes[data_offset + n_bytes:] == after_bytes[data_offset + n_bytes:])
+    if not untouched:
+        dest.unlink(missing_ok=True)
+        raise ValueError(f'{op}: bytes outside tensor {tensor_name} changed in {dest}; output removed')
+    ctx.written_paths.add(dest.resolve())
+    result.update({'execution_state': 'executed', 'written_to_disk': True,
+                   'output_gguf': str(dest), 'untouched_bytes_identical': True,
+                   'merge_stats': stats[tensor_name]})
+    res['execution_state'] = 'executed'
+    res['result'] = result
+
+
 def _op_project_out_project_in(ctx, op, positional, named, res):
     tensor_name = positional[0] if positional else named.get('tensor')
     if not tensor_name:
@@ -1558,6 +1723,25 @@ def _op_project_out_project_in(ctx, op, positional, named, res):
     if not vec_p.is_absolute():
         vec_p = ROOT / vec_p
     u_vec = load_vector_numpy(vec_p)
+    # Round 47: a GGUF target (step model=<file.gguf> or --model
+    # <file.gguf>) takes the GGUF direction-edit path; the SafeTensors
+    # path below is unchanged.
+    gguf_source = None
+    if named.get('model'):
+        _mp = _model_path(named['model'])
+        if str(named['model']).lower().endswith('.gguf'):
+            gguf_source = _mp
+        elif not _mp.exists():
+            raise FileNotFoundError(f"{op}: model file not found: {named['model']}")
+        elif _mp.resolve() != Path(ctx.target_path).resolve():
+            raise ValueError(f"{op}: step model={named['model']} differs from the run model "
+                             f"{ctx.target_path}; pass it as --model instead")
+    if gguf_source is None and not ctx.is_safetensors and isinstance(ctx.target_path, Path) \
+            and ctx.target_path.suffix.lower() == '.gguf':
+        gguf_source = ctx.target_path if ctx.target_path.is_absolute() else ROOT / ctx.target_path
+    if gguf_source is not None:
+        _gguf_project_direction(ctx, op, named, res, tensor_name, gguf_source, vec_file, u_vec)
+        return
     alpha = float(named.get('alpha', 0.05))
     if op == 'project_out':
         alpha = abs(alpha)
@@ -1613,8 +1797,11 @@ def _op_project_out_project_in(ctx, op, positional, named, res):
         res['execution_state'] = exec_state
         res['result'] = {'tensor': tensor_name, 'execution_state': exec_state, 'shard': shard_to_edit.name, 'column_selection_strategy': 'efficiency_leverage' if use_leverage else 'magnitude', 'mean_leverage_selected': mean_lev_selected, 'overall_mean_leverage': overall_mean_lev, 'modified_parameters': n_modified, 'tensor_total_parameters': int(W.numel()), 'fraction_modified': f'{n_modified / W.numel():.4%}', 'max_delta_norm': actual_delta_norm, 'directional_energy_before': before_energy, 'directional_energy_after': after_energy, 'energy_reduction_pct': f'{(before_energy - after_energy) / max(before_energy, 1e-12):.2%}', 'rank_1_purity': is_pure_rank1, 'empirical_orthogonal_crosstalk': round(empirical_crosstalk, 8), 'crosstalk_warning': None if is_pure_rank1 else 'Row masking (top_rows) breaks pure outer-product structure; non-zero cross-talk introduced.', 'written_to_disk': ctx.allow_write and saved_path is not None, 'target_shard_path': saved_path}
     else:
-        res['execution_state'] = 'unsupported_backend'
-        res['result'] = {'tensor': tensor_name, 'target_format': 'GGUF', 'status': 'unsupported_backend', 'message': 'In-place block requantization for GGUF project_out is not yet implemented; use SafeTensors backend or export GGUF control vector via export_control_vector.'}
+        # Round 47: neither SafeTensors nor GGUF (e.g. a missing model
+        # path): fail loudly naming it instead of reporting ok with an
+        # unsupported_backend result and writing nothing.
+        raise ValueError(f'{op}: model not found or unsupported format: {ctx.target_path} '
+                         '(expected a SafeTensors model or a .gguf file)')
 
 
 def _op_tie_weights(ctx, op, positional, named, res):

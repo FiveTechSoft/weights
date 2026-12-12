@@ -455,6 +455,18 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    6,4·10⁻¹² centrado, trazas idénticas y ‖PΣu‖ = 3,028·10⁻⁵ con la Sigma batch y con la de streaming.
    12 tests nuevos en `tests/test_wsplang_round46_streaming_sigma.py`; el recuento de `tests/test_wsplang*.py`
    queda en 402 en verde y 1 saltado (403 recogidos, 114 subtests).
+   Ronda 47 (2026-12-11): edición de dirección dentro de un GGUF — `project_out`/`project_in` ganan backend
+   GGUF (antes: rechazados en `--check` y `ok`/`unsupported_backend` sin escribir en `--run`), reutilizando
+   `merge_deltas_gguf` (copia byte a byte, solo se reescribe el rango del tensor nombrado en su tipo
+   almacenado; patrón `verify_unchanged` de takanori-ishikawa `direction_edit.py`). Tipos soportados
+   F32/F16/BF16/Q8_0/Q6_K; cualquier otro falla en voz alta nombrándolo. El error realizado se mide por
+   relectura (coseno, ratio de normas, error máximo por entrada, residuo de la componente) y lo no tocado
+   se verifica byte-idéntico. Medido con pesos reales de Qwen2.5-0.5B (`blk.12.ffn_down.weight` 896×4864,
+   dirección = vector singular dominante, α=1): F16 energía direccional 4,90044 → 0,00020 (coseno
+   0,999999); Q8_0 → 0,00682 (coseno 0,99906, error relativo 0,043); Q6_K → 0,03636 (coseno 0,99197, error
+   relativo 0,127, residuo de componente 0,0074). Sonda de perturbación, sin ganancia afirmada. 21 tests
+   nuevos en `tests/test_wsplang_round47_gguf_direction_edit.py`; el recuento de `tests/test_wsplang*.py`
+   queda en 423 en verde y 1 saltado (424 recogidos, 114 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

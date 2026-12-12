@@ -441,8 +441,13 @@ def op_tier(op: str) -> str:
 
 # GGUF-native writers: new file beside a GGUF input through llama.cpp / wsp.py tools, no torch backend
 GGUF_WRITE_OPS = {"quantize", "materialize_candidates"}
+# Round 47: project_out/project_in write on either backend -- SafeTensors
+# shards, or a GGUF copy with only the named tensor's bytes rewritten in
+# its stored type (spec 0.7 §9.12). They still need an explicit model:
+# with no model kind detected, --check rejects them like other writers.
+DUAL_BACKEND_WRITE_OPS = {"project_out", "project_in"}
 CANDIDATE_ARTIFACT_OPS = {"compile_memory", "link_knowledge"}
-WRITE_BACKEND_OPS = IMPLEMENTED_OPS - READ_ONLY_OPS - GGUF_WRITE_OPS
+WRITE_BACKEND_OPS = IMPLEMENTED_OPS - READ_ONLY_OPS - GGUF_WRITE_OPS - DUAL_BACKEND_WRITE_OPS
 
 OP_REGISTRY = {
     op: {"implemented": op in IMPLEMENTED_OPS,
@@ -985,12 +990,30 @@ def check_feasibility(prog, steps, model_arg=None):
             elif m_val.lower().endswith(".safetensors") or _model_path(m_val).is_dir() or _model_path(m_val).resolve() in generated_dirs:
                 step_model_kind = "safetensors"
 
-        if step_model_kind in ("gguf", None, "unknown") and op in WRITE_BACKEND_OPS:
+        if (step_model_kind in ("gguf", None, "unknown") and op in WRITE_BACKEND_OPS) or (
+                step_model_kind in (None, "unknown") and op in DUAL_BACKEND_WRITE_OPS):
             err = (f"op '{op}' requiere backend safetensors+torch; backend detectado='"
                    f"{step_model_kind}'. Para GGUF usar wsp.py (subtract-direction/edit con requant).")
-            if step_model_kind is None:
+            if step_model_kind is None and op in DUAL_BACKEND_WRITE_OPS:
+                err = f"op '{op}' de escritura requiere --model explicito (safetensors o .gguf)."
+            elif step_model_kind is None:
                 err = f"op '{op}' de escritura requiere --model safetensors explicito (no GGUF)."
             errors.append(err)
+        if op in DUAL_BACKEND_WRITE_OPS:
+            # Round 47: the model this op edits is an input artefact of
+            # the step (model=<file.gguf> or --model <file.gguf>), so a
+            # missing one fails --check naming it, suffixed or not --
+            # the generic loop deliberately skips model keys (round 15),
+            # and vector=/u_path= are already covered there + the
+            # round-38 suffix-less table.
+            _mval = named.get("model") or (model_arg if model_arg and str(model_arg).lower().endswith(".gguf") else None)
+            if _mval and not str(_mval).startswith(("hf:", "http://", "https://")):
+                _mp = _model_path(_mval)
+                if _mp.resolve() not in generated_paths and not any(gd in _mp.resolve().parents for gd in generated_dirs) \
+                        and not _mp.exists():
+                    errors.append(f"op '{op}' model does not exist: {_mval}")
+                elif str(_mval).lower().endswith(".gguf") and not _mp.is_file():
+                    errors.append(f"op '{op}' model= must be a GGUF file: {_mval}")
         if op in ("repair_columns", "compose_verified", "compile_parity", "compile_affine_mod"):
             if positional or set(named) != {"spec", "out"}:
                 errors.append(f"{op} requires spec=<JSON> and out=<new directory>")
@@ -1571,8 +1594,8 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "balanced_steer": "project a control vector away from a protected direction; no behavioral certification",
         "world_scope": "resolve relative decoder depth quartile from model config",
         "vessel_cap": "select among measured dose candidates under worst-row KL and norm budgets",
-        "project_out": "low-rank directional subtraction W <- W - alpha * u(u^T W)",
-        "project_in": "low-rank directional reinforcement W <- W + alpha * u(u^T W)",
+        "project_out": "low-rank directional subtraction W <- W - alpha * u(u^T W) (SafeTensors or GGUF copy, realised error measured)",
+        "project_in": "low-rank directional reinforcement W <- W + alpha * u(u^T W) (SafeTensors or GGUF copy, realised error measured)",
         "export_control_vector": "export directional vector to llama.cpp GGUF control vector",
         "audit": "audit tensor energy, norm delta, and semantic alignment",
         "assert_budget": "enforce parameter change boundaries",
