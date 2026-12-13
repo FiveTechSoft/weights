@@ -105,6 +105,7 @@ OPS_ALLOWED = {
     "moe_topk_calibrate",  # Round 52: MoE top-k expansion with token-alpha norm calibration ("Watch Your Norms" Eq. 4 inverted; spec 0.7 §9.17); writes a copied model dir with edited config.json, never model weights.
     "activation_map",  # Round 53: Plato's Key cross-model activation mapping with outlier-direction capping (Latent One; spec 0.7 §9.18); writes a mapping .npz from paired donor/recipient dumps, never model weights.
     "delta_gate",  # Round 54: conditional gating of a low-rank delta, ALTER (spec 0.7 §9.19); writes a gated-delta specification .npz from delta + new/old key dumps, never model weights.
+    "paired_eval",  # Round 55: paired evaluation with same-size random-edit controls (spec 0.7 §9.20); writes a per-text delta .npz for the real edit and each control, never model weights.
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -182,6 +183,9 @@ STEP_ARG_SCHEMAS = {
     "delta_gate": {"required": {"delta", "new", "old", "out"},
                    "allowed": {"delta", "new", "old", "out", "threshold",
                                "temperature"}},
+    "paired_eval": {"required": {"model", "model_after", "target", "retention", "out"},
+                    "allowed": {"model", "model_after", "target", "retention",
+                                "random_controls", "seed", "pass_record", "out"}},
     "ternarize": {"required": {"model", "out"}, "allowed": {
         "model", "out", "rule", "tensors", "iters"}},
     "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
@@ -423,6 +427,7 @@ READ_ONLY_OPS = {
     "moe_topk_calibrate",  # Round 52: writes a copied model dir with edited config.json (top-k + recorded token-alpha calibration), never model weights
     "activation_map",  # Round 53: writes a mapping .npz from paired donor/recipient activation dumps, never model weights
     "delta_gate",  # Round 54: writes a gated-delta specification .npz from delta + new/old key dumps, never model weights
+    "paired_eval",  # Round 55: writes a per-text delta .npz (real edit + same-size random controls) from model dirs + target/retention text files, never model weights
     # Round 50: the spectral read ops never wrote weights; they were only
     # classified with the writers because their GGUF branch was missing
     # (spec 0.7 §9.15). They now read either backend.
@@ -442,7 +447,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "assert_orthogonal_preservation", "project_out", "project_in", "audit",
     "export_control_vector", "spectral_audit", "assert_weyl", "assert_davis_kahan",
     "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize",
-    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas", "retention_gate", "moe_topk_calibrate", "activation_map", "delta_gate",
+    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas", "retention_gate", "moe_topk_calibrate", "activation_map", "delta_gate", "paired_eval",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
 CORE_OPS = {
@@ -1251,6 +1256,9 @@ def check_feasibility(prog, steps, model_arg=None):
             # (suffixed covered by the generic loop); retention= is
             # checked in the explicit block below for both forms.
             "retention_gate": ("target",),
+            # Round 55: paired_eval target= likewise; retention= is
+            # checked in the explicit block below for both forms.
+            "paired_eval": ("target",),
             # Round 53: activation_map donor=/recipient= are always
             # files (paired activation dumps); suffix-less missing
             # values must fail --check too.
@@ -1485,6 +1493,49 @@ def check_feasibility(prog, steps, model_arg=None):
                 r_ref = _model_path(named["retention"]).resolve()
                 if r_ref not in generated_paths and not r_ref.is_file():
                     errors.append(f"artefacto inexistente para op 'retention_gate': {named['retention']} (clausura de evidencia fallida)")
+        if op == "paired_eval":
+            # Round 55: model=/model_after= are local SafeTensors dirs
+            # (never downloaded by the op) and retention= is a file;
+            # model keys are deliberately unchecked by the generic
+            # loop (round 15) and "retention" is not in file_keys, so
+            # they are checked here, with random_controls=/seed=
+            # values. target= is covered by file_keys (suffixed) and
+            # the suffix-less table above. The tensor comparison
+            # itself is not done at --check (headers/existence only).
+            for mkey in ("model", "model_after"):
+                mval = named.get(mkey)
+                if not mval:
+                    continue
+                if str(mval).startswith("hf:"):
+                    errors.append(
+                        f"op 'paired_eval' {mkey}= must be a local SafeTensors "
+                        f"directory, not an hf: reference: {mval}")
+                    continue
+                m_ref = _model_path(mval)
+                if m_ref.resolve() not in generated_dirs and (not m_ref.exists() or not m_ref.is_dir()):
+                    errors.append(f"op 'paired_eval' requires an existing SafeTensors model directory: {m_ref}")
+                elif not (m_ref / "config.json").is_file():
+                    errors.append(f"op 'paired_eval' model directory has no config.json: {m_ref}")
+            if named.get("retention"):
+                r_ref = _model_path(named["retention"]).resolve()
+                if r_ref not in generated_paths and not r_ref.is_file():
+                    errors.append(f"artefacto inexistente para op 'paired_eval': {named['retention']} (clausura de evidencia fallida)")
+            if named.get("random_controls") is not None:
+                try:
+                    _nc = int(str(named["random_controls"]), 10)
+                    if _nc < 1:
+                        raise ValueError
+                except ValueError:
+                    errors.append(
+                        f"op 'paired_eval': random_controls must be a "
+                        f"positive integer, got {named['random_controls']!r}")
+            if named.get("seed") is not None:
+                try:
+                    int(str(named["seed"]), 10)
+                except ValueError:
+                    errors.append(
+                        f"op 'paired_eval': seed must be an integer, "
+                        f"got {named['seed']!r}")
         if op == "moe_topk_calibrate":
             # Round 52: model= is a local SafeTensors dir whose
             # config.json carries the MoE fields; model keys are
@@ -1982,6 +2033,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "moe_topk_calibrate": "MoE top-k expansion with token-alpha norm calibration recorded in config.json (spec 0.7 §9.17)",
         "activation_map": "Plato's Key cross-model activation mapping with outlier-direction capping from paired dumps (spec 0.7 §9.18)",
         "delta_gate": "conditional gating of a low-rank delta (ALTER): gate fitted from new/old key dumps, gated-delta specification artifact (spec 0.7 §9.19)",
+        "paired_eval": "paired evaluation with same-size random-edit controls: target vs retention surprisal deltas against the control distribution (spec 0.7 §9.20)",
     }
 
     step_cmds = []

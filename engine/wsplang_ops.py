@@ -3261,17 +3261,17 @@ def _op_generate_probe(ctx, op, positional, named, res):
 
 
 def _load_gate_texts(path, what):
-    """Load a retention_gate text set: one text per line, blank lines
-    ignored. A missing or empty file fails naming it."""
+    """Load a retention_gate/paired_eval text set: one text per line,
+    blank lines ignored. A missing or empty file fails naming it."""
     p = Path(path)
     if not p.is_absolute():
         p = ROOT / p
     if not p.is_file():
-        raise ValueError(f'{what} file not found for retention_gate: {path}')
+        raise ValueError(f'{what} file not found: {path}')
     texts = [line.strip() for line in p.read_text(encoding='utf-8').splitlines()]
     texts = [t for t in texts if t]
     if not texts:
-        raise ValueError(f'retention_gate: {what} file has no texts (one per line): {path}')
+        raise ValueError(f'{what} file has no texts (one per line): {path}')
     return texts
 
 
@@ -3479,6 +3479,240 @@ def _op_retention_gate(ctx, op, positional, named, res):
         res['status'] = 'guard_failed'
         res['error'] = 'retention_gate failed: ' + '; '.join(failures)
         ctx.guard_stop = f"retention_gate failed ({'; '.join(failures)})"
+
+
+def _op_paired_eval(ctx, op, positional, named, res):
+    # Round 55 (2026-12-13): paired evaluation with same-size
+    # random-edit controls, candidate 3 of the 2026-12-12 research
+    # ("Can Weight-Space Programming Misalign LLMs?",
+    # arXiv:2612.15908: twelve weight-space searches install the
+    # target behaviour, none is free where the target is absent,
+    # and 1 of 36 same-size random controls produced the effect, on
+    # a single prompt). retention_gate (round 51) already measures
+    # the paired half — target vs retention surprisal deltas
+    # before/after — but with no control distribution a delta
+    # cannot be told apart from what any same-size random
+    # perturbation would have done (demonstrated in
+    # round55/demo55_gap.py: paired_eval was rejected as not
+    # allowed). This op detects the tensors that differ between
+    # model= and model_after= (engine/paired_eval.py, exact
+    # SafeTensors comparison), builds random_controls=N Gaussian
+    # deltas on exactly those tensors, each rescaled to the real
+    # delta's Frobenius norm on that tensor, applies them to the
+    # base model in memory one at a time (restoring the originals
+    # after each; nothing is written to either model dir), and
+    # measures per-text mean surprisal (round 44 machinery, T=1.0)
+    # of target= and retention= under the original, the edited and
+    # each control model. Reported per set: real mean delta,
+    # fraction of texts improved, worst delta, and where the real
+    # mean sits against the control means (percentile, z-score) —
+    # target for the intended effect, retention for the declared
+    # side-effect cost. seed= (default 0) makes controls
+    # reproducible. With pass_record= the call consumes one read
+    # per text per model evaluated — (2 + N) x (target + retention)
+    # texts, unlike retention_gate's before/after pair counted as
+    # one item, because each control is a separate model reading
+    # the sealed set — checked before any model loads and consumed
+    # only after the artifact is written, never on a dry run.
+    # Models are local SafeTensors dirs loaded in sequence, never
+    # downloaded (hf: rejected); identical tensor sets with no
+    # changed tensor fail loudly (a zero edit has no same-size
+    # control); the op never touches model weights on disk
+    # (READ_ONLY_OPS). CPU cost: 2 + N model evaluations of the
+    # text pool plus one exact tensor comparison of the two dirs.
+    from engine import paired_eval as peval
+
+    model_dir = named.get('model')
+    if not model_dir:
+        raise ValueError('paired_eval requires model=<directory>')
+    model_after_dir = named.get('model_after')
+    if not model_after_dir:
+        raise ValueError('paired_eval requires model_after=<directory> (the edited candidate)')
+    if not named.get('target'):
+        raise ValueError('paired_eval requires target=<file> (one text per line)')
+    if not named.get('retention'):
+        raise ValueError('paired_eval requires retention=<file> (one text per line)')
+    try:
+        n_controls = int(str(named.get('random_controls', 8)), 10)
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"paired_eval: random_controls must be a positive integer, got {named.get('random_controls')!r}")
+    if n_controls < 1:
+        raise ValueError(f'paired_eval: random_controls must be >= 1, got {n_controls}')
+    try:
+        seed = int(str(named.get('seed', 0)), 10)
+    except (TypeError, ValueError):
+        raise ValueError(f"paired_eval: seed must be an integer, got {named.get('seed')!r}")
+    target_texts = _load_gate_texts(named['target'], 'Target')
+    retention_texts = _load_gate_texts(named['retention'], 'Retention')
+    n_texts = len(target_texts) + len(retention_texts)
+    n_reads = (2 + n_controls) * n_texts
+    pass_record_file = named.get('pass_record')
+    record = None
+    if pass_record_file is not None:
+        record = _load_pass_record(pass_record_file)
+        _check_pass_budget(record, 'read', count=n_reads)
+    out_file = named.get('out', 'data/paired_eval.npz')
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    if ctx.dry_run:
+        # Dry run reads the two text files (counts) and the ledger
+        # only: no tokenizer, no tensor comparison, no model load,
+        # nothing written, no budget consumed.
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'rule': 'Paired evaluation with random-edit controls (spec 0.7 §9.20)',
+                         'execution_state': 'simulated',
+                         'n_target': len(target_texts), 'n_retention': len(retention_texts),
+                         'random_controls': n_controls, 'seed': seed,
+                         'n_reads': n_reads,
+                         'model': str(model_dir), 'model_after': str(model_after_dir),
+                         'written_to_disk': False, **_pass_result_fields(record)}
+        return
+    model_paths = {}
+    for mkey, mval in (('model', model_dir), ('model_after', model_after_dir)):
+        if str(mval).startswith('hf:'):
+            raise ValueError(
+                f'paired_eval {mkey}= must be a local SafeTensors directory, '
+                f'not an hf: reference (download the model first): {mval}')
+        mp = Path(mval)
+        if not mp.is_absolute():
+            mp = ROOT / mp
+        if not mp.is_dir():
+            raise ValueError(f'paired_eval: {mkey} directory not found: {mval}')
+        if not (mp / 'config.json').is_file():
+            raise ValueError(f'paired_eval: {mkey} directory has no config.json: {mval}')
+        model_paths[mkey] = mp
+    changed = peval.changed_tensors(model_paths['model'], model_paths['model_after'])
+    if not changed:
+        raise ValueError(
+            'paired_eval: model and model_after have identical tensors; '
+            'a zero edit has no same-size random control to compare against')
+    from transformers import AutoTokenizer
+
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(str(model_paths['model']))
+    except Exception as exc:
+        raise ValueError(
+            f'paired_eval: could not load tokenizer from {model_dir}: {exc}') from exc
+    sets = {}
+    for name, texts, fname in (('target', target_texts, named['target']),
+                               ('retention', retention_texts, named['retention'])):
+        ids_list = []
+        for i, text in enumerate(texts):
+            ids = np.asarray(tokenizer.encode(text, add_special_tokens=False), dtype=np.int64)
+            if ids.shape[0] < 2:
+                raise ValueError(
+                    f'paired_eval: {name} text {i + 1} in {fname} tokenizes to '
+                    f'{ids.shape[0]} token(s); need at least 2 (one predicted position): {text!r}')
+            ids_list.append(ids)
+        sets[name] = ids_list
+
+    def _set_means(model):
+        means = {}
+        vocab = int(model.config.vocab_size)
+        for name, ids_list in sets.items():
+            vals = []
+            for ids in ids_list:
+                if int(ids.min()) < 0 or int(ids.max()) >= vocab:
+                    raise ValueError(
+                        f'paired_eval: {name} token ids out of range [0, {vocab}): '
+                        f'min {int(ids.min())}, max {int(ids.max())}')
+                with torch.no_grad():
+                    logits = model(input_ids=torch.as_tensor(ids, dtype=torch.long).unsqueeze(0)).logits[0]
+                s = _surprisal_from_logits(logits, ids, 1.0)
+                vals.append(float(np.nanmean(s)))
+            means[name] = np.asarray(vals, dtype=np.float64)
+        return means
+
+    model = _load_surprisal_model(model_dir)
+    base_means = _set_means(model)
+    # Controls perturb the base model in memory on exactly the
+    # changed tensors, restoring the originals after each control.
+    params = dict(model.named_parameters())
+    params.update(dict(model.named_buffers()))
+    originals = {}
+    for entry in changed:
+        if entry['name'] not in params:
+            raise ValueError(
+                f"paired_eval: changed tensor {entry['name']!r} is not a "
+                'parameter or buffer of the loaded model; cannot apply '
+                'a same-size control to it')
+        originals[entry['name']] = params[entry['name']].detach().clone()
+    control_means = {'target': [], 'retention': []}
+    for c in range(n_controls):
+        generator = torch.Generator().manual_seed(seed + c)
+        with torch.no_grad():
+            for entry in changed:
+                param = params[entry['name']]
+                delta = peval.random_delta(entry['shape'], entry['delta_norm'], generator)
+                param.copy_(originals[entry['name']] + delta.to(param.dtype))
+        means = _set_means(model)
+        for name in control_means:
+            control_means[name].append(means[name])
+        with torch.no_grad():
+            for entry in changed:
+                params[entry['name']].copy_(originals[entry['name']])
+    del model, params, originals
+    model_after = _load_surprisal_model(model_after_dir)
+    after_means = _set_means(model_after)
+    del model_after
+    stats = {}
+    arrays = {}
+    for name in ('target', 'retention'):
+        real_deltas = after_means[name] - base_means[name]
+        control_deltas = np.asarray(control_means[name], dtype=np.float64) - base_means[name]
+        stats[name] = peval.paired_stats(real_deltas, control_deltas)
+        arrays[name] = (real_deltas, control_deltas)
+    result = {'rule': 'Paired evaluation with random-edit controls (spec 0.7 §9.20)',
+              'execution_state': 'artifact_exported',
+              'n_target': len(target_texts), 'n_retention': len(retention_texts),
+              'random_controls': n_controls, 'seed': seed, 'n_reads': n_reads,
+              'n_changed_tensors': len(changed),
+              'changed_tensors': [e['name'] for e in changed],
+              'total_delta_norm': float(np.sqrt(sum(e['delta_norm'] ** 2 for e in changed))),
+              'model': str(model_dir), 'model_after': str(model_after_dir),
+              'paired_file': str(out_p), 'written_to_disk': True}
+    for name in ('target', 'retention'):
+        st = stats[name]
+        result[f'{name}_mean_delta'] = st['mean_delta']
+        result[f'{name}_fraction_improved'] = st['fraction_improved']
+        result[f'{name}_worst_delta'] = st['worst_delta']
+        result[f'{name}_control_mean'] = st['control_mean']
+        result[f'{name}_control_std'] = st['control_std']
+        result[f'{name}_control_fraction_improved'] = st['control_fraction_improved']
+        result[f'{name}_percentile'] = st['percentile']
+        result[f'{name}_z_score'] = st['z_score']
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out_p, target_deltas=arrays['target'][0],
+        retention_deltas=arrays['retention'][0],
+        target_control_deltas=arrays['target'][1],
+        retention_control_deltas=arrays['retention'][1],
+        target_mean_surprisal=base_means['target'],
+        retention_mean_surprisal=base_means['retention'],
+        target_mean_surprisal_after=after_means['target'],
+        retention_mean_surprisal_after=after_means['retention'],
+        changed_tensor_names=np.array([e['name'] for e in changed]),
+        changed_delta_norms=np.array([e['delta_norm'] for e in changed], dtype=np.float64),
+        changed_base_norms=np.array([e['base_norm'] for e in changed], dtype=np.float64),
+        random_controls=np.int64(n_controls), seed=np.int64(seed),
+        n_target=np.int64(len(target_texts)),
+        n_retention=np.int64(len(retention_texts)),
+        target_mean_delta=np.float64(stats['target']['mean_delta']),
+        retention_mean_delta=np.float64(stats['retention']['mean_delta']),
+        target_percentile=np.float64(stats['target']['percentile']),
+        retention_percentile=np.float64(stats['retention']['percentile']),
+        target_z_score=np.float64(stats['target']['z_score']),
+        retention_z_score=np.float64(stats['retention']['z_score']),
+        model=np.array(str(model_dir)), model_after=np.array(str(model_after_dir)))
+    if record is not None:
+        record['read'] += n_reads
+        _save_pass_record(pass_record_file, record)
+        result.update(_pass_result_fields(record))
+    res['execution_state'] = 'artifact_exported'
+    res['result'] = result
 
 
 def _op_moe_topk_calibrate(ctx, op, positional, named, res):
@@ -5358,6 +5592,7 @@ OP_HANDLERS = {
     'moe_topk_calibrate': _op_moe_topk_calibrate,
     'activation_map': _op_activation_map,
     'delta_gate': _op_delta_gate,
+    'paired_eval': _op_paired_eval,
     'nullspace_project': _op_nullspace_project,
     'compose_deltas': _op_compose_deltas,
     'vicreg_preserve': _op_vicreg_preserve,

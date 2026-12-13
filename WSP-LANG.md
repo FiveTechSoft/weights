@@ -600,6 +600,27 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    aplicación por entrada en el motor de servicio. 12 tests nuevos en
    `tests/test_wsplang_round54_delta_gate.py`; el recuento de
    `tests/test_wsplang*.py` queda en 522 en verde y 1 saltado (523 recogidos, 120 subtests).
+   Ronda 55 (2026-12-13): evaluación pareada con control aleatorio del mismo tamaño —
+   candidato 3 de la búsqueda del 2026-12-12 («Can Weight-Space Programming Misalign
+   LLMs?», arXiv:2612.15908: ninguna edición fue gratuita donde el objetivo estaba
+   ausente y 1 de 36 controles aleatorios produjo el efecto, en un solo prompt; cifras
+   suyas, no afirmadas). `retention_gate` medía la mitad pareada sin distribución de
+   control. Op nuevo `paired_eval` (experimental, `READ_ONLY_OPS`): detecta los tensores
+   que difieren entre `model=` y `model_after=` por comparación exacta SafeTensors,
+   construye `random_controls=N` deltas gaussianos sobre exactamente esos tensores con
+   la norma de Frobenius del delta real en cada uno (`seed=` reproducible), los aplica
+   al modelo base en memoria restaurando originales, y reporta por conjunto target/
+   retention el delta medio real, fracción mejorada, peor delta y dónde cae la media
+   real frente a las medias de control (percentil, $z$); ledger $(2+N)$ lecturas por
+   texto. Matemáticas en `engine/paired_eval.py`. Medido (Qwen2.5-0.5B frente a su
+   copia perturbada, un tensor cambiado de 290, $\|\Delta W\|_F=1{,}9375$, pool
+   4+8, 8 controles): target −0,0016 nats frente a controles −0,0008 ± 0,0036,
+   percentil 0,375 — indistinguible de un control aleatorio; retention −0,0003 frente
+   a controles −0,0053 ± 0,0019, percentil 1,0, $z=+2{,}61$ — la edición real sale
+   peor que los 8 controles, así que un delta medio casi cero no era gratis. Sin
+   ganancia afirmada. 13 tests nuevos en
+   `tests/test_wsplang_round55_paired_eval.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 535 en verde y 1 saltado (536 recogidos, 121 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
