@@ -644,6 +644,24 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    regla. 13 tests nuevos en `tests/test_wsplang_round56_gated_delta_eval.py`; el
    recuento de `tests/test_wsplang*.py` queda en 548 en verde y 1 saltado (549
    recogidos, 122 subtests).
+   Ronda 57 (2026-12-13): tres brazos con un delta real, sin op nuevo —
+   construcción direccional de rango 1 (`engine/directional_delta.py`,
+   $\Delta W = \text{dosis} \cdot v k^\top/(k \cdot k)$ sobre el `down_proj` de
+   capa 12, sin gradiente) con regla de dosis declarada sobre textos de ajuste:
+   las dosis positivas empeoran el target en ambas construcciones (contraste de
+   salidas y unembedding de respuestas); califica unembedding a dosis −1
+   (ajuste target −0,0203, retention −0,0072, $\|\Delta W\|_F=0{,}1823$). Medido
+   (puerta como en la 56, evaluación disjunta 20+20, 8 controles): target sin
+   puerta −0,0205 nats frente a controles −0,0001 ± 0,0046 (percentil 0,0,
+   $z=-4{,}41$) — el delta es real — y con puerta −0,0266 ($z=-5{,}72$);
+   retention sin puerta −0,0013 (ya mejora, no hay olvido que recortar), con
+   puerta +0,0025 frente a controles −0,0015 ± 0,0020 (percentil 1,0): la regla
+   pre-registrada no se cumple y **no se afirma reducción del olvido**. La puerta
+   concentra el efecto en el target; la afirmación de preservación necesita un
+   delta con coste lateral real. 7 tests nuevos en
+   `tests/test_wsplang_round57_directional_delta.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 555 en verde y 1 saltado (556 recogidos,
+   122 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
