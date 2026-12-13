@@ -104,6 +104,7 @@ OPS_ALLOWED = {
     "retention_gate",  # Round 51: retention gate for an edit candidate — target vs retention text sets before/after, loud pass/fail verdict that stops the program (spec 0.7 §9.16); writes a .npz with per-text deltas, never model weights.
     "moe_topk_calibrate",  # Round 52: MoE top-k expansion with token-alpha norm calibration ("Watch Your Norms" Eq. 4 inverted; spec 0.7 §9.17); writes a copied model dir with edited config.json, never model weights.
     "activation_map",  # Round 53: Plato's Key cross-model activation mapping with outlier-direction capping (Latent One; spec 0.7 §9.18); writes a mapping .npz from paired donor/recipient dumps, never model weights.
+    "delta_gate",  # Round 54: conditional gating of a low-rank delta, ALTER (spec 0.7 §9.19); writes a gated-delta specification .npz from delta + new/old key dumps, never model weights.
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -178,6 +179,9 @@ STEP_ARG_SCHEMAS = {
     "activation_map": {"required": {"donor", "recipient", "out"},
                        "allowed": {"donor", "recipient", "out", "basis_dim",
                                    "cap_multiple"}},
+    "delta_gate": {"required": {"delta", "new", "old", "out"},
+                   "allowed": {"delta", "new", "old", "out", "threshold",
+                               "temperature"}},
     "ternarize": {"required": {"model", "out"}, "allowed": {
         "model", "out", "rule", "tensors", "iters"}},
     "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
@@ -418,6 +422,7 @@ READ_ONLY_OPS = {
     "retention_gate",  # Round 51: writes a per-text delta .npz from model dirs + target/retention text files, never model weights
     "moe_topk_calibrate",  # Round 52: writes a copied model dir with edited config.json (top-k + recorded token-alpha calibration), never model weights
     "activation_map",  # Round 53: writes a mapping .npz from paired donor/recipient activation dumps, never model weights
+    "delta_gate",  # Round 54: writes a gated-delta specification .npz from delta + new/old key dumps, never model weights
     # Round 50: the spectral read ops never wrote weights; they were only
     # classified with the writers because their GGUF branch was missing
     # (spec 0.7 §9.15). They now read either backend.
@@ -437,7 +442,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "assert_orthogonal_preservation", "project_out", "project_in", "audit",
     "export_control_vector", "spectral_audit", "assert_weyl", "assert_davis_kahan",
     "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize",
-    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas", "retention_gate", "moe_topk_calibrate", "activation_map",
+    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas", "retention_gate", "moe_topk_calibrate", "activation_map", "delta_gate",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
 CORE_OPS = {
@@ -1003,6 +1008,9 @@ def check_feasibility(prog, steps, model_arg=None):
         # Round 53: activation_map donor=/recipient= (paired
         # activation dumps .npy/.npz); no other op reads these keys.
         "donor", "recipient",
+        # Round 54: delta_gate new=/old= (new-task / old-task key
+        # dumps .npy/.npz); delta= was already here (rounds 21/35).
+        "new", "old",
     )
     file_suffixes = (
         ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",
@@ -1247,6 +1255,9 @@ def check_feasibility(prog, steps, model_arg=None):
             # files (paired activation dumps); suffix-less missing
             # values must fail --check too.
             "activation_map": ("donor", "recipient"),
+            # Round 54: delta_gate delta=/new=/old= are always files;
+            # suffix-less missing values must fail --check too.
+            "delta_gate": ("delta", "new", "old"),
             # Round 48: nullspace_project delta=/keys=/covariance= are
             # always files; a suffix-less missing value must fail
             # --check too.
@@ -1578,6 +1589,81 @@ def check_feasibility(prog, steps, model_arg=None):
                         f"op 'activation_map': basis_dim must be an "
                         f"integer in [1, {min(_ds[1], _rs[1])}] for "
                         f"dims {_ds[1]}x{_rs[1]}, got {_basis_val!r}")
+        if op == "delta_gate":
+            # Round 54: delta=/new=/old= existence is covered by
+            # file_keys (suffixed) and the suffix-less table above;
+            # here argument values and, when the files exist, their
+            # headers (dimension agreement with the delta, minimum
+            # rows per class) are checked so bad threshold/temperature
+            # or mismatched dumps fail --check like --run does.
+            # Headers only, no data rows.
+            _thr = named.get("threshold")
+            if _thr is not None:
+                try:
+                    _thr_val = float(str(_thr))
+                    if _thr_val in (float("inf"), float("-inf")) or \
+                            _thr_val != _thr_val:
+                        raise ValueError
+                except ValueError:
+                    errors.append(
+                        f"op 'delta_gate': threshold must be a finite "
+                        f"number, got {_thr!r}")
+            _temp = named.get("temperature")
+            if _temp is not None:
+                try:
+                    _temp_val = float(str(_temp))
+                    if not (_temp_val > 0) or \
+                            _temp_val in (float("inf"),):
+                        raise ValueError
+                except ValueError:
+                    errors.append(
+                        f"op 'delta_gate': temperature must be a "
+                        f"positive finite number, got {_temp!r}")
+            _shapes = {}
+            for _key, _what, _arr_key in (("delta", "Delta", "delta"),
+                                          ("new", "New", None),
+                                          ("old", "Old", None)):
+                _val = named.get(_key)
+                if not _val or str(_val).startswith(
+                        ("hf:", "http://", "https://")):
+                    continue
+                _p = _model_path(_val).resolve()
+                if _p in generated_paths or not _p.is_file():
+                    continue
+                try:
+                    from engine import delta_gate as _dgate
+                    _shapes[_key] = _dgate.read_header(
+                        _val, _what, key=_arr_key)
+                except Exception as exc:
+                    errors.append(f"op 'delta_gate': {exc}")
+            if "delta" in _shapes:
+                _ds = _shapes["delta"]
+                if len(_ds) != 2 or _ds[0] < 1 or _ds[1] < 1:
+                    errors.append(
+                        f"op 'delta_gate': delta must be a non-empty "
+                        f"2-D array (d_out, d_in), got shape {_ds}")
+                else:
+                    for _key in ("new", "old"):
+                        if _key not in _shapes:
+                            continue
+                        _shape = _shapes[_key]
+                        if len(_shape) != 2 or _shape[0] < 1 \
+                                or _shape[1] < 1:
+                            errors.append(
+                                f"op 'delta_gate': {_key} keys must be "
+                                f"a non-empty 2-D array (n_samples, "
+                                f"d_in), got shape {_shape}")
+                        elif _shape[1] != _ds[1]:
+                            errors.append(
+                                f"op 'delta_gate': {_key} keys must be "
+                                f"(n_samples, {_ds[1]}) to match the "
+                                f"delta input dim, got shape {_shape}")
+                        elif _shape[0] < 10:
+                            errors.append(
+                                f"op 'delta_gate': need at least 10 "
+                                f"{_key} rows for a deterministic "
+                                f"held-out split (every fifth row), "
+                                f"got {_shape[0]}")
         if op == "materialize_candidates":
             for key in ("candidates", "patch", "base_gguf"):
                 val = named.get(key)
@@ -1895,6 +1981,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "retention_gate": "retention gate for an edit candidate: target vs retention surprisal deltas before/after, loud verdict (spec 0.7 §9.16)",
         "moe_topk_calibrate": "MoE top-k expansion with token-alpha norm calibration recorded in config.json (spec 0.7 §9.17)",
         "activation_map": "Plato's Key cross-model activation mapping with outlier-direction capping from paired dumps (spec 0.7 §9.18)",
+        "delta_gate": "conditional gating of a low-rank delta (ALTER): gate fitted from new/old key dumps, gated-delta specification artifact (spec 0.7 §9.19)",
     }
 
     step_cmds = []

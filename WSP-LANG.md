@@ -580,6 +580,26 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    lenguaje y validación entre dos modelos reales. 12 tests nuevos en
    `tests/test_wsplang_round53_activation_map.py`; el recuento de
    `tests/test_wsplang*.py` queda en 510 en verde y 1 saltado (511 recogidos, 119 subtests).
+   Ronda 54 (2026-12-13): puerta condicional de un delta de bajo rango (ALTER, Learn
+   Then Edit, arXiv:2612.16706) — candidato 2 de la búsqueda del 2026-12-12. Su programa
+   sin gradientes mantiene el delta trasplantado activo en la tarea nueva y lo suprime en
+   la antigua, recortando el olvido 88–94 % en su protocolo (cifras suyas, no afirmadas).
+   Había preservación geométrica (ronda 48), composición (49) y medición de retención
+   (51), pero nada condicional: sin puerta, una escritura de rango 1 perturba las claves
+   antiguas al 0,908× de su efecto en las nuevas. Op nuevo `delta_gate` (experimental,
+   `READ_ONLY_OPS`): `delta=` en la convención de `compose_deltas`, dumps `new=`/`old=`
+   de claves, dirección de puerta = diferencia de medianas de clase normalizada,
+   $g(x)=\sigma((w\cdot x-\text{threshold})/\text{temperature})$, held-out cada quinta
+   fila con AUC, precisión, perturbación sin/con puerta por clase y barrido de umbral;
+   artefacto `.npz` con `gate_direction` primero y el delta dentro: la especificación
+   completa del delta con puerta. Matemáticas en `engine/delta_gate.py`. Medido:
+   sintético de dos tareas (300+300 claves), AUC held-out 0,9733, efecto retenido en lo
+   nuevo 0,9268 y residual en lo antiguo 0,0551; ilustración real (estados ocultos capa
+   12 de Qwen2.5-0.5B, 40 prompts de capitales frente a 40 frases ordinarias): AUC
+   1,0000, retenido 0,9816, residual 0,0296. Sin reducción del olvido afirmada: falta la
+   aplicación por entrada en el motor de servicio. 12 tests nuevos en
+   `tests/test_wsplang_round54_delta_gate.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 522 en verde y 1 saltado (523 recogidos, 120 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

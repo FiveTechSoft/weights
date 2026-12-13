@@ -3790,6 +3790,191 @@ def _op_activation_map(ctx, op, positional, named, res):
         'weights_modified': False}
 
 
+def _op_delta_gate(ctx, op, positional, named, res):
+    # Round 54 (2026-12-13): conditional gating of a low-rank delta
+    # (ALTER / Learn Then Edit, Li et al. arXiv:2612.16706, candidate
+    # 2 of the 2026-12-12 research). Their gradient-free program keeps
+    # a transplanted LoRA delta active on new-task inputs and
+    # suppresses it on old-task inputs, cutting forgetting 88-94% in
+    # their continual VLA protocol. WSP-Lang had geometric
+    # preservation (nullspace_project, round 48), composition
+    # (compose_deltas, 49) and retention measurement
+    # (retention_gate, 51), but nothing conditional: a delta applied
+    # to every input or to none (demonstrated in
+    # round54/demo54_gap.py: the op was rejected as not allowed, and
+    # an unconditional rank-1 write perturbs old-task keys at 0.908x
+    # its new-task effect). Scope is honest: no serving engine here
+    # applies per-input gating at inference, so this op is the gate
+    # maths over key/activation dump files (engine/delta_gate.py,
+    # tested library code) plus the gated-delta specification
+    # artifact a future engine would consume, never weights
+    # (READ_ONLY_OPS). delta= is (d_out, d_in) in the compose_deltas/
+    # nullspace_project file convention ('delta' key preferred);
+    # new=/old= are (n, d_in) key dumps for the task the delta serves
+    # and the task it must not disturb. Gate direction is the
+    # normalised class-median difference (median, the round-53
+    # lesson), score s(x) = w.x, soft gate sigmoid((s-threshold)/
+    # temperature); threshold= defaults to the class-median-score
+    # midpoint, temperature= to a quarter of the pooled fit-score
+    # std, both recorded. Held-out rows are every fifth row per
+    # class; separation (AUC, accuracy) and preservation (mean
+    # ||dW x|| ungated vs gated per class, threshold sweep) are
+    # measured there. out= .npz first key is `gate_direction`, then
+    # threshold/temperature, the delta itself and the figures, so
+    # the artifact is the complete gated-delta specification.
+    # Missing files fail --check (suffixed and suffix-less) and
+    # --run naming them; dimension mismatch, non-finite data,
+    # degenerate (coinciding-median) gate data and bad
+    # threshold/temperature fail loudly; dry run reads headers only.
+    # No forgetting-reduction claim beyond measured synthetic
+    # figures: engine-side per-input application is still missing.
+    from engine import delta_gate as dgate
+    delta_file = named.get('delta')
+    new_file = named.get('new')
+    old_file = named.get('old')
+    if not delta_file:
+        raise ValueError('delta_gate requires delta=<file>')
+    if not new_file:
+        raise ValueError('delta_gate requires new=<file>')
+    if not old_file:
+        raise ValueError('delta_gate requires old=<file>')
+    if not named.get('out'):
+        raise ValueError('delta_gate requires out=<file>')
+    threshold = None
+    if named.get('threshold') is not None:
+        try:
+            threshold = float(str(named['threshold']))
+        except ValueError:
+            raise ValueError(
+                f"delta_gate: threshold must be a finite number, "
+                f"got {named.get('threshold')!r}")
+        if not np.isfinite(threshold):
+            raise ValueError(
+                f"delta_gate: threshold must be a finite number, "
+                f"got {named.get('threshold')!r}")
+    temperature = None
+    if named.get('temperature') is not None:
+        try:
+            temperature = float(str(named['temperature']))
+        except ValueError:
+            raise ValueError(
+                f"delta_gate: temperature must be a positive finite "
+                f"number, got {named.get('temperature')!r}")
+        if not np.isfinite(temperature) or temperature <= 0:
+            raise ValueError(
+                f"delta_gate: temperature must be a positive finite "
+                f"number, got {named.get('temperature')!r}")
+    out_file = named['out']
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    if ctx.dry_run:
+        # Headers only: shapes and dimension agreement are checked,
+        # no data rows are read and nothing is written.
+        shapes = {}
+        for what, fname, key in (('Delta', delta_file, 'delta'),
+                                 ('New', new_file, None),
+                                 ('Old', old_file, None)):
+            shapes[what] = dgate.read_header(fname, what, key=key)
+        dshape = shapes['Delta']
+        if len(dshape) != 2 or dshape[0] < 1 or dshape[1] < 1:
+            raise ValueError(
+                f'delta_gate: delta must be a non-empty 2-D array '
+                f'(d_out, d_in), got shape {dshape}')
+        for what in ('New', 'Old'):
+            shape = shapes[what]
+            if len(shape) != 2 or shape[0] < 1 or shape[1] < 1:
+                raise ValueError(
+                    f'delta_gate: {what.lower()} keys must be a '
+                    f'non-empty 2-D array (n_samples, d_in), got '
+                    f'shape {shape}')
+            if shape[1] != dshape[1]:
+                raise ValueError(
+                    f'delta_gate: {what.lower()} keys must be '
+                    f'(n_samples, {dshape[1]}) to match the delta '
+                    f'input dim, got shape {shape}')
+            if shape[0] < dgate.MIN_ROWS_PER_CLASS:
+                raise ValueError(
+                    f'delta_gate: need at least '
+                    f'{dgate.MIN_ROWS_PER_CLASS} {what.lower()} rows '
+                    f'for a deterministic held-out split (every fifth '
+                    f'row), got {shape[0]}')
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {
+            'rule': 'Conditional gating of a low-rank delta '
+                    '(spec 0.7 §9.19)',
+            'execution_state': 'simulated',
+            'delta': str(delta_file), 'new': str(new_file),
+            'old': str(old_file),
+            'd_out': int(dshape[0]), 'd_in': int(dshape[1]),
+            'n_new': int(shapes['New'][0]),
+            'n_old': int(shapes['Old'][0]),
+            'threshold': threshold, 'temperature': temperature,
+            'gate_file': str(out_p), 'written_to_disk': False}
+        return
+    dW = dgate.load_matrix(delta_file, 'Delta', key='delta')
+    new_keys = dgate.load_matrix(new_file, 'New')
+    old_keys = dgate.load_matrix(old_file, 'Old')
+    fit = dgate.fit_delta_gate(dW, new_keys, old_keys,
+                               threshold=threshold,
+                               temperature=temperature)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out_p,
+        gate_direction=fit['gate_direction'],
+        threshold=np.float64(fit['threshold']),
+        temperature=np.float64(fit['temperature']),
+        delta=dW,
+        delta_source=np.array(str(delta_file)),
+        class_separation=np.float64(fit['class_separation']),
+        n_new=np.int64(fit['n_new']), n_old=np.int64(fit['n_old']),
+        n_new_heldout=np.int64(fit['n_new_heldout']),
+        n_old_heldout=np.int64(fit['n_old_heldout']),
+        heldout_auc=np.float64(fit['heldout_auc']),
+        heldout_accuracy=np.float64(fit['heldout_accuracy']),
+        gate_mean_new_heldout=np.float64(fit['gate_mean_new_heldout']),
+        gate_mean_old_heldout=np.float64(fit['gate_mean_old_heldout']),
+        perturbation_new_ungated=np.float64(
+            fit['perturbation_new_ungated']),
+        perturbation_new_gated=np.float64(fit['perturbation_new_gated']),
+        perturbation_old_ungated=np.float64(
+            fit['perturbation_old_ungated']),
+        perturbation_old_gated=np.float64(fit['perturbation_old_gated']),
+        retained_new_ratio=np.float64(fit['retained_new_ratio']),
+        residual_old_ratio=np.float64(fit['residual_old_ratio']),
+        sweep_thresholds=fit['sweep_thresholds'],
+        sweep_retained_new_ratio=fit['sweep_retained_new_ratio'],
+        sweep_residual_old_ratio=fit['sweep_residual_old_ratio'])
+    res['status'] = 'ok'
+    res['execution_state'] = 'artifact_exported'
+    res['result'] = {
+        'rule': 'Conditional gating of a low-rank delta '
+                '(spec 0.7 §9.19)',
+        'execution_state': 'artifact_exported',
+        'delta': str(delta_file), 'new': str(new_file),
+        'old': str(old_file),
+        'd_out': fit['d_out'], 'd_in': fit['d_in'],
+        'n_new': fit['n_new'], 'n_old': fit['n_old'],
+        'n_new_heldout': fit['n_new_heldout'],
+        'n_old_heldout': fit['n_old_heldout'],
+        'threshold': fit['threshold'],
+        'temperature': fit['temperature'],
+        'class_separation': fit['class_separation'],
+        'heldout_auc': fit['heldout_auc'],
+        'heldout_accuracy': fit['heldout_accuracy'],
+        'gate_mean_new_heldout': fit['gate_mean_new_heldout'],
+        'gate_mean_old_heldout': fit['gate_mean_old_heldout'],
+        'perturbation_new_ungated': fit['perturbation_new_ungated'],
+        'perturbation_new_gated': fit['perturbation_new_gated'],
+        'perturbation_old_ungated': fit['perturbation_old_ungated'],
+        'perturbation_old_gated': fit['perturbation_old_gated'],
+        'retained_new_ratio': fit['retained_new_ratio'],
+        'residual_old_ratio': fit['residual_old_ratio'],
+        'gate_file': str(out_p), 'written_to_disk': True,
+        'weights_modified': False}
+
+
 def _load_discrete_matrix(path, what, key=None):
     """Load a 2-D float32 matrix for discrete_edit from .npy or .npz (preferred
     `key` if present, else the first array). Missing file fails naming it."""
@@ -5172,6 +5357,7 @@ OP_HANDLERS = {
     'retention_gate': _op_retention_gate,
     'moe_topk_calibrate': _op_moe_topk_calibrate,
     'activation_map': _op_activation_map,
+    'delta_gate': _op_delta_gate,
     'nullspace_project': _op_nullspace_project,
     'compose_deltas': _op_compose_deltas,
     'vicreg_preserve': _op_vicreg_preserve,
