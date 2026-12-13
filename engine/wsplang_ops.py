@@ -3715,6 +3715,263 @@ def _op_paired_eval(ctx, op, positional, named, res):
     res['result'] = result
 
 
+def _op_gated_delta_eval(ctx, op, positional, named, res):
+    # Round 56 (2026-12-13): serve the gated delta per input and
+    # measure it in three arms. delta_gate (round 54, ALTER
+    # arXiv:2612.16706) only specified the gated delta — its artifact
+    # was written by one op and read by nothing (demonstrated in
+    # round56/demo56_gap.py), so the forgetting reduction could
+    # neither be applied nor measured. This op loads a delta_gate
+    # artifact (gate=<file>.npz: gate_direction, threshold,
+    # temperature, delta), attaches the serving hook
+    # (engine/gated_delta.py) to the nn.Linear named by tensor=
+    # (weight name, e.g. model.layers.12.mlp.down_proj.weight) of a
+    # local SafeTensors model=, and measures per-text mean surprisal
+    # (round 44 machinery, T=1.0) of target= and retention= under
+    # three arms on the same loaded model — base (no hook), ungated
+    # (gate forced 1: the delta on every input), gated (g(x) per
+    # token position from the linear's input) — plus
+    # random_controls=N same-norm random deltas served ungated
+    # through the identical hook (paired_eval convention, round 55;
+    # seed= reproducible). Gate forced 0 reproduces the base model
+    # exactly and forced 1 the ungated delta exactly (library
+    # contract, pinned by tests). Reported per set: ungated and
+    # gated mean deltas vs base, fraction improved, worst delta,
+    # where each sits against the control means (percentile,
+    # z-score), and the mean gate actually applied per set — the
+    # hook-layer separation check, since a gate direction fitted on
+    # dumps may not transfer to the tensor's input. The claim rule
+    # is pre-registered (engine/gated_delta.forgetting_verdict): a
+    # forgetting reduction is claimed only if the gated retention
+    # mean delta beats both the ungated arm and the control mean;
+    # otherwise the verdict is negative, reported as-is. With
+    # pass_record= the call consumes one read per text per arm
+    # evaluated, (3 + N) x (target + retention), checked before the
+    # model loads and consumed only after the artifact is written,
+    # never on a dry run. Missing model/gate/text files fail
+    # --check (suffixed and suffix-less) and --run naming them; hf:
+    # rejected; malformed artifact, unknown tensor, shape mismatch
+    # and bad random_controls/seed fail loudly; dry run reads text
+    # files, the ledger and the gate artifact headers only. The op
+    # never writes weights (READ_ONLY_OPS): the hook lives in memory
+    # and is removed after each arm. CPU cost: 3 + N evaluations of
+    # the text pool on one loaded model.
+    from engine import gated_delta as gdelta
+    from engine import paired_eval as peval
+
+    model_dir = named.get('model')
+    if not model_dir:
+        raise ValueError('gated_delta_eval requires model=<directory>')
+    gate_file = named.get('gate')
+    if not gate_file:
+        raise ValueError('gated_delta_eval requires gate=<file> (a delta_gate artifact)')
+    tensor_name = named.get('tensor')
+    if not tensor_name:
+        raise ValueError('gated_delta_eval requires tensor=<weight name>')
+    if not named.get('target'):
+        raise ValueError('gated_delta_eval requires target=<file> (one text per line)')
+    if not named.get('retention'):
+        raise ValueError('gated_delta_eval requires retention=<file> (one text per line)')
+    try:
+        n_controls = int(str(named.get('random_controls', 8)), 10)
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"gated_delta_eval: random_controls must be a positive integer, got {named.get('random_controls')!r}")
+    if n_controls < 1:
+        raise ValueError(f'gated_delta_eval: random_controls must be >= 1, got {n_controls}')
+    try:
+        seed = int(str(named.get('seed', 0)), 10)
+    except (TypeError, ValueError):
+        raise ValueError(f"gated_delta_eval: seed must be an integer, got {named.get('seed')!r}")
+    target_texts = _load_gate_texts(named['target'], 'Target')
+    retention_texts = _load_gate_texts(named['retention'], 'Retention')
+    n_texts = len(target_texts) + len(retention_texts)
+    n_reads = (3 + n_controls) * n_texts
+    pass_record_file = named.get('pass_record')
+    record = None
+    if pass_record_file is not None:
+        record = _load_pass_record(pass_record_file)
+        _check_pass_budget(record, 'read', count=n_reads)
+    out_file = named.get('out', 'data/gated_delta_eval.npz')
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    if ctx.dry_run:
+        # Dry run reads the text files (counts), the ledger and the
+        # gate artifact headers only: no tokenizer, no model load,
+        # nothing written, no budget consumed.
+        header = gdelta.read_gate_header(gate_file)
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'rule': 'Gated delta served per input, three arms (spec 0.7 §9.21)',
+                         'execution_state': 'simulated',
+                         'n_target': len(target_texts), 'n_retention': len(retention_texts),
+                         'random_controls': n_controls, 'seed': seed,
+                         'n_reads': n_reads, 'tensor': str(tensor_name),
+                         'd_out': header['d_out'], 'd_in': header['d_in'],
+                         'model': str(model_dir), 'gate': str(gate_file),
+                         'written_to_disk': False, **_pass_result_fields(record)}
+        return
+    if str(model_dir).startswith('hf:'):
+        raise ValueError(
+            'gated_delta_eval model= must be a local SafeTensors directory, '
+            f'not an hf: reference (download the model first): {model_dir}')
+    mp = Path(model_dir)
+    if not mp.is_absolute():
+        mp = ROOT / mp
+    if not mp.is_dir():
+        raise ValueError(f'gated_delta_eval: model directory not found: {model_dir}')
+    if not (mp / 'config.json').is_file():
+        raise ValueError(f'gated_delta_eval: model directory has no config.json: {model_dir}')
+    spec = gdelta.load_gate_artifact(gate_file)
+    if spec['delta_norm'] == 0.0:
+        raise ValueError(
+            'gated_delta_eval: artifact delta is zero; a zero edit has '
+            'no same-size random control to compare against')
+    from transformers import AutoTokenizer
+
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(str(mp))
+    except Exception as exc:
+        raise ValueError(
+            f'gated_delta_eval: could not load tokenizer from {model_dir}: {exc}') from exc
+    sets = {}
+    for name, texts, fname in (('target', target_texts, named['target']),
+                               ('retention', retention_texts, named['retention'])):
+        ids_list = []
+        for i, text in enumerate(texts):
+            ids = np.asarray(tokenizer.encode(text, add_special_tokens=False), dtype=np.int64)
+            if ids.shape[0] < 2:
+                raise ValueError(
+                    f'gated_delta_eval: {name} text {i + 1} in {fname} tokenizes to '
+                    f'{ids.shape[0]} token(s); need at least 2 (one predicted position): {text!r}')
+            ids_list.append(ids)
+        sets[name] = ids_list
+    model = _load_surprisal_model(model_dir)
+    module_name = str(tensor_name)
+    if module_name.endswith('.weight'):
+        module_name = module_name[:-len('.weight')]
+    modules = dict(model.named_modules())
+    if module_name not in modules:
+        raise ValueError(
+            f'gated_delta_eval: tensor {tensor_name!r} (module '
+            f'{module_name!r}) not found in model {model_dir}')
+    module = modules[module_name]
+    # Validate hook/module/delta agreement before any forward pass.
+    gdelta.GatedDeltaHook(module, spec, module_name=module_name)
+
+    def _set_means(only=None):
+        means = {}
+        vocab = int(model.config.vocab_size)
+        for name, ids_list in sets.items():
+            if only is not None and name != only:
+                continue
+            vals = []
+            for ids in ids_list:
+                if int(ids.min()) < 0 or int(ids.max()) >= vocab:
+                    raise ValueError(
+                        f'gated_delta_eval: {name} token ids out of range [0, {vocab}): '
+                        f'min {int(ids.min())}, max {int(ids.max())}')
+                with torch.no_grad():
+                    logits = model(input_ids=torch.as_tensor(ids, dtype=torch.long).unsqueeze(0)).logits[0]
+                s = _surprisal_from_logits(logits, ids, 1.0)
+                vals.append(float(np.nanmean(s)))
+            means[name] = np.asarray(vals, dtype=np.float64)
+        return means
+
+    base_means = _set_means()
+    with gdelta.GatedDeltaHook(module, spec, gate_override=1.0,
+                               module_name=module_name):
+        ungated_means = _set_means()
+    gate_means = {}
+    with gdelta.GatedDeltaHook(module, spec, module_name=module_name) as hook:
+        gated_means = {}
+        for name in ('target', 'retention'):
+            hook.reset_stats()
+            gated_means[name] = _set_means(only=name)[name]
+            gate_means[name] = hook.gate_mean
+    control_means = {'target': [], 'retention': []}
+    for c in range(n_controls):
+        generator = torch.Generator().manual_seed(seed + c)
+        random = peval.random_delta(spec['delta'].shape, spec['delta_norm'],
+                                    generator).numpy()
+        with gdelta.GatedDeltaHook(module, spec, gate_override=1.0,
+                                   delta_override=random,
+                                   module_name=module_name):
+            means = _set_means()
+        for name in control_means:
+            control_means[name].append(means[name])
+    del model
+    stats = {}
+    arrays = {}
+    for name in ('target', 'retention'):
+        control_deltas = np.asarray(control_means[name], dtype=np.float64) - base_means[name]
+        ungated_deltas = ungated_means[name] - base_means[name]
+        gated_deltas = gated_means[name] - base_means[name]
+        stats[name] = {
+            'ungated': peval.paired_stats(ungated_deltas, control_deltas),
+            'gated': peval.paired_stats(gated_deltas, control_deltas),
+        }
+        arrays[name] = (ungated_deltas, gated_deltas, control_deltas)
+    verdict = gdelta.forgetting_verdict(
+        stats['retention']['gated']['mean_delta'],
+        stats['retention']['ungated']['mean_delta'],
+        stats['retention']['gated']['control_means'])
+    result = {'rule': 'Gated delta served per input, three arms (spec 0.7 §9.21)',
+              'execution_state': 'artifact_exported',
+              'n_target': len(target_texts), 'n_retention': len(retention_texts),
+              'random_controls': n_controls, 'seed': seed, 'n_reads': n_reads,
+              'tensor': str(tensor_name), 'delta_norm': spec['delta_norm'],
+              'threshold': spec['threshold'], 'temperature': spec['temperature'],
+              'gate_mean_target': gate_means['target'],
+              'gate_mean_retention': gate_means['retention'],
+              'model': str(model_dir), 'gate': str(gate_file),
+              'gated_file': str(out_p), 'written_to_disk': True,
+              'weights_modified': False, **verdict}
+    for name in ('target', 'retention'):
+        for arm in ('ungated', 'gated'):
+            st = stats[name][arm]
+            result[f'{name}_{arm}_mean_delta'] = st['mean_delta']
+            result[f'{name}_{arm}_fraction_improved'] = st['fraction_improved']
+            result[f'{name}_{arm}_worst_delta'] = st['worst_delta']
+            result[f'{name}_{arm}_percentile'] = st['percentile']
+            result[f'{name}_{arm}_z_score'] = st['z_score']
+        result[f'{name}_control_mean'] = stats[name]['gated']['control_mean']
+        result[f'{name}_control_std'] = stats[name]['gated']['control_std']
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out_p, target_gated_deltas=arrays['target'][1],
+        retention_gated_deltas=arrays['retention'][1],
+        target_ungated_deltas=arrays['target'][0],
+        retention_ungated_deltas=arrays['retention'][0],
+        target_control_deltas=arrays['target'][2],
+        retention_control_deltas=arrays['retention'][2],
+        target_mean_surprisal=base_means['target'],
+        retention_mean_surprisal=base_means['retention'],
+        gate_mean_target=np.float64(gate_means['target']),
+        gate_mean_retention=np.float64(gate_means['retention']),
+        delta_norm=np.float64(spec['delta_norm']),
+        threshold=np.float64(spec['threshold']),
+        temperature=np.float64(spec['temperature']),
+        random_controls=np.int64(n_controls), seed=np.int64(seed),
+        n_target=np.int64(len(target_texts)),
+        n_retention=np.int64(len(retention_texts)),
+        target_gated_mean_delta=np.float64(stats['target']['gated']['mean_delta']),
+        retention_gated_mean_delta=np.float64(stats['retention']['gated']['mean_delta']),
+        target_ungated_mean_delta=np.float64(stats['target']['ungated']['mean_delta']),
+        retention_ungated_mean_delta=np.float64(stats['retention']['ungated']['mean_delta']),
+        forgetting_reduction_claimed=np.int64(
+            1 if verdict['forgetting_reduction_claimed'] else 0),
+        tensor=np.array(str(tensor_name)),
+        model=np.array(str(model_dir)), gate=np.array(str(gate_file)))
+    if record is not None:
+        record['read'] += n_reads
+        _save_pass_record(pass_record_file, record)
+        result.update(_pass_result_fields(record))
+    res['execution_state'] = 'artifact_exported'
+    res['result'] = result
+
+
 def _op_moe_topk_calibrate(ctx, op, positional, named, res):
     # Round 52 (2026-12-13): MoE top-k expansion with token-alpha norm
     # calibration, approved by Antonio after reviewing the X posts
@@ -5593,6 +5850,7 @@ OP_HANDLERS = {
     'activation_map': _op_activation_map,
     'delta_gate': _op_delta_gate,
     'paired_eval': _op_paired_eval,
+    'gated_delta_eval': _op_gated_delta_eval,
     'nullspace_project': _op_nullspace_project,
     'compose_deltas': _op_compose_deltas,
     'vicreg_preserve': _op_vicreg_preserve,

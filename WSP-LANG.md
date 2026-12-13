@@ -621,6 +621,29 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    ganancia afirmada. 13 tests nuevos en
    `tests/test_wsplang_round55_paired_eval.py`; el recuento de
    `tests/test_wsplang*.py` queda en 535 en verde y 1 saltado (536 recogidos, 121 subtests).
+   Ronda 56 (2026-12-13): servir el delta con puerta por entrada, tres brazos —
+   cierra el hueco declarado en la ronda 54 (el artefacto de `delta_gate` lo escribía
+   una op y no lo leía ninguna). Op nuevo `gated_delta_eval` (experimental,
+   `READ_ONLY_OPS`): carga el artefacto (`gate=`), engancha el hook de servicio
+   (`engine/gated_delta.py`) al lineal nombrado por `tensor=` y añade
+   $g(x)\,\Delta W x$ a su salida, con $g$ por posición de token desde la entrada del
+   lineal; puerta forzada a 0 reproduce la base exactamente y a 1 el delta sin puerta
+   exactamente. Mide surprisal de target/retention en tres brazos (base, sin puerta,
+   con puerta) más controles aleatorios de la misma norma servidos por el hook
+   idéntico; ledger $(3+N)$ lecturas por texto. Regla pre-registrada: solo se afirma
+   reducción del olvido si retention con puerta bate al brazo sin puerta y a la media
+   de controles. Medido (Qwen2.5-0.5B, delta = perturbación ×1,05 del `down_proj` de
+   capa 12, puerta ajustada sobre entradas reales de ese lineal, 40+40 textos de
+   ajuste y 20+20 disjuntos de evaluación, 8 controles): AUC held-out del ajuste
+   1,0000 y por token en evaluación 0,9971; puerta media aplicada 0,5428 en target y
+   0,0325 en retention. Target: sin puerta +0,0146 nats, con puerta −0,0090,
+   controles −0,0079 ± 0,0104 (percentil 0,5, indistinguible de aleatorio).
+   Retention: sin puerta +0,0149, con puerta +0,0014 — el coste lateral cae a una
+   décima parte —, pero controles −0,0027 ± 0,0061 (percentil 0,75): la segunda
+   comparación no se cumple y **no se afirma reducción del olvido**, tal como manda la
+   regla. 13 tests nuevos en `tests/test_wsplang_round56_gated_delta_eval.py`; el
+   recuento de `tests/test_wsplang*.py` queda en 548 en verde y 1 saltado (549
+   recogidos, 122 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

@@ -106,6 +106,7 @@ OPS_ALLOWED = {
     "activation_map",  # Round 53: Plato's Key cross-model activation mapping with outlier-direction capping (Latent One; spec 0.7 §9.18); writes a mapping .npz from paired donor/recipient dumps, never model weights.
     "delta_gate",  # Round 54: conditional gating of a low-rank delta, ALTER (spec 0.7 §9.19); writes a gated-delta specification .npz from delta + new/old key dumps, never model weights.
     "paired_eval",  # Round 55: paired evaluation with same-size random-edit controls (spec 0.7 §9.20); writes a per-text delta .npz for the real edit and each control, never model weights.
+    "gated_delta_eval",  # Round 56: serve a delta_gate artifact per input, three arms + same-norm controls (spec 0.7 §9.21); writes a per-text delta .npz, never model weights
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -186,6 +187,9 @@ STEP_ARG_SCHEMAS = {
     "paired_eval": {"required": {"model", "model_after", "target", "retention", "out"},
                     "allowed": {"model", "model_after", "target", "retention",
                                 "random_controls", "seed", "pass_record", "out"}},
+    "gated_delta_eval": {"required": {"model", "gate", "tensor", "target", "retention", "out"},
+                         "allowed": {"model", "gate", "tensor", "target", "retention",
+                                     "random_controls", "seed", "pass_record", "out"}},
     "ternarize": {"required": {"model", "out"}, "allowed": {
         "model", "out", "rule", "tensors", "iters"}},
     "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
@@ -428,6 +432,7 @@ READ_ONLY_OPS = {
     "activation_map",  # Round 53: writes a mapping .npz from paired donor/recipient activation dumps, never model weights
     "delta_gate",  # Round 54: writes a gated-delta specification .npz from delta + new/old key dumps, never model weights
     "paired_eval",  # Round 55: writes a per-text delta .npz (real edit + same-size random controls) from model dirs + target/retention text files, never model weights
+    "gated_delta_eval",  # Round 56: writes a per-text delta .npz (base/ungated/gated arms + same-norm controls) from a model dir + delta_gate artifact, never model weights
     # Round 50: the spectral read ops never wrote weights; they were only
     # classified with the writers because their GGUF branch was missing
     # (spec 0.7 §9.15). They now read either backend.
@@ -447,7 +452,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "assert_orthogonal_preservation", "project_out", "project_in", "audit",
     "export_control_vector", "spectral_audit", "assert_weyl", "assert_davis_kahan",
     "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize",
-    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas", "retention_gate", "moe_topk_calibrate", "activation_map", "delta_gate", "paired_eval",
+    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas", "retention_gate", "moe_topk_calibrate", "activation_map", "delta_gate", "paired_eval", "gated_delta_eval",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
 CORE_OPS = {
@@ -1016,6 +1021,9 @@ def check_feasibility(prog, steps, model_arg=None):
         # Round 54: delta_gate new=/old= (new-task / old-task key
         # dumps .npy/.npz); delta= was already here (rounds 21/35).
         "new", "old",
+        # Round 56: gated_delta_eval gate= (a delta_gate artifact
+        # .npz); no other op reads this key as an argument.
+        "gate",
     )
     file_suffixes = (
         ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",
@@ -1259,6 +1267,10 @@ def check_feasibility(prog, steps, model_arg=None):
             # Round 55: paired_eval target= likewise; retention= is
             # checked in the explicit block below for both forms.
             "paired_eval": ("target",),
+            # Round 56: gated_delta_eval target=/gate= are always
+            # files; retention= is checked in the explicit block
+            # below for both forms.
+            "gated_delta_eval": ("target", "gate"),
             # Round 53: activation_map donor=/recipient= are always
             # files (paired activation dumps); suffix-less missing
             # values must fail --check too.
@@ -1535,6 +1547,57 @@ def check_feasibility(prog, steps, model_arg=None):
                 except ValueError:
                     errors.append(
                         f"op 'paired_eval': seed must be an integer, "
+                        f"got {named['seed']!r}")
+        if op == "gated_delta_eval":
+            # Round 56: model= is a local SafeTensors dir (never
+            # downloaded by the op) and retention= is a file; model
+            # keys are deliberately unchecked by the generic loop
+            # (round 15) and "retention" is not in file_keys, so they
+            # are checked here, with random_controls=/seed= values
+            # and the gate artifact's headers (required keys and
+            # shape agreement, no array data). target=/gate= are
+            # covered by file_keys (suffixed) and the suffix-less
+            # table above. The tensor itself is resolved at --run
+            # against the loaded model.
+            mval = named.get("model")
+            if mval:
+                if str(mval).startswith("hf:"):
+                    errors.append(
+                        f"op 'gated_delta_eval' model= must be a local SafeTensors "
+                        f"directory, not an hf: reference: {mval}")
+                else:
+                    m_ref = _model_path(mval)
+                    if m_ref.resolve() not in generated_dirs and (not m_ref.exists() or not m_ref.is_dir()):
+                        errors.append(f"op 'gated_delta_eval' requires an existing SafeTensors model directory: {m_ref}")
+                    elif not (m_ref / "config.json").is_file():
+                        errors.append(f"op 'gated_delta_eval' model directory has no config.json: {m_ref}")
+            if named.get("retention"):
+                r_ref = _model_path(named["retention"]).resolve()
+                if r_ref not in generated_paths and not r_ref.is_file():
+                    errors.append(f"artefacto inexistente para op 'gated_delta_eval': {named['retention']} (clausura de evidencia fallida)")
+            if named.get("gate"):
+                g_ref = _model_path(named["gate"])
+                if g_ref.resolve() not in generated_paths and g_ref.is_file():
+                    try:
+                        from engine import gated_delta as _gdelta
+                        _gdelta.read_gate_header(str(g_ref))
+                    except ValueError as exc:
+                        errors.append(str(exc))
+            if named.get("random_controls") is not None:
+                try:
+                    _nc = int(str(named["random_controls"]), 10)
+                    if _nc < 1:
+                        raise ValueError
+                except ValueError:
+                    errors.append(
+                        f"op 'gated_delta_eval': random_controls must be a "
+                        f"positive integer, got {named['random_controls']!r}")
+            if named.get("seed") is not None:
+                try:
+                    int(str(named["seed"]), 10)
+                except ValueError:
+                    errors.append(
+                        f"op 'gated_delta_eval': seed must be an integer, "
                         f"got {named['seed']!r}")
         if op == "moe_topk_calibrate":
             # Round 52: model= is a local SafeTensors dir whose
@@ -2034,6 +2097,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "activation_map": "Plato's Key cross-model activation mapping with outlier-direction capping from paired dumps (spec 0.7 §9.18)",
         "delta_gate": "conditional gating of a low-rank delta (ALTER): gate fitted from new/old key dumps, gated-delta specification artifact (spec 0.7 §9.19)",
         "paired_eval": "paired evaluation with same-size random-edit controls: target vs retention surprisal deltas against the control distribution (spec 0.7 §9.20)",
+        "gated_delta_eval": "serve a delta_gate artifact per input: base/ungated/gated surprisal arms against same-norm random controls, pre-registered forgetting verdict (spec 0.7 §9.21)",
     }
 
     step_cmds = []
