@@ -1,0 +1,56 @@
+name: Qwen4 PLE coordinated CPU
+on:
+  pull_request:
+    paths:
+      - 'engine/ple_intervention.py'
+      - 'lab/probes/qwen4_wsp/ple_coordinated.py'
+      - 'lab/probes/qwen4_wsp/PLE_COORDINATED_PLAN.md'
+      - '.github/workflows/qwen4-ple-coordinated.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  causal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch fixed evidence ZIPs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir prior
+          for spec in '15939624836 ple' '15928207462 routes' '15971222004 second'; do
+            read -r id name <<< "$spec"
+            curl --fail --silent --show-error --location --max-time 120 --max-filesize 10485760 \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/FiveTechSoft/weights/actions/artifacts/$id/zip" \
+              -o "prior/$name.zip"
+          done
+          cd prior
+          sha256sum --check <<'EOF'
+          3eb0cb812cc416695fb6841a63e4d4fc3b8bef71f312a2c82810474c11088793  ple.zip
+          1aeb9c3d2f3e05d61c74e17e4de258b8cbdc640ed62afb7190652ec6cced3dfd  routes.zip
+          d8cddbbd7068fca067cd404fa51ef7f62f5392428a7b29b25b0aa51e572856b5  second.zip
+          EOF
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: |
+          pip install huggingface_hub==2.4.0 requests safetensors==0.8.0 numpy==2.4.6 pytest
+          pip install "transformers @ git+https://github.com/huggingface/transformers.git@08641c5b43aff7e606734299c606e3a62171bc5f"
+      - run: python -m pytest -q tests/test_ple_intervention.py tests/test_ple_alias.py
+      - run: python -u -m lab.probes.qwen4_wsp.ple_coordinated --ple prior/ple.zip --routes prior/routes.zip --second prior/second.zip --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen4-ple-coordinated
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
