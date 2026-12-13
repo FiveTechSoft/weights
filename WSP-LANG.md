@@ -662,6 +662,30 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `tests/test_wsplang_round57_directional_delta.py`; el recuento de
    `tests/test_wsplang*.py` queda en 555 en verde y 1 saltado (556 recogidos,
    122 subtests).
+   Ronda 58 (2026-12-13): tres brazos con un delta de edición de hechos, sin op
+   nuevo — el ingrediente que faltaba tras las rondas 56-57: ganancia en el
+   objetivo y coste lateral real a la vez. Imprint multiclave estilo MEMIT
+   (`engine/fact_edit_delta.py`, $\Delta W = V^\top (K K^\top + \lambda I)^{-1} K$
+   sobre el `down_proj` de capa 12, sin gradiente; una fila del sistema por
+   hecho, la localidad de la tabla dispersa de arXiv:2611.22055 aproximada en un
+   lineal denso) enseñando segundas ciudades como capitales en 40 países de
+   ajuste, con regla de dosis declarada sobre textos de ajuste que exige coste
+   de retention **sobre** un suelo ($\ge 0{,}01$ nats), no bajo un techo: califica
+   $s=2$ (ajuste target −0,1380, retention +0,0134, $\|\Delta W\|_F=9{,}863$).
+   Las construcciones de rango 1 y las claves de último token no llevaron ambas
+   cosas en ajuste. Medido (puerta como en la 56, evaluación disjunta 20+20 con
+   países fuera del ajuste, 8 controles): target sin puerta −0,0890 nats frente
+   a controles −0,0130 ± 0,0261 (percentil 0,0, $z=-2{,}91$) y con puerta
+   −0,0821 ($z=-2{,}65$, conserva el 92% de la ganancia); retention sin puerta
+   +0,0095 (peor texto +0,1712), con puerta −0,0055, controles +0,0019 ± 0,0134
+   (percentil 0,375). La regla pre-registrada se cumple por primera vez en la
+   línea ALTER y **se afirma reducción del olvido en este montaje**, con los
+   matices declarados: percentil frente a controles no extremo, norma del delta
+   grande (un cuarto de la del lineal), una sola plantilla de hecho y surprisal,
+   no precisión de tarea. 6 tests nuevos en
+   `tests/test_wsplang_round58_fact_edit_delta.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 561 en verde y 1 saltado (562 recogidos,
+   122 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

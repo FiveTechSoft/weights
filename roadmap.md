@@ -1511,3 +1511,198 @@ Con trabajo único sin integrar (requieren merge o cierre explícito): research/
 - Training-to-surgery: PARK hasta comitear un results JSON real (el claim actual está hardcodeado).
 - Zarp/e2: CLOSE o PARK (protocolo-only desde nov 2026).
 - Agente GPU local: CONTINUE como infraestructura (sin claims de capacidad).
+
+## 20. Plan preciso y guías (2026-12-13)
+
+Sección fechada a petición de Antonio el 2026-12-13. No reescribe lo histórico:
+resume el estado verificado hasta la ronda 57 (main `95e1a92`, suite 1751
+passed / 27 skipped, matriz 58/36) y fija el plan en orden de dependencia.
+La ronda 58 está en curso al escribir esto.
+
+### 20.1 Destino y motivo
+
+Motivo de fondo (Antonio, 2026-12-12): evitar el entrenamiento porque requiere
+un hardware costosísimo que no tenemos, a diferencia de los enfoques que
+entrenan modelos usando pesos de otros modelos como dataset. WSP-Lang busca
+fórmulas que sustituyan al entrenamiento subproblema a subproblema: cero
+backprop, trabajo en CPU cuando sea posible.
+
+Destino MiMo-WSP (§8): +10 a 20 puntos en matemáticas/lógica, −40 % de tokens
+de razonamiento, −80 % de truncamientos, sin regresión material, sin donante,
+confirmado en conjuntos sellados. Es investigación, no ingeniería con fecha:
+su reloj lo marca si el escritor discreto cruza su puerta en pesos reales o si
+la tabla dispersa de hechos demuestra que escala.
+
+### 20.2 Guías (qué orienta cada parte)
+
+- **Destino / estructura a escribir**: "Weight-Space Programming Doesn't Need
+  Transformers" (Ok y Lee, POSTECH, arXiv:2611.22055, 2026-11-17). Tres
+  modelos frontera, libres de diseñar y escribir pesos sin gradiente,
+  abandonan el Transformer y convergen en una tabla dispersa de una fila por
+  hecho consultada por un procedimiento fijo: 54,4 % en ARC, supera al mejor
+  Transformer escrito por el mismo modelo con ~1.800× menos parámetros.
+  Lección: sin gradiente, la localidad por fila es lo editable; cada respuesta
+  errónea apunta a una fila. Límites declarados: preprint en curso, opción
+  múltiple de ciencias, sin encadenamiento, los preentrenados siguen muy por
+  encima. Candidato de diseño: tabla dispersa de hechos como destino de
+  escritura, en vez de pelear solo dentro del Transformer.
+- **Edición dentro de un modelo existente**: familia MEMIT (MLP como memoria
+  asociativa clave-valor) y AlphaEdit (arXiv:2410.02355, delta en el espacio
+  nulo de las claves preservadas; ronda 48, `nullspace_project`). Orientan
+  dónde escribir para no romper: la preservación está acotada por la cobertura
+  de claves, no por el umbral (medido: held-out 0,362 a variance_keep=0,99,
+  apenas 0,347 a 0,999).
+- **Transferencia entre modelos**: Plato's Key (Latent One) y trasplante de
+  donante. Rotación de Procrustes entre activaciones emparejadas
+  (`activation_map`, ronda 53); la dirección dominante hay que caparla: en
+  Qwen2.5-0.5B capa 12, la fila 0 (probable token inicial / attention sink)
+  tiene norma 1631 frente a mediana 15,56 y concentra el 99,99 % de la energía
+  de la dirección dominante (dominancia 205×).
+- **Preservación condicional**: ALTER / "Learn, Then Edit" (arXiv:2612.16706;
+  `delta_gate` ronda 54, servido por entrada en `gated_delta_eval` ronda 56).
+  Estado honesto: la puerta transfiere (AUC por token 0,997; puerta media
+  0,54 target / 0,03 retention) y concentra el efecto, pero la reducción del
+  olvido NO está demostrada: en la ronda 56 los controles aleatorios de la
+  misma norma mejoraban la retención (−0,0027) y en la 57 el delta real no
+  tenía coste lateral que recortar (retention sin puerta −0,0013). Regla
+  pre-registrada en ambas: afirmar solo si retention con puerta bate al brazo
+  sin puerta Y a la media de controles. No se cumplió ninguna vez.
+- **Honestidad de medida**: evaluación pareada con controles aleatorios de la
+  misma norma (`paired_eval`, ronda 55, tras arXiv:2612.15908) y puerta de
+  retención (`retention_gate`, ronda 51, tras DriveSurgeon arXiv:2612.16385).
+  Si un delta aleatorio de la misma norma hace lo mismo, no hemos hecho nada:
+  el ×1.05 de la capa 12 fue indistinguible de ruido en target y peor que
+  todo control en retention.
+- **Marco común**: memoria asociativa. Transformer (selección blanda),
+  tabla de hechos (selección dura) y el modelo asociativo del paper de
+  arXiv:2611.22055 son la misma ecuación con distinta selección; el trabajo es
+  elegir la selección que se deja escribir a mano.
+
+### 20.3 Plan en orden de dependencia
+
+1. **Instrumento de medida** (casi cerrado; ingeniería de días). Hecho:
+   surprisal por token (44), generación + ledger de pasadas (45), Sigma en
+   streaming Welford (46), edición GGUF (47), espacio nulo (48), composición
+   TIES/DARE (49), chequeos espectrales GGUF (50), puerta de retención (51),
+   token-α MoE (52, sin validar en MoE real), mapa de activaciones (53),
+   puerta condicional (54) servida (56), evaluación pareada (55), delta
+   direccional real (57: target −0,0205 nats sin puerta frente a controles
+   −0,0001, z=−4,41; restar la dirección mejora, sumarla empeora). Falta:
+   extracción de activaciones dentro del lenguaje (hoy trabajo del llamador),
+   puerta por prompt además de por token, controles con la misma estructura
+   además de la misma norma.
+2. **Edición segura decidible** (ronda 58 en curso). Delta de edición de
+   hechos con ganancia en target Y coste lateral real sin puerta, dosis con
+   regla declarada antes de evaluar; tres brazos (base / sin puerta / con
+   puerta) frente a controles de la misma norma, misma regla pre-registrada.
+   Si sale: edición con preservación demostrada. Si no: se cierra la línea
+   ALTER en este montaje con cifras.
+3. **Capacidad sin donante** (problema central; investigación). Dos rutas:
+   (a) escritor discreto bf16 (42-43): puerta cos ≥ 0,7 no cruzada en pesos
+   reales (máx. 0,667 a dosis 1, 0,693 a dosis 5); siguiente intento serio,
+   objetivo acoplado con activaciones reales, ahora medible con el paso 1.
+   (b) tabla dispersa de hechos (arXiv:2611.22055): escribir en una estructura
+   pensada para ser escrita; probar si escala más allá de opción múltiple.
+   Antecedente: cinco intentos fallidos registrados de capacidad sin donante;
+   TinyLlama-WSP-v1 (factual 70 %→90 %, PPL ×1,0025) sigue siendo el
+   candidato promovido, y los candidatos posteriores fueron rechazados por
+   las puertas estrictas.
+4. **Superficie de ingeniería conocida** (semanas al ritmo actual). Tipos
+   GGUF IQ/Q4_K/Q5_K, iteración de recuantización, edición multi-shard,
+   metadatos MoE en GGUF, validar token-α en un MoE real con la puerta de
+   retención, generalidad más allá de Qwen (confirmada Qwen 9B y Phi-4-mini;
+   Llama-8B sellado falló a dosis 0,5 y confirmó a 0,35; Gemma descartado),
+   evaluación a T=0,6, ruta llama-server.
+5. **Evidencia que valga fuera** (condición de cualquier afirmación).
+   Conjuntos sellados no derivados del corpus de edición, exactitud de tarea
+   además de surprisal, controles estructurales, estimación de claves
+   preservadas a escala y medida de daño colateral en hechos vecinos.
+
+### 20.4 Mecánica de trabajo
+
+- Mejora continua por rondas verificadas, sin pedir permiso en cada una;
+  elección técnica delegada cuando Antonio dice "como tú veas".
+- Cada ronda: hueco demostrado, cambio mínimo, tests nuevos, nota fechada en
+  la especificación, suite + matriz + ruff medidos, verificación del agente
+  principal. Push directo a `main` solo cuando Antonio lo pide en el chat.
+- Investigación externa cada 48 h (X/arXiv/Reddit/HN, solo material nuevo);
+  lo relevante se incorpora automáticamente como candidato de ronda, sin
+  arrancar una segunda ronda en el mismo repo mientras una corre.
+- Veredictos negativos se publican como tales (rondas 42, 55, 56, 57);
+  ninguna afirmación de capacidad más allá de las cifras medidas.
+- `data/nanowsp_key.npz` no se versiona; lo añade Antonio desde su checkout.
+
+### 20.5 Plan desde otros saberes (2026-12-13)
+
+Hipótesis de Antonio: quizá lo que buscamos ya existe en otros dominios y no
+hemos caído en usarlo. Cada analogía se anota solo si se traduce a un
+experimento concreto con puerta falsable; la analogía sin experimento no
+entra. Patrón común observado: ningún sistema que se mantiene a sí mismo
+reescribe todo; estructura estable + capa editable pequeña + localidad
+estricta + puerta propio/ajeno + verificación tras escribir.
+
+1. **Sistema inmunitario → repertorio y selección clonal.** La biblioteca de
+   receptores existe antes del encuentro; no se aprende el receptor cuando
+   llega el patógeno, se selecciona de un repertorio generado por
+   recombinación. Traducción: generar un repertorio vasto y barato de deltas
+   candidatos (direcciones recombinadas de deltas conocidos, filas de la tabla
+   de hechos, vectores de control existentes) y seleccionar por medida, no
+   construir el delta desde cero. La tolerancia inmunitaria es la puerta de
+   retención: atacar lo ajeno sin atacar lo propio; la autoinmunidad es el
+   coste lateral. Experimento: repertorio de N candidatos de norma igualada,
+   selección por target con veto de retención, frente a construcción directa
+   (ronda 57) y frente a controles aleatorios (55). Puerta: el seleccionado
+   bate al mejor control y a la construcción directa en eval disjunta, o la
+   analogía no aporta.
+2. **Epigenética → capa de marcas sobre estructura fija.** El ADN no cambia;
+   cambian las marcas de expresión, gen a gen. Traducción: delta confinado a
+   una capa de control pequeña y direccionable (ganancias por neurona/columna,
+   sesgos, escalas por canal) sobre pesos congelados, en vez de delta denso.
+   Experimento: misma tarea de edición con delta solo en ganancias frente a
+   delta rango-1 completo, misma norma; medir target, retention y localidad
+   (cuántas salidas ajenas se mueven). Puerta: igual target con menor coste
+   lateral, o se descarta la capa.
+3. **Reparación del ADN → proofreading tras escribir.** Las polimerasas
+   corrigen al escribir y hay escaneo de desajustes que repara solo el tramo
+   dañado. Traducción: tras aplicar un delta, escanear un conjunto de sondas
+   de preservación, localizar las salidas dañadas y aplicar una corrección
+   local mínima solo ahí (proyección al espacio nulo de las sondas dañadas),
+   en vez de prevenir todo el daño antes. Experimento: delta con coste
+   lateral conocido (ronda 58) + reparación localizada frente a delta sin
+   reparar y frente a prevención por espacio nulo (48). Puerta: retention
+   reparada sin perder target, con corrección de norma menor que el delta.
+4. **Transferencia horizontal de genes → módulos enteros entre modelos.**
+   Las bacterias copian un módulo que ya funciona en otro organismo; la
+   endosimbiosis es composición. Traducción: trasplantar bloques funcionales
+   completos (una capa, un experto MoE, una fila de hechos) con su interfaz,
+   no direcciones sueltas; ya hay antecedente propio (trasplante Jackrong
+   MATH 6→30/36, GSM8K 9→37/48 sellado) y guía de alineación (Plato's Key,
+   ronda 53, capar la dirección dominante). Experimento: módulo trasplantado
+   con interfaz alineada frente a delta direccional de igual norma en la
+   misma tarea. Puerta: ganancia sellada sin regresión material.
+5. **Hipocampo → índice disperso, no contenido.** El hipocampo guarda índices
+   que reactivan patrones corticales; codificación dispersa, pocas neuronas
+   por engrama; la reconsolidación reescribe al leer. Traducción: tabla de
+   hechos como índice disperso sobre el modelo congelado (clave → corrección
+   local), selección dura tipo arXiv:2611.22055, y edición en el acto de
+   servir (la puerta condicional ya es un primer índice). Experimento:
+   índice de hechos con selección top-1 frente a delta permanente de igual
+   efecto en target; medir localidad exacta (qué respuestas cambian al borrar
+   una fila: debe ser ~una). Puerta: localidad demostrada y target igual o
+   mejor.
+6. **Cristalografía y geología → el defecto justo en el sitio justo.** Las
+   propiedades útiles de un cristal vienen de defectos localizados; las
+   cordilleras se mueven por fallas, no enteras. Traducción: buscar los
+   "planos de falla" del modelo, subconjuntos pequeños de pesos donde un
+   cambio mínimo libera el comportamiento buscado (neuronas/columna concretas,
+   ya hay edición por columnas con parche y rollback). Experimento: barrido
+   de localidad (efecto por peso tocado) para mapear fallas frente a edición
+   difusa de igual norma. Puerta: existe un subconjunto ≤1 % de pesos con
+   ≥90 % del efecto, o la analogía no se sostiene en este modelo.
+
+Orden sugerido tras la ronda 58: (1) repertorio y selección, porque ataca el
+problema central sin donante con piezas que ya tenemos; (5) índice disperso,
+porque conecta con la tabla de hechos; (3) proofreading, porque reutiliza el
+delta con coste de la 58; (2), (4) y (6) según lo que enseñen los anteriores.
+Cada uno entra como ronda verificada con su puerta; los negativos se
+publican y la analogía se retira sin ceremonia.
