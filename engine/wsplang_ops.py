@@ -3481,6 +3481,132 @@ def _op_retention_gate(ctx, op, positional, named, res):
         ctx.guard_stop = f"retention_gate failed ({'; '.join(failures)})"
 
 
+def _op_moe_topk_calibrate(ctx, op, positional, named, res):
+    # Round 52 (2026-12-13): MoE top-k expansion with token-alpha norm
+    # calibration, approved by Antonio after reviewing the X posts
+    # (AgentSparko / ferosa888; SGLang issue 57122 proposes the same as
+    # serving flags). "Watch Your Norms" (EMNLP 2026) Eq. 4 was stated
+    # for reducing active experts k=8->4 under VRAM pressure, rescaling
+    # renormalized router weights per token by
+    # alpha = sum(softmax probs of top-r) / sum(softmax probs of
+    # top-k_train) so the residual-stream norm does not drift; the
+    # community inverted it to expand k=8->16 at inference with no
+    # retraining (their claimed gains on Qwen4-35B-A3B are theirs, not
+    # claimed here). WSP-Lang had no way to express either half: no op
+    # could change top-k, and hand-editing config.json is unguarded (a
+    # dense config or top_k > num_experts is accepted silently,
+    # demonstrated in round52/demo52_gap.py). This op is the guarded
+    # configuration edit: model= is a local SafeTensors dir (never
+    # downloaded, hf: rejected; a .gguf model= fails naming the missing
+    # GGUF metadata path -- existing GGUF writers copy byte for byte
+    # and rewrite only tensor ranges, so metadata cannot be edited
+    # safely yet), top_k= is required and bounded by the expert count
+    # detected in config.json (num_experts / num_local_experts /
+    # n_routed_experts + num_experts_per_tok, possibly under
+    # text_config; dense or ambiguous configs fail naming the fields),
+    # calibration=token_alpha|none is recorded in the edited config
+    # under moe_topk_norm_calibration with k_train = original top-k.
+    # out= is a NEW directory: the whole model dir is copied byte for
+    # byte and only config.json is rewritten in the copy (verified by
+    # read-back); the input is never overwritten and an existing out=
+    # is refused. The alpha maths lives in engine/moe_topk_calibrate.py
+    # as tested library code. Weights are never modified
+    # (READ_ONLY_OPS, the delta_to_lora precedent: a new dir beside the
+    # input). No capability gain is claimed: serving engines do not
+    # read the calibration key yet, so the recorded declaration needs
+    # the engine-side hook (SGLang topk.py) to take effect.
+    from engine import moe_topk_calibrate as mtc
+    model_dir = named.get('model')
+    if not model_dir:
+        raise ValueError('moe_topk_calibrate requires model=<directory>')
+    if str(model_dir).startswith('hf:'):
+        raise ValueError(
+            f'moe_topk_calibrate model= must be a local SafeTensors directory, '
+            f'not an hf: reference: {model_dir}')
+    if str(model_dir).lower().endswith('.gguf'):
+        raise ValueError(
+            f'moe_topk_calibrate: GGUF metadata edit is not supported yet '
+            f'(expert_used_count cannot be rewritten by the byte-copy GGUF '
+            f'writers): {model_dir}')
+    if named.get('top_k') is None:
+        raise ValueError('moe_topk_calibrate requires top_k=<int> (the new experts per token)')
+    try:
+        top_k = int(str(named['top_k']), 10)
+    except ValueError:
+        raise ValueError(
+            f"moe_topk_calibrate: top_k must be an integer, got {named.get('top_k')!r}")
+    if str(named['top_k']).strip() != str(top_k):
+        raise ValueError(
+            f"moe_topk_calibrate: top_k must be an integer, got {named.get('top_k')!r}")
+    calibration = str(named.get('calibration', 'token_alpha'))
+    if calibration not in ('token_alpha', 'none'):
+        raise ValueError(
+            f"moe_topk_calibrate: calibration must be 'token_alpha' or 'none', "
+            f"got {calibration!r}")
+    if not named.get('out'):
+        raise ValueError('moe_topk_calibrate requires out=<new directory>')
+    src = _model_path(model_dir)
+    if not src.exists() or not src.is_dir():
+        raise ValueError(f'moe_topk_calibrate requires an existing SafeTensors model directory: {src}')
+    config_path = src / 'config.json'
+    if not config_path.is_file():
+        raise ValueError(f'moe_topk_calibrate model directory has no config.json: {src}')
+    try:
+        config = json.loads(config_path.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f'moe_topk_calibrate: cannot parse {config_path}: {exc}') from exc
+    edited, info = mtc.edit_config(config, top_k, calibration=calibration)
+    out_p = _model_path(named['out'])
+    if out_p.resolve() == src.resolve():
+        raise ValueError(f'moe_topk_calibrate: out= must differ from model= (input is never overwritten): {out_p}')
+    if out_p.exists():
+        raise ValueError(f'moe_topk_calibrate: out= already exists, refusing to overwrite: {out_p}')
+    result = {'rule': 'MoE top-k expansion with token-alpha norm calibration (spec 0.7 §9.17)',
+              'model': str(src), 'out': str(out_p),
+              'scope': info['scope'],
+              'expert_count_fields': info['expert_count_fields'],
+              'top_k_fields': info['top_k_fields'],
+              'num_experts': info['num_experts'],
+              'k_train': info['k_train'], 'top_k': info['new_top_k'],
+              'calibration': calibration,
+              'calibration_key': mtc.CALIBRATION_KEY,
+              'weights_modified': False}
+    if ctx.dry_run:
+        # Dry run reads config.json only: detection and bounds are
+        # checked, nothing is copied or written.
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {**result, 'execution_state': 'simulated',
+                         'written_to_disk': False}
+        return
+    shutil.copytree(src, out_p)
+    out_config = out_p / 'config.json'
+    out_config.write_text(json.dumps(edited, indent=2, ensure_ascii=False) + '\n',
+                          encoding='utf-8')
+    # Read-back verification: the copy parses, carries the new top-k
+    # and the recorded calibration, and every other file is
+    # byte-identical to the input.
+    reread = json.loads(out_config.read_text(encoding='utf-8'))
+    if reread != edited:
+        raise ValueError(f'moe_topk_calibrate: config read-back mismatch in {out_config}')
+    copied = sorted(p.relative_to(out_p) for p in out_p.rglob('*') if p.is_file())
+    original = sorted(p.relative_to(src) for p in src.rglob('*') if p.is_file())
+    if copied != original:
+        raise ValueError(
+            f'moe_topk_calibrate: copied file set differs from input '
+            f'({len(copied)} vs {len(original)} files) in {out_p}')
+    for rel in original:
+        if rel == Path('config.json'):
+            continue
+        if (src / rel).read_bytes() != (out_p / rel).read_bytes():
+            raise ValueError(f'moe_topk_calibrate: copied file differs from input: {rel}')
+    res['status'] = 'ok'
+    res['execution_state'] = 'executed'
+    res['result'] = {**result, 'execution_state': 'executed',
+                     'written_to_disk': True, 'files_copied': len(copied),
+                     'untouched_files_identical': True}
+
+
 def _load_discrete_matrix(path, what, key=None):
     """Load a 2-D float32 matrix for discrete_edit from .npy or .npz (preferred
     `key` if present, else the first array). Missing file fails naming it."""
@@ -4861,6 +4987,7 @@ OP_HANDLERS = {
     'surprisal_probe': _op_surprisal_probe,
     'generate_probe': _op_generate_probe,
     'retention_gate': _op_retention_gate,
+    'moe_topk_calibrate': _op_moe_topk_calibrate,
     'nullspace_project': _op_nullspace_project,
     'compose_deltas': _op_compose_deltas,
     'vicreg_preserve': _op_vicreg_preserve,

@@ -102,6 +102,7 @@ OPS_ALLOWED = {
     "nullspace_project",  # Round 48: AlphaEdit null-space projection of a delta file against preserved keys/covariance (spec 0.7 §9.13); writes a .npz with the projected delta, never model weights.
     "compose_deltas",  # Round 49: conflict-aware composition of delta files, TIES/DARE/sum/mean (spec 0.7 §9.14); writes a .npz with the composed delta, never model weights.
     "retention_gate",  # Round 51: retention gate for an edit candidate — target vs retention text sets before/after, loud pass/fail verdict that stops the program (spec 0.7 §9.16); writes a .npz with per-text deltas, never model weights.
+    "moe_topk_calibrate",  # Round 52: MoE top-k expansion with token-alpha norm calibration ("Watch Your Norms" Eq. 4 inverted; spec 0.7 §9.17); writes a copied model dir with edited config.json, never model weights.
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -171,6 +172,8 @@ STEP_ARG_SCHEMAS = {
     "retention_gate": {"required": {"model", "model_after", "target", "retention", "max_retention_delta", "out"},
                        "allowed": {"model", "model_after", "target", "retention", "max_retention_delta",
                                    "max_retention_item_delta", "min_target_improvement", "pass_record", "out"}},
+    "moe_topk_calibrate": {"required": {"model", "top_k", "out"},
+                           "allowed": {"model", "top_k", "calibration", "out"}},
     "ternarize": {"required": {"model", "out"}, "allowed": {
         "model", "out", "rule", "tensors", "iters"}},
     "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
@@ -409,6 +412,7 @@ READ_ONLY_OPS = {
     "nullspace_project",  # Round 48: writes a projected-delta .npz from delta + keys/covariance files, never model weights
     "compose_deltas",  # Round 49: writes a composed-delta .npz from delta files, never model weights
     "retention_gate",  # Round 51: writes a per-text delta .npz from model dirs + target/retention text files, never model weights
+    "moe_topk_calibrate",  # Round 52: writes a copied model dir with edited config.json (top-k + recorded token-alpha calibration), never model weights
     # Round 50: the spectral read ops never wrote weights; they were only
     # classified with the writers because their GGUF branch was missing
     # (spec 0.7 §9.15). They now read either backend.
@@ -428,7 +432,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "assert_orthogonal_preservation", "project_out", "project_in", "audit",
     "export_control_vector", "spectral_audit", "assert_weyl", "assert_davis_kahan",
     "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize",
-    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas", "retention_gate",
+    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas", "retention_gate", "moe_topk_calibrate",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
 CORE_OPS = {
@@ -1458,6 +1462,46 @@ def check_feasibility(prog, steps, model_arg=None):
                 r_ref = _model_path(named["retention"]).resolve()
                 if r_ref not in generated_paths and not r_ref.is_file():
                     errors.append(f"artefacto inexistente para op 'retention_gate': {named['retention']} (clausura de evidencia fallida)")
+        if op == "moe_topk_calibrate":
+            # Round 52: model= is a local SafeTensors dir whose
+            # config.json carries the MoE fields; model keys are
+            # deliberately unchecked by the generic loop (round 15),
+            # so existence, config.json, MoE detection and the top_k
+            # bound are checked here -- a missing model (suffixed or
+            # not), a dense config or an impossible top_k fails
+            # --check naming it, like --run does. A .gguf model= fails
+            # naming the missing GGUF metadata path.
+            mval = named.get("model")
+            if mval:
+                if str(mval).startswith("hf:"):
+                    errors.append(
+                        f"op 'moe_topk_calibrate' model= must be a local SafeTensors "
+                        f"directory, not an hf: reference: {mval}")
+                elif str(mval).lower().endswith(".gguf"):
+                    errors.append(
+                        f"op 'moe_topk_calibrate': GGUF metadata edit is not "
+                        f"supported yet (expert_used_count): {mval}")
+                else:
+                    m_ref = _model_path(mval)
+                    if m_ref.resolve() not in generated_dirs and (not m_ref.exists() or not m_ref.is_dir()):
+                        errors.append(f"op 'moe_topk_calibrate' requires an existing SafeTensors model directory: {m_ref}")
+                    elif not (m_ref / "config.json").is_file():
+                        errors.append(f"op 'moe_topk_calibrate' model directory has no config.json: {m_ref}")
+                    else:
+                        try:
+                            from engine import moe_topk_calibrate as _mtc
+                            _cfg = json.loads((m_ref / "config.json").read_text(encoding="utf-8"))
+                            _info = _mtc.detect_moe_fields(_cfg)
+                            if named.get("top_k") is not None:
+                                try:
+                                    _top_k = int(str(named["top_k"]), 10)
+                                except ValueError:
+                                    raise ValueError(
+                                        f"top_k must be an integer, got {named['top_k']!r}")
+                                _mtc.edit_config(_cfg, _top_k,
+                                                 calibration=str(named.get("calibration", "token_alpha")))
+                        except Exception as exc:
+                            errors.append(f"op 'moe_topk_calibrate': {exc}")
         if op == "materialize_candidates":
             for key in ("candidates", "patch", "base_gguf"):
                 val = named.get(key)
@@ -1773,6 +1817,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "nullspace_project": "AlphaEdit null-space projection of a delta file against preserved keys/covariance (spec 0.7 §9.13)",
         "compose_deltas": "conflict-aware composition of delta files, TIES/DARE/sum/mean (spec 0.7 §9.14)",
         "retention_gate": "retention gate for an edit candidate: target vs retention surprisal deltas before/after, loud verdict (spec 0.7 §9.16)",
+        "moe_topk_calibrate": "MoE top-k expansion with token-alpha norm calibration recorded in config.json (spec 0.7 §9.17)",
     }
 
     step_cmds = []

@@ -538,6 +538,28 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    texto 0,01, que es el fallo que la referencia describe. Sin ganancia afirmada. 14 tests
    nuevos en `tests/test_wsplang_round51_retention_gate.py`; el recuento de
    `tests/test_wsplang*.py` queda en 485 en verde y 1 saltado (486 recogidos, 117 subtests).
+   Ronda 52 (2026-12-13): expansión MoE top-k con calibración token-α — candidato aprobado
+   por Antonio tras los posts de X de ferosa888/AgentSparko. «Watch Your Norms» (EMNLP
+   2026) Eq. 4: al activar r expertos por token en vez del k_train de entrenamiento, los
+   pesos renormalizados del enrutador se multiplican por α = Σ p(top-r) / Σ p(top-k_train)
+   para que la norma residual no derive; planteado para reducir k=8→4 e invertido por la
+   comunidad a ampliar k=8→16 sin reentrenar (cifras suyas, no afirmadas; issue SGLang
+   57122). Ninguna op podía expresar el cambio y editar `config.json` a mano no tiene
+   guardas (config denso o top_k > num_experts aceptados en silencio). Op nuevo
+   `moe_topk_calibrate` (experimental, `READ_ONLY_OPS`): detecta los campos MoE reales de
+   HF (`num_experts`/`num_local_experts`/`n_routed_experts` + `num_experts_per_tok`,
+   también bajo `text_config`; denso o ambiguo falla nombrando los campos), copia el
+   directorio entero a un `out=` nuevo y reescribe solo `config.json` con el nuevo top-k y
+   la calibración registrada (`moe_topk_norm_calibration`, k_train original), verificado
+   por relectura y byte-identidad del resto; entrada nunca sobrescrita, `out=` existente
+   rechazado, GGUF declarado faltante (la metadata no se puede reescribir con los
+   escritores byte a byte). Matemáticas α como librería testeada en
+   `engine/moe_topk_calibrate.py`. Medido en enrutador sintético (E=128, d=256, 4.000
+   tokens, k_train=8): ratio de norma de salida sin calibrar → con token-α: r=4,
+   1,2407 → 0,9556; r=16, 0,8379 → 1,0225; r=32, 0,7347 → 1,0314; α=1 exacto en r=k_train.
+   Sin ganancia afirmada: falta validación en un MoE real y soporte del motor de servicio.
+   13 tests nuevos en `tests/test_wsplang_round52_moe_topk.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 498 en verde y 1 saltado (499 recogidos, 118 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
