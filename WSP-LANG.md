@@ -560,6 +560,26 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    Sin ganancia afirmada: falta validación en un MoE real y soporte del motor de servicio.
    13 tests nuevos en `tests/test_wsplang_round52_moe_topk.py`; el recuento de
    `tests/test_wsplang*.py` queda en 498 en verde y 1 saltado (499 recogidos, 118 subtests).
+   Ronda 53 (2026-12-13): mapeo de activaciones entre modelos con cap de la dirección
+   atípica (Plato's Key, Latent One) — candidato encolado por Antonio («como tú veas»).
+   Su rotación Qwen3-8B→1.7B tenía una dirección 12.551× más fuerte que cualquier otra,
+   fijada por 8/155 hechos con normas >100× y sin transportar respuestas; limitarla al
+   tamaño de la siguiente mejoró la transferencia 23,3 → 25,6/34. Ninguna op podía
+   ajustar un mapa donante→receptor desde dumps emparejados. Op nuevo `activation_map`
+   (experimental, `READ_ONLY_OPS`): dumps `donor=`/`recipient=` emparejados por fila,
+   centrado por medianas del ajuste, rotación de Procrustes de la covarianza cruzada con
+   `basis_dim=` opcional, espectro con ratios de dominancia y leverage por fila, y
+   `cap_multiple=` que atenúa ganancias dominantes $g_i=\min(1, m \cdot s_{i+1}/s_i)$;
+   residuales held-out (cada quinta fila) sin cap y con cap, más referencia de mínimos
+   cuadrados. Matemáticas en `engine/activation_map.py`. Medido: sintético con 6 filas
+   plantadas >100×, dominancia 144,4×, las plantadas son las de mayor leverage, held-out
+   0,3482 → 0,3164 con cap ×1; real (dump Qwen2.5-0.5B capa 12, 361×896, mitades
+   448/448): la fila 0 tiene norma 1631 frente a mediana 15,56 y retiene el 99,99 % de
+   la energía de la dirección dominante, dominancia 204,6×, held-out 0,9191 → 0,9055.
+   Sin ganancia afirmada: faltan parcheo en vivo en el harness, extracción en el
+   lenguaje y validación entre dos modelos reales. 12 tests nuevos en
+   `tests/test_wsplang_round53_activation_map.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 510 en verde y 1 saltado (511 recogidos, 119 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

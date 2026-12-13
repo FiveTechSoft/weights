@@ -103,6 +103,7 @@ OPS_ALLOWED = {
     "compose_deltas",  # Round 49: conflict-aware composition of delta files, TIES/DARE/sum/mean (spec 0.7 §9.14); writes a .npz with the composed delta, never model weights.
     "retention_gate",  # Round 51: retention gate for an edit candidate — target vs retention text sets before/after, loud pass/fail verdict that stops the program (spec 0.7 §9.16); writes a .npz with per-text deltas, never model weights.
     "moe_topk_calibrate",  # Round 52: MoE top-k expansion with token-alpha norm calibration ("Watch Your Norms" Eq. 4 inverted; spec 0.7 §9.17); writes a copied model dir with edited config.json, never model weights.
+    "activation_map",  # Round 53: Plato's Key cross-model activation mapping with outlier-direction capping (Latent One; spec 0.7 §9.18); writes a mapping .npz from paired donor/recipient dumps, never model weights.
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -174,6 +175,9 @@ STEP_ARG_SCHEMAS = {
                                    "max_retention_item_delta", "min_target_improvement", "pass_record", "out"}},
     "moe_topk_calibrate": {"required": {"model", "top_k", "out"},
                            "allowed": {"model", "top_k", "calibration", "out"}},
+    "activation_map": {"required": {"donor", "recipient", "out"},
+                       "allowed": {"donor", "recipient", "out", "basis_dim",
+                                   "cap_multiple"}},
     "ternarize": {"required": {"model", "out"}, "allowed": {
         "model", "out", "rule", "tensors", "iters"}},
     "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
@@ -413,6 +417,7 @@ READ_ONLY_OPS = {
     "compose_deltas",  # Round 49: writes a composed-delta .npz from delta files, never model weights
     "retention_gate",  # Round 51: writes a per-text delta .npz from model dirs + target/retention text files, never model weights
     "moe_topk_calibrate",  # Round 52: writes a copied model dir with edited config.json (top-k + recorded token-alpha calibration), never model weights
+    "activation_map",  # Round 53: writes a mapping .npz from paired donor/recipient activation dumps, never model weights
     # Round 50: the spectral read ops never wrote weights; they were only
     # classified with the writers because their GGUF branch was missing
     # (spec 0.7 §9.15). They now read either backend.
@@ -432,7 +437,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "assert_orthogonal_preservation", "project_out", "project_in", "audit",
     "export_control_vector", "spectral_audit", "assert_weyl", "assert_davis_kahan",
     "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize",
-    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas", "retention_gate", "moe_topk_calibrate",
+    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas", "retention_gate", "moe_topk_calibrate", "activation_map",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
 CORE_OPS = {
@@ -995,6 +1000,9 @@ def check_feasibility(prog, steps, model_arg=None):
         # block below) and text= stays out ("text" is not a file in
         # every op; the op's text file is checked there too).
         "tokens",
+        # Round 53: activation_map donor=/recipient= (paired
+        # activation dumps .npy/.npz); no other op reads these keys.
+        "donor", "recipient",
     )
     file_suffixes = (
         ".json", ".jsonl", ".npz", ".npy", ".gguf", ".csv",
@@ -1235,6 +1243,10 @@ def check_feasibility(prog, steps, model_arg=None):
             # (suffixed covered by the generic loop); retention= is
             # checked in the explicit block below for both forms.
             "retention_gate": ("target",),
+            # Round 53: activation_map donor=/recipient= are always
+            # files (paired activation dumps); suffix-less missing
+            # values must fail --check too.
+            "activation_map": ("donor", "recipient"),
             # Round 48: nullspace_project delta=/keys=/covariance= are
             # always files; a suffix-less missing value must fail
             # --check too.
@@ -1502,6 +1514,70 @@ def check_feasibility(prog, steps, model_arg=None):
                                                  calibration=str(named.get("calibration", "token_alpha")))
                         except Exception as exc:
                             errors.append(f"op 'moe_topk_calibrate': {exc}")
+        if op == "activation_map":
+            # Round 53: donor=/recipient= existence is covered by
+            # file_keys (suffixed) and the suffix-less table above;
+            # here the argument values and, when both dumps exist,
+            # their headers (pairing, basis bound) are checked so a
+            # bad cap_multiple/basis_dim or unpaired dumps fail
+            # --check like --run does. Headers only, no data rows.
+            _cap = named.get("cap_multiple")
+            if _cap is not None:
+                try:
+                    _cap_val = float(str(_cap))
+                    if not (_cap_val > 0) or _cap_val in (float("inf"),):
+                        raise ValueError
+                except ValueError:
+                    errors.append(
+                        f"op 'activation_map': cap_multiple must be a "
+                        f"positive finite number, got {_cap!r}")
+            _basis = named.get("basis_dim")
+            _basis_val = None
+            if _basis is not None:
+                try:
+                    _basis_val = int(str(_basis), 10)
+                    if str(_basis).strip() != str(_basis_val):
+                        raise ValueError
+                except ValueError:
+                    errors.append(
+                        f"op 'activation_map': basis_dim must be an "
+                        f"integer, got {_basis!r}")
+                    _basis_val = None
+            _shapes = {}
+            for _key in ("donor", "recipient"):
+                _val = named.get(_key)
+                if not _val or str(_val).startswith(
+                        ("hf:", "http://", "https://")):
+                    continue
+                _p = _model_path(_val).resolve()
+                if _p in generated_paths or not _p.is_file():
+                    continue
+                try:
+                    from engine import activation_map as _amap
+                    _shapes[_key] = _amap.read_dump_header(_val, _key)[0]
+                except Exception as exc:
+                    errors.append(f"op 'activation_map': {exc}")
+            if len(_shapes) == 2:
+                _ds, _rs = _shapes["donor"], _shapes["recipient"]
+                if len(_ds) != 2 or len(_rs) != 2:
+                    errors.append(
+                        f"op 'activation_map': dumps must be 2-D, got "
+                        f"donor shape {_ds} and recipient shape {_rs}")
+                elif _ds[0] != _rs[0]:
+                    errors.append(
+                        f"op 'activation_map': paired dumps must have "
+                        f"the same row count, donor has {_ds[0]} rows "
+                        f"and recipient has {_rs[0]} rows")
+                elif _ds[0] < 10:
+                    errors.append(
+                        f"op 'activation_map': need at least 10 paired "
+                        f"rows, got {_ds[0]}")
+                elif _basis_val is not None and not (
+                        1 <= _basis_val <= min(_ds[1], _rs[1])):
+                    errors.append(
+                        f"op 'activation_map': basis_dim must be an "
+                        f"integer in [1, {min(_ds[1], _rs[1])}] for "
+                        f"dims {_ds[1]}x{_rs[1]}, got {_basis_val!r}")
         if op == "materialize_candidates":
             for key in ("candidates", "patch", "base_gguf"):
                 val = named.get(key)
@@ -1818,6 +1894,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "compose_deltas": "conflict-aware composition of delta files, TIES/DARE/sum/mean (spec 0.7 §9.14)",
         "retention_gate": "retention gate for an edit candidate: target vs retention surprisal deltas before/after, loud verdict (spec 0.7 §9.16)",
         "moe_topk_calibrate": "MoE top-k expansion with token-alpha norm calibration recorded in config.json (spec 0.7 §9.17)",
+        "activation_map": "Plato's Key cross-model activation mapping with outlier-direction capping from paired dumps (spec 0.7 §9.18)",
     }
 
     step_cmds = []

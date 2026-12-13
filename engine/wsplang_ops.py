@@ -3607,6 +3607,189 @@ def _op_moe_topk_calibrate(ctx, op, positional, named, res):
                      'untouched_files_identical': True}
 
 
+def _op_activation_map(ctx, op, positional, named, res):
+    # Round 53 (2026-12-13): Plato's Key cross-model activation
+    # mapping with outlier-direction capping, queued by Antonio
+    # ("como tu veas") after reviewing the Latent One X post
+    # (2026-12-12). Their rotation fitted at layer 18 mapping
+    # Qwen3-8B hidden states into Qwen3-1.7B (13-dim basis) had one
+    # direction at least 12,551x stronger than any other, set by 8 of
+    # 155 facts with >100x hidden-state norms and carrying no
+    # transferred answers; capping it to the next direction's size
+    # improved transfer 23.3 -> 25.6/34 mean across seeds (random
+    # rotations flip 0). WSP-Lang had the pieces around it --
+    # activation_covariance (rounds 41/46), spectral ops,
+    # retention_gate (51), probes (44/45) -- but no op could fit a
+    # donor->recipient map from paired dumps, report its spectrum
+    # dominance and leverage, or cap a dominant direction
+    # (demonstrated in round53/demo53_gap.py: the op was rejected as
+    # not allowed, and a naive Procrustes fit on synthetic dumps with
+    # 6 planted outlier rows of >100x norm has dominance ratio 142x
+    # with the top 6 fit rows holding 97.8% of the top direction's
+    # energy). Scope is honest about what exists here: activation
+    # extraction is still the caller's job and there are no harness
+    # patching tools, so this op is the mapping maths over dump files
+    # (engine/activation_map.py, tested library code), never weights
+    # (READ_ONLY_OPS). donor=/recipient= are paired .npy/.npz dumps
+    # (row i pairs with row i; first array of an .npz, the
+    # activation_covariance convention); basis_dim= optionally
+    # restricts to a PCA basis of each side; cap_multiple= optionally
+    # attenuates dominant-direction gains to at most that multiple of
+    # the next singular value's relative size (1 = Latent One's cap).
+    # out= .npz first key is `rotation` (the capped map when
+    # cap_multiple= is given, else the plain rotation), then centers,
+    # spectrum, ratios, gains and residual figures. Missing dumps
+    # fail --check (suffixed and suffix-less) and --run naming them;
+    # unpaired rows, non-finite data and bad basis_dim/cap_multiple
+    # fail loudly; dry run reads headers only and writes nothing. No
+    # capability or transfer gain is claimed: residuals on held-out
+    # dump rows are the measurement, live patching is still missing.
+    from engine import activation_map as amap
+    donor_file = named.get('donor')
+    recipient_file = named.get('recipient')
+    if not donor_file:
+        raise ValueError('activation_map requires donor=<file>')
+    if not recipient_file:
+        raise ValueError('activation_map requires recipient=<file>')
+    if not named.get('out'):
+        raise ValueError('activation_map requires out=<file>')
+    basis_dim = None
+    if named.get('basis_dim') is not None:
+        try:
+            basis_dim = int(str(named['basis_dim']), 10)
+        except ValueError:
+            raise ValueError(
+                f"activation_map: basis_dim must be an integer, "
+                f"got {named.get('basis_dim')!r}")
+        if str(named['basis_dim']).strip() != str(basis_dim):
+            raise ValueError(
+                f"activation_map: basis_dim must be an integer, "
+                f"got {named.get('basis_dim')!r}")
+    cap_multiple = None
+    if named.get('cap_multiple') is not None:
+        try:
+            cap_multiple = float(str(named['cap_multiple']))
+        except ValueError:
+            raise ValueError(
+                f"activation_map: cap_multiple must be a positive finite "
+                f"number, got {named.get('cap_multiple')!r}")
+        if not np.isfinite(cap_multiple) or cap_multiple <= 0:
+            raise ValueError(
+                f"activation_map: cap_multiple must be a positive finite "
+                f"number, got {named.get('cap_multiple')!r}")
+    out_file = named['out']
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    if ctx.dry_run:
+        # Headers only: shapes and pairing are checked, no data rows
+        # are read and nothing is written.
+        donor_shape, _ = amap.read_dump_header(donor_file, 'donor')
+        recipient_shape, _ = amap.read_dump_header(recipient_file, 'recipient')
+        for what, shape in (('donor', donor_shape),
+                            ('recipient', recipient_shape)):
+            if len(shape) != 2 or shape[0] < 1 or shape[1] < 1:
+                raise ValueError(
+                    f'activation_map: {what} dump must be a non-empty 2-D '
+                    f'array (n_samples, dim), got shape {shape}')
+        if donor_shape[0] != recipient_shape[0]:
+            raise ValueError(
+                f'activation_map: paired dumps must have the same row '
+                f'count, donor has {donor_shape[0]} rows and recipient '
+                f'has {recipient_shape[0]} rows (shapes {donor_shape} vs '
+                f'{recipient_shape})')
+        if donor_shape[0] < 10:
+            raise ValueError(
+                f'activation_map: need at least 10 paired rows for a '
+                f'deterministic held-out split (every fifth row), got '
+                f'{donor_shape[0]}')
+        max_basis = min(donor_shape[1], recipient_shape[1])
+        if basis_dim is not None and not 1 <= basis_dim <= max_basis:
+            raise ValueError(
+                f'activation_map: basis_dim must be an integer in '
+                f'[1, {max_basis}] for dims {donor_shape[1]}x'
+                f'{recipient_shape[1]}, got {basis_dim!r}')
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {
+            'rule': 'Cross-model activation mapping with outlier-direction '
+                    'capping (spec 0.7 §9.18)',
+            'execution_state': 'simulated',
+            'donor': str(donor_file), 'recipient': str(recipient_file),
+            'n_samples': int(donor_shape[0]),
+            'donor_dim': int(donor_shape[1]),
+            'recipient_dim': int(recipient_shape[1]),
+            'basis_dim': int(basis_dim if basis_dim is not None else max_basis),
+            'cap_multiple': cap_multiple,
+            'map_file': str(out_p), 'written_to_disk': False}
+        return
+    X = amap.load_dump(donor_file, 'donor')
+    Y = amap.load_dump(recipient_file, 'recipient')
+    fit = amap.fit_activation_map(X, Y, basis_dim=basis_dim,
+                                  cap_multiple=cap_multiple)
+    ratios = fit['dominance_ratios']
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out_p,
+        rotation=fit['rotation'],
+        rotation_uncapped=fit['rotation_uncapped'],
+        donor_center=fit['donor_center'],
+        recipient_center=fit['recipient_center'],
+        singular_values=fit['singular_values'],
+        dominance_ratios=ratios,
+        gains=fit['gains'],
+        basis_dim=np.int64(fit['basis_dim']),
+        cap_multiple=np.float64(cap_multiple if cap_multiple is not None
+                                else np.nan),
+        cap_applied=np.int64(1 if fit['cap_applied'] else 0),
+        n_samples=np.int64(fit['n_samples']),
+        n_fit=np.int64(fit['n_fit']),
+        n_heldout=np.int64(fit['n_heldout']),
+        donor_dim=np.int64(fit['donor_dim']),
+        recipient_dim=np.int64(fit['recipient_dim']),
+        fit_residual_uncapped=np.float64(fit['fit_residual_uncapped']),
+        fit_residual=np.float64(fit['fit_residual']),
+        heldout_residual_uncapped=np.float64(
+            fit['heldout_residual_uncapped']),
+        heldout_residual=np.float64(fit['heldout_residual']),
+        heldout_residual_least_squares=np.float64(
+            fit['heldout_residual_least_squares']),
+        leverage_donor_top_rows=np.asarray(
+            fit['leverage_donor']['top_rows'], dtype=np.int64),
+        leverage_donor_top_shares=np.asarray(
+            fit['leverage_donor']['top_shares'], dtype=np.float64),
+        leverage_recipient_top_rows=np.asarray(
+            fit['leverage_recipient']['top_rows'], dtype=np.int64),
+        leverage_recipient_top_shares=np.asarray(
+            fit['leverage_recipient']['top_shares'], dtype=np.float64))
+    res['status'] = 'ok'
+    res['execution_state'] = 'artifact_exported'
+    res['result'] = {
+        'rule': 'Cross-model activation mapping with outlier-direction '
+                'capping (spec 0.7 §9.18)',
+        'execution_state': 'artifact_exported',
+        'donor': str(donor_file), 'recipient': str(recipient_file),
+        'n_samples': fit['n_samples'], 'n_fit': fit['n_fit'],
+        'n_heldout': fit['n_heldout'],
+        'donor_dim': fit['donor_dim'], 'recipient_dim': fit['recipient_dim'],
+        'basis_dim': fit['basis_dim'],
+        'cap_multiple': cap_multiple, 'cap_applied': fit['cap_applied'],
+        'top_singular_value': float(fit['singular_values'][0]),
+        'dominance_ratio_top': (float(ratios[0]) if ratios.size else None),
+        'dominance_ratio_max': (float(ratios.max()) if ratios.size else None),
+        'top_gain': float(fit['gains'][0]),
+        'fit_residual_uncapped': fit['fit_residual_uncapped'],
+        'fit_residual': fit['fit_residual'],
+        'heldout_residual_uncapped': fit['heldout_residual_uncapped'],
+        'heldout_residual': fit['heldout_residual'],
+        'heldout_residual_least_squares':
+            fit['heldout_residual_least_squares'],
+        'leverage_donor': fit['leverage_donor'],
+        'leverage_recipient': fit['leverage_recipient'],
+        'map_file': str(out_p), 'written_to_disk': True,
+        'weights_modified': False}
+
+
 def _load_discrete_matrix(path, what, key=None):
     """Load a 2-D float32 matrix for discrete_edit from .npy or .npz (preferred
     `key` if present, else the first array). Missing file fails naming it."""
@@ -4988,6 +5171,7 @@ OP_HANDLERS = {
     'generate_probe': _op_generate_probe,
     'retention_gate': _op_retention_gate,
     'moe_topk_calibrate': _op_moe_topk_calibrate,
+    'activation_map': _op_activation_map,
     'nullspace_project': _op_nullspace_project,
     'compose_deltas': _op_compose_deltas,
     'vicreg_preserve': _op_vicreg_preserve,
