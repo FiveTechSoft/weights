@@ -3019,14 +3019,16 @@ def _save_pass_record(path, record):
     p.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def _check_pass_budget(record, kind):
-    """Refuse loudly if one more `kind` ('generated' or 'read') would
-    exceed the ledger's budget. Checks only; does not consume."""
-    if record[kind] + 1 > record["budget_" + kind]:
+def _check_pass_budget(record, kind, count=1):
+    """Refuse loudly if `count` more `kind` ('generated' or 'read')
+    would exceed the ledger's budget. Checks only; does not consume.
+    Round 51: retention_gate reads a whole set of texts in one call,
+    so the count is the set size, not always one."""
+    if record[kind] + count > record["budget_" + kind]:
         raise ValueError(
             f'WSP-Harness pass budget exhausted: {record[kind]} {kind} used '
             f'of {record["budget_" + kind]} allowed; refusing to run '
-            f'another {kind} item (pass_record budget, spec 0.7 §9.10)')
+            f'{count} more {kind} item(s) (pass_record budget, spec 0.7 §9.10)')
 
 
 def _pass_result_fields(record):
@@ -3256,6 +3258,227 @@ def _op_generate_probe(ctx, op, positional, named, res):
         result.update(_pass_result_fields(record))
     res['execution_state'] = 'artifact_exported'
     res['result'] = result
+
+
+def _load_gate_texts(path, what):
+    """Load a retention_gate text set: one text per line, blank lines
+    ignored. A missing or empty file fails naming it."""
+    p = Path(path)
+    if not p.is_absolute():
+        p = ROOT / p
+    if not p.is_file():
+        raise ValueError(f'{what} file not found for retention_gate: {path}')
+    texts = [line.strip() for line in p.read_text(encoding='utf-8').splitlines()]
+    texts = [t for t in texts if t]
+    if not texts:
+        raise ValueError(f'retention_gate: {what} file has no texts (one per line): {path}')
+    return texts
+
+
+def _op_retention_gate(ctx, op, positional, named, res):
+    # Round 51 (2026-12-12): the retention gate — an edit candidate is
+    # only accepted if it passes retention checks on inputs where no
+    # change was requested, not only if it moves the target
+    # (DriveSurgeon, arXiv:2612.16385: the agent may only submit a
+    # candidate that passes retention checks on ordinary driving;
+    # UnWSP, arXiv:2612.16657, and Patient World Models,
+    # arXiv:2612.13763, show the same failure from the other side:
+    # edits fix what was asked and degrade what was not). The probes
+    # of rounds 44/45 measure one text before/after; nothing gated a
+    # candidate on a set where nothing should change, so a target
+    # improvement could be reported while retention silently degraded
+    # (demonstrated on the real perturbed Qwen2.5-0.5B: pool mean
+    # delta -0.0008 nats while 4 of 12 texts degraded, worst +0.0404).
+    # This op measures mean per-token surprisal (round 44 machinery,
+    # T=1.0) of every text in target= and retention= (one text per
+    # line) under model= and model_after=, and renders a loud verdict:
+    # retention mean delta must be <= max_retention_delta (required —
+    # a gate without a stated threshold is not a gate), optionally
+    # every single retention text must stay <=
+    # max_retention_item_delta (a mean can hide one blown text) and
+    # the target mean delta must be <= -min_target_improvement. A
+    # failed verdict writes the artifact, consumes the ledger, then
+    # stops the program (guard_failed + guard_stop, the require
+    # pattern): later steps do not run on a rejected candidate. With
+    # pass_record= the call consumes one read per text (target +
+    # retention; the before/after pair is one item, as in round 45),
+    # checked before any model is loaded and consumed only after the
+    # artifact is written, never on a dry run. Models are local
+    # SafeTensors dirs, loaded in sequence, never downloaded (hf:
+    # rejected); the op never touches model weights (READ_ONLY_OPS).
+    model_dir = named.get('model')
+    if not model_dir:
+        raise ValueError('retention_gate requires model=<directory>')
+    model_after_dir = named.get('model_after')
+    if not model_after_dir:
+        raise ValueError('retention_gate requires model_after=<directory> (the edited candidate)')
+    if not named.get('target'):
+        raise ValueError('retention_gate requires target=<file> (one text per line)')
+    if not named.get('retention'):
+        raise ValueError('retention_gate requires retention=<file> (one text per line)')
+    thresholds = {}
+    for key, required in (('max_retention_delta', True),
+                          ('max_retention_item_delta', False),
+                          ('min_target_improvement', False)):
+        if named.get(key) is None:
+            if required:
+                raise ValueError(f'retention_gate requires {key}=<nats> (a gate needs a stated threshold)')
+            thresholds[key] = None
+            continue
+        try:
+            value = float(named[key])
+        except (TypeError, ValueError):
+            raise ValueError(f"retention_gate: {key} must be a number, got {named.get(key)!r}")
+        if not np.isfinite(value) or value < 0:
+            raise ValueError(f'retention_gate: {key} must be finite and >= 0, got {value}')
+        thresholds[key] = value
+    target_texts = _load_gate_texts(named['target'], 'Target')
+    retention_texts = _load_gate_texts(named['retention'], 'Retention')
+    n_reads = len(target_texts) + len(retention_texts)
+    pass_record_file = named.get('pass_record')
+    record = None
+    if pass_record_file is not None:
+        record = _load_pass_record(pass_record_file)
+        _check_pass_budget(record, 'read', count=n_reads)
+    out_file = named.get('out', 'data/retention_gate.npz')
+    out_p = Path(out_file)
+    if not out_p.is_absolute():
+        out_p = ROOT / out_p
+    if ctx.dry_run:
+        # Dry run reads the two text files (counts) and the ledger
+        # only: no tokenizer, no model load, nothing written, no
+        # budget consumed (an exhausted budget still fails, round 45).
+        res['status'] = 'simulated'
+        res['execution_state'] = 'simulated'
+        res['result'] = {'rule': 'Retention gate for an edit candidate (spec 0.7 §9.16)',
+                         'execution_state': 'simulated',
+                         'n_target': len(target_texts), 'n_retention': len(retention_texts),
+                         'max_retention_delta': thresholds['max_retention_delta'],
+                         'max_retention_item_delta': thresholds['max_retention_item_delta'],
+                         'min_target_improvement': thresholds['min_target_improvement'],
+                         'model': str(model_dir), 'model_after': str(model_after_dir),
+                         'written_to_disk': False, **_pass_result_fields(record)}
+        return
+    for mkey, mval in (('model', model_dir), ('model_after', model_after_dir)):
+        if str(mval).startswith('hf:'):
+            raise ValueError(
+                f'retention_gate {mkey}= must be a local SafeTensors directory, '
+                f'not an hf: reference (download the model first): {mval}')
+        mp = Path(mval)
+        if not mp.is_absolute():
+            mp = ROOT / mp
+        if not mp.is_dir():
+            raise ValueError(f'retention_gate: {mkey} directory not found: {mval}')
+        if not (mp / 'config.json').is_file():
+            raise ValueError(f'retention_gate: {mkey} directory has no config.json: {mval}')
+    from transformers import AutoTokenizer
+
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(str(
+            Path(model_dir) if Path(model_dir).is_absolute() else ROOT / model_dir))
+    except Exception as exc:
+        raise ValueError(
+            f'retention_gate: could not load tokenizer from {model_dir}: {exc}') from exc
+    sets = {}
+    for name, texts, fname in (('target', target_texts, named['target']),
+                               ('retention', retention_texts, named['retention'])):
+        ids_list = []
+        for i, text in enumerate(texts):
+            ids = np.asarray(tokenizer.encode(text, add_special_tokens=False), dtype=np.int64)
+            if ids.shape[0] < 2:
+                raise ValueError(
+                    f'retention_gate: {name} text {i + 1} in {fname} tokenizes to '
+                    f'{ids.shape[0]} token(s); need at least 2 (one predicted position): {text!r}')
+            ids_list.append(ids)
+        sets[name] = ids_list
+
+    def _set_means(model):
+        means = {}
+        vocab = int(model.config.vocab_size)
+        for name, ids_list in sets.items():
+            vals = []
+            for ids in ids_list:
+                if int(ids.min()) < 0 or int(ids.max()) >= vocab:
+                    raise ValueError(
+                        f'retention_gate: {name} token ids out of range [0, {vocab}): '
+                        f'min {int(ids.min())}, max {int(ids.max())}')
+                with torch.no_grad():
+                    logits = model(input_ids=torch.as_tensor(ids, dtype=torch.long).unsqueeze(0)).logits[0]
+                s = _surprisal_from_logits(logits, ids, 1.0)
+                vals.append(float(np.nanmean(s)))
+            means[name] = np.asarray(vals, dtype=np.float64)
+        return means
+
+    model = _load_surprisal_model(model_dir)
+    base_means = _set_means(model)
+    del model
+    model_after = _load_surprisal_model(model_after_dir)
+    after_means = _set_means(model_after)
+    del model_after
+    target_deltas = after_means['target'] - base_means['target']
+    retention_deltas = after_means['retention'] - base_means['retention']
+    target_mean_delta = float(target_deltas.mean())
+    retention_mean_delta = float(retention_deltas.mean())
+    retention_worst_delta = float(retention_deltas.max())
+    failures = []
+    if retention_mean_delta > thresholds['max_retention_delta']:
+        failures.append(
+            f"retention mean delta {retention_mean_delta:+.4f} nats exceeds "
+            f"max_retention_delta={thresholds['max_retention_delta']}")
+    if (thresholds['max_retention_item_delta'] is not None
+            and retention_worst_delta > thresholds['max_retention_item_delta']):
+        failures.append(
+            f"worst retention text delta {retention_worst_delta:+.4f} nats exceeds "
+            f"max_retention_item_delta={thresholds['max_retention_item_delta']}")
+    if (thresholds['min_target_improvement'] is not None
+            and target_mean_delta > -thresholds['min_target_improvement']):
+        failures.append(
+            f"target mean delta {target_mean_delta:+.4f} nats does not reach "
+            f"min_target_improvement={thresholds['min_target_improvement']}")
+    gate_passed = not failures
+    result = {'rule': 'Retention gate for an edit candidate (spec 0.7 §9.16)',
+              'execution_state': 'artifact_exported',
+              'verdict': 'pass' if gate_passed else 'fail',
+              'gate_passed': gate_passed,
+              'n_target': len(target_texts), 'n_retention': len(retention_texts),
+              'target_mean_surprisal': float(base_means['target'].mean()),
+              'target_mean_surprisal_after': float(after_means['target'].mean()),
+              'target_mean_delta': target_mean_delta,
+              'retention_mean_surprisal': float(base_means['retention'].mean()),
+              'retention_mean_surprisal_after': float(after_means['retention'].mean()),
+              'retention_mean_delta': retention_mean_delta,
+              'retention_worst_delta': retention_worst_delta,
+              'max_retention_delta': thresholds['max_retention_delta'],
+              'max_retention_item_delta': thresholds['max_retention_item_delta'],
+              'min_target_improvement': thresholds['min_target_improvement'],
+              'model': str(model_dir), 'model_after': str(model_after_dir),
+              'gate_file': str(out_p), 'written_to_disk': True}
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out_p, retention_deltas=retention_deltas, target_deltas=target_deltas,
+        retention_mean_surprisal=base_means['retention'],
+        retention_mean_surprisal_after=after_means['retention'],
+        target_mean_surprisal=base_means['target'],
+        target_mean_surprisal_after=after_means['target'],
+        gate_passed=np.int64(1 if gate_passed else 0),
+        verdict=np.array('pass' if gate_passed else 'fail'),
+        target_mean_delta=np.float64(target_mean_delta),
+        retention_mean_delta=np.float64(retention_mean_delta),
+        retention_worst_delta=np.float64(retention_worst_delta),
+        max_retention_delta=np.float64(thresholds['max_retention_delta']),
+        n_target=np.int64(len(target_texts)),
+        n_retention=np.int64(len(retention_texts)),
+        model=np.array(str(model_dir)), model_after=np.array(str(model_after_dir)))
+    if record is not None:
+        record['read'] += n_reads
+        _save_pass_record(pass_record_file, record)
+        result.update(_pass_result_fields(record))
+    res['execution_state'] = 'artifact_exported'
+    res['result'] = result
+    if not gate_passed:
+        res['status'] = 'guard_failed'
+        res['error'] = 'retention_gate failed: ' + '; '.join(failures)
+        ctx.guard_stop = f"retention_gate failed ({'; '.join(failures)})"
 
 
 def _load_discrete_matrix(path, what, key=None):
@@ -4637,6 +4860,7 @@ OP_HANDLERS = {
     'discrete_edit': _op_discrete_edit,
     'surprisal_probe': _op_surprisal_probe,
     'generate_probe': _op_generate_probe,
+    'retention_gate': _op_retention_gate,
     'nullspace_project': _op_nullspace_project,
     'compose_deltas': _op_compose_deltas,
     'vicreg_preserve': _op_vicreg_preserve,

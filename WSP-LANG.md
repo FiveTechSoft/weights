@@ -523,6 +523,21 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    afirmada. 24 tests nuevos en `tests/test_wsplang_round50_gguf_spectral.py` y el test
    GGUF de la ronda 38 actualizado; el recuento de `tests/test_wsplang*.py` queda en 471
    en verde y 1 saltado (472 recogidos, 116 subtests).
+   Ronda 51 (2026-12-12): puerta de retención para un candidato de edición — candidato 1 de
+   la búsqueda del 2026-12-12 (DriveSurgeon arXiv:2612.16385, UnWSP, Patient World Models).
+   Las sondas medían un texto antes/después pero nada condicionaba la aceptación a las
+   entradas donde no se pidió cambio: en el Qwen2.5-0.5B perturbado el delta medio de un
+   pool de 12 textos era −0,0008 nats mientras 4 degradaban (peor +0,0404). Op nuevo
+   `retention_gate` (experimental, `READ_ONLY_OPS`): `model=`/`model_after=` locales,
+   `target=`/`retention=` un texto por línea, `max_retention_delta=` obligatorio y
+   opcionales `max_retention_item_delta=`/`min_target_improvement=`; veredicto fallido
+   escribe el artefacto, consume el ledger (una lectura por texto) y detiene el programa
+   (`guard_failed`). Medido en el modelo real (objetivo 4 textos factuales, retención 8
+   ordinarios): delta objetivo −0,0016, delta medio de retención −0,0003, peor texto
+   +0,0404 — la puerta pasa por media incluso con umbral 0 y falla al añadir el umbral por
+   texto 0,01, que es el fallo que la referencia describe. Sin ganancia afirmada. 14 tests
+   nuevos en `tests/test_wsplang_round51_retention_gate.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 485 en verde y 1 saltado (486 recogidos, 117 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

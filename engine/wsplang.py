@@ -101,6 +101,7 @@ OPS_ALLOWED = {
     "generate_probe",  # Round 45: generate text under a real model, before/after an edit, with WSP-Harness pass-budget accounting (spec 0.7 §9.10); writes a .npz with the continuation + its surprisal, never model weights.
     "nullspace_project",  # Round 48: AlphaEdit null-space projection of a delta file against preserved keys/covariance (spec 0.7 §9.13); writes a .npz with the projected delta, never model weights.
     "compose_deltas",  # Round 49: conflict-aware composition of delta files, TIES/DARE/sum/mean (spec 0.7 §9.14); writes a .npz with the composed delta, never model weights.
+    "retention_gate",  # Round 51: retention gate for an edit candidate — target vs retention text sets before/after, loud pass/fail verdict that stops the program (spec 0.7 §9.16); writes a .npz with per-text deltas, never model weights.
     "surprise_fwp",  # STUB: word-frequency repetition heuristic, not neural Titans surprisal
 }
 
@@ -167,6 +168,9 @@ STEP_ARG_SCHEMAS = {
     "generate_probe": {"required": {"model", "out"}, "allowed": {"model", "model_after", "prompt", "tokens", "out", "max_new_tokens", "temperature", "top_p", "seed", "pass_record"}},
     "nullspace_project": {"required": {"delta", "out"}, "allowed": {"delta", "keys", "covariance", "out", "variance_keep", "max_preserve_frac"}},
     "compose_deltas": {"required": {"deltas", "out"}, "allowed": {"deltas", "out", "method", "density", "drop", "seed", "weights"}},
+    "retention_gate": {"required": {"model", "model_after", "target", "retention", "max_retention_delta", "out"},
+                       "allowed": {"model", "model_after", "target", "retention", "max_retention_delta",
+                                   "max_retention_item_delta", "min_target_improvement", "pass_record", "out"}},
     "ternarize": {"required": {"model", "out"}, "allowed": {
         "model", "out", "rule", "tensors", "iters"}},
     "imprint_ternary": {"required": {"model", "file", "out"}, "allowed": {
@@ -404,6 +408,7 @@ READ_ONLY_OPS = {
     "generate_probe",  # Round 45: writes a generated-continuation .npz from a model dir + prompt/tokens file, never model weights
     "nullspace_project",  # Round 48: writes a projected-delta .npz from delta + keys/covariance files, never model weights
     "compose_deltas",  # Round 49: writes a composed-delta .npz from delta files, never model weights
+    "retention_gate",  # Round 51: writes a per-text delta .npz from model dirs + target/retention text files, never model weights
     # Round 50: the spectral read ops never wrote weights; they were only
     # classified with the writers because their GGUF branch was missing
     # (spec 0.7 §9.15). They now read either backend.
@@ -423,7 +428,7 @@ IMPLEMENTED_OPS = READ_ONLY_OPS | {
     "assert_orthogonal_preservation", "project_out", "project_in", "audit",
     "export_control_vector", "spectral_audit", "assert_weyl", "assert_davis_kahan",
     "jepa_steer", "permute_align", "compile_synthetic", "tie_weights", "train", "synthesize",
-    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas",
+    "subspace_transfer", "activation_covariance", "discrete_edit", "surprisal_probe", "generate_probe", "nullspace_project", "compose_deltas", "retention_gate",
 }
 STUB_OPS = {"leace_erase", "surprise_fwp"}
 CORE_OPS = {
@@ -1220,6 +1225,12 @@ def check_feasibility(prog, steps, model_arg=None):
             # Round 45: generate_probe tokens= is always a file; a
             # suffix-less missing value must fail --check too.
             "generate_probe": ("tokens",),
+            # Round 51: retention_gate target=/retention= are always
+            # files (one text per line); suffix-less missing values
+            # must fail --check too. target= is already in file_keys
+            # (suffixed covered by the generic loop); retention= is
+            # checked in the explicit block below for both forms.
+            "retention_gate": ("target",),
             # Round 48: nullspace_project delta=/keys=/covariance= are
             # always files; a suffix-less missing value must fail
             # --check too.
@@ -1421,6 +1432,32 @@ def check_feasibility(prog, steps, model_arg=None):
                 p_ref = _model_path(named["prompt"]).resolve()
                 if p_ref not in generated_paths and not p_ref.is_file():
                     errors.append(f"artefacto inexistente para op 'generate_probe': {named['prompt']} (clausura de evidencia fallida)")
+        if op == "retention_gate":
+            # Round 51: model=/model_after= are local SafeTensors dirs
+            # (never downloaded by the op) and retention= is a file;
+            # model keys are deliberately unchecked by the generic
+            # loop (round 15) and "retention" is not in file_keys (it
+            # is not a file in every op), so they are checked here.
+            # target= is covered by file_keys (suffixed) and the
+            # round-38 suffix-less table above.
+            for mkey in ("model", "model_after"):
+                mval = named.get(mkey)
+                if not mval:
+                    continue
+                if str(mval).startswith("hf:"):
+                    errors.append(
+                        f"op 'retention_gate' {mkey}= must be a local SafeTensors "
+                        f"directory, not an hf: reference: {mval}")
+                    continue
+                m_ref = _model_path(mval)
+                if m_ref.resolve() not in generated_dirs and (not m_ref.exists() or not m_ref.is_dir()):
+                    errors.append(f"op 'retention_gate' requires an existing SafeTensors model directory: {m_ref}")
+                elif not (m_ref / "config.json").is_file():
+                    errors.append(f"op 'retention_gate' model directory has no config.json: {m_ref}")
+            if named.get("retention"):
+                r_ref = _model_path(named["retention"]).resolve()
+                if r_ref not in generated_paths and not r_ref.is_file():
+                    errors.append(f"artefacto inexistente para op 'retention_gate': {named['retention']} (clausura de evidencia fallida)")
         if op == "materialize_candidates":
             for key in ("candidates", "patch", "base_gguf"):
                 val = named.get(key)
@@ -1735,6 +1772,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "generate_probe": "generate text under a real model, before/after an edit, with pass-budget accounting (spec 0.7 §9.10)",
         "nullspace_project": "AlphaEdit null-space projection of a delta file against preserved keys/covariance (spec 0.7 §9.13)",
         "compose_deltas": "conflict-aware composition of delta files, TIES/DARE/sum/mean (spec 0.7 §9.14)",
+        "retention_gate": "retention gate for an edit candidate: target vs retention surprisal deltas before/after, loud verdict (spec 0.7 §9.16)",
     }
 
     step_cmds = []
