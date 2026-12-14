@@ -1349,6 +1349,33 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    alfabeto de latidos como en la 79 sin perder la clase.
    12 tests nuevos en
    `tests/test_wsplang_round93_nano_pain_caution.py`.
+   Ronda 94 (2026-12-14): podar el alfabeto de latidos sin
+   perder la clase, `engine/nano_pruned_beat.py`: sobre la
+   91 sin tocar clases 65-93 y sin la cautela de la 92/93,
+   sin peligro cruza direccion x clase entera (6 simbolos)
+   y con peligro solo el lado del peligro (2), extendiendo
+   el principio de la 86 de que con peligro la clase no
+   cruza: sentido 8, alfabeto 16 en vez de 20, sin
+   constantes nuevas. 4380 pruebas, protocolo de la 86-93
+   sin ablandar el mundo, atribuciones base91/poda_lado/
+   sin_clase/clase_revuelta/invertido/fresh/gradiente:
+   podar compra sitio y dolores en los mundos viejos, pero
+   no la puerta. Bytes 4483 frente a 5421 de base91
+   reproducida (puerta 4096; poda_lado 4794, sin_clase
+   2772); niveles 4+5 con menos dolores que base91 (1,98
+   frente a 3,42) y mas aptitud (289,63 frente a 285,20),
+   nivel 4 en 97,03 comidas (puerta 100). Pero en bayas
+   sobrevive 76,7 % (puerta 90 %; base91 81,7 %), 45,03
+   comidas, 36,40 dolores, aptitud 10,57, sobre el
+   gradiente solo -4,77, sin_clase -34,92 y revuelta
+   -26,07, bajo base91 (13,95). Herencia completa no pasa
+   (valor200 -7,80 frente a -5,23 del fresh), invertido
+   ya no cruza entero (88,3 %, aptitud -0,05); no pierde
+   la puerta de la 77. **Veredicto negativo bajo la puerta
+   pre-declarada:** podar compra sitio sin perder la clase,
+   pero no el sitio entero ni la vida en bayas. Siguiente:
+   podar un simbolo mas o atacar la herencia. 11 tests
+   nuevos en `tests/test_wsplang_round94_nano_pruned_beat.py`.
 
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
