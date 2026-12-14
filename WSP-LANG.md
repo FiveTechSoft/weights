@@ -1262,6 +1262,35 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    Siguiente: mirar mas alla de un paso rodeando la venenosa
    hacia la buena. 10 tests nuevos en
    `tests/test_wsplang_round90_nano_waiting.py`.
+   Ronda 91 (2026-12-14): mirar mas alla de un paso,
+   imaginar desde el almacen, `engine/nano_lookahead.py`:
+   sobre la 90 sin tocar clases 65-90, al valor de un paso
+   se le suma el valor imaginado de lo que vendra, calculado
+   desde el propio almacen (predice resultado y siguiente
+   lo sentido; valor de cada sentido repitiendo la cuenta
+   con descuento 0,9, unica constante nueva declarada;
+   tabla viva recalculada al nacer y cada 50 latidos, no
+   serializada). 4080 pruebas, protocolo de la 86-90 sin
+   ablandar el mundo, atribuciones base90/mirar_solo_eval/
+   sin_mirar/sin_clase/clase_revuelta/invertido/fresh/
+   gradiente: en bayas el candidato sobrevive 81,7 %
+   (puerta 90 %; base90 63,3 % reproducida), 46,55 comidas,
+   36,72 dolores, aptitud 13,95, sobre el gradiente solo
+   -4,77, sin_clase -33,15, revuelta -27,85 y sin_mirar
+   desde los mismos bytes (76,7 %, 11,95); mirar_solo_eval
+   81,7 % y 13,55, entrenar mirando ya no cobra. El
+   invertido cruza por primera vez (95 %, aptitud 6,43).
+   Herencia completa no pasa (valor200 -8,57 frente a
+   -5,12 del fresh), nivel 4 en 96,85 comidas (puerta 100)
+   y bytes 5421 (puerta 4096); no pierde la puerta de la
+   77. **Veredicto negativo bajo la puerta pre-declarada**,
+   el mas cerca hasta ahora en bayas: imaginar el rodeo
+   funciona, pero el heredero se duele pronto y el alfabeto
+   con clase cuesta sitio. Siguiente: mirada que nazca
+   cautelosa, o podar el alfabeto de latidos sin perder la
+   clase. 10 tests nuevos en
+   `tests/test_wsplang_round91_nano_lookahead.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
