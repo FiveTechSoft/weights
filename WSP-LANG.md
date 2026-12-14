@@ -917,6 +917,22 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    decaer lo mezclado cuando la sorpresa se sostiene en ese
    contexto. 7 tests nuevos en
    `tests/test_wsplang_round72_nano_selective.py`.
+   Ronda 73 (2026-12-14): decaer lo mezclado sostenido,
+   `engine/nano_sustained.py`: fila mezclada (soporte >=20,
+   precision en [0,5, 0,8)) contradicha en racha >=2 en ese
+   contexto parte por la mitad solo el conteo del simbolo
+   anunciado; la otra epoca se conserva y una confirmacion
+   reinicia la racha. 4319 pruebas, protocolo 69-72 con vuelta
+   viva: sorpresa estructurada 1,032 bits, azar 3,381 sin
+   inventar orden, bytes 1349, edicion 100 % y 0 dano. Vuelta
+   verdadera 0,220 frente a 0,146 de memoria completa (puerta
+   0,246: cumple); vuelta con otra ley 0,629 frente a 0,461
+   (puerta 0,561: no cumple; selectivo 72: 0,665, olvido 71:
+   0,559). **Veredicto parcial bajo la puerta**: las dos vueltas
+   se mueven en la direccion pedida pero adaptar sigue lento.
+   Siguiente: decaer mas fuerte al crecer la racha, o confianza
+   de fila sin tocar conteos. 8 tests nuevos en
+   `tests/test_wsplang_round73_nano_sustained.py`.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
