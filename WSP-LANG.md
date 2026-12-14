@@ -1290,6 +1290,34 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    cautelosa, o podar el alfabeto de latidos sin perder la
    clase. 10 tests nuevos en
    `tests/test_wsplang_round91_nano_lookahead.py`.
+   Ronda 92 (2026-12-14): la mirada nace cautelosa hasta
+   que el mundo la confirma, `engine/nano_cautious.py`:
+   sobre la 91 sin tocar clases 65-91, lo imaginado pesa
+   segun una confianza que nace en 1/16 (suelo de la 79),
+   no se hereda, y se duplica o se parte segun la fila
+   imaginada del siguiente lo sentido acierte al menos el
+   uniforme. 4080 pruebas, protocolo de la 86-91 sin
+   ablandar el mundo, atribuciones base91/
+   cautelosa_solo_eval/sin_cautela/sin_clase/clase_revuelta/
+   invertido/fresh/gradiente: la cautela no compra, porque
+   el mundo la confirma demasiado facil (confianza media
+   0,986 en bayas; nace cautelosa unos latidos y enseguida
+   manda entera). En bayas el candidato sobrevive 81,7 %
+   (puerta 90 %, igual que base91 reproducida), 45,27
+   comidas, 38,08 dolores, aptitud 9,93, sobre el gradiente
+   solo -4,77, sin_clase -41,80 y revuelta -34,63, pero
+   bajo base91 (13,95) y cautelosa_solo_eval (85 %, 14,27,
+   mejor heredero: nacer cauteloso compra algo, entrenar
+   cauteloso lo cobra). Herencia completa no pasa y empeora
+   (valor200 -9,78 frente a -5,27 del fresh), invertido
+   cruza justo (90 %, aptitud 1,70), nivel 4 en 96,70
+   comidas (puerta 100) y bytes 5416 (puerta 4096); no
+   pierde la puerta de la 77. **Veredicto negativo bajo la
+   puerta pre-declarada:** confirmar contra el uniforme es
+   confirmar casi siempre; la cautela tendria que durar
+   hasta que la mirada acierte donde duele, o podar el
+   alfabeto de latidos sin perder la clase. 11 tests nuevos
+   en `tests/test_wsplang_round92_nano_cautious.py`.
 
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
