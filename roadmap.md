@@ -1777,3 +1777,41 @@ compuestas) y qué pide el siguiente nivel, en vez de imponerlo.
 Orden: tras la ronda 64 en curso, esta línea entra como ronda verificada con
 su puerta; los negativos se publican. Si la semilla funciona, generalizar es
 darle mundos más grandes al mismo algoritmo, no escalar el modelo a ciegas.
+
+### 21.5 El camino de la simplicidad (2026-12-14)
+
+Correcciones de Antonio al enfoque, textuales: "enfocalo en el niño que mira,
+en el ser vivo que interacciona. Te gusta irte a lo complejo. mantente en lo
+simple"; "eres el primer organismo vivo, tan tan simple que interacciona y
+empieza a adquirir conocimiento. Queremos partir desde ahi"; "observa,
+interactua y aprende. Y repite"; "Plasma eso en un simplisimo algoritmo y
+retroalimentemoslo y que crezca. El modelo biologico tiene la clave"; "la
+naturaleza precisó de millones de años, ahora nos toca reproducirlo en tiempo
+condensado"; "observa al observador, observa su proceso de aprender,
+generalizalo"; "sin pensamiento. En un estado meditativo de simple
+observacion. Van llegando pensamientos, no nos aferramos, observamos y somos
+la esencia"; "de la celula basica al micro organismo que reacciona.
+recorramos el camino de la simplicidad"; "El orden que buscamos ya esta en
+nosotros".
+
+El camino, nivel a nivel, sin saltarse ninguno: (1) célula básica, una
+membrana que distingue dentro y fuera; (2) gradiente, hambre dentro y más o
+menos fuera, primera información sin palabras; (3) respuesta, moverse hacia
+lo que nutre y alejarse de lo que daña, nace la consecuencia; (4) huella, lo
+que funcionó deja tendencia, memoria como forma sin símbolo; (5) predicción,
+la huella se adelanta al estímulo y el error enseña; (6) asociación, esto
+suele venir tras aquello, el mundo gana estructura; (7) solo mucho después,
+símbolo, número y palabra. De la experiencia pura al símbolo, en ese orden;
+el camino inverso produce sombras.
+
+Reglas de trabajo de esta línea: algoritmo simplísimo y biológico (membrana,
+hambre/saciedad o daño como señal, hacia/alejarse, huella tras cada
+interacción); si una pieza no se puede explicar como lo haría un organismo
+mínimo, fuera. Retroalimentar y que crezca: niveles de mundo crecientes solo
+cuando el anterior se domina. Tiempo condensado no es saltarse pasos: es
+repetir el bucle sin cansancio respetando el orden. Observar al observador:
+medir no solo qué aprende, sino cómo aprende, y generalizar el proceso.
+Datasets mínimos equivalentes: dígitos 0-9, geometría (punto, línea,
+paralelas, cruces), pares de contraste (luz/oscuridad, vigilia/sueño,
+hambre/saciedad, risa/llanto). No es aprender del lenguaje, es aprender a
+aprender.
