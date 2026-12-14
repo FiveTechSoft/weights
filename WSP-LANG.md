@@ -948,6 +948,23 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    mismo conteo no era el cuello. Siguiente: atacar la mezcla
    de longitudes o reinicio selectivo por contexto. 8 tests
    nuevos en `tests/test_wsplang_round74_nano_adaptive.py`.
+   Ronda 75 (2026-12-14): confianza por longitud,
+   `engine/nano_length.py`, atacar la mezcla de longitudes de la
+   74: las miradas largas (2 y 3) votan segun lo bien que han
+   anunciado, la corta es el ancla que nunca pierde voto;
+   atribuciones sin ancla y reinicio selectivo por contexto.
+   4319 pruebas, protocolo 69-74: candidato estructurada 1,085
+   bits, azar 3,381, bytes 1352, edicion 100 % y 0 dano; vuelta
+   verdadera 0,220 (puerta 0,246: cumple) pero vuelta con otra
+   ley 0,725 (puerta 0,561), peor que el sostenido (0,629): el
+   ancla corta tambien es de la epoca vieja y vota mal protegida.
+   Sin ancla: otra ley 0,588, verdadera 0,176, estructurada
+   1,040. Reinicio por contexto: 0,601 / 0,204 / 1,030.
+   **Veredicto negativo bajo la puerta** para el candidato, y
+   ninguna via pasa: la confianza por longitud solo ayuda si
+   ninguna mirada esta protegida, y ni asi basta frente al
+   olvido en bloque (0,559). 10 tests nuevos en
+   `tests/test_wsplang_round75_nano_length.py`.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
