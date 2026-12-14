@@ -982,6 +982,286 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    precio esta en los bytes. Siguiente: podar por visitas y no
    por soporte pesado. 9 tests nuevos en
    `tests/test_wsplang_round76_nano_relearn.py`.
+   Ronda 77 (2026-12-14): podar por visitas,
+   `engine/nano_pruned.py`, fast_all de la 76 con una pieza: cada
+   fila cuenta sus visitas de verdad y la poda al serializar usa
+   visitas con los umbrales de siempre, no el soporte pesado; el
+   peso acelera aprender, no compra sitio en el almacen.
+   Atribucion prune_strict sin clausula de precision. 4980
+   pruebas, protocolo 69-76: candidato estructurada 1,024 bits,
+   azar 3,381, bytes 1408 frente a 1657 de fast_all, edicion
+   100 % y 0 dano; vuelta con otra ley 0,442 (puerta 0,561) y
+   verdadera 0,181 (puerta 0,246), identicas a fast_all.
+   prune_strict 944 bytes pero estructurada 1,197. **Veredicto
+   positivo bajo la puerta pre-declarada: pasa entera.** 9 tests
+   nuevos en `tests/test_wsplang_round77_nano_pruned.py`.
+   Ronda 78 (2026-12-14): el almacen aprende a vivir,
+   `engine/nano_organism.py`, StoreOrganism cuya unica memoria es
+   el almacen de la 77: cada latido son tres simbolos (sentido,
+   accion, resultado; alfabeto 26), actua probando cada accion en
+   su contexto y eligiendo el mejor resultado anunciado, sin
+   huella de la 65; lo aprendido jugando se serializa y un recien
+   nacido lo hereda en bytes. 2520 pruebas: entrena niveles 2-5
+   sin muertes; recien nacido nivel 4 sobrevive 100 % y come
+   119,5 por 1000 pasos, mas que el gradiente (96,7), 2,55
+   dolores; nivel 5 olor mentiroso come 43,3 (puerta 60) con
+   5,88 dolores, el almacen cree al olor y el gradiente no;
+   herencia inmediata 1,23x (puerta 1,5x), bytes 5763 (puerta
+   4096); la puerta de la 77 se repite entera. **Veredicto
+   parcial bajo la puerta pre-declarada.** 5 tests nuevos en
+   `tests/test_wsplang_round78_nano_organism.py`.
+   Ronda 79 (2026-12-14): no creer al sentido cuando miente,
+   `engine/nano_trust.py`, confianza por sentido (el paso que
+   confirma al olor la duplica, el que lo desmiente la parte por
+   la mitad; solo si supera 0,5 el olor cruza la membrana) y
+   alfabeto grueso sin "cerca" (17 en vez de 26), brazos con
+   atribucion. 3240 pruebas, protocolo de la 78: candidato nivel
+   4 sobrevive 100 % y come 120,1 con 3,12 dolores, no pierde el
+   nivel 4 ni la puerta de la 77 (estructurada 1,024, azar
+   3,381, bytes 1408, edicion 100 %, vueltas 0,442/0,181); el
+   alfabeto grueso baja los bytes de 5763 a 3546 sin perder
+   comidas. Pero nivel 5 candidato 44,5 comidas (puerta 60) y
+   6,87 dolores (puerta 5), bytes 4161 (puerta 4096), herencia
+   inmediata 1,21x (puerta 1,5x). **Veredicto parcial bajo la
+   puerta pre-declarada:** podar el alfabeto compra sitio; callar
+   el olor no basta donde miente. 8 tests nuevos en
+   `tests/test_wsplang_round79_nano_trust.py`.
+   Ronda 80 (2026-12-14): lo que acaba de pasar pesa en la
+   accion, `engine/nano_gradient.py`, la regla de la bacteria de
+   la 67 como sumando (0,1, escala de acercarse) sobre el
+   alfabeto grueso sin callar el olor: repetir si acerco, girar
+   si alejo, huir del peligro. 3960 pruebas, protocolo de la 79:
+   candidato nivel 4 sobrevive 100 % y come 113,7 con 2,45
+   dolores, no pierde el nivel 4 ni la puerta de la 77
+   (estructurada 1,024, azar 3,381, bytes 1408, edicion 100 %,
+   vueltas 0,442/0,181); bytes entrenados 3251. Nivel 5 sube de
+   44,5 a 59,4 comidas con 3,67 dolores, puerta 60, no la cruza
+   por 0,6; herencia inmediata 0,83x (puerta 1,5x) porque el
+   recien nacido con el mismo gradiente ya come 89,9 en nivel 5.
+   Atribucion fuerte (0,3): nivel 5 98,0 comidas y 2,35 dolores,
+   nivel 4 100,2 y 2,97, cruza las clausulas de nivel; sin huida
+   63,1 comidas pero 6,57 dolores. **Veredicto parcial bajo la
+   puerta pre-declarada:** lo que acaba de pasar si pesa y casi
+   basta a 0,1; a 0,3 manda el gradiente y el almacen apenas
+   anade. 7 tests nuevos en
+   `tests/test_wsplang_round80_nano_gradient.py`.
+   Ronda 81 (2026-12-14): el gradiente pesa segun la duda del
+   almacen, `engine/nano_doubt.py`: margen entre la mejor y la
+   segunda accion anunciado; margen grande peso 0,1, margen
+   cero peso 0,3, lineal entre medias, sin constantes nuevas.
+   3240 pruebas, protocolo de la 80: candidato nivel 5
+   sobrevive 100 % y come 80,3 con 2,98 dolores (peso medio
+   0,246), cruza el nivel 5 sin llegar al fuerte (98,0); no
+   pierde la puerta de la 77; bytes entrenados 3241. Pero
+   nivel 4 queda en 99,5 comidas (puerta 100; peso medio
+   0,207, el almacen tambien duda donde el olor dice la
+   verdad), suma 4+5 179,7 frente a 194,2 del gradiente solo
+   y herencia inmediata 0,81x. La binaria conserva el nivel 4
+   (113,2) y no cruza el 5 (59,5). **Veredicto parcial bajo la
+   puerta pre-declarada:** la duda lineal compra el nivel 5 y
+   cobra en el 4; el margen no distingue dudar porque el mundo
+   miente de dudar porque aun no se sabe. 8 tests nuevos en
+   `tests/test_wsplang_round81_nano_doubt.py`.
+   Ronda 82 (2026-12-14): dudar de lo que paso,
+   `engine/nano_surprise.py`: sorpresa sostenida del resultado
+   anunciado, s = (s + |paso - anunciado|) / 2; peso 0,1 si
+   s <= 0,1, 0,3 si s >= 0,3, lineal entre medias. 2880
+   pruebas, protocolo de la 81: candidato nivel 5 sobrevive
+   100 % y come 68,1 con 3,38 dolores, cruza el nivel 5 sin
+   llegar a la duda por margen (80,3); no pierde la puerta de
+   la 77; bytes entrenados 3232. Pero nivel 4 queda en 99,5
+   comidas (puerta 100), suma 4+5 167,6 frente a 194,2 del
+   gradiente solo y herencia inmediata 0,79x. La sorpresa
+   media apenas distingue los mundos (0,147 nivel 4 frente a
+   0,158 nivel 5; pesos 0,147 y 0,154 frente a 0,207 y 0,246
+   del margen). **Veredicto parcial bajo la puerta
+   pre-declarada:** el error contra lo anunciado lo domina la
+   varianza propia del resultado y no dice si el mundo miente.
+   6 tests nuevos en
+   `tests/test_wsplang_round82_nano_surprise.py`.
+   Ronda 83 (2026-12-14): sorpresa de direccion,
+   `engine/nano_direction.py`: lo anunciado es solo acercarse
+   o alejarse, (P(acercarse) - P(alejarse)) / (P(acercarse) +
+   P(alejarse)), sin el suceso de comer; error
+   |approach - anunciado| / 2, sorpresa y peso como la 82.
+   3600 pruebas, protocolo de la 82 con fuerte 0,3 como brazo
+   declarado: el candidato cruza los dos niveles a la vez,
+   nivel 4 come 100,1 (puerta 100) con 2,90 dolores y peso
+   medio 0,186, nivel 5 come 97,1 con 2,22 dolores y peso
+   0,243, casi el fuerte (100,2 y 98,0) sin declararlo fijo.
+   La sorpresa de direccion si distingue mundos (0,187 nivel
+   4 frente a 0,271 nivel 5; diferencia 0,084 frente a 0,011
+   de la de valor), no pierde la puerta de la 77, bytes
+   entrenados 3201 y la suma 4+5 (197,2) por fin supera al
+   gradiente solo (194,2). **Veredicto parcial bajo la puerta
+   pre-declarada por una sola clausula:** herencia inmediata
+   0,92x (puerta 1,0x), porque el recien nacido direccion sin
+   nada ya come 110,1 y 95,9 aprendiendo deprisa, aunque
+   duele mas (6,93 y 7,77 frente a 2,90 y 2,22). 8 tests
+   nuevos en `tests/test_wsplang_round83_nano_direction.py`.
+   Ronda 84 (2026-12-14): heredar tambien la duda,
+   `engine/nano_inheritance.py`: la sorpresa sostenida del
+   padre se guarda en 1 byte contado y el recien nacido
+   empieza con esa duda; y la herencia se mide completa,
+   declarada antes de medir, con la aptitud de la ronda 68:
+   valor200 = comidas200 - 2*dolores200, con guardas de
+   comer al menos 0,9x y no dolerse mas que el recien nacido
+   sin nada. 2640 pruebas, protocolo de la 83 con direccion
+   y candidato compartiendo entrenamiento: el candidato
+   cruza los dos niveles (100,1 y 97,1 comidas, 2,90 y 2,18
+   dolores), no pierde la puerta de la 77, bytes 3202 y suma
+   4+5 197,1 frente a 194,2 del gradiente solo. Herencia
+   completa: valor200 35,27 frente a 25,68 sin nada, con
+   comidas200 0,92x visible y dolores200 1,88 frente a 8,32.
+   **Veredicto positivo bajo la puerta pre-declarada, con
+   atribucion honesta:** el byte no aporta (direccion 83 da
+   valor200 35,30 contra el mismo criterio; la duda se parte
+   por la mitad en cada latido y se olvida en pocos pasos);
+   lo que cruza es medir la herencia completa, heredar ya
+   valia contando dolores. El gradiente solo sigue ganando
+   en valor completo (38,43, cero dolores). 8 tests nuevos
+   en `tests/test_wsplang_round84_nano_inheritance.py`.
+   Ronda 85 (2026-12-14): el dolor vale en la accion lo que
+   vale en la aptitud, `engine/nano_fitness.py`: doler pasa de
+   -1 a -2 en el valor anunciado, la escala de la aptitud de
+   la 68, sin constantes nuevas. 2880 pruebas, protocolo de la
+   84 con atribuciones dolor1/dolor3/huida dura/entrenado85:
+   el candidato duele 2,31 en niveles 4+5 frente a 5,08 de la
+   84, come 193,27 frente a 197,13 y la aptitud sube de
+   286,96 a 288,63, pero el gradiente solo sigue en 294,21
+   con cero dolores y ninguna atribucion lo alcanza (dolor3
+   289,06, huida dura 288,35). Nivel 4 queda en 97,65 comidas
+   (puerta 100), nivel 5 en 95,62 con 1,38 dolores; no pierde
+   la puerta de la 77 ni la herencia completa (valor200
+   36,83 frente a 27,62). **Veredicto parcial bajo la puerta
+   pre-declarada:** el precio del dolor cura la mitad de los
+   dolores pagando comidas, pero en estos mundos el gradiente
+   solo ya es casi optimo en aptitud. Siguiente: mundos donde
+   recordar deba aportar aptitud, peligro con identidad,
+   epocas o rutas. 8 tests nuevos en
+   `tests/test_wsplang_round85_nano_fitness.py`.
+   Ronda 86 (2026-12-14): la clase cruza la membrana, dos
+   bayas, `engine/nano_identity.py`: mundo simple donde lo
+   sentido tiene identidad (una baya alimenta, una es
+   venenosa, la clase se siente igual para todos y nadie dice
+   cual es cual) y el simbolo de lo sentido guarda la clase
+   sin peligro (alfabeto 20), sobre la 85 sin tocar clases
+   65-85. 3480 pruebas, entrenamiento mixto niveles/bayas con
+   brazos candidato/dolor1/sin_clase/clase_revuelta/
+   invertido/fresh/gradiente: la clase si es la causa
+   (candidato aptitud -6,85 con 9,22 dolores frente a
+   sin_clase -27,50 con 52,45 y clase_revuelta -31,58), pero
+   el organismo se muere de hambre evitando (supervivencia
+   1,7 %, come 10,75; quedarse anuncia 0 y alejarse -0,1) y
+   no alcanza al gradiente solo (-4,77, supervivencia 0 %:
+   el mundo declarado es letal para todos). Invertido y
+   herencia en bayas no cruzan, nivel 4 queda en 97,67
+   comidas (puerta 100) y bytes 5246 (puerta 4096); no
+   pierde la puerta de la 77. **Veredicto negativo bajo la
+   puerta pre-declarada:** recordar la identidad evita
+   dolores, pero sin que el hambre pese en la accion el
+   organismo prefiere no moverse y se muere. Siguiente: que
+   el hambre empuje cuando quedarse mata (ronda 66) o
+   valorar alejarse de la venenosa como acercarse a la
+   buena. 10 tests nuevos en
+   `tests/test_wsplang_round86_nano_identity.py`.
+   Ronda 87 (2026-12-14): el hambre empuja a moverse,
+   `engine/nano_hunger.py`: sobre la 86 sin tocar clases
+   65-86, moverse suma hambre * 0,3 al valor de la accion
+   (escala de la huella 65 / gradiente fuerte 80), empujando
+   a moverse y no hacia el olor, porque lo sentido puede ser
+   la venenosa. 3720 pruebas, protocolo de la 86 sin ablandar
+   el mundo, atribuciones base86/hambre_olor/alejarse_vale/
+   sin_clase_hambre/clase_revuelta/invertido/fresh/gradiente:
+   el hambre mueve pero no basta y cobra en dolores; en bayas
+   supervivencia 8,3 % (puerta 90 %), 18,55 comidas, 15,52
+   dolores, aptitud -8,32, por debajo del gradiente solo
+   (-4,77) y de base86 (-5,55). La identidad sigue evitando
+   dolores (15,52 frente a 61,32 sin clase con hambre y
+   57,07 revuelta), pero el heredero queda bajo el fresh en
+   bayas (aptitud 12,08, supervivencia 40 %) y la herencia
+   completa no pasa (valor200 -6,28 frente a -4,32).
+   hambre_olor peor (-11,55), alejarse_vale se esconde
+   muriendo pronto (0 %, aptitud -2,88), invertido no cruza,
+   nivel 4 en 97,43 comidas (puerta 100) y bytes 5345
+   (puerta 4096); no pierde la puerta de la 77. **Veredicto
+   negativo bajo la puerta pre-declarada:** empujar a moverse
+   sin direccion recordada no convierte la cautela en vida.
+   Siguiente: que el hambre empuje hacia la clase recordada
+   como buena o rebaje el precio del dolor cuando quedarse
+   mata. 10 tests nuevos en
+   `tests/test_wsplang_round87_nano_hunger.py`.
+   Ronda 88 (2026-12-14): el hambre empuja segun la clase
+   recordada, `engine/nano_kind_hunger.py`: sobre la 87 sin
+   tocar clases 65-87, v = P(comer) - 2*P(doler) anunciado
+   hacia lo sentido y el hambre lo amplifica con direccion
+   (hacia suma hambre * v, en contra -hambre * v), sin
+   constantes nuevas. 3720 pruebas, protocolo de la 86/87 sin
+   ablandar el mundo, atribuciones base87/base86/
+   dolor_rebaja/sin_clase/clase_revuelta/invertido/fresh/
+   gradiente: la direccion recordada no basta y el candidato
+   se muere entero en bayas (supervivencia 0 %, puerta 90 %;
+   9,28 comidas, 7,28 dolores, aptitud -5,28, bajo el
+   gradiente solo -4,77, sobre sin_clase -37,82 y revuelta
+   -32,63). La atribucion dolor_rebaja desde los mismos bytes
+   si se mueve: supervivencia 60 %, 38,52 comidas, 33,10
+   dolores, aptitud 2,32. Heredero bajo el fresh (14,88),
+   herencia completa no pasa (valor200 -4,02 frente a -2,02),
+   invertido no cruza, nivel 4 en 96,97 comidas (puerta 100)
+   y bytes 5327 (puerta 4096); no pierde la puerta de la 77.
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   amplificar v con el hambre no convierte la cautela en
+   vida. Siguiente: declarar dolor_rebaja como candidato y
+   entrenar con el precio del dolor cayendo con el hambre.
+   12 tests nuevos en
+   `tests/test_wsplang_round88_nano_kind_hunger.py`.
+   Ronda 89 (2026-12-14): el precio del dolor cae con el
+   hambre, `engine/nano_pain_discount.py`: dolor_rebaja de la
+   88 declarado candidato y entrenando tambien con el, sobre
+   la 87 sin tocar clases 65-88, precio del dolor en la
+   accion dolor * (1 - hambre), sin empuje y sin constantes
+   nuevas. 4080 pruebas, protocolo de la 86-88 sin ablandar
+   el mundo, atribuciones rebaja_solo_eval/base88/sin_rebaja/
+   sin_clase/clase_revuelta/invertido/fresh/gradiente:
+   entrenar con la rebaja mejora la aptitud de la atribucion
+   (bayas: supervivencia 53,3 %, puerta 90 %; 28,25 comidas,
+   24,35 dolores, aptitud 6,22, sobre el gradiente solo
+   -4,77, sin_clase -32,37, revuelta -26,72 y
+   rebaja_solo_eval 2,32 reproducida exacta de la 88); sin
+   rebaja desde los mismos bytes supervivencia 0 %, la rebaja
+   es la causa de la vida comprada. Herencia completa no pasa
+   (valor200 -6,77 frente a -3,28 del fresh), invertido no
+   cruza (61,7 %), nivel 4 en 96,0 comidas (puerta 100) y
+   bytes 5289 (puerta 4096); no pierde la puerta de la 77.
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   rebajar el dolor compra vida y aptitud, no la vida entera
+   ni heredada sin dolor. Siguiente: que esperar tambien
+   cueste segun el hambre, o mirar mas alla de un paso
+   rodeando la venenosa. 11 tests nuevos en
+   `tests/test_wsplang_round89_nano_pain_discount.py`.
+   Ronda 90 (2026-12-14): esperar tambien cuesta segun el
+   hambre, `engine/nano_waiting.py`: sobre la 89 sin tocar
+   clases 65-89, se conserva la rebaja del dolor y quedarse
+   resta hambre * 0,3 (en valor relativo, la forma de la 87
+   combinada por fin con la rebaja de la 89). 4080 pruebas,
+   protocolo de la 86-89 sin ablandar el mundo, atribuciones
+   base89/espera_solo_eval/sin_espera/sin_clase/clase_revuelta/
+   invertido/fresh/gradiente: en bayas el candidato sobrevive
+   63,3 % (puerta 90 %), 33,03 comidas, 29,53 dolores,
+   aptitud 5,63, sobre el gradiente solo -4,77, sin_clase
+   -35,98 y revuelta -26,92, pero bajo base89 (6,22) y
+   sin_espera desde los mismos bytes (8,05); la espera solo
+   al evaluar sobre el almacen cauteloso de la 89 si compra
+   (71,7 %, aptitud 9,05, mejor brazo heredero). Herencia
+   completa no pasa (valor200 -6,73 frente a -5,22 del fresh),
+   invertido no cruza (70 %), nivel 4 en 95,08 comidas
+   (puerta 100) y bytes 5311 (puerta 4096); no pierde la
+   puerta de la 77. **Veredicto negativo bajo la puerta
+   pre-declarada:** la espera ayuda al actuar sobre lo ya
+   aprendido con cautela, no al aprender viviendo con ella.
+   Siguiente: mirar mas alla de un paso rodeando la venenosa
+   hacia la buena. 10 tests nuevos en
+   `tests/test_wsplang_round90_nano_waiting.py`.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
