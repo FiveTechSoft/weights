@@ -876,6 +876,47 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    cambio dentro de +0,10; el mundo que cambia pide contexto más
    largo o poda más lista. 8 tests nuevos en
    `tests/test_wsplang_round69_nano_store.py`.
+   Ronda 70 (2026-12-14): almacen dormido, `engine/nano_dormant.py`:
+   la regla desmentida no se borra, duerme con su firma de contexto
+   (longitud >=2) y vota al 50 % si el par vuelve; bytes dormidos
+   contados. 3000 pruebas, protocolo de la 69 mas vuelta verdadera:
+   sorpresa estructurada 1,064 identica al nano 69, bytes 1372,
+   edicion 100 % y 0 dano, pero volver a A 4,323 frente a 3,648 de
+   memoria completa. **Veredicto negativo bajo la puerta**: la
+   analogia dormida se retira en esta forma; la vuelta verdadera ya
+   la recordaba la memoria activa (0,162 bits) y el coste real es la
+   confianza erronea cuando la familia vuelve con otra ley (5,58
+   bits). Siguiente: decaimiento de conteos o reinicio por sorpresa.
+   7 tests nuevos en `tests/test_wsplang_round70_dormant_store.py`.
+   Ronda 71 (2026-12-14): olvido que cura,
+   `engine/nano_forgetting.py`: decaimiento por fila con techo 32
+   y reinicio por sorpresa sostenida armado tras madurez de 200
+   simbolos, ediciones manuales conservadas. 3619 pruebas,
+   protocolo 69/70 con vuelta viva precuencial: sorpresa
+   estructurada 1,048 bits (nano 69: 1,064), bytes 1294, edicion
+   100 % y 0 dano. Vuelta viva con otra ley 0,559 frente a 0,461
+   de memoria completa (dentro de +0,10) y 0,903 del nano 69;
+   vuelta verdadera viva 0,522 frente a 0,146; azar 3,482.
+   **Veredicto parcial bajo la puerta**: olvidar cura el cambio
+   de ley y cuesta la vuelta verdadera y el azar. Siguiente:
+   olvido selectivo. 7 tests nuevos en
+   `tests/test_wsplang_round71_nano_forgetting.py`.
+   Ronda 72 (2026-12-14): olvido selectivo,
+   `engine/nano_selective.py`: solo decae lo desmentido (fila segura
+   contradicha se parte por la mitad, regla desmentida pierde la
+   mitad de su confianza; lo no contradicho se conserva, ediciones
+   manuales no decaen). 4319 pruebas, protocolo 69-71 con vuelta
+   viva: sorpresa estructurada 1,032 bits (nano 69: 1,064), azar
+   3,381 sin inventar orden, bytes 1349, edicion 100 % y 0 dano.
+   Vuelta viva con otra ley 0,665 frente a 0,461 de memoria
+   completa (olvido 71: 0,559, nano 69: 0,903); vuelta verdadera
+   0,248 frente a 0,146 (puerta 0,246). **Veredicto parcial bajo la
+   puerta**: cura sin afilar el azar y casi conserva la vuelta
+   verdadera, pero adapta mas despacio que el reinicio porque lo
+   mezclado de dos epocas ya no es seguro y no decae. Siguiente:
+   decaer lo mezclado cuando la sorpresa se sostiene en ese
+   contexto. 7 tests nuevos en
+   `tests/test_wsplang_round72_nano_selective.py`.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
