@@ -774,6 +774,32 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `tests/test_wsplang_round63_sparse_fact_index.py`; el recuento de
    `tests/test_wsplang*.py` queda en 590 en verde y 1 saltado (591
    recogidos, 122 subtests).
+   Ronda 64 (2026-12-14): capa de marcas epigenéticas sobre pesos
+   congelados (roadmap §20.5.2), sin op nuevo; parametrización, ajuste
+   cerrado y veredicto en `engine/epigenetic_marks.py`.
+   $y=(1+o)\odot(W((1+m)\odot x))+b$ sobre `down_proj` capa 12: 6656
+   marcas (4864+896+896) frente a 4.358.144 pesos (0,15 %), ajustadas
+   por mínimos cuadrados ridge en forma cerrada solo en activaciones
+   de ajuste, sin gradiente. Exploración solo en ajuste: toda variante
+   deja residual $\ge 0{,}92$ en claves de hecho; ganancias de entrada
+   y combinada empeoran el target de ajuste (+0,0090 y +0,0101 a
+   escala 1); solo ganan salida+sesgo (−0,0060 a escala 2) y sesgo
+   solo (−0,0201 a escala 4), y ninguna escala alcanza la regla
+   pre-declarada (ganancia $\ge 0{,}05$): la capa ya falla en ajuste.
+   Evaluación disjunta 20+20: marcas −0,0073/−0,0009, con puerta
+   −0,0080/−0,0003; sesgo solo −0,0196/+0,0090, con puerta
+   −0,0237/−0,0009; delta completo −0,0847/+0,0103; controles de la
+   norma de las marcas +0,0019. Localidad: las marcas mueven 19/20
+   textos de retention y el sesgo 20/20. Sellado 61 (visto): marcas
+   5/40, sesgo solo 9/40 target pero 37/40 retention. **Veredicto
+   negativo** bajo la puerta del roadmap (ganancia 9 % y 23 % de la
+   completa, no $\ge$ 80 %): la capa se descarta como sustituta del
+   delta denso y la analogía se retira en esta forma; lo único que
+   funciona un poco, el sesgo constante, es lo contrario de la
+   localidad prometida. 8 tests nuevos en
+   `tests/test_wsplang_round64_epigenetic_marks.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 598 en verde y 1 saltado (599
+   recogidos, 122 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
