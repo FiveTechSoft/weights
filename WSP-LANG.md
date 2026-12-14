@@ -863,6 +863,19 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    hace casi todo el trabajo en 20 generaciones y mutar solo
    deriva. 6 tests nuevos en
    `tests/test_wsplang_round68_evolution.py`.
+   Ronda 69 (2026-12-14): primer nano LLM de la semilla,
+   `engine/nano_store.py`: conteos podados int8 de contextos hasta
+   3 atrás más capa de reglas editables, predice solo desde el
+   almacén, regla escrita con evidencia y borrada si el mundo la
+   desmiente, edición manual local. 1980 pruebas en 8 familias de
+   mundo: sorpresa estructurada 1,064 bits (memoria completa
+   0,971, reglas solas 1,496), azar 3,381 sin inventar orden,
+   1525 bytes media por mundo, edición 100 % éxito y 0 daño en
+   360 ediciones. **Veredicto parcial**: no cumple sorpresa
+   ≤ completa +0,05, bytes ≤1500 ni volver al mundo A tras el
+   cambio dentro de +0,10; el mundo que cambia pide contexto más
+   largo o poda más lista. 8 tests nuevos en
+   `tests/test_wsplang_round69_nano_store.py`.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
