@@ -1319,6 +1319,37 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    alfabeto de latidos sin perder la clase. 11 tests nuevos
    en `tests/test_wsplang_round92_nano_cautious.py`.
 
+   Ronda 93 (2026-12-14): la cautela dura hasta acertar
+   donde duele, `engine/nano_pain_caution.py`: sobre la 91
+   sin tocar clases 65-92, la confianza en la mirada nace
+   en 1/16 y multiplica lo imaginado como la 92, pero solo
+   se actualiza cuando el latido duele (si lo anunciado
+   para la accion hecha daba a doler al menos el uniforme
+   entre resultados, 1/5, se duplica; si menos, se parte
+   por la mitad con suelo 1/16). 4080 pruebas, protocolo de
+   la 86-92 sin ablandar el mundo, atribuciones base92/
+   dolor_solo_eval/sin_cautela/sin_clase/clase_revuelta/
+   invertido/fresh/gradiente: la cautela dura mas
+   (confianza media 0,730 frente a 0,986 de base92
+   reproducida; 40,5 examenes de dolor, 33,1 acertados:
+   donde duele tambien acierta casi siempre), pero no
+   compra la puerta. En bayas el candidato sobrevive
+   81,7 % (puerta 90 %), 49,37 comidas, 40,50 dolores,
+   aptitud 9,20, sobre el gradiente solo -4,77, sin_clase
+   -40,52 (confianza clavada en el suelo: sin clase nunca
+   ve venir el dolor) y revuelta -36,70, pero bajo base92
+   (9,93); dolor_solo_eval peor (73,3 %, 7,65). Herencia
+   completa no pasa (valor200 -8,77 frente a -4,98 del
+   fresh), el invertido ya no cruza (68,3 %, -2,98),
+   nivel 4 en 96,42 comidas (puerta 100) y bytes 5377
+   (puerta 4096); no pierde la puerta de la 77.
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   examinar solo donde duele alarga la cautela sin
+   convertirla en vida ni en herencia. Siguiente: podar el
+   alfabeto de latidos como en la 79 sin perder la clase.
+   12 tests nuevos en
+   `tests/test_wsplang_round93_nano_pain_caution.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
