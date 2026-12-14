@@ -155,6 +155,101 @@ class ReflexMover(Organism):
         return sense[0] if sense[0] != 0 else self._rng.choice((-1, 1))
 
 
+class GradientOrganism(Organism):
+    """El algoritmo basico ganador (ronda 67): comparar ahora con antes.
+
+    De 30 posibilidades verificadas en los mundos 1-5, la mas efectiva
+    entre las simples fue esta, la de la bacteria: repite si te
+    acercaste, gira si te alejaste, huye del peligro sentido. No cree
+    al olor, cree a lo que acaba de pasar; por eso atraviesa el olor
+    mentiroso y no se hace dano. Sin tabla, sin huella larga: memoria
+    de un paso.
+
+    En un mundo sin direccion de olor, solo intensidad, compara la
+    intensidad de ahora con un nivel interno que persigue lentamente
+    lo sentido, como la metilacion de E. coli: responde al cambio,
+    no a lo absoluto, y vuelve a su ritmo tras cualquier salto de
+    escala. Medido en la ronda 67, el nivel interno no aporto frente
+    a comparar solo con el paso anterior (5/10 y 22,4 comidas frente
+    a 4/10 y 30,7 en el mundo sin direccion): queda retirado como
+    defecto y solo como variante declarada (methylation=True). La velocidad de adaptacion y la banda muerta
+    son rasgos heredables y mutables, para evolucionar adaptativamente.
+    """
+
+    def __init__(self, seed: int = 0, adapt_rate: float = 0.2,
+                 deadband: float = 0.02, methylation: bool = False):
+        super().__init__(seed=seed, curiosity=0.0)
+        self.adapt_rate = adapt_rate    # cuanto persigue el nivel interno
+        self.deadband = deadband        # cambio relativo que ni fu ni fa
+        self.methylation = methylation
+        self._dir = 1
+        self._last_approach = 0
+        self._level = None              # nivel interno (metilacion)
+        self._last_intensity = None
+
+    def act(self, sense: tuple) -> int:
+        if len(sense) == 3:
+            # Mundos 1-5: (olor, cerca, peligro). Lo que acaba de pasar.
+            if self._last_approach < 0:
+                self._dir = -self._dir
+            if sense[2] != 0:
+                return -sense[2]
+            return self._dir
+        # Mundo sin direccion: (intensidad, peligro). Solo el cambio.
+        intensity, harm_dir = sense
+        if self._level is None:
+            self._level = intensity
+            self._last_intensity = intensity
+        reference = self._level if self.methylation \
+            else self._last_intensity
+        change = (intensity - reference) / max(reference, 1e-9)
+        if change < -self.deadband:
+            self._dir = -self._dir      # empeora: gira
+        self._level += self.adapt_rate * (intensity - self._level)
+        self._last_intensity = intensity
+        if harm_dir != 0:
+            return -harm_dir
+        return self._dir
+
+    def live_one_step(self, sense: tuple, action: int,
+                      ate: bool, hurt: bool, approach: int = 0) -> None:
+        super().live_one_step(sense, action, ate, hurt, approach)
+        self._last_approach = approach
+        if action != 0:
+            self._dir = action
+
+    def mutate(self, amount: float = 0.05) -> "GradientOrganism":
+        """Un hijo parecido, no igual: los rasgos cambian un poco."""
+        rate = min(0.9, max(0.01, self.adapt_rate
+                            + self._rng.uniform(-amount, amount)))
+        band = max(0.0, self.deadband
+                   + self._rng.uniform(-amount / 5, amount / 5))
+        return GradientOrganism(seed=self._rng.randrange(1 << 30),
+                                adapt_rate=rate, deadband=band,
+                                methylation=self.methylation)
+
+
+class AbsoluteSmellOrganism(GradientOrganism):
+    """Control: cree al olor absoluto, no al cambio.
+
+    Sigue mientras la intensidad supera un umbral fijo; si no, gira.
+    Si el mundo cambia la escala del olor, su umbral deja de decir
+    nada: es el organismo sin adaptacion, para comparar.
+    """
+
+    def __init__(self, seed: int = 0, threshold: float = 0.15):
+        super().__init__(seed=seed)
+        self.threshold = threshold
+
+    def act(self, sense: tuple) -> int:
+        intensity, harm_dir = sense
+        if intensity < self.threshold:
+            self._dir = -self._dir
+        if harm_dir != 0:
+            return -harm_dir
+        return self._dir
+
+
 class World:
     """Un mundo minimo en una linea: comida a un lado, peligro a veces.
 
@@ -260,4 +355,88 @@ def live_in_world(organism: Organism, level: int, steps: int = 1000,
         "steps_per_meal_second": (sum(second) / len(second)) if second else None,
         "steps_per_meal_quarters": quarters,
         "trace_size": len(organism.trace),
+    }
+
+
+class IntensityWorld:
+    """Mundo sin direccion de olor (ronda 67): quitar ayudas.
+
+    Una linea con paredes. Solo cruza la membrana la intensidad del
+    olor, escala/(1+distancia) con ruido, y el peligro cercano. Nadie
+    le dice a que lado esta la comida: tiene que descubrirlo
+    comparando ahora con antes. La escala cambia x10 a mitad de vida
+    y x0,1 despues, como un mundo que de pronto huele mas fuerte o
+    mas debil sin que la comida se mueva.
+    """
+
+    def __init__(self, seed: int = 0, size: int = 41):
+        self.size = size
+        self._rng = random.Random(seed + 7000)
+        self.pos = size // 2
+        self.food = self._place_food()
+        self.harm = None
+        self._tick = 0
+
+    def _place_food(self) -> int:
+        side = self._rng.choice((-1, 1))
+        dist = self._rng.randint(6, 14)
+        return min(self.size - 1, max(0, self.pos + side * dist))
+
+    def _scale(self) -> float:
+        if self._tick < 500:
+            return 1.0
+        if self._tick < 750:
+            return 10.0
+        return 0.1
+
+    def sense(self) -> tuple:
+        dist = abs(self.food - self.pos)
+        intensity = self._scale() / (1 + dist)
+        intensity *= self._rng.uniform(0.8, 1.2)   # el aire tiembla
+        harm_dir = 0
+        if self.harm is not None and 0 < abs(self.harm - self.pos) <= 2:
+            harm_dir = 1 if self.harm > self.pos else -1
+        return (intensity, harm_dir)
+
+    def step(self, organism: Organism) -> None:
+        sense = self.sense()
+        action = organism.act(sense)
+        dist_before = abs(self.food - self.pos)
+        self.pos = min(self.size - 1, max(0, self.pos + action))
+        dist_after = abs(self.food - self.pos)
+        approach = (dist_after < dist_before) - (dist_after > dist_before)
+        ate = self.pos == self.food
+        hurt = self.harm is not None and self.pos == self.harm
+        organism.live_one_step(sense, action, ate, hurt, approach)
+        if ate:
+            self.food = self._place_food()
+        self._tick += 1
+        offset = 2 if (self._tick // 6) % 2 == 0 else -2
+        self.harm = min(self.size - 1, max(0, self.food + offset))
+
+
+def live_in_intensity_world(organism: Organism, steps: int = 1000,
+                            seed: int = 0) -> dict:
+    """Vivir sin direccion: solo intensidad que cambia de escala."""
+    world = IntensityWorld(seed=seed)
+    meal_steps = []
+    last_meal = 0
+    for t in range(1, steps + 1):
+        meals_before = organism.meals
+        world.step(organism)
+        if organism.meals > meals_before:
+            meal_steps.append(t - last_meal)
+            last_meal = t
+        if not organism.alive:
+            break
+    half = len(meal_steps) // 2
+    first = meal_steps[:half] or meal_steps
+    second = meal_steps[half:] or meal_steps
+    return {
+        "alive": organism.alive,
+        "steps_lived": organism.steps,
+        "meals": organism.meals,
+        "pains": organism.pains,
+        "steps_per_meal_first": (sum(first) / len(first)) if first else None,
+        "steps_per_meal_second": (sum(second) / len(second)) if second else None,
     }

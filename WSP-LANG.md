@@ -836,6 +836,20 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `tests/test_wsplang_round66_hungry_organism.py`; el recuento de
    `tests/test_wsplang*.py` queda en 614 en verde y 1 saltado (615
    recogidos, 122 subtests).
+   Ronda 67 (2026-12-14): el algoritmo básico ganador de los 30
+   verificados entra en la librería, `GradientOrganism`: comparar
+   ahora con antes, repite si te acercaste, gira si te alejaste,
+   huye del peligro; rasgos mutables. Mundos 1-5: sobrevive 50/50,
+   629,0 comidas en total, 0 dolores (la 66: 48/50 con 63,6 dolores
+   en el nivel 4). Mundo nuevo sin dirección de olor, solo
+   intensidad que cambia de escala ×10 y ×0,1: olor absoluto 0/10;
+   gradiente de un paso 4/10 y 30,7 comidas; con nivel interno tipo
+   metilación 5/10 pero 22,4 comidas. **Veredicto: positivo en el
+   ganador, negativo en la metilación**, que queda retirada como
+   defecto; quitar la dirección cuesta mucho, declarado. 8 tests
+   nuevos en `tests/test_wsplang_round67_gradient_organism.py`; el
+   recuento de `tests/test_wsplang*.py` queda en 622 en verde y 1
+   saltado (623 recogidos, 122 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
