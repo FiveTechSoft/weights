@@ -933,6 +933,21 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    Siguiente: decaer mas fuerte al crecer la racha, o confianza
    de fila sin tocar conteos. 8 tests nuevos en
    `tests/test_wsplang_round73_nano_sustained.py`.
+   Ronda 74 (2026-12-14): decaer mas fuerte con la racha o
+   confianza de fila, `engine/nano_adaptive.py`, las dos vias de
+   la 73 como brazos con atribucion. 4979 pruebas, protocolo
+   69-73 con vuelta viva: candidato confianza estructurada
+   1,017 bits, azar 3,381, bytes 1428 con la confianza contada,
+   edicion 100 % y 0 dano; familia cambio 0,502 frente a 0,595
+   del sostenido. Pero vuelta viva con otra ley 0,671 (puerta
+   0,561; sostenido 0,629) y verdadera 0,272 (puerta 0,246).
+   Fuerte apenas mueve (0,626 / 0,216), ambos igual (0,628 /
+   0,218). **Veredicto negativo bajo la puerta** para el
+   candidato, y ninguna via pasa: bajar el voto no sustituye a
+   decaer conteos viviendo la vuelta, y mas fuerza sobre el
+   mismo conteo no era el cuello. Siguiente: atacar la mezcla
+   de longitudes o reinicio selectivo por contexto. 8 tests
+   nuevos en `tests/test_wsplang_round74_nano_adaptive.py`.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
