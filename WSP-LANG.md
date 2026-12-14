@@ -1376,6 +1376,86 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    pero no el sitio entero ni la vida en bayas. Siguiente:
    podar un simbolo mas o atacar la herencia. 11 tests
    nuevos en `tests/test_wsplang_round94_nano_pruned_beat.py`.
+   Ronda 95 (2026-12-14): la clase no cruza cuando la
+   direccion es cero, `engine/nano_merged_kind.py`: sobre
+   la 94 sin tocar clases 65-94, sin peligro direccion -1
+   x clase (2 simbolos), direccion 0 fundida (1) y
+   direccion +1 x clase (2), con peligro solo el lado
+   como la 94: sentido 7, alfabeto 15 en vez de 16, sin
+   constantes nuevas. 4380 pruebas, protocolo de la 86-94
+   sin ablandar el mundo, atribuciones base94/solo_dir0/
+   sin_clase/clase_revuelta/invertido/fresh/gradiente:
+   fundir compra sitio, pero no la puerta. Bytes 4293
+   frente a 4483 de base94 reproducida (puerta 4096;
+   solo_dir0 5232, sin_clase 2772); en bayas sobrevive
+   76,7 %, igual que base94 (puerta 90 %), 45,73 comidas,
+   37,93 dolores, aptitud 8,20, sobre el gradiente solo
+   -4,77, sin_clase -34,92 y revuelta -34,13, bajo base94
+   (10,57). Herencia completa no pasa y empeora (valor200
+   -9,50 frente a -4,97 del fresh), el invertido si cruza
+   entero (91,7 %, aptitud 1,47), nivel 4 en 96,75
+   comidas (puerta 100); no pierde la puerta de la 77.
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   fundir compra sitio sin perder la clase donde decide,
+   pero no el sitio entero ni la vida en bayas. Siguiente:
+   atacar la herencia o fundir "nada" con alejarse. 10
+   tests nuevos en
+   `tests/test_wsplang_round95_nano_merged_kind.py`.
+   Ronda 96 (2026-12-14): "nada" y alejarse son el mismo
+   simbolo, `engine/nano_merged_outcome.py`: sobre la 95
+   sin tocar clases 65-95, los 5 resultados del latido se
+   funden a 4 (alejarse y nada, un simbolo con valor
+   -0,1): sentido 7, alfabeto 14 en vez de 15, sin
+   constantes nuevas. 4380 pruebas, protocolo de la 86-95
+   sin ablandar el mundo, atribuciones base95/
+   solo_resultado/sin_clase/clase_revuelta/invertido/
+   fresh/gradiente: fundir compra por fin el sitio
+   entero, pero no la vida. Bytes 3848 frente a 4293 de
+   base95 reproducida, primera vez bajo la puerta de
+   4096 (maximo 4046; solo_resultado 4939, sin_clase
+   2499); en bayas sobrevive 71,7 % (puerta 90 %; base95
+   76,7 %), 49,00 comidas, 40,27 dolores, aptitud 4,30,
+   sobre el gradiente solo -4,77, sin_clase -38,22 y
+   revuelta -33,07, bajo base95 (8,20). Herencia completa
+   no pasa (valor200 -8,90 frente a -5,60 del fresh), el
+   invertido cruza entero (98,3 %, aptitud -4,13), nivel
+   4 en 97,77 comidas (puerta 100); no pierde la puerta
+   de la 77. **Veredicto negativo bajo la puerta
+   pre-declarada:** la poda de resultados cierra la
+   clausula de bytes sin perder la clase, pero la vida en
+   bayas, la herencia y el nivel 4 siguen sin cruzar.
+   Siguiente: atacar la herencia, ya sin la excusa del
+   sitio. 10 tests nuevos en
+   `tests/test_wsplang_round96_nano_merged_outcome.py`.
+   Ronda 97 (2026-12-14): lo heredado llega atenuado,
+   `engine/nano_faded_inheritance.py`: sobre la 96 sin
+   tocar clases 65-96, al nacer desde bytes el soporte
+   de cada fila, las visitas y la confianza de cada regla
+   se parten por la mitad una sola vez, sin constantes
+   nuevas; la distribucion no cambia, cambia cuanto
+   manda lo heredado frente a la experiencia propia.
+   3840 pruebas, protocolo de la 86-96 sin ablandar el
+   mundo, atribuciones base96/fade4 desde los mismos
+   bytes, sin_clase/clase_revuelta/invertido/fresh/
+   gradiente: atenuar compra algo de vida, no la
+   herencia. Entrenamiento y base96 reproducen la 96
+   cifra a cifra (bytes 3848; bayas 71,7 %, aptitud
+   4,30); candidato sobrevive 75,0 % en bayas (puerta
+   90 %), 51,47 comidas, 42,08 dolores, aptitud 4,80,
+   sobre el gradiente solo -4,77, sin_clase -45,92 y
+   revuelta -36,87; fade4 vive mas (83,3 %, aptitud
+   9,87). Pero el dolor temprano apenas se mueve
+   (dolores200 10,60 y 10,25 fade4 frente a 8,88 del
+   fresh) y la herencia completa no pasa (valor200
+   -8,80 frente a -5,60 del fresh). El invertido cruza
+   entero (93,3 %, aptitud -0,87), nivel 4 en 97,63
+   comidas (puerta 100); no pierde la puerta de la 77.
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   el dolor temprano no viene de cuanto manda el
+   soporte heredado. Siguiente: heredar solo las reglas,
+   o nacer sin la rebaja del dolor hasta que el mundo
+   lo confirme. 10 tests nuevos en
+   `tests/test_wsplang_round97_nano_faded_inheritance.py`.
 
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
