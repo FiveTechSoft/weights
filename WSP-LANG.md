@@ -816,6 +816,26 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `tests/test_wsplang_round65_seed_organism.py`; el recuento de
    `tests/test_wsplang*.py` queda en 606 en verde y 1 saltado (607
    recogidos, 122 subtests).
+   Ronda 66 (2026-12-14): el hambre enseña a arriesgar (roadmap
+   secciones 21 y 21.5), sin op nuevo; `HungryOrganism` en
+   `engine/seed_organism.py`: con hambre, el olor tira más fuerte
+   (moverse hacia el olor suma hambre × 0,1); saciado manda la
+   huella, hambriento manda la nariz. El tirón es un rasgo
+   heredable y mutable (`smell_pull`, `mutate()`), para que pueda
+   evolucionar adaptativamente; selección aún no. Primera forma (dolor pesa en
+   proporción a lo saciado) declarada matemáticamente inerte: cifras
+   idénticas a la 65. Mismos mundos y semillas: niveles 1-3 sobrevive
+   10/10 y come 154,8 / 152,6 / 155,1; nivel 4 sobrevive 10/10 y
+   come 135,1 (65: 4/10 y 24,5) pero con 63,6 dolores (reflejo
+   83,5); nivel 5 sobrevive 8/10 y come 29,8 (65: 1/10 y 10,3).
+   Cuartos de pasos por comida planos junto al peligro (7,5 → 7,5):
+   la supervivencia la compra el tirón del olor, no aprender mejor.
+   **Veredicto parcial, no positivo** bajo la puerta pre-declarada:
+   todo se cumple salvo dolores del nivel 4 ≤25. Vive donde se
+   rompía, a precio casi de reflejo. 8 tests nuevos en
+   `tests/test_wsplang_round66_hungry_organism.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 614 en verde y 1 saltado (615
+   recogidos, 122 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

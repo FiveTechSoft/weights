@@ -59,10 +59,15 @@ class Organism:
             entry = self.trace.get((sense, a))
             # Lo que aun no le ha dado ni alivio ni dolor, lo imagina
             # bueno: la esperanza del organismo que aun no sabe.
-            relief = 0.0 if entry is None else entry[0]
+            relief = self._value(0.0 if entry is None else entry[0],
+                                 sense, a)
             if best_relief is None or relief > best_relief:
                 best, best_relief = a, relief
         return best
+
+    def _value(self, relief: float, sense: tuple, action: int) -> float:
+        """Cuanto pesa una huella al elegir. En la ronda 65, lo que es."""
+        return relief
 
     def live_one_step(self, sense: tuple, action: int,
                       ate: bool, hurt: bool, approach: int = 0) -> None:
@@ -95,6 +100,45 @@ class Organism:
                 entry[0] += 0.3 * (event * (0.7 ** age) - entry[0])
                 entry[1] += 1
         self.steps += 1
+
+
+class HungryOrganism(Organism):
+    """El siguiente paso (ronda 66): el hambre ensena a arriesgar.
+
+    La ronda 65 aprendio la cautela pero no a vivir: junto al peligro
+    evito el dolor y se quedo sin comer. Todo ser vivo hace esto otro:
+    saciado, manda la huella; hambriento, manda cada vez mas la nariz,
+    porque no comer es morir seguro. Una sola frase: con hambre, el
+    olor tira mas fuerte. Moverse hacia el olor suma hambre por 0,1,
+    la escala de alivio por acercarse que ya usa desde la ronda 65;
+    sin constantes nuevas. (La primera forma probada, que la huella
+    de dolor pesara en proporcion a lo saciado, era matematicamente
+    inerte: escalar todas las huellas negativas por el mismo factor
+    no cambia que accion gana. Cifras identicas, declarado.)
+
+    El tiron del olor no es una constante en el codigo: es un rasgo
+    del organismo, heredable y mutable, para que pueda evolucionar
+    o mutar adaptativamente cuando el mundo cambie (Antonio). Hoy
+    vale 0,1 en todos; manana, un hijo parecido pero no igual puede
+    tirar mas o menos fuerte, y el mundo dira cual vive.
+    """
+
+    def __init__(self, seed: int = 0, curiosity: float = 0.05,
+                 smell_pull: float = 0.1):
+        super().__init__(seed=seed, curiosity=curiosity)
+        self.smell_pull = smell_pull  # cuanto tira el olor con hambre
+
+    def _value(self, relief: float, sense: tuple, action: int) -> float:
+        if sense[0] != 0 and action == sense[0]:
+            return relief + self.hunger * self.smell_pull
+        return relief
+
+    def mutate(self, amount: float = 0.02) -> "HungryOrganism":
+        """Un hijo parecido, no igual: el rasgo cambia un poco."""
+        pull = max(0.0, self.smell_pull
+                   + self._rng.uniform(-amount, amount))
+        return HungryOrganism(seed=self._rng.randrange(1 << 30),
+                              curiosity=self.curiosity, smell_pull=pull)
 
 
 class RandomMover(Organism):
@@ -200,6 +244,13 @@ def live_in_world(organism: Organism, level: int, steps: int = 1000,
     half = len(meal_steps) // 2
     first = meal_steps[:half] or meal_steps
     second = meal_steps[half:] or meal_steps
+    # Observar al observador (ronda 66): como aprende durante la vida,
+    # pasos por comida en cuartos, no solo en mitades.
+    quarters = []
+    for q in range(4):
+        chunk = meal_steps[q * len(meal_steps) // 4:
+                           (q + 1) * len(meal_steps) // 4]
+        quarters.append((sum(chunk) / len(chunk)) if chunk else None)
     return {
         "alive": organism.alive,
         "steps_lived": organism.steps,
@@ -207,5 +258,6 @@ def live_in_world(organism: Organism, level: int, steps: int = 1000,
         "pains": organism.pains,
         "steps_per_meal_first": (sum(first) / len(first)) if first else None,
         "steps_per_meal_second": (sum(second) / len(second)) if second else None,
+        "steps_per_meal_quarters": quarters,
         "trace_size": len(organism.trace),
     }
