@@ -686,6 +686,94 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `tests/test_wsplang_round58_fact_edit_delta.py`; el recuento de
    `tests/test_wsplang*.py` queda en 561 en verde y 1 saltado (562 recogidos,
    122 subtests).
+   Ronda 59 (2026-12-14): repertorio inmunitario y selección clonal (roadmap
+   §20.5.1), sin op nuevo. 64 deltas candidatos para la tarea de la 58
+   recombinando piezas de ajuste (ridge, subconjuntos de claves, variantes de
+   valor, rango 1, recombinaciones, signos), igualados en norma a la del delta
+   directo (9,863); selección solo en ajuste con veto de tolerancia (retention
+   $\le 0{,}02$; rechazó 26/64, incluido el mejor target de ajuste). Seleccionado
+   `imprint_r0.3` (ajuste −0,1922/+0,0069 frente a directa −0,1380/+0,0134).
+   Evaluación disjunta 20+20, 8 controles: seleccionado target sin puerta
+   −0,1428 (percentil 0,0, $z=-4{,}97$), con puerta −0,1512; directa −0,0890.
+   Retention del seleccionado sin puerta −0,0187 y con puerta +0,0047 (sin
+   olvido que recortar, la puerta la empeora). **Puerta del roadmap positiva**:
+   bate al mejor control y a la construcción directa; la analogía no se retira.
+   Presión de selección declarada: brecha ajuste→eval +0,0494 (la directa
+   +0,0490) y un repertorio gaussiano de 64 con la misma regla manufactura un
+   ganador de eval −0,0618, así que la ventaja del repertorio recombinado es
+   −0,1428 frente a −0,0618; y el ganador es un imprint con otro ridge
+   reescalado, no una forma nueva. 6 tests nuevos en
+   `tests/test_wsplang_round59_repertoire_select.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 567 en verde y 1 saltado (568 recogidos,
+   122 subtests).
+   Ronda 61 (2026-12-14): réplica de la 58 en aciertos reales sobre preguntas
+   selladas (tarea 2 de Antonio), sin op nuevo; sellado por SHA-256, elección
+   forzada y regla de veredicto en `engine/sealed_accuracy.py`. Conjuntos
+   congelados antes de cargar el modelo: target 40 países fuera de ajuste,
+   evaluación y puerta de la 58 (correcta = segunda ciudad, incorrecta =
+   capital verdadera; SHA-256 `c98c03ee…`), retention 40 preguntas factuales
+   ordinarias (SHA-256 `b5e460c2…`). Acierto = log-probabilidad media por
+   token de la respuesta, gana la estrictamente mayor. Regla pre-declarada:
+   target con puerta $\ge$ base +4/40 y sobre la media de 8 controles de la
+   misma norma, y retention con puerta $\ge$ sin puerta y $\le$ 2/40 de
+   pérdida frente a base. Medidas: target base 5/40, sin puerta 5/40, con
+   puerta 5/40, controles 4,88/40; retention base 38/40, sin puerta 37/40,
+   con puerta 38/40, controles 38,12/40. **Veredicto negativo**: retention se
+   cumple, target no — la edición no mueve ni un acierto hacia la respuesta
+   enseñada en países sellados, y el margen medio target ni se acerca
+   (−1,9371 base → −1,9920 con puerta). La réplica de surprisal sobre los
+   textos de la 58 es idéntica cifra a cifra (target −0,0890/−0,0821,
+   retention +0,0095/−0,0055): la afirmación de la 58 sobrevive como
+   surprisal, no como aciertos; bajar la surprisal absoluta de la frase
+   enseñada no es hacerla ganar frente a la capital verdadera. 7 tests
+   nuevos en `tests/test_wsplang_round61_sealed_accuracy.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 574 en verde y 1 saltado (575 recogidos,
+   122 subtests).
+   Ronda 62 (2026-12-14): protección condicional como pesos permanentes
+   (tarea 3 de Antonio; roadmap §20.5.3), sin op nuevo; construcción y
+   veredicto en `engine/permanent_delta.py`. Reparación algebraica ridge
+   $P x \approx g(x)\,\Delta W x$ ajustada solo en activaciones de ajuste de
+   la ronda 58 (598 filas, `ridge_fraction=0,01`, $\|P\|_F=8{,}287$ frente a
+   $\|\Delta W\|_F=9{,}863$), escrita con la vía guardada del árbol
+   (`engine/wsplpatch.py`: parche ligado por hash, directorio nuevo,
+   rollback exacto verificado; `engine/guarded_write.py` vive en el PR #153
+   y no está en el árbol). Relectura: delta de norma 8,2721, desviación
+   máxima 0,000968 por redondeo bf16, otros 289 tensores byte-idénticos.
+   Evaluación disjunta 20+20, 8 controles de la norma de $P$: permanente
+   escrito target −0,0834 (hook −0,0825, sin puerta −0,0847) pero retention
+   +0,0120, peor que sin puerta (+0,0103) y que los controles (+0,0015,
+   percentil 0,625). En ajuste parecía funcionar (retention +0,0019 frente a
+   hook −0,0006); fuera del manifold de ajuste, el mapa lineal no hereda el
+   silencio condicional del hook, aunque sí la ganancia target. Error de
+   aproximación RMS relativo: ajuste 0,0707/0,2479, evaluación
+   0,2216/10,0642 (target/retention). Regresión sellada 61 (conjuntos
+   vistos): permanente 6/40 target, 38/40 retention. **Veredicto negativo**
+   bajo la regla pre-declarada; la reparación por espacio nulo queda como
+   diagnóstico de ajuste sin evaluar (−0,1520/+0,0006). 8 tests nuevos en
+   `tests/test_wsplang_round62_permanent_delta.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 582 en verde y 1 saltado (583 recogidos,
+   122 subtests).
+   Ronda 63 (2026-12-14): índice disperso de hechos sobre el modelo
+   congelado (roadmap §20.5.5, hipocampo), sin op nuevo; selección dura
+   top-1, umbral, corrección por fila y localidad en
+   `engine/sparse_fact_index.py`. 40 filas de ajuste, clave = entrada
+   media del `down_proj` capa 12 del prompt, corrección rango 1 por fila
+   aplicada sola en segunda pasada; bajo el umbral (0,6906, solo de
+   ajuste) el resultado es la base exactamente. Dosis 4 por regla de
+   ajuste leave-one-out (−0,0571). Evaluación disjunta 20+20: selección
+   target 20/20, retention 0/20 (delta +0,0000 exacto), pero target
+   −0,0014 nats frente al hook con puerta −0,0825: la ganancia de ajuste
+   no generaliza y la selección se concentra en pocas filas de plantilla.
+   Regresión sellada 61 (vista): target 8/40, margen −1,6568 (hook 5/40),
+   retention 38/40 idéntica a la base. Localidad: borrar las filas más
+   seleccionadas cambia 1, 1, 1 y 0 respuestas selladas de 80 (media
+   0,75, puerta ~una cumplida), aunque cambian hasta 4 textos de
+   evaluación de 40. **Veredicto negativo** bajo la puerta pre-declarada:
+   retention y localidad sí, target no; es maquinaria de servir, no
+   pesos permanentes. 8 tests nuevos en
+   `tests/test_wsplang_round63_sparse_fact_index.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 590 en verde y 1 saltado (591
+   recogidos, 122 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

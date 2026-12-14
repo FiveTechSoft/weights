@@ -3901,7 +3901,9 @@ def _op_gated_delta_eval(ctx, op, positional, named, res):
             means = _set_means()
         for name in control_means:
             control_means[name].append(means[name])
-    del model
+    # Release the model before stats; assigning None (not `del model`)
+    # keeps the _set_means closure cell defined for static analysis.
+    model = None
     stats = {}
     arrays = {}
     for name in ('target', 'retention'):
