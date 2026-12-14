@@ -850,6 +850,19 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    nuevos en `tests/test_wsplang_round67_gradient_organism.py`; el
    recuento de `tests/test_wsplang*.py` queda en 622 en verde y 1
    saltado (623 recogidos, 122 subtests).
+   Ronda 68 (2026-12-14): selección sobre rasgos mutables. Cinco
+   rasgos heredables (cuánto tira el olor, cuánto huye, cuánto
+   persiste, adaptación, banda muerta), población de 16, 20
+   generaciones, 30.720 vidas en cuatro escenarios con controles
+   selección-sin-mutación y mutación-sin-selección. Donde el olor
+   miente su tirón cae a 0,03; donde dice la verdad sube a 0,78,
+   fuera del rango inicial; en intensidad arriesgar compra
+   supervivencia 0,99 frente a 0,57 del estático. **Veredicto
+   parcial**: en el mundo que cambia la evolución solo supera en
+   1 % a la selección sin mutación (puerta: 10 %); seleccionar
+   hace casi todo el trabajo en 20 generaciones y mutar solo
+   deriva. 6 tests nuevos en
+   `tests/test_wsplang_round68_evolution.py`.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

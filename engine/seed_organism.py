@@ -177,23 +177,46 @@ class GradientOrganism(Organism):
     """
 
     def __init__(self, seed: int = 0, adapt_rate: float = 0.2,
-                 deadband: float = 0.02, methylation: bool = False):
+                 deadband: float = 0.02, methylation: bool = False,
+                 smell_pull: float = 0.0, flee_weight: float = 1.0,
+                 persist: float = 0.0):
         super().__init__(seed=seed, curiosity=0.0)
         self.adapt_rate = adapt_rate    # cuanto persigue el nivel interno
         self.deadband = deadband        # cambio relativo que ni fu ni fa
         self.methylation = methylation
+        # Pesos simples (ronda 68), defectos = conducta de la 67:
+        self.smell_pull = smell_pull    # cuanto tira el olor (0: nada)
+        self.flee_weight = flee_weight  # cuanto huye (1: siempre)
+        self.persist = persist          # pasos malos que aguanta (0)
         self._dir = 1
         self._last_approach = 0
+        self._bad_streak = 0
         self._level = None              # nivel interno (metilacion)
         self._last_intensity = None
+
+    def _maybe_turn(self, worse: bool) -> None:
+        """Gira si empeora mas pasos seguidos de los que aguanta."""
+        if worse:
+            self._bad_streak += 1
+            if self._bad_streak > self.persist:
+                self._dir = -self._dir
+                self._bad_streak = 0
+        else:
+            self._bad_streak = 0
+
+    def _flees(self, harm_dir: int) -> bool:
+        # Con hambre extrema y poco miedo, arriesga junto al peligro.
+        return harm_dir != 0 and self.flee_weight >= self.hunger
 
     def act(self, sense: tuple) -> int:
         if len(sense) == 3:
             # Mundos 1-5: (olor, cerca, peligro). Lo que acaba de pasar.
-            if self._last_approach < 0:
-                self._dir = -self._dir
-            if sense[2] != 0:
+            self._maybe_turn(self._last_approach < 0)
+            if self._flees(sense[2]):
                 return -sense[2]
+            if sense[0] != 0 and self.smell_pull > 0 \
+                    and self._rng.random() < self.smell_pull:
+                return sense[0]         # la nariz tira
             return self._dir
         # Mundo sin direccion: (intensidad, peligro). Solo el cambio.
         intensity, harm_dir = sense
@@ -203,11 +226,10 @@ class GradientOrganism(Organism):
         reference = self._level if self.methylation \
             else self._last_intensity
         change = (intensity - reference) / max(reference, 1e-9)
-        if change < -self.deadband:
-            self._dir = -self._dir      # empeora: gira
+        self._maybe_turn(change < -self.deadband)
         self._level += self.adapt_rate * (intensity - self._level)
         self._last_intensity = intensity
-        if harm_dir != 0:
+        if self._flees(harm_dir):
             return -harm_dir
         return self._dir
 
@@ -218,15 +240,34 @@ class GradientOrganism(Organism):
         if action != 0:
             self._dir = action
 
+    def traits(self) -> dict:
+        """Los cinco rasgos heredables, en una frase cada uno."""
+        return {"adapt_rate": self.adapt_rate, "deadband": self.deadband,
+                "smell_pull": self.smell_pull,
+                "flee_weight": self.flee_weight, "persist": self.persist}
+
+    def clone(self) -> "GradientOrganism":
+        """Un hijo igual en rasgos, con otra suerte."""
+        return GradientOrganism(
+            seed=self._rng.randrange(1 << 30),
+            methylation=self.methylation, **self.traits())
+
     def mutate(self, amount: float = 0.05) -> "GradientOrganism":
         """Un hijo parecido, no igual: los rasgos cambian un poco."""
-        rate = min(0.9, max(0.01, self.adapt_rate
-                            + self._rng.uniform(-amount, amount)))
-        band = max(0.0, self.deadband
-                   + self._rng.uniform(-amount / 5, amount / 5))
-        return GradientOrganism(seed=self._rng.randrange(1 << 30),
-                                adapt_rate=rate, deadband=band,
-                                methylation=self.methylation)
+        u = self._rng.uniform
+        return GradientOrganism(
+            seed=self._rng.randrange(1 << 30),
+            adapt_rate=min(0.9, max(0.01,
+                                    self.adapt_rate + u(-amount, amount))),
+            deadband=min(0.2, max(0.0, self.deadband
+                                  + u(-amount / 5, amount / 5))),
+            methylation=self.methylation,
+            smell_pull=min(1.0, max(0.0,
+                                    self.smell_pull + u(-amount, amount))),
+            flee_weight=min(1.0, max(0.0,
+                                     self.flee_weight + u(-amount, amount))),
+            persist=min(4.0, max(0.0,
+                                 self.persist + u(-amount * 4, amount * 4))))
 
 
 class AbsoluteSmellOrganism(GradientOrganism):
@@ -440,3 +481,66 @@ def live_in_intensity_world(organism: Organism, steps: int = 1000,
         "steps_per_meal_first": (sum(first) / len(first)) if first else None,
         "steps_per_meal_second": (sum(second) / len(second)) if second else None,
     }
+
+
+def _fitness(result: dict) -> float:
+    """Comer manda, dolerse cuesta, morir cuesta mas."""
+    return result["meals"] - 2 * result["pains"] \
+        + (50 if result["alive"] else 0)
+
+
+def evolve_population(schedule: list, seed: int = 0, population: int = 16,
+                      steps: int = 500, selection: bool = True,
+                      mutation: bool = True) -> dict:
+    """Seleccion sobre rasgos mutables (ronda 68), entre generaciones.
+
+    schedule: mundo de cada generacion, ("nivel", 1-5) o
+    ("intensidad",). La poblacion inicial nace con variacion de pie
+    (rangos declarados en round68/PLAN.md); cada generacion vive,
+    la mitad mejor son padres, los 2 mejores pasan tal cual y el
+    resto son hijos mutados (o copias, o de padres al azar, segun
+    los controles). Lo aprendido no esta en un individuo: esta en
+    que rasgos quedan cuando el mundo ha seleccionado.
+    """
+    rng = random.Random(seed + 68000)
+    pop = [GradientOrganism(
+        seed=rng.randrange(1 << 30),
+        adapt_rate=rng.uniform(0.02, 0.6), deadband=rng.uniform(0, 0.1),
+        smell_pull=rng.uniform(0, 0.6), flee_weight=rng.uniform(0.3, 1),
+        persist=rng.uniform(0, 2)) for _ in range(population)]
+    history = []
+    for gen, world_spec in enumerate(schedule):
+        results = []
+        for slot, org in enumerate(pop):
+            world_seed = seed * 100000 + gen * 1000 + slot
+            if world_spec[0] == "intensidad":
+                res = live_in_intensity_world(org, steps=steps,
+                                              seed=world_seed)
+            else:
+                res = live_in_world(org, level=world_spec[1],
+                                    steps=steps, seed=world_seed)
+            results.append(res)
+        history.append({
+            "generation": gen, "world": world_spec,
+            "meals": sum(r["meals"] for r in results) / population,
+            "pains": sum(r["pains"] for r in results) / population,
+            "alive": sum(r["alive"] for r in results) / population,
+            "fitness": sum(_fitness(r) for r in results) / population,
+            "traits": {k: sum(o.traits()[k] for o in pop) / population
+                       for k in pop[0].traits()},
+        })
+        if gen == len(schedule) - 1:
+            break
+        ranked = sorted(range(population),
+                        key=lambda i: _fitness(results[i]), reverse=True)
+        parents = [pop[i] for i in ranked[:population // 2]] \
+            if selection else pop
+        next_pop = [pop[i].clone() for i in ranked[:2]] if selection \
+            else [rng.choice(pop).clone() for _ in range(2)]
+        while len(next_pop) < population:
+            parent = rng.choice(parents)
+            next_pop.append(parent.mutate() if mutation
+                            else parent.clone())
+        pop = next_pop
+    return {"history": history,
+            "final_traits": [o.traits() for o in pop]}
