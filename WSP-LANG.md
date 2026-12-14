@@ -965,6 +965,23 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    ninguna mirada esta protegida, y ni asi basta frente al
    olvido en bloque (0,559). 10 tests nuevos en
    `tests/test_wsplang_round75_nano_length.py`.
+   Ronda 76 (2026-12-14): reeducar la mirada corta,
+   `engine/nano_relearn.py`, sin ancla como base y una pieza que
+   acelera la reeducacion: si la longitud 1 ha perdido confianza,
+   lo nuevo pesa hasta 4 veces en su fila; atribuciones peso en
+   todas las longitudes y techo 16. 4979 pruebas, protocolo
+   69-75: candidato estructurada 1,051 bits, azar 3,381, bytes
+   1355, edicion 100 % y 0 dano; vuelta verdadera 0,174 (puerta
+   0,246: cumple) pero vuelta con otra ley 0,587 (puerta 0,561),
+   apenas mejor que sin ancla (0,588): la fila corta vota poco
+   en la mezcla. Peso en todas las longitudes: otra ley 0,442,
+   verdadera 0,181, estructurada 1,015, pero bytes 1657 por
+   soporte inflado que guarda filas antes podadas. **Veredicto
+   negativo bajo la puerta** para el candidato, y ninguna via
+   pasa entera: reeducar en todas las miradas funciona, el
+   precio esta en los bytes. Siguiente: podar por visitas y no
+   por soporte pesado. 9 tests nuevos en
+   `tests/test_wsplang_round76_nano_relearn.py`.
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
