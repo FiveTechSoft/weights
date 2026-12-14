@@ -800,6 +800,22 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `tests/test_wsplang_round64_epigenetic_marks.py`; el recuento de
    `tests/test_wsplang*.py` queda en 598 en verde y 1 saltado (599
    recogidos, 122 subtests).
+   Ronda 65 (2026-12-14): el primer organismo (roadmap sección 21,
+   prioridad de Antonio), sin op nuevo; `engine/seed_organism.py`:
+   membrana, hambre que crece, comer sacia, daño duele, huella de
+   cada interacción, curiosidad por lo no probado. Niveles de mundo
+   crecientes, 1000 pasos, 10 semillas: nivel 1 sobrevive 9/10,
+   132,7 comidas, pasos por comida 8,4 → 6,3; nivel 2, 7/10 y
+   13,6 → 11,0; nivel 3, 8/10 y 8,1 → 6,4; al azar muere casi
+   siempre. El reflejo sin memoria come más sin peligro (166) pero
+   se hace mucho más daño en el nivel 4 (83,5 dolores frente a 8,9);
+   ahí el organismo sobrevive solo 4/10 y en el 5, olor mentiroso,
+   1/10: se rompe. **Veredicto positivo en lo simple**, roto en lo
+   difícil, declarado; no es inteligencia ni lenguaje, es observar,
+   interactuar, aprender y repetir. 8 tests nuevos en
+   `tests/test_wsplang_round65_seed_organism.py`; el recuento de
+   `tests/test_wsplang*.py` queda en 606 en verde y 1 saltado (607
+   recogidos, 122 subtests).
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
