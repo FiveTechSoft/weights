@@ -1706,3 +1706,74 @@ porque conecta con la tabla de hechos; (3) proofreading, porque reutiliza el
 delta con coste de la 58; (2), (4) y (6) según lo que enseñen los anteriores.
 Cada uno entra como ronda verificada con su puerta; los negativos se
 publican y la analogía se retira sin ceremonia.
+
+## 21. La semilla: el algoritmo que aprende de todo (2026-12-14)
+
+Sección fechada a petición de Antonio el 2026-12-14, con prioridad explícita:
+"Si no entendemos lo más simple, nunca llegaremos a lo complejo." Esta línea
+pasa a ser prioritaria sobre la superficie de ingeniería de §20.3.4; las
+rondas de edición sobre modelos donantes continúan porque dan suelo firme,
+pero la pregunta central es esta.
+
+### 21.1 Tesis (Antonio, 2026-12-14)
+
+- No solo el lenguaje contiene inteligencia. Reflexionando sobre los números
+  se descubre una cantidad enorme de inteligencia, y es aplicable a muchas
+  áreas. Los niños no aprenden porque escuchan hablar: aprenden
+  interactuando con el mundo. Eso es lo que nos falta.
+- La inteligencia está en todo porque es el orden que impregna todo. De la
+  simple observación, la mente abstrae y construye la simbología. Ese simple
+  proceso es el que se nos escapa.
+- Lo que necesitamos es el algoritmo que es capaz de aprender de todo.
+- Si entendemos la semilla, podremos generalizar. Lo más simple esconde la
+  clave hacia lo complejo; ahí hay que observar y reproducir el aprendizaje
+  del niño.
+
+### 21.2 Por qué NanoWSP no está resuelto
+
+NanoWSP (crear un LLM verdadero programando pesos) tiene micro-modelos
+sintetizados verificados (recall, paridad, FSM, no-eco), escritura asociativa
+en forma cerrada y circuitos de direccionamiento con retención perfecta en
+gramáticas simbólicas, pero no lenguaje general ni razonamiento; el propio
+registro K2W dice parar el escalado puramente simbólico. Diagnóstico: lo que
+se deja escribir a mano es local y editable pero no generaliza; lo que
+generaliza es denso y entrelazado pero no se deja escribir. Un LLM es
+estructura más mundo comprimido, y comprimir el mundo es lo caro que se
+quería evitar. La salida no es escribir el modelo entero a mano, sino
+entender el mecanismo mínimo que aprende.
+
+### 21.3 La semilla: XOR, AND y el juego de predecir el siguiente
+
+AND y XOR ya son completos para computar (suma sin acarreo y acarreo; NAND es
+funcionalmente completo). Lo que falta no es lógica: es memoria direccionable
+(clave que busca, valor que responde), secuencia/composición (la cabeza de
+inducción como ejemplo mínimo que generaliza: "A seguido de B, luego A,
+predice B") y, sobre todo, interacción con un mundo que responda.
+
+El juego simple que adquiere conocimiento: predecir el siguiente símbolo,
+recibir el acierto o el error, y comprimir la hipótesis. Con dígitos 0-9 ya
+hay orden descubrible (sucesor, pares, primos) y la interacción generada es
+infinita (aritmética, fracciones, irracionales, codificación de cualquier
+cosa). El dataset no limita; limita la profundidad de interacción y la
+capacidad de abstraer lo que se repite. Es inducción universal en miniatura
+(Solomonoff: aprender es comprimir; AIXI: percibir, actuar, predecir), y
+todas las aproximaciones que funcionan (gradiente, selección natural,
+sistema inmunitario, el niño jugando) son sombras de esa idea.
+
+### 21.4 Experimento prioritario: el juego de predecir el siguiente
+
+Mundo mínimo que genera secuencias desde los dígitos; aprendiz con memoria
+asociativa que predice el siguiente símbolo; error registrado; regla de
+compresión que guarda la hipótesis más corta que acierta. Sin corpus, sin
+gradiente, sin donante. Dificultad creciente solo cuando el nivel anterior
+está dominado, como el niño: cuerpo, dedos, símbolos, abstracciones.
+
+Puerta falsable, declarada antes de medir: el aprendiz generaliza la regla
+en secuencias nunca vistas (acierta por encima de memorización y de controles
+de igual memoria) o la semilla, en esta forma, no contiene el principio y se
+declara. Medir también dónde se rompe al crecer (longitud, ruido, reglas
+compuestas) y qué pide el siguiente nivel, en vez de imponerlo.
+
+Orden: tras la ronda 64 en curso, esta línea entra como ronda verificada con
+su puerta; los negativos se publican. Si la semilla funciona, generalizar es
+darle mundos más grandes al mismo algoritmo, no escalar el modelo a ciegas.
