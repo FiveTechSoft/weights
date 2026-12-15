@@ -1823,6 +1823,38 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    supervivencia por otro frente que no sea el
    nacimiento. 12 tests nuevos en
    `tests/test_wsplang_round111_nano_balance_discount.py`.
+   Ronda 112 (2026-12-15): la mirada imaginada rebaja
+   el dolor como el paso
+   (`engine/nano_imagined_discount.py`, en la iteracion
+   de valor imaginado el dolor vale -effective_pain_price(),
+   el precio rebajado por el hambre de ahora, en vez de
+   -2 fijo; sin constantes nuevas, pieza toda la vida en
+   entrenamiento y evaluacion; imagined_discount=False
+   es la 107 tal cual). Protocolo de la 86-97 sin mover
+   puertas, 4020 pruebas: base107 entrenada y evaluada
+   apagada reproduce la 107 cifra a cifra (88,3 %,
+   aptitud 13,72, valor200 -9,68, nivel 4 96,60, bytes
+   3005/3008). El candidato (precio imaginado medio 1,63
+   en bayas) sobrevive menos, 83,3 % (puerta 90 %),
+   aptitud 11,82 sobre el gradiente solo (-4,77);
+   herencia no pasa (valor200 -9,15 frente a -5,85 del
+   fresh con la misma pieza). Pieza_apagada sobre los
+   bytes del candidato sobrevive lo mismo (83,3 %,
+   aptitud 11,67): el cobro venia en el almacen entrenado
+   imaginando rebajado y en la evaluacion la pieza es
+   casi neutra. Sin clase 61,7 % y -40,73, clase revuelta
+   76,7 % y -32,68; el invertido deja de cruzar (81,7 %,
+   aptitud 0,50); nivel 4 queda en 96,57 (puerta 100).
+   La 77 pasa entera (estructurada 0,934, azar 3,381,
+   bytes 924, edicion 100 %/0, vueltas 0,458/0,186).
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   supervivencia, herencia, nivel 4 e invertido no
+   cruzan; bytes y la 77 si. Imaginar a precio entero
+   ensenaba un mapa mas prudente que el cuerpo heredaba.
+   Siguiente, la pieza solo en la evaluacion del heredero
+   sobre el almacen de la 107, o atacar la supervivencia
+   por el hambre misma. 10 tests nuevos en
+   `tests/test_wsplang_round112_nano_imagined_discount.py`.
 
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
