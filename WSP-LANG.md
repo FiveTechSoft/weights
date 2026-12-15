@@ -1697,6 +1697,37 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    bajo la puerta de bytes. 10 tests nuevos en
    `tests/test_wsplang_round107_nano_relation_organism.py`.
 
+   Ronda 108 (2026-12-15): gastar el sitio que sobra bajo
+   4096 en mas filas guardadas
+   (`engine/nano_roomy_organism.py`, organismo de la 107
+   entero con el presupuesto del almacen en la puerta
+   menos la envoltura, 4088 en vez de 150 x alfabeto; la
+   seleccion por valor contra la mezcla de la 102 no
+   cambia, y la clase de la 106 conserva su defecto).
+   Protocolo de la 86-97 sin mover puertas, 3600 pruebas:
+   el candidato gasta solo 3354 bytes media y 3447 maximo
+   (base107 reproducida desde el mismo almacen con 3000:
+   3005/3008, supervivencia 88,3 %, aptitud 13,72,
+   valor200 -9,68, nivel 4 96,60, cifra a cifra la 107):
+   las filas elegibles se agotan antes que el sitio. En
+   bayas supervivencia 85,0 % (puerta 90 %), aptitud 13,67
+   sobre el gradiente solo (-4,77); sin clase 56,7 % y
+   -40,33, clase revuelta 63,3 % y -32,03; el invertido ya
+   no cruza entero (85,0 %, aptitud 2,97). Herencia no
+   pasa (valor200 -9,82 frente a -5,62 del fresh,
+   dolores200 10,62 frente a 7,82) y nivel 4 queda en
+   96,75 comidas (puerta 100; niveles 4+5 aptitud 286,10
+   frente a 285,29 de base107). La 77 pasa entera
+   (estructurada 0,934, azar 3,381, bytes 924, edicion
+   100 %/0, vueltas 0,458/0,186). **Veredicto negativo
+   bajo la puerta pre-declarada:** el dolor temprano del
+   heredero no viene de que falten filas guardadas; las
+   filas de menor valor cobran en bayas lo que ayudan en
+   niveles. Siguiente, heredar solo las reglas o nacer
+   sin la rebaja del dolor hasta que el mundo lo confirme.
+   10 tests nuevos en
+   `tests/test_wsplang_round108_nano_roomy_organism.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
