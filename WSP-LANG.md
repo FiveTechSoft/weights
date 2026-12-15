@@ -1632,6 +1632,40 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    pares con una relacion aprendida. 11 tests nuevos en
    `tests/test_wsplang_round105_nano_pair_skip.py`.
 
+   Ronda 106 (2026-12-15): compartir estadistica con una
+   relacion entre simbolos (`engine/nano_relation.py`, sobre
+   la 104 sin la mirada de pares de la 105, sin tocar clases
+   69-105): familia simple declarada antes de medir,
+   anunciado = (c1*s1 + c2*s2 + c3*s3 + gamma) mod alfabeto
+   con coeficientes en {-2..2}, estimada enumerando la
+   familia entera sobre todas las visitas agregadas al
+   cerrar learn y anotando la de mayor precision; misma
+   disciplina de regla que la 103/104 (umbral soporte 20 y
+   precision 0,8, voto confianza x 20 que decae al
+   desmentir, NANO13 dentro del presupuesto). Repite escala
+   98, puerta 77, eco5 y suma3 sin mover ninguna, 5960
+   pruebas: suma3 heredero 1,018 frente a 5,107 de base104
+   y puerta 2,00, relacion anotada (1, 2, 1) gamma 0 en
+   las 40 semillas con precision 0,903; ninguna relacion
+   pasa el umbral en las demas familias de escala (azar
+   precision 0,042) y eco5 queda en 1,023. Escala entera:
+   estructurada 1,870 frente a completa6 2,918, herencia
+   +0,069, bytes 4446/4800, azar 5,105, edicion 100 %/0,
+   vueltas 5,077/5,038. Sin umbral cobra donde la relacion
+   no es la ley (markov2 vivo 1,943 frente a 1,776); sin
+   guardar el heredero vuelve a 5,107; la relacion de dos
+   simbolos no ve suma3 (precision 0,042). En alfabeto 10
+   la 77 pasa entera y mejora: estructurada 0,934 frente a
+   0,996 (rec_ruido 1,007 frente a 1,402 con la relacion
+   (1, 1, 0) anotada), bytes 924/1500, vueltas
+   0,458/0,186. **Veredicto positivo bajo la puerta
+   pre-declarada:** una relacion aprendida con todas las
+   visitas ve la ley de tres sin perder eco, escala ni la
+   77; limite declarado, la familia es combinaciones
+   enteras pequenas modulo el alfabeto de los tres
+   simbolos recientes. 10 tests nuevos en
+   `tests/test_wsplang_round106_nano_relation.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
