@@ -1666,6 +1666,37 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    simbolos recientes. 10 tests nuevos en
    `tests/test_wsplang_round106_nano_relation.py`.
 
+   Ronda 107 (2026-12-15): el organismo de bayas con el
+   almacen de la relacion (`engine/nano_relation_organism.py`,
+   organismo de la 91 entero con el almacen de la 106
+   entero en vez del de la 77, sin las podas 94-96 y sin
+   tocar clases anteriores): presupuesto 150 x alfabeto
+   tal cual (3000 bytes con alfabeto de latidos 20, mas 8
+   de envoltura, bajo la puerta de 4096 sin moverla).
+   Protocolo de la 86-97 sin mover puertas, 5340 pruebas:
+   en bayas supervivencia 88,3 % (puerta 90 %; base91
+   reproducida 81,7 %, base96 71,7 %), aptitud 13,72 sobre
+   el gradiente solo (-4,77), bytes 3005 media y 3008
+   maximo. La relacion nunca pasa el umbral en el latido
+   (anotada (0, 0, 1) en las 60 semillas, precision 0,591)
+   y candidato y sin_relacion son casi la misma vida
+   (88,3 %, 13,83); lo que compra es el hueco y el
+   presupuesto (sin_hueco 85,0 %, aptitud 14,67). Sin clase
+   56,7 % y -40,33, clase revuelta 70,0 % y -29,47;
+   invertido cruza entero (91,7 %, 2,68). Herencia no pasa
+   (valor200 -9,68 frente a -5,62 del fresh, dolores200
+   10,63 frente a 7,82) y nivel 4 queda en 96,60 comidas
+   (puerta 100). La 77 pasa entera (estructurada 0,934,
+   azar 3,381, bytes 924, edicion 100 %/0, vueltas
+   0,458/0,186). **Veredicto negativo bajo la puerta
+   pre-declarada**, el mas cerca en bayas: guardar por
+   valor con hueco compra casi toda la vida y todo el
+   sitio sin podar simbolos, pero el heredero se duele
+   pronto y el nivel 4 no llega; siguiente, atacar el
+   dolor temprano del heredero o gastar el sitio que sobra
+   bajo la puerta de bytes. 10 tests nuevos en
+   `tests/test_wsplang_round107_nano_relation_organism.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
