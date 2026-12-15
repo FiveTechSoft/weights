@@ -1587,6 +1587,26 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    77; siguiente, que decaiga cuando el mundo la desmiente.
    9 tests nuevos en `tests/test_wsplang_round103_nano_skip.py`.
 
+   Ronda 104 (2026-12-15): la fila con hueco pierde voto
+   (`engine/nano_skip_decay.py`, sobre la 103 sin tocar
+   clases 69-103): confianza por fila que se parte por la
+   mitad al ser desmentida, como las reglas contiguas, y se
+   restaura al escribir reglas; estado vivo, no se
+   serializa, NANO11 intacto. Repite escala 98, puerta 77 y
+   clausula eco5 sin mover ninguna, 5040 pruebas: vuelta
+   viva con otra ley de 0,660 a 0,456 (puerta 0,561,
+   completa 0,461), verdadera 0,180; eco5 heredero 1,023
+   cifra a cifra el de la 103 y escala entera identica
+   (estructurada 2,892, herencia +0,087, bytes 4445/4800,
+   azar 5,105, edicion 100 %/0); estructurada de la 77 en
+   0,996, bytes 918. Decaer los conteos cura la vuelta
+   (0,481) pero cobra el eco (2,650); sin restaurar la
+   verdadera empeora a 0,195. **Veredicto positivo bajo la
+   puerta pre-declarada:** pierde voto al ser desmentida
+   sin perder el eco ni la escala, y la 77 pasa entera.
+   10 tests nuevos en
+   `tests/test_wsplang_round104_nano_skip_decay.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
