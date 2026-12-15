@@ -1456,6 +1456,32 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    o nacer sin la rebaja del dolor hasta que el mundo
    lo confirme. 10 tests nuevos en
    `tests/test_wsplang_round97_nano_faded_inheritance.py`.
+   Ronda 98 (2026-12-15): prueba de escala ordenada por
+   Antonio, sin pieza nueva: el mecanismo de la 77 tal
+   cual con alfabeto 32, contexto 6 y reeducacion en
+   1..6 como adaptacion declarada, umbrales sin escalar,
+   en leyes no vistas en 65-97 (suma3, markov2,
+   motivo12, roles, eco5 de estres, azar), entrena 4000
+   y el heredero lee 500, 40 semillas, brazos tal_cual
+   contexto 3, candidato, ctx6_fast13 y completa6.
+   1280 pruebas: aguanta en sorpresa y se rompe en
+   guardar. Estructurada congelada 3,045 bits frente a
+   completa6 2,918 (puerta +0,25) y tal_cual 3,057;
+   motivo12 0,872 y markov2 2,385 se aprenden, roles
+   3,833 cerca de su suelo, suma3 5,092 y eco5 5,098 no
+   se aprenden ni con memoria completa; azar 5,087 sin
+   inventar orden; edicion 100 % y 0 dano en 80. Pero
+   bytes 8448 frente a puerta 5000 (markov2 25680: cada
+   fila cuesta el alfabeto entero aunque sea dispersa)
+   y heredero 3,045 frente a vivo 2,870 (+0,176, puerta
+   +0,10): la poda tira las filas largas que el vivo
+   usa. Vueltas dentro de puerta relativa pero vacias
+   en lo absoluto, vuelven a una suma3 no aprendida.
+   **Veredicto parcial bajo la puerta pre-declarada:**
+   generaliza aprender y editar; se rompe guardar.
+   Siguiente: fila dispersa o poda que escale, y ver el
+   simbolo lejano sin el contexto contiguo entero.
+   6 tests nuevos en `tests/test_wsplang_round98_scale.py`.
 
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
