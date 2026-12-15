@@ -1728,6 +1728,36 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    10 tests nuevos en
    `tests/test_wsplang_round108_nano_roomy_organism.py`.
 
+   Ronda 109 (2026-12-15): el heredero nace solo con las
+   reglas (`engine/nano_rules_heir.py`, entrenar y guardar
+   es la 107 byte a byte y al nacer se conserva solo la
+   capa de reglas contiguas con su confianza y el byte de
+   duda, soltando conteos, hueco, relacion y confianza por
+   longitud; inherit="full" desde los mismos bytes es la
+   107 tal cual). Protocolo de la 86-97 sin mover puertas,
+   3600 pruebas: base107 reproduce la 107 cifra a cifra
+   (88,3 %, aptitud 13,72, valor200 -9,68, nivel 4 96,60,
+   bytes 3005/3008). El candidato hereda 114,5 reglas de
+   media y al volver a guardar ocupa 685 bytes, pero en
+   bayas sobrevive 70,0 % (puerta 90 %), aptitud 15,05
+   sobre el gradiente solo (-4,77); sin clase 80,0 % y
+   -2,35, clase revuelta 68,3 % y -14,77; el invertido
+   deja de cruzar (63,3 %, aptitud 11,68). Herencia mejora
+   algo y no pasa (valor200 -8,65 frente a -5,62 del fresh
+   y -9,68 de base107; dolores200 10,30 frente a 7,82).
+   Nivel 4 cruza entero por primera vez en esta linea
+   (106,03 comidas, puerta 100; niveles 4+5 aptitud
+   273,72 frente a 285,29 de base107). La 77 pasa entera
+   (estructurada 0,934, azar 3,381, bytes 924, edicion
+   100 %/0, vueltas 0,458/0,186). **Veredicto negativo
+   bajo la puerta pre-declarada:** supervivencia, herencia
+   e invertido no cruzan; nivel 4, bytes y la 77 si. El
+   dolor temprano no viene de heredar las distribuciones.
+   Siguiente, la que queda de la 97: nacer sin la rebaja
+   del dolor hasta que el mundo lo confirme. 10 tests
+   nuevos en
+   `tests/test_wsplang_round109_nano_rules_heir.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
