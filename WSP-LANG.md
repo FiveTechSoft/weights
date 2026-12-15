@@ -1482,6 +1482,110 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    Siguiente: fila dispersa o poda que escale, y ver el
    simbolo lejano sin el contexto contiguo entero.
    6 tests nuevos en `tests/test_wsplang_round98_scale.py`.
+   Ronda 99 (2026-12-15): la fila se guarda dispersa
+   (`engine/nano_sparse.py`, NANO10 sobre la 77 sin tocar
+   clases 69-98): pares (simbolo, cuantizado) solo de los
+   simbolos que sobreviven en la fila densa, reconstruccion
+   identica, escape denso cuando dispersa no ahorra y
+   atribucion pura sin escape. Repite escala 98 y puerta
+   77, 4160 pruebas: bytes en escala 3867 frente a 8448
+   densa y puerta 5000 (markov2 10052 frente a 25680, nnz
+   medio 3,33; pura 4207), sorpresa identica a la densa
+   cifra a cifra, edicion 100 % y 0 dano; en alfabeto 10
+   bytes 1093 frente a 1408 y la puerta de la 77 entera
+   (1,024, azar 3,381, vueltas 0,442/0,181). Herencia en
+   escala sigue en +0,176 frente a puerta +0,10, declarado
+   de antemano: el sitio se cierra, la poda queda.
+   **Veredicto parcial bajo la puerta pre-declarada:**
+   guardar ya escala; siguiente, podar con umbral que
+   escale sin perder la 77. 8 tests nuevos en
+   `tests/test_wsplang_round99_nano_sparse.py`.
+   Ronda 100 (2026-12-15): el umbral de poda escala con
+   la longitud (`engine/nano_scaled_prune.py`, sobre el
+   disperso de la 99 sin tocar clases 69-99): longitud
+   <= 3 umbrales de siempre, por simbolo extra el umbral
+   se parte por la mitad con suelo 2; atribuciones fuerte
+   (cuartos) y alfabeto (10/alfabeto). Repite escala 98
+   y puerta 77, 4160 pruebas: herencia en escala mejora
+   de +0,176 a +0,127 (estructurada 2,996 frente a 3,045;
+   markov2 2,201) pero no cruza +0,10, y bytes suben a
+   7334 frente a puerta 5000 porque las filas largas
+   rescatadas en suma3/motivo12 son densas y caras;
+   fuerte cruza herencia (+0,085) con 64335 bytes y
+   alfabeto mejor (+0,056) con 9378. En alfabeto 10
+   identico a la 99 y la 77 entera.
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   bajar el umbral compra herencia a precio de sitio y
+   no basta en ninguna; siguiente, escalar por alfabeto
+   con presupuesto de bytes. 8 tests nuevos en
+   `tests/test_wsplang_round100_nano_scaled_prune.py`.
+
+   Ronda 101 (2026-12-15): escalar por alfabeto con
+   presupuesto de bytes (`engine/nano_budget.py`, sobre la
+   100-alfabeto sin tocar clases 69-100): presupuesto
+   150 x alfabeto contando el almacen entero, filas
+   elegibles ordenadas por ganancia/byte con ganancia =
+   visitas x KL(fila || sufijo) estimada sin mirar el test;
+   atribuciones visitas y densa_fuera. Repite escala 98 y
+   puerta 77, 4400 pruebas: bytes en escala 4272 media y
+   4800 maximo por almacen frente a 9378 sin presupuesto,
+   estructurada 2,987 y herencia +0,117 frente a puerta
+   +0,10 (alfabeto sin presupuesto +0,056); el orden por
+   ganancia compra sobre visitas (3,152) y gasta sobre
+   todo en filas de longitud 2; densa_fuera es cifra a
+   cifra la 100-alfabeto, las densas son de longitud 2 y
+   no compra sitio. En alfabeto 10 la 77 pasa entera con
+   tope por almacen (1,045, bytes 870 media y 1500 maximo,
+   vueltas 0,442/0,181). **Veredicto parcial bajo la puerta
+   pre-declarada:** cabe y casi hereda, falta herencia por
+   0,017; siguiente, valorar la fila contra la mezcla sin
+   ella o reservar presupuesto a longitudes largas. 9 tests
+   nuevos en `tests/test_wsplang_round101_nano_budget.py`.
+
+   Ronda 102 (2026-12-15): valorar la fila contra la
+   mezcla sin ella (`engine/nano_mixture_budget.py`, sobre
+   la 101 sin tocar clases 69-101): valor = visitas x
+   sorpresa que la fila ahorra dentro de la mezcla de
+   predict en su contexto exacto, contando que solo manda
+   w/(W+w); atribucion reserva, mitad del sitio primero
+   solo a longitudes > 3. Repite escala 98 y puerta 77,
+   4080 pruebas: herencia en escala +0,093 frente a puerta
+   +0,10 (base101 +0,117, alfabeto sin presupuesto +0,056
+   con 9378 bytes), estructurada 2,963, bytes 4273 media
+   y 4800 maximo por almacen; en markov2 compra filas de
+   longitud 3 (14,7 frente a 0,8) y baja de 2,194 a 2,091.
+   Reserva compra contexto largo pero deja la pareja sin
+   sitio y la herencia se va a +0,253. En alfabeto 10 la
+   77 pasa entera y mejor que base101 (1,024 frente a
+   1,045, rec_ruido 1,402 frente a 1,551, vueltas
+   0,442/0,181). **Veredicto positivo bajo la puerta
+   pre-declarada:** guardar escala y hereda en ambas
+   escalas. 9 tests nuevos en
+   `tests/test_wsplang_round102_nano_mixture_budget.py`.
+
+   Ronda 103 (2026-12-15): la mirada con hueco
+   (`engine/nano_skip.py`, sobre la 102 sin tocar clases
+   69-102): una fila por distancia 2..max_context y simbolo
+   de hace esa distancia, voto solo si pasa el umbral de
+   regla de siempre (soporte >= 20, precision >= 0,8, voto
+   confianza x 20), guardada en seccion NANO11 con su coste
+   reservado en el presupuesto. Repite escala 98 y puerta
+   77 mas la clausula eco5 <= 2,00 declarada antes de
+   medir, 3680 pruebas: eco5 heredero 1,023 frente a 5,118
+   de base102 y 5,139 de completa contigua, 32 filas todas
+   a distancia 5 y ninguna en suma3/markov2/roles/azar;
+   motivo12 baja a 0,591. Votar como fila sin umbral da
+   eco5 1,847 y sin guardar el heredero vuelve a 5,118.
+   Escala entera: estructurada 2,892, herencia +0,087,
+   bytes 4445/4800, azar 5,105, edicion 100 %/0, vueltas
+   5,077/5,038; suma3 queda en 5,107, declarado. En
+   alfabeto 10 estructurada mejora a 0,996 pero la vuelta
+   con otra ley se va a 0,660 frente a puerta 0,561: la
+   fila con hueco no decae y la epoca vieja vota al volver.
+   **Veredicto parcial bajo la puerta pre-declarada:** ve
+   el simbolo lejano y lo hereda, cobra en la vuelta de la
+   77; siguiente, que decaiga cuando el mundo la desmiente.
+   9 tests nuevos en `tests/test_wsplang_round103_nano_skip.py`.
 
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
