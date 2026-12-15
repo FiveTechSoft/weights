@@ -1758,6 +1758,41 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    nuevos en
    `tests/test_wsplang_round109_nano_rules_heir.py`.
 
+   Ronda 110 (2026-12-15): nacer sin la rebaja del dolor
+   hasta que el mundo confirme
+   (`engine/nano_confirmed_discount.py`, entrenar y
+   guardar es la 107 byte a byte y el heredero elige con
+   el precio del dolor entero hasta su primera comida
+   propia, confirmacion declarada antes de medir; desde
+   entonces la rebaja de la 89 como siempre;
+   discount_birth="always" desde los mismos bytes es la
+   107 tal cual y "never" no rebaja nunca). Protocolo de
+   la 86-97 sin mover puertas, 3660 pruebas: base107
+   reproduce la 107 cifra a cifra (88,3 %, aptitud 13,72,
+   valor200 -9,68, nivel 4 96,60, bytes 3005/3008). El
+   candidato confirma en el paso 17,27 de media en bayas
+   (98,3 % confirma) y sobrevive lo mismo, 88,3 %
+   (puerta 90 %), aptitud 13,98 sobre el gradiente solo
+   (-4,77); herencia mejora algo y no pasa (valor200
+   -9,25 frente a -5,62 del fresh; dolores200 10,45
+   frente a 7,82). Sin rebaja nunca se duele poco pronto
+   (valor200 -5,83) pero muere evitando: supervivencia
+   3,3 %, aptitud -7,10. Sin clase 46,7 % y -36,93,
+   clase revuelta 71,7 % y -29,47; el invertido cruza
+   entero (91,7 %, aptitud 2,68); nivel 4 queda en 96,60
+   (puerta 100). La 77 pasa entera (estructurada 0,934,
+   azar 3,381, bytes 924, edicion 100 %/0, vueltas
+   0,458/0,186). **Veredicto negativo bajo la puerta
+   pre-declarada:** supervivencia, herencia y nivel 4 no
+   cruzan; bytes, invertido y la 77 si. Las tres piezas
+   de la 97 quedan probadas y negativas: el dolor
+   temprano no viene de cuanto hereda ni de cuando
+   arriesga, y la rebaja es la causa de la vida que hay.
+   Siguiente, que la confirmacion exija mas que una
+   comida o atacar la supervivencia por otro frente. 10
+   tests nuevos en
+   `tests/test_wsplang_round110_nano_confirmed_discount.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
