@@ -1856,6 +1856,35 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    por el hambre misma. 10 tests nuevos en
    `tests/test_wsplang_round112_nano_imagined_discount.py`.
 
+   Ronda 113 (2026-12-15): la imaginacion rebajada solo
+   en el heredero
+   (`engine/nano_eval_imagined_discount.py`, entrenar y
+   guardar es la 107 byte a byte y al nacer de bytes la
+   mirada imaginada cobra el dolor a
+   -effective_pain_price(), reutilizando la 112; sin
+   constantes nuevas; eval_imagined_discount=False es la
+   107 tal cual desde los mismos bytes). Protocolo de la
+   86-97 sin mover puertas, 3960 pruebas: base107 desde
+   los mismos bytes reproduce la 107 cifra a cifra
+   (88,3 %, aptitud 13,72, valor200 -9,68, nivel 4
+   96,60, bytes 3005/3008). El candidato (precio
+   imaginado medio 1,64 en bayas) sobrevive lo mismo,
+   88,3 % (puerta 90 %), aptitud 12,62 sobre el
+   gradiente solo (-4,77); herencia no pasa (valor200
+   -9,55 frente a -5,62 del fresh). Sin clase 65,0 % y
+   -39,37, clase revuelta 78,3 % y -31,50; el invertido
+   deja de cruzar (88,3 %, aptitud 1,92; en la 107
+   cruzaba con 91,7 %); nivel 4 queda en 96,53 (puerta
+   100). La 77 pasa entera (estructurada 0,934, azar
+   3,381, bytes 924, edicion 100 %/0, vueltas
+   0,458/0,186). **Veredicto negativo bajo la puerta
+   pre-declarada:** supervivencia, herencia, nivel 4 e
+   invertido no cruzan; bytes y la 77 si. La imaginacion
+   rebajada queda agotada en sus dos formas; siguiente,
+   atacar la supervivencia por el hambre misma. 10 tests
+   nuevos en
+   `tests/test_wsplang_round113_nano_eval_imagined_discount.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
