@@ -1885,6 +1885,33 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    nuevos en
    `tests/test_wsplang_round113_nano_eval_imagined_discount.py`.
 
+   Ronda 114 (2026-12-15): comer vale segun el hambre
+   (`engine/nano_hungry_food.py`, en el valor de un paso
+   comer vale 1 + hambre, es decir se suma hambre x
+   P(comer | contexto); mirada imaginada entera; sin
+   constantes nuevas; hungry_food=False es la 107 tal
+   cual). Protocolo de la 86-97 sin mover puertas, 4020
+   pruebas: base107 entrenada y evaluada apagada
+   reproduce la 107 cifra a cifra (88,3 %, aptitud
+   13,72, valor200 -9,68, nivel 4 96,60, bytes
+   3005/3008). El candidato sobrevive mucho menos,
+   66,7 % (puerta 90 %), aptitud 5,37 sobre el
+   gradiente solo (-4,77); herencia no pasa (valor200
+   -10,83 frente a -5,80 del fresh con la misma pieza).
+   Pieza_apagada desde los mismos bytes sobrevive 65,0
+   %: el cobro viene del entrenamiento. Sin clase 61,7
+   % y -43,18, clase revuelta 70,0 % y -31,73; el
+   invertido cruza entero (93,3 %, aptitud 3,58); nivel
+   4 queda en 97,07 (puerta 100). La 77 pasa entera
+   (estructurada 0,934, azar 3,381, bytes 924, edicion
+   100 %/0, vueltas 0,458/0,186). **Veredicto negativo
+   bajo la puerta pre-declarada:** supervivencia,
+   herencia y nivel 4 no cruzan; bytes, invertido y la
+   77 si. Siguiente, la pieza solo en la evaluacion del
+   heredero, o atacar el hambre por su ritmo. 10 tests
+   nuevos en
+   `tests/test_wsplang_round114_nano_hungry_food.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
