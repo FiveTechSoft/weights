@@ -1607,6 +1607,31 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    10 tests nuevos en
    `tests/test_wsplang_round104_nano_skip_decay.py`.
 
+   Ronda 105 (2026-12-15): la mirada con hueco de dos
+   simbolos (`engine/nano_pair_skip.py`, sobre la 104 sin
+   tocar clases 69-104): filas por pares de simbolos a
+   todos los pares de distancias >= 2, misma disciplina de
+   regla que la 103/104 (umbral soporte 20 y precision 0,8,
+   voto confianza x 20 que decae al desmentir, NANO12
+   dentro del presupuesto, recorte por soporte si no caben
+   todas tras enmienda declarada por error de
+   implementacion). Repite escala 98, puerta 77 y eco5 sin
+   mover ninguna, mas suma3 heredero <= 2,00 (suelo de
+   ruido 0,939), 5040 pruebas: suma3 queda en 5,107 como
+   base104, cero filas de par que pasen el umbral (soporte
+   medio 4,0) y sin umbral el vivo empeora a 5,183; donde
+   el par determina ayuda (motivo12 0,551 frente a 0,591,
+   rec2 0,136 frente a 0,178), pero en markov2 pasan 113,1
+   filas y cobran (heredero 2,665 frente a 2,092, herencia
+   +0,204 frente a puerta +0,10). Eco5 1,023, bytes
+   4786/4800, azar 5,105, edicion 100 %/0, y la 77 pasa
+   entera mejorando (estructurada 0,993, vueltas
+   0,454/0,164). **Veredicto negativo bajo la puerta
+   pre-declarada:** la fila tabular por pares no escala a
+   alfabeto 32; siguiente, compartir estadistica entre
+   pares con una relacion aprendida. 11 tests nuevos en
+   `tests/test_wsplang_round105_nano_pair_skip.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
