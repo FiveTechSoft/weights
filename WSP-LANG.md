@@ -1961,6 +1961,32 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    tests nuevos en
    `tests/test_wsplang_round116_nano_hunger_rhythm.py`.
 
+   Ronda 117 (2026-12-16): el heredero no tira los
+   dados (`engine/nano_quiet_heir.py`, salir del hambre
+   a la exploracion: padre 107 byte a byte con epsilon
+   0,1, heredero nace de bytes con epsilon 0, fresh
+   conserva 0,02; sin constantes nuevas; quiet_heir=
+   False es la 107 desde los mismos bytes). Protocolo
+   86-97 sin mover puertas, 4080 pruebas: base107 y
+   pieza_apagada reproducen la 107 cifra a cifra
+   (88,3 %, aptitud 13,72, valor200 -9,68, nivel 4
+   96,60, bytes 3005/3008). El candidato sobrevive
+   85,0 % (puerta 90 %), aptitud 14,53; herencia no
+   pasa (valor200 -8,25 frente a -5,62, mejora el
+   -9,68). Sin clase 58,3 % y -38,48, clase revuelta
+   66,7 % y -30,98; invertido deja de cruzar (86,7 %,
+   aptitud 1,72); nivel 4 sube a 97,92 (puerta 100),
+   aptitud 4+5 290,89 frente a 285,29. La 77 entera
+   (0,934, azar 3,381, bytes 924, edicion 100 %/0,
+   vueltas 0,458/0,186). **Veredicto negativo bajo la
+   puerta pre-declarada:** supervivencia, herencia,
+   nivel 4 e invertido no cruzan; bytes y la 77 si.
+   Los dados eran un seguro: sin ellos duele menos
+   pronto y vale mas, pero muere mas en bayas.
+   Siguiente, explorar segun la duda, o el ritmo del
+   hambre solo en el heredero. 10 tests nuevos en
+   `tests/test_wsplang_round117_nano_quiet_heir.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
