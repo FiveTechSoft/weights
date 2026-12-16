@@ -1987,6 +1987,36 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    hambre solo en el heredero. 10 tests nuevos en
    `tests/test_wsplang_round117_nano_quiet_heir.py`.
 
+   Ronda 118 (2026-12-16): explorar segun la duda
+   (`engine/nano_doubtful_explore.py`, padre 107 byte a
+   byte con epsilon 0,1, heredero nace de bytes con
+   epsilon = 0,02 x sorpresa de direccion sostenida
+   de la 83, fresh conserva 0,02 a ciegas; sin
+   constantes nuevas; doubtful_explore=False es la 107
+   desde los mismos bytes). Protocolo 86-97 sin mover
+   puertas, 4260 pruebas: base107 y pieza_apagada
+   reproducen la 107 cifra a cifra (88,3 %, aptitud
+   13,72, valor200 -9,68, nivel 4 96,60, bytes
+   3005/3008) y sin_dados reproduce la 117 (85,0 %,
+   aptitud 14,53, valor200 -8,25). El candidato
+   (epsilon medio 0,00297 en bayas) sobrevive 86,7 %
+   (puerta 90 %), aptitud 13,80; herencia no pasa
+   (valor200 -8,60 frente a -5,62, entre los dos
+   extremos). Sin clase 50,0 % y -42,58, clase
+   revuelta 80,0 % y -28,42; invertido sube a 88,3 %
+   y aptitud 4,18 sin cruzar entero; nivel 4 queda en
+   97,95 (puerta 100), aptitud 4+5 289,70 frente a
+   285,29. La 77 entera (0,934, azar 3,381, bytes 924,
+   edicion 100 %/0, vueltas 0,458/0,186). **Veredicto
+   negativo bajo la puerta pre-declarada:**
+   supervivencia, herencia, nivel 4 e invertido no
+   cruzan; bytes y la 77 si. El seguro concentrado
+   tras las desmentidas compra una semilla sobre no
+   tirar dados, no la vida de los dados a ciegas.
+   Siguiente, el ritmo del hambre solo en el heredero
+   sobre el almacen de la 107. 11 tests nuevos en
+   `tests/test_wsplang_round118_nano_doubtful_explore.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
