@@ -2135,6 +2135,35 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    frente. 10 tests nuevos en
    `tests/test_wsplang_round122_nano_event_rules.py`.
 
+
+   Ronda 123 (2026-12-16): consolidar al evento solo en
+   el heredero (`engine/nano_eval_event_rules.py`, padre
+   107 byte a byte consolidando a ritmo y heredero
+   escribiendo las reglas tras cada latido en que come o
+   duele, ademas del ritmo de cada 50 latidos; sin
+   constantes nuevas; eval_event_rules=False es la 107
+   tal cual). Protocolo 86-97 sin mover puertas, 3660
+   pruebas: base107 y pieza_apagada reproducen la 107
+   cifra a cifra (88,3 %, aptitud 13,72, valor200 -9,68,
+   nivel 4 96,60, bytes 3005/3008). El candidato (89,85
+   escrituras por evento en bayas) sobrevive lo mismo,
+   88,3 % (puerta 90 %), come 50,18 con 39,67 dolores,
+   aptitud 15,02; herencia mejora apenas y no pasa
+   (valor200 -9,52 frente a -5,62 del fresh). Sin clase
+   53,3 % y -43,73, clase revuelta 60,0 % y -30,20;
+   invertido cruza entero justo en la puerta (90,0 %,
+   aptitud 2,78); nivel 4 queda en 96,07 (puerta 100),
+   aptitud 4+5 283,15 frente a 285,29. La 77 entera
+   (0,934, azar 3,381, bytes 924, edicion 100 %/0,
+   vueltas 0,458/0,186). **Veredicto negativo bajo la
+   puerta pre-declarada:** supervivencia, herencia y
+   nivel 4 no cruzan; bytes, invertido y la 77 si.
+   Consolidar al evento queda agotado en sus dos formas
+   (122 toda la vida 81,7 %, solo heredero 88,3 % como
+   la 107): neutra en vida, compra aptitud. Siguiente,
+   salir a otro frente. 10 tests nuevos en
+   `tests/test_wsplang_round123_nano_eval_event_rules.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
