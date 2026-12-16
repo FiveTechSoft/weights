@@ -2079,6 +2079,33 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    la 107, o salir a otro frente. 11 tests nuevos en
    `tests/test_wsplang_round120_nano_composed_gaze.py`.
 
+   Ronda 121 (2026-12-16): la mirada compuesta solo en
+   el heredero (`engine/nano_eval_composed_gaze.py`,
+   padre 107 byte a byte con la mirada de la 91 y
+   heredero imaginando el estado compuesto de la 120,
+   60 estados; sin constantes nuevas;
+   eval_composed_gaze=False es la 107 tal cual).
+   Protocolo 86-97 sin mover puertas, 4020 pruebas:
+   base107 y pieza_apagada reproducen la 107 cifra a
+   cifra (88,3 %, aptitud 13,72, valor200 -9,68, nivel
+   4 96,60, bytes 3005/3008). El candidato (futuro
+   imaginado medio 0,764 en bayas) sobrevive 85,0 %
+   (puerta 90 %), come 48,78 con 36,83 dolores, aptitud
+   17,62; herencia mejora y no pasa (valor200 -8,17
+   frente a -5,62 del fresh). Sin clase 48,3 % y
+   -44,32, clase revuelta 66,7 % y -28,48; invertido
+   cruza entero (93,3 %, aptitud 1,63); nivel 4 queda
+   en 96,55 (puerta 100), aptitud 4+5 285,45 frente a
+   285,29. La 77 entera (0,934, azar 3,381, bytes 924,
+   edicion 100 %/0, vueltas 0,458/0,186). **Veredicto
+   negativo bajo la puerta pre-declarada:**
+   supervivencia, herencia y nivel 4 no cruzan; bytes,
+   invertido y la 77 si. La mirada compuesta queda
+   agotada en sus dos formas (120 toda la vida 86,7 %,
+   solo heredero 85,0 %). Siguiente, salir a otro
+   frente. 10 tests nuevos en
+   `tests/test_wsplang_round121_nano_eval_composed_gaze.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
