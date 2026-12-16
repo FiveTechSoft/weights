@@ -2106,6 +2106,35 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    frente. 10 tests nuevos en
    `tests/test_wsplang_round121_nano_eval_composed_gaze.py`.
 
+   Ronda 122 (2026-12-16): consolidar al comer o doler
+   (`engine/nano_event_rules.py`, organismo de la 107
+   entero y el almacen escribe sus reglas tras cada
+   latido en que come o duele, ademas del ritmo de cada
+   50 latidos y del cierre al guardar; sin constantes
+   nuevas; event_rules=False es la 107 tal cual).
+   Protocolo 86-97 sin mover puertas, 4020 pruebas:
+   base107 apagada reproduce la 107 cifra a cifra
+   (88,3 %, aptitud 13,72, valor200 -9,68, nivel 4
+   96,60, bytes 3005/3008). El candidato (84,35
+   escrituras por evento en bayas) sobrevive 81,7 %
+   (puerta 90 %), come 47,35 con 37,00 dolores, aptitud
+   14,18; herencia no pasa (valor200 -10,23 frente a
+   -5,70 del fresh con la pieza). Pieza_apagada
+   sobrevive lo mismo (81,7 %, aptitud 11,97): el cobro
+   venia en el mapa entrenado. Sin clase 65,0 % y
+   -41,65, clase revuelta 61,7 % y -34,45; invertido
+   deja de cruzar entero (81,7 %, aptitud 0,18); nivel
+   4 queda en 96,28 (puerta 100), aptitud 4+5 286,33
+   frente a 285,29. La 77 entera (0,934, azar 3,381,
+   bytes 924, edicion 100 %/0, vueltas 0,458/0,186).
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   supervivencia, herencia, nivel 4 e invertido no
+   cruzan; bytes y la 77 si. Consolidar pronto no es
+   consolidar bien. Siguiente, la pieza solo en el
+   heredero sobre el almacen de la 107, o salir a otro
+   frente. 10 tests nuevos en
+   `tests/test_wsplang_round122_nano_event_rules.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
