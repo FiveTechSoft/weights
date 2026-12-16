@@ -2017,6 +2017,35 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    sobre el almacen de la 107. 11 tests nuevos en
    `tests/test_wsplang_round118_nano_doubtful_explore.py`.
 
+   Ronda 119 (2026-12-16): el ritmo del hambre solo en
+   el heredero (`engine/nano_eval_hunger_rhythm.py`,
+   padre 107 byte a byte sintiendo al instante,
+   heredero nace de bytes sintiendo a ritmo de medias
+   de la 116, fresh siente al instante; sin constantes
+   nuevas; eval_hunger_rhythm=False es la 107 desde
+   los mismos bytes). Protocolo 86-97 sin mover
+   puertas, 4020 pruebas: base107 y pieza_apagada
+   reproducen la 107 cifra a cifra (88,3 %, aptitud
+   13,72, valor200 -9,68, nivel 4 96,60, bytes
+   3005/3008). El candidato (apartamiento medio
+   sentida-corporal 0,0183 en bayas) sobrevive 81,7 %
+   (puerta 90 %), aptitud 8,47; herencia no pasa
+   (valor200 -9,57 frente a -5,62). Sin clase 58,3 % y
+   -39,50, clase revuelta 70,0 % y -34,92; invertido
+   deja de cruzar entero (85,0 %, aptitud -2,28);
+   nivel 4 queda en 96,52 (puerta 100), aptitud 4+5
+   285,35 frente a 285,29. La 77 entera (0,934, azar
+   3,381, bytes 924, edicion 100 %/0, vueltas
+   0,458/0,186). **Veredicto negativo bajo la puerta
+   pre-declarada:** supervivencia, herencia, nivel 4
+   e invertido no cruzan; bytes y la 77 si. El ritmo
+   del hambre queda agotado en sus dos formas (116
+   toda la vida 65,0 %, solo heredero 81,7 %): el
+   pico instantaneo era informacion tambien para el
+   hijo. Siguiente, salir del hambre y de la
+   exploracion a otro frente. 12 tests nuevos en
+   `tests/test_wsplang_round119_nano_eval_hunger_rhythm.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
