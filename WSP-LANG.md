@@ -2351,6 +2351,43 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    segundo hueco. 11 tests nuevos en
    `tests/test_wsplang_round129_nano_kind_bit.py`.
 
+   Ronda 130 (2026-12-17): el bit contado solo con
+   desenlaces propios desde el nacimiento
+   (`engine/nano_own_kind_bit.py`, share por clase de los
+   propios comio/dolio al moverse hacia lo sentido,
+   heredero nace con conteos a cero y no reconstruye el
+   bit de las filas heredadas; own_kind_bit=False es la
+   129 tal cual). Protocolo 86-97 sin mover puertas, 4560
+   pruebas: base129 reproduce la 129 cifra a cifra
+   (93,3 %, aptitud 39,28, valor200 -5,27, nivel 4
+   112,58, bytes 3004/3008) y base107 la 107 (88,3 %,
+   13,72, -9,68, 96,60, 3005/3008). El candidato
+   sobrevive 95,0 % (puerta 90 %), come 113,38 con 1,07
+   dolores, aptitud 158,75, sobre el fresh con la pieza
+   (86,7 %, 102,57, 1,02, 143,87); pieza_apagada 78,3 %
+   y 5,30. Nivel 4 cruza entero con 112,15 comidas
+   (puerta 100) e invertido cruza entero (100 %, 119,57
+   comidas, 1,08 dolores, aptitud 167,40); bytes
+   3005/3008. Sin clase 56,7 % y -40,33, clase revuelta
+   20,0 % y -14,70. Herencia casi entera: valor200
+   20,02 frente a 17,68 del fresh y comidas200 22,08
+   frente a 19,68 pasan, pero dolores200 1,033 frente a
+   1,000 no pasa la guarda, por 0,033. Share propio al
+   cerrar el entrenamiento share0 1,0, share1 media
+   +0,199, signos 0/60: el alias cobra al contar en
+   mundos mezclados y nivel 5 sigue caido (39,20 frente
+   a 94,28 base107). La 77 entera (0,934, azar 3,381,
+   bytes 924, edicion 100 %/0, vueltas 0,458/0,186).
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   la guarda de dolores200 no cruza; supervivencia,
+   valor200, comidas200, nivel 4, bytes, invertido y la
+   77 si. Olvidar el bit heredado era la pieza; queda el
+   alias al contar en mundos mezclados. Siguiente,
+   separar el significado del segundo hueco por mundo
+   sentido, o reiniciar el conteo propio cuando el mundo
+   sentido cambia. 13 tests nuevos en
+   `tests/test_wsplang_round130_nano_own_kind_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
