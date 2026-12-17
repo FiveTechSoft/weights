@@ -2254,6 +2254,41 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    salir a otro frente. 11 tests nuevos en
    `tests/test_wsplang_round126_nano_filtered_gradient.py`.
 
+   Ronda 127 (2026-12-17): filtrar el gradiente solo
+   ante dolor seguro
+   (`engine/nano_certain_filtered_gradient.py`,
+   organismo de la 107 entero y el bonus del gradiente
+   anulado solo cuando doler es al menos el 80 % entre
+   los desenlaces decisivos anunciados, la precision
+   que el almacen exige a una regla; enmienda declarada
+   antes de medir: P(doler) > 1/2 era inerte porque el
+   sentido no lleva distancia;
+   certain_filtered_gradient=False es la 107 tal cual).
+   Protocolo 86-97 sin mover puertas, 4020 pruebas:
+   base107 apagada reproduce la 107 cifra a cifra
+   (88,3 %, aptitud 13,72, valor200 -9,68, nivel 4
+   96,60, bytes 3005/3008). El candidato anula solo
+   0,25 bonus en bayas (la 126 anulaba 366,95):
+   sobrevive 88,3 % (puerta 90 %), come 51,70 con
+   41,17 dolores, aptitud 13,53; herencia no pasa
+   (valor200 -9,95 frente a -4,12 del fresh con la
+   pieza, que anula 169,85 con el almacen joven).
+   Pieza_apagada 86,7 % y 12,52; sin clase 60,0 % y
+   -38,87, clase revuelta 71,7 % y -29,80; invertido
+   no cruza entero (83,3 %, aptitud -3,15); nivel 4
+   queda en 96,73 (puerta 100), aptitud 4+5 285,57
+   frente a 285,29. La 77 entera (0,934, azar 3,381,
+   bytes 924, edicion 100 %/0, vueltas 0,458/0,186).
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   supervivencia, herencia, nivel 4 e invertido no
+   cruzan; bytes y la 77 si. Entre el filtro ancho de
+   la 126, que mata evitando, y el seguro, que en el
+   heredero casi nunca dispara, no queda umbral
+   honesto que buscar sin ajustar a mano. Siguiente,
+   la pieza de la 126 solo en el heredero, o salir a
+   otro frente. 12 tests nuevos en
+   `tests/test_wsplang_round127_nano_certain_filtered_gradient.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
