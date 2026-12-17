@@ -2194,6 +2194,35 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    otro frente. 11 tests nuevos en
    `tests/test_wsplang_round124_nano_event_gaze.py`.
 
+   Ronda 125 (2026-12-17): refrescar la mirada solo en
+   el heredero (`engine/nano_eval_event_gaze.py`, padre
+   107 byte a byte imaginando a ritmo y heredero
+   invalidando la tabla imaginada tras cada latido en
+   que come o duele, ademas del ritmo de cada 50
+   latidos; sin constantes nuevas; eval_event_gaze=False
+   es la 107 tal cual). Protocolo 86-97 sin mover
+   puertas, 3660 pruebas: base107 y pieza_apagada
+   reproducen la 107 cifra a cifra (88,3 %, aptitud
+   13,72, valor200 -9,68, nivel 4 96,60, bytes
+   3005/3008). El candidato (85,13 refrescos por evento
+   en bayas) sobrevive 83,3 % (puerta 90 %), come 47,25
+   con 37,88 dolores, aptitud 13,15; herencia mejora y
+   no pasa (valor200 -9,10 frente a -5,62 del fresh).
+   Sin clase 55,0 % y -41,83, clase revuelta 63,3 % y
+   -34,25; invertido deja de cruzar entero (88,3 %,
+   aptitud 0,22); nivel 4 queda en 96,55 (puerta 100),
+   aptitud 4+5 284,65 frente a 285,29. La 77 entera
+   (0,934, azar 3,381, bytes 924, edicion 100 %/0,
+   vueltas 0,458/0,186). **Veredicto negativo bajo la
+   puerta pre-declarada:** supervivencia, herencia,
+   nivel 4 e invertido no cruzan; bytes y la 77 si.
+   Refrescar la mirada al evento queda agotado en sus
+   dos formas (124 toda la vida 73,3 %, solo heredero
+   83,3 %): imaginar con el mapa recien tocado por el
+   evento cobra tambien al heredero. Siguiente, salir a
+   otro frente. 11 tests nuevos en
+   `tests/test_wsplang_round125_nano_eval_event_gaze.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
