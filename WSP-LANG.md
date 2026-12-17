@@ -2318,6 +2318,39 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    otro frente. 11 tests nuevos en
    `tests/test_wsplang_round128_nano_eval_filtered_gradient.py`.
 
+   Ronda 129 (2026-12-17): el bit de la clase, escrito
+   como regla (`engine/nano_kind_bit.py`, share por clase
+   agrupando direcciones desde las filas del almacen,
+   moverse hacia lo sentido suma 0,3*share y alejarse
+   resta; kind_bit=False es la 107 tal cual). Protocolo
+   86-97 sin mover puertas, 4020 pruebas: base107
+   reproduce la 107 cifra a cifra (88,3 %, aptitud
+   13,72, valor200 -9,68, nivel 4 96,60, bytes
+   3005/3008). El candidato sobrevive 93,3 % (puerta
+   90 %), come 51,88 con 29,63 dolores, aptitud 39,28;
+   pieza_apagada 88,3 % y 10,78. Nivel 4 cruza entero
+   con 112,58 comidas (puerta 100) e invertido cruza
+   entero (96,7 %, aptitud 112,42); bytes 3004/3008.
+   Sin clase 56,7 % y -40,33, clase revuelta 63,3 % y
+   -36,65. Pero la herencia no pasa: valor200 -5,27
+   frente a 17,68 del fresh con la pieza (en bayas
+   102,57 comidas, 1,02 dolores, aptitud 143,87),
+   comidas200 y dolores200 tampoco. Share0 1,0 siempre,
+   share1 media -0,12, signos correctos 45/60: el
+   segundo hueco es clase en bayas y "cerca" en niveles
+   y el alias contamina el bit heredado; nivel 5 cae a
+   37,92 comidas frente a 94,28 base107. La 77 entera
+   (0,934, azar 3,381, bytes 924, edicion 100 %/0,
+   vueltas 0,458/0,186). **Veredicto negativo bajo la
+   puerta pre-declarada:** herencia no cruza;
+   supervivencia, nivel 4, bytes, invertido y la 77 si.
+   Escribir el bit compra la vida que dieciocho rondas
+   de ajuste no compraron; cobra el alias entre mundos.
+   Siguiente, contar el bit solo con desenlaces propios
+   desde el nacimiento, o separar el significado del
+   segundo hueco. 11 tests nuevos en
+   `tests/test_wsplang_round129_nano_kind_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
