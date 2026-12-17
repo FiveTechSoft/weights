@@ -2223,6 +2223,37 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    otro frente. 11 tests nuevos en
    `tests/test_wsplang_round125_nano_eval_event_gaze.py`.
 
+   Ronda 126 (2026-12-17): el gradiente filtrado por
+   la memoria (`engine/nano_filtered_gradient.py`,
+   organismo de la 107 entero y el bonus del gradiente
+   de una accion anulado cuando el almacen anuncia
+   para esa accion mas probabilidad de doler que de
+   comer; sin constantes nuevas; filtered_gradient=
+   False es la 107 tal cual). Protocolo 86-97 sin
+   mover puertas, 4020 pruebas: base107 apagada
+   reproduce la 107 cifra a cifra (88,3 %, aptitud
+   13,72, valor200 -9,68, nivel 4 96,60, bytes
+   3005/3008). El candidato (366,95 bonus anulados en
+   bayas) sobrevive 70,0 % (puerta 90 %), come 28,62
+   con 21,23 dolores, aptitud 21,15: duele la mitad y
+   come la mitad, muere evitando; herencia mejora
+   mucho y no pasa (valor200 -4,65 frente a -3,05 del
+   fresh con la pieza). Pieza_apagada 80,0 % y 10,75;
+   sin clase 50,0 % y -38,02, clase revuelta 83,3 % y
+   -11,02; invertido no cruza entero (76,7 %, aptitud
+   17,07); nivel 4 queda en 91,72 (puerta 100),
+   aptitud 4+5 280,05 frente a 285,29. La 77 entera
+   (0,934, azar 3,381, bytes 924, edicion 100 %/0,
+   vueltas 0,458/0,186). **Veredicto negativo bajo la
+   puerta pre-declarada:** supervivencia, herencia,
+   nivel 4 e invertido no cruzan; bytes y la 77 si. El
+   empuje hacia la baya cercana, tambien la venenosa,
+   compraba vida: anunciar doler mas que comer es lo
+   normal lejos de la baya. Siguiente, la pieza solo
+   en el heredero, el filtro solo con dolor seguro, o
+   salir a otro frente. 11 tests nuevos en
+   `tests/test_wsplang_round126_nano_filtered_gradient.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
