@@ -2289,6 +2289,35 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    otro frente. 12 tests nuevos en
    `tests/test_wsplang_round127_nano_certain_filtered_gradient.py`.
 
+   Ronda 128 (2026-12-17): filtrar el gradiente solo
+   en el heredero
+   (`engine/nano_eval_filtered_gradient.py`, padre 107
+   byte a byte y solo el heredero anula el bonus cuando
+   el almacen anuncia mas doler que comer, pieza de la
+   126; eval_filtered_gradient=False es la 107 tal cual
+   desde los mismos bytes). Protocolo 86-97 sin mover
+   puertas, 4020 pruebas: base107 y pieza_apagada
+   reproducen la 107 cifra a cifra (88,3 %, aptitud
+   13,72, valor200 -9,68, nivel 4 96,60, bytes
+   3005/3008). El candidato (313,13 bonus anulados)
+   sobrevive 70,0 % (puerta 90 %), como la 126, come
+   30,62 con 22,50 dolores, aptitud 20,62; herencia
+   valor200 -5,28 frente a -5,62 del fresh si pasa y
+   dolores200 si, pero comidas200 7,65 frente a 10,02
+   no, la guarda cae. Sin clase 56,7 % y -40,03, clase
+   revuelta 71,7 % y -16,35; invertido no cruza entero
+   (85,0 %, aptitud 10,00); nivel 4 queda en 91,63
+   (puerta 100), aptitud 4+5 280,70 frente a 285,29.
+   La 77 entera (0,934, azar 3,381, bytes 924, edicion
+   100 %/0, vueltas 0,458/0,186). **Veredicto negativo
+   bajo la puerta pre-declarada:** supervivencia,
+   herencia entera, nivel 4 e invertido no cruzan;
+   bytes y la 77 si. Filtrar el gradiente agotado en
+   sus tres formas; el cobro es del filtro al elegir,
+   no del mapa entrenado filtrando. Siguiente, salir a
+   otro frente. 11 tests nuevos en
+   `tests/test_wsplang_round128_nano_eval_filtered_gradient.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
