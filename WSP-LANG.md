@@ -2164,6 +2164,36 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    salir a otro frente. 10 tests nuevos en
    `tests/test_wsplang_round123_nano_eval_event_rules.py`.
 
+   Ronda 124 (2026-12-17): refrescar la mirada al comer
+   o doler (`engine/nano_event_gaze.py`, organismo de la
+   107 entero y la tabla imaginada se invalida tras cada
+   latido en que come o duele, recalculandose en la
+   siguiente decision ademas del ritmo de cada 50
+   latidos; sin constantes nuevas; event_gaze=False es
+   la 107 tal cual). Protocolo 86-97 sin mover puertas,
+   4020 pruebas: base107 apagada reproduce la 107 cifra
+   a cifra (88,3 %, aptitud 13,72, valor200 -9,68,
+   nivel 4 96,60, bytes 3005/3008). El candidato
+   (78,27 refrescos por evento en bayas) sobrevive
+   73,3 % (puerta 90 %), come 42,87 con 35,40 dolores,
+   aptitud 8,73; herencia no pasa (valor200 -9,92
+   frente a -6,37 del fresh con la pieza). Pieza_apagada
+   sobrevive 76,7 % con aptitud 10,88: el cobro viene
+   del mapa entrenado refrescando y de refrescar al
+   evaluar. Sin clase 55,0 % y -45,88, clase revuelta
+   71,7 % y -26,70; invertido cruza entero justo en la
+   puerta (90,0 %, aptitud 2,45); nivel 4 queda en
+   96,70 (puerta 100), aptitud 4+5 286,45 frente a
+   285,29. La 77 entera (0,934, azar 3,381, bytes 924,
+   edicion 100 %/0, vueltas 0,458/0,186). **Veredicto
+   negativo bajo la puerta pre-declarada:**
+   supervivencia, herencia y nivel 4 no cruzan; bytes,
+   invertido y la 77 si. Imaginar con el mapa recien
+   tocado por el evento cobra. Siguiente, la pieza solo
+   en el heredero sobre el almacen de la 107, o salir a
+   otro frente. 11 tests nuevos en
+   `tests/test_wsplang_round124_nano_event_gaze.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
