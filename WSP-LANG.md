@@ -2698,6 +2698,41 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    puerta como no-regresion. 11 tests nuevos en
    `tests/test_wsplang_round137_nano_reopening_doubt_latch.py`.
 
+   Ronda 138 (2026-12-18): subir el mundo para obligar
+   a componer clase x lado (`engine/nano_side_kind_bit.py`,
+   mundo nuevo SideKindWorld: una baya en anillo de 21,
+   clase al azar al reaparecer, alimenta si la clase
+   difiere del lado de aproximacion y envenena si
+   coincide; humo previo: con dos bayas el oraculo muere
+   oscilando en el antipodo, con una vive entero 100 %,
+   94,68 comidas, 0 dolores, y el solo-clase muere;
+   pieza: conteo propio por celdas lado x clase con
+   reinicio de epoca por celda, bonus 0,3*share de la
+   celda rebajado x(1-hambre) por enmienda declarada
+   antes de la demo, celdas en 8 bytes contados nuevos;
+   side_kind_bit=False es la 137 tal cual con bytes
+   identicos). Puerta: la entera de la 137 sin mover mas
+   mundo nuevo heredero >= 90 % supervivencia, >= 60
+   comidas, <= 10 dolores; 5160 pruebas: base137 y
+   base107 reproducidas cifra a cifra. Bayas 100 %,
+   119,95 comidas, 0,18 dolores, aptitud 169,58;
+   herencia entera; invertido entero; bytes 3020/3024;
+   la 77 entera; nivel 4 108,47 pero nivel 5 cae a
+   89,53 (puerta 90). Mundo clase x lado: heredero
+   candidato 61,7 % supervivencia, 52,15 comidas, 1,65
+   dolores, signos 37/60; base137 0 % y 0,48 comidas,
+   pieza_apagada 26,7 % y 41,32 dolores, sin_clase
+   28,3 %, clase_revuelta 28,3 %; fresh compone 95,0 %,
+   87,07 comidas, 2,13 dolores, signos 57/60.
+   **Veredicto NEGATIVO bajo la puerta pre-declarada:**
+   mundo nuevo y nivel 5 no cruzan. Componer se aprende
+   de la propia vida; heredarlo al reves atrapa al
+   heredero en el antipodo en 23 de 60 semillas.
+   Siguiente: celda heredada sin confirmar mandando
+   rebajada y la propia entera, o duda por ayuno
+   sostenido. 12 tests nuevos en
+   `tests/test_wsplang_round138_nano_side_kind_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
