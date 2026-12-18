@@ -2564,6 +2564,49 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    la propia vida. 11 tests nuevos en
    `tests/test_wsplang_round134_nano_two_world_bits.py`.
 
+   Ronda 135 (2026-12-18): la duda de direccion rebaja
+   el bit de "cerca" (`engine/nano_doubted_near_bit.py`,
+   bonus tras el cerrojo multiplicado por la confianza
+   complemento del peso del gradiente de la 82,
+   (0,3 - peso) / 0,2; bit de clase en bayas entero,
+   contar no cambia, sin bytes nuevos;
+   doubted_near_bit=False es la 134 tal cual con bytes
+   identicos). Protocolo 86-97, puerta sin mover
+   (bayas >= 90 %, herencia entera, nivel 4 >= 100,
+   nivel 5 >= 90, bytes <= 4096, invertido entero, la
+   77 entera), 4560 pruebas: base134 reproduce la 134
+   cifra a cifra (100 %, aptitud 170,07, valor200
+   23,75, dolores200 0,133, nivel 4 113,82, nivel 5
+   37,85, bytes 2977/3016) y base107 la 107 (88,3 %,
+   13,72, -9,68, 96,60, 94,28, 3009/3012). El
+   candidato entrena mejor (586,22 comidas frente a
+   556,30), cerrojo en el latido 4005, conteo de clase
+   limpio y de "cerca" de un solo lado ([107,28, 0, 0,
+   0]). Bayas 100 %, 120,50 comidas, 0,20 dolores,
+   aptitud 170,10; pieza_apagada 60,0 % y -2,78.
+   Herencia entera: valor200 23,47 frente a 17,68,
+   comidas200 23,77 frente a 19,68, dolores200 0,150
+   frente a 1,000. Invertido entero (100 %, 120,47,
+   0,03, 170,40); bytes 3010/3016. Sin clase 56,7 % y
+   -40,33; clase revuelta 0,0 % y -0,98. Nivel 4 cruza
+   entero: 107,22 comidas (puerta 100), confianza
+   media 0,655. Nivel 5 se recupera de 37,85 a 79,68
+   pero no cruza la puerta 90, confianza media 0,218,
+   sorpresa media 0,308; aptitud 4+5 281,56 frente a
+   245,66 base134 y 285,29 base107. La 77 entera
+   (0,934, azar 3,381, bytes 924, edicion 100 %/0,
+   vueltas 0,458/0,186).
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   solo el nivel 5 no cruza; supervivencia, herencia
+   entera, nivel 4, bytes, invertido y la 77 si. La
+   duda distingue los niveles pero rebajar en
+   proporcion deja demasiado bit donde el olor miente.
+   Siguiente, que la duda calle del todo al cruzar su
+   cota 0,3, o contar el bit de "cerca" solo cuando
+   moverse hacia lo sentido acerca de verdad. 12 tests
+   nuevos en
+   `tests/test_wsplang_round135_nano_doubted_near_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
