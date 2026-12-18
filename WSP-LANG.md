@@ -2430,6 +2430,50 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    sentido conservando el aviso. 14 tests nuevos en
    `tests/test_wsplang_round131_nano_epoch_kind_bit.py`.
 
+   Ronda 132 (2026-12-18): el bit de la epoca viaja en
+   los bytes (`engine/nano_traveling_epoch_bit.py`, al
+   guardar se anaden 4 bytes contados con los conteos
+   propios decisivos por clase capados a 255 y el
+   heredero nace sembrado con ellos;
+   epoch_bit_travels=False es la 131 tal cual con bytes
+   identicos). Protocolo 86-97 sin mover puertas, 4560
+   pruebas: base131 reproduce la 131 cifra a cifra
+   (100 %, aptitud 167,05, valor200 20,95, dolores200
+   1,217, nivel 4 113,12, bytes 2983/3008) y base107 la
+   107 (88,3 %, 13,72, -9,68, 96,60, 3005/3008); el
+   entrenamiento del candidato es identico al de base131
+   (541,00 comidas, 14,10 dolores), como se declaro. El
+   candidato (conteos que viajan [255, 0, 0, 1,98],
+   heredero nace con share [+1, -1], signos 60/60)
+   sobrevive 100 % (puerta 90 %), come 120,05 con 0,38
+   dolores, aptitud 169,28, sobre el fresh con la pieza
+   (86,7 %, 102,57, 1,02, 143,87, identico a la 131);
+   pieza_apagada 80,0 % y 1,20, dolores200 15,88,
+   identica a la 131. Herencia entera: valor200 23,20
+   frente a 17,68, comidas200 23,90 frente a 19,68 y
+   dolores200 0,350 frente a 1,000; la guarda que caia
+   desde la 130 cruza con margen. Nivel 4 cruza entero
+   con 107,53 comidas (puerta 100), 1,80 dolores,
+   aunque cobra frente a base131 (113,12), el riesgo
+   declarado; invertido cruza entero y mejora (100 %,
+   120,47, 0,03, 170,40); bytes 2987/3012. Sin clase
+   56,7 % y -40,33; clase revuelta 0,0 % y -1,37, come
+   1,13. Nivel 5 sigue caido y cobra mas (32,08 frente
+   a 38,50 base131 y 94,28 base107, aptitud 4+5 229,78
+   frente a 246,41 y 285,29). La 77 entera (0,934, azar
+   3,381, bytes 924, edicion 100 %/0, vueltas
+   0,458/0,186). **Veredicto positivo bajo la puerta
+   pre-declarada:** supervivencia, herencia entera con
+   sus dos guardas, nivel 4, bytes, invertido y la 77
+   cruzan; la puerta de bayas queda cruzada entera por
+   primera vez. Lo que el padre evito viviendo ya no lo
+   paga el heredero: nace sabiendo. Siguiente, separar
+   el significado del segundo hueco por mundo sentido
+   para que el bit que viaja no cobre en los niveles, o
+   subir el mundo para obligar a componer. 12 tests
+   nuevos en
+   `tests/test_wsplang_round132_nano_traveling_epoch_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
