@@ -2474,6 +2474,55 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    nuevos en
    `tests/test_wsplang_round132_nano_traveling_epoch_bit.py`.
 
+   Ronda 133 (2026-12-18): el peligro sentido separa el
+   significado del bit
+   (`engine/nano_danger_silenced_bit.py`, en cuanto el
+   peligro cruza la membrana en esta vida el bit deja
+   de mandar y de contar; el cerrojo es estado vivo y
+   no viaja, el heredero nace sin el;
+   danger_silences_bit=False es la 132 tal cual con
+   bytes identicos). Enmienda declarada antes de la
+   demo: subir el mundo componiendo lado y clase en el
+   anillo resulto letal por geometria en humo de 3
+   semillas (la mas cercana de cada lado venenosa a la
+   vez, oscilacion en el antipodo tambien sabiendo la
+   ley), se abandono esa forma. Protocolo 86-97, puerta
+   de la 132 sin mover mas nivel 5 >= 90, 4560 pruebas:
+   base132 reproduce la 132 cifra a cifra (100 %,
+   aptitud 169,28, valor200 23,20, dolores200 0,350,
+   nivel 4 107,53, nivel 5 32,08, bytes 2987/3012) y
+   base107 la 107 (88,3 %, 13,72, -9,68, 96,60, 94,28,
+   3005/3008). El candidato entrena mejor (589,73
+   comidas y 12,02 dolores frente a 541,00 y 14,10), el
+   cerrojo cierra en el latido 4005 y el conteo que
+   viaja queda congelado en el bit limpio de bayas
+   ([219,83, 0, 0, 1,98], signos 60/60). Bayas 100 %,
+   120,43 comidas, 0,08 dolores, aptitud 170,27, sobre
+   el fresh (86,7 %, 102,57, 1,02, 143,87);
+   pieza_apagada 70,0 % y -0,80. Herencia entera con
+   mas margen: valor200 23,78 frente a 17,68,
+   comidas200 23,88 frente a 19,68, dolores200 0,050
+   frente a 1,000. Invertido entero e identico a la
+   132 (100 %, 120,47, 0,03, 170,40); bytes 2996/3012
+   sin bytes nuevos. Sin clase 56,7 % y -40,33; clase
+   revuelta 0,0 % y -1,00. Nivel 5 se cura entero:
+   94,08 comidas (puerta 90) frente a 32,08 base132 y
+   94,28 base107, 100 % supervivencia, 9,12
+   aplicaciones antes del cerrojo; aptitud 4+5 285,56
+   frente a 229,78 y 285,29. Pero nivel 4 cae: 98,58
+   frente a puerta 100 y 107,53 base132; lo que
+   compraba ahi era el bit leyendo "cerca" donde el
+   olor dice verdad. La 77 entera (0,934, azar 3,381,
+   bytes 924, edicion 100 %/0, vueltas 0,458/0,186).
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   solo el nivel 4 no cruza, por 1,42 comidas;
+   supervivencia, herencia entera, nivel 5, bytes,
+   invertido y la 77 si. Siguiente, dos conteos por
+   mundo sentido (bit de clase y bit de "cerca", cada
+   uno viajando), o un cerrojo que distinga el nivel
+   donde el olor miente. 11 tests nuevos en
+   `tests/test_wsplang_round133_nano_danger_silenced_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
