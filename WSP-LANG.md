@@ -2607,6 +2607,52 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    nuevos en
    `tests/test_wsplang_round135_nano_doubted_near_bit.py`.
 
+   Ronda 136 (2026-12-18): el cerrojo de duda calla el
+   bit de "cerca" (`engine/nano_doubt_latched_near_bit.py`,
+   bit entero como la 134 mientras la sorpresa de
+   direccion no cruce la cota alta 0,3 de la 82, y al
+   cruzarla tras el cerrojo de peligro calla del todo
+   el resto de la vida como la 133; bit de clase en
+   bayas entero, cerrojo vivo que no viaja, contar no
+   cambia, sin bytes nuevos;
+   doubt_latched_near_bit=False es la 135 tal cual con
+   bytes identicos). Protocolo 86-97, puerta sin mover
+   (bayas >= 90 %, herencia entera, nivel 4 >= 100,
+   nivel 5 >= 90, bytes <= 4096, invertido entero, la
+   77 entera), 4560 pruebas: base135 reproduce la 135
+   cifra a cifra (100 %, aptitud 170,10, valor200
+   23,47, dolores200 0,150, nivel 4 107,22, nivel 5
+   79,68, bytes 3010/3016) y base107 la 107 (88,3 %,
+   13,72, -9,68, 96,60, 94,28, 3009/3012). El
+   candidato entrena como la 133 (589,82 comidas y
+   11,93 dolores), cerrojo cerrado en el latido
+   4008,98 del entrenamiento en las 60 semillas,
+   conteo de clase limpio y de "cerca" de un solo lado
+   ([109,52, 0, 0, 0]). Bayas 100 %, 120,43 comidas,
+   0,08 dolores, aptitud 170,27; pieza_apagada 70,0 %
+   y -0,72. Herencia entera: valor200 23,78 frente a
+   17,68, comidas200 23,88 frente a 19,68, dolores200
+   0,050 frente a 1,000. Invertido entero (100 %,
+   120,47, 0,03, 170,40); bytes 3001/3016. Sin clase
+   56,7 % y -40,33; clase revuelta 0,0 % y -1,00.
+   Nivel 5 se cura entero: 94,23 comidas (puerta 90),
+   cerrojo en el latido 12,37 en las 60 semillas.
+   Pero nivel 4 cae: 99,07 frente a puerta 100,
+   cerrojo tambien en las 60 semillas en el latido
+   44,28; aptitud 4+5 286,57 frente a 281,56 base135
+   y 285,29 base107. La 77 entera (0,934, azar 3,381,
+   bytes 924, edicion 100 %/0, vueltas 0,458/0,186).
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   solo el nivel 4 no cruza, por 0,93 comidas;
+   supervivencia, herencia entera, nivel 5, bytes,
+   invertido y la 77 si. El cerrojo sin reapertura no
+   distingue, solo llega antes en el 5 que en el 4.
+   Siguiente, cerrojo con reapertura en la cota baja
+   0,1 de la 82, o contar el bit de "cerca" solo
+   cuando moverse hacia lo sentido acerca de verdad.
+   11 tests nuevos en
+   `tests/test_wsplang_round136_nano_doubt_latched_near_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
