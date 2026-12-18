@@ -2653,6 +2653,51 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    11 tests nuevos en
    `tests/test_wsplang_round136_nano_doubt_latched_near_bit.py`.
 
+   Ronda 137 (2026-12-18): el cerrojo de duda se reabre
+   en la cota baja (`engine/nano_reopening_doubt_latch.py`,
+   cierra en la cota alta 0,3 de la 82 como la 136 y se
+   reabre en la cota baja 0,1, histeresis entre las dos
+   cotas existentes sin constante nueva; cerrado el bit
+   de "cerca" calla del todo, abierto manda entero, bit
+   de clase en bayas entero, cerrojo vivo que no viaja,
+   contar no cambia, sin bytes nuevos;
+   reopening_doubt_latch=False es la 136 tal cual con
+   bytes identicos). Protocolo 86-97, puerta sin mover
+   (bayas >= 90 %, herencia entera, nivel 4 >= 100,
+   nivel 5 >= 90, bytes <= 4096, invertido entero, la
+   77 entera), 4560 pruebas: base136 reproduce la 136
+   cifra a cifra (100 %, aptitud 170,27, valor200
+   23,78, dolores200 0,050, nivel 4 99,07, nivel 5
+   94,23, bytes 3001/3016) y base107 la 107 (88,3 %,
+   13,72, -9,68, 96,60, 94,28, 3009/3012). El
+   candidato entrena mejor que base136 (595,57 comidas
+   y 12,15 dolores), primer cierre en el latido
+   4008,98 en las 60 semillas, 41,67 reaperturas al
+   entrenar, conteo de clase limpio y de "cerca" de un
+   solo lado ([114,72, 0, 0, 0]). Bayas 100 %, 120,22
+   comidas, 0,12 dolores, aptitud 169,98;
+   pieza_apagada 65,0 % y -2,25. Herencia entera:
+   valor200 23,67 frente a 17,68, comidas200 23,80
+   frente a 19,68, dolores200 0,067 frente a 1,000.
+   Invertido entero (100 %, 120,47, 0,03, 170,40);
+   bytes 3004/3016. Sin clase 56,7 % y -40,33; clase
+   revuelta 0,0 % y -1,00. Nivel 4 se cura entero:
+   108,63 comidas (puerta 100), 17,80 reaperturas,
+   199,63 latidos cerrado. Nivel 5 cruza por 0,60:
+   90,60 comidas (puerta 90), 25,83 reaperturas, 893,25
+   latidos cerrado; aptitud 4+5 293,16 frente a 286,57
+   base136 y 285,29 base107. La 77 entera (0,934, azar
+   3,381, bytes 924, edicion 100 %/0, vueltas
+   0,458/0,186).
+   **Veredicto POSITIVO bajo la puerta pre-declarada:**
+   todo cruza a la vez por primera vez, el nivel 5 por
+   0,60 comidas. La histeresis distingue: cerrado 893
+   de 1000 latidos donde el olor miente y solo 200
+   donde dice verdad. Siguiente, subir el mundo para
+   obligar a componer con geometria no letal y esta
+   puerta como no-regresion. 11 tests nuevos en
+   `tests/test_wsplang_round137_nano_reopening_doubt_latch.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
