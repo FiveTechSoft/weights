@@ -2388,6 +2388,48 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    sentido cambia. 13 tests nuevos en
    `tests/test_wsplang_round130_nano_own_kind_bit.py`.
 
+   Ronda 131 (2026-12-18): el conteo propio se reinicia
+   al contradecirse (`engine/nano_epoch_kind_bit.py`, si
+   un desenlace decisivo propio contradice el signo de
+   share de su clase, el conteo de esa clase empieza de
+   nuevo con solo ese desenlace; epoch_kind_bit=False es
+   la 130 tal cual). Protocolo 86-97 sin mover puertas,
+   4560 pruebas: base130 reproduce la 130 cifra a cifra
+   (95,0 %, aptitud 158,75, valor200 20,02, dolores200
+   1,033, nivel 4 112,15, bytes 3005/3008) y base107 la
+   107 (88,3 %, 13,72, -9,68, 96,60, 3005/3008). El
+   candidato sobrevive 100 % (puerta 90 %), come 119,62
+   con 1,28 dolores, aptitud 167,05, sobre el fresh con
+   la pieza (86,7 %, 102,57, 1,02, 143,87, identico a
+   la 130); pieza_apagada 80,0 % y 1,20, dolores200
+   15,88. Nivel 4 cruza entero con 113,12 comidas
+   (puerta 100), 0,67 dolores; invertido cruza entero e
+   identico a la 130 (100 %, 119,57, 1,08, 167,40),
+   nunca reinicia con la clase 0 venenosa; bytes
+   2983/3008. Sin clase 56,7 % y -40,33; clase revuelta
+   0,0 % y -2,13, el riesgo declarado. Herencia:
+   valor200 20,95 frente a 17,68 y comidas200 23,38
+   frente a 19,68 pasan, pero dolores200 1,217 frente a
+   1,000 no pasa la guarda, peor que la 130. El alias al
+   contar queda resuelto en el entrenamiento: share por
+   fase [0, +1] tras nivel 2, [+1, -1] tras bayas con
+   signos 60/60, [+1, +0,10] tras nivel 3 y [+1, -1]
+   tras bayas, nivel 4 y nivel 5; entrenar duele 14,10
+   frente a 188,13, aunque muere mas (3,73 frente a
+   1,40) y come menos (541,00 frente a 592,67); nivel 5
+   sigue caido (38,50 frente a 94,28 base107). La 77
+   entera (0,934, azar 3,381, bytes 924, edicion
+   100 %/0, vueltas 0,458/0,186). **Veredicto negativo
+   bajo la puerta pre-declarada:** solo la guarda de
+   dolores200 no cruza; supervivencia, valor200,
+   comidas200, nivel 4, bytes, invertido y la 77 si. Lo
+   que el padre evita viviendo, el heredero lo paga en
+   sus primeros 200 latidos: el almacen limpio avisa
+   menos. Siguiente, que el bit de la epoca viaje en
+   los bytes, o separar el significado por mundo
+   sentido conservando el aviso. 14 tests nuevos en
+   `tests/test_wsplang_round131_nano_epoch_kind_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
