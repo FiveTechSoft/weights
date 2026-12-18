@@ -2523,6 +2523,47 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    donde el olor miente. 11 tests nuevos en
    `tests/test_wsplang_round133_nano_danger_silenced_bit.py`.
 
+   Ronda 134 (2026-12-18): dos conteos por mundo sentido
+   (`engine/nano_two_world_bits.py`, bit de clase sin
+   peligro sentido y bit de "cerca" tras el cerrojo,
+   cada uno contando desenlaces propios por epoca y
+   viajando en 4 bytes contados; two_world_bits=False
+   es la 133 tal cual con bytes identicos). Protocolo
+   86-97, puerta sin mover (bayas >= 90 %, herencia
+   entera, nivel 4 >= 100, nivel 5 >= 90, bytes
+   <= 4096, invertido entero, la 77 entera), 4560
+   pruebas: base133 reproduce la 133 cifra a cifra
+   (100 %, aptitud 170,27, valor200 23,78, dolores200
+   0,050, nivel 4 98,58, nivel 5 94,08, bytes
+   2996/3012) y base107 la 107 (88,3 %, 13,72, -9,68,
+   96,60, 94,28, 3009/3012). El candidato entrena peor
+   (556,30 comidas frente a 589,73), cerrojo en el
+   latido 4005, conteo de clase limpio ([219,83, 0, 0,
+   1,98], signos 60/60) y de "cerca" de un solo lado
+   ([95,17, 0, 0, 0], share [+1, 0]). Bayas 100 %,
+   120,47 comidas, 0,20 dolores, aptitud 170,07, sobre
+   el fresh (86,7 %, 102,57, 1,02, 143,87);
+   pieza_apagada 71,7 % y -1,77. Herencia entera:
+   valor200 23,75 frente a 17,68, comidas200 24,02
+   frente a 19,68, dolores200 0,133 frente a 1,000.
+   Invertido entero (100 %, 120,47, 0,03, 170,40);
+   bytes 2977/3016. Sin clase 56,7 % y -40,33; clase
+   revuelta 0,0 % y -1,13. Nivel 4 se cura entero:
+   113,82 comidas (puerta 100) frente a 98,58 base133.
+   Pero nivel 5 cae: 37,85 frente a puerta 90 y 94,08
+   base133; aptitud 4+5 245,66 frente a 285,56 y
+   285,29. La 77 entera (0,934, azar 3,381, bytes 924,
+   edicion 100 %/0, vueltas 0,458/0,186).
+   **Veredicto negativo bajo la puerta pre-declarada:**
+   solo el nivel 5 no cruza; supervivencia, herencia
+   entera, nivel 4, bytes, invertido y la 77 si. Dos
+   mundos sentidos no bastan: los niveles 4 y 5 se
+   sienten igual por el peligro y se distinguen por si
+   el olor dice verdad. Siguiente, un cerrojo que
+   distinga el nivel donde el olor miente, sentido por
+   la propia vida. 11 tests nuevos en
+   `tests/test_wsplang_round134_nano_two_world_bits.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
