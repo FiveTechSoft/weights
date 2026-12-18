@@ -2733,6 +2733,39 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    sostenido. 12 tests nuevos en
    `tests/test_wsplang_round138_nano_side_kind_bit.py`.
 
+   Ronda 139 (2026-12-18): la celda confirmada por
+   vida propia manda entera
+   (`engine/nano_confirmed_side_bit.py`, sobre la 138
+   sin tocar clases anteriores, sin op nuevo, sin
+   constantes nuevas y sin bytes nuevos; la rebaja por
+   hambre x(1-hambre) del bonus por celda solo se
+   aplica a la celda sin desenlace decisivo propio en
+   esta vida, confirmada manda 0,3*share entero;
+   confirmacion por celda en estado vivo, no viaja, el
+   heredero nace sin confirmar y el fresh no paga la
+   rebaja; confirmed_side_bit=False es la 138 tal cual
+   con bytes identicos). Puerta sin mover, 5160
+   pruebas: base138 y base107 reproducidas cifra a
+   cifra. Candidato entrena peor (550,33 comidas, 5,35
+   muertes frente a 672,67 y 0 base138). Bayas 100 %,
+   120,28 comidas, 0,05 dolores, aptitud 170,18;
+   herencia entera; invertido entero; bytes 3007/3024;
+   la 77 entera; nivel 4 108,60 y nivel 5 se cura a
+   90,77. Mundo clase x lado: heredero 66,7 %, 55,28
+   comidas, 1,12 dolores, signos 40/60, sin cruzar
+   90 %/60; pieza_apagada 25,0 %, sin_clase 28,3 %,
+   clase_revuelta 0,0 %; fresh compone 96,7 %, 88,62
+   comidas, signos 58/60; ley invertida heredero
+   65,0 %. **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** solo el mundo nuevo no cruza.
+   Confirmar compra el nivel 5 y un poco de heredero,
+   pero la trampa sigue antes del primer desenlace:
+   las celdas oeste solo se confirman en el 73 % y el
+   67 % de las semillas. Siguiente: duda por ayuno
+   sostenido que calle la regla heredada hasta probar.
+   12 tests nuevos en
+   `tests/test_wsplang_round139_nano_confirmed_side_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
