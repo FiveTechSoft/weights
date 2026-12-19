@@ -2802,6 +2802,42 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    nuevos en
    `tests/test_wsplang_round140_nano_fasting_doubt_bit.py`.
 
+   Ronda 141 (2026-12-19): la ley cambia en vida,
+   el ayuno duda tambien de lo vivido
+   (`engine/nano_changing_law_bit.py`, sobre la 140
+   sin tocar clases anteriores, sin op nuevo, sin
+   constantes nuevas y sin bytes nuevos; mundo
+   clase x lado cuya ley se invierte sin aviso en
+   el latido 500 de 1000, y al ayunar 50 latidos la
+   celda calla este confirmada o no hasta comer;
+   fasting_doubt_confirmed=False es la 140 tal cual
+   con bytes identicos). Puerta de la 140 entera
+   mas mundo nuevo heredero y fresh >= 90 %,
+   >= 60 comidas, <= 10 dolores; 5640 pruebas:
+   base140 y base107 reproducidas cifra a cifra;
+   candidato entrena mejor (677,82 comidas, 0
+   muertes frente a 550,33 y 5,35) y la puerta
+   vieja cruza (bayas 100 %, 120,38 comidas, 0,13
+   dolores, herencia entera con fresh en bayas
+   caido a 75,0 % declarado, nivel 4 108,67,
+   nivel 5 90,00 exactos, invertido entero, bytes
+   3017/3024, la 77 entera, clase x lado heredero
+   91,7 % y 81,05 comidas). Mundo ley cambiante:
+   heredero 76,7 %, 65,17 comidas, 5,62 dolores,
+   signos de la ley invertida 46/60; base140 muere
+   entero (0 %, ayuno maximo 157,5), pieza_apagada
+   36,7 %, sin_clase 38,3 %, clase_revuelta
+   31,7 %; fresh 75,0 %, 66,10 comidas.
+   **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** solo la supervivencia en el
+   mundo nuevo no cruza; dudar de lo vivido compra
+   la vida (0 % a 76,7 %) pero 50 latidos de ayuno
+   llegan tarde para una de cada cuatro vidas.
+   Siguiente: que la confirmacion caduque sin
+   desenlace, o duda por contradiccion sentida.
+   12 tests nuevos en
+   `tests/test_wsplang_round141_nano_changing_law_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
