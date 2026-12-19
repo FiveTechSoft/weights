@@ -2766,6 +2766,42 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    12 tests nuevos en
    `tests/test_wsplang_round139_nano_confirmed_side_bit.py`.
 
+   Ronda 140 (2026-12-19): duda por ayuno sostenido,
+   la heredada calla hasta probar
+   (`engine/nano_fasting_doubt_bit.py`, sobre la 139
+   sin tocar clases anteriores, sin op nuevo, sin
+   constantes nuevas y sin bytes nuevos; latidos
+   propios sin comer contados en estado vivo, al
+   llegar al ritmo de consolidacion existente de 50
+   latidos la celda sin confirmar calla del todo
+   hasta probar o hasta comer, la confirmada nunca
+   calla, el fresh no paga; fasting_doubt_bit=False
+   es la 139 tal cual con bytes identicos). Puerta
+   sin mover, 5160 pruebas: base139 y base107
+   reproducidas cifra a cifra; candidato identico a
+   la 139 en entrenamiento y protocolo viejo (ayuno
+   maximo en bayas 17,18 latidos, nunca llega a 50):
+   bayas 100 %, 120,28 comidas, 0,05 dolores,
+   aptitud 170,18, herencia entera, invertido
+   entero, bytes 3007/3024, la 77 entera, nivel 4
+   108,60, nivel 5 90,77. Mundo clase x lado:
+   heredero cruza entero, 95,0 % supervivencia,
+   83,20 comidas, 1,45 dolores, signos 57/60,
+   celdas oeste confirmadas en 100 % y 95 %,
+   ayuno maximo 65,07 y 17,03 latidos callada;
+   pieza_apagada 25,0 %, sin_clase 28,3 %,
+   clase_revuelta 0,0 %; fresh 96,7 %, 88,62
+   comidas, signos 58/60; ley invertida heredero
+   91,7 %. **Veredicto POSITIVO bajo la puerta
+   pre-declarada:** todo cruza a la vez, tambien el
+   mundo nuevo. Donde la regla acierta se come y
+   nunca calla; donde atrapa, el cuerpo ayuna, la
+   regla calla y el heredero prueba. Siguiente:
+   subir el mundo otra vez para componer mas, con
+   esta puerta entera como no-regresion. 12 tests
+   nuevos en
+   `tests/test_wsplang_round140_nano_fasting_doubt_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
