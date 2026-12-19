@@ -3013,6 +3013,42 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    12 tests nuevos en
    `tests/test_wsplang_round146_nano_no_exit_bit.py`.
 
+   Ronda 147 (2026-12-19): la escritura exige mayoria
+   sentida (`engine/nano_majority_doubt_bit.py`; sobre
+   la 146 sin tocar clases anteriores, sin op nuevo,
+   sin constantes nuevas y sin bytes nuevos; la
+   primera contradiccion sentida abre la duda y lo no
+   probado manda invertido pero no escribe, la celda
+   queda pendiente; una segunda en celda distinta es
+   mayoria y lo invertido se escribe en las cuatro
+   celdas; la misma celda dos veces no es mayoria y
+   si la duda se cierra la pendiente se limpia;
+   majority_doubt_bit=False es la 146 tal cual con
+   bytes identicos). Puerta de la 146 entera mas
+   deriva heredero y fresh; 6600 pruebas: base146 y
+   base107 reproducidas cifra a cifra; bayas 100 %,
+   herencia entera, nivel 4 108,55, nivel 5 90,75,
+   invertido 100 % (sana desde el 90,0 % exacto),
+   bytes 3021/3024, la 77 entera cruzan. Clase x lado
+   heredero 98,3 %, 87,18 comidas; ley cambiante
+   98,3 %, 86,13 sin escribir nunca; dos veces
+   98,3 %, 81,83; fresh 95,0 % en los tres. Deriva:
+   heredero 78,3 %, 65,40 comidas, 7,70 dolores,
+   0,88 escrituras por mayoria frente a 2,95 base146,
+   signos 37/60 frente a 48/60; fresh 70,0 %, 64,52
+   comidas, 8,22 dolores; pieza_apagada 25,0 %,
+   sin_clase 25,0 %, clase_revuelta 15,0 %.
+   **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** solo la supervivencia en deriva,
+   heredero y fresh, no cruza; esperar mayoria come
+   mas y duele menos pero muere una semilla mas, y
+   los signos caen porque lo invertido manda sin
+   escribirse. Siguiente: cuota que se ablanda al
+   escribir, desenlace pesado por la mezcla, o
+   probar sin salida hacia la comida; que la cadena
+   elija. 12 tests nuevos en
+   `tests/test_wsplang_round147_nano_majority_doubt_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
