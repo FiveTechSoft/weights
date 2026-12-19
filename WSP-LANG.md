@@ -2875,6 +2875,44 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    desenlace. 12 tests nuevos en
    `tests/test_wsplang_round142_nano_contradiction_doubt_bit.py`.
 
+
+   Ronda 143 (2026-12-19): la duda invierte lo no
+   probado (`engine/nano_inverted_doubt_bit.py`,
+   sobre la 142 sin tocar clases anteriores, sin op
+   nuevo, sin constantes nuevas y sin bytes nuevos;
+   mientras dure la duda por contradiccion la celda
+   sin confirmar manda invertida entera, -0,3 por
+   cuota, en vez de callar; el ayuno sigue callando
+   a los 50 latidos; inverted_doubt_bit=False es la
+   142 tal cual con bytes identicos; humo previo: las
+   contradicciones de fase tambien son unanimes, la
+   unanimidad no separa el significado del hueco).
+   Puerta de la 142 entera sin mover; 5640 pruebas:
+   base142 y base107 reproducidas cifra a cifra;
+   entrenando la inversion cobra (532,53 comidas
+   frente a 671,35 base142, 890,12 latidos
+   invertidos) y aun asi bayas 100 %, herencia
+   entera, nivel 4 108,68, nivel 5 90,00 exactos,
+   invertido entero, bytes 3020/3024, la 77 entera,
+   clase x lado heredero 90,0 % exactos cruzan.
+   Mundo ley cambiante: heredero cruza entero,
+   90,0 % exactos, 80,43 comidas, 2,93 dolores;
+   pieza_apagada 38,3 %, sin_clase 38,3 %,
+   clase_revuelta 36,7 %; signos al cerrar 0/60
+   declarado, lo invertido guia sin reescribir las
+   cuotas; fresh 88,3 %, 81,03 comidas, desde
+   86,7 % en la 142, y muere aprendiendo tambien
+   sin cambio de ley. **Veredicto NEGATIVO bajo la
+   puerta pre-declarada:** solo el fresh en ley
+   cambiante no cruza, por una semilla; invertir
+   compra donde callar dejaba mandar al almacen y
+   cobra entrenando donde el hueco cambia de
+   significado. Siguiente: retirar o rebajar el
+   ayuno que calla lo confirmado (141), que cobra
+   al fresh aprendiendo, o escribir lo invertido
+   en las cuotas. 12 tests nuevos en
+   `tests/test_wsplang_round143_nano_inverted_doubt_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
