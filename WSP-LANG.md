@@ -2913,6 +2913,38 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    en las cuotas. 12 tests nuevos en
    `tests/test_wsplang_round143_nano_inverted_doubt_bit.py`.
 
+   Ronda 144 (2026-12-19): retirar el silencio por
+   ayuno de lo confirmado
+   (`engine/nano_retired_fasting_silence_bit.py`,
+   sobre la 143 sin tocar clases anteriores, sin op
+   nuevo, sin constantes nuevas y sin bytes nuevos;
+   el ayuno ya no calla la celda confirmada, lo
+   vivido manda entero tambien hambriento como en la
+   140, se conserva el silencio de la sin confirmar;
+   retired_fasting_silence=False es la 143 tal cual
+   con bytes identicos). Puerta de la 143 entera sin
+   mover; 5640 pruebas: base143 y base107
+   reproducidas cifra a cifra; entrenando cobra en
+   muertes (3,88 frente a 0,10 base143, ayuno maximo
+   683,2 latidos) y aun asi bayas 100 %, herencia
+   entera, nivel 4 108,33, nivel 5 90,53, invertido
+   entero, bytes 3017/3024, la 77 entera cruzan.
+   Clase x lado heredero 96,7 %, 85,92 comidas, y el
+   fresh recupera el 96,7 % de la 139. Mundo ley
+   cambiante: heredero 96,7 %, 84,92 comidas, 2,42
+   dolores; fresh 96,7 %, 87,98 comidas, desde
+   88,3 %; pieza_apagada 35,0 %, sin_clase 38,3 %,
+   clase_revuelta 0,0 %; signos al cerrar 0/60
+   declarado. **Veredicto POSITIVO bajo la puerta
+   pre-declarada:** todo cruza a la vez; el silencio
+   de la 141 era andamio, cuando la contradiccion
+   aprendio a dudar de lo vivido el andamio cobraba
+   al que aprendia y ya no compraba nada al
+   heredero. Siguiente: subir el mundo otra vez con
+   esta puerta entera como no-regresion, o escribir
+   lo invertido en las cuotas. 12 tests nuevos en
+   `tests/test_wsplang_round144_nano_retired_fasting_silence_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
