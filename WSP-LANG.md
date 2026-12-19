@@ -2945,6 +2945,40 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    lo invertido en las cuotas. 12 tests nuevos en
    `tests/test_wsplang_round144_nano_retired_fasting_silence_bit.py`.
 
+   Ronda 145 (2026-12-19): la ley cambia dos veces y
+   lo invertido se escribe
+   (`engine/nano_written_inversion_bit.py`, mundo
+   TwiceChangingSideKindWorld con inversiones sin
+   aviso en los latidos 333 y 666; sobre la 144 sin
+   tocar clases anteriores, sin op nuevo, sin
+   constantes nuevas y sin bytes nuevos; al sentir la
+   contradiccion se intercambian [comidas, dolores]
+   en las cuatro celdas y la sin confirmar manda
+   entera con su cuota ya escrita;
+   written_inversion_bit=False es la 144 tal cual con
+   bytes identicos). Puerta de la 144 entera mas ley
+   que cambia dos veces heredero y fresh; 6120
+   pruebas: base144 y base107 reproducidas cifra a
+   cifra; bayas 100 %, herencia entera, nivel 4
+   108,83, nivel 5 90,58, invertido entero, bytes
+   3017/3024, la 77 entera cruzan. Clase x lado
+   heredero 96,7 %, 84,73 comidas. Ley cambiante
+   heredero 96,7 %, 84,23 comidas, signos al cerrar
+   58/60 frente a 0/60 sin escribir; fresh 96,7 %.
+   Ley que cambia dos veces: heredero 96,7 %, 83,15
+   comidas, 3,47 dolores, 1,93 escrituras, signos
+   58/60 frente a 95,0 % y 14/60 base144; fresh
+   96,7 %, 87,25 comidas; pieza_apagada 30,0 %,
+   sin_clase 33,3 %, clase_revuelta 1,7 %.
+   **Veredicto POSITIVO bajo la puerta
+   pre-declarada:** todo cruza a la vez; escribir lo
+   invertido hace que la cuota diga lo que la guia
+   hace, los signos viajan y la segunda
+   contradiccion reescribe. Siguiente: subir el mundo
+   otra vez (deriva, u otra dimension) con esta
+   puerta entera como no-regresion. 12 tests nuevos
+   en `tests/test_wsplang_round145_nano_written_inversion_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
