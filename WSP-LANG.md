@@ -2979,6 +2979,40 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    puerta entera como no-regresion. 12 tests nuevos
    en `tests/test_wsplang_round145_nano_written_inversion_bit.py`.
 
+   Ronda 146 (2026-12-19): la ley deriva y sin salida
+   el hambre calla la regla
+   (`engine/nano_no_exit_bit.py`, mundo
+   DriftingSideKindWorld con probabilidad de ley
+   invertida creciendo linealmente de 0 a 1 entre los
+   latidos 400 y 600; sobre la 145 sin tocar clases
+   anteriores, sin op nuevo y sin bytes nuevos, unica
+   cota la mitad de la escala del hambre; si las dos
+   celdas de la clase sentida anuncian no alimentar y
+   el hambre llega a la mitad, el bonus calla entero y
+   mandan almacen y gradiente; no_exit_bit=False es la
+   145 tal cual con bytes identicos). Puerta de la 145
+   entera mas deriva heredero y fresh; 6600 pruebas:
+   base145 y base107 reproducidas cifra a cifra; bayas
+   100 %, herencia entera, nivel 4 108,77, nivel 5
+   90,42, invertido exacto 90,0 %, bytes 3020/3024, la
+   77 entera cruzan. Clase x lado heredero 96,7 %,
+   84,68 comidas; ley cambiante 96,7 %, 83,57; dos
+   veces 96,7 %, 83,45; fresh 95,0 % en los tres.
+   Deriva: heredero 80,0 %, 61,77 comidas, 7,90
+   dolores, 23,33 latidos callados, signos 48/60,
+   frente a base145 10,0 % y 38,68 comidas; fresh
+   70,0 %, 62,33 comidas, 8,83 dolores;
+   pieza_apagada 41,7 %, sin_clase 25,0 %,
+   clase_revuelta 10,0 %. **Veredicto NEGATIVO bajo la
+   puerta pre-declarada:** solo la supervivencia en
+   deriva, heredero y fresh, no cruza; callar sin
+   salida compra la vida de 10 % a 80 %, pero probar a
+   ciegas no basta con 200 latidos de mezcla.
+   Siguiente: escritura por contradiccion con mayoria
+   sentida, para no escribir el ruido de la deriva.
+   12 tests nuevos en
+   `tests/test_wsplang_round146_nano_no_exit_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
