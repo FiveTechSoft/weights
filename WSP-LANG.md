@@ -2838,6 +2838,43 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    12 tests nuevos en
    `tests/test_wsplang_round141_nano_changing_law_bit.py`.
 
+
+   Ronda 142 (2026-12-19): duda por contradiccion
+   sentida (`engine/nano_contradiction_doubt_bit.py`,
+   sobre la 141 sin tocar clases anteriores, sin op
+   nuevo, sin constantes nuevas y sin bytes nuevos;
+   desenlace decisivo que desmiente una celda
+   confirmada desconfirma las cuatro celdas clase x
+   lado y la sin confirmar calla del todo hasta
+   probarse de nuevo; contradiction_doubt_bit=False
+   es la 141 tal cual con bytes identicos; enmienda
+   declarada antes de la demo: la contradiccion
+   tambien se siente entrenando al cambiar el
+   significado del segundo hueco entre fases, alias
+   de la 129). Puerta de la 141 entera sin mover;
+   5640 pruebas: base141 y base107 reproducidas
+   cifra a cifra; candidato entrena un poco peor
+   (671,35 comidas, 3,0 contradicciones de fase) y
+   bayas 100 %, herencia entera, nivel 4 108,75,
+   invertido entero, bytes 3016/3024, la 77 entera,
+   clase x lado heredero 90,0 % exactos cruzan;
+   nivel 5 cae a 89,92, por 0,08. Mundo ley
+   cambiante: heredero cruza entero, 90,0 %
+   exactos, 78,30 comidas, 4,05 dolores, signos
+   54/60, 0,90 contradicciones de media;
+   pieza_apagada 40,0 %, sin_clase 38,3 %,
+   clase_revuelta 38,3 %; fresh 86,7 %, 79,78
+   comidas. **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** solo el fresh en ley cambiante
+   y el nivel 5 no cruzan; la contradiccion compra
+   la vida sin esperar al ayuno (76,7 % a 90,0 %
+   heredero) y cobra donde el hueco cambia de
+   significado sin que la ley cambie. Siguiente:
+   separar el significado del hueco por mundo
+   sentido, o que la confirmacion caduque sin
+   desenlace. 12 tests nuevos en
+   `tests/test_wsplang_round142_nano_contradiction_doubt_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
