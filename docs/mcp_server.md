@@ -1,5 +1,13 @@
 # WSP FastMCP Server Reference Guide
 
+> **Nota 2026-12-20:** este documento describe el servidor **viejo y
+> desactivado** `engine/wsp_mcp_server.py` (`wsp-challenge`, 13 herramientas),
+> que ya no está en `opencode.json`. El servidor activo es `wsplang`
+> (`engine/wsplang_mcp_server.py`, 23 herramientas); su referencia vigente es
+> [`WSP-MCP-SETUP.md`](../WSP-MCP-SETUP.md) y sus tests
+> `tests/test_wsplang_mcp_server.py`. Lo de abajo se conserva como histórico
+> del servidor viejo.
+
 **Server Name:** `wsp-challenge`  
 **Transport:** Standard Input/Output (`stdio`)  
 **Specification:** Model Context Protocol (MCP) Protocol Version `2024-11-05`  

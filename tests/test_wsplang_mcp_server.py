@@ -1,0 +1,161 @@
+"""Tests del servidor MCP activo (engine/wsplang_mcp_server.py).
+
+El servidor viejo tiene tests/test_mcp_server.py; el activo no tenía ninguno
+(lateral MCP 2026-12-20). Sin GPU ni modelos: preflight, manifiesto y spec
+son locales; validate_syntax/check usan el motor sobre programas del repo.
+Ningún test debe consumir presupuesto del journal: las rutas ausentes se
+rechazan antes de lanzar wsp.py, y budget_status lee sin journalizar.
+"""
+import asyncio
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "engine"))
+
+import wsplang_mcp_server as server  # noqa: E402
+
+
+def _journal_lines():
+    journal = ROOT / "journal" / "journal.jsonl"
+    return len(journal.read_text(encoding="utf-8").splitlines()) if journal.exists() else 0
+
+
+class TestToolRegistry(unittest.TestCase):
+    def test_promised_tools_exist(self):
+        names = {t.name for t in asyncio.run(server.mcp.list_tools())}
+        for expected in ("compile_program", "check_program", "validate_syntax",
+                         "list_programs", "get_program_source", "get_manifest",
+                         "get_spec", "server_info", "budget_status",
+                         "wsp_info", "wsp_tensors", "wsp_sha", "compare_runs",
+                         "list_rig_runs", "apply_edit", "serve_model", "eval_alias"):
+            self.assertIn(expected, names)
+        self.assertEqual(len(names), 23)
+
+
+class TestPreflightNoBudget(unittest.TestCase):
+    def test_missing_gguf_is_clean_error_and_free(self):
+        before = _journal_lines()
+        res = server.wsp_sha("no/existe.gguf")
+        self.assertFalse(res["ok"])
+        self.assertIn("no existe", res["error"])
+        self.assertNotIn("Traceback", json.dumps(res))
+        self.assertEqual(_journal_lines(), before)
+
+    def test_default_gguf_absent_is_clean_error(self):
+        if server.DEFAULT_GGUF.exists():
+            self.skipTest("el GGUF por defecto sí está en esta máquina")
+        res = server.wsp_info()
+        self.assertFalse(res["ok"])
+        self.assertIn("gguf=", res["hint"])
+
+    def test_missing_program_and_edit_inputs(self):
+        self.assertFalse(server.check_program("no/existe.wspl")["ok"])
+        self.assertFalse(server.run_program("no/existe.wspl")["ok"])
+        self.assertFalse(server.apply_edit("no.gguf", "no.json")["ok"])
+        self.assertFalse(server.serve_model("no.gguf", 1)["ok"])
+
+    def test_budget_status_does_not_consume(self):
+        before = _journal_lines()
+        res = server.budget_status()
+        self.assertTrue(res["ok"])
+        self.assertEqual(set(res["counts"]), {"read", "write", "fwd"})
+        self.assertEqual(res["limits"], {"read": 200, "write": 20, "fwd": 6})
+        self.assertEqual(_journal_lines(), before)
+
+
+class TestProgramsAndManifests(unittest.TestCase):
+    def test_list_programs_finds_manifests(self):
+        res = server.list_programs()
+        self.assertTrue(res["ok"])
+        self.assertGreaterEqual(res["_total"], 91)
+        self.assertGreaterEqual(len(res["_manifests"]), 26)
+        self.assertTrue(all(m.endswith(".manifest.json") for m in res["_manifests"]))
+
+    def test_get_manifest_roundtrip_and_missing(self):
+        res = server.get_manifest("blog_exp1_reading_weights")
+        self.assertTrue(res["ok"], res)
+        self.assertEqual(res["manifest"]["programa"], "blog_exp1_reading_weights")
+        self.assertTrue(server.get_manifest("blog_exp1_reading_weights.manifest.json")["ok"])
+        missing = server.get_manifest("no_existe")
+        self.assertFalse(missing["ok"])
+        self.assertGreaterEqual(missing["available_count"], 26)
+
+    def test_get_program_source_confined(self):
+        self.assertTrue(server.get_program_source("cc_vector")["ok"])
+        self.assertTrue(server.get_program_source("cc_vector.wspl")["ok"])
+        for escape in ("../../WSP-LANG", "../wsplang", "/etc/passwd"):
+            self.assertFalse(server.get_program_source(escape)["ok"], escape)
+            self.assertFalse(server.get_manifest(escape)["ok"], escape)
+
+
+class TestSpec(unittest.TestCase):
+    def test_index_is_small_and_section_bounded(self):
+        index = server.get_spec()
+        self.assertTrue(index["ok"])
+        self.assertGreater(index["bytes"], 100_000)
+        self.assertLess(len(json.dumps(index)), 5_000)
+        self.assertGreaterEqual(len(index["sections"]), 7)
+        section = server.get_spec(section="2")
+        self.assertTrue(section["ok"], section)
+        self.assertIn("Sintaxis", section["section"])
+        self.assertFalse(server.get_spec(section="no-existe-esto")["ok"])
+
+
+class TestValidateAndCheck(unittest.TestCase):
+    def test_validate_syntax_invalid_has_errors(self):
+        res = server.validate_syntax("esto no es un programa\n")
+        self.assertFalse(res["valid"])
+        self.assertTrue(res["errors"])
+
+    def test_validate_syntax_empty(self):
+        self.assertFalse(server.validate_syntax("  \n")["valid"])
+
+    def test_check_real_program_valid(self):
+        res = server.check_program("programs/cc_vector.wspl")
+        self.assertTrue(res["ok"], res)
+        self.assertTrue(res["valid"])
+        self.assertIn("[PASS]", res["output"])
+
+    def test_check_example_program_invalid_but_readable(self):
+        # retos/wsplang/example.wspl es de la sintaxis 0.1: el motor 1.0.0 lo
+        # rechaza; el MCP debe decirlo legible, no como traceback truncado.
+        res = server.check_program("retos/wsplang/example.wspl")
+        self.assertFalse(res["valid"])
+        self.assertIn("linea ignorada", res["output"])
+        self.assertNotIn("Traceback", json.dumps(res))
+
+
+class TestCompareRuns(unittest.TestCase):
+    def test_missing_run_is_clean_error(self):
+        res = server.compare_runs("rig_runs/no-existe.json", "tampoco")
+        self.assertFalse(res["ok"])
+        self.assertIn("list_rig_runs", res["hint"])
+
+    def test_rig_stem_normalizes_paths(self):
+        runs = server.list_rig_runs()["runs"]
+        self.assertTrue(runs)
+        stem = runs[0]
+        self.assertEqual(server._rig_stem(stem), stem)
+        self.assertEqual(server._rig_stem(f"rig_runs/{stem}.json"), stem)
+        self.assertIsNone(server._rig_stem("no-existe"))
+
+
+class TestRunContract(unittest.TestCase):
+    def test_bounded_keeps_head_and_tail(self):
+        text, truncated = server._bounded("a" * 100 + "b" * 100, limit=50)
+        self.assertTrue(truncated)
+        self.assertTrue(text.startswith("a"))
+        self.assertTrue(text.endswith("b"))
+
+    def test_server_info(self):
+        res = server.server_info()
+        self.assertTrue(res["ok"])
+        self.assertGreaterEqual(res["manifests_total"], 26)
+        self.assertIn("default_gguf_exists", res)
+
+
+if __name__ == "__main__":
+    unittest.main()
