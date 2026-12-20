@@ -3146,6 +3146,49 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    `tests/test_wsplang_round149_nano_both_kinds_bit.py`.
 
 
+   Ronda 150 (2026-12-20): la contradiccion
+   reescribe solo su clase, entera
+   (`engine/nano_local_kind_bit.py`; sobre la 149 sin
+   tocar clases anteriores, sin op nuevo, sin
+   constantes nuevas y sin bytes nuevos; al sentir la
+   contradiccion, las dos celdas de la clase
+   contradicha intercambian [comidas, dolores]
+   enteras y la otra clase no se toca, sin escritura
+   blanda ni cerrojo de las dos clases, la localidad
+   sustituye al discriminador; sin salida el bonus
+   sigue callando entero como en la 146/149;
+   local_kind_bit=False es la 149 tal cual con bytes
+   identicos). Humo previo: la oscilacion en la celda
+   sube el fresh en deriva a 100 % pero ablanda
+   entrenando y el nivel 5 cae a 88,9; la escritura
+   local entrena con 0 muertes y 677,75 comidas.
+   Puerta de la 149 entera; 6600 pruebas: base149 y
+   base107 reproducidas cifra a cifra; entrenando
+   0 muertes y 676,03 comidas frente a 0,53 y 541,00
+   base149, 3,00 escrituras locales y 0 blandas;
+   bayas 100 %, herencia entera, nivel 4 108,88,
+   nivel 5 90,18, invertido entero 100 %, bytes
+   3020/3024, la 77 entera. Clase x lado heredero
+   96,7 %, 84,58 comidas; ley cambiante 96,7 %,
+   82,65; dos veces 96,7 %, 80,62; fresh 95,0 %,
+   95,0 % y 93,3 %. Deriva: heredero 80,0 %, 65,77
+   comidas, 7,47 dolores, 5,40 escrituras locales,
+   signos 39/60; fresh 85,0 %, 76,60 comidas, 8,07
+   dolores, signos 54/60; pieza_apagada 33,3 %,
+   sin_clase 25,0 %, clase_revuelta 13,3 %.
+   **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** solo la supervivencia en deriva,
+   heredero y fresh, no cruza; todo lo demas si,
+   nivel 5 incluido. La escritura local es el
+   discriminador mas temprano que no cobra
+   ablandando y la deriva sube de 75,0 %/70,0 % a
+   80,0 %/85,0 %, pero el heredero sigue escribiendo
+   y desescribiendo por clases en la mezcla.
+   Siguiente: que la escritura local no se deshaga a
+   si misma en la mezcla; que la cadena elija. 12
+   tests nuevos en
+   `tests/test_wsplang_round150_nano_local_kind_bit.py`.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

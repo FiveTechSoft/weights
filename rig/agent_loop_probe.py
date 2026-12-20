@@ -222,6 +222,11 @@ def main():
     print(f"  Tiempo total: {elapsed:.1f} s")
     print(f"  Resultados guardados en: {out_file}")
     print("==========================================\n")
+    if len(ok_runs) < len(results):
+        # Endpoint caído o errores por prompt: salir no-cero. Antes salía 0
+        # y wsp.py eval / el MCP devolvían ok con la conexión rechazada.
+        sys.exit(f"eval incompleto: {len(results) - len(ok_runs)}/{len(results)} "
+                 f"prompts con error (endpoint {args.endpoint})")
 
 
 if __name__ == "__main__":

@@ -402,6 +402,69 @@ def server_info() -> dict:
                      for d in (*PROGRAM_DIRS, DIR_MANIFESTS, DIR_RUNS, DIR_JOURNAL)}}
 
 
+# ---------------- trabajo de ronda ----------------
+
+@mcp.tool()
+def round_status() -> dict:
+    """Estado de la cadena de rondas según el repo: última nota §9.N de la
+    spec 0.7 y último test de ronda en tests/. Un agente de ronda lo usa
+    para saber el siguiente número de sección sin leer la spec entera ni
+    adivinarlo. Solo lee; no consume presupuesto."""
+    spec = ROOT / "docs" / "wsplang_0.7_spec.md"
+    notes = []
+    if spec.exists():
+        text = spec.read_text(encoding="utf-8", errors="replace")
+        notes = [(int(m.group(1)), m.group(2).strip())
+                 for m in re.finditer(r"^### 9\.(\d+) (.+)$", text, flags=re.M)]
+    tests = []
+    for p in (ROOT / "tests").glob("test_wsplang_round*.py"):
+        m = re.match(r"test_wsplang_round(\d+)_", p.name)
+        if m:
+            tests.append((int(m.group(1)), p.name))
+    if not notes and not tests:
+        return {"ok": False, "error": "sin notas §9.N ni tests de ronda en el repo"}
+    last_note = max(notes) if notes else None
+    last_test = max(tests) if tests else None
+    return {"ok": True,
+            "spec_notes_total": len(notes),
+            "last_spec_note": ({"section": f"9.{last_note[0]}", "title": last_note[1]}
+                               if last_note else None),
+            "next_spec_section": f"9.{last_note[0] + 1}" if last_note else None,
+            "round_tests_total": len(tests),
+            "last_round_test": ({"round": last_test[0], "file": f"tests/{last_test[1]}"}
+                                if last_test else None)}
+
+
+_PLAN_CHECKS = (
+    ("puerta", ("puerta", "gate"), "puerta declarada antes de medir"),
+    ("controles", ("sin_clase", "clase_revuelta", "pieza_apagada", "control"),
+     "controles (sin_clase/clase_revuelta/pieza_apagada o equivalente)"),
+    ("base", ("base", "reproduce", "cifra a cifra"),
+     "base apagada que reproduce la ronda anterior"),
+    ("veredicto", ("veredicto", "negativ", "positiv"),
+     "veredicto honesto bajo la puerta"),
+)
+
+
+@mcp.tool()
+def validate_plan(text: str) -> dict:
+    """Comprueba que un PLAN de ronda declara lo que la cadena exige antes
+    de medir: puerta, controles, base que reproduce y veredicto honesto.
+    Es una comprobación de presencia, no de calidad: dice qué falta, no si
+    la puerta está bien elegida. Solo lee el texto; no consume presupuesto."""
+    if not text.strip():
+        return {"ok": False, "valid": False, "missing": [c[0] for c in _PLAN_CHECKS],
+                "error": "texto vacío"}
+    low = text.lower()
+    present = [name for name, needles, _ in _PLAN_CHECKS
+               if any(n in low for n in needles)]
+    missing = [{"check": name, "needs": needs}
+               for name, needles, needs in _PLAN_CHECKS if name not in present]
+    return {"ok": not missing, "valid": not missing,
+            "present": present, "missing": missing,
+            "chars": len(text)}
+
+
 # ---------------- edición y evaluación ----------------
 
 @mcp.tool()
@@ -440,7 +503,8 @@ def serve_model(gguf: str, port: int, alias: str = "", ctx: int = 16384, ngl: in
 @mcp.tool()
 def eval_alias(alias: str, port: int = 8950, n: int = 10, offset: int = 0) -> dict:
     """Evalúa un alias servido con el probe de loops del rig. Consume presupuesto fwd
-    y escribe rig_runs/<alias>.json aunque el endpoint no responda."""
+    solo si evalúa: si el endpoint no responde, ok=False y no se journaliza
+    (el probe sale no-cero; antes salía 0 y ok era engañoso)."""
     return _run(WSP, "eval", alias, "-p", str(port), "-n", str(n), "-o", str(offset), timeout=3600)
 
 

@@ -30,9 +30,10 @@ class TestToolRegistry(unittest.TestCase):
                          "list_programs", "get_program_source", "get_manifest",
                          "get_spec", "server_info", "budget_status",
                          "wsp_info", "wsp_tensors", "wsp_sha", "compare_runs",
-                         "list_rig_runs", "apply_edit", "serve_model", "eval_alias"):
+                         "list_rig_runs", "apply_edit", "serve_model", "eval_alias",
+                         "round_status", "validate_plan"):
             self.assertIn(expected, names)
-        self.assertEqual(len(names), 23)
+        self.assertEqual(len(names), 25)
 
 
 class TestPreflightNoBudget(unittest.TestCase):
@@ -119,13 +120,15 @@ class TestValidateAndCheck(unittest.TestCase):
         self.assertTrue(res["valid"])
         self.assertIn("[PASS]", res["output"])
 
-    def test_check_example_program_invalid_but_readable(self):
-        # retos/wsplang/example.wspl es de la sintaxis 0.1: el motor 1.0.0 lo
-        # rechaza; el MCP debe decirlo legible, no como traceback truncado.
+    def test_example_program_passes_check_and_compile(self):
+        # retos/wsplang/example.wspl era sintaxis 0.1 y el motor 1.0.0 lo
+        # rechazaba; actualizado 2026-12-20 a un ejemplo mínimo válido.
         res = server.check_program("retos/wsplang/example.wspl")
-        self.assertFalse(res["valid"])
-        self.assertIn("linea ignorada", res["output"])
-        self.assertNotIn("Traceback", json.dumps(res))
+        self.assertTrue(res["ok"], res)
+        self.assertTrue(res["valid"])
+        compiled = server.compile_program("retos/wsplang/example.wspl")
+        self.assertTrue(compiled["ok"], compiled)
+        self.assertEqual(compiled["pasos"][0]["op"], "semantic_map")
 
 
 class TestCompareRuns(unittest.TestCase):
@@ -141,6 +144,33 @@ class TestCompareRuns(unittest.TestCase):
         self.assertEqual(server._rig_stem(stem), stem)
         self.assertEqual(server._rig_stem(f"rig_runs/{stem}.json"), stem)
         self.assertIsNone(server._rig_stem("no-existe"))
+
+
+class TestRoundWork(unittest.TestCase):
+    def test_round_status_reads_spec_and_tests(self):
+        before = _journal_lines()
+        res = server.round_status()
+        self.assertTrue(res["ok"], res)
+        self.assertGreaterEqual(res["spec_notes_total"], 100)
+        self.assertTrue(res["last_spec_note"]["section"].startswith("9."))
+        self.assertGreaterEqual(res["last_round_test"]["round"], 149)
+        n = int(res["last_spec_note"]["section"].split(".")[1])
+        self.assertEqual(res["next_spec_section"], f"9.{n + 1}")
+        self.assertEqual(_journal_lines(), before)
+
+    def test_validate_plan_complete_and_missing(self):
+        plan = ("Puerta declarada antes de medir: deriva >=90%. "
+                "Controles sin_clase, clase_revuelta, pieza_apagada. "
+                "Base apagada reproduce la ronda anterior cifra a cifra. "
+                "Veredicto honesto, negativo si no cruza.")
+        res = server.validate_plan(plan)
+        self.assertTrue(res["valid"], res)
+        self.assertEqual(res["missing"], [])
+        thin = server.validate_plan("# Plan\n\nHacer cosas y medir.\n")
+        self.assertFalse(thin["valid"])
+        self.assertEqual({m["check"] for m in thin["missing"]},
+                         {"puerta", "controles", "base", "veredicto"})
+        self.assertFalse(server.validate_plan("  ")["valid"])
 
 
 class TestRunContract(unittest.TestCase):

@@ -219,7 +219,10 @@ def cmd_stats(a):
         sys.exit("ev debe ser rows|cols")
     q = np.quantile(P, [0.50, 0.90, 0.95, 0.99])
     mm = np.mean(np.abs(P))
-    _p(f"{a.tensor} [{int(t.shape[1])}x{int(t.shape[0])}] {t.tensor_type.name}")
+    # shape GGUF va al revés (entrada x salida); un tensor 1D (direction.0)
+    # no tiene shape[1]: imprimir la forma entera, no asumir 2D.
+    shape = "x".join(str(int(x)) for x in reversed(t.shape))
+    _p(f"{a.tensor} [{shape}] {t.tensor_type.name}")
     _p(f"ev={evo}: n={P.size} mean={mm:.4g} p50={q[0]:.4g} p90={q[1]:.4g} p95={q[2]:.4g} p99={q[3]:.4g} max={P.max():.4g}")
     top = np.argsort(P)[::-1][:a.k]
     _p("top-norm " + ("filas" if evo == "rows" else "cols") + ":",
@@ -1298,12 +1301,36 @@ def cmd_diff(a):
         _p(f"TOTAL: {tot_chg:,} pesos cambiados de {tot_n:,} ({tot_chg / tot_n:.5%})")
 
 
+def _loop_runs(name, data):
+    """Lista de resultados con 'loop' de un rig run; None si el formato no es ese.
+
+    El formato comparable es una lista de dicts con 'loop' (baseline-orig,
+    e1-alpha), o un dict con esa lista en 'results' (lo que escribe hoy
+    agent_loop_probe). Los runs antiguos en dict sin 'results'
+    (b0-orig-code-code: alias/individual/passed) no miden loops: antes
+    cmd_vs iteraba las claves del dict y reventaba con KeyError: 0.
+    """
+    rows = data.get("results") if isinstance(data, dict) else data
+    if not isinstance(rows, list):
+        return None
+    rows = [r for r in rows if isinstance(r, dict) and "loop" in r]
+    return rows or None
+
+
 def cmd_vs(a):
     ra = json.loads((DIR_RIG / f"{a.runA}.json").read_text(encoding="utf-8"))
     rb = json.loads((DIR_RIG / f"{a.runB}.json").read_text(encoding="utf-8"))
+    runs = {}
+    for nm, data in ((a.runA, ra), (a.runB, rb)):
+        rows = _loop_runs(nm, data)
+        if rows is None:
+            sys.exit(f"vs: {nm} no es un rig run de loops comparable "
+                     "(se espera lista de resultados con 'loop', o dict con 'results'); "
+                     "los runs antiguos en otro formato no se pueden comparar así")
+        runs[nm] = rows
+    ra, rb = runs[a.runA], runs[a.runB]
     for nm, rs in ((a.runA, ra), (a.runB, rb)):
-        los_ok = [r for r in rs if "loop" in r]
-        _p(nm, f"loop {sum(r['loop'] for r in los_ok)}/{len(los_ok)}")
+        _p(nm, f"loop {sum(r['loop'] for r in rs)}/{len(rs)}")
     for i in range(max(len(ra), len(rb))):
         if i < len(ra) and i < len(rb):
             _p(f"  [{i}] A={ra[i]['loop']}@{ra[i].get('turns')} B={rb[i]['loop']}@{rb[i].get('turns')}")
@@ -1388,7 +1415,13 @@ def cmd_eval(args):
         "--n", str(args.n),
         "--offset", str(args.offset)
     ]
-    subprocess.run(cmd, check=True)
+    try:
+        subprocess.run(cmd, check=True)
+    except subprocess.CalledProcessError as e:
+        # Sin endpoint el probe sale no-cero: no journalizar un fwd que no
+        # evaluó nada y decirlo en una línea, no como traceback.
+        sys.exit(f"eval {args.alias} falló (código {e.returncode}): "
+                 f"¿responde el endpoint en el puerto {args.port}?")
     journal("fwd", json.dumps({"eval": args.alias, "port": args.port, "n": args.n}, ensure_ascii=False))
 
 

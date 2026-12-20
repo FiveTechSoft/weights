@@ -1,6 +1,6 @@
 # Configuración MCP para WSP-Lang
 
-Actualizado 2026-12-20 (lateral MCP: uso real por stdio + mejoras verificadas).
+Actualizado 2026-12-20 (lateral MCP, dos vueltas: uso real por stdio + mejoras verificadas).
 Antes este documento prometía 5 herramientas de las que 2 no existían
 (`validate_syntax`, `get_manifest`) y describía un parser MVP ya superado.
 
@@ -8,7 +8,7 @@ Antes este documento prometía 5 herramientas de las que 2 no existían
 
 - **Activo: `wsplang`** — `engine/wsplang_mcp_server.py`, config en
   `opencode.json` (`./.venv/bin/python3 engine/wsplang_mcp_server.py`, stdio).
-  23 herramientas. Tests: `tests/test_wsplang_mcp_server.py`.
+  25 herramientas. Tests: `tests/test_wsplang_mcp_server.py`.
 - **Desactivado: `wsp-challenge`** — `engine/wsp_mcp_server.py` (run_challenge,
   peek/poke_weight, probes...). No está en `opencode.json`; sus tests son
   `tests/test_mcp_server.py` y su referencia `docs/mcp_server.md` describe
@@ -28,7 +28,7 @@ traceback truncado y un `read` cobrado incluso al fallar). `budget_status`
 lee `journal/journal.jsonl` directamente: consultar ya no consume
 presupuesto (antes `wsp.py budget` se journalizaba a sí mismo como `read`).
 
-## Herramientas (23)
+## Herramientas (25)
 
 Inspección de pesos (vía `wsp.py`, consumen presupuesto `read`):
 `wsp_info`, `wsp_tensors`, `wsp_stats`, `wsp_rows`, `wsp_delta`, `wsp_diff`,
@@ -55,11 +55,18 @@ Programas `.wspl` (vía `engine/wsplang.py`):
   sección acotada, `full=True` el documento entero.
 - `server_info()` — diagnóstico: raíz, directorios, GGUF por defecto, conteos.
 
+Trabajo de ronda (solo lectura, sin presupuesto):
+- `round_status()` — última nota §9.N de la spec 0.7, siguiente sección y
+  último test de ronda en `tests/`, para no adivinar el número siguiente.
+- `validate_plan(text)` — comprueba que un PLAN de ronda declara puerta,
+  controles, base que reproduce y veredicto honesto; dice qué falta.
+
 Edición y evaluación: `apply_edit(gguf, program, out="")`,
 `serve_model(gguf, port, ..., stop=False)`,
-`eval_alias(alias, port=8950, n=10, offset=0)` (consume `fwd` y escribe
-`rig_runs/<alias>.json` aunque el endpoint no responda),
-`compare_runs(run_a, run_b)` (acepta stem, fichero o ruta `rig_runs/x.json`),
+`eval_alias(alias, port=8950, n=10, offset=0)` (consume `fwd` solo si
+evalúa: sin endpoint devuelve `ok: false` y no journaliza),
+`compare_runs(run_a, run_b)` (acepta stem, fichero o ruta `rig_runs/x.json`;
+los rig runs antiguos en dict sin `results` dan error legible, no KeyError),
 `list_rig_runs()`.
 
 ## Uso manual
@@ -69,15 +76,20 @@ python3 engine/wsplang_mcp_server.py   # stdio JSON-RPC; lo lanza opencode
 python -m pytest tests/test_wsplang_mcp_server.py -q
 ```
 
-## Límites conocidos (medidos 2026-12-20, no del MCP)
+## Límites conocidos (medidos 2026-12-20)
 
-- `retos/wsplang/example.wspl` es sintaxis 0.1: `check_program` lo rechaza
-  con 6 «linea ignorada» y `dry_run` igual. El ejemplo de la casa ya no pasa
-  su propio motor 1.0.0.
-- `wsp.py stats` revienta con `IndexError` sobre tensores 1D
-  (`data/loop_control_vector.gguf`, `direction.0`); el MCP lo devuelve como
-  error legible, pero el arreglo es de `wsp.py`.
-- `wsp.py vs` revienta con `KeyError: 0` comparando rig runs antiguos
-  (`b0-orig-code-code` vs `b0-orig-math`); formato viejo, arreglo en `wsp.py`.
-- `wsp.py eval` sale con código 0 aunque el endpoint rechace la conexión:
-  `eval_alias` devuelve `ok: true` con el error dentro de `output`.
+Arreglados en la segunda vuelta del lateral MCP, reproducidos antes por
+stdio y fijados con test:
+
+- `retos/wsplang/example.wspl` era sintaxis 0.1 y `check_program` lo
+  rechazaba con 6 «linea ignorada». Ahora es un ejemplo mínimo 1.0.0:
+  `check_program` y `compile_program` devuelven ok. Ejecutarlo
+  (`--run`/`dry_run`) sigue necesitando el GGUF del modelo.
+- `wsp.py stats` reventaba con `IndexError` sobre tensores 1D
+  (`direction.0`); ahora imprime la forma entera y da las normas.
+- `wsp.py vs` reventaba con `KeyError: 0` comparando rig runs antiguos en
+  dict (`b0-orig-code-code`); ahora error legible de formato no comparable,
+  y el formato actual dict+`results` sí compara.
+- `wsp.py eval` salía con código 0 aunque el endpoint rechazara la
+  conexión; el probe sale no-cero si algún prompt da error y `eval` no
+  journaliza el `fwd` que no evaluó nada.

@@ -211,6 +211,24 @@ class StatsRowsDeltaCase(unittest.TestCase):
         self.assertIn("ev=cols", out)
         self.assertIn("top-norm cols:", out)
 
+    def test_stats_1d_tensor(self):
+        # direction.0 de data/loop_control_vector.gguf es 1D: cmd_stats
+        # asumía shape[1] y reventaba con IndexError (lateral MCP 2026-12-20).
+        path = self.dir / "vec.gguf"
+        w = gguf.GGUFWriter(str(path), arch="qwen35")
+        w.add_block_count(1)
+        w.add_tensor("direction.0", np.array([3.0, 4.0, 0.0, -1.0], dtype=np.float32))
+        w.write_header_to_file()
+        w.write_kv_data_to_file()
+        w.write_tensors_to_file()
+        w.close()
+        for ev in ("rows", "cols"):
+            out = _buf(wsp.cmd_stats, self.st(gguf=str(path), tensor="direction.0",
+                                              ev=ev, k=2))
+            self.assertIn("direction.0 [4]", out)
+            self.assertIn(f"ev={ev}", out)
+            self.assertIn("max=4", out)
+
     def test_stats_bad_ev_exits(self):
         with self.assertRaises(SystemExit):
             _buf(wsp.cmd_stats, self.st(gguf=str(self.path), tensor="blk.0.attn_q.weight",
@@ -352,6 +370,76 @@ class VsCase(unittest.TestCase):
         self.assertIn("runB loop 2/4", out)
         self.assertIn("[0] A=True@5 B=True@4", out)
         self.assertIn("[1] A=False@3 B=True@6", out)
+
+    def test_vs_old_dict_format_is_clean_exit(self):
+        # Rig runs antiguos en dict sin 'results' (b0-orig-code-code):
+        # cmd_vs iteraba las claves y reventaba con KeyError: 0.
+        import json as _json
+        (self.runs / "viejo.json").write_text(_json.dumps(
+            {"alias": "viejo", "individual": [], "passed": 3, "total": 4}))
+        (self.runs / "nuevo.json").write_text(_json.dumps(
+            [{"loop": True, "turns": 5}]))
+        with self.assertRaises(SystemExit) as ctx:
+            _buf(wsp.cmd_vs, self.st(runA="viejo", runB="nuevo"))
+        self.assertIn("no es un rig run de loops comparable", str(ctx.exception))
+
+    def test_vs_dict_with_results_compares(self):
+        # Lo que escribe hoy agent_loop_probe: dict con meta + results.
+        import json as _json
+        (self.runs / "conMeta.json").write_text(_json.dumps(
+            {"meta": {"alias": "conMeta"},
+             "results": [{"loop": True, "turns": 4}, {"loop": False, "turns": 2}]}))
+        (self.runs / "lista.json").write_text(_json.dumps(
+            [{"loop": False, "turns": 3}, {"loop": False, "turns": 1}]))
+        out = _buf(wsp.cmd_vs, self.st(runA="conMeta", runB="lista"))
+        self.assertIn("conMeta loop 1/2", out)
+        self.assertIn("lista loop 0/2", out)
+
+
+class EvalCase(unittest.TestCase):
+    """eval sin endpoint: no-cero y sin journalizar un fwd que no evaluó."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.journal = self.dir / "journal.jsonl"
+        self.old_journal = wsp.PATH_JRNL
+        wsp.PATH_JRNL = self.journal
+        self.addCleanup(self._restore)
+
+    def _restore(self):
+        wsp.PATH_JRNL = self.old_journal
+        self.tmp.cleanup()
+
+    def test_cmd_eval_probe_failure_is_clean_exit_without_journal(self):
+        import subprocess as _sp
+        from unittest import mock
+        args = argparse.Namespace(alias="no-existe", port=1, n=1, offset=0)
+        with mock.patch.object(wsp.subprocess, "run",
+                               side_effect=_sp.CalledProcessError(1, "probe")):
+            with self.assertRaises(SystemExit) as ctx:
+                wsp.cmd_eval(args)
+        self.assertIn("falló", str(ctx.exception))
+        self.assertFalse(self.journal.exists())
+
+    def test_probe_dead_endpoint_exits_nonzero(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "agent_loop_probe", ROOT / "rig" / "agent_loop_probe.py")
+        probe = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(probe)
+        old_out, old_argv = probe.DIR_OUT, sys.argv
+        probe.DIR_OUT = self.dir
+        sys.argv = ["agent_loop_probe.py", "--endpoint",
+                    "http://127.0.0.1:1/v1/chat/completions",
+                    "--alias", "muerto", "--n", "1"]
+        try:
+            with redirect_stdout(io.StringIO()):
+                with self.assertRaises(SystemExit) as ctx:
+                    probe.main()
+        finally:
+            probe.DIR_OUT, sys.argv = old_out, old_argv
+        self.assertIn("eval incompleto", str(ctx.exception))
 
 
 class EditCase(unittest.TestCase):
