@@ -3049,6 +3049,44 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    elija. 12 tests nuevos en
    `tests/test_wsplang_round147_nano_majority_doubt_bit.py`.
 
+   Ronda 148 (2026-12-20): la mezcla se escribe
+   blanda y sin salida se prueba por el lado menos
+   malo (`engine/nano_softened_probe_bit.py`; sobre
+   la 147 sin tocar clases anteriores, sin op nuevo,
+   sin constantes nuevas y sin bytes nuevos; la
+   mayoria se retira, al sentir la contradiccion lo
+   invertido se escribe intercambiando y partiendo
+   por la mitad las cuentas de las cuatro celdas, la
+   duda no se abre y las celdas siguen confirmadas;
+   sin salida y con hambre a la mitad el bonus manda
+   el lado menos malo en vez de callar ciego;
+   softened_probe_bit=False es la 147 tal cual con
+   bytes identicos). Puerta de la 147 entera mas
+   deriva heredero y fresh; 6600 pruebas: base147 y
+   base107 reproducidas cifra a cifra; bayas 96,7 %,
+   herencia entera, nivel 4 108,53, nivel 5 89,67
+   (puerta 90), invertido exacto 90,0 %, bytes
+   3020/3024, la 77 entera. Clase x lado heredero
+   93,3 %, 82,05 comidas; ley cambiante 93,3 %,
+   80,75; dos veces 93,3 %, 80,68; fresh 100 % en
+   los tres. Deriva: heredero 83,3 %, 65,13 comidas,
+   8,63 dolores, signos 43/60; fresh 88,3 % a una
+   semilla, 73,50 comidas, 7,88 dolores;
+   pieza_apagada 20,0 %, sin_clase 25,0 %,
+   clase_revuelta 16,7 %. **Veredicto NEGATIVO bajo
+   la puerta pre-declarada:** no cruzan la
+   supervivencia en deriva, heredero y fresh, ni el
+   nivel 5; la pieza transforma al fresh (deriva de
+   70,0 % a 88,3 %) y sube al heredero en deriva de
+   78,3 % a 83,3 %, pero entrenando cobra en el
+   almacen que viaja y el heredero cae de 98,3 % a
+   93,3 % en los mundos de lado. Siguiente: que la
+   pieza no cobre entrenando, probar solo tras
+   contradiccion sentida en esta vida. 12 tests
+   nuevos en
+   `tests/test_wsplang_round148_nano_softened_probe_bit.py`.
+
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
