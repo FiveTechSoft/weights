@@ -3086,6 +3086,65 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    nuevos en
    `tests/test_wsplang_round148_nano_softened_probe_bit.py`.
 
+   Ronda 149 (2026-12-20): ablandar solo cuando la
+   mezcla se siente en las dos clases, y sin salida
+   callar (`engine/nano_both_kinds_bit.py`; sobre la
+   148 sin tocar clases anteriores, sin op nuevo,
+   sin constantes nuevas y sin bytes nuevos; la
+   prueba relativa se retira y sin salida el bonus
+   calla entero como en la 146; al sentir la
+   contradiccion, si en esta vida solo se ha
+   contradicho una clase lo invertido se escribe
+   entero como en la 145, y si la contradiccion es
+   de la otra clase el cerrojo se arma y desde
+   entonces cada contradiccion escribe blando como
+   en la 148; both_kinds_bit=False es la 148 tal
+   cual con bytes identicos). Humo previo: la prueba
+   no cobra entrenando, cobran las escrituras
+   blandas; las contradicciones entrenando son todas
+   de la clase 1 y en deriva se sienten en las dos.
+   Puerta de la 148 entera; 6600 pruebas: base148 y
+   base107 reproducidas cifra a cifra; entrenando
+   0 escrituras blandas, muertes 0,53 y comidas
+   541,00 frente a 0,80 y 528,73 base148; bayas
+   100 %, herencia entera, nivel 4 108,77, nivel 5
+   90,42, invertido exacto 90,0 %, bytes 3020/3024,
+   la 77 entera, las cifras de la 146. Clase x lado
+   heredero 96,7 %, 84,68 comidas; ley cambiante
+   96,7 %, 83,57; dos veces 96,7 %, 83,45; fresh
+   95,0 % en los tres. Deriva: heredero 75,0 %,
+   61,33 comidas, 8,35 dolores, 1,95 escrituras
+   blandas frente a 5,08 base148, signos 41/60;
+   fresh 70,0 %, 63,45 comidas, 8,95 dolores;
+   pieza_apagada 41,7 %, sin_clase 25,0 %,
+   clase_revuelta 11,7 %. **Veredicto NEGATIVO bajo
+   la puerta pre-declarada:** solo la supervivencia
+   en deriva, heredero y fresh, no cruza; no cobrar
+   entrenando sana la herencia de vuelta a las
+   cifras de la 146, pero el cerrojo se arma tarde
+   en la mezcla y callar pierde lo que la prueba
+   relativa gano (deriva de 83,3 %/88,3 % a
+   75,0 %/70,0 %). Siguiente: un discriminador mas
+   temprano que no cobre entrenando; que la cadena
+   elija. Nota de roadmap prometida: «Breaking the
+   Token Ceiling» (Meta FAIR + University of
+   Washington, post de X de CrazyShyyt 2026-12-19;
+   cifras del post sin verificar: el diccionario de
+   embeddings es ~500M parametros, ~29 % de un
+   modelo de 1B con vocabulario de 100K tokens;
+   tokens contra bytes con los mismos 1.280M en el
+   transformador y destilacion End-Of-Token en una
+   pasada; con mas computo el de bytes supera al de
+   tokens segun extrapolaciones del post). Nos toca
+   porque el bit de clase no vive como direccion
+   limpia en los embeddings (coseno 0,09-0,24 frente
+   a puerta 0,7) y un modelo de bytes no tiene ese
+   diccionario que diseccionar ni que escribir;
+   candidato con puerta sin encolar, como manda el
+   roadmap §20.5: comparar la diseccion en tokens
+   contra bytes del mismo tamano. 12 tests nuevos en
+   `tests/test_wsplang_round149_nano_both_kinds_bit.py`.
+
 
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
