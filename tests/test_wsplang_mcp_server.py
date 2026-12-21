@@ -219,7 +219,9 @@ class TestRoundWork(unittest.TestCase):
                 "Sin commit ni push; excluir data/nanowsp_key.npz. "
                 "Humo previo sin puerta medida; riesgos declarados. "
                 "Suite completa, ruff limpio, nota fechada en spec "
-                "0.7 §9.119 y entrada en WSP-LANG.md.")
+                "0.7 §9.119 y entrada en WSP-LANG.md. "
+                "HEAD remoto verificado al empezar y al cerrar; "
+                "tests nuevos; git diff --check limpio.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
@@ -232,7 +234,8 @@ class TestRoundWork(unittest.TestCase):
                           "base_cifra", "veredicto",
                           "mcp", "sin_push", "exclusion", "humo",
                           "riesgos", "suite", "ruff", "nota_spec",
-                          "nota_wsp"})
+                          "nota_wsp", "head_remoto", "tests_nuevos",
+                          "diff_check"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
@@ -256,6 +259,15 @@ class TestRoundWork(unittest.TestCase):
                          {"controles_sin_clase",
                           "controles_clase_revuelta",
                           "controles_pieza_apagada", "base_cifra"})
+        # Ronda 158: HEAD remoto, tests nuevos y diff --check
+        # también se exigen; sin ellos el plan no es válido.
+        no_close = server.validate_plan(plan.replace(
+            " HEAD remoto verificado al empezar y al cerrar; "
+            "tests nuevos; git diff --check limpio.", ""))
+        self.assertFalse(no_close["valid"])
+        self.assertEqual({m["check"] for m in no_close["missing"]},
+                         {"head_remoto", "tests_nuevos",
+                          "diff_check"})
 
 
 class TestRunContract(unittest.TestCase):

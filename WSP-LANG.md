@@ -3489,6 +3489,50 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    reproduccion cifra a cifra por separado, con
    test.
 
+   Ronda 158 (2026-12-21): con hambre, la regla
+   habla mas alto (`engine/nano_hunger_root_bit.py`;
+   sobre la 157 sin tocar clases anteriores, sin op
+   nuevo y sin bytes nuevos; el bonus de clase se
+   divide por la raiz de (1-hambre) con suelo 0,05,
+   duplicandose con hambre 0,75 frente a saciado;
+   hunger_root_bit=False es la 157 tal cual con
+   bytes identicos). Tres humos previos: partir
+   cuentas al doler es catastrofe, memoria de dolor
+   y refractario de escritura cobran, bonus
+   relativo cobra al heredero, y la raiz en
+   evaluacion da larga heredero 90 % y 11,10
+   dolores, fresh 90 % y 11,45, vieja 95 %;
+   candidato entero 85 %, 11,05, nivel 5 89,40 en
+   el humo, declarado como elegido en el humo.
+   Puerta de la 157 entera con deriva larga
+   heredero y fresh ≥90 %/≥60 comidas/≤10 dolores,
+   vieja heredero ≥90 % y nivel 5 ≥90; 7080
+   pruebas: base157 y base107 reproducidas cifra a
+   cifra; entrenando 0 muertes, 678,25 comidas,
+   13,58 dolores; bayas 100 %, herencia entera,
+   nivel 4 108,67, nivel 5 89,95, invertido entero
+   100 %, bytes 3014/3024, la 77 entera. Clase ×
+   lado, cambiante y dos veces heredero 95,0 %,
+   fresh 98,3 %. Deriva vieja heredero 85,0 %,
+   76,00 comidas, 8,77 dolores; fresh 90,0 %.
+   Deriva larga heredero 85,0 %, 72,55 comidas,
+   11,63 dolores; fresh 81,7 %, 74,68, 11,45;
+   pieza_apagada 25,0 %, sin_clase 25,0 %,
+   clase_revuelta 8,3 %. **Veredicto NEGATIVO
+   bajo la puerta pre-declarada:** no cruzan la
+   deriva larga heredero y fresh, la vieja del
+   heredero ni el nivel 5; todo lo demas si. La
+   raiz sube la supervivencia larga del heredero
+   de 83,3 % a 85,0 % sin cobrar dolores, pero
+   cobra donde la ley es firme y fresh no se
+   mueve. Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga; que la
+   cadena elija. 7 tests nuevos en
+   `tests/test_wsplang_round158_nano_hunger_root_bit.py`.
+   MCP ejercitado y mejorado en la ronda:
+   validate_plan exige HEAD remoto, tests nuevos y
+   git diff --check, con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
