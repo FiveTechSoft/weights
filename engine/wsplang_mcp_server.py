@@ -883,6 +883,14 @@ _PLAN_CHECKS = (
      "brazo fresh junto al heredero en la puerta"),
     ("bytes", ("4096",),
      "presupuesto de bytes entrenados ≤ 4096"),
+    ("nivel_5", ("nivel 5",),
+     "nivel 5 ≥ 90 comidas en la puerta"),
+    ("deriva_larga", ("deriva larga", "350-650", "350–650"),
+     "deriva larga 350-650 heredero y fresh en la puerta"),
+    ("invertido", ("invertido",),
+     "mundo invertido cruza entero"),
+    ("puerta_77", ("puerta de la 77", "puerta 77"),
+     "puerta de la 77 entera como no-regresión"),
 )
 
 
@@ -894,7 +902,8 @@ def validate_plan(text: str) -> dict:
     previo, riesgos, suite completa, ruff limpio, nota fechada en
     spec 0.7, entrada en WSP-LANG.md, HEAD remoto verificado al
     empezar y al cerrar, tests nuevos, git diff --check limpio,
-    brazo fresh y presupuesto de bytes 4096
+    brazo fresh, presupuesto de bytes 4096, nivel 5,
+    deriva larga, invertido y puerta de la 77
     (cada una por separado: decir «spec» o «ruff» a secas ya no
     basta para darlas por declaradas, ni «controles» o «base» a
     secas: los tres controles sin_clase/clase_revuelta/
@@ -902,7 +911,10 @@ def validate_plan(text: str) -> dict:
     a uno, ronda 157; HEAD remoto, tests nuevos y diff --check
     se exigen desde la ronda 158, que el plan los declaraba y
     validate_plan no los comprobaba; fresh y bytes 4096 desde
-    la ronda 159, por la misma razón).
+    la ronda 159, por la misma razón; nivel 5, deriva larga,
+    invertido y puerta de la 77 desde la ronda 160, que la
+    puerta los declara siempre y validate_plan no los
+    comprobaba).
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto."""
     if not text.strip():

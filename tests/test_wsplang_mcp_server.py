@@ -222,7 +222,9 @@ class TestRoundWork(unittest.TestCase):
                 "0.7 §9.119 y entrada en WSP-LANG.md. "
                 "HEAD remoto verificado al empezar y al cerrar; "
                 "tests nuevos; git diff --check limpio. "
-                "Heredero y fresh; bytes entrenados ≤ 4096.")
+                "Heredero y fresh; bytes entrenados ≤ 4096. "
+                "Nivel 5 ≥ 90; deriva larga 350-650; invertido "
+                "entero; puerta de la 77 entera.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
@@ -236,7 +238,8 @@ class TestRoundWork(unittest.TestCase):
                           "mcp", "sin_push", "exclusion", "humo",
                           "riesgos", "suite", "ruff", "nota_spec",
                           "nota_wsp", "head_remoto", "tests_nuevos",
-                          "diff_check", "fresh", "bytes"})
+                          "diff_check", "fresh", "bytes", "nivel_5",
+                          "deriva_larga", "invertido", "puerta_77"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
@@ -277,6 +280,16 @@ class TestRoundWork(unittest.TestCase):
         self.assertFalse(no_fresh["valid"])
         self.assertEqual({m["check"] for m in no_fresh["missing"]},
                          {"fresh", "bytes"})
+        # Ronda 160: nivel 5, deriva larga, invertido y la
+        # puerta de la 77 tambien se exigen; sin ellos el plan
+        # no es valido aunque declare todo lo demas.
+        no_gate = server.validate_plan(plan.replace(
+            " Nivel 5 ≥ 90; deriva larga 350-650; invertido "
+            "entero; puerta de la 77 entera.", ""))
+        self.assertFalse(no_gate["valid"])
+        self.assertEqual({m["check"] for m in no_gate["missing"]},
+                         {"nivel_5", "deriva_larga", "invertido",
+                          "puerta_77"})
 
 
 class TestRunContract(unittest.TestCase):
