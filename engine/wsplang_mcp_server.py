@@ -13,11 +13,15 @@ cabeza de wsp_tensors/wsp_diff, o traceback truncado en ``error``). En fallo,
 Las rutas de entrada se comprueban ANTES de lanzar el subproceso: un fichero
 ausente ya no consume presupuesto del journal ni devuelve un traceback.
 """
+import hashlib
 import json
+import mmap
 import re
+import struct
 import subprocess
 import sys
 import tempfile
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
@@ -125,6 +129,29 @@ def _gguf_target(gguf):
     return str(DEFAULT_GGUF), None
 
 
+def _not_gguf(path):
+    """Error limpio si path no es GGUF (magic), antes de lanzar wsp.py.
+
+    Medido 2026-12-21 (lateral MCP modelos): wsp_info sobre el
+    Qwen2.5-0.5B en safetensors devolvía traceback de wsp.py
+    ("GGUF magic invalid"). Los modelos reales de esta máquina son
+    safetensors; para esos están model_summary/model_diff."""
+    if not path:
+        return None
+    p = _resolve(path)
+    try:
+        with p.open("rb") as f:
+            magic = f.read(4)
+    except OSError:
+        return None  # _missing ya da el error de ausencia
+    if magic != b"GGUF":
+        return {"ok": False,
+                "error": f"no es un GGUF (magic {magic!r}): {path}",
+                "hint": "para safetensors usa model_summary(path) o "
+                        "model_diff(a, b); wsp_* solo lee GGUF"}
+    return None
+
+
 def _confined(name, dirs, suffix):
     """Busca name+suffix solo dentro de dirs; sin path traversal fuera de ellos."""
     stem = Path(name).name
@@ -146,7 +173,7 @@ def _confined(name, dirs, suffix):
 def wsp_info(gguf: str = "") -> dict:
     """Metadatos del modelo GGUF: arquitectura, nº de tensores, tipos de cuantización."""
     target, err = _gguf_target(gguf)
-    return err or _run(WSP, "info", target)
+    return err or _not_gguf(target) or _run(WSP, "info", target)
 
 
 @mcp.tool()
@@ -154,14 +181,14 @@ def wsp_tensors(gguf: str = "", pattern: str = "*") -> dict:
     """Lista tensores del GGUF que casan con el patrón glob (default '*').
     Devuelve nombre, shape, tipo y tamaño por tensor."""
     target, err = _gguf_target(gguf)
-    return err or _run(WSP, "tensors", target, pattern)
+    return err or _not_gguf(target) or _run(WSP, "tensors", target, pattern)
 
 
 @mcp.tool()
 def wsp_stats(gguf: str, tensor: str, ev: str = "rows", k: int = 8, base: str = "") -> dict:
     """Estadísticas de un tensor: normas por filas/columnas con cuantiles p50/p90/p95/p99
     y top-k por norma. ev='rows'|'cols'. Si base se da, compara contra ese modelo."""
-    err = _missing(("gguf", gguf), ("base", base))
+    err = _missing(("gguf", gguf), ("base", base)) or _not_gguf(gguf) or _not_gguf(base)
     if err:
         return err
     args = [WSP, "stats", gguf, tensor, ev, "-k", str(k)]
@@ -173,7 +200,7 @@ def wsp_stats(gguf: str, tensor: str, ev: str = "rows", k: int = 8, base: str = 
 @mcp.tool()
 def wsp_rows(gguf: str, tensor: str, rng: str, n: int = 8, full: bool = False) -> dict:
     """Inspecciona filas concretas de un tensor. rng es 'i0' o 'i0:i1'."""
-    err = _missing(("gguf", gguf))
+    err = _missing(("gguf", gguf)) or _not_gguf(gguf)
     if err:
         return err
     args = [WSP, "rows", gguf, tensor, rng, "-n", str(n)]
@@ -186,22 +213,295 @@ def wsp_rows(gguf: str, tensor: str, rng: str, n: int = 8, full: bool = False) -
 def wsp_delta(base: str, dist: str, tensor: str, k: int = 10, d: str = "rows") -> dict:
     """Delta relativo entre dos modelos sobre un tensor: cuantiles de drift y top-k filas
     más alteradas. Es la herramienta de localización de E1-E5."""
-    err = _missing(("base", base), ("dist", dist))
+    err = _missing(("base", base), ("dist", dist)) or _not_gguf(base) or _not_gguf(dist)
     return err or _run(WSP, "delta", base, dist, tensor, "-k", str(k), "-d", d)
 
 
 @mcp.tool()
 def wsp_diff(a: str, b: str, tensor: str = "*", frac: float = 0.005) -> dict:
     """Compara dos GGUF y cuenta pesos modificados por tensor (umbral relativo frac)."""
-    err = _missing(("a", a), ("b", b))
+    err = _missing(("a", a), ("b", b)) or _not_gguf(a) or _not_gguf(b)
     return err or _run(WSP, "diff", a, b, tensor, "-frac", str(frac))
 
 
 @mcp.tool()
 def wsp_sha(gguf: str) -> dict:
     """SHA-256 completo de un GGUF: huella de identidad para require_sha en ediciones."""
-    err = _missing(("gguf", gguf))
+    err = _missing(("gguf", gguf)) or _not_gguf(gguf)
     return err or _run(WSP, "sha", gguf)
+
+
+# ---------------- revisión de modelos (safetensors y GGUF) ----------------
+# Lateral MCP modelos 2026-12-21: los modelos reales de esta máquina
+# (Qwen2.5-0.5B y su copia perturbada, nanowsp3) son safetensors y las
+# herramientas wsp_* solo leen GGUF: no había forma de revisarlos por el
+# MCP. Estas dos herramientas leen en el propio servidor, sin subproceso
+# y sin consumir presupuesto del journal, y devuelven patrones medidos
+# (normas por capa y componente, tensores idénticos, normas uniformes),
+# no solo la lista de tensores.
+
+_ST_DTYPES = {  # dtype safetensors -> (numpy dtype, conversión a float32)
+    "BF16": ("<u2", lambda a: (a.astype("<u4") << 16).view("<f4")),
+    "F16": ("<f2", lambda a: a.astype("float32")),
+    "F32": ("<f4", lambda a: a.astype("float32")),
+    "F64": ("<f8", lambda a: a.astype("float32")),
+}
+
+
+def _safetensors_index(path):
+    """(ficheros, {nombre: (fichero, dtype, shape, ini, fin)}) de un
+    .safetensors, un directorio con model.safetensors, o un índice
+    model.safetensors.index.json con shards. None si no es safetensors."""
+    p = _resolve(path)
+    if p.is_dir():
+        idx = p / "model.safetensors.index.json"
+        single = p / "model.safetensors"
+        if idx.exists():
+            p = idx
+        elif single.exists():
+            p = single
+        else:
+            return None
+    if p.name.endswith(".index.json"):
+        try:
+            weight_map = json.loads(p.read_text(encoding="utf-8"))["weight_map"]
+        except Exception:
+            return None
+        files = sorted({p.parent / f for f in weight_map.values()})
+        tensors = {}
+        for f in files:
+            sub = _safetensors_index(str(f))
+            if sub:
+                tensors.update(sub[1])
+        return files, tensors
+    if p.suffix != ".safetensors" or not p.exists():
+        return None
+    with p.open("rb") as fh:
+        head = fh.read(8)
+        if len(head) < 8:
+            return None
+        (hlen,) = struct.unpack("<Q", head)
+        try:
+            header = json.loads(fh.read(hlen))
+        except Exception:
+            return None
+    base = 8 + hlen
+    tensors = {}
+    for name, meta in header.items():
+        if name == "__metadata__":
+            continue
+        ini, fin = meta["data_offsets"]
+        tensors[name] = (p, meta["dtype"], list(meta["shape"]),
+                         base + ini, base + fin)
+    return [p], tensors
+
+
+def _tensor_floats(entry, np, chunk=1 << 22):
+    """Genera trozos float32 de un tensor safetensors vía mmap."""
+    fpath, dtype, _shape, ini, fin = entry
+    np_dtype, conv = _ST_DTYPES[dtype]
+    itemsize = np.dtype(np_dtype).itemsize
+    with fpath.open("rb") as fh:
+        mm = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
+        try:
+            pos = ini
+            while pos < fin:
+                step = min(chunk * itemsize, fin - pos)
+                step -= step % itemsize
+                yield conv(np.frombuffer(mm[pos:pos + step], dtype=np_dtype))
+                pos += step
+        finally:
+            mm.close()
+
+
+def _tensor_stats(entry, np):
+    """norma, media, std, maxabs y hash de bytes de un tensor."""
+    n = 0
+    total = sq = 0.0
+    maxabs = 0.0
+    digest = hashlib.sha1()
+    fpath, _dt, _sh, ini, fin = entry
+    with fpath.open("rb") as fh:
+        fh.seek(ini)
+        left = fin - ini
+        while left > 0:
+            block = fh.read(min(1 << 20, left))
+            if not block:
+                break
+            digest.update(block)
+            left -= len(block)
+    for x in _tensor_floats(entry, np):
+        xf = x.astype("float64")
+        n += x.size
+        total += float(xf.sum())
+        sq += float((xf * xf).sum())
+        if x.size:
+            maxabs = max(maxabs, float(np.abs(x).max()))
+    mean = total / n if n else 0.0
+    var = sq / n - mean * mean if n else 0.0
+    return {"n": n, "norm": round(sq ** 0.5, 4), "mean": mean,
+            "std": var ** 0.5 if var > 0 else 0.0,
+            "maxabs": round(maxabs, 4), "sha1": digest.hexdigest()[:12]}
+
+
+def _model_tensors(path):
+    """Índice safetensors o error legible. GGUF se resume aparte."""
+    err = _missing(("path", path))
+    if err:
+        return None, err
+    index = _safetensors_index(path)
+    if index is None:
+        return None, {"ok": False,
+                      "error": f"no es safetensors ni directorio con "
+                               f"model.safetensors: {path}",
+                      "hint": "para GGUF usa wsp_info/wsp_tensors; "
+                              "model_summary también acepta .gguf"}
+    return index, None
+
+
+@mcp.tool()
+def model_summary(path: str) -> dict:
+    """Revisa un modelo safetensors (fichero, directorio HF o índice con
+    shards) o GGUF: tensores, parámetros, dtypes, config si hay, normas
+    por capa y componente, y patrones medidos (tensores idénticos byte a
+    byte, grupos con la misma norma, crecimiento de norma con la capa,
+    mayores maxabs). Solo lee, en el servidor: no consume presupuesto.
+    Es la herramienta para revisar los modelos que wsp_* no puede leer."""
+    p = _resolve(path)
+    if p.suffix == ".gguf" or (p.is_file() and _not_gguf(path) is None
+                               and p.suffix not in (".safetensors", ".json")):
+        err = _missing(("path", path)) or _not_gguf(path)
+        if err:
+            return err
+        info = _run(WSP, "info", path)
+        tensors = _run(WSP, "tensors", path, "*")
+        return {"ok": bool(info.get("ok")), "format": "gguf", "path": path,
+                "info": info.get("output", info.get("error", "")),
+                "tensors_output": tensors.get("output", "")[:4000]}
+    index, err = _model_tensors(path)
+    if err:
+        return err
+    try:
+        import numpy as np
+    except ImportError:
+        return {"ok": False, "error": "numpy no disponible en el python del servidor"}
+    files, tensors = index
+    stats = {}
+    for name, entry in tensors.items():
+        if entry[1] not in _ST_DTYPES:
+            continue
+        stats[name] = {**_tensor_stats(entry, np),
+                       "dtype": entry[1], "shape": entry[2]}
+    total = sum(s["n"] for s in stats.values())
+    components = {}
+    layer_norms = defaultdict(dict)
+    for name, s in stats.items():
+        m = re.match(r"(?:model\.)?layers\.(\d+)\.(.+)", name)
+        comp = m.group(2) if m else name
+        c = components.setdefault(comp, {"params": 0, "energy": 0.0, "tensors": 0})
+        c["params"] += s["n"]
+        c["energy"] += s["norm"] ** 2
+        c["tensors"] += 1
+        if m:
+            layer_norms[comp][int(m.group(1))] = s["norm"]
+    for c in components.values():
+        c["params_share"] = round(c["params"] / total, 4) if total else 0.0
+        c["energy"] = round(c["energy"], 1)
+    patterns = []
+    by_hash = defaultdict(list)
+    for name, s in stats.items():
+        by_hash[s["sha1"]].append(name)
+    identical = [sorted(v) for v in by_hash.values() if len(v) > 1]
+    if identical:
+        patterns.append(f"{sum(len(g) for g in identical)} tensores idénticos "
+                        f"byte a byte en {len(identical)} grupo(s)")
+    norm_groups = Counter(round(s["norm"], 3) for s in stats.values())
+    uniform = [(n, c) for n, c in norm_groups.most_common() if c >= 3 and n > 0]
+    if uniform:
+        patterns.append("normas uniformes: " + ", ".join(
+            f"{c} tensores con norma {n}" for n, c in uniform[:3]))
+    for comp, per_layer in sorted(layer_norms.items()):
+        if len(per_layer) >= 4:
+            first, last = per_layer[min(per_layer)], per_layer[max(per_layer)]
+            if first > 0 and (last / first >= 2 or last / first <= 0.5):
+                patterns.append(f"{comp}: norma capa {min(per_layer)}={first} -> "
+                                f"capa {max(per_layer)}={last} "
+                                f"(x{last / first:.2f} con la profundidad)")
+    config = {}
+    cfg_path = p / "config.json" if p.is_dir() else p.parent / "config.json"
+    if cfg_path.exists():
+        try:
+            raw = json.loads(cfg_path.read_text(encoding="utf-8"))
+            config = {k: raw[k] for k in
+                      ("architectures", "model_type", "hidden_size",
+                       "num_hidden_layers", "num_attention_heads",
+                       "num_key_value_heads", "intermediate_size",
+                       "vocab_size", "tie_word_embeddings")
+                      if k in raw}
+        except Exception:
+            config = {}
+    return {"ok": True, "format": "safetensors", "path": path,
+            "files": [str(f) for f in files],
+            "tensors_total": len(stats), "params_total": total,
+            "dtypes": dict(Counter(s["dtype"] for s in stats.values())),
+            "config": config,
+            "components": dict(sorted(components.items(),
+                                      key=lambda kv: -kv[1]["params"])),
+            "layer_norms": {comp: [per_layer[i] for i in sorted(per_layer)]
+                            for comp, per_layer in sorted(layer_norms.items())},
+            "top_maxabs": [{"tensor": name, "maxabs": s["maxabs"],
+                            "norm": s["norm"]}
+                           for name, s in sorted(stats.items(),
+                                                 key=lambda kv: -kv[1]["maxabs"])[:10]],
+            "identical_tensors": identical[:10],
+            "patterns": patterns}
+
+
+@mcp.tool()
+def model_diff(a: str, b: str) -> dict:
+    """Compara dos modelos safetensors tensor a tensor: cuáles cambian,
+    cuántas entradas, norma relativa del delta y maxabs. Localiza una
+    edición o perturbación sin cargar el modelo entero. Solo lee; no
+    consume presupuesto. Para GGUF está wsp_diff."""
+    idx_a, err = _model_tensors(a)
+    if err:
+        return err
+    idx_b, err = _model_tensors(b)
+    if err:
+        return err
+    try:
+        import numpy as np
+    except ImportError:
+        return {"ok": False, "error": "numpy no disponible en el python del servidor"}
+    tensors_a, tensors_b = idx_a[1], idx_b[1]
+    changed = []
+    for name in sorted(set(tensors_a) & set(tensors_b)):
+        ea, eb = tensors_a[name], tensors_b[name]
+        if ea[1] not in _ST_DTYPES or eb[1] not in _ST_DTYPES:
+            continue
+        n = changed_n = 0
+        delta_sq = base_sq = 0.0
+        maxabs = 0.0
+        for xa, xb in zip(_tensor_floats(ea, np), _tensor_floats(eb, np)):
+            m = min(xa.size, xb.size)
+            d = xb[:m].astype("float64") - xa[:m].astype("float64")
+            n += m
+            changed_n += int((d != 0).sum())
+            delta_sq += float((d * d).sum())
+            base_sq += float((xa[:m].astype("float64") ** 2).sum())
+            if m:
+                maxabs = max(maxabs, float(np.abs(d).max()))
+        if changed_n:
+            changed.append({"tensor": name, "changed": changed_n, "n": n,
+                            "rel_norm": round((delta_sq / base_sq) ** 0.5, 6)
+                            if base_sq else None,
+                            "maxabs": round(maxabs, 6)})
+    return {"ok": True, "a": a, "b": b,
+            "tensors_compared": len(set(tensors_a) & set(tensors_b)),
+            "only_in_a": sorted(set(tensors_a) - set(tensors_b))[:20],
+            "only_in_b": sorted(set(tensors_b) - set(tensors_a))[:20],
+            "changed_total": len(changed),
+            "changed": sorted(changed, key=lambda c: -(c["rel_norm"] or 0))[:50]}
 
 
 # ---------------- presupuesto ----------------

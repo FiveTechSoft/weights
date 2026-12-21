@@ -8,7 +8,9 @@ rechazan antes de lanzar wsp.py, y budget_status lee sin journalizar.
 """
 import asyncio
 import json
+import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -31,9 +33,10 @@ class TestToolRegistry(unittest.TestCase):
                          "get_spec", "server_info", "budget_status",
                          "wsp_info", "wsp_tensors", "wsp_sha", "compare_runs",
                          "list_rig_runs", "apply_edit", "serve_model", "eval_alias",
-                         "round_status", "validate_plan"):
+                         "round_status", "validate_plan",
+                         "model_summary", "model_diff"):
             self.assertIn(expected, names)
-        self.assertEqual(len(names), 25)
+        self.assertEqual(len(names), 27)
 
 
 class TestPreflightNoBudget(unittest.TestCase):
@@ -213,6 +216,91 @@ class TestRunContract(unittest.TestCase):
         self.assertTrue(res["ok"])
         self.assertGreaterEqual(res["manifests_total"], 26)
         self.assertIn("default_gguf_exists", res)
+
+
+def _write_safetensors(path, tensors):
+    """tensors: {nombre: (shape, [floats])} en F32, formato real."""
+    header = {}
+    blob = b""
+    for name, (shape, values) in tensors.items():
+        raw = struct.pack(f"<{len(values)}f", *values)
+        header[name] = {"dtype": "F32", "shape": shape,
+                        "data_offsets": [len(blob), len(blob) + len(raw)]}
+        blob += raw
+    head = json.dumps(header).encode()
+    Path(path).write_bytes(struct.pack("<Q", len(head)) + head + blob)
+
+
+class TestModelReview(unittest.TestCase):
+    """Lateral MCP modelos 2026-12-21: los modelos reales son
+    safetensors y wsp_* solo leía GGUF (traceback incluido)."""
+
+    def _model(self, tmp, scale=1.0):
+        tensors = {"model.embed_tokens.weight": ([4, 2], [0.5] * 8)}
+        for i in range(4):
+            tensors[f"model.layers.{i}.input_layernorm.weight"] = (
+                [2], [scale * (i + 1), 0.0])
+            tensors[f"model.layers.{i}.mlp.down_proj.weight"] = (
+                [2, 2], [0.25, 0.0, 0.0, 0.0])
+        path = Path(tmp) / "model.safetensors"
+        _write_safetensors(path, tensors)
+        (Path(tmp) / "config.json").write_text(json.dumps(
+            {"model_type": "qwen2", "hidden_size": 2,
+             "num_hidden_layers": 4}), encoding="utf-8")
+        return str(path)
+
+    def test_summary_patterns_and_no_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._model(tmp)
+            before = _journal_lines()
+            res = server.model_summary(tmp)  # directorio HF
+            self.assertTrue(res["ok"], res)
+            self.assertEqual(res["format"], "safetensors")
+            self.assertEqual(res["tensors_total"], 9)
+            self.assertEqual(res["params_total"], 8 + 4 * 2 + 4 * 4)
+            self.assertEqual(res["config"]["num_hidden_layers"], 4)
+            self.assertEqual(res["layer_norms"]["input_layernorm.weight"],
+                             [1.0, 2.0, 3.0, 4.0])
+            joined = " | ".join(res["patterns"])
+            self.assertIn("idénticos", joined)       # down_proj repetido
+            self.assertIn("normas uniformes", joined)
+            self.assertIn("x4.00 con la profundidad", joined)
+            self.assertEqual(_journal_lines(), before)
+
+    def test_diff_localizes_one_tensor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a = self._model(tmp)
+            other = Path(tmp) / "b.safetensors"
+            tensors = {"model.embed_tokens.weight": ([4, 2], [0.5] * 8)}
+            for i in range(4):
+                tensors[f"model.layers.{i}.input_layernorm.weight"] = (
+                    [2], [float(i + 1), 0.0])
+                tensors[f"model.layers.{i}.mlp.down_proj.weight"] = (
+                    [2, 2], [0.25, 0.0, 0.0, 0.0])
+            tensors["model.layers.2.mlp.down_proj.weight"] = (
+                [2, 2], [0.5, 0.0, 0.0, 0.0])
+            _write_safetensors(other, tensors)
+            res = server.model_diff(a, str(other))
+            self.assertTrue(res["ok"], res)
+            self.assertEqual(res["changed_total"], 1)
+            self.assertEqual(res["changed"][0]["tensor"],
+                             "model.layers.2.mlp.down_proj.weight")
+            self.assertEqual(res["changed"][0]["changed"], 1)
+            self.assertAlmostEqual(res["changed"][0]["rel_norm"], 1.0)
+
+    def test_wsp_tools_reject_safetensors_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self._model(tmp)
+            before = _journal_lines()
+            for res in (server.wsp_info(path), server.wsp_tensors(path),
+                        server.wsp_sha(path),
+                        server.wsp_diff(path, path)):
+                self.assertFalse(res["ok"])
+                self.assertIn("model_summary", res["hint"])
+                self.assertNotIn("Traceback", json.dumps(res))
+            self.assertEqual(_journal_lines(), before)
+            self.assertFalse(server.model_summary("no/existe")["ok"])
+            self.assertFalse(server.model_diff(path, "no/existe")["ok"])
 
 
 if __name__ == "__main__":

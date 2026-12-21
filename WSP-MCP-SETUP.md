@@ -1,6 +1,6 @@
 # Configuración MCP para WSP-Lang
 
-Actualizado 2026-12-20 (lateral MCP, dos vueltas: uso real por stdio + mejoras verificadas).
+Actualizado 2026-12-21 (lateral MCP modelos: revisión de modelos reales por stdio; antes, 2026-12-20, dos vueltas de uso real + mejoras verificadas).
 Antes este documento prometía 5 herramientas de las que 2 no existían
 (`validate_syntax`, `get_manifest`) y describía un parser MVP ya superado.
 
@@ -8,7 +8,7 @@ Antes este documento prometía 5 herramientas de las que 2 no existían
 
 - **Activo: `wsplang`** — `engine/wsplang_mcp_server.py`, config en
   `opencode.json` (`./.venv/bin/python3 engine/wsplang_mcp_server.py`, stdio).
-  25 herramientas. Tests: `tests/test_wsplang_mcp_server.py`.
+  27 herramientas. Tests: `tests/test_wsplang_mcp_server.py`.
 - **Desactivado: `wsp-challenge`** — `engine/wsp_mcp_server.py` (run_challenge,
   peek/poke_weight, probes...). No está en `opencode.json`; sus tests son
   `tests/test_mcp_server.py` y su referencia `docs/mcp_server.md` describe
@@ -28,13 +28,28 @@ traceback truncado y un `read` cobrado incluso al fallar). `budget_status`
 lee `journal/journal.jsonl` directamente: consultar ya no consume
 presupuesto (antes `wsp.py budget` se journalizaba a sí mismo como `read`).
 
-## Herramientas (25)
+## Herramientas (27)
 
 Inspección de pesos (vía `wsp.py`, consumen presupuesto `read`):
 `wsp_info`, `wsp_tensors`, `wsp_stats`, `wsp_rows`, `wsp_delta`, `wsp_diff`,
 `wsp_sha`. Sin `gguf`, usan
 `hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf`; si no está en la
 máquina, error claro pidiendo `gguf=` explícito.
+
+Revisión de modelos (en el servidor, sin presupuesto):
+- `model_summary(path)` — safetensors (fichero, directorio HF o índice
+  con shards) o GGUF: tensores, parámetros, dtypes, config, normas por
+  capa y componente, y patrones medidos (tensores idénticos byte a byte,
+  normas uniformes, crecimiento de norma con la profundidad, top maxabs).
+- `model_diff(a, b)` — dos safetensors tensor a tensor: cuáles cambian,
+  entradas cambiadas, norma relativa del delta y maxabs.
+
+  Nacieron el 2026-12-21 porque los modelos reales de la máquina
+  (Qwen2.5-0.5B, su copia perturbada, nanowsp3) son safetensors y las
+  herramientas `wsp_*` solo leen GGUF: `wsp_info` sobre safetensors
+  devolvía el traceback de `wsp.py`. Ahora `wsp_*` comprueba el magic
+  GGUF antes de lanzar el subproceso y devuelve error limpio con la
+  pista hacia `model_summary`, sin consumir presupuesto.
 
 Presupuesto: `budget_status` (gratis, ver arriba).
 
