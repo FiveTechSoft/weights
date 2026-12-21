@@ -855,6 +855,14 @@ _PLAN_CHECKS = (
      "sin commit ni push por el agente de ronda"),
     ("exclusion", ("nanowsp_key",),
      "excluir data/nanowsp_key.npz del push"),
+    ("humo", ("humo", "smoke"),
+     "humo previo declarado, sin puerta medida"),
+    ("riesgos", ("riesgo",),
+     "riesgos declarados antes de medir"),
+    ("suite", ("suite", "ruff"),
+     "suite completa y ruff limpio"),
+    ("nota", ("9.", "wsp-lang.md", "spec"),
+     "nota fechada en spec 0.7 y entrada en WSP-LANG.md"),
 )
 
 
@@ -862,7 +870,9 @@ _PLAN_CHECKS = (
 def validate_plan(text: str) -> dict:
     """Comprueba que un PLAN de ronda declara lo que la cadena exige antes
     de medir: puerta, controles, base que reproduce, veredicto honesto,
-    uso del MCP, sin commit ni push y exclusión de nanowsp_key.
+    uso del MCP, sin commit ni push, exclusión de nanowsp_key, humo
+    previo, riesgos, suite con ruff y nota fechada con entrada en
+    WSP-LANG.md.
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto."""
     if not text.strip():

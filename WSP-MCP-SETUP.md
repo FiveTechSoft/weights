@@ -86,7 +86,9 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   adivinar el número siguiente ni dejar una ronda a medias.
 - `validate_plan(text)` — comprueba que un PLAN de ronda declara puerta,
   controles, base que reproduce, veredicto honesto, uso del MCP,
-  sin commit ni push y exclusión de `nanowsp_key`; dice qué falta.
+  sin commit ni push, exclusión de `nanowsp_key`, humo previo,
+  riesgos, suite con ruff y nota fechada con entrada en
+  `WSP-LANG.md`; dice qué falta.
 
 Edición y evaluación: `apply_edit(gguf, program, out="")`,
 `serve_model(gguf, port, ..., stop=False)`,

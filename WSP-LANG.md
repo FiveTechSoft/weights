@@ -3354,6 +3354,49 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    pistas de get_spec nombran la ultima nota
    existente, no una fija, con test.
 
+   Ronda 155 (2026-12-21): sin salida cuatro
+   latidos, probar el doble de fuerte
+   (`engine/nano_early_doubled_probe_bit.py`; sobre
+   la 154 sin tocar clases anteriores, sin op nuevo
+   y sin bytes nuevos; si la racha sin salida llega
+   a 4, el bonus de clase se duplica, y a racha 12
+   es el cuadruple porque el duplicado de la 154 ya
+   va dentro; early_doubled_probe_bit=False es la
+   154 tal cual con bytes identicos). Fresh apenas
+   sentia la mezcla larga (prueba 2,98 latidos
+   frente a 20,87 del heredero); humo previo de
+   cuatro humos: casi nada que toque cuentas mueve
+   a fresh, el peso del bonus si, y duplicar desde
+   racha 4 entero da larga heredero 90 % y fresh
+   90 % con dolores 10,75/11,50 en el humo,
+   declarado como elegido en el humo. Puerta de la
+   154 entera con deriva larga heredero y fresh
+   ≥90 %/≥60 comidas/≤10 dolores y nivel 5 ≥90;
+   7080 pruebas: base154 y base107 reproducidas
+   cifra a cifra; entrenando 0 muertes y 677,25
+   comidas; bayas 100 %, herencia entera, nivel 4
+   109,15, nivel 5 90,20, invertido entero 100 %,
+   bytes 3017/3024, la 77 entera. Clase × lado,
+   cambiante y dos veces heredero 95,0 %, fresh
+   98,3 %. Deriva vieja heredero 81,7 %, 73,93
+   comidas, 8,82 dolores; fresh 90,0 %. Deriva
+   larga heredero 86,7 %, 73,42 comidas, 11,60
+   dolores; fresh 81,7 %, 74,62, 11,47 frente a
+   11,90 base154; pieza_apagada 28,3 %, sin_clase
+   25,0 %, clase_revuelta 11,7 %. **Veredicto
+   NEGATIVO bajo la puerta pre-declarada:** no
+   cruzan la deriva larga heredero y fresh ni la
+   vieja del heredero; todo lo demas si, nivel 5
+   incluido. Duplicar antes mueve a fresh pero
+   cobra supervivencia en la vieja y en fresh.
+   Siguiente: bajar dolores sin cobrar
+   supervivencia; que la cadena elija. 9 tests
+   nuevos en
+   `tests/test_wsplang_round155_nano_early_doubled_probe_bit.py`.
+   MCP ejercitado y mejorado en la ronda:
+   validate_plan comprueba tambien humo, riesgos,
+   suite y nota, con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

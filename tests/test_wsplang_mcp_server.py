@@ -216,7 +216,10 @@ class TestRoundWork(unittest.TestCase):
                 "Base apagada reproduce la ronda anterior cifra a cifra. "
                 "Veredicto honesto, negativo si no cruza. "
                 "MCP usado y mejorado en la ronda. "
-                "Sin commit ni push; excluir data/nanowsp_key.npz.")
+                "Sin commit ni push; excluir data/nanowsp_key.npz. "
+                "Humo previo sin puerta medida; riesgos declarados. "
+                "Suite completa, ruff limpio, nota fechada en spec "
+                "0.7 §9.119 y entrada en WSP-LANG.md.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
@@ -224,7 +227,8 @@ class TestRoundWork(unittest.TestCase):
         self.assertFalse(thin["valid"])
         self.assertEqual({m["check"] for m in thin["missing"]},
                          {"puerta", "controles", "base", "veredicto",
-                          "mcp", "sin_push", "exclusion"})
+                          "mcp", "sin_push", "exclusion", "humo",
+                          "riesgos", "suite", "nota"})
         self.assertFalse(server.validate_plan("  ")["valid"])
 
 
