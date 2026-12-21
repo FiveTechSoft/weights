@@ -1907,3 +1907,88 @@ Sin material nuevo directo el 2026-12-20 para el escritor discreto bf16,
 Sigma/LEACE ni supervivencia bajo muestreo; la lección bf16 del punto 2
 queda anotada en preservación. Nada de esto toca la ronda en curso ni se
 encola: candidatos con puerta, la cadena elige.
+
+## 23. Material externo revisado el 2026-12-21: candidatos con puerta, nada encolado
+
+Nota fechada a petición de Antonio el 2026-12-21 ("actualiza nuestro roadmap
+con lo que sea realmente util e investigalo"), sobre tres posts que trajo
+esa noche, investigados en su fuente primaria antes de anotarlos. Como
+manda §20.5, el material externo entra solo como experimento concreto con
+puerta falsable declarada antes de medir, y como indicó Antonio el
+2026-12-14, ningún candidato se encola a la cadena: la cadena elige si
+entra y cuándo. Las cifras son de las fuentes, no verificadas por nosotros
+salvo que se diga. Lo que no era realmente útil se descarta y se dice por
+qué, al final.
+
+1. **Shaw et al.: la solución simple ya existe en los pesos; Adam no la
+   encuentra.** "Bridging Kolmogorov Complexity and Deep Learning:
+   Asymptotically Optimal Description Length Objectives for Transformers"
+   (Peter Shaw, James Cohan, Jacob Eisenstein, Kristina Toutanova, Google
+   DeepMind / Google Research; arXiv:2509.22445, ICLR 2026; título, autores
+   y abstract verificados contra arXiv y las actas). Prueban que existen
+   objetivos de longitud de descripción asintóticamente óptimos para
+   Transformers, apoyándose en una nueva demostración constructiva de su
+   universalidad computacional — un compilador que mapea programas
+   simbólicos a pesos de un Transformer que simula una máquina de Turing
+   universal —, y lo hacen diferenciable con un objetivo variacional de
+   prior de mezcla gaussiana adaptativa. En la tarea de paridad, la solución
+   compilada a mano generaliza al 100 % fuera de distribución (longitudes
+   21–40 tras entrenar 1–20), frente a 56,4 % con MLE estándar y 60,4 %
+   entrenando el objetivo nuevo desde pesos aleatorios (cifras confirmadas
+   en resúmenes secundarios del paper); según el post que lo trajo, la
+   solución compilada se describe en 870 bits KL frente a 2,8 millones de
+   bits la entrenada con Adam — esa cifra concreta es del post, no la
+   verificamos en el paper. Lo que nos toca, doble: compilar una regla
+   directamente a pesos es construcción sintética sin entrenar, nuestra
+   vía (§20.1), con teorema detrás; y la descripción en bits es la medida
+   común que nos falta para comparar organismo, store y red entrenada en
+   la disección sin apelar a parámetros. Candidato con puerta, en la
+   disección: medir bits de descripción de nuestro organismo/store frente
+   a la red entrenada equivalente en suma3 o paridad, con control sin
+   orden — si el sintético no se describe en muchos menos bits que el
+   entrenado a igual acierto fuera de distribución, la medida no aporta y
+   se retira.
+   https://arxiv.org/abs/2509.22445
+2. **MagicQuant: buscar la receta GGUF midiendo sensibilidad por tensor.**
+   Motor abierto de descubrimiento de cuantización GGUF de precisión mixta
+   para llama.cpp (AGPL-3.0, .NET 10, 1.185 commits al revisarlo el
+   2026-12-21; Linux es la plataforma de campaña probada, Windows solo con
+   checks automáticos, campañas completas sin validar según su README).
+   Aprende las asignaciones reales de tensores de recetas de llama.cpp y
+   externas (Unsloth incluida), mide cambios aislados para aprender qué
+   grupos de pesos son sensibles, predice combinaciones y puntúa la receta
+   entera por KLD contra una referencia — divergencia de distribución, no
+   exactitud de tarea, como ellos mismos advierten. Corrección al post que
+   lo trajo: la tabla publicada es Qwen3.6-35B-A3B (ocho híbridos en
+   Hugging Face; el híbrido de 29,19 GB es ~21 % menor que el Q8_0 de
+   36,90 GB con KLD 0,005523 frente a 0,004654), y el estudio Qwen4 midió
+   13 combinaciones en 1.000,2 s reutilizando codificaciones existentes,
+   sin construir GGUF nuevos. Lo que nos toca: la sensibilidad por tensor
+   medida, no supuesta, es un patrón que nuestro MCP puede aprender a
+   medir — `model_summary` ya da normas por capa y componente, pero norma
+   no es sensibilidad —; y una receta así es directamente útil en la
+   máquina de Antonio (Q6_K en dos 3060), aunque la herramienta exige
+   .NET, scratch grande y benchmarks de inferencia reales, no es gratis.
+   Candidato con puerta, en el MCP: herramienta de sensibilidad por
+   tensor (cuantizar o perturbar un grupo y medir el daño) contrastada
+   contra las normas de `model_summary` en un modelo local — si la
+   sensibilidad medida no ordena los tensores mejor que la norma para
+   predecir el daño de cuantizar, la pieza no aporta y se retira.
+   https://github.com/magiccodingman/MagicQuant
+
+Descartado como candidato, anotado solo como referencia breve: **Basalt,
+caché KV en NVMe** (jesdga95/basalt, PR #2705 de Landhund, `--kv-disk`;
+fusionado en main, con límite de una sola conversación activa según el
+issue #3565). Motor de inferencia local MIT, pero solo para NVIDIA
+Blackwell (sm_120/sm_121, CUDA 13): las 3060 de Antonio son Ampere, no le
+sirve hoy. La cifra del post (96,5 % menos RAM a 1M tokens, 10,31 GiB →
+374 MiB en Qwen3.6-27B Q4_K_M) es de su infografía. La analogía con
+nuestro store que viaja en bytes es débil: aquello es memoria de trabajo
+que vive en disco con acceso por bloques y restauración exacta de
+prefijo, no herencia ni aprendizaje; no abre experimento con puerta en la
+semilla y no se anota como candidato. Si algún día hay Blackwell en casa,
+se revisa como herramienta, no como idea.
+https://github.com/jesdga95/basalt/pull/2705
+
+Nada de esto toca la ronda en curso ni se encola: candidatos con puerta,
+la cadena elige.
