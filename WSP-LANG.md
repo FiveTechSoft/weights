@@ -3231,6 +3231,47 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    ya encuentra las notas 9.N de la spec 0.7
    (enrutado por seccion y parametro doc), con test.
 
+   Ronda 152 (2026-12-21): sin salida sostenida
+   seis latidos, probar el lado menos malo
+   (`engine/nano_sustained_probe_bit.py`; sobre la
+   151 sin tocar clases anteriores, sin op nuevo y
+   sin bytes nuevos; la escritura local y la prueba
+   relativa quedan intactas, pero la prueba solo se
+   abre si la clase sentida lleva 6 latidos seguidos
+   sin salida; sin sostenida manda el silencio de la
+   150; sustained_probe_bit=False es la 151 tal cual
+   con bytes identicos). Humo previo: probar tras la
+   escritura llega tarde (deriva heredero 80 %); la
+   fuerza creciente con el hambre no cambia las
+   decisiones; sin salida sostenida separa el seis
+   (deriva 100 %/95 % en el humo, nivel 5 90,05),
+   declarado como elegido en el humo. Puerta de la
+   151 entera; 6600 pruebas: base151 y base107
+   reproducidas cifra a cifra; entrenando 0 muertes
+   y 676,98 comidas frente a 0,017 y 684,13 base151;
+   bayas 100 %, herencia entera, nivel 4 108,82,
+   nivel 5 90,20, invertido entero 100 %, bytes
+   3020/3024, la 77 entera. Clase x lado heredero
+   96,7 %, 85,55 comidas; ley cambiante 96,7 %,
+   83,67; dos veces 96,7 %, 81,53; fresh 98,3 % en
+   los tres. Deriva: heredero 91,7 %, 75,92 comidas,
+   9,12 dolores, 30,93 latidos de prueba, signos
+   49/60; fresh 90,0 %, 81,68 comidas, 8,18 dolores,
+   signos 57/60; pieza_apagada 33,3 %, sin_clase
+   25,0 %, clase_revuelta 13,3 %. **Veredicto
+   POSITIVO entero bajo la puerta pre-declarada:**
+   cruza todo, y el mundo que deriva cruza entero
+   por primera vez en la cadena. La mezcla sentida
+   como duracion es la forma que faltaba. Siguiente:
+   subir el mundo otra vez; que la cadena elija. 11
+   tests nuevos en
+   `tests/test_wsplang_round152_nano_sustained_probe_bit.py`.
+   MCP ejercitado y mejorado en la ronda:
+   round_status dice la ronda de la ultima nota y si
+   nota y test coinciden, y validate_plan exige uso
+   del MCP, sin push y exclusion de nanowsp_key,
+   con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
