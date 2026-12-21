@@ -3444,6 +3444,51 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    0.7 y entrada en WSP-LANG.md por separado, con
    test.
 
+   Ronda 157 (2026-12-21): sin salida sostenida,
+   escribir la ley entera
+   (`engine/nano_frozen_write_bit.py`; sobre la 156
+   sin tocar clases anteriores, sin op nuevo y sin
+   bytes nuevos; si la racha sin salida llega a 6,
+   la sostenida de la 152, la escritura local no se
+   hace y manda la entera de la 145, que reescribe
+   las dos clases; frozen_write_bit=False es la 156
+   tal cual con bytes identicos). Tres humos previos:
+   dados calientes suben supervivencia con dolores,
+   bonus en racha satura, esperar baja dolores
+   cobrando supervivencia, y escribir entero en la
+   sostenida da larga heredero 90 % y 11,15 dolores,
+   fresh 90 % y 11,45, vieja 95 % en el humo,
+   declarado como elegido en el humo. Puerta de la
+   156 entera con deriva larga heredero y fresh
+   ≥90 %/≥60 comidas/≤10 dolores, vieja heredero
+   ≥90 % y nivel 5 ≥90; 7080 pruebas: base156 y
+   base107 reproducidas cifra a cifra; entrenando
+   cifra a cifra como la 156, 0 muertes y 678,88
+   comidas; bayas 100 %, herencia entera, nivel 4
+   108,38, nivel 5 90,28, invertido entero 100 %,
+   bytes 3015/3024, la 77 entera. Clase × lado,
+   cambiante y dos veces heredero 96,7 %, fresh
+   98,3 %. Deriva vieja heredero 86,7 %, 76,35
+   comidas, 8,62 dolores; fresh 90,0 %. Deriva
+   larga heredero 83,3 %, 71,28 comidas, 11,73
+   dolores, signos 54/60; fresh 81,7 %, 74,68,
+   11,45; pieza_apagada 28,3 %, sin_clase 25,0 %,
+   clase_revuelta 8,3 %. **Veredicto NEGATIVO
+   bajo la puerta pre-declarada:** no cruzan la
+   deriva larga heredero y fresh ni la vieja del
+   heredero; todo lo demas si, nivel 5 incluido.
+   Escribir entero sube la supervivencia larga del
+   heredero de 81,7 % a 83,3 % sin cobrar dolores,
+   pero fresh no se mueve y los dolores no bajan.
+   Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga; que la
+   cadena elija. 8 tests nuevos en
+   `tests/test_wsplang_round157_nano_frozen_write_bit.py`.
+   MCP ejercitado y mejorado en la ronda:
+   validate_plan exige los tres controles y la
+   reproduccion cifra a cifra por separado, con
+   test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
