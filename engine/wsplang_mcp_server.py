@@ -651,6 +651,24 @@ def get_manifest(program_name: str) -> dict:
     return {"ok": True, "path": str(cand.relative_to(ROOT)), "manifest": manifest}
 
 
+def _last_spec_note() -> str:
+    """Última nota §9.N existente en la spec 0.7.
+
+    Ronda 154: las pistas de get_spec nombraban 9.114,
+    ya vieja; la pista debe seguir a la última nota.
+    """
+    spec07 = ROOT / "docs" / "wsplang_0.7_spec.md"
+    if spec07.exists():
+        notes = re.findall(r"^### (9\.\d+) ",
+                           spec07.read_text(
+                               encoding="utf-8",
+                               errors="replace"),
+                           flags=re.M)
+        if notes:
+            return notes[-1]
+    return "9.114"
+
+
 @mcp.tool()
 def get_spec(section: str = "", full: bool = False,
              doc: str = "") -> dict:
@@ -706,7 +724,7 @@ def get_spec(section: str = "", full: bool = False,
                   "bytes": len(text.encode("utf-8")),
                   "sections": index,
                   "hint": "get_spec(section='2'), "
-                          "get_spec(section='9.114') o "
+                          f"get_spec(section='{_last_spec_note()}') o "
                           "get_spec(doc='0.7')"}
         if doc_key == "wsp-lang":
             spec07 = ROOT / "docs" / "wsplang_0.7_spec.md"
@@ -719,7 +737,7 @@ def get_spec(section: str = "", full: bool = False,
                     "path": "docs/wsplang_0.7_spec.md",
                     "notes_total": len(notes),
                     "last_note": notes[-1] if notes else None,
-                    "hint": "get_spec(section='9.114') o "
+                    "hint": f"get_spec(section='{_last_spec_note()}') o "
                             "get_spec(doc='0.7')"}
         return result
     for i, (pos, title) in enumerate(heads):
@@ -732,11 +750,28 @@ def get_spec(section: str = "", full: bool = False,
                     "version": version, "section": title,
                     "chars": len(body), "truncated": truncated,
                     "content": bounded}
-    return {"ok": False, "error": f"sección no encontrada: {section}",
-            "doc": doc_key, "path": path,
-            "sections": [s["section"] for s in index],
-            "hint": "las notas §9.N viven en la spec 0.7: "
-                    "get_spec(section='9.114') o get_spec(doc='0.7')"}
+    # Error acotado (ronda 153): pedir la nota siguiente, aún no
+    # escrita, devolvía el índice entero de la spec 0.7 (8.793
+    # bytes por stdio). Basta el total, las últimas secciones y,
+    # si se pidió una nota 9.N, la última nota que sí existe.
+    titles = [s["section"] for s in index]
+    result = {"ok": False,
+              "error": f"sección no encontrada: {section}",
+              "doc": doc_key, "path": path,
+              "sections_total": len(titles),
+              "last_sections": titles[-5:],
+              "hint": "las notas §9.N viven en la spec 0.7: "
+                      f"get_spec(section='{_last_spec_note()}') o "
+                      "get_spec(doc='0.7')"}
+    m = re.fullmatch(r"9\.(\d+)", wanted)
+    if m:
+        notes = [(int(t.split(" ")[0].split(".")[1]), t)
+                 for t in titles
+                 if re.match(r"9\.\d+ ", t)]
+        before = [t for n, t in notes if n < int(m.group(1))]
+        if before:
+            result["previous_note"] = before[-1]
+    return result
 
 
 @mcp.tool()

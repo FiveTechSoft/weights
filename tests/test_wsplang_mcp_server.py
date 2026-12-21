@@ -127,6 +127,30 @@ class TestSpec(unittest.TestCase):
                             for s in index07["sections"]))
         self.assertFalse(server.get_spec(doc="no-existe")["ok"])
 
+    def test_missing_section_error_is_bounded(self):
+        # Ronda 153: pedir la nota siguiente, aún no escrita,
+        # devolvía el índice entero de la spec 0.7 (8.793 bytes).
+        res = server.get_spec(section="9.999")
+        self.assertFalse(res["ok"])
+        self.assertNotIn("sections", res)
+        self.assertLess(len(json.dumps(res)), 2_000)
+        self.assertGreater(res["sections_total"], 100)
+        self.assertLessEqual(len(res["last_sections"]), 5)
+        self.assertTrue(res["previous_note"].startswith("9."))
+        thin = server.get_spec(section="no-existe-esto")
+        self.assertFalse(thin["ok"])
+        self.assertLess(len(json.dumps(thin)), 2_000)
+
+    def test_spec_hint_names_last_note(self):
+        # Ronda 154: las pistas nombraban 9.114, ya vieja;
+        # deben seguir a la última nota §9.N existente.
+        last = server.get_spec()["spec07"]["last_note"]
+        self.assertIn(f"section='{last}'",
+                      server.get_spec()["hint"])
+        self.assertIn(f"section='{last}'",
+                      server.get_spec(
+                          section="9.999")["hint"])
+
 
 class TestValidateAndCheck(unittest.TestCase):
     def test_validate_syntax_invalid_has_errors(self):

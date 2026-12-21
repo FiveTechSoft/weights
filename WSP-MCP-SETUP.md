@@ -72,7 +72,11 @@ Programas `.wspl` (vía `engine/wsplang.py`):
   `docs/wsplang_0.7_spec.md` (antes no la encontraba: solo indexaba
   `WSP-LANG.md`), `doc="0.7"` fuerza la spec 0.7 y su índice de notas
   §9.N, `doc="wsp-lang"` fuerza el documento principal y `full=True`
-  devuelve entero el documento elegido.
+  devuelve entero el documento elegido. Si la sección no existe, el
+  error es acotado (total, últimas secciones y, para una nota
+  `9.N` aún no escrita, la última nota que sí existe), sin volcar
+  el índice entero; las pistas nombran la última nota existente,
+  no una fija.
 - `server_info()` — diagnóstico: raíz, directorios, GGUF por defecto, conteos.
 
 Trabajo de ronda (solo lectura, sin presupuesto):
