@@ -1992,3 +1992,150 @@ https://github.com/jesdga95/basalt/pull/2705
 
 Nada de esto toca la ronda en curso ni se encola: candidatos con puerta,
 la cadena elige.
+
+## 24. FWEM, memoria externa de pesos rápidos (revisado el 2026-12-21): plan con puertas, nada encolado
+
+Nota fechada a petición de Antonio el 2026-12-21 ("Anota en roadmap y
+planifica como aplicarlo"), sobre el post de PapersWithCode que trajo ese
+día, investigado en fuente primaria antes de anotarlo: el artículo
+"Fast Weight External Memory" (Samuel Yuan, Hongning Wang, Kaku Benti,
+MIT; arXiv:2612.27029, presentado el 2026-12-16) y el repo
+sdkyuanpanda/FWEM. Como manda §20.5 y como indicó Antonio el 2026-12-14,
+entra solo como experimento con puerta falsable declarada antes de medir
+y ningún candidato se encola a la cadena: la cadena elige si entra y
+cuándo. Las cifras son del artículo, no verificadas por nosotros salvo
+que se diga; abajo se separa lo verificado en fuente primaria de lo que
+solo afirmaba el post.
+
+**Qué es, verificado en el artículo.** Una memoria neuronal externa de
+tamaño fijo acoplada a un LLM preentrenado (Qwen3.5-4B en sus
+experimentos): un MLP residual de 52,4 M de parámetros (200 MiB en fp32;
+d = 2.560, n = 10.240 neuronas) cuyos pesos son pesos rápidos escritos
+por el propio modelo. Lo que se escribe, exactamente: al desalojarse
+contexto de una ventana reciente fija de 8.192 tokens, el texto viejo se
+parte en trozos de 4.096 tokens y cada trozo se escribe en una sola
+pasada hacia adelante, sin gradientes en tiempo de prueba. La regla de
+escritura es aprendida, no fija: cada neurona de la memoria se proyecta
+a un "weight embedding", el LLM procesa el trozo seguido de esos 10.240
+embeddings, y una cabeza programadora de pesos rápidos (FWP, dos capas
+Transformer con atención completa sobre las neuronas) produce una
+actualización residual ΔW por neurona, escalada 1/√d, que se suma a los
+pesos de la memoria (W ← W + ΔW). La lectura: una puerta lineal aprendida
+sobre el estado oculto decide en cada paso si el siguiente token es de
+texto o un "memory token", que sale de pasar una consulta por el MLP de
+memoria y proyectarla al espacio de entrada del LLM (máximo 64 lecturas
+seguidas, 128 por respuesta; los memory tokens no se reescriben en la
+memoria). Qué se congela: el LLM entero en las etapas 1 y 2 de
+entrenamiento; en la etapa 3 se adapta con LoRA (14,4 M) solo en
+proyecciones de atención y recurrencia, con los MLP del LLM congelados.
+Lo que se entrena de verdad: 290 M de parámetros de escritor, lector y
+puerta, 32K pasos, ~521 horas-GPU en B200, ~125 M de tokens de
+entrenamiento y ~4.000 M de tokens escritos en memoria durante el
+entrenamiento. Es decir: sin gradientes al inferir, pero con un
+entrenamiento caro detrás que enseña a escribir y a leer. Coste al
+inferir: memoria GPU constante, pico de 12,4 GB de 16K a 1M de tokens en
+una B200 (frente a 28,0 GB del contexto completo YaRN a 512K y 3,5× menos
+a 1M); escribir domina la ingesta porque cada trozo de 4K añade 10.240
+weight embeddings (prefill+escritura a 1M: 65 s frente a 186 s de YaRN;
+decode 37,0 ms/token frente a 29,8 a 512K).
+
+**Resultados con sus controles, del artículo.** En streaming lidera los
+baselines O(1) en 4 de 6 benchmarks. BABILong QA1 a 512K: 14,0 %, igual
+que YaRN con contexto completo (14,0) y 4,7× los controles de ventana
+fija 8K y StreamingLLM (3,0), con menos de la mitad de memoria GPU.
+LongMemEval-M a 1,5M: 11,0, único O(1) del mismo backbone sobre el
+control sin documento (8,2); YaRN 32,8. Pero RULER a 512K: 1,7, el mismo
+suelo que ventana fija y StreamingLLM — la búsqueda exacta de cadenas
+aleatorias no sobrevive a la compresión neuronal, y los autores lo dicen.
+En documento desalojado entero queda cerca de su suelo sin documento en
+documentos cortos (QuALITY 39,9 frente a 40,9 sin documento y 72,9
+completo; QASPER 13,4 frente a 12,8 y 46,6) y solo a 60K (LongHealth
+45,2 frente a 39,0) es el único O(1) que supera su suelo. Ablación de
+lectura: sin lecturas BABILong cae 12,0 puntos (14,0 → 2,0), la puerta
+aprendida supera a las políticas fijas. Con memoria vacía conserva las
+capacidades del modelo base (MMLU 72,0 frente a 71,7; GSM8K 88,3 frente
+a 87,3; IFEval 79,7 frente a 80,6). Limitaciones declaradas por los
+autores: puerta supervisada frágil, interferencia por superposición tras
+cientos de escrituras aditivas densas en un solo MLP (limita la copia
+literal y la capacidad), escala de entrenamiento modesta, y sobrecoste
+de escritura no amortizado en streams cortos. Código AGPL-3.0; pesos
+publicados en Hugging Face (sdkyuan/FWEM-Qwen3.5-4B-v1, 304,1 M de
+parámetros, MIT) — accesibles, según el repo y la tarjeta del modelo
+revisados el 2026-12-21; no los hemos descargado ni ejecutado.
+
+**Corrección al post.** El post decía que a 512K el contexto completo
+"respondió mal" frente a FWEM: en la tabla del artículo empatan a 14,0
+en BABILong QA1, y en LongMemEval-M y RULER el contexto completo gana
+por mucho (32,8 frente a 11,0; 73,7 frente a 1,7). Lo que FWEM gana es
+memoria constante y velocidad de ingesta, no exactitud. Y "sin
+gradientes" es solo en tiempo de prueba: detrás hay 521 horas-GPU que
+enseñan la escritura y la lectura.
+
+**Por qué es nuestra familia, y la diferencia de destino.** Escribir en
+pesos rápidos lo que la ventana ya no ve, con una puerta que decide
+cuándo leer, es la misma forma que nuestra escritura local (ronda 150),
+el bit de clase que viaja en los bytes y la duda que abre y cierra según
+evidencia: memoria que vive en pesos, no en texto, y lectura gobernada
+por incertidumbre — su puerta se abre 17× más en tokens inciertos que
+en seguros, como nuestra duda sostenida. La diferencia es el destino y
+el coste de aprender a escribir: ellos añaden memoria episódica a un LLM
+ya entrenado, y la regla de escritura se aprende entrenando 290 M de
+parámetros; nosotros construimos el organismo sintético sin entrenar
+(§20.1, §21), donde la escritura tiene que salir de la experiencia y
+contarse en bytes que viajan (≤4.096 en la puerta de la semilla, frente
+a sus 200 MiB). Lo transferible no es su escala ni su entrenamiento: es
+la forma — escritura residual aditiva condicionada por el estado actual
+de la memoria, lectura por puerta de incertidumbre, y el aviso medido
+de que lo aditivo denso interfiere tras cientos de escrituras, que es
+exactamente el frente de nuestra mezcla larga (rondas 153–157: dolores
+que no bajan). También su límite es lección: lo que se escribe así
+guarda el sentido, no la copia literal (RULER 1,7); si nuestro store
+quiere hechos exactos, la escritura aditiva sola no basta.
+
+**Plan de aplicación, por coste creciente, cada paso con su puerta.**
+Nada encolado: la cadena o una lateral aprobada elige si entra y cuándo;
+ningún paso toca la ronda en curso.
+
+1. **Contraste en miniatura en la disección o en el organismo (coste:
+   horas, sin descargar nada).** Reproducir la forma FWEM en pequeño —
+   memoria MLP diminuta escrita por actualización residual aditiva
+   condicionada por el estado de la memoria, leída por puerta de
+   incertidumbre — frente a nuestra escritura local, en un mundo donde
+   lo viejo sale de la ventana (la mezcla larga o un mundo de hechos
+   desalojados en la disección suma3/berry). Puerta declarada antes de
+   medir: a igual presupuesto de bytes, la escritura aditiva condicionada
+   tiene que recuperar lo desalojado mejor que la escritura local y que
+   el control sin memoria, con control de escritura revuelta que no
+   cruce; y medir la interferencia al crecer las escrituras (su límite
+   declarado) en nuestra escala. Condición de parada: si a igual bytes
+   no supera a la escritura local, la forma no aporta en la semilla y se
+   descarta sin pasar al paso 2; si supera pero interfiere antes que la
+   local, lo que entra es el estudio de la interferencia, no la forma.
+2. **Lectura de los pesos publicados con el MCP (coste: descarga de
+   ~304 M de parámetros y lectura; según la instrucción permanente de
+   Antonio del 2026-12-20, usando y mejorando el MCP de WSP-Lang).**
+   Con `model_summary` y `model_diff` sobre sdkyuan/FWEM-Qwen3.5-4B-v1:
+   qué normas y patrones llevan el escritor, la puerta y el MLP de
+   memoria vacío; si la puerta es legible como dirección (nuestra
+   familia de leer el bit en el store); qué parte de los 304,1 M es
+   memoria, escritor y lector. Puerta: la lectura tiene que producir al
+   menos un patrón medido y falsable (p. ej. la puerta separa estados
+   con hecho desalojado de estados sin él mejor que el azar en una
+   sonda declarada), no solo normas bonitas. Condición de parada: si los
+   pesos no son accesibles o la sonda no separa, se anota y no se pasa
+   al paso 3; la licencia MIT de los pesos permite leerlos, el código
+   AGPL-3.0 no se copia en el repo.
+3. **Lateral con puerta, solo si 1 o 2 lo justifican (coste: una
+   lateral entera, fuera de la cadena).** La pieza que el contraste
+   haya señalado — escritura aditiva condicionada, puerta de
+   incertidumbre como forma de la duda, u olvido aprendido contra la
+   interferencia — en el organismo o en la disección, con la puerta
+   entera vigente como no-regresión y controles sin_clase,
+   clase_revuelta y pieza_apagada, como manda la cadena. Condición de
+   parada: si no cruza su puerta declarada, veredicto negativo anotado
+   y la línea FWEM se cierra como referencia; si cruza, entra como
+   candidata a la cadena, que elige.
+
+https://arxiv.org/abs/2612.27029
+https://github.com/sdkyuanpanda/FWEM
+https://huggingface.co/sdkyuan/FWEM-Qwen3.5-4B-v1
