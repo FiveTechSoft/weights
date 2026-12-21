@@ -3397,6 +3397,53 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    validate_plan comprueba tambien humo, riesgos,
    suite y nota, con test.
 
+   Ronda 156 (2026-12-21): sin salida cuatro
+   latidos, dados a mitad
+   (`engine/nano_calm_dice_bit.py`; sobre la 155
+   sin tocar clases anteriores, sin op nuevo y sin
+   bytes nuevos; si la racha sin salida llega a 4,
+   el epsilon de ese latido se parte por la mitad
+   al actuar y se restaura despues;
+   calm_dice_bit=False es la 155 tal cual con
+   bytes identicos). Seis humos previos:
+   refractario y esperar bajan dolores cobrando
+   supervivencia, partir a racha 8 sube
+   supervivencia pero dolores y entero cobra
+   entrenando, partir en duda no se dispara, y
+   epsilon mitad desde racha 4 entero da larga
+   heredero 85 % y 10,75 dolores, fresh 90 % y
+   11,45, vieja 95 %, nivel 5 88,95 en el humo,
+   declarado como elegido en el humo. Puerta de la
+   155 entera con deriva larga heredero y fresh
+   ≥90 %/≥60 comidas/≤10 dolores, vieja heredero
+   ≥90 % y nivel 5 ≥90; 7080 pruebas: base155 y
+   base107 reproducidas cifra a cifra; entrenando
+   0 muertes y 678,88 comidas; bayas 100 %,
+   herencia entera, nivel 4 108,38, nivel 5
+   90,28, invertido entero 100 %, bytes
+   3015/3024, la 77 entera. Clase × lado,
+   cambiante y dos veces heredero 96,7 %, fresh
+   98,3 %. Deriva vieja heredero 86,7 %, 76,32
+   comidas, 8,63 dolores; fresh 90,0 %. Deriva
+   larga heredero 81,7 %, 70,40 comidas, 11,73
+   dolores; fresh 81,7 %, 74,68, 11,45;
+   pieza_apagada 28,3 %, sin_clase 25,0 %,
+   clase_revuelta 11,7 %. **Veredicto NEGATIVO
+   bajo la puerta pre-declarada:** no cruzan la
+   deriva larga heredero y fresh ni la vieja del
+   heredero; todo lo demas si, nivel 5 incluido.
+   Calmar dados sube la vieja y los mundos de
+   lado, pero en la mezcla larga cobra
+   supervivencia y no baja dolores: no eran azar.
+   Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga; que la
+   cadena elija. 10 tests nuevos en
+   `tests/test_wsplang_round156_nano_calm_dice_bit.py`.
+   MCP ejercitado y mejorado en la ronda:
+   validate_plan exige suite, ruff, nota en spec
+   0.7 y entrada en WSP-LANG.md por separado, con
+   test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

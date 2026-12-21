@@ -226,10 +226,36 @@ class TestRoundWork(unittest.TestCase):
         thin = server.validate_plan("# Plan\n\nHacer cosas y medir.\n")
         self.assertFalse(thin["valid"])
         self.assertEqual({m["check"] for m in thin["missing"]},
-                         {"puerta", "controles", "base", "veredicto",
+                         {"puerta", "controles_sin_clase",
+                          "controles_clase_revuelta",
+                          "controles_pieza_apagada", "base",
+                          "base_cifra", "veredicto",
                           "mcp", "sin_push", "exclusion", "humo",
-                          "riesgos", "suite", "nota"})
+                          "riesgos", "suite", "ruff", "nota_spec",
+                          "nota_wsp"})
         self.assertFalse(server.validate_plan("  ")["valid"])
+        # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
+        # por declaradas la nota, la entrada ni la suite.
+        loose = server.validate_plan(
+            plan.replace("Suite completa, ruff limpio, nota fechada "
+                         "en spec 0.7 §9.119 y entrada en WSP-LANG.md.",
+                         "Ruff y spec."))
+        self.assertFalse(loose["valid"])
+        self.assertEqual({m["check"] for m in loose["missing"]},
+                         {"suite", "nota_spec", "nota_wsp"})
+        # Ronda 157: decir «controles» y «base» a secas ya no
+        # da por declarados los tres controles ni la
+        # reproducción cifra a cifra.
+        vague = server.validate_plan(
+            plan.replace("Controles sin_clase, clase_revuelta, "
+                         "pieza_apagada. Base apagada reproduce la "
+                         "ronda anterior cifra a cifra.",
+                         "Controles y base."))
+        self.assertFalse(vague["valid"])
+        self.assertEqual({m["check"] for m in vague["missing"]},
+                         {"controles_sin_clase",
+                          "controles_clase_revuelta",
+                          "controles_pieza_apagada", "base_cifra"})
 
 
 class TestRunContract(unittest.TestCase):

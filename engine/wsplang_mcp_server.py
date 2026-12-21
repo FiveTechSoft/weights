@@ -843,10 +843,16 @@ def round_status() -> dict:
 
 _PLAN_CHECKS = (
     ("puerta", ("puerta", "gate"), "puerta declarada antes de medir"),
-    ("controles", ("sin_clase", "clase_revuelta", "pieza_apagada", "control"),
-     "controles (sin_clase/clase_revuelta/pieza_apagada o equivalente)"),
-    ("base", ("base", "reproduce", "cifra a cifra"),
+    ("controles_sin_clase", ("sin_clase",),
+     "control sin_clase"),
+    ("controles_clase_revuelta", ("clase_revuelta",),
+     "control clase_revuelta"),
+    ("controles_pieza_apagada", ("pieza_apagada",),
+     "control pieza_apagada"),
+    ("base", ("base",),
      "base apagada que reproduce la ronda anterior"),
+    ("base_cifra", ("cifra a cifra",),
+     "base apagada que reproduce cifra a cifra"),
     ("veredicto", ("veredicto", "negativ", "positiv"),
      "veredicto honesto bajo la puerta"),
     ("mcp", ("mcp",),
@@ -859,10 +865,14 @@ _PLAN_CHECKS = (
      "humo previo declarado, sin puerta medida"),
     ("riesgos", ("riesgo",),
      "riesgos declarados antes de medir"),
-    ("suite", ("suite", "ruff"),
-     "suite completa y ruff limpio"),
-    ("nota", ("9.", "wsp-lang.md", "spec"),
-     "nota fechada en spec 0.7 y entrada en WSP-LANG.md"),
+    ("suite", ("suite",),
+     "suite completa"),
+    ("ruff", ("ruff",),
+     "ruff limpio"),
+    ("nota_spec", ("9.", "spec 0.7"),
+     "nota fechada en spec 0.7 (§9.N)"),
+    ("nota_wsp", ("wsp-lang.md",),
+     "entrada en WSP-LANG.md preservando el histórico"),
 )
 
 
@@ -871,8 +881,12 @@ def validate_plan(text: str) -> dict:
     """Comprueba que un PLAN de ronda declara lo que la cadena exige antes
     de medir: puerta, controles, base que reproduce, veredicto honesto,
     uso del MCP, sin commit ni push, exclusión de nanowsp_key, humo
-    previo, riesgos, suite con ruff y nota fechada con entrada en
-    WSP-LANG.md.
+    previo, riesgos, suite completa, ruff limpio, nota fechada en
+    spec 0.7 y entrada en WSP-LANG.md (cada una por separado: decir
+    «spec» o «ruff» a secas ya no basta para darlas por declaradas,
+    ni «controles» o «base» a secas: los tres controles
+    sin_clase/clase_revuelta/pieza_apagada y la reproducción cifra
+    a cifra se exigen uno a uno, ronda 157).
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto."""
     if not text.strip():

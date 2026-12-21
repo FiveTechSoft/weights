@@ -87,8 +87,11 @@ Trabajo de ronda (solo lectura, sin presupuesto):
 - `validate_plan(text)` — comprueba que un PLAN de ronda declara puerta,
   controles, base que reproduce, veredicto honesto, uso del MCP,
   sin commit ni push, exclusión de `nanowsp_key`, humo previo,
-  riesgos, suite con ruff y nota fechada con entrada en
-  `WSP-LANG.md`; dice qué falta.
+  riesgos, suite completa, ruff limpio, nota fechada en spec 0.7 y
+  entrada en `WSP-LANG.md`, cada una por separado (ronda 156: decir
+  «spec» o «ruff» a secas ya no basta; ronda 157: ni «controles» o
+  «base» a secas, los tres controles y la reproducción cifra a
+  cifra se exigen uno a uno); dice qué falta.
 
 Edición y evaluación: `apply_edit(gguf, program, out="")`,
 `serve_model(gguf, port, ..., stop=False)`,
