@@ -99,10 +99,30 @@ class TestSpec(unittest.TestCase):
         self.assertGreater(index["bytes"], 100_000)
         self.assertLess(len(json.dumps(index)), 5_000)
         self.assertGreaterEqual(len(index["sections"]), 7)
+        self.assertEqual(index["doc"], "wsp-lang")
+        self.assertGreaterEqual(index["spec07"]["notes_total"], 100)
         section = server.get_spec(section="2")
         self.assertTrue(section["ok"], section)
         self.assertIn("Sintaxis", section["section"])
         self.assertFalse(server.get_spec(section="no-existe-esto")["ok"])
+
+    def test_round_note_routes_to_spec07(self):
+        # Ronda 151: get_spec('9.114') no encontraba la nota porque
+        # solo indexaba WSP-LANG.md; las notas §9.N viven en la spec 0.7.
+        note = server.get_spec(section="9.114")
+        self.assertTrue(note["ok"], note)
+        self.assertEqual(note["doc"], "0.7")
+        self.assertEqual(note["path"], "docs/wsplang_0.7_spec.md")
+        self.assertTrue(note["section"].startswith("9.114 "))
+        self.assertIn("ronda 150", note["content"])
+        forced = server.get_spec(section="9.113", doc="0.7")
+        self.assertTrue(forced["ok"], forced)
+        self.assertTrue(forced["section"].startswith("9.113 "))
+        index07 = server.get_spec(doc="0.7")
+        self.assertTrue(index07["ok"], index07)
+        self.assertTrue(any(s["section"].startswith("9.114 ")
+                            for s in index07["sections"]))
+        self.assertFalse(server.get_spec(doc="no-existe")["ok"])
 
 
 class TestValidateAndCheck(unittest.TestCase):
@@ -156,20 +176,28 @@ class TestRoundWork(unittest.TestCase):
         self.assertGreaterEqual(res["last_round_test"]["round"], 149)
         n = int(res["last_spec_note"]["section"].split(".")[1])
         self.assertEqual(res["next_spec_section"], f"9.{n + 1}")
+        self.assertEqual(res["last_note_round"],
+                         res["last_round_test"]["round"])
+        self.assertTrue(res["consistent"])
+        self.assertEqual(res["next_round"],
+                         res["last_round_test"]["round"] + 1)
         self.assertEqual(_journal_lines(), before)
 
     def test_validate_plan_complete_and_missing(self):
         plan = ("Puerta declarada antes de medir: deriva >=90%. "
                 "Controles sin_clase, clase_revuelta, pieza_apagada. "
                 "Base apagada reproduce la ronda anterior cifra a cifra. "
-                "Veredicto honesto, negativo si no cruza.")
+                "Veredicto honesto, negativo si no cruza. "
+                "MCP usado y mejorado en la ronda. "
+                "Sin commit ni push; excluir data/nanowsp_key.npz.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
         thin = server.validate_plan("# Plan\n\nHacer cosas y medir.\n")
         self.assertFalse(thin["valid"])
         self.assertEqual({m["check"] for m in thin["missing"]},
-                         {"puerta", "controles", "base", "veredicto"})
+                         {"puerta", "controles", "base", "veredicto",
+                          "mcp", "sin_push", "exclusion"})
         self.assertFalse(server.validate_plan("  ")["valid"])
 
 

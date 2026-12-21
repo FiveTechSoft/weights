@@ -3189,6 +3189,48 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    tests nuevos en
    `tests/test_wsplang_round150_nano_local_kind_bit.py`.
 
+   Ronda 151 (2026-12-21): sin salida, probar el
+   lado menos malo desde un quinto del hambre
+   (`engine/nano_early_probe_bit.py`; sobre la 150
+   sin tocar clases anteriores, sin op nuevo y sin
+   bytes nuevos; la escritura local queda intacta y,
+   sin salida y con hambre al menos 0,20, el bonus es
+   la prueba relativa de la 148 en vez del silencio
+   sin salida de la 146/149/150 que pedia la mitad
+   del hambre; early_probe_bit=False es la 150 tal
+   cual con bytes identicos). Humo previo: la
+   memoria de la ultima escritura en todas sus formas
+   empeora la deriva o cobra entrenando; probar con
+   la cota de la mitad llega tarde para el heredero;
+   el barrido de la cota separa 0,20 (deriva 90 %/95 %
+   en el humo, nivel 5 89,60), declarado como
+   elegido en el humo. Puerta de la 150 entera; 6600
+   pruebas: base150 y base107 reproducidas cifra a
+   cifra; entrenando 0,017 muertes y 684,13 comidas
+   frente a 0 y 676,03 base150; bayas 100 %,
+   herencia entera, nivel 4 108,70, nivel 5 89,40,
+   invertido entero 100 %, bytes 3017/3024, la 77
+   entera. Clase x lado heredero 96,7 %, 86,52
+   comidas; ley cambiante 96,7 %, 84,82; dos veces
+   96,7 %, 82,82; fresh 100 % en los tres. Deriva:
+   heredero 88,3 %, 73,08 comidas, 9,65 dolores,
+   36,25 latidos de prueba, signos 44/60; fresh
+   90,0 %, 81,53 comidas, 8,13 dolores, signos
+   56/60; pieza_apagada 23,3 %, sin_clase 25,0 %,
+   clase_revuelta 10,0 %. **Veredicto NEGATIVO bajo
+   la puerta pre-declarada:** no cruzan la deriva del
+   heredero (88,3 % frente a 90 %, una semilla corta)
+   ni el nivel 5 (89,40 frente a 90); todo lo demas
+   si. Probar temprano es forma: la deriva sube de
+   80,0 %/85,0 % a 88,3 %/90,0 %, pero cobra en
+   dolores y en el nivel 5. Siguiente: probar
+   temprano sin cobrar ahi; que la cadena elija. 11
+   tests nuevos en
+   `tests/test_wsplang_round151_nano_early_probe_bit.py`.
+   MCP ejercitado y mejorado en la ronda: get_spec
+   ya encuentra las notas 9.N de la spec 0.7
+   (enrutado por seccion y parametro doc), con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

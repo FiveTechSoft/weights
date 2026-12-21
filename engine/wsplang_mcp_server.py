@@ -352,38 +352,91 @@ def get_manifest(program_name: str) -> dict:
 
 
 @mcp.tool()
-def get_spec(section: str = "", full: bool = False) -> dict:
-    """Especificación WSP-Lang (WSP-LANG.md, ~206 KB). Sin argumentos devuelve
-    el índice de secciones; section='2' o un trozo del título devuelve esa
-    sección; full=True devuelve el documento entero."""
-    spec = ROOT / "WSP-LANG.md"
+def get_spec(section: str = "", full: bool = False,
+             doc: str = "") -> dict:
+    """Especificación WSP-Lang por secciones, sin volcar documentos enteros.
+
+    Sin argumentos devuelve el índice de WSP-LANG.md (~206 KB) y un resumen
+    de la spec 0.7. section='2' o un trozo del título busca en WSP-LANG.md;
+    section='9.114' busca automáticamente la nota de ronda en
+    docs/wsplang_0.7_spec.md (antes no la encontraba: solo indexaba
+    WSP-LANG.md). doc='0.7' fuerza la spec 0.7 (sin section, índice de
+    sus notas §9.N); doc='wsp-lang' fuerza WSP-LANG.md. full=True devuelve
+    entero el documento elegido."""
+    wanted = section.strip().lower().rstrip(".")
+    doc_key = doc.strip().lower()
+    if doc_key in ("0.7", "spec07", "spec-0.7", "wsplang_0.7_spec"):
+        doc_key = "0.7"
+    elif doc_key in ("wsp-lang", "wsplang", "main"):
+        doc_key = "wsp-lang"
+    elif doc_key:
+        return {"ok": False,
+                "error": f"doc no conocido: {doc}",
+                "hint": "doc='wsp-lang' o doc='0.7'"}
+    if not doc_key:
+        # Las notas de ronda viven en la spec 0.7, no en WSP-LANG.md.
+        doc_key = "0.7" if re.fullmatch(r"9\.\d+", wanted) \
+            else "wsp-lang"
+    if doc_key == "0.7":
+        spec = ROOT / "docs" / "wsplang_0.7_spec.md"
+        version = "0.7"
+        heading = r"^#{2,3} (.+)$"
+    else:
+        spec = ROOT / "WSP-LANG.md"
+        version = "1.0.0"
+        heading = r"^## (.+)$"
     if not spec.exists():
-        return {"ok": False, "error": "WSP-LANG.md no encontrado"}
+        return {"ok": False,
+                "error": f"{spec.relative_to(ROOT)} no encontrado"}
     text = spec.read_text(encoding="utf-8")
+    path = str(spec.relative_to(ROOT))
     if full:
-        return {"ok": True, "version": "1.0.0", "bytes": len(text.encode("utf-8")),
+        return {"ok": True, "doc": doc_key, "path": path,
+                "version": version,
+                "bytes": len(text.encode("utf-8")),
                 "content": text}
     heads = [(m.start(), m.group(1).strip())
-             for m in re.finditer(r"^## (.+)$", text, flags=re.M)]
+             for m in re.finditer(heading, text, flags=re.M)]
     index = [{"section": title, "chars": (heads[i + 1][0] if i + 1 < len(heads)
                                           else len(text)) - pos}
              for i, (pos, title) in enumerate(heads)]
     if not section:
-        return {"ok": True, "version": "1.0.0", "bytes": len(text.encode("utf-8")),
-                "sections": index,
-                "hint": "get_spec(section='2') o get_spec(full=True)"}
-    wanted = section.strip().lower().rstrip(".")
+        result = {"ok": True, "doc": doc_key, "path": path,
+                  "version": version,
+                  "bytes": len(text.encode("utf-8")),
+                  "sections": index,
+                  "hint": "get_spec(section='2'), "
+                          "get_spec(section='9.114') o "
+                          "get_spec(doc='0.7')"}
+        if doc_key == "wsp-lang":
+            spec07 = ROOT / "docs" / "wsplang_0.7_spec.md"
+            if spec07.exists():
+                notes = re.findall(
+                    r"^### (9\.\d+) ", spec07.read_text(
+                        encoding="utf-8", errors="replace"),
+                    flags=re.M)
+                result["spec07"] = {
+                    "path": "docs/wsplang_0.7_spec.md",
+                    "notes_total": len(notes),
+                    "last_note": notes[-1] if notes else None,
+                    "hint": "get_spec(section='9.114') o "
+                            "get_spec(doc='0.7')"}
+        return result
     for i, (pos, title) in enumerate(heads):
-        number = title.split(".")[0].strip()
+        number = title.split(" ")[0].strip().rstrip(".")
         if wanted == number or wanted in title.lower():
             end = heads[i + 1][0] if i + 1 < len(heads) else len(text)
             body = text[pos:end]
             bounded, truncated = _bounded(body, 20000)
-            return {"ok": True, "version": "1.0.0", "section": title,
+            return {"ok": True, "doc": doc_key, "path": path,
+                    "version": version, "section": title,
                     "chars": len(body), "truncated": truncated,
                     "content": bounded}
     return {"ok": False, "error": f"sección no encontrada: {section}",
-            "sections": [s["section"] for s in index]}
+            "doc": doc_key, "path": path,
+            "sections": [s["section"] for s in index],
+            "hint": "las notas §9.N viven en la spec 0.7: "
+                    "get_spec(section='9.114') o get_spec(doc='0.7')"}
 
 
 @mcp.tool()
@@ -412,10 +465,22 @@ def round_status() -> dict:
     adivinarlo. Solo lee; no consume presupuesto."""
     spec = ROOT / "docs" / "wsplang_0.7_spec.md"
     notes = []
+    note_round = None
     if spec.exists():
         text = spec.read_text(encoding="utf-8", errors="replace")
-        notes = [(int(m.group(1)), m.group(2).strip())
-                 for m in re.finditer(r"^### 9\.(\d+) (.+)$", text, flags=re.M)]
+        found = list(re.finditer(r"^### 9\.(\d+) (.+)$", text,
+                                 flags=re.M))
+        notes = [(int(m.group(1)), m.group(2).strip()) for m in found]
+        if found:
+            # La ronda de la última nota vive en su cuerpo
+            # ("Nota (ronda N, fecha)"); sin ella no se sabe si la
+            # ronda quedó a medias entre nota y test.
+            block = text[found[-1].end():]
+            nxt = re.search(r"^#{2,3} ", block, flags=re.M)
+            if nxt:
+                block = block[:nxt.start()]
+            m = re.search(r"ronda (\d+)", block)
+            note_round = int(m.group(1)) if m else None
     tests = []
     for p in (ROOT / "tests").glob("test_wsplang_round*.py"):
         m = re.match(r"test_wsplang_round(\d+)_", p.name)
@@ -432,7 +497,13 @@ def round_status() -> dict:
             "next_spec_section": f"9.{last_note[0] + 1}" if last_note else None,
             "round_tests_total": len(tests),
             "last_round_test": ({"round": last_test[0], "file": f"tests/{last_test[1]}"}
-                                if last_test else None)}
+                                if last_test else None),
+            "last_note_round": note_round,
+            "next_round": (max(note_round or 0,
+                               last_test[0] if last_test else 0) + 1),
+            "consistent": (note_round is not None and last_test
+                           is not None
+                           and note_round == last_test[0])}
 
 
 _PLAN_CHECKS = (
@@ -443,13 +514,20 @@ _PLAN_CHECKS = (
      "base apagada que reproduce la ronda anterior"),
     ("veredicto", ("veredicto", "negativ", "positiv"),
      "veredicto honesto bajo la puerta"),
+    ("mcp", ("mcp",),
+     "uso y mejora del MCP en la ronda (instrucción de Antonio)"),
+    ("sin_push", ("sin commit ni push", "sin push", "no push"),
+     "sin commit ni push por el agente de ronda"),
+    ("exclusion", ("nanowsp_key",),
+     "excluir data/nanowsp_key.npz del push"),
 )
 
 
 @mcp.tool()
 def validate_plan(text: str) -> dict:
     """Comprueba que un PLAN de ronda declara lo que la cadena exige antes
-    de medir: puerta, controles, base que reproduce y veredicto honesto.
+    de medir: puerta, controles, base que reproduce, veredicto honesto,
+    uso del MCP, sin commit ni push y exclusión de nanowsp_key.
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto."""
     if not text.strip():

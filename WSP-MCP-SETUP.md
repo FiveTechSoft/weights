@@ -50,16 +50,24 @@ Programas `.wspl` (vía `engine/wsplang.py`):
 - `get_program_source(name)` — por nombre, confinado a los directorios de
   programas (sin path traversal).
 - `get_manifest(program_name)` — manifiesto de `challenges/wsplang/`.
-- `get_spec(section="", full=False)` — `WSP-LANG.md` tiene ~206 KB: sin
-  argumentos devuelve el índice de secciones (~0,8 KB), `section="2"` esa
-  sección acotada, `full=True` el documento entero.
+- `get_spec(section="", full=False, doc="")` — sin argumentos devuelve
+  el índice de `WSP-LANG.md` (~206 KB) en ~0,8 KB y un resumen de la
+  spec 0.7; `section="2"` busca en `WSP-LANG.md`, `section="9.114"`
+  encuentra automáticamente la nota de ronda en
+  `docs/wsplang_0.7_spec.md` (antes no la encontraba: solo indexaba
+  `WSP-LANG.md`), `doc="0.7"` fuerza la spec 0.7 y su índice de notas
+  §9.N, `doc="wsp-lang"` fuerza el documento principal y `full=True`
+  devuelve entero el documento elegido.
 - `server_info()` — diagnóstico: raíz, directorios, GGUF por defecto, conteos.
 
 Trabajo de ronda (solo lectura, sin presupuesto):
 - `round_status()` — última nota §9.N de la spec 0.7, siguiente sección y
-  último test de ronda en `tests/`, para no adivinar el número siguiente.
+  último test de ronda en `tests/`, ronda de la última nota,
+  siguiente ronda y si nota y test coinciden (`consistent`), para no
+  adivinar el número siguiente ni dejar una ronda a medias.
 - `validate_plan(text)` — comprueba que un PLAN de ronda declara puerta,
-  controles, base que reproduce y veredicto honesto; dice qué falta.
+  controles, base que reproduce, veredicto honesto, uso del MCP,
+  sin commit ni push y exclusión de `nanowsp_key`; dice qué falta.
 
 Edición y evaluación: `apply_edit(gguf, program, out="")`,
 `serve_model(gguf, port, ..., stop=False)`,

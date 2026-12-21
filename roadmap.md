@@ -1815,3 +1815,95 @@ Datasets mínimos equivalentes: dígitos 0-9, geometría (punto, línea,
 paralelas, cruces), pares de contraste (luz/oscuridad, vigilia/sueño,
 hambre/saciedad, risa/llanto). No es aprender del lenguaje, es aprender a
 aprender.
+
+## 22. Material externo revisado el 2026-12-20: candidatos con puerta, nada encolado
+
+Nota fechada a petición de Antonio el 2026-12-20 ("actualiza nuestro roadmap
+con lo que veas mas relevante"). Como manda §20.5, el material externo entra
+solo como experimento concreto con puerta falsable declarada antes de medir,
+y como indicó Antonio el 2026-12-14, ningún candidato se encola a la cadena:
+la cadena elige si entra y cuándo. Las cifras son de las fuentes, no
+verificadas por nosotros salvo que se diga. Informe completo de la
+investigación recurrente en `research_notes/wsplang-research-20261220/`
+(fuera del repo).
+
+1. **PMPh: proteger explícitamente lo ya editado al componer.** Edición
+   secuencial de conocimiento con proyección de restricciones duras: la
+   corrección de la edición actual, la preservación de las ediciones
+   anteriores y la invarianza de conocimiento original seleccionado se
+   formulan como restricciones conjuntas, no solo como proyección al nulo
+   genérico de AlphaEdit. La ablación clave según la cobertura: sin
+   protección de ediciones previas, la generalización (paráfrasis) en
+   CounterFact cae de 95,68 % a 63,00 %. Lo que nos toca: componer parches
+   sin interferencia (hueco 7) necesita declarar qué se protege, con su
+   coste medido, incluido el coste en preservación de lo no relacionado.
+   Candidato con puerta: restricciones duras por parche ya aplicado al
+   componer, con la ablación sin protección como puerta — si quitar la
+   protección no hunde lo protegido en nuestra medición, la pieza no aporta
+   y se retira.
+   https://www.advertisingindustryreview.com/article/961913686-pmph-mitigating-interference-in-sequential-knowledge-editing-via-hard-constrained-projection
+2. **Verificación independiente de un parche QR rango-1: apuntar no es
+   cambiar, y revertir en bf16 no es exacto.** Un payload de 2.817 bytes
+   sobre una sola matriz de un modelo de 422B apunta de verdad (cosenos
+   0,98/0,93 según el verificador) y recorta el componente buscado, pero el
+   comportamiento medido no cambió (20/20 igual con juez; el clasificador
+   por marcadores dijo lo contrario sobre las mismas respuestas). Dos
+   lecciones de formato: el payload no llevaba revisión del modelo, hash del
+   checkpoint ni convenciones de desempaquetado, y aplicar y revertir
+   sumando/restando en bf16 dejó 196.103 entradas no bit-idénticas.
+   Candidato con puerta: formato de parche con procedencia declarada (hash
+   del checkpoint, convenciones) y rollback restaurando los bytes
+   originales, nunca restando el delta; puerta conductual con juez, no con
+   marcadores, y rollback bit-exacto medido entrada a entrada o no entra.
+   https://dev.to/asynchronope/i-checked-whether-a-qr-code-really-flips-a-422b-model-5bpb
+3. **WISP: presupuesto de rollouts contado en el bucle en vivo.** Políticas
+   de manipulación escritas desde cero (arXiv:2612.29333): un editor lento
+   revisa imágenes y trazas entre rollouts y reescribe los pesos de una red
+   pequeña, sin gradientes ni recompensas; en hardware real, seis tareas en
+   2–13 rollouts según los autores. Dominio robótica: lo transferible no son
+   las cifras, es el protocolo — bucle con presupuesto de rollouts contado y
+   separación editor lento / red rápida — como disciplina del bucle en vivo
+   (hueco 3). Candidato con puerta: declarar el presupuesto de
+   interacciones antes de medir y contar cada rollout contra él; si el
+   bucle necesita más interacciones de las declaradas para cruzar su puerta,
+   el resultado es negativo aunque acierte.
+   https://arxiv.org/abs/2612.29333
+4. **ShimQuant GGUF: control de receta sin editar.** Tarjeta con KLD
+   descompuesto contra el modelo intacto: a 2,84 bits/peso, KLD 0,189 con la
+   edición por dirección y 0,180 con la misma receta sobre el modelo sin
+   editar, es decir, casi todo el coste es la cuantización, no la edición.
+   Patrón adoptable para el backend GGUF (hueco 4): medir siempre la receta
+   sobre el modelo intacto como control antes de atribuir daño a la edición.
+   Candidato con puerta: ninguna cifra de daño de edición en GGUF se declara
+   sin su control de cuantización sola al lado; si el control explica el
+   daño, la edición no se culpa ni se absuelve, se declara no medido.
+   https://huggingface.co/BoldingBuilds/Nemotron-Labs-Cascade-3-30B-A3B-Abliterated-ShimQuant-GGUF
+5. **Awesome-Weight-Space-Learning: el mapa del campo.** Lista curada de
+   papers, código y benchmarks organizada en tres dimensiones — entender el
+   espacio de pesos, discriminar desde los pesos y generar pesos nuevos —.
+   Sirve como mapa y como fuente de contraste para la investigación
+   recurrente. Confirma lo que ya sabíamos: casi todo el campo entrena sobre
+   pesos ajenos, que es justo lo que nuestra razón de fondo (§20.1) evita
+   por hardware. No es un candidato de ronda; es referencia permanente.
+   https://github.com/Zehong-Wang/Awesome-Weight-Space-Learning
+6. **The Platonic Manifold: atracción por coaparición, repulsión por
+   aglomeración.** Palabras sobre una esfera: las que aparecen juntas se
+   atraen, las demás se repelen por aglomeración; tras una rotación, casi
+   9 de cada 10 palabras de prueba coinciden con el mapa de GPT-2 (87 % con
+   300M tokens según el hilo), y el control mezclando vecinas cae a azar, así
+   que es la estructura de coaparición, no la frecuencia. Afirman encontrar
+   la misma repulsión dentro de GPT-2, dispersando significados. Inspirado en
+   Plato's Key, que ya tenemos (ronda 53). Lo que nos toca: el mapa ya está
+   en el uso y la física lo reconstruye sin leer pesos, de nuestra familia.
+   Candidato con puerta, en la semilla (§21): contrastar esa repulsión
+   contra aglomeración con la duda del organismo — si la repulsión es lo que
+   dispersa significados, una forma mínima de ella en el organismo debería
+   separar lo que la duda ya separa, medida con la puerta entera como
+   no-regresión y control mezclando vecinas cayendo a azar; si no, la
+   analogía no aporta y se retira.
+   https://coherence.greenloom.org/labs/the-platonic-manifold/
+
+Sin material nuevo directo el 2026-12-20 para el escritor discreto bf16,
+Sigma/LEACE ni supervivencia bajo muestreo; la lección bf16 del punto 2
+queda anotada en preservación. Nada de esto toca la ronda en curso ni se
+encola: candidatos con puerta, la cadena elige.
