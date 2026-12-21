@@ -3533,6 +3533,51 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    validate_plan exige HEAD remoto, tests nuevos y
    git diff --check, con test.
 
+   Ronda 159 (2026-12-21): tras doler, esperar
+   tres encuentros (`engine/nano_pain_wait_bit.py`;
+   sobre la 158 sin tocar clases anteriores, sin op
+   nuevo y sin bytes nuevos; al doler quedan tres
+   encuentros decisivos de espera si el hambre es
+   menor que 0,5, con hambre mayor come como
+   siempre; pain_wait_bit=False es la 158 tal cual
+   con bytes identicos). Tres humos previos:
+   esperar saciado sin salida cobra, raiz en racha
+   y escritura entera antes o despues no mueven,
+   dados a cero curan el nivel 5 pero cobran
+   supervivencia larga y no mueven a fresh, y
+   esperar tras doler es lo unico que mueve los
+   dolores de fresh (11,45 a 10,80 en evaluacion);
+   candidato entero 85 %/11,00 heredero, 90 %/10,80
+   fresh, nivel 5 87,90 en el humo, declarado como
+   elegido en el humo. Puerta de la 158 entera con
+   deriva larga heredero y fresh ≥90 %/≥60
+   comidas/≤10 dolores, vieja heredero ≥90 % y
+   nivel 5 ≥90; 7080 pruebas: base158 y base107
+   reproducidas cifra a cifra; entrenando 0
+   muertes, 672,57 comidas, 31,30 dolores; bayas
+   100 %, herencia entera, nivel 4 107,77, nivel 5
+   88,23, invertido entero 100 %, bytes 3021/3024,
+   la 77 entera. Clase × lado y cambiante heredero
+   95,0 %, dos veces 96,7 %, fresh 98,3 %. Deriva
+   vieja heredero 91,7 %, 77,08 comidas, 7,92
+   dolores; fresh 90,0 %: la vieja cruza entera.
+   Deriva larga heredero 85,0 %, 71,38 comidas,
+   10,72 dolores; fresh 81,7 %, 70,08, 10,33;
+   pieza_apagada 25,0 %, sin_clase 25,0 %,
+   clase_revuelta 6,7 %. **Veredicto NEGATIVO
+   bajo la puerta pre-declarada:** no cruzan la
+   deriva larga heredero y fresh ni el nivel 5;
+   todo lo demas si, vieja incluida. La quietud
+   baja dolores largos sin cobrar supervivencia,
+   pero cobra donde la ley es firme. Siguiente:
+   bajar dolores sin cobrar supervivencia ni
+   nivel 5 en la mezcla larga; que la cadena
+   elija. 8 tests nuevos en
+   `tests/test_wsplang_round159_nano_pain_wait_bit.py`.
+   MCP ejercitado y mejorado en la ronda:
+   validate_plan exige brazo fresh y bytes 4096,
+   con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

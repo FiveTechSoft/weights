@@ -879,6 +879,10 @@ _PLAN_CHECKS = (
      "tests nuevos de la ronda"),
     ("diff_check", ("diff --check",),
      "git diff --check limpio"),
+    ("fresh", ("fresh",),
+     "brazo fresh junto al heredero en la puerta"),
+    ("bytes", ("4096",),
+     "presupuesto de bytes entrenados ≤ 4096"),
 )
 
 
@@ -889,14 +893,16 @@ def validate_plan(text: str) -> dict:
     uso del MCP, sin commit ni push, exclusión de nanowsp_key, humo
     previo, riesgos, suite completa, ruff limpio, nota fechada en
     spec 0.7, entrada en WSP-LANG.md, HEAD remoto verificado al
-    empezar y al cerrar, tests nuevos y git diff --check limpio
+    empezar y al cerrar, tests nuevos, git diff --check limpio,
+    brazo fresh y presupuesto de bytes 4096
     (cada una por separado: decir «spec» o «ruff» a secas ya no
     basta para darlas por declaradas, ni «controles» o «base» a
     secas: los tres controles sin_clase/clase_revuelta/
     pieza_apagada y la reproducción cifra a cifra se exigen uno
     a uno, ronda 157; HEAD remoto, tests nuevos y diff --check
     se exigen desde la ronda 158, que el plan los declaraba y
-    validate_plan no los comprobaba).
+    validate_plan no los comprobaba; fresh y bytes 4096 desde
+    la ronda 159, por la misma razón).
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto."""
     if not text.strip():

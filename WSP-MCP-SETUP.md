@@ -89,12 +89,14 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   sin commit ni push, exclusión de `nanowsp_key`, humo previo,
   riesgos, suite completa, ruff limpio, nota fechada en spec 0.7,
   entrada en `WSP-LANG.md`, HEAD remoto verificado al empezar y
-  al cerrar, tests nuevos y `git diff --check` limpio, cada una
+  al cerrar, tests nuevos, `git diff --check` limpio, brazo
+  fresh y presupuesto de bytes 4096, cada una
   por separado (ronda 156: decir «spec» o «ruff» a secas ya no
   basta; ronda 157: ni «controles» o «base» a secas, los tres
   controles y la reproducción cifra a cifra se exigen uno a uno;
   ronda 158: HEAD remoto, tests nuevos y diff --check, que el
-  plan declaraba y no se comprobaban); dice qué falta.
+  plan declaraba y no se comprobaban; ronda 159: fresh y bytes
+  4096, por la misma razón); dice qué falta.
 
 Edición y evaluación: `apply_edit(gguf, program, out="")`,
 `serve_model(gguf, port, ..., stop=False)`,

@@ -221,7 +221,8 @@ class TestRoundWork(unittest.TestCase):
                 "Suite completa, ruff limpio, nota fechada en spec "
                 "0.7 §9.119 y entrada en WSP-LANG.md. "
                 "HEAD remoto verificado al empezar y al cerrar; "
-                "tests nuevos; git diff --check limpio.")
+                "tests nuevos; git diff --check limpio. "
+                "Heredero y fresh; bytes entrenados ≤ 4096.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
@@ -235,7 +236,7 @@ class TestRoundWork(unittest.TestCase):
                           "mcp", "sin_push", "exclusion", "humo",
                           "riesgos", "suite", "ruff", "nota_spec",
                           "nota_wsp", "head_remoto", "tests_nuevos",
-                          "diff_check"})
+                          "diff_check", "fresh", "bytes"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
@@ -268,6 +269,14 @@ class TestRoundWork(unittest.TestCase):
         self.assertEqual({m["check"] for m in no_close["missing"]},
                          {"head_remoto", "tests_nuevos",
                           "diff_check"})
+        # Ronda 159: el brazo fresh y el presupuesto de
+        # bytes 4096 tambien se exigen; sin ellos el plan
+        # no es valido aunque declare todo lo demas.
+        no_fresh = server.validate_plan(plan.replace(
+            " Heredero y fresh; bytes entrenados ≤ 4096.", ""))
+        self.assertFalse(no_fresh["valid"])
+        self.assertEqual({m["check"] for m in no_fresh["missing"]},
+                         {"fresh", "bytes"})
 
 
 class TestRunContract(unittest.TestCase):
