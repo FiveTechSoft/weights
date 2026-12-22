@@ -917,6 +917,12 @@ _PLAN_CHECKS = (
      "sin op nuevo y sin bytes nuevos"),
     ("clases_intactas", ("clases anteriores",),
      "clases anteriores intactas"),
+    ("supervivencia_90", ("≥ 90", "≥90", ">= 90", ">=90"),
+     "umbral supervivencia ≥ 90 % en la puerta"),
+    ("comidas_60", ("≥ 60", "≥60", ">= 60", ">=60"),
+     "umbral comidas ≥ 60 en la puerta"),
+    ("dolores_10", ("≤ 10", "≤10", "<= 10", "<=10"),
+     "umbral dolores ≤ 10 en la puerta"),
 )
 
 
@@ -933,7 +939,9 @@ def validate_plan(text: str) -> dict:
     nivel 4, clase x lado, ley cambiante, dos veces,
     deriva vieja, bayas, base107, ley que nace invertida,
     gradiente solo, dosis contada, sin op nuevo y sin bytes
-    nuevos y clases anteriores intactas
+    nuevos, clases anteriores intactas y los umbrales
+    numericos de la puerta (supervivencia ≥ 90 %,
+    comidas ≥ 60, dolores ≤ 10)
     (cada una por separado: decir «spec» o «ruff» a secas ya no
     basta para darlas por declaradas, ni «controles» o «base» a
     secas: los tres controles sin_clase/clase_revuelta/
@@ -955,7 +963,11 @@ def validate_plan(text: str) -> dict:
     aguja literal no lo veia; gradiente solo, dosis
     contada, sin op nuevo y clases anteriores intactas
     desde la ronda 163, que el plan los declaraba siempre
-    y validate_plan no los comprobaba).
+    y validate_plan no los comprobaba; y desde la ronda
+    164 los umbrales numericos supervivencia ≥ 90 %,
+    comidas ≥ 60 y dolores ≤ 10, que la puerta declara
+    siempre y validate_plan solo comprobaba que la
+    puerta se declaraba, no con que numeros).
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto."""
     if not text.strip():

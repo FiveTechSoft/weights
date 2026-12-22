@@ -3766,6 +3766,53 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    contada, sin op nuevo y clases anteriores
    intactas, con test.
 
+   Ronda 164 (2026-12-22): lo heredado se parte
+   antes que lo propio
+   (`engine/nano_inherited_halved_bit.py`; sobre
+   la 163 sin tocar clases anteriores, sin op nuevo
+   y sin bytes nuevos; las cuentas se parten una
+   vez por episodio sin salida: a racha 12 si el
+   organismo nacio de bytes, a racha 24 si nacio
+   de cero, todo lo demas intacto;
+   inherited_halved_bit=False es la 163 tal cual
+   con bytes identicos). Humo previo: partir a
+   racha fija 16/18/20 cobra a fresh, otra vez a
+   36 no mueve, umbral de cuentas parecido con
+   numero arbitrario, bonus x1,1 entero cobra, y
+   heredero a 12 con fresh a 24 combina lo mejor
+   de cada uno (heredero 85 %, 72,25/10,60, fresh
+   95 %, 79,80/10,45, vieja heredero 95 %, nivel 5
+   88,95), declarado como elegido en el humo.
+   Puerta de la 163 entera con deriva larga
+   heredero y fresh ≥90 %/≥60 comidas/≤10 dolores,
+   vieja heredero ≥90 % y nivel 5 ≥90; 7080
+   pruebas: base163 y base107 reproducidas cifra a
+   cifra; entrenando cifra a cifra como la 163,
+   0,017 muertes, 672,03 comidas, 35,38 dolores;
+   bayas 100 %, herencia entera, nivel 4 107,63,
+   nivel 5 88,82, invertido entero 100 %, bytes
+   3021/3024, la 77 entera. Clase × lado, cambiante
+   y dos veces heredero 96,7 %, fresh 100 %. Deriva
+   vieja heredero 95,0 %, 79,07 comidas, 7,67
+   dolores; fresh 96,7 %: la vieja cruza entera.
+   Deriva larga heredero 85,0 %, 70,70 comidas,
+   10,77 dolores; fresh 88,3 %, 75,73, 10,25;
+   pieza_apagada 25,0 %, sin_clase 25,0 %,
+   clase_revuelta 11,7 %. **Veredicto NEGATIVO bajo
+   la puerta pre-declarada:** no cruzan la deriva
+   larga heredero y fresh ni el nivel 5; todo lo
+   demas si. Partir lo heredado antes deshace el
+   cobro de la 163 al heredero sin perder lo que
+   fresh gano partiendo tarde, pero deshacer no es
+   avanzar. Siguiente: bajar dolores sin cobrar
+   supervivencia ni nivel 5 en la mezcla larga;
+   que la cadena elija. 6 tests nuevos en
+   `tests/test_wsplang_round164_nano_inherited_halved_bit.py`;
+   suite 2801 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda: validate_plan
+   exige los umbrales numericos supervivencia
+   ≥ 90 %, comidas ≥ 60 y dolores ≤ 10, con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

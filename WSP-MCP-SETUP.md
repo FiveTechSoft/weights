@@ -94,8 +94,10 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   invertido, puerta de la 77, herencia, nivel 4, clase x
   lado, ley cambiante, dos veces, deriva vieja, bayas,
   base107, ley que nace invertida, gradiente solo,
-  dosis contada, sin op nuevo y sin bytes nuevos y
-  clases anteriores intactas, cada una
+  dosis contada, sin op nuevo y sin bytes nuevos,
+  clases anteriores intactas y los umbrales
+  numéricos de la puerta (supervivencia ≥ 90 %,
+  comidas ≥ 60, dolores ≤ 10), cada una
   por separado (ronda 156: decir «spec» o «ruff» a secas ya no
   basta; ronda 157: ni «controles» o «base» a secas, los tres
   controles y la reproducción cifra a cifra se exigen uno a uno;
@@ -107,7 +109,11 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   veces y deriva vieja, idem; ronda 162: bayas, base107
   y ley que nace invertida, idem; ronda 163: gradiente
   solo, dosis contada, sin op nuevo y clases anteriores
-  intactas, idem; el blanco se
+  intactas, idem; ronda 164: los umbrales numéricos
+  supervivencia ≥ 90 %, comidas ≥ 60 y dolores ≤ 10,
+  que la puerta declara siempre y solo se comprobaba
+  que la puerta se declaraba, no con qué números; el
+  blanco se
   normaliza antes de buscar, para que una frase partida
   entre dos líneas del plan siga contando); dice qué falta.
 

@@ -2139,3 +2139,160 @@ ningún paso toca la ronda en curso.
 https://arxiv.org/abs/2612.27029
 https://github.com/sdkyuanpanda/FWEM
 https://huggingface.co/sdkyuan/FWEM-Qwen3.5-4B-v1
+
+## 25. Loch Ericht de Vals AI, un LLM construido sin entrenar (revisado el 2026-12-22): qué reproducir y con qué puertas
+
+Nota fechada a petición de Antonio el 2026-12-22 ("anotalo y analiza
+como podemos reproducirlo"), sobre el post de Rikiya Takehi que citaba
+a Vals AI ese día, investigado en fuente primaria antes de anotarlo:
+el artículo "A Language Model Built by Hand" de Vals AI, publicado el
+2026-12-21. Como manda §20.5, entra solo como referencia del destino y
+experimentos con puerta falsable declarada antes de medir; ningún
+candidato se encola a la cadena: la cadena elige si entra y cuándo.
+Las cifras son del artículo, no verificadas por nosotros salvo que se
+diga; abajo se separa lo que la fuente primaria sostiene de lo que el
+post simplificaba y de lo que sigue sin verificar.
+
+**Qué sostiene la fuente primaria.** Un equipo de agentes Codex con
+GPT-Ada construyó un Transformer decoder-only de hasta 100 M de
+parámetros, tokenización por bytes y motor de inferencia fijo escrito
+por el autor, sin gradientes, sin ajuste a ejemplos, sin búsqueda de
+pesos sobre datos, sin conteos n-gram ni frecuencias de corpus en los
+pesos y sin copiar pesos de redes entrenadas. Cada peso tenía que ser
+derivable y explicable; se permitía cómputo en Python y conocimiento
+previo sobre inglés y el mundo. La puntuación se hacía enviando una
+carpeta de fuentes a un sandbox cerrado que reconstruía los pesos y
+corría tests ocultos, devolviendo solo puntuaciones agregadas. Tras
+73 horas el modelo final, Loch Ericht, dio 1,54 bits por byte en los
+últimos 5 MB de enwik8, frente a PPMd 1,85 y gzip 2,82 en los mismos
+datos, aunque lejos del GPT-2 pequeño entrenado (1,16). En los tests
+ocultos: aritmética exacta 100 % en 400 problemas, BIG-Bench Hard
+94,3 %, HumanEval 39,0 %, MBPP 39,2 %, GSM8K 28,4 % y MATH-500
+27,6 %. Sondas posteriores del autor, con problemas nuevos generados
+por él tras la corrida: 32/40 problemas verbales nuevos, 300/300 de
+lógica y aritmética, sumas de hasta 120 dígitos. Arquitectura:
+1.024 capas y 463 canales, sin embeddings posicionales ni capas de
+normalización, 96,4 % de parámetros a cero y solo 3.565.014 pesos no
+nulos concentrados en pocas capas (la capa 731 guarda el 27,3 % de
+los no nulos); 4.862 cabezas de atención, la mayoría de anchura 1 o
+2. Procesa trozos de 4.096 tokens sin memoria entre trozos. Corre en
+"silent mode": 464 tokens internos especiales que no aparecen en
+texto y sirven solo para cómputo interno. Dentro hay una máquina de
+registros pequeña con contador de programa hecho de cabezas de
+atención, un programa solver de 429 pasos metido en los pesos y
+15.595 registros virtuales multiplexados sobre unos cientos de
+canales. La parte de lenguaje corre sobre tablas de precios puestas a
+mano (creencias subjetivas de los agentes; una tabla tiene 242.081
+entradas), un diccionario tecleado de unas 15.000 palabras y reglas
+de ortografía; el solver de benchmarks es un router que dispara
+solvers algorítmicos y una biblioteca de reglas por palabras clave.
+
+**Correcciones y límites frente al post.** No fueron 200 agentes
+desde el principio: empezó un equipo de 100 y a las ~20 horas se
+añadió otro de 100, hasta ~17 meses de tiempo-agente en total. "Cada
+peso a mano" tiene matiz: el primer equipo podía escribir un
+compilador de programa a pesos y generar desde plantillas; al segundo
+se le exigió escribir los números uno a uno sin compilar. Sin
+entrenamiento se refiere a Loch Ericht, no a los constructores:
+GPT-Ada es un modelo frontera preentrenado y no publicado, y el
+conocimiento entró por los agentes (tablas de precios, diccionario,
+un catálogo de 6.149 películas escrito de memoria). Hubo presión de
+selección: los agentes recibieron puntuaciones agregadas de los
+mismos tests ocultos durante toda la corrida, además de problemas de
+práctica y trazas de fallo. El autor buscó en las fuentes (~6.000
+ficheros) rastros de ajuste o datos copiados y solo halló títulos y
+frases hechas, pero él mismo dice que un escaneo así puede fallar.
+El modelo es un especialista: escribe mal, en alemán cae a ~3,5 bits
+por byte y en bytes aleatorios necesita 25 bits por byte porque se
+equivoca con confianza. No hay, a 2026-12-22, pesos, código ni
+artículo científico publicados que hayamos encontrado, ni
+reproducción independiente: la evidencia es el relato detallado del
+autor con sus sondas. Vigilancia propuesta: pesos o fuentes de Loch
+Ericht, código del motor o del compilador, artículo y cualquier
+reproducción independiente; si aparecen pesos, entra el paso 2 de
+abajo.
+
+**Por qué es nuestro destino, y la diferencia de camino.** Es la
+prueba de existencia de lo que Antonio nombró el 2026-12-16: un LLM
+real construido de forma sintética, no destilado ni copiado de uno
+grande, contra la frase de Tracr de 2023 de que probablemente nunca
+compilaríamos modelos de lenguaje completos. Pero el camino es el
+contrario en coste: ellos compilan conocimiento ya aprendido por un
+modelo frontera, pagando 200 agentes y 73 horas por construcción,
+con tablas tecleadas que crecen con lo que se quiere saber; nosotros
+buscamos la fórmula y la semilla que aprende sola de la experiencia,
+sin hardware caro (§20.1, §21), con lo aprendido contable en bytes
+que viajan y se heredan. Ellos prueban que el destino existe y que
+el estado interno explícito no es un parche sino la arquitectura:
+tokens silenciosos como memoria de trabajo, contador de programa,
+registros. Nuestro organismo ya lleva esa forma en miniatura: el bit
+de clase que viaja en los bytes, la duda que se abre y se cierra con
+evidencia, la época, el hambre y la racha sin salida son estado
+explícito contable, y la lateral del diario prueba si heredar también
+el porqué. Lo que no prueban es generalizar sin pagar ese precio cada
+vez: en lenguaje el entrenamiento gana por mucho, como dice el autor,
+y su parte de lenguaje es la que más tablas tecleadas necesitó.
+
+**Análisis de reproducción, por coste creciente, cada paso con su
+puerta.** Nada encolado: la cadena o una lateral aprobada elige si
+entra y cuándo; ningún paso toca la ronda en curso.
+
+1. **Compilar en miniatura con estado explícito (coste: horas, con
+   nuestros medios).** Construir a mano, sin entrenar, un nanoWSP
+   diminuto en la línea de la disección suma3 ya hecha (sintético de
+   cuatro números, 0,917 bits, mejor que la red entrenada), pero
+   ahora con la forma Loch Ericht declarada: tokens de estado
+   silenciosos, contador de programa y memoria intermedia de
+   registros, frente a la tabla y frente al sintético extraído.
+   Dos sondas: aritmética modular y sumas anidadas con restos
+   silenciosos estilo CRT, exactas en longitudes no vistas; y un
+   predictor de bytes diminuto con tablas de precios frente a
+   nuestro store y al organismo a igual presupuesto de bytes, en
+   texto retenido nunca usado para teclear las tablas. Puerta
+   declarada antes de medir: exactitud total fuera de distribución
+   en la sonda aritmética y, en la de lenguaje, menos bits por byte
+   que tabla y store a igual bytes, con controles de estado
+   revuelto y sin tokens silenciosos que no crucen, y coste de
+   descripción contado en bits (§23, Shaw) menor que el de la tabla
+   equivalente. Condición de parada: si solo iguala a la tabla o su
+   descripción crece como la tabla, compilar a mano no aporta en la
+   semilla y se descarta sin pasar al paso 3; si el estado explícito
+   gana en exactitud o en bits de descripción, lo que entra es esa
+   forma, no la escala.
+2. **Lectura de los pesos con el MCP, solo si se publican (coste:
+   descarga y lectura; según la instrucción permanente de Antonio
+   del 2026-12-20, usando y mejorando el MCP de WSP-Lang).**
+   Patrones buscados, declarados antes de abrirlos: esparsidad y
+   normas por capa (¿se lee la capa 731 y el embudo del canal 28
+   tras la capa 656 solo desde los pesos?), distribución de
+   magnitudes y potencias de dos exactas, valores extremos de
+   borrado por lavado en float32, embeddings de los 464 tokens
+   silenciosos frente a los de byte, cabezas de anchura 1-2 como
+   contador y registros, y dónde viven las tablas de precios frente
+   al solver. Con `model_summary` y `model_diff`, adaptando el MCP
+   al formato que publiquen si hace falta, con test. Puerta: la
+   lectura tiene que producir al menos un patrón medido y falsable
+   (p. ej. separar capas solver, lector y tablas desde esparsidad y
+   normas mejor que el azar contra la anatomía del autor, o predecir
+   el efecto de una ablación declarada), no solo normas bonitas.
+   Condición de parada: si no se publican pesos o la sonda no
+   separa, se anota y no se pasa al paso 3 por esta vía.
+3. **Escalar la compilación sin 200 agentes (coste: una lateral
+   entera, fuera de la cadena, solo si 1 o 2 lo justifican).** Lo
+   que haría falta: un lenguaje pequeño de circuitos y un compilador
+   programa a pesos reutilizable (la vía Tracr que el primer equipo
+   sí pudo usar), una biblioteca de circuitos con nombre y tests
+   como la suya, y que sea el organismo o la búsqueda por bits de
+   descripción quien proponga circuitos nuevos desde la experiencia,
+   no agentes tecleando tablas. Puerta: cada duplicación de tarea o
+   anchura tiene que costar bits de especificación sublineales y
+   transferir a una tarea no vista sin tablas nuevas, con la puerta
+   entera vigente como no-regresión y controles sin_clase,
+   clase_revuelta y pieza_apagada si toca el organismo. Condición de
+   parada: si los bits de especificación crecen lineales con la
+   capacidad o las tablas dominan el coste, escalar compilando es
+   pagar el precio de Vals cada vez y la línea se cierra como
+   referencia del destino; si el coste por capacidad cae, entra
+   como candidata a la cadena, que elige.
+
+https://www.vals.ai/research/hand-built-language-model

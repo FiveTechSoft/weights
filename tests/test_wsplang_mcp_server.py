@@ -230,7 +230,8 @@ class TestRoundWork(unittest.TestCase):
                 "Bayas; base107; ley que nace invertida. "
                 "Gradiente solo; dosis contada; sin op nuevo "
                 "y sin bytes nuevos; clases anteriores "
-                "intactas.")
+                "intactas. Supervivencia ≥ 90 %; comidas "
+                "≥ 60; dolores ≤ 10.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
@@ -250,7 +251,9 @@ class TestRoundWork(unittest.TestCase):
                           "ley_cambiante", "dos_veces",
                           "deriva_vieja", "bayas", "base107",
                           "nace_invertida", "gradiente", "dosis",
-                          "sin_op_bytes", "clases_intactas"})
+                          "sin_op_bytes", "clases_intactas",
+                          "supervivencia_90", "comidas_60",
+                          "dolores_10"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
@@ -324,6 +327,19 @@ class TestRoundWork(unittest.TestCase):
         self.assertEqual({m["check"] for m in no_piece["missing"]},
                          {"gradiente", "dosis", "sin_op_bytes",
                           "clases_intactas"})
+        # Ronda 164: los umbrales numericos de la puerta
+        # tambien se exigen; declarar la puerta sin numeros
+        # no es valido aunque declare todo lo demas.
+        no_numbers = server.validate_plan(plan.replace(
+            " Supervivencia ≥ 90 %; comidas "
+            "≥ 60; dolores ≤ 10.", "").replace(
+            "deriva >=90%", "deriva").replace(
+            "Nivel 5 ≥ 90", "Nivel 5").replace(
+            "nivel 4 ≥ 100", "nivel 4"))
+        self.assertFalse(no_numbers["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_numbers["missing"]},
+            {"supervivencia_90", "comidas_60", "dolores_10"})
 
 
 class TestRunContract(unittest.TestCase):
