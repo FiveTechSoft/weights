@@ -3864,6 +3864,57 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    exige el protocolo 60 semillas y 1000 latidos
    y el umbral nivel 4 ≥ 100, con test.
 
+   Ronda 166 (2026-12-22): el heredero sin dados
+   donde hay peligro
+   (`engine/nano_heir_danger_dice_bit.py`; sobre
+   la 165 sin tocar clases anteriores, sin op nuevo
+   y sin bytes nuevos; entrenando y fresh tiran
+   dados como la 165, y quien nacio de bytes actua
+   con epsilon cero donde el lado por clase no esta
+   activo, todo lo demas intacto;
+   heir_danger_dice_bit=False es la 165 tal cual
+   con bytes identicos). Humo previo: bonus x1,05
+   baja dolores del heredero pero fresh no se
+   mueve y escalarlo con racha no mueve nada,
+   esperar mas o con mas hambre cobra
+   supervivencia, escribir al doler es desastre en
+   deriva, dados de fresh a la mitad cobran, y
+   dados del heredero a la mitad cobran solo con el
+   lado activo; sin dados donde el lado no manda,
+   deriva cifra a cifra como la base y nivel 5
+   91,80 en el humo, declarado como elegido.
+   Puerta de la 165 entera con deriva larga
+   heredero y fresh ≥90 %/≥60 comidas/≤10 dolores,
+   vieja heredero ≥90 % y nivel 5 ≥90; 7080
+   pruebas: base165 y base107 reproducidas cifra a
+   cifra; entrenando cifra a cifra como la 165,
+   0,017 muertes, 672,03 comidas, 35,38 dolores;
+   bayas 100 %, herencia entera, nivel 4 110,75,
+   nivel 5 91,22, invertido entero 100 %, bytes
+   3021/3024, la 77 entera. Clase × lado, cambiante
+   y dos veces heredero 96,7 %, fresh 100 %, cifra
+   a cifra como la 165. Deriva vieja heredero
+   95,0 %, 79,07 comidas, 7,67 dolores; fresh
+   96,7 %: la vieja cruza entera. Deriva larga
+   heredero 85,0 %, 70,70 comidas, 10,77 dolores;
+   fresh 88,3 %, 75,73, 10,25; pieza_apagada
+   28,3 %, sin_clase 25,0 %, clase_revuelta
+   11,7 %. **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** no cruza la deriva larga
+   heredero y fresh; todo lo demas si, incluido el
+   nivel 5, que cruza por primera vez en esta
+   linea. Sin dados donde hay peligro sube los
+   niveles 4 y 5 sin cobrar en lado ni deriva,
+   pero no toca la mezcla larga. Siguiente: bajar
+   dolores sin cobrar supervivencia en la mezcla
+   larga, sin perder el nivel 5; que la cadena
+   elija. 9 tests nuevos en
+   `tests/test_wsplang_round166_nano_heir_danger_dice_bit.py`;
+   suite 2819 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda: validate_plan
+   distingue plan de ronda de plan lateral
+   (kind="lateral"), con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

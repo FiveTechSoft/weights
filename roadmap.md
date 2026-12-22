@@ -2492,3 +2492,75 @@ de Antonio del 2026-12-20, con patrones declarados antes de abrir
 pesos como en §25 paso 2.
 
 https://www.vals.ai/research/hand-built-language-model
+
+## 27. weight-xray contra nuestro MCP (revisado y probado el 2026-12-22)
+
+Anotado y probado a petición de Antonio el 2026-12-22 ("si, hazlo")
+sobre el post de Lasse (@lasse_ai) de ese día. weight-xray v0.3.1
+(Aktor Lab, MIT verificada en el repo, commit `0dcdd41`): escáner de
+neuronas muertas exactas (columna entera a cero enmascarando el bit
+de signo, +0.0 y -0.0), suite `health` de 7 escaneos deterministas
+(outliers por canal, routers MoE, corrupción de cuantización
+NaN/Inf/subnormales, gammas de norma, rango efectivo, módulos
+auxiliares MTP/visión, VRAM desde cabecera), poda local y verificador
+de paridad. Lee repos de Hugging Face por HTTP Range sin descargar
+shards enteros; solo NumPy y stdlib, sin PyTorch ni GPU; 7 formatos
+declarados (BF16, F16/F32, FP8, MXFP4/NVFP4, GGUF, EXL3, FITQ) y
+SKILL.md para agentes. Cifras suyas, no verificadas por nosotros:
+auditoría Mistral de tres años con 0,0000 % de neuronas muertas hasta
+el colapso NemoChonk (17,48 % en Flash-422B, capa 16 al 75,46 %) y
+agente local Qwen4-35B-A3B con solo su SKILL.md, 3/3 repos sin
+llamadas fallidas. Familia directa de nuestro MCP
+`model_summary`/`model_diff` (2026-12-21), con otra mitad: ella
+audita salud sin descargar; nosotros comparamos pares y leemos la
+firma de construcción.
+
+**Probado con puerta declarada antes de medir** (scratch
+`lateral-xray/`, fuera del repo, sin tocar la ronda en curso; MCP
+ejercitado por stdio de verdad según la instrucción permanente de
+Antonio: `round_status` consistente, `model_summary` de Qwen y
+nanowsp3, `model_diff` localizando la perturbación en 1 tensor de
+290, norma relativa 0,049988). Veredicto **positivo por la cláusula
+de hallazgos nuevos, con límite claro**:
+
+- **Lo que ve y el MCP no, verificado independientemente.**
+  Outlier de canal severo en Qwen2.5-0.5B:
+  `layers.23.self_attn.o_proj` spike ratio 53,058x
+  (max|w|/mediana rms por canal) y curtosis en exceso 39,56,
+  reproducidos en scratch cifra a cifra (53,0582 y 39,5598); capa 0
+  o_proj 46,356x. Neuronas muertas exactas 0, verificado exhaustivo:
+  0 columnas cero de 116.736 en los 24 down_proj. Gammas de norma
+  con mínimo -2,172 y máximo 16,625 (361 negativos en las 49 normas
+  contados por nosotros; su WARN es heurística, gamma negativo en
+  RMSNorm entrenado no es corrupción por sí solo). Cero NaN/Inf en
+  36 tensores muestreados. Y en remoto, `health` sobre
+  Qwen/Qwen2.5-0.5B transfirió **32,12 MB** frente a los
+  988.097.824 bytes del fichero, reproduciendo el veredicto local
+  cifra a cifra: la lectura por rangos funciona.
+- **Lo que no ve y el MCP sí.** La perturbación quirúrgica de la
+  copia de Qwen: `health` y `audit` dan cifras idénticas en el
+  original y el perturbado, porque escanea salud muestreada, no
+  diferencias entre pares; el control sin perturbar pasa por
+  insensibilidad, no por discriminación. La firma de nanowsp3 la
+  roza sin nombrarla: 13/13 normas con gamma exactamente 1 y rango
+  estable 256,0 en las matrices muestreadas, pero no la norma 16,0
+  en 50 de 51 tensores ni el tensor distinto, y su `audit` ni
+  arranca con nombres propios (no localiza down_proj/w2). Tampoco
+  ve los sesgos k de Qwen (maxabs 214,0) ni el crecimiento x26,6 de
+  input_layernorm con la profundidad.
+
+**Candidata con puerta, nada encolado.** Lectura por rangos en el
+MCP: `model_summary` sobre un repo de Hugging Face leyendo cabecera
+safetensors y tensores muestreados por HTTP Range, sin descargar el
+shard, más dos métricas que hoy no tenemos (spike por canal con
+curtosis y columnas muertas exactas con máscara de signo). Puerta:
+sobre Qwen2.5-0.5B remoto, mismos patrones clave que el resumen
+local (tensores, parámetros, normas por capa muestreadas, spike de
+capa 23) transfiriendo menos del 10 % de los bytes del fichero, con
+test y control de repo inexistente fallando limpio; parada: si el
+muestreo por rangos pierde los patrones que el local ve, se queda
+como herramienta externa ejecutable en scratch (es MIT) y no entra
+en el MCP. Adoptarla como dependencia no hace falta; lo nuestro,
+`model_diff` y la firma de construcción, ella no lo ve.
+
+https://github.com/aktor-lab/weight-xray

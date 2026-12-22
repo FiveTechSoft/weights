@@ -21,6 +21,9 @@ import struct
 import subprocess
 import sys
 import tempfile
+import unicodedata
+import urllib.error
+import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -359,14 +362,340 @@ def _model_tensors(path):
     return index, None
 
 
+def _decode_floats(raw, dtype, np):
+    np_dtype, conv = _ST_DTYPES[dtype]
+    return conv(np.frombuffer(raw, dtype=np_dtype))
+
+
+def _tensor_2d_metrics(entry, np, raw=None):
+    """Spike por canal, curtosis en exceso y columnas/filas muertas
+    exactas de un tensor 2D, por bloques de filas (sin cargarlo entero;
+    raw solo en remoto, donde el tensor ya vino acotado por presupuesto).
+
+    Spike con la definición de weight-xray verificada el 2026-12-22
+    (lateral-xray): por eje, max|w| de cada canal dividido por la
+    mediana del RMS de los canales no nulos (RMS > 1e-7), y se toma el
+    mejor de los dos ejes (filas = out_channel, columnas =
+    in_channel). Sin su puerta de tamaño mínimo 64: la fórmula es la
+    misma y en tensores pequeños también dice algo. Curtosis en exceso
+    de Fisher del tensor entero (m4/var^2 - 3). Columna muerta exacta:
+    columna entera a cero (+0.0 y -0.0 cuentan igual; un NaN/Inf no es
+    cero y además se cuenta aparte y entra como 0 en spike/curtosis,
+    como hace weight-xray)."""
+    fpath, dtype, shape, ini, _fin = entry
+    rows, cols = int(shape[0]), int(shape[1])
+    if rows == 0 or cols == 0:
+        return None
+    col_sq = np.zeros(cols, dtype="float64")
+    col_max = np.zeros(cols, dtype="float64")
+    col_nonzero = np.zeros(cols, dtype=bool)
+    row_sq = np.zeros(rows, dtype="float64")
+    row_max = np.zeros(rows, dtype="float64")
+    row_nonzero = np.zeros(rows, dtype=bool)
+    moments = [0.0, 0.0, 0.0, 0.0]  # sumas de x, x^2, x^3, x^4
+    nonfinite = 0
+    block_rows = max(1, (1 << 22) // cols)
+    if raw is not None:
+        blocks = [(i, _decode_floats(raw, dtype, np)
+                   .reshape(rows, cols)[i:i + block_rows])
+                  for i in range(0, rows, block_rows)]
+        fh = mm = None
+    else:
+        fh = fpath.open("rb")
+        mm = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
+        itemsize = np.dtype(_ST_DTYPES[dtype][0]).itemsize
+        blocks = [(i, _decode_floats(
+            mm[ini + i * cols * itemsize:
+               ini + min(rows, i + block_rows) * cols * itemsize],
+            dtype, np).reshape(-1, cols))
+            for i in range(0, rows, block_rows)]
+    try:
+        for i, block in blocks:
+            finite = np.isfinite(block)
+            nonfinite += int(block.size - int(finite.sum()))
+            nz = (block != 0) | ~finite
+            col_nonzero |= nz.any(axis=0)
+            row_nonzero[i:i + block.shape[0]] = nz.any(axis=1)
+            clean = np.where(finite, block, np.float32(0.0)) \
+                .astype("float64")
+            sq = clean * clean
+            col_sq += sq.sum(axis=0)
+            row_sq[i:i + block.shape[0]] = sq.sum(axis=1)
+            col_max = np.maximum(col_max, np.abs(clean).max(axis=0))
+            row_max[i:i + block.shape[0]] = np.abs(clean).max(axis=1)
+            moments[0] += float(clean.sum())
+            moments[1] += float(sq.sum())
+            moments[2] += float((sq * clean).sum())
+            moments[3] += float((sq * sq).sum())
+    finally:
+        if mm is not None:
+            mm.close()
+            fh.close()
+    n = rows * cols
+    m1, m2, m3, m4 = (s / n for s in moments)
+    var = m2 - m1 * m1
+    if var > 1e-18:
+        m4c = m4 - 4 * m1 * m3 + 6 * m1 * m1 * m2 - 3 * m1 ** 4
+        kurtosis = m4c / (var * var) - 3.0
+    else:
+        kurtosis = 0.0
+    best = {"spike_ratio": 0.0, "spike_axis": None,
+            "spike_channel": None, "median_rms": 0.0}
+    for axis_name, ch_sq, ch_max, length in (
+            ("out_channel", row_sq, row_max, cols),
+            ("in_channel", col_sq, col_max, rows)):
+        ch_rms = np.sqrt(ch_sq / length)
+        nz_rms = ch_rms[ch_rms > 1e-7]
+        if nz_rms.size == 0:
+            continue
+        med = float(np.median(nz_rms))
+        if med <= 1e-7:
+            continue
+        ratios = ch_max / med
+        idx = int(np.argmax(ratios))
+        if float(ratios[idx]) > best["spike_ratio"]:
+            best = {"spike_ratio": round(float(ratios[idx]), 3),
+                    "spike_axis": axis_name, "spike_channel": idx,
+                    "median_rms": round(med, 6)}
+    return {**best,
+            "excess_kurtosis": round(float(kurtosis), 4),
+            "dead_columns": int((~col_nonzero).sum()),
+            "dead_rows": int((~row_nonzero).sum()),
+            "columns": cols, "rows": rows,
+            "nonfinite": nonfinite}
+
+
+def _outlier_view(metrics2d):
+    """Salida acotada de las métricas 2D: top-10 por spike, totales de
+    columnas muertas y patrones. La usan el resumen local y el remoto."""
+    outliers = [{"tensor": name, **m} for name, m in
+                sorted(metrics2d.items(),
+                       key=lambda kv: -kv[1]["spike_ratio"])[:10]]
+    dead = [{"tensor": name, "dead_columns": m["dead_columns"],
+             "columns": m["columns"]}
+            for name, m in sorted(
+                metrics2d.items(),
+                key=lambda kv: -kv[1]["dead_columns"])
+            if m["dead_columns"] > 0][:10]
+    view = {"outliers": outliers,
+            "dead_columns_total": sum(m["dead_columns"]
+                                      for m in metrics2d.values()),
+            "columns_total": sum(m["columns"]
+                                 for m in metrics2d.values()),
+            "tensors_with_dead_columns": dead,
+            "nonfinite_total": sum(m["nonfinite"]
+                                   for m in metrics2d.values())}
+    patterns = []
+    if outliers and outliers[0]["spike_ratio"] >= 25:
+        top = outliers[0]
+        patterns.append(
+            f"spike por canal: {top['tensor']} "
+            f"{top['spike_ratio']}x median_rms "
+            f"({top['spike_axis']} {top['spike_channel']}), "
+            f"curtosis en exceso {top['excess_kurtosis']}")
+    if view["dead_columns_total"]:
+        patterns.append(
+            f"columnas muertas exactas: "
+            f"{view['dead_columns_total']} de "
+            f"{view['columns_total']} en tensores 2D medidos")
+    return view, patterns
+
+
+class _RemoteError(Exception):
+    def __init__(self, message, transferred=0):
+        super().__init__(message)
+        self.transferred = transferred
+
+
+def _http_range(url, start, end, counter):
+    """GET con Range bytes=start-end (solo stdlib). Si el servidor
+    ignora Range y responde 200, se cierra sin leer el cuerpo: el
+    sentido es no descargar el shard entero. counter[0] acumula los
+    bytes de cuerpo realmente leídos."""
+    req = urllib.request.Request(url, headers={
+        "Range": f"bytes={start}-{end}",
+        "Accept-Encoding": "identity",
+        "User-Agent": "wsplang-mcp/model_summary (range)"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            if resp.status != 206:
+                raise _RemoteError(
+                    f"el servidor no honra Range (HTTP {resp.status} "
+                    f"en vez de 206): {url}", counter[0])
+            body = resp.read(end - start + 2)
+    except _RemoteError:
+        raise
+    except (urllib.error.URLError, OSError) as e:
+        raise _RemoteError(f"lectura remota falló: {e}", counter[0])
+    counter[0] += len(body)
+    if len(body) != end - start + 1:
+        raise _RemoteError(
+            f"rango corto: pedí {end - start + 1} bytes y llegaron "
+            f"{len(body)}: {url}", counter[0])
+    return body
+
+
+def _even_order(n):
+    """Orden determinista que reparte: primero los extremos y el
+    centro, luego los cuartos… (van der Corput), para muestrear capas
+    repartidas y no solo las primeras."""
+    def key(i):
+        x, f = i + 1, 0.5
+        r = 0.0
+        while x:
+            if x & 1:
+                r += f
+            x >>= 1
+            f /= 2
+        return r
+    return sorted(range(n), key=key)
+
+
+def _sample_remote_tensors(tensors, sample_tensors):
+    """Tensores 2D a medir en remoto: round-robin por componente
+    (nombre sin layers.N) y capas repartidas dentro de cada uno."""
+    groups = defaultdict(list)
+    for name, meta in tensors.items():
+        if len(meta["shape"]) == 2 and meta["dtype"] in _ST_DTYPES:
+            comp = re.sub(r"layers\.\d+\.", "layers.N.", name)
+            groups[comp].append(name)
+    queues = []
+    for comp in sorted(groups):
+        names = sorted(groups[comp])
+        queues.append([names[i] for i in _even_order(len(names))])
+    picked = []
+    while queues and len(picked) < sample_tensors:
+        queues = [q for q in queues if q]
+        for q in queues:
+            if len(picked) >= sample_tensors:
+                break
+            picked.append(q.pop(0))
+    return picked
+
+
+def _model_summary_remote(url, max_bytes, sample_tensors):
+    """model_summary de un .safetensors remoto por rangos HTTP:
+    inventario completo desde la cabecera y métricas 2D de tensores
+    muestreados dentro del presupuesto de bytes. No descarga el
+    fichero entero; bytes_transferred dice lo que costó."""
+    counter = [0]
+    try:
+        head = _http_range(url, 0, 7, counter)
+        (hlen,) = struct.unpack("<Q", head)
+        if hlen <= 0 or hlen > 64 * 1024 * 1024:
+            raise _RemoteError(
+                f"cabecera safetensors implausible ({hlen} bytes): "
+                f"{url}", counter[0])
+        if 8 + hlen > max_bytes:
+            raise _RemoteError(
+                f"la cabecera ({8 + hlen} bytes) supera el "
+                f"presupuesto max_bytes={max_bytes}", counter[0])
+        header = json.loads(_http_range(url, 8, 8 + hlen - 1, counter))
+        tensors = {k: v for k, v in header.items()
+                   if k != "__metadata__"}
+        base = 8 + hlen
+        metrics2d = {}
+        sampled = []
+        for name in _sample_remote_tensors(tensors, sample_tensors):
+            meta = tensors[name]
+            ini, fin = meta["data_offsets"]
+            size = fin - ini
+            if counter[0] + size > max_bytes:
+                continue  # no cabe; quizá otro más pequeño sí
+            raw = _http_range(url, base + ini, base + fin - 1, counter)
+            entry = (None, meta["dtype"], list(meta["shape"]), 0, size)
+            metrics2d[name] = _tensor_2d_metrics(entry, _np(), raw=raw)
+            sampled.append(name)
+    except _RemoteError as e:
+        return {"ok": False, "error": str(e),
+                "bytes_transferred": e.transferred,
+                "hint": "URL directa a un .safetensors con soporte "
+                        "Range (p. ej. resolve de HF); sin Range no "
+                        "se descarga el fichero entero"}
+    except (ValueError, KeyError, struct.error) as e:
+        return {"ok": False,
+                "error": f"cabecera safetensors ilegible: {e}",
+                "bytes_transferred": counter[0]}
+    total = 0
+    components = {}
+    for name, meta in tensors.items():
+        n = 1
+        for d in meta["shape"]:
+            n *= d
+        total += n
+        comp = re.sub(r"layers\.\d+\.", "layers.N.", name)
+        c = components.setdefault(comp, {"params": 0, "tensors": 0})
+        c["params"] += n
+        c["tensors"] += 1
+    for c in components.values():
+        c["params_share"] = round(c["params"] / total, 4) if total else 0.0
+    view, patterns = _outlier_view(metrics2d)
+    config = {}
+    cap = min(262144, max_bytes - counter[0])
+    if url.endswith(".safetensors") and cap > 0:
+        try:  # config.json hermano, acotado; si no está, sin config
+            req = urllib.request.Request(
+                url.rsplit("/", 1)[0] + "/config.json",
+                headers={"Accept-Encoding": "identity",
+                         "User-Agent": "wsplang-mcp/model_summary"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = resp.read(cap + 1)
+            counter[0] += len(body)
+            if len(body) <= cap:
+                raw_cfg = json.loads(body)
+                config = {k: raw_cfg[k] for k in
+                          ("architectures", "model_type", "hidden_size",
+                           "num_hidden_layers", "num_attention_heads",
+                           "num_key_value_heads", "intermediate_size",
+                           "vocab_size", "tie_word_embeddings")
+                          if k in raw_cfg}
+        except (urllib.error.URLError, OSError, ValueError):
+            config = {}
+    return {"ok": True, "format": "safetensors-remote", "path": url,
+            "tensors_total": len(tensors), "params_total": total,
+            "dtypes": dict(Counter(m["dtype"]
+                                   for m in tensors.values())),
+            "config": config,
+            "components": dict(sorted(components.items(),
+                                      key=lambda kv: -kv[1]["params"])),
+            "sampled_tensors": sampled,
+            "bytes_transferred": counter[0],
+            "max_bytes": max_bytes,
+            **view, "patterns": patterns}
+
+
+def _np():
+    import numpy as np
+    return np
+
+
 @mcp.tool()
-def model_summary(path: str) -> dict:
+def model_summary(path: str, max_bytes: int = 64 * 1024 * 1024,
+                  sample_tensors: int = 36) -> dict:
     """Revisa un modelo safetensors (fichero, directorio HF o índice con
     shards) o GGUF: tensores, parámetros, dtypes, config si hay, normas
     por capa y componente, y patrones medidos (tensores idénticos byte a
     byte, grupos con la misma norma, crecimiento de norma con la capa,
-    mayores maxabs). Solo lee, en el servidor: no consume presupuesto.
-    Es la herramienta para revisar los modelos que wsp_* no puede leer."""
+    mayores maxabs, spike por canal y curtosis en exceso de los
+    tensores 2D, columnas muertas exactas). Solo lee, en el servidor:
+    no consume presupuesto. Es la herramienta para revisar los modelos
+    que wsp_* no puede leer.
+
+    Si path es una URL http/https a un .safetensors (p. ej. el resolve
+    de un repo HF público), lee por rangos HTTP sin descargar el
+    fichero entero: inventario completo desde la cabecera y métricas
+    2D de hasta sample_tensors tensores muestreados dentro de
+    max_bytes, con bytes_transferred contado (lateral-xray
+    2026-12-22: weight-xray reprodujo su veredicto remoto con
+    32,12 MB frente a 988 MB; nuestro MCP no veía spike, curtosis ni
+    columnas muertas, y solo leía en local)."""
+    if path.startswith(("http://", "https://")):
+        try:
+            _np()
+        except ImportError:
+            return {"ok": False,
+                    "error": "numpy no disponible en el python del servidor"}
+        return _model_summary_remote(path, max_bytes, sample_tensors)
     p = _resolve(path)
     if p.suffix == ".gguf" or (p.is_file() and _not_gguf(path) is None
                                and p.suffix not in (".safetensors", ".json")):
@@ -387,11 +716,15 @@ def model_summary(path: str) -> dict:
         return {"ok": False, "error": "numpy no disponible en el python del servidor"}
     files, tensors = index
     stats = {}
+    metrics2d = {}
     for name, entry in tensors.items():
         if entry[1] not in _ST_DTYPES:
             continue
         stats[name] = {**_tensor_stats(entry, np),
                        "dtype": entry[1], "shape": entry[2]}
+        if len(entry[2]) == 2:
+            metrics2d[name] = _tensor_2d_metrics(entry, np)
+    outlier_view, outlier_patterns = _outlier_view(metrics2d)
     total = sum(s["n"] for s in stats.values())
     components = {}
     layer_norms = defaultdict(dict)
@@ -454,7 +787,8 @@ def model_summary(path: str) -> dict:
                            for name, s in sorted(stats.items(),
                                                  key=lambda kv: -kv[1]["maxabs"])[:10]],
             "identical_tensors": identical[:10],
-            "patterns": patterns}
+            **outlier_view,
+            "patterns": patterns + outlier_patterns}
 
 
 @mcp.tool()
@@ -932,29 +1266,45 @@ _PLAN_CHECKS = (
 )
 
 
+# Núcleo común de un plan lateral. Los equivalentes son los que los
+# planes laterales reales ya usan (FWEM y weight-xray, 2026-12-22):
+# «no toca la ronda 164», control «sin perturbar», «bytes contados»,
+# «Negativa si…» declaraban el núcleo y las agujas literales de la
+# ronda 166 no lo veían (3 ausencias sobre el plan xray completo).
 _LATERAL_PLAN_CHECKS = (
     ("puerta", ("puerta", "gate"),
      "puerta declarada antes de medir"),
     ("controles", ("control",),
      "controles declarados (revuelta/apagada/sin memoria o equivalentes)"),
-    ("control_revuelto", ("revuelt", "shuffled"),
-     "control revuelto que no debe cruzar"),
-    ("bytes", ("4096", "presupuesto de bytes", "igual bytes"),
-     "presupuesto de bytes a igual coste"),
+    ("control_revuelto", ("revuelt", "shuffled", "permutad",
+                          "pieza_apagada", "apagad", "sin memoria",
+                          "sin perturbar", "sin orden", "sin_clase",
+                          "clase_revuelta"),
+     "control revuelto/apagado/sin memoria o equivalente que no debe cruzar"),
+    ("bytes", ("4096", "presupuesto de bytes", "igual bytes",
+               "igual presupuesto", "bytes leidos", "bytes contados",
+               "bytes transferidos", "menos bytes", "max-gb"),
+     "presupuesto de bytes a igual coste (o bytes leídos/contados)"),
     ("riesgos", ("riesgo",),
      "riesgos declarados antes de medir"),
-    ("parada", ("parada", "se descarta", "descartado si"),
+    ("parada", ("parada", "se descarta", "descartado si",
+                "negativa si", "negativo si", "no cruza",
+                "si no cruza", "no se pasa"),
      "parada declarada si no cruza"),
     ("veredicto", ("veredicto", "negativ", "positiv", "parcial"),
      "veredicto honesto bajo la puerta"),
     ("mcp", ("mcp",),
      "uso y mejora del MCP (instrucción de Antonio)"),
-    ("sin_push", ("sin commit ni push", "sin push", "no push"),
+    ("sin_push", ("sin commit ni push", "sin push", "no push",
+                  "sin commit"),
      "sin commit ni push por el agente lateral"),
-    ("nada_encolado", ("nada encolado", "no encolado", "sin encolar"),
+    ("nada_encolado", ("nada encolado", "no encolado", "sin encolar",
+                       "nada se encola", "no se encola"),
      "nada encolado a la cadena; la cadena elige"),
     ("sin_tocar_cadena", ("sin tocar la ronda", "sin tocar la cadena",
-                          "no tocar la cadena"),
+                          "no tocar la cadena", "no toca la ronda",
+                          "no toca la cadena", "fuera de la cadena",
+                          "sin tocar", "no tocar la ronda"),
      "sin tocar la ronda en curso ni la cadena"),
 )
 
@@ -1017,7 +1367,11 @@ def validate_plan(text: str, kind: str = "round") -> dict:
     copia, copia con acuerdo, 2026-12-22) revelaron que un plan
     lateral completo salía inválido con 26-38 comprobaciones de
     cadena ausentes, porque validate_plan no distinguía plan de
-    ronda de plan lateral (ronda 166)."""
+    ronda de plan lateral (ronda 166). El núcleo lateral acepta los
+    equivalentes que los planes reales usan («no toca la ronda N»,
+    control sin perturbar, bytes contados/leídos, «Negativa si…»):
+    las agujas literales dejaban fuera los planes FWEM y weight-xray
+    completos (2026-12-22)."""
     if kind not in ("round", "lateral"):
         return {"ok": False, "valid": False, "missing": [],
                 "error": f"kind no válido: {kind!r} (round|lateral)"}
@@ -1028,11 +1382,16 @@ def validate_plan(text: str, kind: str = "round") -> dict:
                 "error": "texto vacío"}
     # Los planes se parten en lineas de ~60 columnas: una
     # frase declarada a caballo de dos lineas («ley que nace
-    # / invertida», ronda 162) sigue estando declarada.
-    low = " ".join(text.lower().split())
+    # / invertida», ronda 162) sigue estando declarada. Y los
+    # acentos no deciden: «bytes leídos» y «bytes leidos»
+    # declaran lo mismo.
+    def fold(s):
+        return "".join(c for c in unicodedata.normalize(
+            "NFKD", " ".join(s.lower().split()))
+            if not unicodedata.combining(c))
+    low = fold(text)
     present = [name for name, needles, _ in checks
-               if any(" ".join(n.split()) in low
-                      for n in needles)]
+               if any(fold(n) in low for n in needles)]
     missing = [{"check": name, "needs": needs}
                for name, needles, needs in checks if name not in present]
     return {"ok": not missing, "valid": not missing, "kind": kind,

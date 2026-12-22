@@ -7,10 +7,12 @@ Ningún test debe consumir presupuesto del journal: las rutas ausentes se
 rechazan antes de lanzar wsp.py, y budget_status lee sin journalizar.
 """
 import asyncio
+import http.server
 import json
 import struct
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -379,6 +381,35 @@ class TestRoundWork(unittest.TestCase):
         bad_kind = server.validate_plan(lateral, kind="otro")
         self.assertFalse(bad_kind["valid"])
         self.assertIn("kind", bad_kind["error"])
+        # Equivalentes reales (planes FWEM y weight-xray,
+        # 2026-12-22): «no toca la ronda 164», control sin
+        # perturbar, bytes contados/leídos y «Negativa si…»
+        # declaran el núcleo lateral; las agujas literales los
+        # dejaban fuera con el plan completo.
+        real = ("Puerta, declarada antes de medir. No toca la "
+                "ronda 164 ni ficheros de rondas. Sin commit ni "
+                "push. Controles obligatorios: el control sin "
+                "perturbar no debe marcar nada. Bytes contados y "
+                "declarados: bytes leídos de disco o transferidos, "
+                "con --max-gb acotado. Riesgos declarados. "
+                "Negativa si no detecta ningún hallazgo: no se "
+                "pasa al paso 2. Veredicto honesto, parcial si "
+                "cruza parte. MCP usado de verdad. Nada encolado "
+                "a la cadena, la cadena elige.")
+        res_real = server.validate_plan(real, kind="lateral")
+        self.assertTrue(res_real["valid"], res_real)
+        self.assertFalse(server.validate_plan(real)["valid"])
+        # Y el núcleo sigue exigiendo: sin parada ni bytes, no.
+        thin_real = server.validate_plan(
+            real.replace("Negativa si no detecta ningún hallazgo: "
+                         "no se pasa al paso 2.", "")
+                .replace("Bytes contados y declarados: bytes "
+                         "leídos de disco o transferidos, con "
+                         "--max-gb acotado.", ""),
+            kind="lateral")
+        self.assertFalse(thin_real["valid"])
+        self.assertEqual({m["check"] for m in thin_real["missing"]},
+                         {"parada", "bytes"})
 
 
 class TestRunContract(unittest.TestCase):
@@ -478,6 +509,134 @@ class TestModelReview(unittest.TestCase):
             self.assertEqual(_journal_lines(), before)
             self.assertFalse(server.model_summary("no/existe")["ok"])
             self.assertFalse(server.model_diff(path, "no/existe")["ok"])
+
+    def test_outliers_kurtosis_dead_columns_exact(self):
+        # Lateral-xray 2026-12-22: spike por canal (max|w| del canal
+        # / mediana del RMS de canales no nulos, mejor eje, definición
+        # weight-xray), curtosis en exceso y columnas muertas exactas.
+        # Fixture con valores conocidos:
+        #   filas RMS .5, √5/2, √5/2, .5 -> mediana .809017;
+        #   spike filas 2/.809017 = 2.472; columnas dan 1.657.
+        #   curtosis: media .25, var .6875 -> exceso 1.8017.
+        #   columnas 1 (+0.0 y -0.0) y 3 enteras a cero: 2 muertas.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model.safetensors"
+            _write_safetensors(path, {
+                "model.layers.0.self_attn.o_proj.weight": ([4, 4], [
+                    1.0, 0.0, 0.0, 0.0,
+                    1.0, -0.0, 2.0, 0.0,
+                    1.0, 0.0, -2.0, 0.0,
+                    1.0, -0.0, 0.0, 0.0]),
+                "model.layers.0.input_layernorm.weight": ([4],
+                                                         [1.0] * 4)})
+            res = server.model_summary(str(path))
+            self.assertTrue(res["ok"], res)
+            top = res["outliers"][0]
+            self.assertEqual(top["tensor"],
+                             "model.layers.0.self_attn.o_proj.weight")
+            self.assertAlmostEqual(top["spike_ratio"], 2.472, places=3)
+            self.assertEqual(top["spike_axis"], "out_channel")
+            self.assertAlmostEqual(top["excess_kurtosis"], 1.8017,
+                                   places=4)
+            self.assertEqual(top["dead_columns"], 2)
+            self.assertEqual(top["dead_rows"], 0)
+            self.assertEqual(res["dead_columns_total"], 2)
+            self.assertEqual(res["columns_total"], 4)
+            self.assertEqual(res["nonfinite_total"], 0)
+            self.assertTrue(any("columnas muertas exactas" in p
+                                for p in res["patterns"]))
+
+    def test_remote_summary_by_http_ranges(self):
+        # model_summary remoto por rangos: inventario completo desde
+        # la cabecera, métricas de tensores muestreados dentro del
+        # presupuesto, sin descargar el fichero entero. Servidor
+        # local simulado con Range, redirección (como resolve de HF)
+        # y una ruta que ignora Range.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model.safetensors"
+            tensors = {}
+            for i in range(10):
+                tensors[f"model.layers.{i}.mlp.down_proj.weight"] = (
+                    [64, 64], [0.25] * 4096)
+            _write_safetensors(path, tensors)
+            blob = path.read_bytes()
+            config = json.dumps({"model_type": "qwen2",
+                                 "num_hidden_layers": 10}).encode()
+
+            class Handler(http.server.BaseHTTPRequestHandler):
+                def log_message(self, *args):
+                    pass
+
+                def do_GET(self):
+                    if self.path == "/redir/model.safetensors":
+                        self.send_response(302)
+                        self.send_header(
+                            "Location", "/repo/model.safetensors")
+                        self.end_headers()
+                        return
+                    if self.path.endswith("/config.json"):
+                        body = config
+                    elif self.path.endswith("model.safetensors"):
+                        body = blob
+                    else:
+                        self.send_response(404)
+                        self.end_headers()
+                        return
+                    rng = self.headers.get("Range")
+                    if rng and not self.path.startswith("/norange"):
+                        start, end = (int(x) for x in
+                                      rng.removeprefix("bytes=")
+                                      .split("-"))
+                        chunk = body[start:end + 1]
+                        self.send_response(206)
+                        self.send_header(
+                            "Content-Range",
+                            f"bytes {start}-{end}/{len(body)}")
+                        self.send_header("Content-Length",
+                                         str(len(chunk)))
+                        self.end_headers()
+                        self.wfile.write(chunk)
+                    else:  # ignora Range: 200 con el cuerpo entero
+                        self.send_response(200)
+                        self.send_header("Content-Length",
+                                         str(len(body)))
+                        self.end_headers()
+                        self.wfile.write(body)
+
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0),
+                                                    Handler)
+            threading.Thread(target=httpd.serve_forever,
+                             daemon=True).start()
+            base = f"http://127.0.0.1:{httpd.server_address[1]}"
+            try:
+                res = server.model_summary(
+                    f"{base}/redir/model.safetensors",
+                    max_bytes=64 * 1024, sample_tensors=2)
+                self.assertTrue(res["ok"], res)
+                self.assertEqual(res["format"], "safetensors-remote")
+                self.assertEqual(res["tensors_total"], 10)
+                self.assertEqual(res["params_total"], 10 * 4096)
+                self.assertEqual(len(res["sampled_tensors"]), 2)
+                self.assertLess(res["bytes_transferred"], len(blob))
+                self.assertEqual(res["config"]["num_hidden_layers"], 10)
+                self.assertEqual(res["dead_columns_total"], 0)
+                # Presupuesto que no deja caber ningún tensor:
+                # inventario sí, muestra vacía, sin fingir métricas.
+                tight = server.model_summary(
+                    f"{base}/repo/model.safetensors",
+                    max_bytes=4096, sample_tensors=2)
+                self.assertTrue(tight["ok"], tight)
+                self.assertEqual(tight["sampled_tensors"], [])
+                self.assertEqual(tight["outliers"], [])
+                # Servidor que ignora Range: error limpio, sin
+                # descargar el fichero entero.
+                no_range = server.model_summary(
+                    f"{base}/norange/model.safetensors")
+                self.assertFalse(no_range["ok"])
+                self.assertIn("Range", no_range["error"])
+                self.assertEqual(no_range["bytes_transferred"], 0)
+            finally:
+                httpd.shutdown()
 
 
 if __name__ == "__main__":
