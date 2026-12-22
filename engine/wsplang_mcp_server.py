@@ -1263,6 +1263,10 @@ _PLAN_CHECKS = (
      "1000 latidos por mundo en la puerta"),
     ("nivel_4_100", ("nivel 4 ≥ 100", "nivel 4 >= 100"),
      "umbral nivel 4 ≥ 100 comidas en la puerta"),
+    ("nivel_5_90", ("nivel 5 ≥ 90", "nivel 5 >= 90"),
+     "umbral nivel 5 ≥ 90 comidas en la puerta"),
+    ("sin_bytes_nuevos", ("sin bytes nuevos",),
+     "sin bytes nuevos, por separado de sin op nuevo"),
 )
 
 
@@ -1326,7 +1330,8 @@ def validate_plan(text: str, kind: str = "round") -> dict:
     numericos de la puerta (supervivencia ≥ 90 %,
     comidas ≥ 60, dolores ≤ 10), el protocolo
     (60 semillas, 1000 latidos por mundo) y el
-    umbral nivel 4 ≥ 100
+    umbrales nivel 4 ≥ 100 y
+    nivel 5 ≥ 90 y sin bytes nuevos por separado
     (cada una por separado: decir «spec» o «ruff» a secas ya no
     basta para darlas por declaradas, ni «controles» o «base» a
     secas: los tres controles sin_clase/clase_revuelta/
@@ -1356,7 +1361,11 @@ def validate_plan(text: str, kind: str = "round") -> dict:
     la ronda 165 el protocolo 60 semillas y 1000
     latidos por mundo y el umbral nivel 4 ≥ 100, que
     el plan declara siempre y validate_plan tampoco
-    comprobaba).
+    comprobaba; y desde la ronda 167 el umbral
+    nivel 5 ≥ 90 y «sin bytes nuevos» por separado
+    de «sin op nuevo», que la puerta y la pieza
+    declaran siempre y validate_plan solo
+    comprobaba a medias).
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto.
     Con kind="lateral" exige solo el núcleo común de un plan lateral

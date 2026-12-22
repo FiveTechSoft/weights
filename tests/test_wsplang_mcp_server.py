@@ -257,7 +257,8 @@ class TestRoundWork(unittest.TestCase):
                           "sin_op_bytes", "clases_intactas",
                           "supervivencia_90", "comidas_60",
                           "dolores_10", "semillas_60",
-                          "latidos_1000", "nivel_4_100"})
+                          "latidos_1000", "nivel_4_100",
+                          "nivel_5_90", "sin_bytes_nuevos"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
@@ -307,7 +308,7 @@ class TestRoundWork(unittest.TestCase):
         self.assertFalse(no_gate["valid"])
         self.assertEqual({m["check"] for m in no_gate["missing"]},
                          {"nivel_5", "deriva_larga", "invertido",
-                          "puerta_77"})
+                          "puerta_77", "nivel_5_90"})
         # Ronda 162: bayas, base107 y ley que nace invertida
         # tambien se exigen; sin ellos el plan no es valido.
         no_old = server.validate_plan(plan.replace(
@@ -330,7 +331,8 @@ class TestRoundWork(unittest.TestCase):
         self.assertFalse(no_piece["valid"])
         self.assertEqual({m["check"] for m in no_piece["missing"]},
                          {"gradiente", "dosis", "sin_op_bytes",
-                          "clases_intactas"})
+                          "clases_intactas",
+                          "sin_bytes_nuevos"})
         # Ronda 164: los umbrales numericos de la puerta
         # tambien se exigen; declarar la puerta sin numeros
         # no es valido aunque declare todo lo demas.
@@ -344,7 +346,7 @@ class TestRoundWork(unittest.TestCase):
         self.assertEqual(
             {m["check"] for m in no_numbers["missing"]},
             {"supervivencia_90", "comidas_60", "dolores_10",
-             "nivel_4_100"})
+             "nivel_4_100", "nivel_5_90"})
         # Ronda 165: el protocolo 60 semillas y 1000
         # latidos tambien se exige; sin el, plan no valido.
         no_protocol = server.validate_plan(plan.replace(
@@ -354,6 +356,21 @@ class TestRoundWork(unittest.TestCase):
         self.assertEqual(
             {m["check"] for m in no_protocol["missing"]},
             {"semillas_60", "latidos_1000"})
+        # Ronda 167: el umbral nivel 5 ≥ 90 y «sin bytes
+        # nuevos» por separado tambien se exigen.
+        no_level5 = server.validate_plan(plan.replace(
+            "Nivel 5 ≥ 90", "Nivel 5"))
+        self.assertFalse(no_level5["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_level5["missing"]},
+            {"nivel_5_90"})
+        no_bytes = server.validate_plan(plan.replace(
+            "sin op nuevo y sin bytes nuevos",
+            "sin op nuevo"))
+        self.assertFalse(no_bytes["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_bytes["missing"]},
+            {"sin_bytes_nuevos"})
         # Ronda 166: un plan lateral completo es valido en
         # modo lateral e invalido en modo round, y un plan
         # de ronda sigue valido en modo round. Cinco

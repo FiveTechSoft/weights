@@ -99,8 +99,9 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   clases anteriores intactas y los umbrales
   numéricos de la puerta (supervivencia ≥ 90 %,
   comidas ≥ 60, dolores ≤ 10), el protocolo
-  (60 semillas, 1000 latidos por mundo) y el
-  umbral nivel 4 ≥ 100, cada una
+  (60 semillas, 1000 latidos por mundo) y los
+  umbrales nivel 4 ≥ 100 y nivel 5 ≥ 90 y
+  sin bytes nuevos por separado, cada una
   por separado (ronda 156: decir «spec» o «ruff» a secas ya no
   basta; ronda 157: ni «controles» o «base» a secas, los tres
   controles y la reproducción cifra a cifra se exigen uno a uno;
