@@ -3813,6 +3813,57 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    exige los umbrales numericos supervivencia
    ≥ 90 %, comidas ≥ 60 y dolores ≤ 10, con test.
 
+   Ronda 165 (2026-12-22): el heredero espera
+   solo donde la clase manda
+   (`engine/nano_heir_side_wait_bit.py`; sobre
+   la 164 sin tocar clases anteriores, sin op nuevo
+   y sin bytes nuevos; entrenando y fresh esperan
+   tras doler como la 164, y quien nacio de bytes
+   solo guarda quietud donde el lado por clase
+   esta activo, todo lo demas intacto;
+   heir_side_wait_bit=False es la 164 tal cual
+   con bytes identicos). Humo previo: bonus
+   x1,05/x1,1 enteros cobran, partir cuentas y
+   dados apenas mueven o cobran, acotar la espera
+   por hambre o racha cobra supervivencia, sin
+   espera suben dolores largos y nivel 5, y
+   esperar solo donde el lado manda deja la
+   evaluacion como la base en deriva y sube el
+   nivel 5 a 89,30, pero entero en entrenando
+   cobra supervivencia larga; acotado solo al
+   heredero, entero como en evaluacion, declarado
+   como elegido en el humo.
+   Puerta de la 164 entera con deriva larga
+   heredero y fresh ≥90 %/≥60 comidas/≤10 dolores,
+   vieja heredero ≥90 % y nivel 5 ≥90; 7080
+   pruebas: base164 y base107 reproducidas cifra a
+   cifra; entrenando cifra a cifra como la 164,
+   0,017 muertes, 672,03 comidas, 35,38 dolores;
+   bayas 100 %, herencia entera, nivel 4 108,17,
+   nivel 5 89,40, invertido entero 100 %, bytes
+   3021/3024, la 77 entera. Clase × lado, cambiante
+   y dos veces heredero 96,7 %, fresh 100 %, cifra
+   a cifra como la 164. Deriva vieja heredero
+   95,0 %, 79,07 comidas, 7,67 dolores; fresh
+   96,7 %: la vieja cruza entera. Deriva larga
+   heredero 85,0 %, 70,70 comidas, 10,77 dolores;
+   fresh 88,3 %, 75,73, 10,25; pieza_apagada
+   18,3 %, sin_clase 25,0 %, clase_revuelta
+   11,7 %. **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** no cruzan la deriva larga
+   heredero y fresh ni el nivel 5; todo lo demas
+   si. Acotar la quietud del heredero sube los
+   niveles 4 y 5 sin cobrar en lado ni deriva,
+   pero no basta ni toca la mezcla larga.
+   Siguiente: bajar dolores sin cobrar
+   supervivencia ni nivel 5 en la mezcla larga;
+   que la cadena elija. 9 tests nuevos en
+   `tests/test_wsplang_round165_nano_heir_side_wait_bit.py`;
+   suite 2810 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda: validate_plan
+   exige el protocolo 60 semillas y 1000 latidos
+   y el umbral nivel 4 ≥ 100, con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

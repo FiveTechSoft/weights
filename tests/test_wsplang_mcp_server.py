@@ -231,7 +231,8 @@ class TestRoundWork(unittest.TestCase):
                 "Gradiente solo; dosis contada; sin op nuevo "
                 "y sin bytes nuevos; clases anteriores "
                 "intactas. Supervivencia ≥ 90 %; comidas "
-                "≥ 60; dolores ≤ 10.")
+                "≥ 60; dolores ≤ 10. Protocolo: 60 semillas, "
+                "1000 latidos por mundo.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
@@ -253,7 +254,8 @@ class TestRoundWork(unittest.TestCase):
                           "nace_invertida", "gradiente", "dosis",
                           "sin_op_bytes", "clases_intactas",
                           "supervivencia_90", "comidas_60",
-                          "dolores_10"})
+                          "dolores_10", "semillas_60",
+                          "latidos_1000", "nivel_4_100"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
@@ -339,7 +341,44 @@ class TestRoundWork(unittest.TestCase):
         self.assertFalse(no_numbers["valid"])
         self.assertEqual(
             {m["check"] for m in no_numbers["missing"]},
-            {"supervivencia_90", "comidas_60", "dolores_10"})
+            {"supervivencia_90", "comidas_60", "dolores_10",
+             "nivel_4_100"})
+        # Ronda 165: el protocolo 60 semillas y 1000
+        # latidos tambien se exige; sin el, plan no valido.
+        no_protocol = server.validate_plan(plan.replace(
+            " Protocolo: 60 semillas, 1000 latidos por mundo.",
+            ""))
+        self.assertFalse(no_protocol["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_protocol["missing"]},
+            {"semillas_60", "latidos_1000"})
+        # Ronda 166: un plan lateral completo es valido en
+        # modo lateral e invalido en modo round, y un plan
+        # de ronda sigue valido en modo round. Cinco
+        # laterales seguidas salian invalidas con decenas
+        # de comprobaciones de cadena ausentes.
+        lateral = ("Puerta declarada antes de medir a igual "
+                   "presupuesto de bytes 4096. Controles: "
+                   "control revuelto que no debe cruzar. "
+                   "Riesgos declarados; parada declarada si "
+                   "no cruza. Veredicto honesto, parcial si "
+                   "cruza un subconjunto. MCP usado y "
+                   "mejorado. Sin commit ni push. Nada "
+                   "encolado. Sin tocar la ronda en curso "
+                   "ni la cadena.")
+        res_lat = server.validate_plan(lateral, kind="lateral")
+        self.assertTrue(res_lat["valid"], res_lat)
+        self.assertEqual(res_lat["kind"], "lateral")
+        self.assertFalse(server.validate_plan(lateral)["valid"])
+        self.assertTrue(server.validate_plan(plan)["valid"])
+        thin_lat = server.validate_plan(
+            "Puerta y medir.", kind="lateral")
+        self.assertFalse(thin_lat["valid"])
+        self.assertIn("parada",
+                      {m["check"] for m in thin_lat["missing"]})
+        bad_kind = server.validate_plan(lateral, kind="otro")
+        self.assertFalse(bad_kind["valid"])
+        self.assertIn("kind", bad_kind["error"])
 
 
 class TestRunContract(unittest.TestCase):

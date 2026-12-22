@@ -923,11 +923,44 @@ _PLAN_CHECKS = (
      "umbral comidas ≥ 60 en la puerta"),
     ("dolores_10", ("≤ 10", "≤10", "<= 10", "<=10"),
      "umbral dolores ≤ 10 en la puerta"),
+    ("semillas_60", ("60 semillas",),
+     "protocolo de 60 semillas en la puerta"),
+    ("latidos_1000", ("1000 latidos",),
+     "1000 latidos por mundo en la puerta"),
+    ("nivel_4_100", ("nivel 4 ≥ 100", "nivel 4 >= 100"),
+     "umbral nivel 4 ≥ 100 comidas en la puerta"),
+)
+
+
+_LATERAL_PLAN_CHECKS = (
+    ("puerta", ("puerta", "gate"),
+     "puerta declarada antes de medir"),
+    ("controles", ("control",),
+     "controles declarados (revuelta/apagada/sin memoria o equivalentes)"),
+    ("control_revuelto", ("revuelt", "shuffled"),
+     "control revuelto que no debe cruzar"),
+    ("bytes", ("4096", "presupuesto de bytes", "igual bytes"),
+     "presupuesto de bytes a igual coste"),
+    ("riesgos", ("riesgo",),
+     "riesgos declarados antes de medir"),
+    ("parada", ("parada", "se descarta", "descartado si"),
+     "parada declarada si no cruza"),
+    ("veredicto", ("veredicto", "negativ", "positiv", "parcial"),
+     "veredicto honesto bajo la puerta"),
+    ("mcp", ("mcp",),
+     "uso y mejora del MCP (instrucción de Antonio)"),
+    ("sin_push", ("sin commit ni push", "sin push", "no push"),
+     "sin commit ni push por el agente lateral"),
+    ("nada_encolado", ("nada encolado", "no encolado", "sin encolar"),
+     "nada encolado a la cadena; la cadena elige"),
+    ("sin_tocar_cadena", ("sin tocar la ronda", "sin tocar la cadena",
+                          "no tocar la cadena"),
+     "sin tocar la ronda en curso ni la cadena"),
 )
 
 
 @mcp.tool()
-def validate_plan(text: str) -> dict:
+def validate_plan(text: str, kind: str = "round") -> dict:
     """Comprueba que un PLAN de ronda declara lo que la cadena exige antes
     de medir: puerta, controles, base que reproduce, veredicto honesto,
     uso del MCP, sin commit ni push, exclusión de nanowsp_key, humo
@@ -941,7 +974,9 @@ def validate_plan(text: str) -> dict:
     gradiente solo, dosis contada, sin op nuevo y sin bytes
     nuevos, clases anteriores intactas y los umbrales
     numericos de la puerta (supervivencia ≥ 90 %,
-    comidas ≥ 60, dolores ≤ 10)
+    comidas ≥ 60, dolores ≤ 10), el protocolo
+    (60 semillas, 1000 latidos por mundo) y el
+    umbral nivel 4 ≥ 100
     (cada una por separado: decir «spec» o «ruff» a secas ya no
     basta para darlas por declaradas, ni «controles» o «base» a
     secas: los tres controles sin_clase/clase_revuelta/
@@ -967,22 +1002,40 @@ def validate_plan(text: str) -> dict:
     164 los umbrales numericos supervivencia ≥ 90 %,
     comidas ≥ 60 y dolores ≤ 10, que la puerta declara
     siempre y validate_plan solo comprobaba que la
-    puerta se declaraba, no con que numeros).
+    puerta se declaraba, no con que numeros; y desde
+    la ronda 165 el protocolo 60 semillas y 1000
+    latidos por mundo y el umbral nivel 4 ≥ 100, que
+    el plan declara siempre y validate_plan tampoco
+    comprobaba).
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
-    la puerta está bien elegida. Solo lee el texto; no consume presupuesto."""
+    la puerta está bien elegida. Solo lee el texto; no consume presupuesto.
+    Con kind="lateral" exige solo el núcleo común de un plan lateral
+    (puerta, controles con revuelto, presupuesto de bytes, riesgos,
+    parada declarada, veredicto, MCP, sin commit ni push, nada
+    encolado y sin tocar la cadena) y no las cláusulas de la puerta
+    de la cadena: cinco laterales seguidas (FWEM, diario, Loch,
+    copia, copia con acuerdo, 2026-12-22) revelaron que un plan
+    lateral completo salía inválido con 26-38 comprobaciones de
+    cadena ausentes, porque validate_plan no distinguía plan de
+    ronda de plan lateral (ronda 166)."""
+    if kind not in ("round", "lateral"):
+        return {"ok": False, "valid": False, "missing": [],
+                "error": f"kind no válido: {kind!r} (round|lateral)"}
+    checks = _PLAN_CHECKS if kind == "round" else _LATERAL_PLAN_CHECKS
     if not text.strip():
-        return {"ok": False, "valid": False, "missing": [c[0] for c in _PLAN_CHECKS],
+        return {"ok": False, "valid": False, "kind": kind,
+                "missing": [c[0] for c in checks],
                 "error": "texto vacío"}
     # Los planes se parten en lineas de ~60 columnas: una
     # frase declarada a caballo de dos lineas («ley que nace
     # / invertida», ronda 162) sigue estando declarada.
     low = " ".join(text.lower().split())
-    present = [name for name, needles, _ in _PLAN_CHECKS
+    present = [name for name, needles, _ in checks
                if any(" ".join(n.split()) in low
                       for n in needles)]
     missing = [{"check": name, "needs": needs}
-               for name, needles, needs in _PLAN_CHECKS if name not in present]
-    return {"ok": not missing, "valid": not missing,
+               for name, needles, needs in checks if name not in present]
+    return {"ok": not missing, "valid": not missing, "kind": kind,
             "present": present, "missing": missing,
             "chars": len(text)}
 

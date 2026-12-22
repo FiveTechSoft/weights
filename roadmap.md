@@ -2296,3 +2296,199 @@ entra y cuándo; ningún paso toca la ronda en curso.
    como candidata a la cadena, que elige.
 
 https://www.vals.ai/research/hand-built-language-model
+
+## 26. Loch Ericht a fondo: técnicas extrapolables a WSP-Lang (revisado el 2026-12-22)
+
+Ampliación fechada de §25 a petición de Antonio el 2026-12-22
+("revisa a fondo los datos del experimento por si podemos extrapolar
+alguna tecnica a wsplang"), sobre el hilo de Vals AI de ese día y la
+relectura entera del artículo primario con una sola pregunta: qué
+técnica concreta entra en nuestros medios y presupuesto de bytes.
+Como manda §20.5, cada técnica entra solo como experimento con
+puerta falsable declarada antes de medir; nada se encola a la cadena
+ni toca la ronda o la lateral en curso. Las cifras son del artículo,
+no verificadas por nosotros salvo que se diga. La reproducción en
+miniatura ya cerrada parcial (solver compilado exacto fuera de
+distribución con descripción constante; tabla de lenguaje tecleada
+perdiendo contra el store que aprende a igual bytes) se usa abajo
+como evidencia nuestra donde aplica.
+
+**Lo que ya tenemos, con otro nombre.** Estado explícito contable:
+sus 464 tokens silenciosos, máquina de registros con contador de
+programa de cabezas de atención y solver de 429 pasos son, en forma,
+nuestro bit de clase que viaja en los bytes, la duda que se abre y
+se cierra, la época, el hambre y la racha; la lateral de registros
+en curso prueba esa forma dentro del organismo que aprende. Solver
+compilado con restos silenciosos estilo CRT (16 primos pequeños,
+sumas anidadas reconstruidas al final; aritmética oculta 100 % en
+400 y sondas de hasta 120 dígitos): ya reproducido en miniatura
+con exactitud total y descripción constante, en la línea de la
+disección suma3. Peso derivable y explicable, sin ajuste a ejemplos:
+nuestra puerta declarada antes de medir, controles y veredicto
+honesto, con el MCP comprobando el plan. Proceso con expectativas
+declaradas antes de probar, auditor y editor/fusionador desde el
+primer minuto (153.117 mensajes en tres días): nuestro
+`validate_plan`, la nota fechada por ronda y la revisión de cifras
+antes de empujar; lo extrapolable no son 200 agentes, es el rol
+separado que audita. Esparsidad como descripción: 96,4 % de ceros y
+3.565.014 no nulos concentrados (la capa 731 guarda el 27,3 %; 812
+capas con menos de 1.000) es pariente de nuestra poda por visitas
+de la ronda 77 (1.408 bytes por mundo, edición 100 % sin daño).
+
+**Técnicas nuevas para nosotros, extrapolables con puerta.**
+
+1. **Copia en contexto: apostar por cadenas ya vistas en la
+   página.** Fue su primer modelo de texto (2,94 bits/byte a la
+   1 h 42 min, antes que diccionario y tablas) y sigue dentro: la
+   primera mención de Zorvantis costó 39,5 bits y la segunda 6,2,
+   con 5,44 para la Z y 0,74 para las ocho letras restantes tras
+   verla; con otro nombre inventado, ~40 bits igual. No tenemos un
+   puntero de copia explícito: el store cuenta contextos y el
+   organismo guarda relaciones, pero nadie apuesta por la
+   continuación de una cadena vista con confianza según longitud
+   de coincidencia. Candidato: circuito de copia sobre el
+   predictor de bytes y/o el store, a igual presupuesto total
+   (≤4.096 bytes), en texto retenido con nombres y cadenas nuevas
+   repetidas. Puerta: menos bits/byte que store y tabla a igual
+   bytes, segunda mención de cadenas nuevas casi gratis como en
+   Zorvantis, control de contexto revuelto sin cruzar y sin
+   empeorar texto sin repeticiones. Parada: si solo gana donde el
+   store ya contaba el contexto, es el store con otro nombre.
+2. **Autocorrección mirando atrás.** El modelo vuelve a lo que
+   predijo antes, comprueba qué pasó entonces y cambia la
+   predicción actual según el resultado; el artículo no da cifra
+   separada para esta pieza. Tenemos duda, espera tras doler y
+   escritura local, pero no un registro explícito de
+   predicción pasada comparada con su desenlace para corregir la
+   presente. Candidato: registro silencioso de última predicción
+   y desenlace en el organismo o en el predictor de bytes, a igual
+   bytes. Puerta: deriva larga y texto retenido mejor que sin
+   registro a igual bytes, registro revuelto sin cruzar, puerta
+   vieja entera como no-regresión si toca el organismo. Parada: si
+   el control vacío iguala, la mejora era el hueco, no el contenido
+   (la lección de la lateral del diario).
+3. **Embudo de un solo canal entre fases.** En dos pasajes de
+   Wikipedia se podían cambiar todos los canales salvo el 28 a la
+   salida de la capa 656 por valores de otro pasaje y las
+   predicciones del siguiente byte quedaban idénticas: para texto,
+   el lector toma un solo canal de las primeras 656 capas. Solver
+   y lector comparten 423 canales y las capas entrelazan tareas.
+   Lección extrapolable: un cuello explícito y estrecho entre
+   percibir y actuar obliga a que lo que viaja sea lo esencial y
+   hace la ablación legible. Candidato: cuello declarado en el
+   store/organismo (qué pocos valores cruzan de memoria a acción)
+   con prueba de intercambio tipo canal 28. Puerta: intercambiar
+   todo lo demás entre dos historias no cambia la acción, y el
+   cuello no cobra supervivencia ni bits/byte frente a igual
+   bytes sin cuello. Parada: si el cuello cobra, el ancho era
+   memoria útil, no ruido.
+4. **Reparto de presupuesto entre solver y lector según ganancia
+   marginal medida.** Tras la hora 52 encogieron el solver para
+   que cupiera un lector mayor: anchura 550 → 463 y pesos no nulos
+   +74 % (2,05 M → 3,57 M) hasta el modelo final. Nuestro
+   presupuesto fijo de 4.096 bytes se reparte hoy por diseño, no
+   por ganancia marginal medida por byte entre registros, cuentas
+   y tabla. Candidato: barrido declarado de reparto a total fijo
+   en la lateral que toque, midiendo bits/byte o supervivencia
+   por byte movido. Puerta: el reparto elegido en humo declarado
+   gana en la demo entera a igual total, no solo en el humo.
+   Parada: si la curva es plana, el reparto no era el cuello.
+5. **Borrado por saturación exacta.** Para borrar una celda suman
+   valores enormes (casi siempre 2^124) que en float32 redondean
+   fuera el valor pequeño, y al restar queda cero: magnitudes de
+   10^-38 a 10^38, una quinta parte potencias exactas de dos,
+   214.963 pesos en ±1. En nuestros enteros pequeños la forma
+   extrapolable no es el float, es el reinicio por saturación:
+   llevar una cuenta al tope para que lo viejo deje de contar de
+   golpe, frente a partir cuentas por la mitad como desde la
+   ronda 153. Candidato: reinicio saturado de cuentas al cerrar
+   época o al doler en la sostenida, a igual bytes. Puerta:
+   deriva larga heredero y fresh sin cobrar supervivencia ni
+   nivel 5, controles de siempre. Parada: si equivale a partir
+   cuentas, no aporta forma nueva.
+6. **Conectar circuitos de lenguaje con el solver, no aislarlos.**
+   Al cablear circuitos de posesión, fracciones y edades al solver
+   de problemas verbales: práctica seleccionada 318/401 → 375/401,
+   GSM8K oculto 26,9 % → 27,7 % entre envíos y 28,4 % final,
+   GSM-Symbolic 21,6 % → 23,4 %, con otros cambios entre medias.
+   Nuestro solver en miniatura y nuestro organismo viven
+   separados. Candidato: solver compilado que lee registros del
+   organismo (clase, duda, época) en problemas verbales en
+   miniatura con nombres y números nuevos. Puerta: exactitud
+   fuera de distribución mejor que solver aislado y que organismo
+   solo, router revuelto sin cruzar. Parada: si el router por
+   palabras clave decide y el registro no aporta, es su biblioteca
+   de reglas, no aprendizaje.
+7. **Calibración contra la confianza que se equivoca.** Es un
+   especialista: alemán ~3,5 bits/byte, blog ~2, código algo más,
+   bytes aleatorios 25 bits/byte, el triple que adivinar uniforme,
+   porque se equivoca con confianza; generando repite "the city
+   of" en bucle. Nuestro store y el bonus de clase tampoco tienen
+   suelo de duda declarado frente a mundo cambiado. Candidato:
+   tope de confianza y suelo de mezcla con lo uniforme en
+   predictor/store, a igual bytes. Puerta: en texto o mundo
+   desplazado nunca peor que un margen declarado sobre uniforme,
+   sin cobrar más de un margen declarado en el mundo de casa.
+   Parada: si el suelo cobra en casa lo que ahorra fuera, la duda
+   ya estaba en la mezcla.
+8. **Profundo y estrecho, cabezas diminutas.** 1.024 capas × 463
+   canales sin embeddings posicionales ni normalización, 4.862
+   cabezas mayormente de anchura 1 (1.942) o 2 (1.772), conteo por
+   atención al token inicial en vez de posición. Nuestra cadena
+   ya es profunda en piezas de un bit, pero el sintético compilado
+   no se ha contrastado profundo-estrecho contra ancho a igual
+   descripción. Candidato: en la miniatura solver/predictor,
+   muchas etapas estrechas declaradas frente a pocas anchas, a
+   igual bits de descripción. Puerta: exactitud o bits/byte mejor
+   a igual descripción, controles de etapa revuelta sin cruzar.
+   Parada: si gana solo con más descripción, es escala, no forma.
+9. **Memoria entre trozos como valor medido.** Procesa trozos de
+   4.096 tokens sin memoria entre trozos y aun así da 1,54; PPMd
+   reiniciado cada 4.095 bytes empeora de 1,85 a 3,11 bits/byte y
+   los compresores partidos dan ~3,6. La lección para nosotros es
+   la contraria y ya es nuestra apuesta: lo que viaja en bytes
+   entre trozos vale bits medibles. Candidato: ablación declarada
+   de reinicio en store/organismo (qué se pierde al cortar la
+   herencia entre trozos) para poner precio en bits a cada parte
+   que viaja. Puerta: precio por parte medido con control de
+   bytes revueltos; si una parte no paga su precio, sale del
+   presupuesto. Sin parada: es instrumento de medida para las
+   demás candidatas.
+
+**Descartado, con razón.** Tablas de precios tecleadas enormes
+(una de 242.081 entradas; diccionario de ~15.000 palabras;
+ortografía y palabras cacheadas llevaron 2,94 → 2,28 → 1,99 y ahí
+se estancó 14 horas): nuestra miniatura ya midió que a igual bytes
+el store que aprende gana a teclear de memoria, y teclear exige el
+conocimiento de un modelo frontera que no es nuestro camino; solo
+sobreviven precios previos diminutos como pseudocuentas declaradas
+si alguna lateral los prueba contra el store a igual bytes.
+Catálogo de películas de memoria (6.149 títulos, tarea 0/40 →
+38/40): conocimiento tecleado, no técnica. Router más biblioteca
+de reglas por palabras clave como producto (práctica de código
+~85 %, oculto ~39 % en HumanEval y MBPP; fallos tipo contar
+palabras devolviendo espacios): sin generalización, solo entra su
+conexión con registros según la candidata 6. Escalar agentes y
+horas (100 + 100 a las ~20 horas, el segundo equipo escribiendo
+número a número desatascó el 1,99 al fusionarse, ~17 meses de
+tiempo-agente): no tenemos ese cómputo ni lo buscamos; lo
+extrapolable del proceso es expectativas declaradas, auditoría y
+fusión de dos líneas con reglas distintas, que ya hacemos con
+cadena y laterales. Huella exacta de autocomprobación frágil entre
+CPUs (ocho ceros con signo en una fila tumbaban un modelo bueno):
+lección de tolerancia en tests, no técnica de modelo; nuestros
+controles cifra a cifra ya declaran dónde la exactitud importa.
+
+**Orden sugerido si la cadena o una lateral aprobada elige, nada
+encolado:** primero copia en contexto (1), que fue su primer salto
+y ataca lenguaje sin tablas; después autocorrección (2) y embudo
+(3) si la lateral de registros deja hueco; reparto de presupuesto
+(4) y precio de lo que viaja (9) como instrumentos en cualquier
+lateral; saturación (5), conexión solver-registros (6),
+calibración (7) y profundo-estrecho (8) cuando su mundo toque. Si
+alguna candidata toca modelos publicados, se lee con el MCP de
+WSP-Lang usándolo y mejorándolo, según la instrucción permanente
+de Antonio del 2026-12-20, con patrones declarados antes de abrir
+pesos como en §25 paso 2.
+
+https://www.vals.ai/research/hand-built-language-model
