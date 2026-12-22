@@ -224,7 +224,13 @@ class TestRoundWork(unittest.TestCase):
                 "tests nuevos; git diff --check limpio. "
                 "Heredero y fresh; bytes entrenados ≤ 4096. "
                 "Nivel 5 ≥ 90; deriva larga 350-650; invertido "
-                "entero; puerta de la 77 entera.")
+                "entero; puerta de la 77 entera. "
+                "Herencia entera; nivel 4 ≥ 100; clase x lado; "
+                "ley cambiante; dos veces; deriva vieja 400-600. "
+                "Bayas; base107; ley que nace invertida. "
+                "Gradiente solo; dosis contada; sin op nuevo "
+                "y sin bytes nuevos; clases anteriores "
+                "intactas.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
@@ -239,7 +245,12 @@ class TestRoundWork(unittest.TestCase):
                           "riesgos", "suite", "ruff", "nota_spec",
                           "nota_wsp", "head_remoto", "tests_nuevos",
                           "diff_check", "fresh", "bytes", "nivel_5",
-                          "deriva_larga", "invertido", "puerta_77"})
+                          "deriva_larga", "invertido", "puerta_77",
+                          "herencia", "nivel_4", "clase_x_lado",
+                          "ley_cambiante", "dos_veces",
+                          "deriva_vieja", "bayas", "base107",
+                          "nace_invertida", "gradiente", "dosis",
+                          "sin_op_bytes", "clases_intactas"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
@@ -290,6 +301,29 @@ class TestRoundWork(unittest.TestCase):
         self.assertEqual({m["check"] for m in no_gate["missing"]},
                          {"nivel_5", "deriva_larga", "invertido",
                           "puerta_77"})
+        # Ronda 162: bayas, base107 y ley que nace invertida
+        # tambien se exigen; sin ellos el plan no es valido.
+        no_old = server.validate_plan(plan.replace(
+            " Bayas; base107; ley que nace invertida.", ""))
+        self.assertFalse(no_old["valid"])
+        self.assertEqual({m["check"] for m in no_old["missing"]},
+                         {"bayas", "base107", "nace_invertida"})
+        # Ronda 162: una frase partida entre dos lineas del
+        # plan sigue declarada; el blanco se normaliza.
+        wrapped = server.validate_plan(plan.replace(
+            "ley que nace invertida", "ley que nace\ninvertida"))
+        self.assertTrue(wrapped["valid"], wrapped)
+        # Ronda 163: gradiente solo, dosis contada, sin op
+        # nuevo y clases anteriores intactas tambien se
+        # exigen; sin ellos el plan no es valido.
+        no_piece = server.validate_plan(plan.replace(
+            " Gradiente solo; dosis contada; sin op nuevo "
+            "y sin bytes nuevos; clases anteriores "
+            "intactas.", ""))
+        self.assertFalse(no_piece["valid"])
+        self.assertEqual({m["check"] for m in no_piece["missing"]},
+                         {"gradiente", "dosis", "sin_op_bytes",
+                          "clases_intactas"})
 
 
 class TestRunContract(unittest.TestCase):

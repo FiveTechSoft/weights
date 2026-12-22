@@ -91,14 +91,25 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   entrada en `WSP-LANG.md`, HEAD remoto verificado al empezar y
   al cerrar, tests nuevos, `git diff --check` limpio, brazo
   fresh, presupuesto de bytes 4096, nivel 5, deriva larga,
-  invertido y puerta de la 77, cada una
+  invertido, puerta de la 77, herencia, nivel 4, clase x
+  lado, ley cambiante, dos veces, deriva vieja, bayas,
+  base107, ley que nace invertida, gradiente solo,
+  dosis contada, sin op nuevo y sin bytes nuevos y
+  clases anteriores intactas, cada una
   por separado (ronda 156: decir «spec» o «ruff» a secas ya no
   basta; ronda 157: ni «controles» o «base» a secas, los tres
   controles y la reproducción cifra a cifra se exigen uno a uno;
   ronda 158: HEAD remoto, tests nuevos y diff --check, que el
   plan declaraba y no se comprobaban; ronda 159: fresh y bytes
   4096, por la misma razón; ronda 160: nivel 5, deriva
-  larga, invertido y puerta de la 77, idem); dice qué falta.
+  larga, invertido y puerta de la 77, idem; ronda 161:
+  herencia, nivel 4, clase x lado, ley cambiante, dos
+  veces y deriva vieja, idem; ronda 162: bayas, base107
+  y ley que nace invertida, idem; ronda 163: gradiente
+  solo, dosis contada, sin op nuevo y clases anteriores
+  intactas, idem; el blanco se
+  normaliza antes de buscar, para que una frase partida
+  entre dos líneas del plan siga contando); dice qué falta.
 
 Edición y evaluación: `apply_edit(gguf, program, out="")`,
 `serve_model(gguf, port, ..., stop=False)`,

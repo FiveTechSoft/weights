@@ -891,6 +891,32 @@ _PLAN_CHECKS = (
      "mundo invertido cruza entero"),
     ("puerta_77", ("puerta de la 77", "puerta 77"),
      "puerta de la 77 entera como no-regresión"),
+    ("herencia", ("herencia",),
+     "herencia entera valor200/comidas200/dolores200"),
+    ("nivel_4", ("nivel 4",),
+     "nivel 4 ≥ 100 comidas en la puerta"),
+    ("clase_x_lado", ("clase x lado", "clase×lado"),
+     "mundo clase x lado heredero en la puerta"),
+    ("ley_cambiante", ("ley cambiante",),
+     "mundo ley cambiante heredero y fresh en la puerta"),
+    ("dos_veces", ("dos veces",),
+     "mundo ley que cambia dos veces heredero y fresh"),
+    ("deriva_vieja", ("deriva vieja", "400-600", "400–600"),
+     "deriva vieja 400-600 heredero y fresh en la puerta"),
+    ("bayas", ("bayas",),
+     "mundo de bayas supervivencia en la puerta"),
+    ("base107", ("base107",),
+     "base107 que reproduce la ronda 107 cifra a cifra"),
+    ("nace_invertida", ("nace invertida",),
+     "ley que nace invertida heredero y fresh"),
+    ("gradiente", ("gradiente solo",),
+     "control gradiente solo"),
+    ("dosis", ("dosis",),
+     "dosis contada de la pieza"),
+    ("sin_op_bytes", ("sin op nuevo",),
+     "sin op nuevo y sin bytes nuevos"),
+    ("clases_intactas", ("clases anteriores",),
+     "clases anteriores intactas"),
 )
 
 
@@ -903,7 +929,11 @@ def validate_plan(text: str) -> dict:
     spec 0.7, entrada en WSP-LANG.md, HEAD remoto verificado al
     empezar y al cerrar, tests nuevos, git diff --check limpio,
     brazo fresh, presupuesto de bytes 4096, nivel 5,
-    deriva larga, invertido y puerta de la 77
+    deriva larga, invertido, puerta de la 77, herencia,
+    nivel 4, clase x lado, ley cambiante, dos veces,
+    deriva vieja, bayas, base107, ley que nace invertida,
+    gradiente solo, dosis contada, sin op nuevo y sin bytes
+    nuevos y clases anteriores intactas
     (cada una por separado: decir «spec» o «ruff» a secas ya no
     basta para darlas por declaradas, ni «controles» o «base» a
     secas: los tres controles sin_clase/clase_revuelta/
@@ -914,15 +944,30 @@ def validate_plan(text: str) -> dict:
     la ronda 159, por la misma razón; nivel 5, deriva larga,
     invertido y puerta de la 77 desde la ronda 160, que la
     puerta los declara siempre y validate_plan no los
-    comprobaba).
+    comprobaba; herencia, nivel 4, clase x lado, ley
+    cambiante, dos veces y deriva vieja desde la ronda 161,
+    por la misma razón: la puerta entera los declara y
+    validate_plan solo miraba el frente; bayas, base107 y
+    ley que nace invertida desde la ronda 162, idem; y
+    desde la misma ronda el texto se normaliza en blanco
+    antes de buscar, porque el plan real declaraba «ley
+    que nace / invertida» a caballo de dos lineas y la
+    aguja literal no lo veia; gradiente solo, dosis
+    contada, sin op nuevo y clases anteriores intactas
+    desde la ronda 163, que el plan los declaraba siempre
+    y validate_plan no los comprobaba).
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto."""
     if not text.strip():
         return {"ok": False, "valid": False, "missing": [c[0] for c in _PLAN_CHECKS],
                 "error": "texto vacío"}
-    low = text.lower()
+    # Los planes se parten en lineas de ~60 columnas: una
+    # frase declarada a caballo de dos lineas («ley que nace
+    # / invertida», ronda 162) sigue estando declarada.
+    low = " ".join(text.lower().split())
     present = [name for name, needles, _ in _PLAN_CHECKS
-               if any(n in low for n in needles)]
+               if any(" ".join(n.split()) in low
+                      for n in needles)]
     missing = [{"check": name, "needs": needs}
                for name, needles, needs in _PLAN_CHECKS if name not in present]
     return {"ok": not missing, "valid": not missing,
