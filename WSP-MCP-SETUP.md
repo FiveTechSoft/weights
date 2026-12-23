@@ -104,7 +104,9 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   sin bytes nuevos por separado, el umbral
   bytes ≤ 4096, el valor200 de la herencia y
   sus guardas comidas200 y dolores200,
-  el epsilon del protocolo y la aptitud del invertido
+  el epsilon del protocolo, el epsilon 0,02 de
+  heredero y fresh por separado, el entrenamiento
+  mixto y la aptitud del invertido
   sobre el gradiente solo,
   cada una por separado (ronda 156: decir «spec» o «ruff» a secas ya no
   basta; ronda 157: ni «controles» o «base» a secas, los tres

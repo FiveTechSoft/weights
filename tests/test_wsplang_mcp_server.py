@@ -235,8 +235,9 @@ class TestRoundWork(unittest.TestCase):
                 "y sin bytes nuevos; clases anteriores "
                 "intactas. Supervivencia ≥ 90 %; comidas "
                 "≥ 60; dolores ≤ 10. Protocolo: 60 semillas, "
-                "1000 latidos por mundo, epsilon 0,1 entrenando "
-                "y 0,02 al nacer, con "
+                "1000 latidos por mundo, entrenamiento mixto, "
+                "epsilon 0,1 entrenando y epsilon 0,02 "
+                "heredero y fresh, con "
                 "aptitud sobre el gradiente.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
@@ -266,7 +267,9 @@ class TestRoundWork(unittest.TestCase):
                           "herencia_comidas200",
                           "herencia_dolores200",
                           "epsilon_protocolo",
-                          "aptitud_invertido"})
+                          "aptitud_invertido",
+                          "epsilon_nacer",
+                          "entrenamiento_mixto"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
@@ -305,8 +308,10 @@ class TestRoundWork(unittest.TestCase):
         no_fresh = server.validate_plan(plan.replace(
             " Heredero y fresh; bytes entrenados ≤ 4096.", ""))
         self.assertFalse(no_fresh["valid"])
+        # (desde la 171 «fresh» tambien vive en el epsilon
+        # 0,02 heredero y fresh, y sobrevive a este recorte)
         self.assertEqual({m["check"] for m in no_fresh["missing"]},
-                         {"fresh", "bytes", "bytes_4096"})
+                         {"bytes", "bytes_4096"})
         # Ronda 160: nivel 5, deriva larga, invertido y la
         # puerta de la 77 tambien se exigen; sin ellos el plan
         # no es valido aunque declare todo lo demas.
@@ -359,15 +364,27 @@ class TestRoundWork(unittest.TestCase):
         # latidos tambien se exige; sin el, plan no valido.
         no_protocol = server.validate_plan(plan.replace(
             " Protocolo: 60 semillas, "
-            "1000 latidos por mundo, epsilon 0,1 entrenando "
-            "y 0,02 al nacer, con "
+            "1000 latidos por mundo, entrenamiento mixto, "
+            "epsilon 0,1 entrenando y epsilon 0,02 "
+            "heredero y fresh, con "
             "aptitud sobre el gradiente.",
             ""))
         self.assertFalse(no_protocol["valid"])
         self.assertEqual(
             {m["check"] for m in no_protocol["missing"]},
             {"semillas_60", "latidos_1000",
-             "epsilon_protocolo", "aptitud_invertido"})
+             "epsilon_protocolo", "aptitud_invertido",
+             "epsilon_nacer", "entrenamiento_mixto"})
+        # Ronda 171: el epsilon 0,02 de heredero y fresh
+        # y el entrenamiento mixto tambien se exigen;
+        # declarar el epsilon 0,1 a secas no basta.
+        no_birth = server.validate_plan(plan.replace(
+            "entrenamiento mixto, ", "").replace(
+            "epsilon 0,02 heredero y fresh", "0,02 al nacer"))
+        self.assertFalse(no_birth["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_birth["missing"]},
+            {"epsilon_nacer", "entrenamiento_mixto"})
         # Ronda 167: el umbral nivel 5 ≥ 90 y «sin bytes
         # nuevos» por separado tambien se exigen.
         no_level5 = server.validate_plan(plan.replace(

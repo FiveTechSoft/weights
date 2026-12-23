@@ -1279,6 +1279,10 @@ _PLAN_CHECKS = (
      "epsilon 0,1 entrenando y 0,02 heredero/fresh en el protocolo"),
     ("aptitud_invertido", ("aptitud sobre el gradiente",),
      "invertido cruza con aptitud sobre el gradiente"),
+    ("epsilon_nacer", ("epsilon 0,02", "epsilon 0.02"),
+     "epsilon 0,02 heredero y fresh en el protocolo"),
+    ("entrenamiento_mixto", ("entrenamiento mixto",),
+     "entrenamiento mixto 2/bayas/3/bayas/4/5 del protocolo"),
 )
 
 
@@ -1384,6 +1388,10 @@ def validate_plan(text: str, kind: str = "round") -> dict:
     170 el epsilon del protocolo (0,1 entrenando,
     0,02 heredero y fresh) y la aptitud del invertido
     sobre el gradiente solo, que el plan declara
+    siempre y validate_plan no comprobaba; y desde
+    la ronda 171 el epsilon 0,02 de heredero y fresh
+    por separado del 0,1 entrenando, y el
+    entrenamiento mixto, que el plan declara
     siempre y validate_plan no comprobaba).
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto.

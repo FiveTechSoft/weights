@@ -4111,6 +4111,61 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    epsilon del protocolo y la aptitud del
    invertido sobre el gradiente, con test.
 
+   Ronda 171 (2026-12-23): el heredero prueba
+   antes solo si le dolio hace poco
+   (`engine/nano_heir_hurt_probe_bit.py`;
+   sobre la 170 sin tocar clases anteriores, sin
+   op nuevo y sin bytes nuevos; entrenando y
+   fresh prueban como la 170, y quien nacio de
+   bytes prueba a racha 5 solo si el ultimo
+   dolor fue hace <= 50 latidos, sin dolor
+   reciente calla como la 169, todo lo demas
+   intacto; heir_hurt_probe_bit=False es la
+   170 tal cual con bytes identicos). Humo
+   previo: escalar el bonus de la prueba no
+   mueve, el bonus satura el argmax; probar
+   antes solo con hambre, solo las primeras
+   veces o tambien fresh cobra o devuelve la
+   169; solo si dolio en los ultimos 50 latidos
+   sube la larga del heredero a 90 % con
+   dolores 9,75 sin cobrar fresh ni nivel 5;
+   declarado como elegido un solo cambio.
+   Puerta de la 170 entera con deriva larga
+   heredero y fresh ≥90 %/≥60 comidas/≤10
+   dolores, vieja heredero ≥90 % y nivel 5 ≥90;
+   7080 pruebas: base170 y base107 reproducidas
+   cifra a cifra; entrenando cifra a cifra como
+   la 170, 0,017 muertes, 672,03 comidas, 35,38
+   dolores; bayas 100 % con dolores 0,42,
+   herencia entera, nivel 4 110,75, nivel 5
+   91,08, invertido entero 100 %, bytes
+   3021/3024, la 77 entera. Clase × lado,
+   cambiante y dos veces heredero 95,0 %, fresh
+   100 %. Deriva vieja heredero 86,7 %, 74,10
+   comidas, 7,95 dolores; fresh 96,7 %: la
+   vieja sigue sin cruzar. Deriva larga
+   heredero 80,0 %, 67,82 comidas, 10,18
+   dolores; fresh 88,3 %, 75,73, 10,25;
+   pieza_apagada 28,3 %, sin_clase 25,0 %,
+   clase_revuelta 6,7 %. **Veredicto NEGATIVO
+   bajo la puerta pre-declarada:** no cruza la
+   deriva larga heredero y fresh ni la vieja
+   heredero; todo lo demas si, incluido el
+   nivel 5. Probar antes solo tras dolor
+   reciente recupera una semilla larga frente a
+   la 170 pero devuelve los dolores sobre el
+   umbral: reparte el cobro entre supervivencia
+   y dolores sin quitarlo. Siguiente: bajar
+   dolores sin cobrar supervivencia en la
+   mezcla larga, sin perder el nivel 5; que la
+   cadena elija. 10 tests nuevos en
+   `tests/test_wsplang_round171_nano_heir_hurt_probe_bit.py`;
+   suite 2867 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda:
+   validate_plan exige el epsilon 0,02 de
+   heredero y fresh y el entrenamiento mixto,
+   con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
