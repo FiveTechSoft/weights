@@ -1283,6 +1283,33 @@ _PLAN_CHECKS = (
      "epsilon 0,02 heredero y fresh en el protocolo"),
     ("entrenamiento_mixto", ("entrenamiento mixto",),
      "entrenamiento mixto 2/bayas/3/bayas/4/5 del protocolo"),
+    ("inversion_500", ("inversion en 500", "inversión en 500"),
+     "ley cambiante con inversion en 500 en la puerta"),
+    ("cambios_333_666", ("333 y 666",),
+     "ley que cambia dos veces en 333 y 666 en la puerta"),
+    ("deriva_larga_rango", ("350-650", "350–650"),
+     "rango 350-650 de la deriva larga en la puerta"),
+    ("deriva_vieja_rango", ("400-600", "400–600"),
+     "rango 400-600 de la deriva vieja en la puerta"),
+    ("entrenamiento_secuencia", ("2/bayas/3/bayas/4/5",),
+     "secuencia de entrenamiento mixto 2/bayas/3/bayas/4/5"),
+    ("heredero_bytes", ("heredero de bytes",),
+     "heredero de bytes en el protocolo de la puerta"),
+    ("nada_encolado_cadena", ("nada encolado",),
+     "nada encolado a la cadena; la cadena elige"),
+    ("humo_20_semillas", ("20 semillas",),
+     "humo previo de 20 semillas sin puerta medida"),
+    ("humo_sin_puerta", ("sin puerta medida",),
+     "humo previo sin puerta medida, por separado"),
+    ("historico_preservado",
+     ("preservando el historico", "preservando el histórico"),
+     "nota y entrada preservando el historico"),
+    ("sin_clase_inerte", ("sin clase inerte",),
+     "pieza sin clase inerte, declarada por separado"),
+    ("congelado_no_entra", ("congelado no entra",),
+     "congelado no entra en la pieza, declarado"),
+    ("nada_nuevo_viaja", ("nada nuevo viaja",),
+     "nada nuevo viaja en los bytes, declarado"),
 )
 
 
@@ -1392,7 +1419,25 @@ def validate_plan(text: str, kind: str = "round") -> dict:
     la ronda 171 el epsilon 0,02 de heredero y fresh
     por separado del 0,1 entrenando, y el
     entrenamiento mixto, que el plan declara
-    siempre y validate_plan no comprobaba).
+    siempre y validate_plan no comprobaba; y desde
+    la ronda 172 la inversion en 500 de la ley
+    cambiante y los cambios 333 y 666 de la que
+    cambia dos veces, que la puerta declara siempre
+    y validate_plan no comprobaba; y desde la ronda
+    173 los rangos 350-650 y 400-600 de las derivas
+    larga y vieja por separado, que decir «deriva
+    larga» o «deriva vieja» a secas no declaraba;
+    y desde la ronda 174 la secuencia de
+    entrenamiento 2/bayas/3/bayas/4/5 y el
+    heredero de bytes por separado; y desde la
+    ronda 175 nada encolado con la cadena
+    eligiendo y el humo de 20 semillas por
+    separado, que el plan declara siempre y
+    validate_plan no comprobaba; y desde la ronda
+    177 sin clase inerte, congelado no entra y
+    nada nuevo viaja en los bytes por separado,
+    que la pieza declara siempre y validate_plan
+    no comprobaba).
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto.
     Con kind="lateral" exige solo el núcleo común de un plan lateral

@@ -219,9 +219,11 @@ class TestRoundWork(unittest.TestCase):
                 "Veredicto honesto, negativo si no cruza. "
                 "MCP usado y mejorado en la ronda. "
                 "Sin commit ni push; excluir data/nanowsp_key.npz. "
-                "Humo previo sin puerta medida; riesgos declarados. "
+                "Humo previo de 20 semillas sin puerta medida; "
+                "riesgos declarados. Nada encolado; la cadena elige. "
                 "Suite completa, ruff limpio, nota fechada en spec "
-                "0.7 §9.119 y entrada en WSP-LANG.md. "
+                "0.7 §9.119 y entrada en WSP-LANG.md "
+                "preservando el historico. "
                 "HEAD remoto verificado al empezar y al cerrar; "
                 "tests nuevos; git diff --check limpio. "
                 "Heredero y fresh; bytes entrenados ≤ 4096. "
@@ -235,10 +237,14 @@ class TestRoundWork(unittest.TestCase):
                 "y sin bytes nuevos; clases anteriores "
                 "intactas. Supervivencia ≥ 90 %; comidas "
                 "≥ 60; dolores ≤ 10. Protocolo: 60 semillas, "
-                "1000 latidos por mundo, entrenamiento mixto, "
+                "1000 latidos por mundo, entrenamiento mixto "
+                "2/bayas/3/bayas/4/5, heredero de bytes, "
                 "epsilon 0,1 entrenando y epsilon 0,02 "
                 "heredero y fresh, con "
-                "aptitud sobre el gradiente.")
+                "aptitud sobre el gradiente. "
+                "Inversion en 500; cambios 333 y 666. "
+                "Sin clase inerte; congelado no entra; "
+                "nada nuevo viaja en los bytes.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
@@ -269,14 +275,28 @@ class TestRoundWork(unittest.TestCase):
                           "epsilon_protocolo",
                           "aptitud_invertido",
                           "epsilon_nacer",
-                          "entrenamiento_mixto"})
+                          "entrenamiento_mixto",
+                          "inversion_500",
+                          "cambios_333_666",
+                          "deriva_larga_rango",
+                          "deriva_vieja_rango",
+                          "entrenamiento_secuencia",
+                          "heredero_bytes",
+                          "nada_encolado_cadena",
+                          "humo_20_semillas",
+                          "humo_sin_puerta",
+                          "historico_preservado",
+                          "sin_clase_inerte",
+                          "congelado_no_entra",
+                          "nada_nuevo_viaja"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
         loose = server.validate_plan(
             plan.replace("Suite completa, ruff limpio, nota fechada "
-                         "en spec 0.7 §9.119 y entrada en WSP-LANG.md.",
-                         "Ruff y spec."))
+                         "en spec 0.7 §9.119 y entrada en WSP-LANG.md "
+                         "preservando el historico.",
+                         "Ruff y spec. preservando el historico."))
         self.assertFalse(loose["valid"])
         self.assertEqual({m["check"] for m in loose["missing"]},
                          {"suite", "nota_spec", "nota_wsp"})
@@ -321,14 +341,17 @@ class TestRoundWork(unittest.TestCase):
         self.assertFalse(no_gate["valid"])
         self.assertEqual({m["check"] for m in no_gate["missing"]},
                          {"nivel_5", "deriva_larga", "invertido",
-                          "puerta_77", "nivel_5_90"})
+                          "puerta_77", "nivel_5_90",
+                          "deriva_larga_rango"})
         # Ronda 162: bayas, base107 y ley que nace invertida
         # tambien se exigen; sin ellos el plan no es valido.
         no_old = server.validate_plan(plan.replace(
             " Bayas; base107; ley que nace invertida.", ""))
         self.assertFalse(no_old["valid"])
+        # (desde la 174 «bayas» tambien vive en la secuencia
+        # de entrenamiento y sobrevive a este recorte)
         self.assertEqual({m["check"] for m in no_old["missing"]},
-                         {"bayas", "base107", "nace_invertida"})
+                         {"base107", "nace_invertida"})
         # Ronda 162: una frase partida entre dos lineas del
         # plan sigue declarada; el blanco se normaliza.
         wrapped = server.validate_plan(plan.replace(
@@ -364,7 +387,8 @@ class TestRoundWork(unittest.TestCase):
         # latidos tambien se exige; sin el, plan no valido.
         no_protocol = server.validate_plan(plan.replace(
             " Protocolo: 60 semillas, "
-            "1000 latidos por mundo, entrenamiento mixto, "
+            "1000 latidos por mundo, entrenamiento mixto "
+                "2/bayas/3/bayas/4/5, heredero de bytes, "
             "epsilon 0,1 entrenando y epsilon 0,02 "
             "heredero y fresh, con "
             "aptitud sobre el gradiente.",
@@ -374,17 +398,76 @@ class TestRoundWork(unittest.TestCase):
             {m["check"] for m in no_protocol["missing"]},
             {"semillas_60", "latidos_1000",
              "epsilon_protocolo", "aptitud_invertido",
-             "epsilon_nacer", "entrenamiento_mixto"})
+             "epsilon_nacer", "entrenamiento_mixto",
+             "entrenamiento_secuencia", "heredero_bytes"})
         # Ronda 171: el epsilon 0,02 de heredero y fresh
         # y el entrenamiento mixto tambien se exigen;
         # declarar el epsilon 0,1 a secas no basta.
         no_birth = server.validate_plan(plan.replace(
-            "entrenamiento mixto, ", "").replace(
+            "entrenamiento mixto ", "").replace(
             "epsilon 0,02 heredero y fresh", "0,02 al nacer"))
         self.assertFalse(no_birth["valid"])
         self.assertEqual(
             {m["check"] for m in no_birth["missing"]},
             {"epsilon_nacer", "entrenamiento_mixto"})
+        # Ronda 172: la inversion en 500 y los cambios
+        # 333 y 666 tambien se exigen; declarar los
+        # mundos sin sus pasos no basta.
+        no_steps = server.validate_plan(plan.replace(
+            " Inversion en 500; cambios 333 y 666.", ""))
+        self.assertFalse(no_steps["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_steps["missing"]},
+            {"inversion_500", "cambios_333_666"})
+        # Ronda 173: los rangos de deriva tambien se
+        # exigen; nombrar las derivas sin rango no basta.
+        no_ranges = server.validate_plan(plan.replace(
+            "deriva larga 350-650", "deriva larga").replace(
+            "deriva vieja 400-600", "deriva vieja"))
+        self.assertFalse(no_ranges["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_ranges["missing"]},
+            {"deriva_larga_rango", "deriva_vieja_rango"})
+        # Ronda 174: la secuencia de entrenamiento y el
+        # heredero de bytes tambien se exigen; decir
+        # «entrenamiento mixto» o «heredero» a secas no basta.
+        no_seq = server.validate_plan(plan.replace(
+            "2/bayas/3/bayas/4/5, heredero de bytes, ", ""))
+        self.assertFalse(no_seq["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_seq["missing"]},
+            {"entrenamiento_secuencia", "heredero_bytes"})
+        # Ronda 175: nada encolado y el humo de 20
+        # semillas tambien se exigen; decir «humo» a
+        # secas no basta.
+        no_chain = server.validate_plan(plan.replace(
+            "Humo previo de 20 semillas", "Humo previo").replace(
+            " Nada encolado; la cadena elige.", ""))
+        self.assertFalse(no_chain["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_chain["missing"]},
+            {"nada_encolado_cadena", "humo_20_semillas"})
+        # Ronda 176: el humo sin puerta medida y el
+        # historico preservado tambien se exigen; decir
+        # «humo de 20 semillas» o «entrada» a secas no basta.
+        no_smoke_gate = server.validate_plan(plan.replace(
+            " sin puerta medida", "").replace(
+            " preservando el historico", ""))
+        self.assertFalse(no_smoke_gate["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_smoke_gate["missing"]},
+            {"humo_sin_puerta", "historico_preservado"})
+        # Ronda 177: sin clase inerte, congelado no
+        # entra y nada nuevo viaja tambien se exigen;
+        # decir «sin op nuevo» a secas no basta.
+        no_inert = server.validate_plan(plan.replace(
+            "Sin clase inerte; congelado no entra; "
+            "nada nuevo viaja en los bytes.", ""))
+        self.assertFalse(no_inert["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_inert["missing"]},
+            {"sin_clase_inerte", "congelado_no_entra",
+             "nada_nuevo_viaja"})
         # Ronda 167: el umbral nivel 5 ≥ 90 y «sin bytes
         # nuevos» por separado tambien se exigen.
         no_level5 = server.validate_plan(plan.replace(

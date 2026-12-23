@@ -106,8 +106,18 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   sus guardas comidas200 y dolores200,
   el epsilon del protocolo, el epsilon 0,02 de
   heredero y fresh por separado, el entrenamiento
-  mixto y la aptitud del invertido
-  sobre el gradiente solo,
+  mixto, la aptitud del invertido
+  sobre el gradiente solo, la inversión en 500
+  de la ley cambiante y los cambios 333 y 666
+  de la que cambia dos veces, y los rangos
+  350-650 y 400-600 de las derivas larga y vieja,
+  la secuencia de entrenamiento mixto
+  2/bayas/3/bayas/4/5 y el heredero de bytes,
+  nada encolado con la cadena eligiendo, el
+  humo previo de 20 semillas sin puerta medida,
+  el histórico preservado, sin clase inerte,
+  congelado no entra y nada nuevo viaja en los
+  bytes,
   cada una por separado (ronda 156: decir «spec» o «ruff» a secas ya no
   basta; ronda 157: ni «controles» o «base» a secas, los tres
   controles y la reproducción cifra a cifra se exigen uno a uno;

@@ -4166,6 +4166,322 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    heredero y fresh y el entrenamiento mixto,
    con test.
 
+   Ronda 172 (2026-12-23): el fresh adulto
+   escucha la regla mas bajo
+   (`engine/nano_fresh_age_bonus_bit.py`;
+   sobre la 171 sin tocar clases anteriores, sin
+   op nuevo y sin bytes nuevos; entrenando y
+   heredero escuchan como la 171, y quien no
+   nacio de bytes y explora poco (epsilon 0,02)
+   cuenta latidos adultos y desde 500 su bonus
+   de clase se multiplica por 0,95, todo lo demas
+   intacto; fresh_age_bonus_bit=False es la
+   171 tal cual con bytes identicos). Humo
+   previo: ventana de dolor y contar dolores no
+   mueven, la condicion esta saturada; dados por
+   edad cobran; bonus x0,95 desde el latido 500
+   baja dolores fresh sin cobrar supervivencia
+   ni heredero si la dosis es solo del fresh
+   adulto, entero entrenando cobra porque los
+   bytes cambian; declarado como elegido un solo
+   cambio. Puerta de la 171 entera con deriva
+   larga heredero y fresh ≥90 %/≥60 comidas/≤10
+   dolores, vieja heredero ≥90 % y nivel 5 ≥90;
+   7080 pruebas: base171 y base107 reproducidas
+   cifra a cifra; entrenando cifra a cifra como
+   la 171, 0,017 muertes, 672,03 comidas, 35,38
+   dolores; bayas 100 % con dolores 0,42,
+   herencia entera, nivel 4 110,75, nivel 5
+   91,08, invertido entero 100 %, bytes
+   3021/3024, la 77 entera. Heredero cifra a
+   cifra como la 171 en todo. Deriva vieja
+   heredero 86,7 %, 74,10 comidas, 7,95 dolores;
+   fresh 96,7 %, 82,60, 7,73: la vieja sigue sin
+   cruzar. Deriva larga heredero 80,0 %, 67,82
+   comidas, 10,18 dolores; fresh 88,3 %, 75,80,
+   10,18; pieza_apagada 28,3 %, sin_clase 25,0 %,
+   clase_revuelta 6,7 %. **Veredicto NEGATIVO
+   bajo la puerta pre-declarada:** no cruza la
+   deriva larga heredero y fresh ni la vieja
+   heredero; todo lo demas si, incluido el
+   nivel 5. Atenuar al fresh adulto baja dolores
+   fresh de 10,25 a 10,18 sin cobrar, pero no
+   basta: el cuello sigue en supervivencia en
+   deriva. Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga, sin perder
+   el nivel 5; que la cadena elija. 10 tests
+   nuevos en
+   `tests/test_wsplang_round172_nano_fresh_age_bonus_bit.py`;
+   suite 2877 en verde, 27 saltados. MCP ejercitado y
+   mejorado en la ronda: validate_plan exige la
+   inversion en 500 y los cambios 333 y 666,
+   con test.
+
+   Ronda 173 (2026-12-23): el heredero adulto
+   tira dados mas altos
+   (`engine/nano_heir_age_dice_bit.py`;
+   sobre la 172 sin tocar clases anteriores, sin
+   op nuevo y sin bytes nuevos; entrenando y
+   fresh tiran como la 172, y quien nacio de
+   bytes cuenta latidos y desde 500 su epsilon
+   se multiplica por 1,3 al actuar, todo lo demas
+   intacto; heir_age_dice_bit=False es la
+   172 tal cual con bytes identicos). Humo
+   previo: bonus por ventana, hambre, dolor o
+   comida reciente, racha y edad no mueve la
+   larga o cobra dolores; dados por ventana,
+   espera por hambre, sostenida desde 5, partir
+   otra vez, decaimiento y saltar decisivos
+   cobran; dados del heredero x1,3 desde 500
+   baja dolores largos y viejos sin cobrar
+   supervivencia ni nivel 5 si la dosis es solo
+   del heredero adulto; declarado como elegido
+   un solo cambio. Puerta de la 172 entera con
+   deriva larga heredero y fresh ≥90 %/≥60
+   comidas/≤10 dolores, vieja heredero ≥90 % y
+   nivel 5 ≥90; 7080 pruebas: base172 y base107
+   reproducidas cifra a cifra; entrenando cifra
+   a cifra como la 172, 0,017 muertes, 672,03
+   comidas, 35,38 dolores; bayas 100 % con
+   dolores 0,43, herencia entera, nivel 4
+   110,75, nivel 5 91,08, invertido entero
+   100 %, bytes 3021/3024, la 77 entera. Deriva
+   vieja heredero 86,7 %, 73,57 comidas, 7,80
+   dolores; fresh 96,7 %, 82,60, 7,73: la vieja
+   sigue sin cruzar. Deriva larga heredero
+   80,0 %, 68,12 comidas, 9,93 dolores; fresh
+   88,3 %, 75,80, 10,18; pieza_apagada 28,3 %,
+   sin_clase 25,0 %, clase_revuelta 8,3 %.
+   **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** no cruza la deriva larga
+   heredero y fresh ni la vieja heredero; todo
+   lo demas si, incluido el nivel 5 y los
+   dolores largos del heredero bajo el umbral.
+   Mas azar heredado adulto alivia dolores en
+   deriva sin cobrar supervivencia, pero no la
+   sube: el cuello sigue en supervivencia en
+   deriva. Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga, sin perder
+   el nivel 5; que la cadena elija. 10 tests
+   nuevos en
+   `tests/test_wsplang_round173_nano_heir_age_dice_bit.py`;
+   suite 2887 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda:
+   validate_plan exige los rangos 350-650 y
+   400-600 de las derivas, con test.
+
+   Ronda 174 (2026-12-23): el heredero adulto
+   escucha la regla mas bajo
+   (`engine/nano_heir_age_bonus_bit.py`;
+   sobre la 173 sin tocar clases anteriores, sin
+   op nuevo y sin bytes nuevos; entrenando y
+   fresh escuchan como la 173, y quien nacio de
+   bytes cuenta latidos y desde 500 su bonus de
+   clase se multiplica por 0,9, todo lo demas
+   intacto; heir_age_bonus_bit=False es la
+   173 tal cual con bytes identicos). Humo
+   previo: dados del fresh por edad, de joven,
+   por ventana, por hambre y por dolor o comida
+   reciente cobran supervivencia o dolores;
+   espera fresh, partir otra vez, decaimiento y
+   partir o reescribir al doler cobran; bonus
+   del heredero adulto x0,9 desde 500 sube
+   comidas viejas sin cobrar supervivencia,
+   dolores ni nivel 5 si la dosis es solo del
+   heredero adulto; declarado como elegido
+   un solo cambio. Puerta de la 173 entera con
+   deriva larga heredero y fresh ≥90 %/≥60
+   comidas/≤10 dolores, vieja heredero ≥90 % y
+   nivel 5 ≥90; 7080 pruebas: base173 y base107
+   reproducidas cifra a cifra; entrenando cifra
+   a cifra como la 173, 0,017 muertes, 672,03
+   comidas, 35,38 dolores; bayas 100 % con
+   dolores 0,45, herencia entera, nivel 4
+   110,75, nivel 5 91,08, invertido entero
+   100 %, bytes 3021/3024, la 77 entera. Deriva
+   vieja heredero 88,3 %, 74,27 comidas, 7,75
+   dolores; fresh 96,7 %, 82,60, 7,73: la vieja
+   sigue sin cruzar, pero sube una semilla.
+   Deriva larga heredero 81,7 %, 68,80 comidas,
+   9,85 dolores; fresh 88,3 %, 75,80, 10,18;
+   pieza_apagada 28,3 %, sin_clase 25,0 %,
+   clase_revuelta 6,7 %. **Veredicto NEGATIVO
+   bajo la puerta pre-declarada:** no cruza la
+   deriva larga heredero y fresh ni la vieja
+   heredero; todo lo demas si, incluido el
+   nivel 5 y los dolores largos del heredero
+   bajo el umbral. Escuchar la regla mas bajo
+   de adulto sube una semilla en cada deriva
+   sin cobrar en lado ni niveles, pero no
+   basta: el cuello sigue en supervivencia en
+   deriva. Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga, sin perder
+   el nivel 5; que la cadena elija. 10 tests
+   nuevos en
+   `tests/test_wsplang_round174_nano_heir_age_bonus_bit.py`;
+   suite 2897 en verde, 27 saltados. MCP ejercitado y
+   mejorado en la ronda: validate_plan exige la
+   secuencia 2/bayas/3/bayas/4/5 y el heredero
+   de bytes, con test.
+
+   Ronda 175 (2026-12-23): el heredero adulto
+   tira dados aun mas altos
+   (`engine/nano_heir_adult_dice_bit.py`;
+   sobre la 174 sin tocar clases anteriores, sin
+   op nuevo y sin bytes nuevos; entrenando y
+   fresh tiran como la 174, y quien nacio de
+   bytes desde 500 latidos multiplica otra vez
+   su epsilon por 1,2 al actuar, todo lo demas
+   intacto; heir_adult_dice_bit=False es la
+   174 tal cual con bytes identicos). Humo
+   previo: bonus por edad no mueve o cobra;
+   dados del fresh por edad, por ventana, tras
+   dolor o por racha cobran supervivencia o
+   dolores; espera por umbral o sin espera
+   cobra; dados del heredero adulto x1,2 extra
+   desde 500 bajan dolores sin cobrar
+   supervivencia, fresh ni nivel 5 si la dosis
+   es solo del heredero adulto; declarado como
+   elegido un solo cambio. Puerta de la 174
+   entera con deriva larga heredero y fresh
+   ≥90 %/≥60 comidas/≤10 dolores, vieja
+   heredero ≥90 % y nivel 5 ≥90; 7080 pruebas:
+   base174 y base107 reproducidas cifra a
+   cifra; entrenando cifra a cifra como la 174,
+   0,017 muertes, 672,03 comidas, 35,38
+   dolores; bayas 100 % con dolores 0,52,
+   herencia entera, nivel 4 110,75, nivel 5
+   91,08, invertido entero 100 %, bytes
+   3021/3024, la 77 entera. Deriva vieja
+   heredero 88,3 %, 73,77 comidas, 7,77
+   dolores; fresh 96,7 %, 82,60, 7,73: la vieja
+   sigue sin cruzar. Deriva larga heredero
+   81,7 %, 68,48 comidas, 9,98 dolores; fresh
+   88,3 %, 75,80, 10,18; pieza_apagada 28,3 %,
+   sin_clase 25,0 %, clase_revuelta 6,7 %.
+   **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** no cruza la deriva larga
+   heredero y fresh ni la vieja heredero; todo
+   lo demas si, incluido el nivel 5 y los
+   dolores largos del heredero bajo el umbral.
+   Mas dados adultos no suben supervivencia y
+   devuelven dolores de 9,85 a 9,98: la dosis
+   del humo no generaliza y el cuello sigue en
+   supervivencia en deriva. Siguiente: bajar
+   dolores sin cobrar supervivencia en la
+   mezcla larga, sin perder el nivel 5; que la
+   cadena elija. 10 tests nuevos en
+   `tests/test_wsplang_round175_nano_heir_adult_dice_bit.py`;
+   suite 2907 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda:
+   validate_plan exige nada encolado con la
+   cadena eligiendo y el humo de 20 semillas,
+   con test.
+
+   Ronda 176 (2026-12-23): dados tranquilos en
+   racha (`engine/nano_streak_calm_dice_bit.py`;
+   sobre la 175 sin tocar clases anteriores, sin
+   op nuevo y sin bytes nuevos; entrenando tira
+   como la 175, y heredero y fresh con racha sin
+   salida de al menos 4 multiplican su epsilon
+   por 0,8 al actuar, todo lo demas intacto;
+   streak_calm_dice_bit=False es la 175 tal cual
+   con bytes identicos). Humo previo: ninguna
+   variante baja dolores sin cobrar
+   supervivencia; dados y bonus por edad, de
+   joven, por ventana, espera, prueba sostenida,
+   partir, decaimiento, bonus tras dolor o
+   comida reciente cobran o no mueven; dados
+   x0,8 desde racha 4 dejan dolores largos cifra
+   a cifra, suben comidas fresh y cobran comidas
+   heredero; declarado como elegido un solo
+   cambio. Puerta de la 175 entera con deriva
+   larga heredero y fresh ≥90 %/≥60 comidas/≤10
+   dolores, vieja heredero ≥90 % y nivel 5 ≥90;
+   7080 pruebas: base175 y base107 reproducidas
+   cifra a cifra; entrenando cifra a cifra como
+   la 175, 0,017 muertes, 672,03 comidas, 35,38
+   dolores; bayas 100 % con dolores 0,52,
+   herencia entera, nivel 4 110,75, nivel 5
+   91,08, invertido entero 100 %, bytes
+   3021/3024, la 77 entera. Deriva vieja
+   heredero 88,3 %, 73,80 comidas, 7,77
+   dolores; fresh 96,7 %, 82,55, 7,77: la vieja
+   sigue sin cruzar. Deriva larga heredero
+   81,7 %, 68,40 comidas, 9,88 dolores; fresh
+   88,3 %, 75,63, 10,25; pieza_apagada 28,3 %,
+   sin_clase 25,0 %, clase_revuelta 5,0 %.
+   **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** no cruza la deriva larga
+   heredero y fresh ni la vieja heredero; todo
+   lo demas si, incluido el nivel 5 y los
+   dolores largos del heredero bajo el umbral.
+   Dados tranquilos bajan dolores heredero de
+   9,98 a 9,88 pero cobran comidas y dolores
+   fresh: la dosis del humo no generaliza y el
+   cuello sigue en supervivencia en deriva.
+   Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga, sin perder
+   el nivel 5; que la cadena elija. 10 tests
+   nuevos en
+   `tests/test_wsplang_round176_nano_streak_calm_dice_bit.py`;
+   suite 2917 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda:
+   validate_plan exige el humo sin puerta
+   medida y el historico preservado, con test.
+
+   Ronda 177 (2026-12-23): dados tranquilos en
+   racha solo fresh
+   (`engine/nano_fresh_streak_calm_dice_bit.py`;
+   sobre la 176 sin tocar clases anteriores, sin
+   op nuevo y sin bytes nuevos; entrenando tira
+   como la 176, el heredero como la 175, y solo
+   el fresh con racha sin salida de al menos 4
+   multiplica su epsilon por 0,8 al actuar, todo
+   lo demas intacto;
+   fresh_streak_calm_dice_bit=False es la 176 tal
+   cual con bytes identicos). Humo previo: dados
+   tranquilos solo fresh devuelven heredero a la
+   175 y conservan la ganancia fresh de la 176;
+   solo heredero la pierde; bonus en racha no
+   mueve; espera en racha, epsilon fresh, prueba
+   sostenida fresh, partido y decaimiento cobran;
+   declarado como elegido un solo cambio. Puerta
+   de la 176 entera con deriva larga heredero y
+   fresh ≥90 %/≥60 comidas/≤10 dolores, vieja
+   heredero ≥90 % y nivel 5 ≥90; 7080 pruebas:
+   base176 y base107 reproducidas cifra a cifra;
+   entrenando cifra a cifra como la 176, 0,017
+   muertes, 672,03 comidas, 35,38 dolores; bayas
+   100 % con dolores 0,52, herencia entera, nivel
+   4 110,75, nivel 5 91,08, invertido entero
+   100 %, bytes 3021/3024, la 77 entera. Deriva
+   vieja heredero 88,3 %, 73,77 comidas, 7,77
+   dolores; fresh 96,7 %, 82,55, 7,77: la vieja
+   sigue sin cruzar. Deriva larga heredero
+   81,7 %, 68,48 comidas, 9,98 dolores; fresh
+   88,3 %, 75,63, 10,25; pieza_apagada 28,3 %,
+   sin_clase 25,0 %, clase_revuelta 6,7 %.
+   **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** no cruza la deriva larga
+   heredero y fresh ni la vieja heredero; todo
+   lo demas si, incluido el nivel 5 y los
+   dolores largos del heredero bajo el umbral.
+   Dados tranquilos solo fresh devuelven al
+   heredero a la 175 y dejan al fresh como la
+   176: repartir la dosis no mueve supervivencia
+   y el cuello sigue en supervivencia en deriva.
+   Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga, sin perder
+   el nivel 5; que la cadena elija. 11 tests
+   nuevos en
+   `tests/test_wsplang_round177_nano_fresh_streak_calm_dice_bit.py`;
+   suite 2928 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda:
+   validate_plan exige sin clase inerte,
+   congelado no entra y nada nuevo viaja, con
+   test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
