@@ -1267,6 +1267,18 @@ _PLAN_CHECKS = (
      "umbral nivel 5 ≥ 90 comidas en la puerta"),
     ("sin_bytes_nuevos", ("sin bytes nuevos",),
      "sin bytes nuevos, por separado de sin op nuevo"),
+    ("bytes_4096", ("≤ 4096", "≤4096", "<= 4096", "<=4096"),
+     "umbral bytes entrenados ≤ 4096 en la puerta"),
+    ("herencia_valor200", ("valor200",),
+     "herencia entera con valor200 heredero ≥ fresh"),
+    ("herencia_comidas200", ("comidas200",),
+     "guarda comidas200 heredero ≥ fresh en la herencia"),
+    ("herencia_dolores200", ("dolores200",),
+     "guarda dolores200 heredero ≤ fresh en la herencia"),
+    ("epsilon_protocolo", ("epsilon 0,1", "epsilon 0.1"),
+     "epsilon 0,1 entrenando y 0,02 heredero/fresh en el protocolo"),
+    ("aptitud_invertido", ("aptitud sobre el gradiente",),
+     "invertido cruza con aptitud sobre el gradiente"),
 )
 
 
@@ -1365,7 +1377,14 @@ def validate_plan(text: str, kind: str = "round") -> dict:
     nivel 5 ≥ 90 y «sin bytes nuevos» por separado
     de «sin op nuevo», que la puerta y la pieza
     declaran siempre y validate_plan solo
-    comprobaba a medias).
+    comprobaba a medias; y desde la ronda 169 las
+    guardas comidas200 y dolores200 de la herencia,
+    que la puerta declara siempre junto al valor200
+    y validate_plan no comprobaba; y desde la ronda
+    170 el epsilon del protocolo (0,1 entrenando,
+    0,02 heredero y fresh) y la aptitud del invertido
+    sobre el gradiente solo, que el plan declara
+    siempre y validate_plan no comprobaba).
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto.
     Con kind="lateral" exige solo el núcleo común de un plan lateral

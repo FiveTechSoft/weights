@@ -100,9 +100,13 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   numéricos de la puerta (supervivencia ≥ 90 %,
   comidas ≥ 60, dolores ≤ 10), el protocolo
   (60 semillas, 1000 latidos por mundo) y los
-  umbrales nivel 4 ≥ 100 y nivel 5 ≥ 90 y
-  sin bytes nuevos por separado, cada una
-  por separado (ronda 156: decir «spec» o «ruff» a secas ya no
+  umbrales nivel 4 ≥ 100 y nivel 5 ≥ 90,
+  sin bytes nuevos por separado, el umbral
+  bytes ≤ 4096, el valor200 de la herencia y
+  sus guardas comidas200 y dolores200,
+  el epsilon del protocolo y la aptitud del invertido
+  sobre el gradiente solo,
+  cada una por separado (ronda 156: decir «spec» o «ruff» a secas ya no
   basta; ronda 157: ni «controles» o «base» a secas, los tres
   controles y la reproducción cifra a cifra se exigen uno a uno;
   ronda 158: HEAD remoto, tests nuevos y diff --check, que el
@@ -118,8 +122,14 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   que la puerta declara siempre y solo se comprobaba
   que la puerta se declaraba, no con qué números;
   ronda 165: el protocolo 60 semillas y 1000 latidos
-  por mundo y el umbral nivel 4 ≥ 100, idem; el
-  blanco se
+  por mundo y el umbral nivel 4 ≥ 100, idem;
+  ronda 167: nivel 5 ≥ 90 y sin bytes nuevos por
+  separado, idem; ronda 168: bytes ≤ 4096 y
+  valor200, que decir «4096» o «herencia» a
+  secas no declaraba; ronda 169: guardas
+  comidas200 y dolores200, idem; ronda 170:
+  epsilon del protocolo y aptitud del invertido
+  sobre el gradiente solo, idem; el blanco se
   normaliza antes de buscar, para que una frase partida
   entre dos líneas del plan siga contando); dice qué falta.
   Con `kind="lateral"` exige solo el núcleo común de un plan

@@ -3962,6 +3962,155 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    exige el umbral nivel 5 ≥ 90 y sin bytes nuevos
    por separado, con test.
 
+   Ronda 168 (2026-12-22): los dados del heredero
+   un 10 % mas altos
+   (`engine/nano_heir_dice_bit.py`; sobre la 167
+   sin tocar clases anteriores, sin op nuevo y
+   sin bytes nuevos; entrenando y fresh tiran
+   dados como la 167, y quien nacio de bytes
+   multiplica su epsilon por 1,1 al actuar, en
+   peligro sentido sigue sin dados, todo lo
+   demas intacto; heir_dice_bit=False es la 167
+   tal cual con bytes identicos). Humo previo:
+   bonus por racha o hambre no mueve, espera y
+   saltos cobran, dados por racha apenas mueven,
+   decaimiento sube comidas sin bajar dolores,
+   partir heredero a 9-14 baja dolores a 10,35,
+   heredero x1,1 baja dolores largos de 10,40 a
+   9,80 y viejos de 8,00 a 7,90 sin cobrar
+   supervivencia ni nivel 5; declarado como
+   elegido un solo cambio. Puerta de la 167
+   entera con deriva larga heredero y fresh
+   ≥90 %/≥60 comidas/≤10 dolores, vieja heredero
+   ≥90 % y nivel 5 ≥90; 7080 pruebas: base167 y
+   base107 reproducidas cifra a cifra; entrenando
+   cifra a cifra como la 167, 0,017 muertes,
+   672,03 comidas, 35,38 dolores; bayas 100 % con
+   dolores 0,42, herencia entera, nivel 4 110,75,
+   nivel 5 91,08, invertido entero 100 %, bytes
+   3021/3024, la 77 entera. Clase × lado,
+   cambiante y dos veces heredero 95,0 %, fresh
+   100 %. Deriva vieja heredero 90,0 %, 76,65
+   comidas, 7,97 dolores; fresh 96,7 %: la vieja
+   cruza justo en la puerta, cobrando dos
+   semillas. Deriva larga heredero 83,3 %, 69,90
+   comidas, 10,53 dolores; fresh 88,3 %, 75,73,
+   10,25; pieza_apagada 28,3 %, sin_clase 25,0 %,
+   clase_revuelta 6,7 %. **Veredicto NEGATIVO
+   bajo la puerta pre-declarada:** no cruza la
+   deriva larga heredero y fresh; todo lo demas
+   si, incluido el nivel 5. Mas azar heredado
+   baja dolores de la mezcla de 10,78 a 10,53 sin
+   cobrar supervivencia en la larga, pero cobra
+   donde la ley es firme. Siguiente: bajar
+   dolores sin cobrar supervivencia en la mezcla
+   larga, sin perder el nivel 5; que la cadena
+   elija. 9 tests nuevos en
+   `tests/test_wsplang_round168_nano_heir_dice_bit.py`;
+   suite 2839 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda: validate_plan
+   exige bytes ≤ 4096 y valor200, con test.
+
+   Ronda 169 (2026-12-23): el heredero parte sus
+   cuentas antes
+   (`engine/nano_heir_early_halved_bit.py`; sobre
+   la 168 sin tocar clases anteriores, sin op
+   nuevo y sin bytes nuevos; entrenando y fresh
+   parten como la 168 a racha 24, y quien nacio
+   de bytes parte una vez por episodio sin salida
+   al llegar a racha 10 en vez de 12, todo lo
+   demas intacto; heir_early_halved_bit=False es
+   la 168 tal cual con bytes identicos). Humo
+   previo: partir heredero a 10 baja dolores
+   largos de 9,80 a 9,75 sin cobrar supervivencia
+   ni nivel 5, bonus fresh entero cobra al
+   heredero, mas dados y espera cobran, partir al
+   doler es desastre; declarado como elegido un
+   solo cambio. Puerta de la 168 entera con deriva
+   larga heredero y fresh ≥90 %/≥60 comidas/≤10
+   dolores, vieja heredero ≥90 % y nivel 5 ≥90;
+   7080 pruebas: base168 y base107 reproducidas
+   cifra a cifra; entrenando cifra a cifra como
+   la 168, 0,017 muertes, 672,03 comidas, 35,38
+   dolores; bayas 100 % con dolores 0,42,
+   herencia entera, nivel 4 110,75, nivel 5
+   91,08, invertido entero 100 %, bytes
+   3021/3024, la 77 entera. Clase × lado,
+   cambiante y dos veces heredero 95,0 %, fresh
+   100 %. Deriva vieja heredero 90,0 %, 76,57
+   comidas, 8,10 dolores; fresh 96,7 %: la vieja
+   cruza justo en la puerta. Deriva larga
+   heredero 83,3 %, 70,10 comidas, 10,52 dolores;
+   fresh 88,3 %, 75,73, 10,25; pieza_apagada
+   28,3 %, sin_clase 25,0 %, clase_revuelta
+   10,0 %. **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** no cruza la deriva larga
+   heredero y fresh; todo lo demas si, incluido
+   el nivel 5. Partir antes apenas mueve la
+   mezcla, de 10,53 a 10,52 dolores, cobrando en
+   la vieja; el umbral del partido no era el
+   cuello. Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga, sin perder
+   el nivel 5; que la cadena elija. 9 tests
+   nuevos en
+   `tests/test_wsplang_round169_nano_heir_early_halved_bit.py`;
+   suite 2848 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda: validate_plan
+   exige las guardas comidas200 y dolores200,
+   con test.
+
+   Ronda 170 (2026-12-23): el heredero prueba un
+   latido antes
+   (`engine/nano_heir_sustained_probe_bit.py`;
+   sobre la 169 sin tocar clases anteriores, sin
+   op nuevo y sin bytes nuevos; entrenando y
+   fresh prueban como la 169 desde racha 6, y
+   quien nacio de bytes prueba el lado menos
+   malo desde racha 5 sin salida, todo lo demas
+   intacto; heir_sustained_probe_bit=False es la
+   169 tal cual con bytes identicos). Humo
+   previo: ablaciones cobran o no mueven salvo
+   sin prueba sostenida; sostenida desde 4 es
+   desastre y desde 8 no mueve; desde 5 solo
+   heredero baja dolores largos de 9,75 a 9,00
+   sin cobrar fresh ni nivel 5, y entero tambien
+   entrenando cobra la vieja; declarado como
+   elegido un solo cambio. Puerta de la 169
+   entera con deriva larga heredero y fresh
+   ≥90 %/≥60 comidas/≤10 dolores, vieja heredero
+   ≥90 % y nivel 5 ≥90; 7080 pruebas: base169 y
+   base107 reproducidas cifra a cifra; entrenando
+   cifra a cifra como la 169, 0,017 muertes,
+   672,03 comidas, 35,38 dolores; bayas 100 %
+   con dolores 0,47, herencia entera, nivel 4
+   110,75, nivel 5 91,08, invertido entero
+   100 %, bytes 3021/3024, la 77 entera. Clase ×
+   lado, cambiante y dos veces heredero 96,7 %,
+   fresh 100 %: los mundos de lado mejoran.
+   Deriva vieja heredero 86,7 %, 73,87 comidas,
+   7,88 dolores; fresh 96,7 %: la vieja deja de
+   cruzar. Deriva larga heredero 78,3 %, 67,03
+   comidas, 9,95 dolores; fresh 88,3 %, 75,73,
+   10,25; pieza_apagada 28,3 %, sin_clase
+   25,0 %, clase_revuelta 8,3 %. **Veredicto
+   NEGATIVO bajo la puerta pre-declarada:** no
+   cruza la deriva larga heredero y fresh ni la
+   vieja heredero; todo lo demas si, incluido el
+   nivel 5 y los dolores largos del heredero,
+   que bajan de 10,52 a 9,95 y cruzan su umbral
+   por primera vez en esta linea. Probar antes
+   compra dolores cobrando supervivencia en
+   deriva: callar un latido mas era proteccion.
+   Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga, sin perder
+   el nivel 5; que la cadena elija. 9 tests
+   nuevos en
+   `tests/test_wsplang_round170_nano_heir_sustained_probe_bit.py`;
+   suite SUITE_PENDIENTE. MCP ejercitado y
+   mejorado en la ronda: validate_plan exige el
+   epsilon del protocolo y la aptitud del
+   invertido sobre el gradiente, con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

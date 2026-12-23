@@ -227,14 +227,17 @@ class TestRoundWork(unittest.TestCase):
                 "Heredero y fresh; bytes entrenados ≤ 4096. "
                 "Nivel 5 ≥ 90; deriva larga 350-650; invertido "
                 "entero; puerta de la 77 entera. "
-                "Herencia entera; nivel 4 ≥ 100; clase x lado; "
+                "Herencia entera valor200 comidas200 dolores200; "
+                "nivel 4 ≥ 100; clase x lado; "
                 "ley cambiante; dos veces; deriva vieja 400-600. "
                 "Bayas; base107; ley que nace invertida. "
                 "Gradiente solo; dosis contada; sin op nuevo "
                 "y sin bytes nuevos; clases anteriores "
                 "intactas. Supervivencia ≥ 90 %; comidas "
                 "≥ 60; dolores ≤ 10. Protocolo: 60 semillas, "
-                "1000 latidos por mundo.")
+                "1000 latidos por mundo, epsilon 0,1 entrenando "
+                "y 0,02 al nacer, con "
+                "aptitud sobre el gradiente.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
@@ -258,7 +261,12 @@ class TestRoundWork(unittest.TestCase):
                           "supervivencia_90", "comidas_60",
                           "dolores_10", "semillas_60",
                           "latidos_1000", "nivel_4_100",
-                          "nivel_5_90", "sin_bytes_nuevos"})
+                          "nivel_5_90", "sin_bytes_nuevos",
+                          "bytes_4096", "herencia_valor200",
+                          "herencia_comidas200",
+                          "herencia_dolores200",
+                          "epsilon_protocolo",
+                          "aptitud_invertido"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
@@ -298,7 +306,7 @@ class TestRoundWork(unittest.TestCase):
             " Heredero y fresh; bytes entrenados ≤ 4096.", ""))
         self.assertFalse(no_fresh["valid"])
         self.assertEqual({m["check"] for m in no_fresh["missing"]},
-                         {"fresh", "bytes"})
+                         {"fresh", "bytes", "bytes_4096"})
         # Ronda 160: nivel 5, deriva larga, invertido y la
         # puerta de la 77 tambien se exigen; sin ellos el plan
         # no es valido aunque declare todo lo demas.
@@ -350,12 +358,16 @@ class TestRoundWork(unittest.TestCase):
         # Ronda 165: el protocolo 60 semillas y 1000
         # latidos tambien se exige; sin el, plan no valido.
         no_protocol = server.validate_plan(plan.replace(
-            " Protocolo: 60 semillas, 1000 latidos por mundo.",
+            " Protocolo: 60 semillas, "
+            "1000 latidos por mundo, epsilon 0,1 entrenando "
+            "y 0,02 al nacer, con "
+            "aptitud sobre el gradiente.",
             ""))
         self.assertFalse(no_protocol["valid"])
         self.assertEqual(
             {m["check"] for m in no_protocol["missing"]},
-            {"semillas_60", "latidos_1000"})
+            {"semillas_60", "latidos_1000",
+             "epsilon_protocolo", "aptitud_invertido"})
         # Ronda 167: el umbral nivel 5 ≥ 90 y «sin bytes
         # nuevos» por separado tambien se exigen.
         no_level5 = server.validate_plan(plan.replace(
@@ -371,6 +383,30 @@ class TestRoundWork(unittest.TestCase):
         self.assertEqual(
             {m["check"] for m in no_bytes["missing"]},
             {"sin_bytes_nuevos"})
+        # Ronda 168: el umbral bytes ≤ 4096 y el
+        # valor200 de la herencia tambien se exigen;
+        # decir «4096» o «herencia» a secas no basta.
+        no_budget = server.validate_plan(plan.replace(
+            "bytes entrenados ≤ 4096", "bytes entrenados 4096"))
+        self.assertFalse(no_budget["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_budget["missing"]},
+            {"bytes_4096"})
+        no_value = server.validate_plan(plan.replace(
+            "Herencia entera valor200", "Herencia entera"))
+        self.assertFalse(no_value["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_value["missing"]},
+            {"herencia_valor200"})
+        # Ronda 169: las guardas comidas200 y dolores200
+        # de la herencia tambien se exigen; declarar el
+        # valor200 a secas no basta.
+        no_guards = server.validate_plan(plan.replace(
+            "valor200 comidas200 dolores200", "valor200"))
+        self.assertFalse(no_guards["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_guards["missing"]},
+            {"herencia_comidas200", "herencia_dolores200"})
         # Ronda 166: un plan lateral completo es valido en
         # modo lateral e invalido en modo round, y un plan
         # de ronda sigue valido en modo round. Cinco
