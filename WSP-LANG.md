@@ -4106,7 +4106,7 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    el nivel 5; que la cadena elija. 9 tests
    nuevos en
    `tests/test_wsplang_round170_nano_heir_sustained_probe_bit.py`;
-   suite SUITE_PENDIENTE. MCP ejercitado y
+   suite 2857 en verde, 27 saltados. MCP ejercitado y
    mejorado en la ronda: validate_plan exige el
    epsilon del protocolo y la aptitud del
    invertido sobre el gradiente, con test.
