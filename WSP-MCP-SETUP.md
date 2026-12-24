@@ -119,7 +119,9 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   candidato entero del humo, y en modo lateral
   umbral numerico, brazos y retenido/OOD
   (ronda 185: un plan hueco de solo palabras clave
-  ya no valida)
+  ya no valida), y constante, checkpoint y
+  metrica secundaria (ronda 186: las laterales JEPA
+  los declaraban y no se comprobaban)
   de la ley cambiante y los cambios 333 y 666
   de la que cambia dos veces, y los rangos
   350-650 y 400-600 de las derivas larga y vieja,

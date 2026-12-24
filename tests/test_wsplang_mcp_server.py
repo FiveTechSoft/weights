@@ -620,7 +620,9 @@ class TestRoundWork(unittest.TestCase):
                    "cruza un subconjunto. MCP usado y "
                    "mejorado. Sin commit ni push. Nada "
                    "encolado. Sin tocar la ronda en curso "
-                   "ni la cadena.")
+                   "ni la cadena. Control constante, "
+                   "checkpoint y metrica secundaria "
+                   "correlacion ≥ 0,8.")
         res_lat = server.validate_plan(lateral, kind="lateral")
         self.assertTrue(res_lat["valid"], res_lat)
         self.assertEqual(res_lat["kind"], "lateral")
@@ -643,7 +645,9 @@ class TestRoundWork(unittest.TestCase):
             "curso.\n", kind="lateral")
         self.assertFalse(hollow["valid"])
         self.assertTrue(
-            {"umbral_numerico", "retenido_ood"}
+            {"umbral_numerico", "retenido_ood",
+             "constante", "checkpoint",
+             "metrica_secundaria"}
             <= {m["check"] for m in hollow["missing"]})
         bad_kind = server.validate_plan(lateral, kind="otro")
         self.assertFalse(bad_kind["valid"])
@@ -663,7 +667,8 @@ class TestRoundWork(unittest.TestCase):
                 "pasa al paso 2. Veredicto honesto, parcial si "
                 "cruza parte. MCP usado de verdad. Nada encolado "
                 "a la cadena, la cadena elige. Umbral: "
-                "exactitud en retenido, brazo control.")
+                "exactitud en retenido, brazo control. "
+                "Constante, checkpoint y dolores ≤ 10.")
         res_real = server.validate_plan(real, kind="lateral")
         self.assertTrue(res_real["valid"], res_real)
         self.assertFalse(server.validate_plan(real)["valid"])

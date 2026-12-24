@@ -4895,6 +4895,49 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    validate_plan lateral exige umbral numerico,
    brazos y retenido/OOD, con test.
 
+   Ronda 186 (2026-12-24): aun mas bajo solo si
+   el dolor se repite
+   (`engine/nano_heir_repeat_hurt_bonus_bit.py`;
+   sobre la 185 sin tocar clases anteriores, sin
+   op nuevo y sin bytes nuevos; quien nacio de
+   bytes, en los 5 latidos tras el ultimo dolor,
+   escucha x0,6 total solo si dolio 3 veces en
+   los ultimos 100 latidos y si no x0,7 como la
+   184, entrenando y fresh como la 185;
+   heir_repeat_hurt_bonus_bit=False es la 185
+   tal cual con bytes identicos). Humo previo:
+   3 dolores en 100 baja dolores largos heredero
+   9,10 a 8,90 sin cobrar supervivencia ni nivel
+   5; en ambos brazos no mueve fresh y solo
+   fresh cobra. Puerta de la 185 entera con
+   deriva larga heredero y fresh ≥90 %/≥60
+   comidas/≤10 dolores, vieja heredero ≥90 % y
+   nivel 5 ≥90; 7080 pruebas: base185 y base107
+   reproducidas cifra a cifra; entrenando cifra
+   a cifra como la 185; bayas 100 %, herencia
+   entera, nivel 4 110,75, nivel 5 91,08,
+   invertido entero, bytes 3021/3024, la 77
+   entera. Deriva vieja heredero 88,3 %, 74,15
+   comidas, 8,00 dolores: deja de cruzar.
+   Deriva larga heredero 80,0 %, 68,23 comidas,
+   9,92 dolores (cruzan); fresh 88,3 %, 75,63,
+   10,25; pieza_apagada 28,3 %, sin_clase
+   25,0 %, clase_revuelta 13,3 %. Dosis 32,82
+   latidos por repeticion heredero en deriva
+   larga, 0,00 fresh. **Veredicto NEGATIVO bajo
+   la puerta pre-declarada:** no cruza la deriva
+   larga heredero y fresh ni la vieja heredero;
+   todo lo demas si, incluido el nivel 5.
+   Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga, sin perder
+   el nivel 5 ni la vieja; que la cadena elija.
+   11 tests nuevos en
+   `tests/test_wsplang_round186_nano_heir_repeat_hurt_bonus_bit.py`;
+   suite 3030 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda:
+   validate_plan lateral exige constante,
+   checkpoint y metrica secundaria, con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
