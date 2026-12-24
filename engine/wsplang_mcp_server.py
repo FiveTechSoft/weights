@@ -1310,6 +1310,38 @@ _PLAN_CHECKS = (
      "congelado no entra en la pieza, declarado"),
     ("nada_nuevo_viaja", ("nada nuevo viaja",),
      "nada nuevo viaja en los bytes, declarado"),
+    ("puerta_sin_mover", ("sin mover",),
+     "puerta declarada antes de medir, sin mover"),
+    ("declarada_antes", ("declarada antes de medir",),
+     "puerta declarada antes de medir, por separado"),
+    ("atribuciones_completas", ("atribuciones completas",),
+     "atribuciones completas de controles y brazos"),
+    ("checkpoint_demo", ("checkpoint",),
+     "demo y humo con checkpoint por bloques o variante"),
+    ("parametro_apagado", ("false es la",),
+     "parametro apagado es la ronda anterior tal cual"),
+    ("bytes_identicos", ("bytes identicos", "bytes idénticos"),
+     "parametro apagado con bytes identicos, declarado"),
+    ("entrenando_base", ("entrenando igual que la base",),
+     "entrenando igual que la base como la base, declarado"),
+    ("signos", ("signos",),
+     "signos contados en clase x lado, declarados"),
+    ("fresh_bayas", ("fresh en bayas",),
+     "fresh en bayas declarado en la herencia"),
+    ("dosis_latidos", ("dosis contada en latidos",),
+     "dosis contada en latidos, por separado de dosis"),
+    ("head_empezar_cerrar", ("al empezar y al cerrar",),
+     "HEAD remoto al empezar y al cerrar, por separado"),
+    ("no_regresion", ("como no-regresion", "como no-regresión"),
+     "puerta vieja entera como no-regresion, por separado"),
+    ("demo_7080", ("7080 pruebas", "7.080 pruebas"),
+     "demo de 7080 pruebas, por separado de demo"),
+    ("variantes_evaluacion",
+     ("variantes solo en evaluacion",
+      "variantes solo en evaluación"),
+     "humo con variantes solo en evaluacion, declarado"),
+    ("candidato_entero", ("candidato entero",),
+     "candidato entero en el humo, declarado por separado"),
 )
 
 
@@ -1437,7 +1469,10 @@ def validate_plan(text: str, kind: str = "round") -> dict:
     177 sin clase inerte, congelado no entra y
     nada nuevo viaja en los bytes por separado,
     que la pieza declara siempre y validate_plan
-    no comprobaba).
+    no comprobaba; y desde la ronda 184 las
+    variantes solo en evaluacion y el candidato
+    entero del humo, que el plan declara siempre
+    y validate_plan tampoco comprobaba).
     Es una comprobación de presencia, no de calidad: dice qué falta, no si
     la puerta está bien elegida. Solo lee el texto; no consume presupuesto.
     Con kind="lateral" exige solo el núcleo común de un plan lateral

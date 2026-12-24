@@ -107,7 +107,16 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   el epsilon del protocolo, el epsilon 0,02 de
   heredero y fresh por separado, el entrenamiento
   mixto, la aptitud del invertido
-  sobre el gradiente solo, la inversión en 500
+  sobre el gradiente solo, la inversión en 500, la puerta sin mover,
+  declarada antes de medir, las atribuciones completas,
+  el checkpoint de la demo, el parametro apagado,
+  los bytes identicos, entrenando igual que la base,
+  los signos contados y el fresh en bayas,
+  la dosis contada en latidos, el HEAD remoto
+  al empezar y al cerrar, la puerta vieja entera
+  como no-regresion, la demo de 7080 pruebas,
+  las variantes solo en evaluacion y el
+  candidato entero del humo
   de la ley cambiante y los cambios 333 y 666
   de la que cambia dos veces, y los rangos
   350-650 y 400-600 de las derivas larga y vieja,

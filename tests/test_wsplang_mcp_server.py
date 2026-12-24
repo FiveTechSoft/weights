@@ -213,7 +213,8 @@ class TestRoundWork(unittest.TestCase):
         self.assertEqual(_journal_lines(), before)
 
     def test_validate_plan_complete_and_missing(self):
-        plan = ("Puerta declarada antes de medir: deriva >=90%. "
+        plan = ("Puerta declarada antes de medir, sin mover: deriva >=90%. "
+                "Atribuciones completas de controles y brazos. "
                 "Controles sin_clase, clase_revuelta, pieza_apagada. "
                 "Base apagada reproduce la ronda anterior cifra a cifra. "
                 "Veredicto honesto, negativo si no cruza. "
@@ -244,7 +245,14 @@ class TestRoundWork(unittest.TestCase):
                 "aptitud sobre el gradiente. "
                 "Inversion en 500; cambios 333 y 666. "
                 "Sin clase inerte; congelado no entra; "
-                "nada nuevo viaja en los bytes.")
+                "nada nuevo viaja en los bytes. "
+                "Demo con checkpoint; False es la ronda anterior "
+                "con bytes identicos; entrenando igual que la base. "
+                "Signos contados; fresh en bayas declarado. "
+                "Dosis contada en latidos. "
+                "Puerta vieja entera como no-regresion; "
+                "demo de 7080 pruebas. Variantes solo en "
+                "evaluacion; candidato entero en el humo.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
@@ -288,7 +296,19 @@ class TestRoundWork(unittest.TestCase):
                           "historico_preservado",
                           "sin_clase_inerte",
                           "congelado_no_entra",
-                          "nada_nuevo_viaja"})
+                          "nada_nuevo_viaja",
+                          "puerta_sin_mover",
+                          "declarada_antes",
+                          "atribuciones_completas",
+                          "checkpoint_demo",
+                          "parametro_apagado",
+                          "bytes_identicos",
+                          "entrenando_base", "signos",
+                          "fresh_bayas", "dosis_latidos",
+                          "head_empezar_cerrar",
+                          "no_regresion", "demo_7080",
+                          "variantes_evaluacion",
+                          "candidato_entero"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
@@ -321,7 +341,8 @@ class TestRoundWork(unittest.TestCase):
         self.assertFalse(no_close["valid"])
         self.assertEqual({m["check"] for m in no_close["missing"]},
                          {"head_remoto", "tests_nuevos",
-                          "diff_check"})
+                          "diff_check",
+                          "head_empezar_cerrar"})
         # Ronda 159: el brazo fresh y el presupuesto de
         # bytes 4096 tambien se exigen; sin ellos el plan
         # no es valido aunque declare todo lo demas.
@@ -363,12 +384,14 @@ class TestRoundWork(unittest.TestCase):
         no_piece = server.validate_plan(plan.replace(
             " Gradiente solo; dosis contada; sin op nuevo "
             "y sin bytes nuevos; clases anteriores "
-            "intactas.", ""))
+            "intactas.", "").replace(
+            " Dosis contada en latidos.", ""))
         self.assertFalse(no_piece["valid"])
         self.assertEqual({m["check"] for m in no_piece["missing"]},
                          {"gradiente", "dosis", "sin_op_bytes",
                           "clases_intactas",
-                          "sin_bytes_nuevos"})
+                          "sin_bytes_nuevos",
+                          "dosis_latidos"})
         # Ronda 164: los umbrales numericos de la puerta
         # tambien se exigen; declarar la puerta sin numeros
         # no es valido aunque declare todo lo demas.
@@ -468,6 +491,81 @@ class TestRoundWork(unittest.TestCase):
             {m["check"] for m in no_inert["missing"]},
             {"sin_clase_inerte", "congelado_no_entra",
              "nada_nuevo_viaja"})
+        # Ronda 178: la puerta sin mover, declarada
+        # antes de medir y las atribuciones completas
+        # tambien se exigen; decir «puerta» a secas no basta.
+        no_gate = server.validate_plan(plan.replace(
+            "Puerta declarada antes de medir, sin mover: ",
+            "Puerta: ").replace(
+            "Atribuciones completas de controles y brazos. ",
+            ""))
+        self.assertFalse(no_gate["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_gate["missing"]},
+            {"puerta_sin_mover", "declarada_antes",
+             "atribuciones_completas"})
+        # Ronda 179: el checkpoint de la demo y el
+        # parametro apagado tambien se exigen; decir
+        # «base» a secas no basta.
+        no_ckpt = server.validate_plan(plan.replace(
+            "Demo con checkpoint; False es la ronda anterior "
+            "con bytes identicos; entrenando igual que la base.",
+            ""))
+        self.assertFalse(no_ckpt["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_ckpt["missing"]},
+            {"checkpoint_demo", "parametro_apagado",
+             "bytes_identicos", "entrenando_base"})
+        # Ronda 180: los bytes identicos del parametro
+        # apagado y entrenando igual que la base tambien se
+        # exigen; decir «False es la anterior» no basta.
+        no_bytes_id = server.validate_plan(plan.replace(
+            "con bytes identicos; entrenando igual que la base.",
+            ""))
+        self.assertFalse(no_bytes_id["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_bytes_id["missing"]},
+            {"bytes_identicos", "entrenando_base"})
+        # Ronda 181: los signos de clase x lado y el
+        # fresh en bayas tambien se exigen; decir
+        # «clase x lado» o «bayas» a secas no basta.
+        no_signos = server.validate_plan(plan.replace(
+            " Signos contados; fresh en bayas declarado.",
+            ""))
+        self.assertFalse(no_signos["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_signos["missing"]},
+            {"signos", "fresh_bayas"})
+        # Ronda 182: la dosis contada en latidos y el
+        # HEAD remoto al empezar y al cerrar tambien se
+        # exigen; decir «dosis» o «head remoto» no basta.
+        no_dosis = server.validate_plan(plan.replace(
+            " Dosis contada en latidos.", "").replace(
+            "al empezar y al cerrar", "al empezar"))
+        self.assertFalse(no_dosis["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_dosis["missing"]},
+            {"dosis_latidos", "head_empezar_cerrar"})
+        # Ronda 183: la puerta vieja entera como
+        # no-regresion y la demo de 7080 pruebas tambien
+        # se exigen; decir «puerta» o «demo» no basta.
+        no_reg = server.validate_plan(plan.replace(
+            " Puerta vieja entera como no-regresion; "
+            "demo de 7080 pruebas.", ""))
+        self.assertFalse(no_reg["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_reg["missing"]},
+            {"no_regresion", "demo_7080"})
+        # Ronda 184: las variantes solo en evaluacion y
+        # el candidato entero del humo tambien se
+        # exigen; decir «humo» a secas no basta.
+        no_var = server.validate_plan(plan.replace(
+            " Variantes solo en evaluacion; candidato "
+            "entero en el humo.", ""))
+        self.assertFalse(no_var["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_var["missing"]},
+            {"variantes_evaluacion", "candidato_entero"})
         # Ronda 167: el umbral nivel 5 ≥ 90 y «sin bytes
         # nuevos» por separado tambien se exigen.
         no_level5 = server.validate_plan(plan.replace(
