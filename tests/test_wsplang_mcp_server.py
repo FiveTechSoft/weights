@@ -611,7 +611,9 @@ class TestRoundWork(unittest.TestCase):
         # laterales seguidas salian invalidas con decenas
         # de comprobaciones de cadena ausentes.
         lateral = ("Puerta declarada antes de medir a igual "
-                   "presupuesto de bytes 4096. Controles: "
+                   "presupuesto de bytes 4096, exactitud "
+                   "100 % en retenido. Brazos: compilado y "
+                   "store. Controles: "
                    "control revuelto que no debe cruzar. "
                    "Riesgos declarados; parada declarada si "
                    "no cruza. Veredicto honesto, parcial si "
@@ -629,6 +631,20 @@ class TestRoundWork(unittest.TestCase):
         self.assertFalse(thin_lat["valid"])
         self.assertIn("parada",
                       {m["check"] for m in thin_lat["missing"]})
+        # Ronda 185: un plan lateral hueco de solo
+        # palabras clave ya no valida; faltan umbral
+        # numerico y retenido/OOD.
+        hollow = server.validate_plan(
+            "# Plan lateral de sonda\n\nPuerta: ya veremos. "
+            "Control revuelto declarado. Presupuesto 4096 "
+            "bytes. Riesgo: ninguno. Parada si no cruza. "
+            "Veredicto honesto. MCP usado. Sin commit ni "
+            "push. Nada encolado. Sin tocar la ronda en "
+            "curso.\n", kind="lateral")
+        self.assertFalse(hollow["valid"])
+        self.assertTrue(
+            {"umbral_numerico", "retenido_ood"}
+            <= {m["check"] for m in hollow["missing"]})
         bad_kind = server.validate_plan(lateral, kind="otro")
         self.assertFalse(bad_kind["valid"])
         self.assertIn("kind", bad_kind["error"])
@@ -646,7 +662,8 @@ class TestRoundWork(unittest.TestCase):
                 "Negativa si no detecta ningún hallazgo: no se "
                 "pasa al paso 2. Veredicto honesto, parcial si "
                 "cruza parte. MCP usado de verdad. Nada encolado "
-                "a la cadena, la cadena elige.")
+                "a la cadena, la cadena elige. Umbral: "
+                "exactitud en retenido, brazo control.")
         res_real = server.validate_plan(real, kind="lateral")
         self.assertTrue(res_real["valid"], res_real)
         self.assertFalse(server.validate_plan(real)["valid"])

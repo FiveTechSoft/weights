@@ -1385,6 +1385,20 @@ _LATERAL_PLAN_CHECKS = (
                           "no toca la cadena", "fuera de la cadena",
                           "sin tocar", "no tocar la ronda"),
      "sin tocar la ronda en curso ni la cadena"),
+    # Ronda 185: un plan lateral hueco de solo palabras
+    # clave validaba; sustancia, no solo terminos.
+    ("umbral_numerico",
+     ("100 %", "100%", "bits/byte", "bits por byte", "exactitud",
+      "≥", "≤", "< ", "> "),
+     "umbral numérico de la puerta, no solo la palabra puerta"),
+    ("brazos",
+     ("brazo", "baseline", "store", "tabla", "compilado",
+      "organismo", "control"),
+     "brazos de comparación declarados"),
+    ("retenido_ood",
+     ("retenido", "fuera de distribución", "fuera de distribucion",
+      "ood", "held"),
+     "medida en retenido o fuera de distribución declarada"),
 )
 
 

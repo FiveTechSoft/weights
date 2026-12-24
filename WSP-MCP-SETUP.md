@@ -116,7 +116,10 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   al empezar y al cerrar, la puerta vieja entera
   como no-regresion, la demo de 7080 pruebas,
   las variantes solo en evaluacion y el
-  candidato entero del humo
+  candidato entero del humo, y en modo lateral
+  umbral numerico, brazos y retenido/OOD
+  (ronda 185: un plan hueco de solo palabras clave
+  ya no valida)
   de la ley cambiante y los cambios 333 y 666
   de la que cambia dos veces, y los rangos
   350-650 y 400-600 de las derivas larga y vieja,
