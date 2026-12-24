@@ -1385,6 +1385,33 @@ _LATERAL_PLAN_CHECKS = (
                           "no toca la cadena", "fuera de la cadena",
                           "sin tocar", "no tocar la ronda"),
      "sin tocar la ronda en curso ni la cadena"),
+    # Ronda 185: un plan lateral hueco de solo palabras
+    # clave validaba; sustancia, no solo terminos.
+    ("umbral_numerico",
+     ("100 %", "100%", "bits/byte", "bits por byte", "exactitud",
+      "≥", "≤", "< ", "> "),
+     "umbral numérico de la puerta, no solo la palabra puerta"),
+    ("brazos",
+     ("brazo", "baseline", "store", "tabla", "compilado",
+      "organismo", "control"),
+     "brazos de comparación declarados"),
+    ("retenido_ood",
+     ("retenido", "fuera de distribución", "fuera de distribucion",
+      "ood", "held"),
+     "medida en retenido o fuera de distribución declarada"),
+    # Ronda 186: las laterales JEPA revelaron que el modo
+    # lateral no comprobaba control constante, checkpoint
+    # ni umbral de metrica secundaria.
+    ("constante",
+     ("constante", "sin-cambio", "sin cambio", "baseline"),
+     "control constante o sin-cambio declarado"),
+    ("checkpoint",
+     ("checkpoint", "reanudar", "reanudable"),
+     "checkpoint o reanudacion de la medida declarada"),
+    ("metrica_secundaria",
+     ("metrica secundaria", "métrica secundaria",
+      "correlacion", "correlación", "dolores ≤", "dolores <="),
+     "umbral de metrica secundaria declarado"),
 )
 
 
