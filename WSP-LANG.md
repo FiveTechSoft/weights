@@ -4788,6 +4788,60 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    no-regresion y demo de 7080 pruebas, con
    test.
 
+   Ronda 184 (2026-12-24): tras doler, el heredero
+   escucha mas bajo
+   (`engine/nano_heir_recent_hurt_bonus_bit.py`;
+   sobre la 183 sin tocar clases anteriores, sin
+   op nuevo y sin bytes nuevos; quien nacio de
+   bytes, en los 5 latidos tras el ultimo dolor,
+   multiplica su bonus de clase por 0,7 al
+   actuar, entrenando y fresh como la 183, todo
+   lo demas intacto;
+   heir_recent_hurt_bonus_bit=False es la 183
+   tal cual con bytes identicos). Humo previo:
+   partir otra vez a otra racha o factor, apagar
+   partidos, bonus y dados por edad, espera con
+   hambre, sostenida desde 6, dados tras dolor
+   o en ventana y decaimiento cobran o no
+   mueven; atenuar tras dolor reciente x0,7 en
+   5 latidos solo heredero baja dolores largos
+   9,55 a 9,15 sin cobrar supervivencia;
+   declarado como elegido un solo cambio.
+   Puerta de la 183 entera con deriva larga
+   heredero y fresh ≥90 %/≥60 comidas/≤10
+   dolores, vieja heredero ≥90 % y nivel 5
+   ≥90; 7080 pruebas: base183 y base107
+   reproducidas cifra a cifra; entrenando cifra
+   a cifra como la 183, 0,017 muertes, 672,03
+   comidas, 35,38 dolores; bayas 100 % con
+   dolores 0,52, herencia entera, nivel 4
+   110,75, nivel 5 91,08, invertido entero
+   100 %, bytes 3021/3024, la 77 entera.
+   Deriva vieja heredero 90,0 %, 74,82 comidas,
+   7,95 dolores; fresh 96,7 %, 82,55, 7,77: la
+   vieja cruza por primera vez en esta linea.
+   Deriva larga heredero 85,0 %, 70,15 comidas,
+   10,12 dolores; fresh 88,3 %, 75,63, 10,25;
+   pieza_apagada 28,3 %, sin_clase 25,0 %,
+   clase_revuelta 11,7 %. Dosis 59,50 latidos
+   atenuados heredero en deriva larga, 0,00
+   fresh: dos semillas mas en la larga y una
+   en la vieja, dolores largos sobre el umbral.
+   **Veredicto NEGATIVO bajo la puerta
+   pre-declarada:** no cruza la deriva larga
+   heredero y fresh; todo lo demas si,
+   incluido el nivel 5 y la vieja heredero.
+   Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga, sin perder
+   el nivel 5; que la cadena elija. 11 tests
+   nuevos en
+   `tests/test_wsplang_round184_nano_heir_recent_hurt_bonus_bit.py`;
+   suite 3008 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda:
+   validate_plan exige variantes solo en
+   evaluacion y candidato entero del humo, con
+   test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad
