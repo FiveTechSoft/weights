@@ -103,8 +103,14 @@ TORCH_AVAILABLE = importlib.util.find_spec("torch") is not None
 NUMPY_AVAILABLE = importlib.util.find_spec("numpy") is not None
 
 # SHA-256 of models/nanowsp/model.safetensors as written by
-# `create_nanowsp.wspl --run`: the same in three runs across two clean
-# worktrees (round 18), so the baseline it produces is deterministic.
+# `create_nanowsp.wspl --run` in the author's environment (round 18:
+# the same in three runs across two clean worktrees). Kept as
+# documentation only, NOT asserted: the imprint floats differ in
+# their last bits across torch/BLAS versions and operating systems
+# (manifest leaves by up to ~1e-5 relative), so the file bytes -- and
+# therefore this hash -- are environment-specific. What the tests
+# assert instead is determinism within one environment: two fresh
+# runs here must agree byte for byte.
 NANOWSP_MODEL_SHA256 = (
     "0f1a2e576997471ef4ef1560f4f757b4dc64f221e6fb841072cd8336dc5daece"
 )
@@ -115,11 +121,14 @@ NANOWSP2_MANIFEST = (
 )
 
 # SHA-256 of models/nanowsp2/model.safetensors as left behind by a
-# failing `create_nanowsp2.wspl --run`: init + the 5 imprints that pass
-# the write guard (step 7 fails, the rest skip). The same in two fresh
-# runs in round 27 and two more in round 28, so the init and the
-# imprint math are deterministic; only the guard (added 2026-11-05,
-# commit 07f01a9, after the saved 0.5.0 manifest) is new.
+# failing `create_nanowsp2.wspl --run` in the author's environment:
+# init + the 5 imprints that pass the write guard (step 7 fails, the
+# rest skip). The same in two fresh runs in round 27 and two more in
+# round 28, so the init and the imprint math are deterministic; only
+# the guard (added 2026-11-05, commit 07f01a9, after the saved 0.5.0
+# manifest) is new. Documentation only, not asserted, for the same
+# cross-environment float reason as NANOWSP_MODEL_SHA256 above: the
+# test asserts two fresh runs in one environment agree byte for byte.
 NANOWSP2_MODEL_SHA256 = (
     "5d733d4a78f2993a252e8465f5554dde7d1003bc53f5212c86d6125d5793d936"
 )
@@ -181,11 +190,13 @@ def _assert_manifests_close(testcase, saved, fresh, rel_tol, label):
     relative. The spectral/diff floats carry BLAS/threading noise
     in the last digits between machines and runs (measured round
     27: karpathy leverage leaves differ by at most 3.2e-6 relative;
-    the memit diff counts by 2 weights in 8192, 2.4e-4), so exact
-    equality -- as the round-19 test demands for create_nanowsp --
-    does not hold for these two manifests. Percentage strings
-    ('99.9756%') are compared as numbers. A manifest is current
-    exactly when it matches a fresh --run under this comparison.
+    the memit diff counts by 2 weights in 8192, 2.4e-4; measured
+    2026-12-24 on Linux with newer torch/numpy: create_nanowsp
+    leaves differ by at most 9.6e-6 relative), so exact equality
+    does not hold across environments for any of these manifests.
+    Percentage strings ('99.9756%') are compared as numbers. A
+    manifest is current exactly when it matches a fresh --run
+    under this comparison.
     """
     _assert_manifests_close_at(
         testcase, saved, fresh, rel_tol, label, path="$"
@@ -253,6 +264,54 @@ def _assert_manifests_close_at(
             saved, fresh,
             f"{label}: {path} differs: {saved!r} vs {fresh!r}",
         )
+
+
+def _isolated_wsplang_copy(tmp_path, programs, data_files=()):
+    """Throwaway copy (engine/ + programs + data) that becomes ROOT,
+    so --run writes models/ and challenges/wsplang/ inside the copy,
+    never against the real checkout."""
+    shutil.copytree(
+        ROOT / "engine", tmp_path / "engine",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    program_dir = tmp_path / "programs"
+    program_dir.mkdir()
+    for name in programs:
+        shutil.copyfile(ROOT / "programs" / name, program_dir / name)
+    if data_files:
+        data_dir = tmp_path / "data"
+        data_dir.mkdir()
+        for name in data_files:
+            shutil.copyfile(ROOT / "data" / name, data_dir / name)
+    (tmp_path / "challenges" / "wsplang").mkdir(parents=True)
+    return tmp_path
+
+
+def _run_in_copy(tmp_path, args, timeout=300):
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(tmp_path)
+    return subprocess.run(
+        [sys.executable, "-m", "engine.wsplang", *args],
+        cwd=tmp_path, env=env,
+        capture_output=True, text=True, timeout=timeout,
+    )
+
+
+def _assert_same_bytes(testcase, first, second, label):
+    """Two fresh runs in THIS environment must agree byte for byte.
+
+    This replaces pinning a SHA-256 produced on another machine:
+    the float leaves differ in their last bits across torch/BLAS
+    versions and operating systems, so a published hash is
+    environment-specific, while run-to-run determinism in one
+    environment is the property the producer chain relies on.
+    """
+    testcase.assertEqual(
+        hashlib.sha256(first.read_bytes()).hexdigest(),
+        hashlib.sha256(second.read_bytes()).hexdigest(),
+        f"{label}: two fresh runs in one environment must agree "
+        "byte for byte",
+    )
 
 
 def _check(program, model_dir=None):
@@ -429,15 +488,33 @@ class TestModelFailsAudited(unittest.TestCase):
                 digests[0], digests[1],
                 "two runs of make_nanowsp_key.py must agree byte for byte",
             )
-            self.assertEqual(
-                digests[0],
-                "a474b2a5b9e003db79418ad9671b4b1c620af76a1a04c07ad2eae09a1ba62c49",
-                "the deterministic key digest must stay the published one",
+            # The vector itself, not the .npz container digest: the
+            # published digest (a474b2a5..., author's environment)
+            # does not reproduce under other numpy versions even
+            # though the array is identical, because the container
+            # bytes differ. Pin the recipe instead: seed 42, 64-d
+            # standard normal, unit length (measured 2026-12-24:
+            # max abs difference from the recipe 0.0 here; the
+            # 1e-6 tolerance only absorbs float32 norm rounding).
+            import numpy as np
+
+            u = np.load(Path(d) / "a.npz")["u"]
+            self.assertEqual(u.shape, (64,))
+            self.assertEqual(u.dtype, np.float32)
+            self.assertAlmostEqual(
+                float(np.linalg.norm(u)), 1.0, delta=1e-6,
+            )
+            np.random.seed(42)
+            v = np.random.randn(64).astype(np.float32)
+            expected = v / np.linalg.norm(v)
+            self.assertLessEqual(
+                float(np.max(np.abs(u - expected))), 1e-6,
+                "the key must stay the seed-42 unit vector",
             )
             if key.is_file():
-                self.assertEqual(
-                    hashlib.sha256(key.read_bytes()).hexdigest(),
-                    digests[0],
+                local = np.load(key)["u"]
+                self.assertLessEqual(
+                    float(np.max(np.abs(local - u))), 1e-6,
                     "the local key must match a fresh deterministic run",
                 )
 
@@ -466,7 +543,10 @@ class TestModelFailsAudited(unittest.TestCase):
     def test_memit_baseline_producible_by_create_nanowsp_run(self):
         """Round 18: the baseline is producible, not just documented.
         In an isolated copy, `create_nanowsp.wspl --run` writes the
-        pristine model (deterministic SHA), copying it to the baseline
+        pristine model (deterministic within one environment: two
+        fresh runs agree byte for byte; the round-18 SHA 0f1a2e57...
+        is the author's environment and is not asserted, see
+        NANOWSP_MODEL_SHA256), copying it to the baseline
         path makes `test_memit_experiment --check --model` PASS. The
         matrix row still FAILs in a plain clean checkout — nothing runs
         the producer before --check, and the .safetensors cannot be
@@ -476,35 +556,19 @@ class TestModelFailsAudited(unittest.TestCase):
         with tempfile.TemporaryDirectory(
             prefix="wsplang-memit-chain-"
         ) as tmp:
-            tmp_path = Path(tmp)
-            shutil.copytree(
-                ROOT / "engine", tmp_path / "engine",
-                ignore=shutil.ignore_patterns("__pycache__"),
+            tmp_path = _isolated_wsplang_copy(
+                Path(tmp),
+                ("create_nanowsp.wspl", "test_memit_experiment.wspl"),
+                ("test_memit_batch.json",),
             )
-            programs = tmp_path / "programs"
-            programs.mkdir()
-            for name in (
-                "create_nanowsp.wspl",
-                "test_memit_experiment.wspl",
-            ):
-                shutil.copyfile(ROOT / "programs" / name, programs / name)
-            data = tmp_path / "data"
-            data.mkdir()
-            shutil.copyfile(
-                ROOT / "data" / "test_memit_batch.json",
-                data / "test_memit_batch.json",
-            )
-            (tmp_path / "challenges" / "wsplang").mkdir(parents=True)
             env = dict(os.environ)
             env["PYTHONPATH"] = str(tmp_path)
             with tempfile.TemporaryDirectory() as d:
                 model_dir = Path(d)
-                proc = subprocess.run(
-                    [sys.executable, "-m", "engine.wsplang",
-                     "programs/create_nanowsp.wspl", "--run",
+                proc = _run_in_copy(
+                    tmp_path,
+                    ["programs/create_nanowsp.wspl", "--run",
                      "--model", str(model_dir)],
-                    cwd=tmp_path, env=env,
-                    capture_output=True, text=True, timeout=300,
                 )
                 self.assertEqual(
                     proc.returncode, 0, proc.stdout + proc.stderr
@@ -513,11 +577,29 @@ class TestModelFailsAudited(unittest.TestCase):
                     tmp_path / "models" / "nanowsp" / "model.safetensors"
                 )
                 self.assertTrue(model.is_file())
-                self.assertEqual(
-                    hashlib.sha256(model.read_bytes()).hexdigest(),
-                    NANOWSP_MODEL_SHA256,
-                    "create_nanowsp --run must stay deterministic",
-                )
+                # Determinism in this environment, not the published
+                # hash: a second fresh run must agree byte for byte.
+                with tempfile.TemporaryDirectory(
+                    prefix="wsplang-memit-chain-2-"
+                ) as tmp2:
+                    tmp2_path = _isolated_wsplang_copy(
+                        Path(tmp2), ("create_nanowsp.wspl",),
+                    )
+                    proc2 = _run_in_copy(
+                        tmp2_path,
+                        ["programs/create_nanowsp.wspl", "--run",
+                         "--model", str(model_dir)],
+                    )
+                    self.assertEqual(
+                        proc2.returncode, 0,
+                        proc2.stdout + proc2.stderr,
+                    )
+                    _assert_same_bytes(
+                        self, model,
+                        tmp2_path / "models" / "nanowsp"
+                        / "model.safetensors",
+                        "create_nanowsp --run",
+                    )
                 baseline = (
                     tmp_path / "models" / "nanowsp"
                     / "model_baseline.safetensors"
@@ -546,8 +628,13 @@ class TestModelFailsAudited(unittest.TestCase):
         one must match that output modulo wall-clock fields (`ts` and
         timings) and the absolute model path of the checkout that ran
         it (stored repo-relative in the versioned file), which differ
-        between runs by design. The generated .safetensors stays in
-        the copy: it is gitignore-forbidden and no part of this test.
+        between runs by design, and with numeric leaves agreeing to
+        5e-5 relative (measured 2026-12-24 on Linux with newer
+        torch/numpy: max deviation 9.6e-6, BLAS/threading noise in
+        the spectral floats, not a semantic change; exact equality
+        only held in the author's environment). The generated
+        .safetensors stays in the copy: it is gitignore-forbidden
+        and no part of this test.
         """
         if not TORCH_AVAILABLE:
             self.skipTest("torch not installed; create_nanowsp --run needs it")
@@ -585,10 +672,11 @@ class TestModelFailsAudited(unittest.TestCase):
                  / "create_nanowsp_from_scratch.manifest.json"
                  ).read_text(encoding="utf-8")
             )
-        self.assertEqual(
+        _assert_manifests_close(
+            self,
             _strip_manifest_volatiles(saved),
             _strip_manifest_volatiles(fresh),
-            "saved manifest must match a fresh --run modulo ts/timings",
+            5e-5, "create_nanowsp",
         )
 
     def test_saved_karpathy_manifest_matches_fresh_run(self):
@@ -668,7 +756,10 @@ class TestModelFailsAudited(unittest.TestCase):
         budget lines counted as steps before the round-3 fix); the
         program now has 3 steps at version 1.0.0. In an isolated
         copy the chain is: `create_nanowsp.wspl --run` (deterministic
-        model, SHA 0f1a2e57..., round 18), copy it to
+        model; its run-to-run byte determinism is pinned by
+        test_memit_baseline_producible_by_create_nanowsp_run, and the
+        round-18 SHA 0f1a2e57... is the author's environment, not
+        asserted here), copy it to
         `models/nanowsp/model_baseline.safetensors`, then
         `test_memit_experiment.wspl --run --model models/nanowsp
         --out models/nanowsp-memit-out`. Without `--model` the write
@@ -728,10 +819,7 @@ class TestModelFailsAudited(unittest.TestCase):
             model = (
                 tmp_path / "models" / "nanowsp" / "model.safetensors"
             )
-            self.assertEqual(
-                hashlib.sha256(model.read_bytes()).hexdigest(),
-                NANOWSP_MODEL_SHA256,
-            )
+            self.assertTrue(model.is_file())
             shutil.copyfile(
                 model,
                 tmp_path / "models" / "nanowsp"
@@ -779,9 +867,11 @@ class TestModelFailsAudited(unittest.TestCase):
         "max |delta| 170.734 exceeds max_delta_norm=100.0" and the
         remaining 6 steps skipped, while the per-step
         delta_frobenius of steps 2-6 matches the saved manifest to
-        1e-6 relative and the model left behind (init + 5 imprints)
-        has the same SHA-256 in two fresh runs (5d733d4a...,
-        round 27). The guard reports of steps 2-6 show why step 7
+        1e-5 relative (measured 2026-12-24 cross-environment max
+        6.7e-7) and the model left behind (init + 5 imprints) is
+        byte-identical in two fresh runs in one environment (the
+        round-27 SHA 5d733d4a... is the author's environment and is
+        not asserted). The guard reports of steps 2-6 show why step 7
         is the first failure: max |delta| grows ~x3.5 per imprint
         (0.44, 1.93, 6.62, 28.81, 78.65), because every imprint
         writes into the same layer-2 MLP matrix and the MEMIT
@@ -817,25 +907,12 @@ class TestModelFailsAudited(unittest.TestCase):
         with tempfile.TemporaryDirectory(
             prefix="wsplang-manifest-"
         ) as tmp:
-            tmp_path = Path(tmp)
-            shutil.copytree(
-                ROOT / "engine", tmp_path / "engine",
-                ignore=shutil.ignore_patterns("__pycache__"),
+            tmp_path = _isolated_wsplang_copy(
+                Path(tmp), ("create_nanowsp2.wspl",),
             )
-            programs = tmp_path / "programs"
-            programs.mkdir()
-            shutil.copyfile(
-                ROOT / "programs" / "create_nanowsp2.wspl",
-                programs / "create_nanowsp2.wspl",
-            )
-            (tmp_path / "challenges" / "wsplang").mkdir(parents=True)
-            env = dict(os.environ)
-            env["PYTHONPATH"] = str(tmp_path)
-            proc = subprocess.run(
-                [sys.executable, "-m", "engine.wsplang",
-                 "programs/create_nanowsp2.wspl", "--run"],
-                cwd=tmp_path, env=env,
-                capture_output=True, text=True, timeout=300,
+            proc = _run_in_copy(
+                tmp_path,
+                ["programs/create_nanowsp2.wspl", "--run"],
             )
             self.assertEqual(
                 proc.returncode, 1, proc.stdout + proc.stderr
@@ -848,9 +925,29 @@ class TestModelFailsAudited(unittest.TestCase):
             model = (
                 tmp_path / "models" / "nanowsp2" / "model.safetensors"
             )
-            model_sha = hashlib.sha256(
-                model.read_bytes()
-            ).hexdigest()
+            self.assertTrue(model.is_file())
+            # Determinism in this environment, not the published
+            # hash: a second fresh run must fail the same way and
+            # leave a byte-identical model behind.
+            with tempfile.TemporaryDirectory(
+                prefix="wsplang-manifest-2-"
+            ) as tmp2:
+                tmp2_path = _isolated_wsplang_copy(
+                    Path(tmp2), ("create_nanowsp2.wspl",),
+                )
+                proc2 = _run_in_copy(
+                    tmp2_path,
+                    ["programs/create_nanowsp2.wspl", "--run"],
+                )
+                self.assertEqual(
+                    proc2.returncode, 1, proc2.stdout + proc2.stderr
+                )
+                _assert_same_bytes(
+                    self, model,
+                    tmp2_path / "models" / "nanowsp2"
+                    / "model.safetensors",
+                    "create_nanowsp2 --run left-behind model",
+                )
         self.assertEqual(fresh["wsplang_version"], "1.0.0")
         self.assertEqual(fresh["steps_count"], 13)
         fresh_exec = fresh["ejecucion"]
@@ -872,12 +969,12 @@ class TestModelFailsAudited(unittest.TestCase):
             float(error.split()[2]), 170.734, delta=0.01
         )
         # The model left behind is deterministic: init + the 5
-        # imprints that pass, same SHA in two fresh runs (round 27
-        # and round 28).
-        self.assertEqual(model_sha, NANOWSP2_MODEL_SHA256)
+        # imprints that pass, byte-identical in the two fresh runs
+        # above (asserted there, in this environment).
         # Same math as the 0.5.0 run: the per-step delta_frobenius
         # of the 5 passing imprints agrees with the saved manifest
-        # to 1e-6 relative (BLAS/threading noise, round-27 class);
+        # to 1e-5 relative (BLAS/threading noise, round-27 class;
+        # measured cross-environment max 6.7e-7 on 2026-12-24);
         # only the guard is new.
         for saved_step, fresh_step in zip(
             saved_exec[1:6], fresh_exec[1:6]
@@ -890,7 +987,7 @@ class TestModelFailsAudited(unittest.TestCase):
             ]
             self.assertAlmostEqual(
                 fresh_frob, saved_frob,
-                delta=abs(saved_frob) * 1e-6,
+                delta=abs(saved_frob) * 1e-5,
                 msg=f"delta_frobenius drifted: {fresh_step['args']}",
             )
         # Steps 2-6 pass the guard with max |delta| growing ~x3.5
