@@ -1,0 +1,369 @@
+diff --git a/engine/wsplang_mcp_server.py b/engine/wsplang_mcp_server.py
+index 4d6a43b..a99dbb5 100644
+--- a/engine/wsplang_mcp_server.py
++++ b/engine/wsplang_mcp_server.py
+@@ -187,37 +187,74 @@ def wsp_tensors(gguf: str = "", pattern: str = "*") -> dict:
+     return err or _not_gguf(target) or _run(WSP, "tensors", target, pattern)
+ 
+ 
++def _exact_tensor(tensor):
++    """Error limpio si tensor no es un nombre exacto.
++
++    wsp_stats('*') llegaba a wsp.py y salía KeyError con traceback
++    (anotado sin arreglar, 2026-12-21): stats/rows/delta leen UN
++    tensor; el glob '*' es de wsp_tensors/wsp_diff."""
++    if not tensor or any(c in tensor for c in "*?["):
++        return {"ok": False,
++                "error": f"tensor debe ser un nombre exacto, no un glob: {tensor!r}",
++                "hint": "wsp_tensors(gguf, pattern) lista nombres; "
++                        "wsp_diff acepta tensor='*'"}
++    return None
++
++
++def _clean_keyerror(res, tensor):
++    """KeyError de wsp.py (tensor ausente) como error legible, sin traceback."""
++    if not res.get("ok") and "KeyError" in res.get("stderr_tail", ""):
++        return {"ok": False, "returncode": res.get("returncode"),
++                "error": f"tensor no encontrado en el GGUF: {tensor}",
++                "hint": "wsp_tensors(gguf, pattern) lista los nombres exactos"}
++    return res
++
++
+ @mcp.tool()
+ def wsp_stats(gguf: str, tensor: str, ev: str = "rows", k: int = 8, base: str = "") -> dict:
+     """Estadísticas de un tensor: normas por filas/columnas con cuantiles p50/p90/p95/p99
+-    y top-k por norma. ev='rows'|'cols'. Si base se da, compara contra ese modelo."""
+-    err = _missing(("gguf", gguf), ("base", base)) or _not_gguf(gguf) or _not_gguf(base)
++    y top-k por norma. ev='rows'|'cols'. Si base se da, compara contra ese modelo.
++    tensor es un nombre exacto (no '*': eso es wsp_tensors/wsp_diff)."""
++    if ev not in ("rows", "cols"):
++        return {"ok": False, "error": f"ev no válido: {ev!r} (rows|cols)"}
++    if k < 1:
++        return {"ok": False, "error": f"k debe ser >= 1: {k}"}
++    err = (_exact_tensor(tensor) or _missing(("gguf", gguf), ("base", base))
++           or _not_gguf(gguf) or _not_gguf(base))
+     if err:
+         return err
+     args = [WSP, "stats", gguf, tensor, ev, "-k", str(k)]
+     if base:
+         args += ["--base", base]
+-    return _run(*args)
++    return _clean_keyerror(_run(*args), tensor)
+ 
+ 
+ @mcp.tool()
+ def wsp_rows(gguf: str, tensor: str, rng: str, n: int = 8, full: bool = False) -> dict:
+-    """Inspecciona filas concretas de un tensor. rng es 'i0' o 'i0:i1'."""
+-    err = _missing(("gguf", gguf)) or _not_gguf(gguf)
++    """Inspecciona filas concretas de un tensor. rng es 'i0' o 'i0:i1'.
++    tensor es un nombre exacto, no un glob."""
++    err = _exact_tensor(tensor) or _missing(("gguf", gguf)) or _not_gguf(gguf)
+     if err:
+         return err
+     args = [WSP, "rows", gguf, tensor, rng, "-n", str(n)]
+     if full:
+         args.append("-full")
+-    return _run(*args)
++    return _clean_keyerror(_run(*args), tensor)
+ 
+ 
+ @mcp.tool()
+ def wsp_delta(base: str, dist: str, tensor: str, k: int = 10, d: str = "rows") -> dict:
+     """Delta relativo entre dos modelos sobre un tensor: cuantiles de drift y top-k filas
+-    más alteradas. Es la herramienta de localización de E1-E5."""
+-    err = _missing(("base", base), ("dist", dist)) or _not_gguf(base) or _not_gguf(dist)
+-    return err or _run(WSP, "delta", base, dist, tensor, "-k", str(k), "-d", d)
++    más alteradas. Es la herramienta de localización de E1-E5.
++    tensor es un nombre exacto, no un glob; d='rows'|'cols'."""
++    if d not in ("rows", "cols"):
++        return {"ok": False, "error": f"d no válido: {d!r} (rows|cols)"}
++    if k < 1:
++        return {"ok": False, "error": f"k debe ser >= 1: {k}"}
++    err = (_exact_tensor(tensor) or _missing(("base", base), ("dist", dist))
++           or _not_gguf(base) or _not_gguf(dist))
++    return err or _clean_keyerror(
++        _run(WSP, "delta", base, dist, tensor, "-k", str(k), "-d", d), tensor)
+ 
+ 
+ @mcp.tool()
+@@ -1417,9 +1454,198 @@ _LATERAL_PLAN_CHECKS = (
+      "umbral de metrica secundaria declarado"),
+ )
+ 
++# Perfiles condicionales de plan lateral (propuestas acumuladas
++# 2026-12-24/25/26: looped, diez-pasos fases 4-8 y formulas,
++# leer-datos, transpilador-pesos, realizado). Casi todas las
++# exigencias solo aplican a un tipo de lateral —licencia si se
++# revisa trabajo externo, estado de Adam si hay fórmula que
++# sustituye entrenamiento, masa residual si se truncan tablas—:
++# exigirlas a toda lateral rompería planes internos honestos
++# (medido: licencia aparece en 1 de los 14 planes del 25/26) y
++# convertiría validate_plan en un rosario de palabras clave.
++# Por eso son perfiles opt-in: profile="externo,formula" añade
++# esas comprobaciones como obligatorias; sin perfil, el núcleo
++# de arriba decide igual que antes y cuatro declaraciones
++# universales salen como warnings sin invalidar.
++_LATERAL_PROFILE_CHECKS = {
++    "externo": (
++        ("licencia_procedencia",
++         ("licencia", "procedencia"),
++         "licencia y procedencia del trabajo externo, antes de ejecutar"),
++        ("ejecucion_o_lectura",
++         ("solo se lee", "solo lectura", "se ejecuta", "no se ejecuta",
++          "ejecutar codigo", "ejecutar código"),
++         "si el codigo de terceros se ejecuta o solo se lee"),
++        ("afirmacion_vs_medido",
++         ("afirmacion del autor", "afirmación del autor", "autor afirma",
++          "medido propio", "no reproducido", "sin reproducir",
++          "reproducido por nosotros"),
++         "distinguir afirmacion del autor, medido propio y no reproducido"),
++        ("escala_ruido",
++         ("escala del ruido", "escala de ruido", "ruido de mezcla",
++          "perturbacion", "perturbación"),
++         "escala del ruido en controles de mezcla/perturbacion"),
++        ("coste_inferencia_bucle",
++         ("punto fijo", "por bucle", "coste de inferencia",
++          "bucles hasta"),
++         "coste de inferencia por bucle y bucles hasta punto fijo"),
++        ("mecanismo_dado_o_descubierto",
++         ("dado o descubierto", "dada o descubierta", "viene dado",
++          "estructura dada", "mecanismo dado"),
++         "si el mecanismo viene dado por la fuente o se descubre"),
++    ),
++    "formula": (
++        ("descripcion_viaja",
++         ("descripcion que viaja", "descripción que viaja",
++          "bits que viajan", "bytes que viajan", "que viaja",
++          "materializad"),
++         "que cuenta como descripcion que viaja frente a artefacto materializado"),
++        ("coste_reloj",
++         ("reloj", "tiempo cpu", "coste de computo", "coste computo",
++          "coste de cómputo", "jacobiano"),
++         "coste de reloj (y jacobianos recalculados) frente a ejecutar lo sustituido"),
++        ("estado_optimizador",
++         ("estado del optimizador", "momentos de adam", "precondicionador",
++          "optimizador"),
++         "estado del optimizador (momentos/precondicionador) y sus bits"),
++        ("descripcion_incremental",
++         ("desde cero o incremental", "incremental dado",
++          "dado checkpoint", "descripcion incremental",
++          "descripción incremental"),
++         "si la descripcion es desde cero o incremental dado checkpoint"),
++        ("simulacion_vs_forma_cerrada",
++         ("forma cerrada", "simula el optimizador", "recurrencia exacta",
++          "linealizado"),
++         "si simula el optimizador sobre linealizado o es forma cerrada"),
++        ("suelo_descripcion",
++         ("checkpoint comprimido", "fp32 crudo", "suelo de descripcion",
++          "suelo honesto"),
++         "suelo de descripcion honesto (checkpoint comprimido, no FP32 crudo)"),
++        ("que_se_linealiza",
++         ("se linealiza", "linealiza logits", "linealizar logits",
++          "logits frente a probabilidades"),
++         "que se linealiza (logits frente a probabilidades)"),
++        ("hiperparametros_libres",
++         ("hiperparametro", "hiperparámetro", "lr ", "learning rate"),
++         "hiperparametros que el plan deja libres (lr, arquitectura, semillas)"),
++        ("exacta_o_aproximacion",
++         ("exacta bajo", "aproximacion", "aproximación",
++          "supuestos de la formula", "supuestos de la fórmula"),
++         "si la formula es exacta bajo supuestos o aproximacion, y cuales"),
++        ("historial_bytes",
++         ("historial en bytes", "pesos pasados", "historial de pesos"),
++         "historial en bytes cuando extrapola desde pesos pasados"),
++    ),
++    "entrenamiento": (
++        ("estado_optimizador",
++         ("estado del optimizador", "momentos de adam", "precondicionador",
++          "optimizador"),
++         "estado del optimizador y sus bits"),
++        ("semilla_orden_estado",
++         ("semilla", "orden de datos"),
++         "semilla/orden de datos como parte del estado y de la descripcion"),
++        ("control_semilla_alterada",
++         ("semilla alterada", "otra semilla", "semilla cambiada"),
++         "control de semilla alterada que demuestre que el orden importa"),
++        ("retenido_tipo",
++         ("iid", "ood compositivo", "compositivo", "composicional"),
++         "si el retenido es iid u OOD compositivo"),
++        ("suelo_referencia",
++         ("suelo", "aprenda de verdad", "generaliza de verdad",
++          "no trivial", "alias de la particion", "alias de la partición",
++          "anti-generalizacion", "anti-generalización", "bajo el azar"),
++         "suelo de referencia, alias de la particion y anti-generalizacion bajo el azar"),
++        ("curva_intermedia",
++         ("curva ood", "curva intermedia", "curva hasta",
++          "por tramos", "horizonte"),
++         "curva OOD intermedia o por tramos, no solo el final"),
++        ("receta_literatura",
++         ("literatura", "grokking", "regimen", "régimen"),
++         "justificacion de la receta frente a la literatura"),
++        ("etapa_bloqueada",
++         ("etapa b", "bloqueada si", "no se pasa a", "veredicto propio"),
++         "etapa siguiente bloqueada si la anterior no cruza, con veredicto propio"),
++    ),
++    "comparacion": (
++        ("descripcion_viaja",
++         ("descripcion que viaja", "descripción que viaja",
++          "bits que viajan", "bytes que viajan", "que viaja",
++          "materializad"),
++         "que cuenta como descripcion que viaja frente a artefacto materializado"),
++        ("bytes_por_brazo",
++         ("bytes por brazo", "serializacion", "serialización",
++          "bytes que viajan por brazo"),
++         "como se cuentan los bytes que viajan por brazo (exacta o aproximada)"),
++        ("coste_experiencias",
++         ("experiencias", "coste en vida", "tiempo de reloj",
++          "reloj cpu"),
++         "tiempo de reloj CPU frente a coste en experiencias/vida"),
++        ("presupuesto_brazo_comparacion",
++         ("presupuesto de computo", "presupuesto de cómputo",
++          "pasos del brazo", "brazo backprop", "backprop de comparacion",
++          "backprop de comparación"),
++         "presupuesto de computo/pasos del brazo de comparacion (backprop)"),
++        ("masa_residual",
++         ("masa residual", "residual honesto", "top-k", "truncar"),
++         "masa de probabilidad residual al truncar tablas (top-k)"),
++        ("emparejados",
++         ("misma semilla", "mismos bytes", "misma vida", "emparejad"),
++         "candidatos emparejados: misma semilla, bytes y vida entre brazos"),
++        ("horizonte_tramos",
++         ("por tramos", "horizonte", "tramos de vida"),
++         "discriminacion de horizonte: resultados por tramos, no solo al final"),
++        ("estructura_dada_o_descubierta",
++         ("dada o descubierta", "dado o descubierto", "estructura dada",
++          "features dadas", "representacion contiene",
++          "representación contiene"),
++         "si la estructura/features son dadas o descubiertas"),
++    ),
++    "edicion": (
++        ("curva_colapso",
++         ("curva hasta colapso", "hasta colapso", "curva de colapso",
++          "en flujo"),
++         "curva hasta colapso al editar pesos en flujo"),
++        ("escala_ruido",
++         ("escala del ruido", "escala de ruido", "perturbacion",
++          "perturbación"),
++         "escala del ruido en controles de perturbacion"),
++        ("control_sin_estructura",
++         ("sin estructura", "retire la estructura", "retira la estructura",
++          "sin producto", "aditivo sin"),
++         "control que retire la estructura compositiva, no solo revuelto"),
++        ("estructura_dada_o_descubierta",
++         ("dada o descubierta", "dado o descubierto", "estructura dada",
++          "representacion contiene", "representación contiene",
++          "escala elegida", "frecuencias elegidas"),
++         "si la representacion contiene la ley buscada y escala/frecuencias elegidas"),
++    ),
++}
++
++# Declaraciones que toda lateral deberia considerar pero que no
++# invalidan: salen en "warnings" si faltan (propuestas diez-pasos,
++# leer-datos, transpilador y fase 8, en su parte universal).
++_LATERAL_WARNING_CHECKS = (
++    ("descripcion_viaja",
++     ("descripcion que viaja", "descripción que viaja", "bits que viajan",
++      "bytes que viajan", "que viaja", "materializad"),
++     "que cuenta como descripcion que viaja frente a artefacto materializado"),
++    ("coste_reloj_experiencias",
++     ("reloj", "experiencias", "coste de computo", "coste computo"),
++     "coste de reloj frente a coste en experiencias/vida"),
++    ("estructura_dada_o_descubierta",
++     ("dada o descubierta", "dado o descubierto", "estructura dada",
++      "features dadas", "representacion contiene",
++      "representación contiene", "mecanismo dado"),
++     "si la estructura/mecanismo es dado o descubierto"),
++    ("suelo_referencia_no_trivial",
++     ("suelo", "aprenda de verdad", "generaliza de verdad", "no trivial"),
++     "suelo del brazo de referencia: que la puerta no sea trivial"),
++)
++
+ 
+ @mcp.tool()
+-def validate_plan(text: str, kind: str = "round") -> dict:
++def validate_plan(text: str, kind: str = "round", profile: str = "",
++                  base_note: str = "") -> dict:
+     """Comprueba que un PLAN de ronda declara lo que la cadena exige antes
+     de medir: puerta, controles, base que reproduce, veredicto honesto,
+     uso del MCP, sin commit ni push, exclusión de nanowsp_key, humo
+@@ -1520,13 +1746,53 @@ def validate_plan(text: str, kind: str = "round") -> dict:
+     equivalentes que los planes reales usan («no toca la ronda N»,
+     control sin perturbar, bytes contados/leídos, «Negativa si…»):
+     las agujas literales dejaban fuera los planes FWEM y weight-xray
+-    completos (2026-12-22)."""
++    completos (2026-12-22).
++    Con kind="lateral", profile añade comprobaciones condicionales
++    obligatorias según el tipo de lateral, separadas por comas:
++    "externo" (revisar trabajo de terceros: licencia/procedencia,
++    ejecutar o solo leer, afirmación del autor frente a medido,
++    escala del ruido, coste por bucle hasta punto fijo, mecanismo
++    dado o descubierto), "formula" (descripción que viaja, coste
++    de reloj, estado del optimizador, incremental dado checkpoint,
++    simulación frente a forma cerrada, suelo de descripción, qué
++    se linealiza, hiperparámetros libres, exacta o aproximación,
++    historial en bytes), "entrenamiento" (optimizador, semilla/
++    orden como estado con control de semilla alterada, retenido
++    iid u OOD compositivo, suelo de referencia, curva intermedia,
++    receta frente a literatura, etapa bloqueada), "comparacion"
++    (bytes por brazo, coste en experiencias, presupuesto del brazo
++    backprop, masa residual al truncar, emparejados, horizonte por
++    tramos, estructura dada o descubierta) y "edicion" (curva
++    hasta colapso, escala del ruido, control sin estructura).
++    Sin perfil el núcleo lateral decide como antes; cuatro
++    declaraciones universales (descripción que viaja, coste de
++    reloj/experiencias, estructura dada o descubierta, suelo de
++    referencia no trivial) salen en "warnings" sin invalidar.
++    base_note="9.N" avisa en warnings (base_note_stale) si la base
++    declarada quedó atrás de la última nota de la spec, sin
++    invalidar: en una lateral larga la cadena avanza debajo."""
+     if kind not in ("round", "lateral"):
+         return {"ok": False, "valid": False, "missing": [],
+                 "error": f"kind no válido: {kind!r} (round|lateral)"}
+-    checks = _PLAN_CHECKS if kind == "round" else _LATERAL_PLAN_CHECKS
++    profiles = [p.strip().lower() for p in profile.split(",") if p.strip()]
++    unknown = [p for p in profiles if p not in _LATERAL_PROFILE_CHECKS]
++    if unknown:
++        return {"ok": False, "valid": False, "kind": kind, "missing": [],
++                "error": f"profile no válido: {unknown} "
++                         f"({'|'.join(_LATERAL_PROFILE_CHECKS)})"}
++    if profiles and kind != "lateral":
++        return {"ok": False, "valid": False, "kind": kind, "missing": [],
++                "error": "profile solo aplica con kind='lateral'"}
++    checks = list(_PLAN_CHECKS if kind == "round" else _LATERAL_PLAN_CHECKS)
++    seen = {c[0] for c in checks}
++    for p in profiles:
++        for check in _LATERAL_PROFILE_CHECKS[p]:
++            if check[0] not in seen:
++                checks.append(check)
++                seen.add(check[0])
+     if not text.strip():
+         return {"ok": False, "valid": False, "kind": kind,
++                "profile": profiles,
+                 "missing": [c[0] for c in checks],
+                 "error": "texto vacío"}
+     # Los planes se parten en lineas de ~60 columnas: una
+@@ -1543,8 +1809,24 @@ def validate_plan(text: str, kind: str = "round") -> dict:
+                if any(fold(n) in low for n in needles)]
+     missing = [{"check": name, "needs": needs}
+                for name, needles, needs in checks if name not in present]
++    warnings = []
++    if kind == "lateral":
++        for name, needles, needs in _LATERAL_WARNING_CHECKS:
++            if name not in seen and not any(
++                    fold(n) in low for n in needles):
++                warnings.append({"check": name, "needs": needs})
++        if base_note.strip():
++            declared = base_note.strip().lstrip("§").strip()
++            current = _last_spec_note()
++            if declared != current:
++                warnings.append({
++                    "check": "base_note_stale",
++                    "needs": "base declarada al dia con la ultima nota spec",
++                    "declared": declared, "current": current})
+     return {"ok": not missing, "valid": not missing, "kind": kind,
++            "profile": profiles,
+             "present": present, "missing": missing,
++            "warnings": warnings,
+             "chars": len(text)}
+ 
+ 

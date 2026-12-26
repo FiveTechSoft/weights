@@ -1,0 +1,357 @@
+{
+ "bytes": {
+  "nonzero_weights": 36,
+  "dense_entries": 205,
+  "travel_looped": 160,
+  "materialized_looped_float64": 1640,
+  "suffix_m": 3,
+  "travel_suffix": 144,
+  "table_entries": 48,
+  "travel_table": 160,
+  "state_bytes_per_episode": {
+   "8": 648,
+   "16": 1224,
+   "32": 2376,
+   "64": 4680,
+   "128": 9288,
+   "256": 18504
+  }
+ },
+ "suffix_quota_values": [
+  0.0,
+  0.5,
+  1.0
+ ],
+ "L8_exhaustive": {
+  "n": 65536,
+  "correct": 65536,
+  "accuracy": 1.0
+ },
+ "accuracy": {
+  "16": {
+   "n": 2000,
+   "looped": {
+    "accuracy": 1.0,
+    "eat_rate": 0.4885,
+    "seconds": 0.484
+   },
+   "constante": {
+    "accuracy": 0.4885,
+    "eat_rate": 1.0,
+    "seconds": 0.0
+   },
+   "revuelto": {
+    "accuracy": 0.5245,
+    "eat_rate": 0.495,
+    "seconds": 0.533
+   },
+   "ablacion_cabeza": {
+    "accuracy": 0.4885,
+    "eat_rate": 1.0,
+    "seconds": 0.125
+   },
+   "ablacion_mlp": {
+    "accuracy": 0.4885,
+    "eat_rate": 1.0,
+    "seconds": 0.008
+   },
+   "base_sufijo": {
+    "accuracy": 0.929,
+    "eat_rate": 0.5595,
+    "seconds": 0.0
+   },
+   "base_tabla": {
+    "accuracy": 0.4885,
+    "eat_rate": 1.0,
+    "seconds": 0.0
+   }
+  },
+  "32": {
+   "n": 2000,
+   "looped": {
+    "accuracy": 1.0,
+    "eat_rate": 0.5005,
+    "seconds": 2.664
+   },
+   "constante": {
+    "accuracy": 0.5005,
+    "eat_rate": 1.0,
+    "seconds": 0.0
+   },
+   "revuelto": {
+    "accuracy": 0.4855,
+    "eat_rate": 0.486,
+    "seconds": 2.654
+   },
+   "ablacion_cabeza": {
+    "accuracy": 0.5005,
+    "eat_rate": 1.0,
+    "seconds": 0.377
+   },
+   "ablacion_mlp": {
+    "accuracy": 0.5005,
+    "eat_rate": 1.0,
+    "seconds": 0.024
+   },
+   "base_sufijo": {
+    "accuracy": 0.938,
+    "eat_rate": 0.5625,
+    "seconds": 0.0
+   },
+   "base_tabla": {
+    "accuracy": 0.5005,
+    "eat_rate": 1.0,
+    "seconds": 0.0
+   }
+  },
+  "64": {
+   "n": 2000,
+   "looped": {
+    "accuracy": 1.0,
+    "eat_rate": 0.5145,
+    "seconds": 17.734
+   },
+   "constante": {
+    "accuracy": 0.5145,
+    "eat_rate": 1.0,
+    "seconds": 0.0
+   },
+   "revuelto": {
+    "accuracy": 0.504,
+    "eat_rate": 0.4935,
+    "seconds": 22.696
+   },
+   "ablacion_cabeza": {
+    "accuracy": 0.5145,
+    "eat_rate": 1.0,
+    "seconds": 2.04
+   },
+   "ablacion_mlp": {
+    "accuracy": 0.5145,
+    "eat_rate": 1.0,
+    "seconds": 0.116
+   },
+   "base_sufijo": {
+    "accuracy": 0.937,
+    "eat_rate": 0.5775,
+    "seconds": 0.0
+   },
+   "base_tabla": {
+    "accuracy": 0.5145,
+    "eat_rate": 1.0,
+    "seconds": 0.0
+   }
+  },
+  "128": {
+   "n": 2000,
+   "looped": {
+    "accuracy": 1.0,
+    "eat_rate": 0.4975,
+    "seconds": 8.463
+   },
+   "constante": {
+    "accuracy": 0.4975,
+    "eat_rate": 1.0,
+    "seconds": 0.0
+   },
+   "revuelto": {
+    "accuracy": 0.512,
+    "eat_rate": 0.5045,
+    "seconds": 8.499
+   },
+   "ablacion_cabeza": {
+    "accuracy": 0.4975,
+    "eat_rate": 1.0,
+    "seconds": 7.803
+   },
+   "ablacion_mlp": {
+    "accuracy": 0.4975,
+    "eat_rate": 1.0,
+    "seconds": 0.504
+   },
+   "base_sufijo": {
+    "accuracy": 0.9495,
+    "eat_rate": 0.548,
+    "seconds": 0.0
+   },
+   "base_tabla": {
+    "accuracy": 0.4975,
+    "eat_rate": 1.0,
+    "seconds": 0.0
+   }
+  },
+  "256": {
+   "n": 1000,
+   "looped": {
+    "accuracy": 1.0,
+    "eat_rate": 0.467,
+    "seconds": 16.922
+   },
+   "constante": {
+    "accuracy": 0.467,
+    "eat_rate": 1.0,
+    "seconds": 0.0
+   },
+   "revuelto": {
+    "accuracy": 0.474,
+    "eat_rate": 0.501,
+    "seconds": 12.108
+   },
+   "ablacion_cabeza": {
+    "accuracy": 0.467,
+    "eat_rate": 1.0,
+    "seconds": 11.257
+   },
+   "ablacion_mlp": {
+    "accuracy": 0.467,
+    "eat_rate": 1.0,
+    "seconds": 0.616
+   },
+   "base_sufijo": {
+    "accuracy": 0.947,
+    "eat_rate": 0.52,
+    "seconds": 0.0
+   },
+   "base_tabla": {
+    "accuracy": 0.467,
+    "eat_rate": 1.0,
+    "seconds": 0.0
+   }
+  }
+ },
+ "full_vs_gather": {
+  "16": {
+   "n": 200,
+   "max_diff": 0.0
+  },
+  "32": {
+   "n": 200,
+   "max_diff": 0.0
+  },
+  "64": {
+   "n": 200,
+   "max_diff": 0.0
+  },
+  "128": {
+   "n": 20,
+   "max_diff": 0.0
+  },
+  "256": {
+   "n": 20,
+   "max_diff": 0.0
+  }
+ },
+ "fixed_point": {
+  "16": {
+   "diff_2x": 0.0,
+   "diff_4x": 0.0
+  },
+  "32": {
+   "diff_2x": 0.0,
+   "diff_4x": 0.0
+  },
+  "64": {
+   "diff_2x": 0.0,
+   "diff_4x": 0.0
+  },
+  "128": {
+   "diff_2x": 0.0,
+   "diff_4x": 0.0
+  },
+  "256": {
+   "diff_2x": 0.0,
+   "diff_4x": 0.0
+  }
+ },
+ "survival": {
+  "32": {
+   "looped": {
+    "supervivencia_pct": 100.0,
+    "comidas": 49.25,
+    "dolores": 0.0,
+    "resueltas_pct": 0.0
+   },
+   "constante": {
+    "supervivencia_pct": 0.0,
+    "comidas": 9.87,
+    "dolores": 10.0,
+    "resueltas_pct": 0.0
+   },
+   "revuelto": {
+    "supervivencia_pct": 0.0,
+    "comidas": 9.95,
+    "dolores": 10.0,
+    "resueltas_pct": 0.0
+   },
+   "ablacion_cabeza": {
+    "supervivencia_pct": 0.0,
+    "comidas": 9.87,
+    "dolores": 10.0,
+    "resueltas_pct": 0.0
+   },
+   "ablacion_mlp": {
+    "supervivencia_pct": 0.0,
+    "comidas": 9.87,
+    "dolores": 10.0,
+    "resueltas_pct": 0.0
+   },
+   "base_sufijo": {
+    "supervivencia_pct": 93.33,
+    "comidas": 47.85,
+    "dolores": 5.78,
+    "resueltas_pct": 0.0
+   },
+   "base_tabla": {
+    "supervivencia_pct": 0.0,
+    "comidas": 9.87,
+    "dolores": 10.0,
+    "resueltas_pct": 0.0
+   }
+  },
+  "128": {
+   "looped": {
+    "supervivencia_pct": 100.0,
+    "comidas": 49.63,
+    "dolores": 0.0,
+    "resueltas_pct": 0.0
+   },
+   "constante": {
+    "supervivencia_pct": 0.0,
+    "comidas": 9.27,
+    "dolores": 10.0,
+    "resueltas_pct": 0.0
+   },
+   "revuelto": {
+    "supervivencia_pct": 0.0,
+    "comidas": 10.47,
+    "dolores": 10.0,
+    "resueltas_pct": 0.0
+   },
+   "ablacion_cabeza": {
+    "supervivencia_pct": 0.0,
+    "comidas": 9.27,
+    "dolores": 10.0,
+    "resueltas_pct": 0.0
+   },
+   "ablacion_mlp": {
+    "supervivencia_pct": 0.0,
+    "comidas": 9.27,
+    "dolores": 10.0,
+    "resueltas_pct": 0.0
+   },
+   "base_sufijo": {
+    "supervivencia_pct": 90.0,
+    "comidas": 49.12,
+    "dolores": 6.12,
+    "resueltas_pct": 0.0
+   },
+   "base_tabla": {
+    "supervivencia_pct": 0.0,
+    "comidas": 9.27,
+    "dolores": 10.0,
+    "resueltas_pct": 0.0
+   }
+  }
+ },
+ "seconds_total": 222.72
+}

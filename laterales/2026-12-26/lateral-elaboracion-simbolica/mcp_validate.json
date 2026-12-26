@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "valid": true,
+  "kind": "lateral",
+  "present": [
+    "puerta",
+    "controles",
+    "control_revuelto",
+    "bytes",
+    "riesgos",
+    "parada",
+    "veredicto",
+    "mcp",
+    "sin_push",
+    "nada_encolado",
+    "sin_tocar_cadena",
+    "umbral_numerico",
+    "brazos",
+    "retenido_ood",
+    "constante",
+    "checkpoint",
+    "metrica_secundaria"
+  ],
+  "missing": [],
+  "chars": 5614
+}

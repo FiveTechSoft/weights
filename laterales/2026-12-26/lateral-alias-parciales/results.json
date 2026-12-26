@@ -1,0 +1,337 @@
+{
+  "seeds": 20,
+  "levels": {
+    "L0_exacto": {
+      "arms": {
+        "A_tabla": {
+          "accuracy_mean": 0.07682291666666666,
+          "accuracy_min": 0.0625,
+          "pains_per100": 92.31770833333334
+        },
+        "B2_relacion": {
+          "accuracy_mean": 0.7007812500000001,
+          "accuracy_min": 0.6597222222222222,
+          "pains_per100": 29.921874999999993
+        },
+        "B3_simbolo_duro": {
+          "accuracy_mean": 0.9980902777777777,
+          "accuracy_min": 0.9809027777777778,
+          "pains_per100": 0.1909722222222221
+        },
+        "B4_simbolo_suave": {
+          "accuracy_mean": 0.9917534722222221,
+          "accuracy_min": 0.9652777777777778,
+          "pains_per100": 0.824652777777778
+        },
+        "constante": {
+          "accuracy_mean": 0.07682291666666666,
+          "accuracy_min": 0.0625,
+          "pains_per100": 92.31770833333334
+        },
+        "estructura_dada": {
+          "accuracy_mean": 0.9990451388888889,
+          "accuracy_min": 0.9895833333333334,
+          "pains_per100": 0.09548611111111105
+        },
+        "pieza_apagada": {
+          "accuracy_mean": 0.07682291666666666,
+          "accuracy_min": 0.0625,
+          "pains_per100": 92.31770833333334
+        },
+        "revuelto_B4": {
+          "accuracy_mean": 0.08515625,
+          "accuracy_min": 0.06770833333333333,
+          "pains_per100": 91.484375
+        }
+      },
+      "meta_mean": {
+        "bytes_A": 1739.6,
+        "bytes_B2": 1739.6,
+        "bytes_B3": 112.65,
+        "bytes_B4": 624.0,
+        "bytes_estructura_dada": 112.0,
+        "n_codes_B3": 12.05,
+        "ceiling_oracle": null,
+        "experiences": 1200.0,
+        "held_out_pairs": 576.0
+      }
+    },
+    "L1_q010": {
+      "arms": {
+        "A_tabla": {
+          "accuracy_mean": 0.07814756944444444,
+          "accuracy_min": 0.06663194444444445,
+          "pains_per100": 92.18524305555556
+        },
+        "B2_relacion": {
+          "accuracy_mean": 0.2759157986111111,
+          "accuracy_min": 0.2009027777777778,
+          "pains_per100": 72.40842013888889
+        },
+        "B3_simbolo_duro": {
+          "accuracy_mean": 0.5549947916666668,
+          "accuracy_min": 0.3944270833333333,
+          "pains_per100": 44.50052083333332
+        },
+        "B4_simbolo_suave": {
+          "accuracy_mean": 0.6380008680555558,
+          "accuracy_min": 0.2025,
+          "pains_per100": 36.19991319444443
+        },
+        "constante": {
+          "accuracy_mean": 0.07814756944444444,
+          "accuracy_min": 0.06663194444444445,
+          "pains_per100": 92.18524305555556
+        },
+        "estructura_dada": {
+          "accuracy_mean": 0.8108984375000002,
+          "accuracy_min": 0.8106423611111114,
+          "pains_per100": 18.910156249999975
+        },
+        "pieza_apagada": {
+          "accuracy_mean": 0.07814756944444444,
+          "accuracy_min": 0.06663194444444445,
+          "pains_per100": 92.18524305555556
+        }
+      },
+      "meta_mean": {
+        "bytes_A": 1749.8,
+        "bytes_B2": 1749.8,
+        "bytes_B3": 375.65,
+        "bytes_B4": 624.0,
+        "bytes_estructura_dada": 65.0,
+        "n_codes_B3": 25.35,
+        "ceiling_oracle": 0.8108984375000002,
+        "experiences": 1200.0,
+        "held_out_pairs": 576.0
+      }
+    },
+    "L2_q025": {
+      "arms": {
+        "A_tabla": {
+          "accuracy_mean": 0.08174913194444444,
+          "accuracy_min": 0.0693359375,
+          "pains_per100": 91.82508680555556
+        },
+        "B2_relacion": {
+          "accuracy_mean": 0.09630533854166666,
+          "accuracy_min": 0.07259114583333333,
+          "pains_per100": 90.36946614583334
+        },
+        "B3_simbolo_duro": {
+          "accuracy_mean": 0.11022135416666665,
+          "accuracy_min": 0.0754123263888889,
+          "pains_per100": 88.97786458333334
+        },
+        "B4_simbolo_suave": {
+          "accuracy_mean": 0.126806640625,
+          "accuracy_min": 0.07855902777777778,
+          "pains_per100": 87.3193359375
+        },
+        "constante": {
+          "accuracy_mean": 0.08174913194444444,
+          "accuracy_min": 0.0693359375,
+          "pains_per100": 91.82508680555556
+        },
+        "estructura_dada": {
+          "accuracy_mean": 0.5682074652777778,
+          "accuracy_min": 0.5659722222222222,
+          "pains_per100": 43.17925347222222
+        },
+        "pieza_apagada": {
+          "accuracy_mean": 0.08174913194444444,
+          "accuracy_min": 0.0693359375,
+          "pains_per100": 91.82508680555556
+        }
+      },
+      "meta_mean": {
+        "bytes_A": 1744.7,
+        "bytes_B2": 1744.7,
+        "bytes_B3": 1052.4,
+        "bytes_B4": 624.0,
+        "bytes_estructura_dada": 65.0,
+        "n_codes_B3": 44.7,
+        "ceiling_oracle": 0.5682074652777778,
+        "experiences": 1200.0,
+        "held_out_pairs": 576.0
+      }
+    },
+    "L3_q040": {
+      "arms": {
+        "A_tabla": {
+          "accuracy_mean": 0.08188888888888887,
+          "accuracy_min": 0.0701388888888889,
+          "pains_per100": 91.81111111111112
+        },
+        "B2_relacion": {
+          "accuracy_mean": 0.08333333333333333,
+          "accuracy_min": 0.0701388888888889,
+          "pains_per100": 91.66666666666669
+        },
+        "B3_simbolo_duro": {
+          "accuracy_mean": 0.08454861111111112,
+          "accuracy_min": 0.0701388888888889,
+          "pains_per100": 91.5451388888889
+        },
+        "B4_simbolo_suave": {
+          "accuracy_mean": 0.0951388888888889,
+          "accuracy_min": 0.07597222222222222,
+          "pains_per100": 90.48611111111111
+        },
+        "constante": {
+          "accuracy_mean": 0.08188888888888887,
+          "accuracy_min": 0.0701388888888889,
+          "pains_per100": 91.81111111111112
+        },
+        "estructura_dada": {
+          "accuracy_mean": 0.3868298611111111,
+          "accuracy_min": 0.38159722222222214,
+          "pains_per100": 61.317013888888894
+        },
+        "pieza_apagada": {
+          "accuracy_mean": 0.08188888888888887,
+          "accuracy_min": 0.0701388888888889,
+          "pains_per100": 91.81111111111112
+        }
+      },
+      "meta_mean": {
+        "bytes_A": 1746.6,
+        "bytes_B2": 1746.6,
+        "bytes_B3": 1168.75,
+        "bytes_B4": 624.0,
+        "bytes_estructura_dada": 65.0,
+        "n_codes_B3": 47.25,
+        "ceiling_oracle": 0.3868298611111111,
+        "experiences": 1200.0,
+        "held_out_pairs": 576.0
+      }
+    },
+    "C1_contexto_mitad": {
+      "arms": {
+        "A_tabla": {
+          "accuracy_mean": 0.08129340277777779,
+          "accuracy_min": 0.06684027777777778,
+          "pains_per100": 91.8706597222222
+        },
+        "B2_relacion": {
+          "accuracy_mean": 0.18168402777777776,
+          "accuracy_min": 0.14149305555555555,
+          "pains_per100": 81.83159722222221
+        },
+        "B3_simbolo_duro": {
+          "accuracy_mean": 0.3018663194444445,
+          "accuracy_min": 0.2126736111111111,
+          "pains_per100": 69.81336805555554
+        },
+        "B4_simbolo_suave": {
+          "accuracy_mean": 0.9637586805555556,
+          "accuracy_min": 0.7664930555555556,
+          "pains_per100": 3.6241319444444438
+        },
+        "constante": {
+          "accuracy_mean": 0.08129340277777779,
+          "accuracy_min": 0.06684027777777778,
+          "pains_per100": 91.8706597222222
+        },
+        "estructura_dada": {
+          "accuracy_mean": 0.9960069444444443,
+          "accuracy_min": 0.9756944444444444,
+          "pains_per100": 0.39930555555555636
+        },
+        "pieza_apagada": {
+          "accuracy_mean": 0.08129340277777779,
+          "accuracy_min": 0.06684027777777778,
+          "pains_per100": 91.8706597222222
+        },
+        "B4_sin_contexto": {
+          "accuracy_mean": 0.2427083333333333,
+          "accuracy_min": 0.12760416666666666,
+          "pains_per100": 75.72916666666667
+        }
+      },
+      "meta_mean": {
+        "bytes_A": 1728.7,
+        "bytes_B2": 1728.7,
+        "bytes_B3": 641.9,
+        "bytes_B4": 720.0,
+        "bytes_estructura_dada": 136.0,
+        "n_codes_B3": 34.3,
+        "ceiling_oracle": null,
+        "experiences": 1200.0,
+        "held_out_pairs": 576.0,
+        "bytes_B4_sin_contexto": 624.0
+      }
+    },
+    "C2_contexto_fuerte": {
+      "arms": {
+        "A_tabla": {
+          "accuracy_mean": 0.0802951388888889,
+          "accuracy_min": 0.0685763888888889,
+          "pains_per100": 91.97048611111111
+        },
+        "B2_relacion": {
+          "accuracy_mean": 0.09288194444444443,
+          "accuracy_min": 0.0685763888888889,
+          "pains_per100": 90.71180555555556
+        },
+        "B3_simbolo_duro": {
+          "accuracy_mean": 0.10703125,
+          "accuracy_min": 0.0685763888888889,
+          "pains_per100": 89.296875
+        },
+        "B4_simbolo_suave": {
+          "accuracy_mean": 0.8564236111111112,
+          "accuracy_min": 0.5581597222222222,
+          "pains_per100": 14.35763888888889
+        },
+        "constante": {
+          "accuracy_mean": 0.0802951388888889,
+          "accuracy_min": 0.0685763888888889,
+          "pains_per100": 91.97048611111111
+        },
+        "estructura_dada": {
+          "accuracy_mean": 0.9969618055555556,
+          "accuracy_min": 0.9826388888888888,
+          "pains_per100": 0.30381944444444475
+        },
+        "pieza_apagada": {
+          "accuracy_mean": 0.0802951388888889,
+          "accuracy_min": 0.0685763888888889,
+          "pains_per100": 91.97048611111111
+        },
+        "B4_sin_contexto": {
+          "accuracy_mean": 0.10807291666666666,
+          "accuracy_min": 0.08680555555555555,
+          "pains_per100": 89.19270833333333
+        },
+        "revuelto_B4": {
+          "accuracy_mean": 0.08598090277777778,
+          "accuracy_min": 0.07552083333333333,
+          "pains_per100": 91.40190972222221
+        }
+      },
+      "meta_mean": {
+        "bytes_A": 1754.1,
+        "bytes_B2": 1754.1,
+        "bytes_B3": 1062.4,
+        "bytes_B4": 720.0,
+        "bytes_estructura_dada": 136.0,
+        "n_codes_B3": 44.9,
+        "ceiling_oracle": null,
+        "experiences": 1200.0,
+        "held_out_pairs": 576.0,
+        "bytes_B4_sin_contexto": 624.0
+      }
+    }
+  },
+  "gate": {
+    "1_ancla_L0_B4>=0.90_y_B3>=0.90": true,
+    "2_L1_B4>=techo-0.05": false,
+    "3_L2_B4>=techo-0.07_y_B3+0.20": false,
+    "4_C1_C2_B4>=0.90_C2_B3+0.20_sinctx+0.15": false,
+    "5_bytes_B4<=4096_y<=A/2_y_dolores": false,
+    "6_controles": true
+  },
+  "verdict": "PARCIAL",
+  "cpu_seconds": 287.74679160118103
+}

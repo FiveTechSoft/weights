@@ -1,0 +1,126 @@
+{
+ "../lateral-diez-pasos/PLAN.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "estructura_dada_o_descubierta",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-diez-pasos/PLAN2.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "descripcion_viaja",
+   "coste_reloj_experiencias",
+   "estructura_dada_o_descubierta",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-diez-pasos/PLAN3.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "descripcion_viaja",
+   "coste_reloj_experiencias",
+   "estructura_dada_o_descubierta",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-diez-pasos/fase4/PLAN4.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "descripcion_viaja",
+   "estructura_dada_o_descubierta",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-diez-pasos/fase5/PLAN5.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "descripcion_viaja",
+   "estructura_dada_o_descubierta",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-diez-pasos/fase5/PLAN5B.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "descripcion_viaja",
+   "estructura_dada_o_descubierta",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-diez-pasos/fase6/PLAN6.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "descripcion_viaja",
+   "estructura_dada_o_descubierta",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-diez-pasos/fase7/PLAN7.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "descripcion_viaja",
+   "estructura_dada_o_descubierta",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-diez-pasos/fase8/PLAN8.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "descripcion_viaja",
+   "estructura_dada_o_descubierta",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-diez-pasos/fase8/PLAN8B.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "descripcion_viaja",
+   "coste_reloj_experiencias",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-diez-pasos/formulas/PLAN.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "descripcion_viaja",
+   "estructura_dada_o_descubierta",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-leer-datos/PLAN.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "coste_reloj_experiencias",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-looped-wsp/PLAN.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "descripcion_viaja",
+   "suelo_referencia_no_trivial"
+  ]
+ },
+ "../lateral-transpilador-pesos/PLAN.md": {
+  "valid": true,
+  "present": 17,
+  "warnings": [
+   "estructura_dada_o_descubierta",
+   "suelo_referencia_no_trivial"
+  ]
+ }
+}

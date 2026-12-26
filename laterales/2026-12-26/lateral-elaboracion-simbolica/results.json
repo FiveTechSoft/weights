@@ -1,0 +1,111 @@
+{
+  "seeds": 20,
+  "arms": {
+    "A_tabla": {
+      "accuracy_mean": 0.07682291666666666,
+      "accuracy_min": 0.0625,
+      "meals_per100": 7.682291666666667,
+      "pains_per100": 92.31770833333334
+    },
+    "B2_relacion": {
+      "accuracy_mean": 0.7007812500000001,
+      "accuracy_min": 0.6597222222222222,
+      "meals_per100": 70.078125,
+      "pains_per100": 29.921874999999993
+    },
+    "B3_simbolo": {
+      "accuracy_mean": 0.9980902777777777,
+      "accuracy_min": 0.9809027777777778,
+      "meals_per100": 99.80902777777777,
+      "pains_per100": 0.1909722222222221
+    },
+    "constante": {
+      "accuracy_mean": 0.07682291666666666,
+      "accuracy_min": 0.0625,
+      "meals_per100": 7.682291666666667,
+      "pains_per100": 92.31770833333334
+    },
+    "estructura_dada": {
+      "accuracy_mean": 0.9990451388888889,
+      "accuracy_min": 0.9895833333333334,
+      "meals_per100": 99.90451388888889,
+      "pains_per100": 0.09548611111111105
+    },
+    "pieza_apagada": {
+      "accuracy_mean": 0.07682291666666666,
+      "accuracy_min": 0.0625,
+      "meals_per100": 7.682291666666667,
+      "pains_per100": 92.31770833333334
+    },
+    "revuelto_B3": {
+      "accuracy_mean": 0.07690972222222221
+    }
+  },
+  "meta_mean": {
+    "n_codes_discovered": 12.05,
+    "bytes_A": 1739.6,
+    "bytes_B2": 1739.6,
+    "bytes_B3": 112.65,
+    "bytes_estructura_dada": 112.0,
+    "unique_lived_pairs": 861.8,
+    "held_out_pairs": 576.0,
+    "experiences": 1200.0
+  },
+  "gate": {
+    "B3>=0.90": true,
+    "B3-A>=0.30": true,
+    "bytes_B3<=4096_y<=A": true,
+    "bytes_B3<=B2/4": true,
+    "pains_B3<=10": true,
+    "constante<=0.25": true,
+    "revuelto<=0.25": true,
+    "pieza_apagada=A": true,
+    "estructura_dada>=0.90": true
+  },
+  "verdict": "POSITIVO",
+  "cpu_seconds": 2.2799930572509766,
+  "per_seed_B3_accuracy": [
+    1.0,
+    0.9895833333333334,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9809027777777778,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9913194444444444
+  ],
+  "per_seed_n_codes": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    13,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+  ]
+}

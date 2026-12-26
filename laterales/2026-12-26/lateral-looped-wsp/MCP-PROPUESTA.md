@@ -1,0 +1,2 @@
+# Propuesta MCP desde lateral Looped WSP
+validate_plan kind='lateral' paso 17/17, pero no exige: (1) declarar licencia/procedencia antes de ejecutar codigo de terceros y si se ejecuta o solo se lee; (2) distinguir afirmacion del autor, medido propio y no reproducido; (3) escala del ruido en controles de mezcla/perturbacion; (4) coste de inferencia por bucle y bucles hasta punto fijo, no solo coste de construccion; (5) si el mecanismo viene dado por la fuente o se descubre. Anadir esas cinco exigencias a laterales que revisen trabajo externo.

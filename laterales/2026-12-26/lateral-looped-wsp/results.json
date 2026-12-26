@@ -1,0 +1,73 @@
+{
+ "fast_vs_matrix_maxdiff": 0.0,
+ "attn_vs_gather_maxdiff": 3.720075976020836e-44,
+ "size15": {
+  "n": 20,
+  "solved": 20,
+  "acc": 1.0,
+  "path_mean": 50.2,
+  "sec": 1.17741060256958
+ },
+ "size31": {
+  "n": 20,
+  "solved": 20,
+  "acc": 1.0,
+  "path_mean": 179.0,
+  "sec": 6.892307758331299
+ },
+ "size61": {
+  "n": 8,
+  "solved": 8,
+  "acc": 1.0,
+  "path_mean": 628.5,
+  "sec": 34.559125900268555
+ },
+ "size121": {
+  "n": 3,
+  "solved": 3,
+  "acc": 1.0,
+  "path_mean": 2013.3333333333333,
+  "sec": 160.42197227478027
+ },
+ "fixed_point_maxdiff": 0.0,
+ "fixed_solved": true,
+ "control_constant_copy": 0.0,
+ "control_shuffled_dirs": 0.0,
+ "control_ablate_head0": 0.0,
+ "control_random_mlp": 0.0,
+ "blend_0.0001": 0.0,
+ "blend_0.001": 0.0,
+ "blend_0.01": 0.0,
+ "blend_0.1": 0.0,
+ "weights": {
+  "W1": {
+   "total": 3010,
+   "nonzero": 204
+  },
+  "b1": {
+   "total": 86,
+   "nonzero": 38
+  },
+  "W2": {
+   "total": 3010,
+   "nonzero": 86
+  },
+  "Wq": {
+   "total": 1120,
+   "nonzero": 28
+  },
+  "Wk": {
+   "total": 1120,
+   "nonzero": 16
+  },
+  "Wv": {
+   "total": 1120,
+   "nonzero": 20
+  }
+ },
+ "weights_total": 9641,
+ "weights_nonzero": 400,
+ "parity_written_acc_4095": 1.0,
+ "parity_trained_acc_le20": 0.7637500166893005,
+ "parity_trained_longer": "arquitectura fija 20 entradas: no acepta mas longitud sin cambiar pesos"
+}

@@ -1,0 +1,126 @@
+{
+  "seeds": 20,
+  "arms": {
+    "A_tabla": {
+      "accuracy_mean": 0.082625,
+      "accuracy_min": 0.0765,
+      "meals_per100": 8.2625,
+      "pains_per100": 91.73749999999998
+    },
+    "B_plano": {
+      "accuracy_mean": 0.12995,
+      "accuracy_min": 0.1175,
+      "meals_per100": 12.995000000000001,
+      "pains_per100": 87.005
+    },
+    "C_escalera": {
+      "accuracy_mean": 0.997575,
+      "accuracy_min": 0.98,
+      "meals_per100": 99.7575,
+      "pains_per100": 0.24249999999999935
+    },
+    "D_dada": {
+      "accuracy_mean": 0.9985750000000001,
+      "accuracy_min": 0.9875,
+      "meals_per100": 99.85749999999999,
+      "pains_per100": 0.1424999999999993
+    },
+    "E_sin_nivel1": {
+      "accuracy_mean": 0.182975,
+      "accuracy_min": 0.163,
+      "meals_per100": 18.297500000000003,
+      "pains_per100": 81.70250000000001
+    },
+    "constante": {
+      "accuracy_mean": 0.082625,
+      "accuracy_min": 0.0765,
+      "meals_per100": 8.2625,
+      "pains_per100": 91.73749999999998
+    },
+    "pieza_apagada": {
+      "accuracy_mean": 0.082625,
+      "accuracy_min": 0.0765,
+      "meals_per100": 8.2625,
+      "pains_per100": 91.73749999999998
+    },
+    "C_nivel1": {
+      "accuracy_mean": 0.9980902777777777,
+      "accuracy_min": 0.9809027777777778
+    },
+    "D_nivel1": {
+      "accuracy_mean": 0.9990451388888889,
+      "accuracy_min": 0.9895833333333334
+    },
+    "revuelto_C": {
+      "accuracy_mean": 0.082975
+    }
+  },
+  "meta_mean": {
+    "n_codes_discovered": 12.05,
+    "bytes_A": 4215.2,
+    "bytes_B": 2956.65,
+    "bytes_C": 184.65,
+    "bytes_D": 184.0,
+    "bytes_E": 1811.6,
+    "entries_A": 1199.75,
+    "entries_B_flat": 1166.6,
+    "entries_tab1": 861.8,
+    "held2": 2000.0,
+    "held1": 576.0,
+    "experiences": 2400.0
+  },
+  "gate": {
+    "1_C>=0.90": true,
+    "2_C-B>=0.30_y_C-A>=0.30": true,
+    "3_bytes_C<=4096_y<=A/4_y<=B/4": true,
+    "4_pains_C<=10": true,
+    "5_C_nivel1>=0.90": true,
+    "6_controles": true
+  },
+  "verdict": "POSITIVO",
+  "cpu_seconds": 2.712991714477539,
+  "per_seed_C_accuracy": [
+    1.0,
+    0.9875,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9935,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.98,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9905
+  ],
+  "per_seed_n_codes": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    13,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+  ]
+}
