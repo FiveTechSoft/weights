@@ -59,3 +59,32 @@ sus experiment.py; el conector rechaza binarios.
 Marco de Antonio este día: «En nuestro camino hacia lo simbolico, el
 primer paso es generalizar a partir de lo local» y «La observacion y
 la repeticion hacen la ciencia». Nada encolado; la cadena elige.
+
+## Tarde (añadidas tras el push de47b7d de las 12 anteriores)
+
+13. **lateral-solucion-mundo-nuevo — POSITIVO 7/7.** El cuello era el
+    mundo, no la pieza: con alias y contexto observables, elaboración
+    93,9 % OOD, dolores 6,1, supervivencia 100 %, 207 B frente a tabla
+    8,1 % y 0 %. Sin estructura en el mundo, 8,5 %: no inventa
+    información.
+14. **lateral-solucion-herencia-duda — NEGATIVO.** Heredero
+    80,0 %/9,92 dolores → 86,7 %/13,22: compra supervivencia cobrando
+    dolores y comidas. Cuarta acción que mueve el trueque sin mejorarlo.
+15. **lateral-solucion-forma-en-semilla — NEGATIVO 3/7.** Heredero
+    46,7 %/22,43 dolores, fresh 13,3 %: elaboración y acción comparten
+    posterior y se autoconfirman. Siguiente propuesta sin encolar:
+    separar elaboración de acción.
+16. **lateral-heakl-novedades-20261227 — revisión.** Sin novedad de los
+    autores (arXiv v1, repo faa5fa4); el enlace lleva a la reseña
+    alphaXiv. Terceros: en FP32 la atención ordena mal a coordenadas
+    grandes; el 100.000×100.000 exige float64 o coordenadas relativas.
+    La precisión es parte de la ley que viaja.
+17. **lateral-maxforai-20261227 — revisión LastKV.** Chunks viejos
+    guardan solo la KV de la última capa y todas leen esa historia
+    única (KV 128K en 3B 36,0→3,75 GiB, cifras de autores). Exige
+    entrenar; sirve como forma, eco de nuestra escalera.
+18. **lateral-rattle-20261227 — revisión.** anthropics/rattle real
+    (17 dic, Apache-2.0, research preview no mantenido): contratos
+    requires/ensures probados hasta los bytes x86. Como herramienta no;
+    como idea, la nuestra formalizada: el contrato viaja con el código
+    y lo no probado se declara.
