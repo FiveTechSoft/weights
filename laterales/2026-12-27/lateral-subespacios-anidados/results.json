@@ -1,0 +1,152 @@
+{
+  "seeds": 20,
+  "arms": {
+    "A_tabla": {
+      "accuracy_mean": 0.082625,
+      "accuracy_min": 0.0765,
+      "pains_per100": 91.73749999999998
+    },
+    "C_escalera": {
+      "accuracy_mean": 0.997575,
+      "accuracy_min": 0.98,
+      "pains_per100": 0.24249999999999935
+    },
+    "D_dada": {
+      "accuracy_mean": 0.9985750000000001,
+      "accuracy_min": 0.9875,
+      "pains_per100": 0.1424999999999993
+    },
+    "constante": {
+      "accuracy_mean": 0.082625,
+      "accuracy_min": 0.0765,
+      "pains_per100": 91.73749999999998
+    },
+    "pieza_apagada": {
+      "accuracy_mean": 0.082625,
+      "accuracy_min": 0.0765,
+      "pains_per100": 91.73749999999998
+    },
+    "revuelto": {
+      "accuracy_mean": 0.082975,
+      "containment_mean": 0.8096140671549467
+    }
+  },
+  "geometry": {
+    "C_escalera": {
+      "containment": 0.4428630344002313,
+      "energy_capture": 0.28951569668500116,
+      "centroid_containment": 0.8412056007778105,
+      "n_children": 144.0,
+      "containment_min": 0.4257688806670666
+    },
+    "D_dada": {
+      "containment": 0.43551786210795906,
+      "energy_capture": 0.28610738540397995,
+      "centroid_containment": 0.8418894586038,
+      "n_children": 144.0,
+      "containment_min": 0.4257688806670667
+    },
+    "plano": {
+      "containment": 0.6415195196867863,
+      "energy_capture": 0.4479212716856645,
+      "centroid_containment": 0.9605584377307352,
+      "n_children": 144.0,
+      "containment_min": 0.6289411470333097
+    },
+    "padre_barajado": {
+      "containment": 0.4135527902688435,
+      "energy_capture": 0.3101609683310399,
+      "centroid_containment": 0.896618500356961,
+      "n_children": 144.0,
+      "containment_min": 0.39178452851177914
+    },
+    "subespacio_aleatorio": {
+      "containment": 0.22246378996397156,
+      "energy_capture": 0.22157363931923718,
+      "centroid_containment": 0.8412056007778105,
+      "n_children": 144.0,
+      "containment_min": 0.21257587093001923
+    },
+    "constante": {
+      "containment": 0.0,
+      "energy_capture": 0.0,
+      "centroid_containment": 0.0,
+      "n_children": 0.0,
+      "containment_min": 0.0
+    },
+    "embedding_svd": {
+      "containment": 0.6184886249166259,
+      "energy_capture": 0.3735768715016147,
+      "centroid_containment": 0.9469678762416797,
+      "n_children": 144.0,
+      "containment_min": 0.6075823998942211
+    },
+    "embedding_svd_padre_barajado": {
+      "containment": 0.5875755263206294,
+      "energy_capture": 0.40636942046751445,
+      "centroid_containment": 0.949485042498381,
+      "n_children": 144.0,
+      "containment_min": 0.5778053483120726
+    }
+  },
+  "meta_mean": {
+    "n_codes_discovered": 12.05,
+    "bytes_C": 184.65,
+    "held2": 2000.0,
+    "probe": 20000.0
+  },
+  "gate": {
+    "1_acc_C>=0.90_y_dolores<=10": true,
+    "2_contencion_C>=0.80": false,
+    "3_margenes>=0.30": false,
+    "4_contencion_D>=0.80": false,
+    "5_bytes_C<=4096": true,
+    "6_controles": true
+  },
+  "verdict": "NEGATIVO",
+  "cpu_seconds": 636.2939658164978,
+  "per_seed_C_containment": [
+    0.4385259573059602,
+    0.43929398383861584,
+    0.43950640155049975,
+    0.43203525492741973,
+    0.4420557795362197,
+    0.4347108667780231,
+    0.4283796426726285,
+    0.43409235796110085,
+    0.43400107302031565,
+    0.437346559726415,
+    0.43312280164684713,
+    0.5781662916152761,
+    0.44008266771379606,
+    0.43508180657651746,
+    0.4332035643106734,
+    0.44067491966357925,
+    0.4420937525264032,
+    0.43268396469614917,
+    0.43643416127111995,
+    0.4257688806670666
+  ],
+  "per_seed_C_accuracy": [
+    1.0,
+    0.9875,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9935,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.98,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9905
+  ]
+}

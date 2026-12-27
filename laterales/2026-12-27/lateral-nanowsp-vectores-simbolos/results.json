@@ -1,0 +1,42 @@
+{
+  "sizes": {
+    "total": 288695,
+    "train": 230956,
+    "test": 57739
+  },
+  "validacion": {
+    "bpb": 4.319,
+    "vec_scale": 0.25,
+    "pesos_copia_simbolos_vectores_unigrama": [
+      0.4,
+      0.6,
+      0.0,
+      0.0
+    ]
+  },
+  "bytes_viajan_artefacto": 3765,
+  "materializado_aprox_B": 26624,
+  "bpb_retenido": {
+    "completo": 4.4982,
+    "solo_copia": 4.7604,
+    "solo_simbolos": 4.7386,
+    "solo_vectores": 4.8384,
+    "solo_unigrama": 4.9271,
+    "sin_copia": 4.7386,
+    "sin_simbolos": 4.7604,
+    "sin_vectores": 4.4982,
+    "sin_forma_uniforme": 4.5785,
+    "constante_unigrama": 4.9271,
+    "control_revuelto": 5.1238,
+    "pesos_aleatorios": 5.4176
+  },
+  "segundos": 2.3,
+  "puerta": {
+    "1_completo<=4.20": false,
+    "2_supera_mejor_solo>=0.03_y_constante>=0.50": false,
+    "3_bytes<=4096_y_materializado<=65536": true,
+    "4_ablaciones_pagan": false,
+    "5_controles": false
+  },
+  "veredicto": "PARCIAL"
+}

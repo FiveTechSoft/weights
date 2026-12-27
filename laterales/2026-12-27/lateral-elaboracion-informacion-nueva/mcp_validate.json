@@ -1,0 +1,98 @@
+[
+ {
+  "initialize": {
+   "protocolVersion": "2024-11-05",
+   "capabilities": {
+    "experimental": {},
+    "prompts": {
+     "listChanged": false
+    },
+    "resources": {
+     "subscribe": false,
+     "listChanged": false
+    },
+    "tools": {
+     "listChanged": false
+    }
+   },
+   "serverInfo": {
+    "name": "wsplang",
+    "version": "1.30.0"
+   }
+  }
+ },
+ {
+  "tool": "round_status",
+  "payload": {
+   "ok": true,
+   "spec_notes_total": 150,
+   "last_spec_note": {
+    "section": "9.151",
+    "title": "Atenuacion graduada por repeticion"
+   },
+   "next_spec_section": "9.152",
+   "round_tests_total": 150,
+   "last_round_test": {
+    "round": 187,
+    "file": "tests/test_wsplang_round187_nano_heir_graded_hurt_bonus_bit.py"
+   },
+   "last_note_round": 187,
+   "next_round": 188,
+   "consistent": true
+  }
+ },
+ {
+  "tool": "server_info",
+  "payload": {
+   "ok": true,
+   "server": "wsplang",
+   "root": "/home/hatch/workspace/weights-improvement/weights",
+   "python": "/home/hatch/workspace/weights-improvement/venv/bin/python",
+   "default_gguf": "/home/hatch/workspace/weights-improvement/weights/hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf",
+   "default_gguf_exists": false,
+   "programs_total": 91,
+   "manifests_total": 26,
+   "rig_runs_total": 65,
+   "dirs": {
+    "programs": true,
+    "retos/wsplang": true,
+    "challenges": true,
+    "challenges/wsplang": true,
+    "rig_runs": true,
+    "journal": true
+   }
+  }
+ },
+ {
+  "tool": "validate_plan",
+  "payload": {
+   "ok": true,
+   "valid": true,
+   "kind": "lateral",
+   "present": [
+    "puerta",
+    "controles",
+    "control_revuelto",
+    "bytes",
+    "riesgos",
+    "parada",
+    "veredicto",
+    "mcp",
+    "sin_push",
+    "nada_encolado",
+    "sin_tocar_cadena",
+    "umbral_numerico",
+    "brazos",
+    "retenido_ood",
+    "constante",
+    "checkpoint",
+    "metrica_secundaria"
+   ],
+   "missing": [],
+   "chars": 8681
+  }
+ },
+ {
+  "stderr_tail": "[12/27/26 05:39:55] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n"
+ }
+]

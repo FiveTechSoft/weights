@@ -1,0 +1,274 @@
+{
+  "seeds": 20,
+  "suite1": {
+    "B3_E0": {
+      "mean": 0.9980902777777777,
+      "min": 0.9809027777777778
+    },
+    "B3_E1_posiciones": {
+      "mean": 0.998263888888889,
+      "min": 0.984375
+    },
+    "B3_E2_alias": {
+      "mean": 0.9987847222222221,
+      "min": 0.9895833333333334
+    },
+    "A_E0": {
+      "mean": 0.07682291666666666,
+      "min": 0.0625
+    },
+    "A_E1_posiciones": {
+      "mean": 0.38932291666666663,
+      "min": 0.3611111111111111
+    },
+    "A_E2_alias": {
+      "mean": 0.40069444444444446,
+      "min": 0.3697916666666667
+    },
+    "M_E0": {
+      "mean": 0.7007812500000001,
+      "min": 0.6597222222222222
+    },
+    "M_E1_posiciones": {
+      "mean": 0.7955729166666667,
+      "min": 0.7673611111111112
+    },
+    "M_E2_alias": {
+      "mean": 0.7971354166666665,
+      "min": 0.7569444444444444
+    },
+    "constante_E0": {
+      "mean": 0.07682291666666666,
+      "min": 0.0625
+    },
+    "constante_E1_posiciones": {
+      "mean": 0.07682291666666666,
+      "min": 0.0625
+    },
+    "constante_E2_alias": {
+      "mean": 0.07682291666666666,
+      "min": 0.0625
+    },
+    "pieza_apagada_E0": {
+      "mean": 0.07682291666666666,
+      "min": 0.0625
+    },
+    "pieza_apagada_E1_posiciones": {
+      "mean": 0.38932291666666663,
+      "min": 0.3611111111111111
+    },
+    "pieza_apagada_E2_alias": {
+      "mean": 0.40069444444444446,
+      "min": 0.3697916666666667
+    },
+    "dada_E0": {
+      "mean": 0.9990451388888889,
+      "min": 0.9895833333333334
+    },
+    "dada_E1_posiciones": {
+      "mean": 0.9987847222222221,
+      "min": 0.984375
+    },
+    "dada_E2_alias": {
+      "mean": 0.9990451388888889,
+      "min": 0.9895833333333334
+    },
+    "_meta_mean": {
+      "n_codes": 12.05,
+      "bytes_A": 1739.6,
+      "bytes_B3": 112.65
+    }
+  },
+  "suite1_escalera": {
+    "C_E0": {
+      "mean": 0.997575,
+      "min": 0.98
+    },
+    "C_E1_componentes": {
+      "mean": 0.9976499999999999,
+      "min": 0.978
+    },
+    "C_E2_dentro": {
+      "mean": 0.997575,
+      "min": 0.979
+    },
+    "C_E3_alias": {
+      "mean": 0.9977750000000001,
+      "min": 0.984
+    },
+    "A_E0": {
+      "mean": 0.082625,
+      "min": 0.0765
+    },
+    "A_E1_componentes": {
+      "mean": 0.08272499999999999,
+      "min": 0.074
+    },
+    "A_E2_dentro": {
+      "mean": 0.08282500000000001,
+      "min": 0.0765
+    },
+    "A_E3_alias": {
+      "mean": 0.08277499999999999,
+      "min": 0.0765
+    },
+    "constante_E0": {
+      "mean": 0.082625,
+      "min": 0.0765
+    },
+    "constante_E1_componentes": {
+      "mean": 0.082425,
+      "min": 0.074
+    },
+    "constante_E2_dentro": {
+      "mean": 0.082625,
+      "min": 0.0765
+    },
+    "constante_E3_alias": {
+      "mean": 0.082625,
+      "min": 0.0765
+    },
+    "pieza_apagada_E0": {
+      "mean": 0.082625,
+      "min": 0.0765
+    },
+    "pieza_apagada_E1_componentes": {
+      "mean": 0.08272499999999999,
+      "min": 0.074
+    },
+    "pieza_apagada_E2_dentro": {
+      "mean": 0.08282500000000001,
+      "min": 0.0765
+    },
+    "pieza_apagada_E3_alias": {
+      "mean": 0.08277499999999999,
+      "min": 0.0765
+    },
+    "_meta_mean": {
+      "n_codes": 12.05,
+      "bytes_C": 184.65,
+      "bytes_A": 4215.2
+    }
+  },
+  "suite2_roles": {
+    "B3_enrol": {
+      "mean": 0.7024305555555556,
+      "min": 0.6180555555555556
+    },
+    "B3_intercambiado": {
+      "mean": 0.08333333333333331,
+      "min": 0.08333333333333333
+    },
+    "A_enrol": {
+      "mean": 0.06805555555555555,
+      "min": 0.04861111111111111
+    },
+    "A_intercambiado": {
+      "mean": 0.08333333333333331,
+      "min": 0.08333333333333333
+    },
+    "M_enrol": {
+      "mean": 0.7024305555555556,
+      "min": 0.6180555555555556
+    },
+    "M_intercambiado": {
+      "mean": 0.08333333333333331,
+      "min": 0.08333333333333333
+    },
+    "constante_enrol": {
+      "mean": 0.06805555555555555,
+      "min": 0.04861111111111111
+    },
+    "constante_intercambiado": {
+      "mean": 0.08333333333333331,
+      "min": 0.08333333333333333
+    },
+    "pieza_apagada_enrol": {
+      "mean": 0.06805555555555555,
+      "min": 0.04861111111111111
+    },
+    "pieza_apagada_intercambiado": {
+      "mean": 0.08333333333333331,
+      "min": 0.08333333333333333
+    },
+    "B3sym_enrol": {
+      "mean": 0.9600694444444444,
+      "min": 0.875
+    },
+    "B3sym_intercambiado": {
+      "mean": 0.08333333333333331,
+      "min": 0.08333333333333333
+    },
+    "B3symT_enrol": {
+      "mean": 0.9600694444444444,
+      "min": 0.875
+    },
+    "B3symT_intercambiado": {
+      "mean": 0.9885416666666668,
+      "min": 0.9652777777777778
+    },
+    "_meta_mean": {
+      "n_codes": 36.0,
+      "bytes_A": 823.2,
+      "bytes_B3": 688.0
+    }
+  },
+  "suite3_alias_nuevos": {
+    "colocacion": {
+      "mean": 0.9916666666666666,
+      "min": 0.9166666666666666
+    },
+    "colocado_todo": {
+      "mean": 0.9872457218304163,
+      "min": 0.898936170212766
+    },
+    "sin_sondas_todo": {
+      "mean": 0.08400860108414776,
+      "min": 0.07961783439490445
+    },
+    "M_todo": {
+      "mean": 0.08400860108414776,
+      "min": 0.07961783439490445
+    },
+    "constante_todo": {
+      "mean": 0.08400860108414776,
+      "min": 0.07961783439490445
+    },
+    "colocado_nuevo_conocido": {
+      "mean": 0.9884896239019516,
+      "min": 0.9120879120879121
+    },
+    "colocado_conocido_nuevo": {
+      "mean": 0.9884259259259259,
+      "min": 0.9097222222222222
+    },
+    "colocado_nuevo_nuevo": {
+      "mean": 0.9805555555555555,
+      "min": 0.8333333333333334
+    },
+    "_meta_mean": {
+      "n_codes": 24.1,
+      "bytes_A": 1391.8,
+      "bytes_B3": 330.5,
+      "sondas_extra": 72.0
+    }
+  },
+  "revuelto": {
+    "suite1_B3_E0": 0.07690972222222221,
+    "escalera_C_E0": 0.082975,
+    "suite2_B3_intercambiado": 0.08333333333333331
+  },
+  "pieza_apagada_exacta": true,
+  "supervivencia_roles_sobre_E0": 0.08349278135327882,
+  "gate": {
+    "1_replica": true,
+    "2_posiciones": true,
+    "3_alias": true,
+    "4_alias_nuevos": true,
+    "5_roles_intercambiados": false,
+    "6_controles": true,
+    "7_bytes_dolores": true
+  },
+  "verdict": "PARCIAL",
+  "cpu_seconds": 54.89970922470093
+}

@@ -1,0 +1,50 @@
+{
+  "sizes": {
+    "total": 288695,
+    "train": 230956,
+    "test": 57739
+  },
+  "validacion": {
+    "bpb": 3.9295,
+    "vec_scale": 1.0,
+    "pesos_copia_simbolos_vectores_unigrama": [
+      0.0,
+      0.2,
+      0.8,
+      0.0
+    ],
+    "perfil_contexto": [
+      1,
+      0,
+      0,
+      0
+    ]
+  },
+  "bytes_viajan_artefacto": 4078,
+  "vocabulario": 131,
+  "bytes_no_vistos_en_retenido": 1,
+  "materializado_aprox_B": 31104,
+  "bpb_retenido": {
+    "completo": 4.1275,
+    "solo_copia": 4.8092,
+    "solo_simbolos": 4.4538,
+    "solo_vectores": 4.1744,
+    "solo_unigrama": 4.9271,
+    "sin_copia": 4.1275,
+    "sin_simbolos": 4.1744,
+    "sin_vectores": 4.4538,
+    "sin_forma_uniforme": 4.296,
+    "constante_unigrama": 4.9271,
+    "control_revuelto": 4.9451,
+    "pesos_aleatorios": 7.5732
+  },
+  "segundos": 23.6,
+  "puerta": {
+    "1_completo<=4.20": true,
+    "2_supera_mejor_solo>=0.03_y_constante>=0.50": true,
+    "3_bytes<=4096_y_materializado<=65536": true,
+    "4_ablaciones_pagan": false,
+    "5_controles": true
+  },
+  "veredicto": "PARCIAL"
+}

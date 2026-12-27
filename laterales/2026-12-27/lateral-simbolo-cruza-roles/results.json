@@ -1,0 +1,395 @@
+{
+ "sim": {
+  "confianza": {
+   "mean": 0.9032258064516128,
+   "min": 0.8387096774193549
+  },
+  "acuerdos": {
+   "mean": 55.0,
+   "min": 51.0
+  },
+  "respaldo_activo": {
+   "mean": 1.0,
+   "min": 1.0
+  },
+  "sin_simetria_enrol": {
+   "mean": 0.9791666666666667,
+   "min": 0.9305555555555556
+  },
+  "sin_simetria_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "sin_simetria_bytes": {
+   "mean": 329.0,
+   "min": 329.0
+  },
+  "sin_simetria_n_codes": {
+   "mean": 24.0,
+   "min": 24.0
+  },
+  "A_enrol": {
+   "mean": 0.06215277777777778,
+   "min": 0.041666666666666664
+  },
+  "A_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "constante_enrol": {
+   "mean": 0.06215277777777778,
+   "min": 0.041666666666666664
+  },
+  "constante_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "pieza_apagada_igual_A": {
+   "mean": 1.0,
+   "min": 1.0
+  },
+  "declarada_enrol": {
+   "mean": 0.9791666666666667,
+   "min": 0.9305555555555556
+  },
+  "declarada_intercambiado": {
+   "mean": 0.9930555555555557,
+   "min": 0.9791666666666666
+  },
+  "declarada_bytes": {
+   "mean": 329.0,
+   "min": 329.0
+  },
+  "declarada_n_codes": {
+   "mean": 24.0,
+   "min": 24.0
+  },
+  "descubierta_enrol": {
+   "mean": 0.959375,
+   "min": 0.8888888888888888
+  },
+  "descubierta_intercambiado": {
+   "mean": 0.9854166666666668,
+   "min": 0.9548611111111112
+  },
+  "descubierta_bytes": {
+   "mean": 335.25,
+   "min": 329.0
+  },
+  "descubierta_n_codes": {
+   "mean": 24.25,
+   "min": 24.0
+  },
+  "variada_enrol": {
+   "mean": 0.9020833333333332,
+   "min": 0.8125
+  },
+  "variada_intercambiado": {
+   "mean": 0.9543402777777776,
+   "min": 0.90625
+  },
+  "variada_bytes": {
+   "mean": 331.5,
+   "min": 329.0
+  },
+  "variada_n_codes": {
+   "mean": 24.1,
+   "min": 24.0
+  }
+ },
+ "sim_revuelto": {
+  "confianza": {
+   "mean": 0.9032258064516128,
+   "min": 0.8387096774193549
+  },
+  "acuerdos": {
+   "mean": 55.0,
+   "min": 51.0
+  },
+  "respaldo_activo": {
+   "mean": 1.0,
+   "min": 1.0
+  },
+  "sin_simetria_enrol": {
+   "mean": 0.06215277777777778,
+   "min": 0.041666666666666664
+  },
+  "sin_simetria_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "sin_simetria_bytes": {
+   "mean": 1190.65,
+   "min": 1146.0
+  },
+  "sin_simetria_n_codes": {
+   "mean": 47.95,
+   "min": 47.0
+  },
+  "A_enrol": {
+   "mean": 0.06215277777777778,
+   "min": 0.041666666666666664
+  },
+  "A_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "constante_enrol": {
+   "mean": 0.06215277777777778,
+   "min": 0.041666666666666664
+  },
+  "constante_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "pieza_apagada_igual_A": {
+   "mean": 1.0,
+   "min": 1.0
+  },
+  "declarada_enrol": {
+   "mean": 0.06215277777777778,
+   "min": 0.041666666666666664
+  },
+  "declarada_intercambiado": {
+   "mean": 0.07795138888888889,
+   "min": 0.059027777777777776
+  },
+  "declarada_bytes": {
+   "mean": 1190.65,
+   "min": 1146.0
+  },
+  "declarada_n_codes": {
+   "mean": 47.95,
+   "min": 47.0
+  },
+  "descubierta_enrol": {
+   "mean": 0.06423611111111112,
+   "min": 0.041666666666666664
+  },
+  "descubierta_intercambiado": {
+   "mean": 0.07543402777777777,
+   "min": 0.057291666666666664
+  },
+  "descubierta_bytes": {
+   "mean": 1193.0,
+   "min": 1193.0
+  },
+  "descubierta_n_codes": {
+   "mean": 48.0,
+   "min": 48.0
+  },
+  "variada_enrol": {
+   "mean": 0.06805555555555556,
+   "min": 0.041666666666666664
+  },
+  "variada_intercambiado": {
+   "mean": 0.07343749999999999,
+   "min": 0.059027777777777776
+  },
+  "variada_bytes": {
+   "mean": 1190.65,
+   "min": 1146.0
+  },
+  "variada_n_codes": {
+   "mean": 47.95,
+   "min": 47.0
+  }
+ },
+ "asim": {
+  "confianza": {
+   "mean": 0.1064516129032258,
+   "min": 0.06451612903225806
+  },
+  "acuerdos": {
+   "mean": 5.6,
+   "min": 3.0
+  },
+  "respaldo_activo": {
+   "mean": 0.0,
+   "min": 0.0
+  },
+  "sin_simetria_enrol": {
+   "mean": 1.0,
+   "min": 1.0
+  },
+  "sin_simetria_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "sin_simetria_bytes": {
+   "mean": 203.0,
+   "min": 203.0
+  },
+  "sin_simetria_n_codes": {
+   "mean": 18.0,
+   "min": 18.0
+  },
+  "A_enrol": {
+   "mean": 0.06388888888888888,
+   "min": 0.027777777777777776
+  },
+  "A_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "constante_enrol": {
+   "mean": 0.06388888888888888,
+   "min": 0.027777777777777776
+  },
+  "constante_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "pieza_apagada_igual_A": {
+   "mean": 1.0,
+   "min": 1.0
+  },
+  "declarada_enrol": {
+   "mean": 1.0,
+   "min": 1.0
+  },
+  "declarada_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "declarada_bytes": {
+   "mean": 203.0,
+   "min": 203.0
+  },
+  "declarada_n_codes": {
+   "mean": 18.0,
+   "min": 18.0
+  },
+  "descubierta_enrol": {
+   "mean": 0.9979166666666666,
+   "min": 0.9722222222222222
+  },
+  "descubierta_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "descubierta_bytes": {
+   "mean": 205.85,
+   "min": 203.0
+  },
+  "descubierta_n_codes": {
+   "mean": 18.15,
+   "min": 18.0
+  },
+  "variada_enrol": {
+   "mean": 0.21423611111111113,
+   "min": 0.09027777777777778
+  },
+  "variada_intercambiado": {
+   "mean": 0.6371527777777778,
+   "min": 0.5729166666666666
+  },
+  "variada_bytes": {
+   "mean": 1037.7,
+   "min": 923.0
+  },
+  "variada_n_codes": {
+   "mean": 44.6,
+   "min": 42.0
+  }
+ },
+ "asim_revuelto": {
+  "confianza": {
+   "mean": 0.1064516129032258,
+   "min": 0.06451612903225806
+  },
+  "acuerdos": {
+   "mean": 5.6,
+   "min": 3.0
+  },
+  "respaldo_activo": {
+   "mean": 0.0,
+   "min": 0.0
+  },
+  "sin_simetria_enrol": {
+   "mean": 0.06388888888888888,
+   "min": 0.027777777777777776
+  },
+  "sin_simetria_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "sin_simetria_bytes": {
+   "mean": 1190.65,
+   "min": 1146.0
+  },
+  "sin_simetria_n_codes": {
+   "mean": 47.95,
+   "min": 47.0
+  },
+  "A_enrol": {
+   "mean": 0.06388888888888888,
+   "min": 0.027777777777777776
+  },
+  "A_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "constante_enrol": {
+   "mean": 0.06388888888888888,
+   "min": 0.027777777777777776
+  },
+  "constante_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "pieza_apagada_igual_A": {
+   "mean": 1.0,
+   "min": 1.0
+  },
+  "declarada_enrol": {
+   "mean": 0.06388888888888888,
+   "min": 0.027777777777777776
+  },
+  "declarada_intercambiado": {
+   "mean": 0.08368055555555555,
+   "min": 0.06076388888888889
+  },
+  "declarada_bytes": {
+   "mean": 1190.65,
+   "min": 1146.0
+  },
+  "declarada_n_codes": {
+   "mean": 47.95,
+   "min": 47.0
+  },
+  "descubierta_enrol": {
+   "mean": 0.06180555555555556,
+   "min": 0.034722222222222224
+  },
+  "descubierta_intercambiado": {
+   "mean": 0.08333333333333331,
+   "min": 0.08333333333333333
+  },
+  "descubierta_bytes": {
+   "mean": 1193.0,
+   "min": 1193.0
+  },
+  "descubierta_n_codes": {
+   "mean": 48.0,
+   "min": 48.0
+  },
+  "variada_enrol": {
+   "mean": 0.07222222222222222,
+   "min": 0.034722222222222224
+  },
+  "variada_intercambiado": {
+   "mean": 0.08055555555555556,
+   "min": 0.0642361111111111
+  },
+  "variada_bytes": {
+   "mean": 1193.0,
+   "min": 1193.0
+  },
+  "variada_n_codes": {
+   "mean": 48.0,
+   "min": 48.0
+  }
+ },
+ "cpu_s": 20.20274257659912
+}

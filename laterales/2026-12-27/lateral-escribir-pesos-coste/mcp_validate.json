@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"ok\": true,\n  \"valid\": true,\n  \"kind\": \"lateral\",\n  \"present\": [\n    \"puerta\",\n    \"controles\",\n    \"control_revuelto\",\n    \"bytes\",\n    \"riesgos\",\n    \"parada\",\n    \"veredicto\",\n    \"mcp\",\n    \"sin_push\",\n    \"nada_encolado\",\n    \"sin_tocar_cadena\",\n    \"umbral_numerico\",\n    \"brazos\",\n    \"retenido_ood\",\n    \"constante\",\n    \"checkpoint\",\n    \"metrica_secundaria\"\n  ],\n  \"missing\": [],\n  \"chars\": 4753\n}"
+      }
+    ],
+    "isError": false
+  }
+}
