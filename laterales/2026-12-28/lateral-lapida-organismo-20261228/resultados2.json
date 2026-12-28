@@ -1,0 +1,30 @@
+{
+  "vida_1200": {
+    "candidato": 0.42401620370370363,
+    "base": 0.08111496913580248,
+    "n_codes": 40.95,
+    "purity": 1.0,
+    "survival": 0.0,
+    "bytes_candidato": 1745.15
+  },
+  "vida_4800": {
+    "candidato": 1.0,
+    "base": 0.07908950617283951,
+    "n_codes": 12.0,
+    "purity": 1.0,
+    "survival": 1.0,
+    "bytes_candidato": 196.0
+  },
+  "vida_12000": {
+    "candidato": 1.0,
+    "base": 0.07862654320987653,
+    "n_codes": 12.0,
+    "purity": 1.0,
+    "survival": 1.0,
+    "bytes_candidato": 196.0
+  },
+  "control_w2_sin_estructura": {
+    "candidato": 0.08294753086419751,
+    "n_codes": 71.55
+  }
+}

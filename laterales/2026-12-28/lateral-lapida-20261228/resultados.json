@@ -1,0 +1,73 @@
+{
+ "meta": {
+  "paginas": 180,
+  "tokens_train": 55705,
+  "tokens_test": 13956,
+  "bytes_test": 83726,
+  "vocab": 2430,
+  "oov_test": 0.2108053883634279,
+  "ocr_tokens_con_vocal": 0.9800376985907908
+ },
+ "resultados": {
+  "constante": {
+   "bpb": 1.3412004479808157,
+   "bytes": 18727
+  },
+  "tabla_bigrama": {
+   "bpb": 1.0589879328903247,
+   "top1": 0.25386107319876444,
+   "bytes": 121922,
+   "entradas": 20639
+  },
+  "forma_grafo": {
+   "bpb": 1.5478001878721814,
+   "top1": 0.027512391351196035,
+   "bytes": 43071
+  },
+  "forma_sin_grafo": {
+   "bpb": 1.5649384090789107,
+   "top1": 0.026506716471517852,
+   "bytes": 43071
+  },
+  "forma_grafo_barajado": {
+   "bpb": 1.5549408381300325,
+   "top1": 0.02665038431147188,
+   "bytes": 43071
+  },
+  "forma_vectores_barajados": {
+   "bpb": 1.6738211063954014,
+   "top1": 0.032540765749586954,
+   "bytes": 43071
+  },
+  "tabla_entrenamiento_barajado": {
+   "bpb": 1.425396538145567,
+   "top1": 0.1869836937001652
+  },
+  "referencia_bytes_orden3": {
+   "bpb": 2.373122112611391,
+   "entradas": 24182,
+   "bytes": 120910
+  },
+  "forma_grafo_calibrada": {
+   "bpb": 1.2948558764814246,
+   "top1": 0.055527620142231164,
+   "bytes": 43071,
+   "tau": 0.2,
+   "lambda": 0.5
+  },
+  "forma_sin_grafo_calibrada": {
+   "bpb": 1.2949657812492108,
+   "top1": 0.05495294878241506,
+   "bytes": 43071,
+   "tau": 0.2,
+   "lambda": 0.5
+  },
+  "forma_grafo_barajado_calibrada": {
+   "bpb": 1.2941878821530317,
+   "top1": 0.05502478270239207,
+   "bytes": 43071,
+   "tau": 0.2,
+   "lambda": 0.5
+  }
+ }
+}

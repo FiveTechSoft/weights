@@ -1,0 +1,13 @@
+{
+ "tinta_px": 19464,
+ "tinta_azar_px": 13008,
+ "bitmap_crudo_B": 70313,
+ "zlib_lapida": 13562,
+ "zlib_azar": 11669,
+ "tabla_puntos_tinta_B": 77856,
+ "forma_programa_B": 611,
+ "forma_parametros_B": 16,
+ "compresion_programa_vs_tabla": 127.4,
+ "compresion_parametros_vs_tabla": 4866,
+ "compresion_programa_vs_bitmap": 115.1
+}

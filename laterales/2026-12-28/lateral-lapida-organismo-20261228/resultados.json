@@ -1,0 +1,58 @@
+{
+  "base": {
+    "accuracy": 0.08111496913580248,
+    "pains_per100": 91.88850308641976,
+    "survival": 0.0
+  },
+  "candidato": {
+    "accuracy": 0.42401620370370363,
+    "pains_per100": 57.59837962962963,
+    "survival": 0.0
+  },
+  "sin_contexto": {
+    "accuracy": 0.3184220679012345,
+    "pains_per100": 68.15779320987653,
+    "survival": 0.0
+  },
+  "constante": {
+    "accuracy": 0.08111496913580248,
+    "pains_per100": 91.88850308641976,
+    "survival": 0.0
+  },
+  "estructura_dada": {
+    "accuracy": 0.971026234567901,
+    "pains_per100": 2.897376543209876,
+    "survival": 1.0
+  },
+  "pieza_apagada": {
+    "accuracy": 0.08111496913580248,
+    "pains_per100": 91.88850308641976,
+    "survival": 0.0
+  },
+  "revuelto": {
+    "accuracy": 0.08107638888888888
+  },
+  "mundo_barajado": {
+    "accuracy": 0.5240162037037037,
+    "base": 0.08447145061728398
+  },
+  "meta": {
+    "n_codes": 40.95,
+    "purity_angle": 1.0,
+    "bytes_base": 2801.25,
+    "bytes_candidato": 1745.15,
+    "held": 2592,
+    "candidato_min": 0.279320987654321
+  },
+  "sonda_div_sqrt2": {
+    "candidato": 0.6398148148148148,
+    "base": 0.35,
+    "n_codes": 19.2,
+    "purity_radius": 0.8763888888888889
+  },
+  "sonda_hueco_sur": {
+    "candidato": 1.0,
+    "base": 0.025
+  },
+  "segundos": 2.5
+}

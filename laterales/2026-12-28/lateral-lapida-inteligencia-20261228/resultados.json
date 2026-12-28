@@ -1,0 +1,43 @@
+{
+ "bytes_forma": 611,
+ "bytes_forma_zlib": 358,
+ "n_puntos_deducidos": 120,
+ "radios_interseccion": [
+  [
+   240,
+   48,
+   [
+    64.31,
+    71.73,
+    87.85,
+    124.23
+   ]
+  ],
+  [
+   205,
+   48,
+   [
+    54.93,
+    61.27,
+    75.04,
+    106.12
+   ]
+  ]
+ ],
+ "errores_cadena_mm": [
+  0.71,
+  0,
+  0.96,
+  0.0
+ ],
+ "bits_orientacion": 4.58,
+ "bytes_tabla_binaria": 588,
+ "bytes_tabla_texto": 1352,
+ "compresion_vs_tabla_binaria": 0.96,
+ "compresion_vs_tabla_texto": 2.21,
+ "zlib_tabla": 382,
+ "zlib_azar": 698,
+ "compresion_azar": 2.17,
+ "palabras_equivalentes": 102,
+ "bits_por_punto_deducido": 40.7
+}
