@@ -1,0 +1,207 @@
+{
+  "seeds": 10,
+  "arms": {
+    "principal_deriva_nivel2": {
+      "law": {
+        "coef2": 3,
+        "coef3": 2
+      },
+      "agg": {
+        "candidato": {
+          "acc1_mean": 1.0,
+          "acc2_mean": 0.9699499999999999,
+          "acc3_mean": 0.9426499999999999,
+          "acc3_min": 0.892,
+          "survival_pct": 100.0
+        },
+        "nada": {
+          "acc1_mean": 1.0,
+          "acc2_mean": 0.08380000000000001,
+          "acc3_mean": 0.08539999999999999,
+          "acc3_min": 0.079,
+          "survival_pct": 0.0
+        },
+        "todo": {
+          "acc1_mean": 0.9709635416666668,
+          "acc2_mean": 0.9067000000000001,
+          "acc3_mean": 0.7644,
+          "acc3_min": 0.474,
+          "survival_pct": 70.0
+        },
+        "barajado": {
+          "acc1_mean": 1.0,
+          "acc2_mean": 0.07164999999999999,
+          "acc3_mean": 0.08705,
+          "acc3_min": 0.0765,
+          "survival_pct": 0.0
+        },
+        "constante": {
+          "acc1_mean": 0.08499348958333333,
+          "acc2_mean": 0.08414999999999999,
+          "acc3_mean": 0.0819,
+          "acc3_min": 0.076,
+          "survival_pct": 0.0
+        }
+      },
+      "meta": {
+        "bytes": 398.0,
+        "bytes_todo": 398.0,
+        "rollback_nombres": 0.0,
+        "val2_antes": 0.078,
+        "val3_antes": 0.8966666666666667,
+        "peldanos_reelaborados": 1.0,
+        "reelaboro_nivel2": 1.0,
+        "reelaboro_nivel3": 0.0,
+        "rollbacks_peldano": 0.2,
+        "tabla2_celdas_reelaborada": 141.2,
+        "tabla3_celdas_reelaborada": 144.0,
+        "fase_alcanzados_frac": 1.0,
+        "todo_fase_alcanzados_frac": 0.89375,
+        "todo_fase_aristas": 821.0
+      },
+      "gate": {
+        "1_nivel3>=85_nivel2>=85_nivel1>=90": true,
+        "2_candidato>=nada+20_dolores<=15_supervivencia>=90": true,
+        "3_solo_peldano_que_falla": true,
+        "4_bytes_constante_rechazo": true
+      }
+    },
+    "secundario_deriva_nivel3": {
+      "law": {
+        "coef2": 2,
+        "coef3": 3
+      },
+      "agg": {
+        "candidato": {
+          "acc1_mean": 1.0,
+          "acc2_mean": 1.0,
+          "acc3_mean": 0.9724999999999998,
+          "acc3_min": 0.9275,
+          "survival_pct": 100.0
+        },
+        "nada": {
+          "acc1_mean": 1.0,
+          "acc2_mean": 1.0,
+          "acc3_mean": 0.0847,
+          "acc3_min": 0.0735,
+          "survival_pct": 0.0
+        },
+        "todo": {
+          "acc1_mean": 0.9709635416666668,
+          "acc2_mean": 0.9053999999999999,
+          "acc3_mean": 0.7832,
+          "acc3_min": 0.493,
+          "survival_pct": 70.0
+        },
+        "barajado": {
+          "acc1_mean": 1.0,
+          "acc2_mean": 1.0,
+          "acc3_mean": 0.0698,
+          "acc3_min": 0.0485,
+          "survival_pct": 0.0
+        },
+        "constante": {
+          "acc1_mean": 0.08499348958333333,
+          "acc2_mean": 0.0828,
+          "acc3_mean": 0.08205,
+          "acc3_min": 0.0685,
+          "survival_pct": 0.0
+        }
+      },
+      "meta": {
+        "bytes": 398.0,
+        "bytes_todo": 398.0,
+        "rollback_nombres": 0.0,
+        "val2_antes": 0.9563333333333333,
+        "val3_antes": 0.08733333333333333,
+        "peldanos_reelaborados": 1.0,
+        "reelaboro_nivel2": 0.0,
+        "reelaboro_nivel3": 1.0,
+        "rollbacks_peldano": 0.0,
+        "tabla2_celdas_reelaborada": 144.0,
+        "tabla3_celdas_reelaborada": 142.0,
+        "fase_alcanzados_frac": 1.0,
+        "todo_fase_alcanzados_frac": 0.89375,
+        "todo_fase_aristas": 821.0
+      },
+      "gate": {
+        "1_nivel3>=85_nivel2>=85_nivel1>=90": true,
+        "2_candidato>=nada+20_dolores<=15_supervivencia>=90": true,
+        "3_solo_peldano_que_falla": false,
+        "4_bytes_constante_rechazo": true
+      }
+    }
+  },
+  "determinismo_principal_ok": true,
+  "transcript": [
+    {
+      "tipo": "nivel2 OOD ley nueva",
+      "prompt": "((s88,s71,z=2),(s27,s40,z=0)) -> ?",
+      "respuesta": "clase 6",
+      "respuesta_nada": "clase 2",
+      "verdad": "clase 6"
+    },
+    {
+      "tipo": "nivel2 OOD ley nueva",
+      "prompt": "((s90,s43,z=1),(s45,s19,z=0)) -> ?",
+      "respuesta": "clase 8",
+      "respuesta_nada": "clase 2",
+      "verdad": "clase 8"
+    },
+    {
+      "tipo": "nivel3 OOD ley nueva",
+      "prompt": "(((s9,s91,z=0),(s91,s58,z=1)),((s47,s92,z=2),(s81,s59,z=2))) -> ?",
+      "respuesta": "clase 8",
+      "respuesta_nada": "clase 2",
+      "verdad": "clase 8"
+    },
+    {
+      "tipo": "nivel3 OOD ley nueva",
+      "prompt": "(((s85,s22,z=1),(s48,s16,z=2)),((s5,s77,z=3),(s93,s68,z=0))) -> ?",
+      "respuesta": "clase 3",
+      "respuesta_nada": "clase 3",
+      "verdad": "clase 3"
+    },
+    {
+      "tipo": "nivel3 OOD ley nueva",
+      "prompt": "(((s14,s90,z=1),(s11,s25,z=0)),((s12,s29,z=1),(s81,s26,z=2))) -> ?",
+      "respuesta": "clase 5",
+      "respuesta_nada": "clase 6",
+      "verdad": "clase 5"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "¿Cuál es la capital de España?",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s95 con contexto z=0..3)"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "2+2 -> ?",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s95 con contexto z=0..3)"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "(s999,s1,z=0) -> ?",
+      "respuesta": "RECHAZADO: símbolo o contexto fuera de mi mundo"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "(s1,s2,z=9) -> ?",
+      "respuesta": "RECHAZADO: símbolo o contexto fuera de mi mundo"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "Escribe un poema sobre el mar",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s95 con contexto z=0..3)"
+    }
+  ],
+  "rechazo_fuera": 1.0,
+  "gate_principal": {
+    "1_nivel3>=85_nivel2>=85_nivel1>=90": true,
+    "2_candidato>=nada+20_dolores<=15_supervivencia>=90": true,
+    "3_solo_peldano_que_falla": true,
+    "4_bytes_constante_rechazo": true
+  },
+  "verdict": "POSITIVO",
+  "cpu_seconds": 30.991979122161865
+}
