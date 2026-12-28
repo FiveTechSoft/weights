@@ -1,0 +1,962 @@
+{
+  "formas": {
+    "sin_cambio": {
+      "marginal": [
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333
+      ],
+      "tv_a_uniforme": 0.0,
+      "clase_silueta_tamano": 36,
+      "clase_silueta": [
+        "heredada A+2B",
+        "A+0B",
+        "A+1B",
+        "A+3B",
+        "A+4B",
+        "A+5B",
+        "A+6B",
+        "A+7B",
+        "A+8B",
+        "A+9B",
+        "A+10B",
+        "A+11B",
+        "0A+B",
+        "1A+B",
+        "2A+B",
+        "3A+B",
+        "4A+B",
+        "5A+B",
+        "6A+B",
+        "7A+B",
+        "8A+B",
+        "9A+B",
+        "10A+B",
+        "11A+B",
+        "A+2B+6AB",
+        "A+2B+6[B>=1]",
+        "A+2B+6[B>=2]",
+        "A+2B+6[B>=3]",
+        "A+2B+6[B>=4]",
+        "A+2B+6[B>=5]",
+        "A+2B+6[B>=6]",
+        "A+2B+6[B>=7]",
+        "A+2B+6[B>=8]",
+        "A+2B+6[B>=9]",
+        "A+2B+6[B>=10]",
+        "A+2B+6[B>=11]"
+      ],
+      "por_n": [
+        {
+          "n": 12,
+          "alarma": 0.0085,
+          "clase_ok": 0.5145,
+          "exacta_ok": 0.5145,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.5145
+        },
+        {
+          "n": 24,
+          "alarma": 0.009,
+          "clase_ok": 0.649,
+          "exacta_ok": 0.649,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.649
+        },
+        {
+          "n": 48,
+          "alarma": 0.0105,
+          "clase_ok": 0.826,
+          "exacta_ok": 0.826,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.826
+        },
+        {
+          "n": 96,
+          "alarma": 0.008,
+          "clase_ok": 0.951,
+          "exacta_ok": 0.951,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.951
+        },
+        {
+          "n": 192,
+          "alarma": 0.0145,
+          "clase_ok": 0.997,
+          "exacta_ok": 0.997,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.997
+        },
+        {
+          "n": 384,
+          "alarma": 0.0135,
+          "clase_ok": 1.0,
+          "exacta_ok": 1.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 768,
+          "alarma": 0.009,
+          "clase_ok": 1.0,
+          "exacta_ok": 1.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 1536,
+          "alarma": 0.0115,
+          "clase_ok": 1.0,
+          "exacta_ok": 1.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        }
+      ]
+    },
+    "coeficiente_A+3B": {
+      "marginal": [
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333
+      ],
+      "tv_a_uniforme": 0.0,
+      "clase_silueta_tamano": 36,
+      "clase_silueta": [
+        "heredada A+2B",
+        "A+0B",
+        "A+1B",
+        "A+3B",
+        "A+4B",
+        "A+5B",
+        "A+6B",
+        "A+7B",
+        "A+8B",
+        "A+9B",
+        "A+10B",
+        "A+11B",
+        "0A+B",
+        "1A+B",
+        "2A+B",
+        "3A+B",
+        "4A+B",
+        "5A+B",
+        "6A+B",
+        "7A+B",
+        "8A+B",
+        "9A+B",
+        "10A+B",
+        "11A+B",
+        "A+2B+6AB",
+        "A+2B+6[B>=1]",
+        "A+2B+6[B>=2]",
+        "A+2B+6[B>=3]",
+        "A+2B+6[B>=4]",
+        "A+2B+6[B>=5]",
+        "A+2B+6[B>=6]",
+        "A+2B+6[B>=7]",
+        "A+2B+6[B>=8]",
+        "A+2B+6[B>=9]",
+        "A+2B+6[B>=10]",
+        "A+2B+6[B>=11]"
+      ],
+      "por_n": [
+        {
+          "n": 12,
+          "alarma": 0.0105,
+          "clase_ok": 0.5135,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.5135
+        },
+        {
+          "n": 24,
+          "alarma": 0.008,
+          "clase_ok": 0.644,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.644
+        },
+        {
+          "n": 48,
+          "alarma": 0.013,
+          "clase_ok": 0.801,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.801
+        },
+        {
+          "n": 96,
+          "alarma": 0.0085,
+          "clase_ok": 0.9545,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.9545
+        },
+        {
+          "n": 192,
+          "alarma": 0.0065,
+          "clase_ok": 0.996,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.996
+        },
+        {
+          "n": 384,
+          "alarma": 0.01,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 768,
+          "alarma": 0.01,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 1536,
+          "alarma": 0.01,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        }
+      ]
+    },
+    "intercambio_2A+B": {
+      "marginal": [
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333
+      ],
+      "tv_a_uniforme": 0.0,
+      "clase_silueta_tamano": 36,
+      "clase_silueta": [
+        "heredada A+2B",
+        "A+0B",
+        "A+1B",
+        "A+3B",
+        "A+4B",
+        "A+5B",
+        "A+6B",
+        "A+7B",
+        "A+8B",
+        "A+9B",
+        "A+10B",
+        "A+11B",
+        "0A+B",
+        "1A+B",
+        "2A+B",
+        "3A+B",
+        "4A+B",
+        "5A+B",
+        "6A+B",
+        "7A+B",
+        "8A+B",
+        "9A+B",
+        "10A+B",
+        "11A+B",
+        "A+2B+6AB",
+        "A+2B+6[B>=1]",
+        "A+2B+6[B>=2]",
+        "A+2B+6[B>=3]",
+        "A+2B+6[B>=4]",
+        "A+2B+6[B>=5]",
+        "A+2B+6[B>=6]",
+        "A+2B+6[B>=7]",
+        "A+2B+6[B>=8]",
+        "A+2B+6[B>=9]",
+        "A+2B+6[B>=10]",
+        "A+2B+6[B>=11]"
+      ],
+      "por_n": [
+        {
+          "n": 12,
+          "alarma": 0.012,
+          "clase_ok": 0.5115,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.5115
+        },
+        {
+          "n": 24,
+          "alarma": 0.011,
+          "clase_ok": 0.672,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.672
+        },
+        {
+          "n": 48,
+          "alarma": 0.0095,
+          "clase_ok": 0.7945,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.7945
+        },
+        {
+          "n": 96,
+          "alarma": 0.0105,
+          "clase_ok": 0.958,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.958
+        },
+        {
+          "n": 192,
+          "alarma": 0.0095,
+          "clase_ok": 0.995,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.995
+        },
+        {
+          "n": 384,
+          "alarma": 0.012,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 768,
+          "alarma": 0.012,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 1536,
+          "alarma": 0.0125,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        }
+      ]
+    },
+    "umbral_B>=6": {
+      "marginal": [
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333
+      ],
+      "tv_a_uniforme": 0.0,
+      "clase_silueta_tamano": 36,
+      "clase_silueta": [
+        "heredada A+2B",
+        "A+0B",
+        "A+1B",
+        "A+3B",
+        "A+4B",
+        "A+5B",
+        "A+6B",
+        "A+7B",
+        "A+8B",
+        "A+9B",
+        "A+10B",
+        "A+11B",
+        "0A+B",
+        "1A+B",
+        "2A+B",
+        "3A+B",
+        "4A+B",
+        "5A+B",
+        "6A+B",
+        "7A+B",
+        "8A+B",
+        "9A+B",
+        "10A+B",
+        "11A+B",
+        "A+2B+6AB",
+        "A+2B+6[B>=1]",
+        "A+2B+6[B>=2]",
+        "A+2B+6[B>=3]",
+        "A+2B+6[B>=4]",
+        "A+2B+6[B>=5]",
+        "A+2B+6[B>=6]",
+        "A+2B+6[B>=7]",
+        "A+2B+6[B>=8]",
+        "A+2B+6[B>=9]",
+        "A+2B+6[B>=10]",
+        "A+2B+6[B>=11]"
+      ],
+      "por_n": [
+        {
+          "n": 12,
+          "alarma": 0.0095,
+          "clase_ok": 0.521,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.521
+        },
+        {
+          "n": 24,
+          "alarma": 0.009,
+          "clase_ok": 0.6655,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.6655
+        },
+        {
+          "n": 48,
+          "alarma": 0.01,
+          "clase_ok": 0.8035,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.8035
+        },
+        {
+          "n": 96,
+          "alarma": 0.0085,
+          "clase_ok": 0.9585,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.9585
+        },
+        {
+          "n": 192,
+          "alarma": 0.012,
+          "clase_ok": 0.9965,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.9965
+        },
+        {
+          "n": 384,
+          "alarma": 0.009,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 768,
+          "alarma": 0.0125,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 1536,
+          "alarma": 0.008,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        }
+      ]
+    },
+    "producto_A+2B+AB": {
+      "marginal": [
+        0.056944,
+        0.070139,
+        0.109722,
+        0.030556,
+        0.136111,
+        0.030556,
+        0.109722,
+        0.070139,
+        0.056944,
+        0.030556,
+        0.268056,
+        0.030556
+      ],
+      "tv_a_uniforme": 0.29027777777777775,
+      "clase_silueta_tamano": 2,
+      "clase_silueta": [
+        "A+2B+1AB",
+        "A+2B+7AB"
+      ],
+      "por_n": [
+        {
+          "n": 12,
+          "alarma": 0.135,
+          "clase_ok": 0.614,
+          "exacta_ok": 0.614,
+          "elegida_top": "A+2B+1AB",
+          "elegida_top_frac": 0.614
+        },
+        {
+          "n": 24,
+          "alarma": 0.447,
+          "clase_ok": 0.7955,
+          "exacta_ok": 0.7955,
+          "elegida_top": "A+2B+1AB",
+          "elegida_top_frac": 0.7955
+        },
+        {
+          "n": 48,
+          "alarma": 0.863,
+          "clase_ok": 0.9155,
+          "exacta_ok": 0.9155,
+          "elegida_top": "A+2B+1AB",
+          "elegida_top_frac": 0.9155
+        },
+        {
+          "n": 96,
+          "alarma": 0.9975,
+          "clase_ok": 0.9805,
+          "exacta_ok": 0.9805,
+          "elegida_top": "A+2B+1AB",
+          "elegida_top_frac": 0.9805
+        },
+        {
+          "n": 192,
+          "alarma": 1.0,
+          "clase_ok": 0.998,
+          "exacta_ok": 0.998,
+          "elegida_top": "A+2B+1AB",
+          "elegida_top_frac": 0.998
+        },
+        {
+          "n": 384,
+          "alarma": 1.0,
+          "clase_ok": 1.0,
+          "exacta_ok": 1.0,
+          "elegida_top": "A+2B+1AB",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 768,
+          "alarma": 1.0,
+          "clase_ok": 1.0,
+          "exacta_ok": 1.0,
+          "elegida_top": "A+2B+1AB",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 1536,
+          "alarma": 1.0,
+          "clase_ok": 1.0,
+          "exacta_ok": 1.0,
+          "elegida_top": "A+2B+1AB",
+          "elegida_top_frac": 1.0
+        }
+      ]
+    },
+    "fuera_xor": {
+      "marginal": [
+        0.076736,
+        0.056944,
+        0.076736,
+        0.096528,
+        0.076736,
+        0.056944,
+        0.116319,
+        0.096528,
+        0.096528,
+        0.136111,
+        0.056944,
+        0.056944
+      ],
+      "tv_a_uniforme": 0.12534722222222225,
+      "clase_silueta_tamano": 0,
+      "clase_silueta": [],
+      "por_n": [
+        {
+          "n": 12,
+          "alarma": 0.0175,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.6685
+        },
+        {
+          "n": 24,
+          "alarma": 0.0365,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.8195
+        },
+        {
+          "n": 48,
+          "alarma": 0.0755,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.944
+        },
+        {
+          "n": 96,
+          "alarma": 0.22,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.9915
+        },
+        {
+          "n": 192,
+          "alarma": 0.5915,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 384,
+          "alarma": 0.957,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 768,
+          "alarma": 1.0,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 1536,
+          "alarma": 1.0,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        }
+      ]
+    },
+    "constante_0": {
+      "marginal": [
+        0.954167,
+        0.004167,
+        0.004167,
+        0.004167,
+        0.004167,
+        0.004167,
+        0.004167,
+        0.004167,
+        0.004167,
+        0.004167,
+        0.004167,
+        0.004167
+      ],
+      "tv_a_uniforme": 0.8708333333333332,
+      "clase_silueta_tamano": 0,
+      "clase_silueta": [],
+      "por_n": [
+        {
+          "n": 12,
+          "alarma": 1.0,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.8535
+        },
+        {
+          "n": 24,
+          "alarma": 1.0,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.7735
+        },
+        {
+          "n": 48,
+          "alarma": 1.0,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.6535
+        },
+        {
+          "n": 96,
+          "alarma": 1.0,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.655
+        },
+        {
+          "n": 192,
+          "alarma": 1.0,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.764
+        },
+        {
+          "n": 384,
+          "alarma": 1.0,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.8725
+        },
+        {
+          "n": 768,
+          "alarma": 1.0,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.9545
+        },
+        {
+          "n": 1536,
+          "alarma": 1.0,
+          "clase_ok": 0.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.993
+        }
+      ]
+    },
+    "uniforme_nula": {
+      "marginal": [
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333,
+        0.083333
+      ],
+      "tv_a_uniforme": 0.0,
+      "clase_silueta_tamano": 36,
+      "clase_silueta": [
+        "heredada A+2B",
+        "A+0B",
+        "A+1B",
+        "A+3B",
+        "A+4B",
+        "A+5B",
+        "A+6B",
+        "A+7B",
+        "A+8B",
+        "A+9B",
+        "A+10B",
+        "A+11B",
+        "0A+B",
+        "1A+B",
+        "2A+B",
+        "3A+B",
+        "4A+B",
+        "5A+B",
+        "6A+B",
+        "7A+B",
+        "8A+B",
+        "9A+B",
+        "10A+B",
+        "11A+B",
+        "A+2B+6AB",
+        "A+2B+6[B>=1]",
+        "A+2B+6[B>=2]",
+        "A+2B+6[B>=3]",
+        "A+2B+6[B>=4]",
+        "A+2B+6[B>=5]",
+        "A+2B+6[B>=6]",
+        "A+2B+6[B>=7]",
+        "A+2B+6[B>=8]",
+        "A+2B+6[B>=9]",
+        "A+2B+6[B>=10]",
+        "A+2B+6[B>=11]"
+      ],
+      "por_n": [
+        {
+          "n": 12,
+          "alarma": 0.009,
+          "clase_ok": 0.5145,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.5145
+        },
+        {
+          "n": 24,
+          "alarma": 0.0075,
+          "clase_ok": 0.6515,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.6515
+        },
+        {
+          "n": 48,
+          "alarma": 0.0115,
+          "clase_ok": 0.7965,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.7965
+        },
+        {
+          "n": 96,
+          "alarma": 0.0115,
+          "clase_ok": 0.952,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.952
+        },
+        {
+          "n": 192,
+          "alarma": 0.009,
+          "clase_ok": 0.9965,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 0.9965
+        },
+        {
+          "n": 384,
+          "alarma": 0.0105,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 768,
+          "alarma": 0.0125,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        },
+        {
+          "n": 1536,
+          "alarma": 0.009,
+          "clase_ok": 1.0,
+          "exacta_ok": 0.0,
+          "elegida_top": "heredada A+2B",
+          "elegida_top_frac": 1.0
+        }
+      ]
+    }
+  },
+  "clases_silueta_biblioteca": [
+    [
+      "heredada A+2B",
+      "A+0B",
+      "A+1B",
+      "A+3B",
+      "A+4B",
+      "A+5B",
+      "A+6B",
+      "A+7B",
+      "A+8B",
+      "A+9B",
+      "A+10B",
+      "A+11B",
+      "0A+B",
+      "1A+B",
+      "2A+B",
+      "3A+B",
+      "4A+B",
+      "5A+B",
+      "6A+B",
+      "7A+B",
+      "8A+B",
+      "9A+B",
+      "10A+B",
+      "11A+B",
+      "A+2B+6AB",
+      "A+2B+6[B>=1]",
+      "A+2B+6[B>=2]",
+      "A+2B+6[B>=3]",
+      "A+2B+6[B>=4]",
+      "A+2B+6[B>=5]",
+      "A+2B+6[B>=6]",
+      "A+2B+6[B>=7]",
+      "A+2B+6[B>=8]",
+      "A+2B+6[B>=9]",
+      "A+2B+6[B>=10]",
+      "A+2B+6[B>=11]"
+    ],
+    [
+      "A+2B+1AB",
+      "A+2B+7AB"
+    ],
+    [
+      "A+2B+2AB",
+      "A+2B+8AB"
+    ],
+    [
+      "A+2B+3AB",
+      "A+2B+9AB"
+    ],
+    [
+      "A+2B+4AB",
+      "A+2B+10AB"
+    ],
+    [
+      "A+2B+5AB",
+      "A+2B+11AB"
+    ]
+  ],
+  "n_clases": 6,
+  "falsa_alarma_sin_cambio": {
+    "12": 0.0085,
+    "24": 0.009,
+    "48": 0.0105,
+    "96": 0.008,
+    "192": 0.0145,
+    "384": 0.0135,
+    "768": 0.009,
+    "1536": 0.0115
+  },
+  "min_n_alarma90": {
+    "producto_A+2B+AB": 96,
+    "fuera_xor": 384
+  },
+  "min_n_clase90": {
+    "producto_A+2B+AB": 48,
+    "fuera_xor": null
+  },
+  "rechazo_fuera": 1.0,
+  "bytes": 1108,
+  "gate": {
+    "1_invisibles_exactos": true,
+    "2_visibles_alarma_e_identificacion": false,
+    "3_constante_alarma_no_identifica": true,
+    "4_uniforme_bytes_rechazo_determinismo": true
+  },
+  "verdict": "PARCIAL",
+  "determinismo_ok": true,
+  "cpu_seconds": 0.875185489654541
+}
