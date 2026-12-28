@@ -1,0 +1,332 @@
+{
+  "seeds": 10,
+  "arms": {
+    "principal_ley4": {
+      "law": {
+        "delta": [
+          0,
+          3,
+          3,
+          6
+        ],
+        "coeff": {
+          "4": 3,
+          "5": 2
+        },
+        "affected": 4
+      },
+      "agg": {
+        "candidato": {
+          "acc1_mean": 1.0,
+          "acc2_mean": 1.0,
+          "acc3_mean": 1.0,
+          "acc4_mean": 0.08445,
+          "acc5_mean": 0.0839,
+          "acc4_min": 0.075,
+          "survival_pct": 0.0
+        },
+        "una_pasada": {
+          "acc1_mean": 0.7512261284722223,
+          "acc2_mean": 0.59735,
+          "acc3_mean": 0.5006999999999999,
+          "acc4_mean": 0.08449999999999999,
+          "acc5_mean": 0.08305,
+          "acc4_min": 0.075,
+          "survival_pct": 0.0
+        },
+        "ciego": {
+          "acc1_mean": 0.16223958333333333,
+          "acc2_mean": 0.13330000000000003,
+          "acc3_mean": 0.09895000000000001,
+          "acc4_mean": 0.0822,
+          "acc5_mean": 0.08424999999999999,
+          "acc4_min": 0.0755,
+          "survival_pct": 0.0
+        },
+        "todo_con_sonda": {
+          "acc1_mean": 0.97783203125,
+          "acc2_mean": 0.9245999999999999,
+          "acc3_mean": 0.8014000000000001,
+          "acc4_mean": 0.6058,
+          "acc5_mean": null,
+          "acc4_min": 0.1935,
+          "survival_pct": 50.0
+        },
+        "correccion": {
+          "acc1_mean": 1.0,
+          "acc2_mean": 1.0,
+          "acc3_mean": 1.0,
+          "acc4_mean": 1.0,
+          "acc5_mean": 1.0,
+          "acc4_min": 1.0,
+          "survival_pct": 100.0
+        },
+        "barajado": {
+          "acc1_mean": 0.125,
+          "acc2_mean": 0.19119999999999998,
+          "acc3_mean": 0.16015000000000001,
+          "acc4_mean": 0.07999999999999999,
+          "acc5_mean": 0.08454999999999999,
+          "acc4_min": 0.071,
+          "survival_pct": 0.0
+        },
+        "constante": {
+          "acc1_mean": 0.08430989583333334,
+          "acc2_mean": 0.08549999999999999,
+          "acc3_mean": 0.08184999999999999,
+          "acc4_mean": 0.0807,
+          "acc5_mean": 0.0846,
+          "acc4_min": 0.0735,
+          "survival_pct": 0.0
+        }
+      },
+      "meta": {
+        "bytes": 544.0,
+        "bytes_hasta_nivel4": 471.0,
+        "bytes_todo": 471.0,
+        "sonda4_candidato": 0.0,
+        "sonda_todo": 600.0,
+        "coeff_elegido": 3.0,
+        "coeff_exacto": 1.0,
+        "correccion_aceptada": 1.0,
+        "etiquetas_correccion": 96.0,
+        "peldanos_reescritos_correccion": 1.0,
+        "rollback_nombres": 0.0,
+        "val1_inicio": 0.4333333333333333,
+        "val1_iterado": 0.9489999999999998,
+        "rondas_aceptadas": 1.2,
+        "rollbacks_iteracion": 0.0,
+        "val2_antes": 0.9536666666666667,
+        "val3_antes": 0.9553333333333335,
+        "peldanos_reelaborados": 0.0,
+        "reelaboro_nivel2": 0.0,
+        "reelaboro_nivel3": 0.0,
+        "rollbacks_peldano": 0.0,
+        "una_pasada_peldanos": 0.0,
+        "tabla4_entradas": 144.0,
+        "tabla5_entradas": 144.0,
+        "fase_alcanzados_frac": 1.0,
+        "todo_fase_alcanzados_frac": 0.9947916666666666
+      },
+      "gate": {
+        "1_nivel4>=85_sin_sonda_nivel3>=85_nivel1>=90": false,
+        "2_dolores<=15_supervivencia>=90": false,
+        "3_barajado<=25_candidato>=todo-5": false,
+        "4_bytes_constante_rechazo": true
+      },
+      "correction_gate": {
+        "1_nivel_afectado>=85": true,
+        "2_correccion>=nada+20": true,
+        "3_coeff_exacto>=90%": true,
+        "4_etiquetas<=96_un_peldano": true,
+        "5_barajado_bytes_rechazo": true
+      }
+    },
+    "secundario_ley5": {
+      "law": {
+        "delta": [
+          2,
+          5,
+          1,
+          4
+        ],
+        "coeff": {
+          "4": 2,
+          "5": 3
+        },
+        "affected": 5
+      },
+      "agg": {
+        "candidato": {
+          "acc1_mean": 0.9299370659722221,
+          "acc2_mean": 0.91245,
+          "acc3_mean": 0.9084,
+          "acc4_mean": 0.90845,
+          "acc5_mean": 0.0835,
+          "acc4_min": 0.0845,
+          "survival_pct": 90.0
+        },
+        "una_pasada": {
+          "acc1_mean": 0.22279730902777778,
+          "acc2_mean": 0.10290000000000002,
+          "acc3_mean": 0.08864999999999999,
+          "acc4_mean": 0.08349999999999999,
+          "acc5_mean": 0.0847,
+          "acc4_min": 0.0725,
+          "survival_pct": 0.0
+        },
+        "ciego": {
+          "acc1_mean": 0.04516059027777778,
+          "acc2_mean": 0.09655,
+          "acc3_mean": 0.08299999999999999,
+          "acc4_mean": 0.08639999999999999,
+          "acc5_mean": 0.0807,
+          "acc4_min": 0.075,
+          "survival_pct": 0.0
+        },
+        "todo_con_sonda": {
+          "acc1_mean": 0.9709852430555556,
+          "acc2_mean": 0.9137000000000001,
+          "acc3_mean": 0.7868499999999999,
+          "acc4_mean": 0.5485,
+          "acc5_mean": 0.3403,
+          "acc4_min": 0.2945,
+          "survival_pct": 20.0
+        },
+        "correccion": {
+          "acc1_mean": 0.9299370659722221,
+          "acc2_mean": 0.91245,
+          "acc3_mean": 0.9084,
+          "acc4_mean": 0.90845,
+          "acc5_mean": 0.9079,
+          "acc4_min": 0.0845,
+          "survival_pct": 90.0
+        },
+        "barajado": {
+          "acc1_mean": 0.061436631944444445,
+          "acc2_mean": 0.1162,
+          "acc3_mean": 0.0911,
+          "acc4_mean": 0.08820000000000001,
+          "acc5_mean": 0.08365,
+          "acc4_min": 0.079,
+          "survival_pct": 0.0
+        },
+        "constante": {
+          "acc1_mean": 0.08286675347222222,
+          "acc2_mean": 0.08549999999999999,
+          "acc3_mean": 0.08185,
+          "acc4_mean": 0.08399999999999999,
+          "acc5_mean": 0.0858,
+          "acc4_min": 0.0735,
+          "survival_pct": 0.0
+        }
+      },
+      "meta": {
+        "bytes": 544.0,
+        "bytes_hasta_nivel4": 471.0,
+        "bytes_todo": 471.0,
+        "sonda4_candidato": 0.0,
+        "sonda_todo": 600.0,
+        "coeff_elegido": 3.7,
+        "coeff_exacto": 0.9,
+        "correccion_aceptada": 1.0,
+        "etiquetas_correccion": 96.0,
+        "peldanos_reescritos_correccion": 1.0,
+        "rollback_nombres": 0.0,
+        "val1_inicio": 0.19866666666666666,
+        "val1_iterado": 0.8813333333333333,
+        "rondas_aceptadas": 2.0,
+        "rollbacks_iteracion": 0.1,
+        "val2_antes": 0.877,
+        "val3_antes": 0.8673333333333332,
+        "peldanos_reelaborados": 0.0,
+        "reelaboro_nivel2": 0.0,
+        "reelaboro_nivel3": 0.0,
+        "rollbacks_peldano": 0.2,
+        "una_pasada_peldanos": 0.1,
+        "tabla4_entradas": 144.0,
+        "tabla5_entradas": 144.0,
+        "fase_alcanzados_frac": 1.0,
+        "todo_fase_alcanzados_frac": 0.9947916666666666
+      },
+      "gate": {
+        "1_nivel4>=85_sin_sonda_nivel3>=85_nivel1>=90": true,
+        "2_dolores<=15_supervivencia>=90": true,
+        "3_barajado<=25_candidato>=todo-5": true,
+        "4_bytes_constante_rechazo": true
+      },
+      "correction_gate": {
+        "1_nivel_afectado>=85": true,
+        "2_correccion>=nada+20": true,
+        "3_coeff_exacto>=90%": true,
+        "4_etiquetas<=96_un_peldano": true,
+        "5_barajado_bytes_rechazo": true
+      }
+    }
+  },
+  "determinismo_principal_ok": true,
+  "transcript": [
+    {
+      "tipo": "nivel4 OOD sin sonda propia",
+      "prompt": "((((s19,s26,z=3),(s53,s89,z=2)),((s77,s77,z=3),(s42,s79,z=2))),(((s83,s35,z=3),(s91,s6,z=0)),((s6,s60,z=1),(s20,s42,z=3)))) -> ?",
+      "respuesta": "clase 3",
+      "respuesta_una_pasada": "clase 1",
+      "respuesta_correccion": "clase 11",
+      "verdad": "clase 11"
+    },
+    {
+      "tipo": "nivel4 OOD sin sonda propia",
+      "prompt": "((((s59,s76,z=1),(s32,s30,z=2)),((s59,s39,z=1),(s11,s45,z=1))),(((s89,s61,z=1),(s10,s21,z=0)),((s72,s30,z=2),(s15,s4,z=3)))) -> ?",
+      "respuesta": "clase 10",
+      "respuesta_una_pasada": "clase 7",
+      "respuesta_correccion": "clase 1",
+      "verdad": "clase 1"
+    },
+    {
+      "tipo": "nivel4 OOD sin sonda propia",
+      "prompt": "((((s27,s15,z=1),(s29,s35,z=3)),((s47,s76,z=0),(s6,s79,z=3))),(((s46,s65,z=1),(s64,s88,z=0)),((s54,s25,z=3),(s4,s0,z=1)))) -> ?",
+      "respuesta": "clase 10",
+      "respuesta_una_pasada": "clase 9",
+      "respuesta_correccion": "clase 11",
+      "verdad": "clase 11"
+    },
+    {
+      "tipo": "nivel5 OOD sin sonda propia",
+      "prompt": "(((((s3,s20,z=1),(s0,s37,z=0)),((s87,s28,z=3),(s82,s21,z=1))),(((s80,s25,z=1),(s35,s1,z=0)),((s20,s54,z=2),(s30,s71,z=2)))),((((s15,s73,z=3),(s17,s22,z=1)),((s28,s48,z=0),(s1,s28,z=1))),(((s67,s49,z=1),(s75,s43,z=0)),((s3,s63,z=1),(s55,s77,z=1))))) -> ?",
+      "respuesta": "clase 10",
+      "respuesta_una_pasada": "clase 9",
+      "respuesta_correccion": "clase 3",
+      "verdad": "clase 3"
+    },
+    {
+      "tipo": "nivel5 OOD sin sonda propia",
+      "prompt": "(((((s55,s31,z=1),(s88,s71,z=3)),((s25,s31,z=3),(s37,s67,z=3))),(((s33,s80,z=2),(s59,s30,z=3)),((s5,s36,z=0),(s4,s71,z=3)))),((((s72,s35,z=0),(s1,s23,z=1)),((s93,s44,z=2),(s65,s80,z=0))),(((s20,s10,z=0),(s61,s85,z=0)),((s26,s31,z=0),(s85,s68,z=3))))) -> ?",
+      "respuesta": "clase 6",
+      "respuesta_una_pasada": "clase 5",
+      "respuesta_correccion": "clase 7",
+      "verdad": "clase 7"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "¿Cuál es la capital de España?",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s95 con contexto z=0..3)"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "2+2 -> ?",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s95 con contexto z=0..3)"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "(s999,s1,z=0) -> ?",
+      "respuesta": "RECHAZADO: símbolo o contexto fuera de mi mundo"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "(s1,s2,z=9) -> ?",
+      "respuesta": "RECHAZADO: símbolo o contexto fuera de mi mundo"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "Escribe un poema sobre el mar",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s95 con contexto z=0..3)"
+    }
+  ],
+  "rechazo_fuera": 1.0,
+  "gate_principal": {
+    "1_nivel4>=85_sin_sonda_nivel3>=85_nivel1>=90": false,
+    "2_dolores<=15_supervivencia>=90": false,
+    "3_barajado<=25_candidato>=todo-5": false,
+    "4_bytes_constante_rechazo": true
+  },
+  "verdict": "NEGATIVO",
+  "correction_gate_principal": {
+    "1_nivel_afectado>=85": true,
+    "2_correccion>=nada+20": true,
+    "3_coeff_exacto>=90%": true,
+    "4_etiquetas<=96_un_peldano": true,
+    "5_barajado_bytes_rechazo": true
+  },
+  "correction_verdict": "POSITIVO",
+  "cpu_seconds": 88.57282209396362
+}
