@@ -1,0 +1,285 @@
+{
+  "seeds": 10,
+  "arms": {
+    "principal_offset_0336": {
+      "law": {
+        "delta": [
+          0,
+          3,
+          3,
+          6
+        ]
+      },
+      "agg": {
+        "candidato": {
+          "acc1_mean": 0.9317165798611111,
+          "acc2_mean": 0.9136,
+          "acc3_mean": 0.9069499999999999,
+          "acc3_min": 0.0695,
+          "survival_pct": 90.0
+        },
+        "iterado_anterior": {
+          "acc1_mean": 0.922677951388889,
+          "acc2_mean": 0.92655,
+          "acc3_mean": 0.925,
+          "acc3_min": 0.25,
+          "survival_pct": 90.0
+        },
+        "paciencia_sola": {
+          "acc1_mean": 0.922677951388889,
+          "acc2_mean": 0.92655,
+          "acc3_mean": 0.925,
+          "acc3_min": 0.25,
+          "survival_pct": 90.0
+        },
+        "reinicios_sola": {
+          "acc1_mean": 0.9330946180555555,
+          "acc2_mean": 0.9161999999999999,
+          "acc3_mean": 0.915,
+          "acc3_min": 0.15,
+          "survival_pct": 90.0
+        },
+        "una_pasada": {
+          "acc1_mean": 0.6606553819444445,
+          "acc2_mean": 0.51095,
+          "acc3_mean": 0.41204999999999997,
+          "acc3_min": 0.1505,
+          "survival_pct": 0.0
+        },
+        "sin_rollback": {
+          "acc1_mean": 0.9173719618055556,
+          "acc2_mean": 0.9109999999999999,
+          "acc3_mean": 0.9082000000000001,
+          "acc3_min": 0.082,
+          "survival_pct": 90.0
+        },
+        "todo": {
+          "acc1_mean": 0.9722439236111111,
+          "acc2_mean": 0.9124000000000001,
+          "acc3_mean": 0.78765,
+          "acc3_min": 0.5405,
+          "survival_pct": 70.0
+        },
+        "barajado": {
+          "acc1_mean": 0.14520399305555556,
+          "acc2_mean": 0.1923,
+          "acc3_mean": 0.15725000000000003,
+          "acc3_min": 0.0825,
+          "survival_pct": 0.0
+        },
+        "constante": {
+          "acc1_mean": 0.08368055555555556,
+          "acc2_mean": 0.08615,
+          "acc3_mean": 0.08765,
+          "acc3_min": 0.077,
+          "survival_pct": 0.0
+        }
+      },
+      "meta": {
+        "bytes": 398.0,
+        "bytes_todo": 398.0,
+        "rollback_nombres": 0.0,
+        "val1_inicio": 0.3988333333333333,
+        "val1_iterado": 0.8918333333333333,
+        "rondas_aceptadas": 1.8,
+        "rollbacks_iteracion": 0.1,
+        "reinicio_elegido": 0.1,
+        "rondas_totales_candidato": 13.1,
+        "pasos_exploratorios": 0.4,
+        "val1_paciencia_sola": 0.8806666666666667,
+        "val1_reinicios_sola": 0.8888333333333334,
+        "reinicio_sola_elegido": 0.1,
+        "rondas_iterado_anterior": 1.2,
+        "val2_antes": 0.8763333333333334,
+        "val3_antes": 0.8686666666666667,
+        "peldanos_reelaborados": 0.1,
+        "reelaboro_nivel2": 0.0,
+        "reelaboro_nivel3": 0.1,
+        "rollbacks_peldano": 0.1,
+        "una_pasada_peldanos": 0.1,
+        "sin_rollback_peldanos": 0.1,
+        "iterado_anterior_peldanos": 0.1,
+        "paciencia_sola_peldanos": 0.1,
+        "reinicios_sola_peldanos": 0.1,
+        "fase_alcanzados_frac": 1.0,
+        "todo_fase_alcanzados_frac": 0.89375
+      }
+    },
+    "secundario_offset_2514": {
+      "law": {
+        "delta": [
+          2,
+          5,
+          1,
+          4
+        ]
+      },
+      "agg": {
+        "candidato": {
+          "acc1_mean": 0.9330512152777779,
+          "acc2_mean": 0.9149,
+          "acc3_mean": 0.9076000000000001,
+          "acc3_min": 0.076,
+          "survival_pct": 90.0
+        },
+        "iterado_anterior": {
+          "acc1_mean": 0.7842664930555555,
+          "acc2_mean": 0.73705,
+          "acc3_mean": 0.7323999999999999,
+          "acc3_min": 0.077,
+          "survival_pct": 70.0
+        },
+        "paciencia_sola": {
+          "acc1_mean": 0.8627495659722222,
+          "acc2_mean": 0.82745,
+          "acc3_mean": 0.81545,
+          "acc3_min": 0.076,
+          "survival_pct": 80.0
+        },
+        "reinicios_sola": {
+          "acc1_mean": 0.9329969618055556,
+          "acc2_mean": 0.91655,
+          "acc3_mean": 0.9168499999999999,
+          "acc3_min": 0.1685,
+          "survival_pct": 90.0
+        },
+        "una_pasada": {
+          "acc1_mean": 0.20755208333333336,
+          "acc2_mean": 0.09375,
+          "acc3_mean": 0.08314999999999999,
+          "acc3_min": 0.074,
+          "survival_pct": 0.0
+        },
+        "sin_rollback": {
+          "acc1_mean": 0.8325846354166668,
+          "acc2_mean": 0.818,
+          "acc3_mean": 0.8172,
+          "acc3_min": 0.0805,
+          "survival_pct": 80.0
+        },
+        "todo": {
+          "acc1_mean": 0.973849826388889,
+          "acc2_mean": 0.92255,
+          "acc3_mean": 0.8032,
+          "acc3_min": 0.637,
+          "survival_pct": 60.0
+        },
+        "barajado": {
+          "acc1_mean": 0.05,
+          "acc2_mean": 0.12079999999999999,
+          "acc3_mean": 0.0898,
+          "acc3_min": 0.0635,
+          "survival_pct": 0.0
+        },
+        "constante": {
+          "acc1_mean": 0.08318142361111111,
+          "acc2_mean": 0.08524999999999999,
+          "acc3_mean": 0.0816,
+          "acc3_min": 0.0705,
+          "survival_pct": 0.0
+        }
+      },
+      "meta": {
+        "bytes": 398.0,
+        "bytes_todo": 398.0,
+        "rollback_nombres": 0.0,
+        "val1_inicio": 0.18983333333333335,
+        "val1_iterado": 0.8883333333333333,
+        "rondas_aceptadas": 2.6,
+        "rollbacks_iteracion": 0.1,
+        "reinicio_elegido": 0.2,
+        "rondas_totales_candidato": 15.1,
+        "pasos_exploratorios": 0.5,
+        "val1_paciencia_sola": 0.8225000000000001,
+        "val1_reinicios_sola": 0.8873333333333331,
+        "reinicio_sola_elegido": 0.4,
+        "rondas_iterado_anterior": 1.8,
+        "val2_antes": 0.874,
+        "val3_antes": 0.8713333333333335,
+        "peldanos_reelaborados": 0.1,
+        "reelaboro_nivel2": 0.0,
+        "reelaboro_nivel3": 0.1,
+        "rollbacks_peldano": 0.1,
+        "una_pasada_peldanos": 0.8,
+        "sin_rollback_peldanos": 0.1,
+        "iterado_anterior_peldanos": 0.3,
+        "paciencia_sola_peldanos": 0.1,
+        "reinicios_sola_peldanos": 0.1,
+        "fase_alcanzados_frac": 1.0,
+        "todo_fase_alcanzados_frac": 0.89375
+      }
+    }
+  },
+  "determinismo_principal_ok": true,
+  "transcript": [
+    {
+      "tipo": "nivel2 OOD offset nuevo",
+      "prompt": "((s88,s71,z=2),(s27,s40,z=0)) -> ?",
+      "respuesta": "clase 6",
+      "respuesta_una_pasada": "clase 2",
+      "verdad": "clase 5"
+    },
+    {
+      "tipo": "nivel2 OOD offset nuevo",
+      "prompt": "((s90,s43,z=1),(s45,s19,z=0)) -> ?",
+      "respuesta": "clase 5",
+      "respuesta_una_pasada": "clase 8",
+      "verdad": "clase 5"
+    },
+    {
+      "tipo": "nivel3 OOD offset nuevo",
+      "prompt": "(((s9,s91,z=0),(s91,s58,z=1)),((s47,s92,z=2),(s81,s59,z=2))) -> ?",
+      "respuesta": "clase 1",
+      "respuesta_una_pasada": "clase 2",
+      "verdad": "clase 2"
+    },
+    {
+      "tipo": "nivel3 OOD offset nuevo",
+      "prompt": "(((s85,s22,z=1),(s48,s16,z=2)),((s5,s77,z=3),(s93,s68,z=0))) -> ?",
+      "respuesta": "clase 0",
+      "respuesta_una_pasada": "clase 6",
+      "verdad": "clase 0"
+    },
+    {
+      "tipo": "nivel3 OOD offset nuevo",
+      "prompt": "(((s14,s90,z=1),(s11,s25,z=0)),((s12,s29,z=1),(s81,s26,z=2))) -> ?",
+      "respuesta": "clase 10",
+      "respuesta_una_pasada": "clase 9",
+      "verdad": "clase 3"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "¿Cuál es la capital de España?",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s95 con contexto z=0..3)"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "2+2 -> ?",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s95 con contexto z=0..3)"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "(s999,s1,z=0) -> ?",
+      "respuesta": "RECHAZADO: símbolo o contexto fuera de mi mundo"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "(s1,s2,z=9) -> ?",
+      "respuesta": "RECHAZADO: símbolo o contexto fuera de mi mundo"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "Escribe un poema sobre el mar",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s95 con contexto z=0..3)"
+    }
+  ],
+  "rechazo_fuera": 1.0,
+  "gate": {
+    "1_principal>=90/90/92_min>=50_sup>=90": false,
+    "2_secundario>=85/85/88_min>=50_sup>=90": false,
+    "3_paga_y_especifico": true,
+    "4_bytes_constante_rechazo": true
+  },
+  "verdict": "PARCIAL",
+  "cpu_seconds": 168.1371784210205
+}
