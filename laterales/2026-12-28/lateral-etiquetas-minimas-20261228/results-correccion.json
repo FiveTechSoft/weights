@@ -1,0 +1,54 @@
+{
+  "formas": {
+    "intercambio_2A+B": {
+      "dentro_biblioteca": true,
+      "nada": 0.08333333333333331,
+      "vieja": 0.08333333333333331,
+      "biblioteca": 0.9981666666666668,
+      "barajado": 0.16766666666666669,
+      "constante": 0.08333333333333331,
+      "final": 0.9999583333333333,
+      "fallback_frac": 0.002
+    },
+    "producto_A+2B+AB": {
+      "dentro_biblioteca": true,
+      "nada": 0.2777777777777778,
+      "vieja": 0.2777777777777778,
+      "biblioteca": 0.9992777777777778,
+      "barajado": 0.45397222222222217,
+      "constante": 0.05555555555555557,
+      "final": 0.9999722222222222,
+      "fallback_frac": 0.001
+    },
+    "umbral_B>=6": {
+      "dentro_biblioteca": true,
+      "nada": 0.5,
+      "vieja": 0.5,
+      "biblioteca": 0.99475,
+      "barajado": 0.5131666666666667,
+      "constante": 0.08333333333333331,
+      "final": 0.9991041666666668,
+      "fallback_frac": 0.009
+    },
+    "fuera_xor": {
+      "dentro_biblioteca": false,
+      "nada": 0.1388888888888889,
+      "vieja": 0.1388888888888889,
+      "biblioteca": 0.1388888888888889,
+      "barajado": 0.1388888888888889,
+      "constante": 0.07638888888888885,
+      "final": 0.9762638888888888,
+      "fallback_frac": 1.0
+    }
+  },
+  "rechazo_fuera": 1.0,
+  "bytes": 544,
+  "gate": {
+    "1_biblioteca_dentro>=85": true,
+    "2_fuera_vieja_biblioteca<85_final>=85": true,
+    "3_barajado<=nada+5_constante<=25": false,
+    "4_bytes_rechazo_dolores": true
+  },
+  "verdict": "PARCIAL",
+  "cpu_seconds": 5.41278600692749
+}
