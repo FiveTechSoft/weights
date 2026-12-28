@@ -1,0 +1,295 @@
+"""Vectores + tres puertas: artefacto unico interrogable con embedding
+dim8 espectral sin backprop, lecturas lineales cerradas int8, herencia
+congelada con re-etiquetado de filas y rollback. Puerta en PLAN.md,
+validada MCP validate_plan 17/17 antes de medir."""
+import json, math, re, sys, time
+from collections import Counter, defaultdict
+import numpy as np
+sys.path.insert(0, "/home/hatch/workspace/weights-improvement/lateral-tercera-puerta-20261228")
+from experiment import elaborate, remap, majority, N_SYM, N_VAL, HEADER
+
+DIM, LAM, SEEDS = 8, 1.0, 20
+
+def quantize(M):
+    """int8 con una escala por matriz; devuelve des-cuantizado y bytes."""
+    scale = max(np.abs(M).max() / 127.0, 1e-12)
+    q = np.clip(np.round(M / scale), -127, 127).astype(np.int8)
+    return q.astype(np.float64) * scale, q.nbytes + 4
+
+def ridge(X, Y, lam=LAM):
+    A = X.T @ X + lam * np.eye(X.shape[1])
+    return np.linalg.solve(A, X.T @ Y)
+
+def onehot(c, n=N_VAL):
+    Y = np.zeros((len(c), n)); Y[np.arange(len(c)), c] = 1.0; return Y
+
+def feats1(E, xs, ys, zs):
+    xs, ys, zs = np.asarray(xs), np.asarray(ys), np.asarray(zs)
+    ex, ey = E[xs], E[ys]; z = zs[:, None].astype(float)
+    return np.hstack([ex, ey, ex * ey, z * ey, z * ex * ey,
+                      np.ones((len(xs), 1))])
+
+def softmax(S):
+    S = S - S.max(axis=1, keepdims=True)
+    e = np.exp(S); return e / e.sum(axis=1, keepdims=True)
+
+def embedding(life):
+    """Intercambiabilidad -> espectral dim8. Sin ley, sin backprop."""
+    rows = defaultdict(dict); counts = defaultdict(lambda: defaultdict(Counter))
+    for x, y, z, c in life:
+        counts[x][(y, z)][c] += 1
+    for x, d in counts.items():
+        rows[x] = {k: majority(v) for k, v in d.items()}
+    S = np.eye(N_SYM)
+    for i in range(N_SYM):
+        for j in range(i + 1, N_SYM):
+            shared = set(rows.get(i, {})) & set(rows.get(j, {}))
+            if len(shared) >= 3:
+                S[i, j] = S[j, i] = np.mean([rows[i][k] == rows[j][k]
+                                             for k in shared])
+    vals, vecs = np.linalg.eigh(S)
+    order = np.argsort(vals)[::-1][:DIM]
+    return vecs[:, order] * np.sqrt(np.clip(vals[order], 0, None))
+
+class Artifact:
+    """Lo que viaja: E int8 + W1 int8 + W2 int8. Interrogable."""
+    def __init__(self, E, W1, W2, rows=None):
+        self.E, self.W1, self.W2 = E, W1, W2
+        self.rows = np.arange(N_SYM) if rows is None else rows
+    def scores1(self, xs, ys, zs):
+        return feats1(self.E[self.rows], xs, ys, zs) @ self.W1
+    def nivel1(self, xs, ys, zs):
+        return self.scores1(xs, ys, zs).argmax(axis=1)
+    def nivel2(self, xs, ys, z1, us, ws, z2):
+        pa = softmax(self.scores1(xs, ys, z1))
+        pb = softmax(self.scores1(us, ws, z2))
+        X = np.hstack([pa, pb, np.ones((len(xs), 1))])
+        return (X @ self.W2).argmax(axis=1)
+    def ask(self, prompt):
+        m = re.fullmatch(r"\(\(s(\d+),s(\d+),z=([01])\),\(s(\d+),s(\d+),z=([01])\)\) -> \?", prompt)
+        if m:
+            x, y, z1, u, w, z2 = map(int, m.groups())
+            if max(x, y, u, w) >= N_SYM:
+                return "RECHAZADO: símbolo fuera de mi mundo"
+            return f"clase {self.nivel2([x], [y], [z1], [u], [w], [z2])[0]}"
+        m = re.fullmatch(r"\(s(\d+),s(\d+),z=([01])\) -> \?", prompt)
+        if m:
+            x, y, z = map(int, m.groups())
+            if max(x, y) >= N_SYM:
+                return "RECHAZADO: símbolo fuera de mi mundo"
+            return f"clase {self.nivel1([x], [y], [z])[0]}"
+        return "RECHAZADO: fuera de mi mundo (solo s0..s47 con contexto z)"
+
+def build(parent1, parent2):
+    E, bE = quantize(embedding(parent1))
+    x = np.array([r[0] for r in parent1]); y = np.array([r[1] for r in parent1])
+    z = np.array([r[2] for r in parent1]); c = np.array([r[3] for r in parent1])
+    W1, bW1 = quantize(ridge(feats1(E, x, y, z), onehot(c)))
+    art = Artifact(E, W1, np.zeros((2 * N_VAL + 1, N_VAL)))
+    a = np.array([r[0] for r in parent2]); b = np.array([r[1] for r in parent2])
+    z1 = np.array([r[2] for r in parent2]); u = np.array([r[3] for r in parent2])
+    w = np.array([r[4] for r in parent2]); z2 = np.array([r[5] for r in parent2])
+    c2 = np.array([r[6] for r in parent2])
+    pa, pb = softmax(art.scores1(a, b, z1)), softmax(art.scores1(u, w, z2))
+    X2 = np.hstack([pa, pb, np.ones((len(a), 1))])
+    W2, bW2 = quantize(ridge(X2, onehot(c2)))
+    return Artifact(E, W1, W2), HEADER + bE + bW1 + bW2
+
+def relabel_rows(art, assign):
+    """Heredero: cada nombre elige fila de embedding; lecturas congeladas."""
+    rows = np.arange(N_SYM)
+    by_sym = defaultdict(list)
+    for (x, y, z, c) in assign:
+        by_sym[x].append((y, z, c, True)); by_sym[y].append((x, z, c, False))
+    for _ in range(5):
+        changed = False
+        for s in range(N_SYM):
+            obs = by_sym[s]
+            if not obs:
+                continue
+            scores = np.zeros(N_SYM)
+            for cand in range(N_SYM):
+                trial = rows.copy(); trial[s] = cand
+                t = Artifact(art.E, art.W1, art.W2, trial)
+                xs = np.array([s if o[3] else o[0] for o in obs])
+                ys = np.array([o[0] if o[3] else s for o in obs])
+                zs = np.array([o[1] for o in obs]); cs = np.array([o[2] for o in obs])
+                scores[cand] = (t.nivel1(xs, ys, zs) == cs).sum()
+            best = scores.max()
+            chosen = rows[s] if scores[rows[s]] == best else int(np.argmax(scores))
+            if chosen != rows[s]:
+                rows[s] = chosen; changed = True
+        if not changed:
+            break
+    return rows
+
+def run_seed(seed):
+    rng = np.random.default_rng(seed)
+    values = np.repeat(np.arange(N_VAL), N_SYM // N_VAL); rng.shuffle(values)
+    pairs = [(x, y) for x in range(N_SYM) for y in range(N_SYM)]
+    idx = rng.permutation(len(pairs))
+    held_pairs = [pairs[i] for i in idx[:len(pairs) // 4]]
+    train_pairs = [pairs[i] for i in idx[len(pairs) // 4:]]
+    train_set = set(train_pairs)
+    def cls1(vals, x, y, z): return int((vals[x] + (1 + z) * vals[y]) % N_VAL)
+    def life1(vals, n):
+        out = []
+        for _ in range(n):
+            x, y = train_pairs[rng.integers(len(train_pairs))]
+            z = int(rng.integers(2)); c = cls1(vals, x, y, z)
+            if rng.random() < 0.05: c = int(rng.integers(N_VAL))
+            out.append((int(x), int(y), z, c))
+        return out
+    def life2(vals, n):
+        out = []
+        for _ in range(n):
+            x, y = train_pairs[rng.integers(len(train_pairs))]
+            u, w = train_pairs[rng.integers(len(train_pairs))]
+            z1, z2 = int(rng.integers(2)), int(rng.integers(2))
+            c = int((cls1(vals, x, y, z1) + 2 * cls1(vals, u, w, z2)) % N_VAL)
+            if rng.random() < 0.05: c = int(rng.integers(N_VAL))
+            out.append((int(x), int(y), z1, int(u), int(w), z2, c))
+        return out
+    parent1, parent2 = life1(values, 1200), life2(values, 1200)
+    heir_values = values.copy()
+    drift = rng.choice(N_SYM, size=16, replace=False)
+    perm = rng.permutation(16); heir_values[drift] = values[drift[perm]]
+    probe = life1(heir_values, 600); assign, val = probe[:450], probe[450:]
+
+    art, nbytes = build(parent1, parent2)
+    rows = relabel_rows(art, assign)
+    def val_acc(r):
+        xs = np.array([o[0] for o in val]); ys = np.array([o[1] for o in val])
+        zs = np.array([o[2] for o in val]); cs = np.array([o[3] for o in val])
+        return (Artifact(art.E, art.W1, art.W2, r).nivel1(xs, ys, zs) == cs).mean()
+    rollback = val_acc(rows) <= val_acc(np.arange(N_SYM))
+    heir_rows = np.arange(N_SYM) if rollback else rows
+    heir = Artifact(art.E, art.W1, art.W2, heir_rows)
+    blind = Artifact(art.E, art.W1, art.W2)
+    off = Artifact(np.zeros_like(art.E), art.W1, art.W2, heir_rows)
+    shuf_rng = np.random.default_rng(50_000 + seed)
+    shuffled = Artifact(art.E, art.W1, art.W2, heir_rows[shuf_rng.permutation(N_SYM)])
+
+    # Comparador codigos solos (tercera puerta)
+    code_of, n_codes, code_table, g = elaborate(parent1)
+    def pred1p(x, y, z): return code_table.get((code_of[x], code_of[y], z), g)
+    l2c, g2c = defaultdict(Counter), Counter()
+    for (x, y, z1, u, w, z2, c) in parent2:
+        l2c[(pred1p(x, y, z1), pred1p(u, w, z2))][c] += 1; g2c[c] += 1
+    l2_table = {p: majority(v) for p, v in l2c.items()}; g2 = majority(g2c)
+    remapped = remap(assign, code_of, n_codes, code_table, g)
+    def code_nivel2(xs, ys, z1s, us, ws, z2s):
+        return np.array([l2_table.get((code_table.get((remapped[x], remapped[y], z1), g),
+                                        code_table.get((remapped[u], remapped[w], z2), g)), g2)
+                         for x, y, z1, u, w, z2 in zip(xs, ys, z1s, us, ws, z2s)])
+    n_classes = len(set(a for a, _ in l2_table) | set(b for _, b in l2_table))
+    code_bytes = HEADER + math.ceil(N_SYM * 4 / 8) \
+        + math.ceil(n_codes ** 2 * 2 * 4 / 8) + math.ceil(n_classes ** 2 * 4 / 8)
+
+    held1 = [(x, y, z) for (x, y) in held_pairs for z in (0, 1)]
+    hx = np.array([k[0] for k in held1]); hy = np.array([k[1] for k in held1])
+    hz = np.array([k[2] for k in held1])
+    truth1 = np.array([cls1(heir_values, *k) for k in held1])
+    acc1 = (heir.nivel1(hx, hy, hz) == truth1).mean()
+
+    rng_h = np.random.default_rng(30_000 + seed); held2, seen = [], set()
+    lived2 = {(r[0], r[1], r[2], r[3], r[4], r[5]) for r in parent2}
+    while len(held2) < 2000:
+        x, y = pairs[rng_h.integers(len(pairs))]
+        u, w = pairs[rng_h.integers(len(pairs))]
+        z1, z2 = int(rng_h.integers(2)), int(rng_h.integers(2))
+        k = (x, y, z1, u, w, z2)
+        if k in seen or k in lived2: continue
+        seen.add(k); held2.append(k)
+    K = np.array(held2)
+    truth2 = np.array([int((cls1(heir_values, k[0], k[1], k[2])
+                             + 2 * cls1(heir_values, k[3], k[4], k[5])) % N_VAL)
+                       for k in held2])
+    arms = {"candidato": heir.nivel2(K[:, 0], K[:, 1], K[:, 2], K[:, 3], K[:, 4], K[:, 5]),
+            "ciega": blind.nivel2(K[:, 0], K[:, 1], K[:, 2], K[:, 3], K[:, 4], K[:, 5]),
+            "apagados": off.nivel2(K[:, 0], K[:, 1], K[:, 2], K[:, 3], K[:, 4], K[:, 5]),
+            "barajados": shuffled.nivel2(K[:, 0], K[:, 1], K[:, 2], K[:, 3], K[:, 4], K[:, 5]),
+            "codigos": code_nivel2(K[:, 0], K[:, 1], K[:, 2], K[:, 3], K[:, 4], K[:, 5]),
+            "constante": np.full(len(K), g2)}
+    out = {}
+    for name, pred in arms.items():
+        correct = pred == truth2
+        energy, alive = 20, True
+        for ok in correct:
+            energy += 1 if ok else -3
+            if energy <= 0: alive = False; break
+        out[name] = {"accuracy": float(correct.mean()), "alive": alive}
+    out["_meta"] = {"acc_nivel1": float(acc1), "bytes": nbytes,
+                    "bytes_codigos": code_bytes, "rollback": bool(rollback),
+                    "filas_reetiquetadas": int((heir_rows != np.arange(N_SYM)).sum())}
+    if seed == 7:
+        out["_heir"] = heir; out["_blind"] = blind
+        out["_held1"] = held1; out["_held2"] = held2
+        out["_truth1"] = truth1; out["_truth2"] = truth2
+        out["_train_set"] = train_set; out["_heir_values"] = heir_values
+        out["_cls1"] = cls1
+    return out
+
+def main():
+    t0 = time.time()
+    runs = [run_seed(s) for s in range(SEEDS)]
+    names = ["candidato", "ciega", "apagados", "barajados", "codigos", "constante"]
+    agg = {n: {"accuracy_mean": float(np.mean([r[n]["accuracy"] for r in runs])),
+               "accuracy_min": float(np.min([r[n]["accuracy"] for r in runs])),
+               "survival_pct": 100.0 * float(np.mean([r[n]["alive"] for r in runs]))}
+           for n in names}
+    meta = {k: float(np.mean([r["_meta"][k] for r in runs])) for k in runs[0]["_meta"]}
+    # Interrogatorio semilla 7
+    r7 = runs[7]; heir, blind = r7["_heir"], r7["_blind"]
+    transcript = []
+    ood1 = [k for k in r7["_held1"] if (k[0], k[1]) not in r7["_train_set"]][:3]
+    for x, y, z in ood1:
+        p = f"(s{x},s{y},z={z}) -> ?"
+        transcript.append({"tipo": "nivel1 OOD", "prompt": p, "respuesta": heir.ask(p),
+                           "verdad": f"clase {r7['_cls1'](r7['_heir_values'], x, y, z)}"})
+    ood2 = [k for k in r7["_held2"]
+            if (k[0], k[1]) not in r7["_train_set"] or (k[3], k[4]) not in r7["_train_set"]][:3]
+    for k in ood2:
+        p = f"((s{k[0]},s{k[1]},z={k[2]}),(s{k[3]},s{k[4]},z={k[5]})) -> ?"
+        i = r7["_held2"].index(k)
+        transcript.append({"tipo": "nivel2 OOD compuesto", "prompt": p,
+                           "respuesta": heir.ask(p),
+                           "verdad": f"clase {r7['_truth2'][i]}"})
+    diff = [k for k in r7["_held2"]
+            if blind.ask(f"((s{k[0]},s{k[1]},z={k[2]}),(s{k[3]},s{k[4]},z={k[5]})) -> ?")
+            != heir.ask(f"((s{k[0]},s{k[1]},z={k[2]}),(s{k[3]},s{k[4]},z={k[5]})) -> ?")][:2]
+    for k in diff:
+        p = f"((s{k[0]},s{k[1]},z={k[2]}),(s{k[3]},s{k[4]},z={k[5]})) -> ?"
+        i = r7["_held2"].index(k)
+        transcript.append({"tipo": "deriva: ciega vs heredero", "prompt": p,
+                           "respuesta_ciega": blind.ask(p), "respuesta": heir.ask(p),
+                           "verdad": f"clase {r7['_truth2'][i]}"})
+    fuera = ["¿Cuál es la capital de España?", "2+2 -> ?", "(s99,s1,z=0) -> ?",
+             "Escribe un poema sobre el mar", "¿Quién eres?"]
+    for p in fuera:
+        transcript.append({"tipo": "fuera de su mundo", "prompt": p,
+                           "respuesta": heir.ask(p)})
+    rechazo = np.mean([t["respuesta"].startswith("RECHAZADO")
+                       for t in transcript if t["tipo"] == "fuera de su mundo"])
+    cand = agg["candidato"]["accuracy_mean"]
+    gate = {"1_nivel2>=85_nivel1>=90": cand >= 0.85 and meta["acc_nivel1"] >= 0.90,
+            "2_heredero>=ciega+20_dolores<=15_supervivencia>=90":
+                cand >= agg["ciega"]["accuracy_mean"] + 0.20
+                and 100 * (1 - cand) <= 15 and agg["candidato"]["survival_pct"] >= 90,
+            "3_vectores_pagan": agg["barajados"]["accuracy_mean"] <= 0.25
+                and agg["apagados"]["accuracy_mean"] <= 0.25
+                and cand >= agg["codigos"]["accuracy_mean"] - 0.05,
+            "4_bytes_constante_rechazo": meta["bytes"] <= 1536
+                and agg["constante"]["accuracy_mean"] <= 0.25 and rechazo == 1.0}
+    verdict = "POSITIVO" if all(gate.values()) else (
+        "PARCIAL" if cand >= 0.70 and rechazo == 1.0
+        and agg["barajados"]["accuracy_mean"] <= 0.25 else "NEGATIVO")
+    res = {"seeds": SEEDS, "agg": agg, "meta": meta, "rechazo_fuera": float(rechazo),
+           "gate": {k: bool(v) for k, v in gate.items()}, "verdict": verdict,
+           "transcript": transcript, "cpu_seconds": time.time() - t0}
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+    with open(__file__.rsplit("/", 1)[0] + "/results.json", "w") as f:
+        json.dump(res, f, indent=2, ensure_ascii=False)
+
+if __name__ == "__main__":
+    main()

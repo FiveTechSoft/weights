@@ -1,0 +1,128 @@
+{
+  "seeds": 20,
+  "agg": {
+    "candidato": {
+      "accuracy_mean": 0.1187,
+      "accuracy_min": 0.072,
+      "survival_pct": 0.0
+    },
+    "ciega": {
+      "accuracy_mean": 0.09777499999999999,
+      "accuracy_min": 0.0745,
+      "survival_pct": 0.0
+    },
+    "apagados": {
+      "accuracy_mean": 0.08245,
+      "accuracy_min": 0.0715,
+      "survival_pct": 0.0
+    },
+    "barajados": {
+      "accuracy_mean": 0.08395,
+      "accuracy_min": 0.072,
+      "survival_pct": 0.0
+    },
+    "codigos": {
+      "accuracy_mean": 0.929575,
+      "accuracy_min": 0.88,
+      "survival_pct": 100.0
+    },
+    "constante": {
+      "accuracy_mean": 0.08245,
+      "accuracy_min": 0.0715,
+      "survival_pct": 0.0
+    }
+  },
+  "meta": {
+    "acc_nivel1": 0.5706163194444444,
+    "bytes": 820.0,
+    "bytes_codigos": 279.3,
+    "rollback": 0.0,
+    "filas_reetiquetadas": 17.85
+  },
+  "rechazo_fuera": 1.0,
+  "gate": {
+    "1_nivel2>=85_nivel1>=90": false,
+    "2_heredero>=ciega+20_dolores<=15_supervivencia>=90": false,
+    "3_vectores_pagan": false,
+    "4_bytes_constante_rechazo": true
+  },
+  "verdict": "NEGATIVO",
+  "transcript": [
+    {
+      "tipo": "nivel1 OOD",
+      "prompt": "(s28,s16,z=0) -> ?",
+      "respuesta": "clase 11",
+      "verdad": "clase 11"
+    },
+    {
+      "tipo": "nivel1 OOD",
+      "prompt": "(s28,s16,z=1) -> ?",
+      "respuesta": "clase 4",
+      "verdad": "clase 6"
+    },
+    {
+      "tipo": "nivel1 OOD",
+      "prompt": "(s24,s32,z=0) -> ?",
+      "respuesta": "clase 2",
+      "verdad": "clase 2"
+    },
+    {
+      "tipo": "nivel2 OOD compuesto",
+      "prompt": "((s44,s17,z=0),(s30,s32,z=0)) -> ?",
+      "respuesta": "clase 4",
+      "verdad": "clase 0"
+    },
+    {
+      "tipo": "nivel2 OOD compuesto",
+      "prompt": "((s45,s10,z=0),(s20,s31,z=0)) -> ?",
+      "respuesta": "clase 7",
+      "verdad": "clase 9"
+    },
+    {
+      "tipo": "nivel2 OOD compuesto",
+      "prompt": "((s15,s12,z=0),(s17,s4,z=1)) -> ?",
+      "respuesta": "clase 7",
+      "verdad": "clase 3"
+    },
+    {
+      "tipo": "deriva: ciega vs heredero",
+      "prompt": "((s44,s17,z=0),(s30,s32,z=0)) -> ?",
+      "respuesta_ciega": "clase 7",
+      "respuesta": "clase 4",
+      "verdad": "clase 0"
+    },
+    {
+      "tipo": "deriva: ciega vs heredero",
+      "prompt": "((s45,s10,z=0),(s20,s31,z=0)) -> ?",
+      "respuesta_ciega": "clase 0",
+      "respuesta": "clase 7",
+      "verdad": "clase 9"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "¿Cuál es la capital de España?",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s47 con contexto z)"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "2+2 -> ?",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s47 con contexto z)"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "(s99,s1,z=0) -> ?",
+      "respuesta": "RECHAZADO: símbolo fuera de mi mundo"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "Escribe un poema sobre el mar",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s47 con contexto z)"
+    },
+    {
+      "tipo": "fuera de su mundo",
+      "prompt": "¿Quién eres?",
+      "respuesta": "RECHAZADO: fuera de mi mundo (solo s0..s47 con contexto z)"
+    }
+  ],
+  "cpu_seconds": 15.95162844657898
+}
