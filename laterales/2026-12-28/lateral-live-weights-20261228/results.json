@@ -1,0 +1,38 @@
+{
+  "resultados": {
+    "sin_cambio": {
+      "proto": 1.0,
+      "ingenuo": 0.9995388888888889,
+      "nunca": 1.0,
+      "accept": 0.0,
+      "rollback_ok": 1.0
+    },
+    "coeficiente": {
+      "proto": 0.9972472222222222,
+      "ingenuo": 0.9985277777777777,
+      "nunca": 0.0832444444444463,
+      "accept": 0.997,
+      "rollback_ok": 1.0
+    },
+    "forma": {
+      "proto": 0.27748888888888845,
+      "ingenuo": 0.26688888888888856,
+      "nunca": 0.27748888888888845,
+      "accept": 0.0,
+      "rollback_ok": 1.0
+    },
+    "mezcla": {
+      "proto": 0.8186840277777776,
+      "ingenuo": 0.816123611111111,
+      "nunca": 0.5901833333333337
+    }
+  },
+  "determinismo": true,
+  "bytes": 544,
+  "etiquetas": {
+    "sonda": 6,
+    "validacion": 48
+  },
+  "rechazo_fuera_mundo": "5/5 por construccion de clases 0..11",
+  "vecino_dano": 0
+}

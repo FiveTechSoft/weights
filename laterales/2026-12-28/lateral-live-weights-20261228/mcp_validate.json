@@ -1,0 +1,66 @@
+{
+  "initialize": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": {
+        "experimental": {},
+        "prompts": {
+          "listChanged": false
+        },
+        "resources": {
+          "subscribe": false,
+          "listChanged": false
+        },
+        "tools": {
+          "listChanged": false
+        }
+      },
+      "serverInfo": {
+        "name": "wsplang",
+        "version": "1.30.0"
+      }
+    }
+  },
+  "validate_plan": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"ok\": true,\n  \"valid\": true,\n  \"kind\": \"lateral\",\n  \"present\": [\n    \"puerta\",\n    \"controles\",\n    \"control_revuelto\",\n    \"bytes\",\n    \"riesgos\",\n    \"parada\",\n    \"veredicto\",\n    \"mcp\",\n    \"sin_push\",\n    \"nada_encolado\",\n    \"sin_tocar_cadena\",\n    \"umbral_numerico\",\n    \"brazos\",\n    \"retenido_ood\",\n    \"constante\",\n    \"checkpoint\",\n    \"metrica_secundaria\"\n  ],\n  \"missing\": [],\n  \"chars\": 3991\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "server_info": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"ok\": true,\n  \"server\": \"wsplang\",\n  \"root\": \"/home/hatch/workspace/weights-improvement/weights\",\n  \"python\": \"/home/hatch/workspace/weights-improvement/venv/bin/python\",\n  \"default_gguf\": \"/home/hatch/workspace/weights-improvement/weights/hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf\",\n  \"default_gguf_exists\": false,\n  \"programs_total\": 91,\n  \"manifests_total\": 26,\n  \"rig_runs_total\": 65,\n  \"dirs\": {\n    \"programs\": true,\n    \"retos/wsplang\": true,\n    \"challenges\": true,\n    \"challenges/wsplang\": true,\n    \"rig_runs\": true,\n    \"journal\": true\n  }\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "round_status": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"ok\": true,\n  \"spec_notes_total\": 150,\n  \"last_spec_note\": {\n    \"section\": \"9.151\",\n    \"title\": \"Atenuacion graduada por repeticion\"\n  },\n  \"next_spec_section\": \"9.152\",\n  \"round_tests_total\": 150,\n  \"last_round_test\": {\n    \"round\": 187,\n    \"file\": \"tests/test_wsplang_round187_nano_heir_graded_hurt_bonus_bit.py\"\n  },\n  \"last_note_round\": 187,\n  \"next_round\": 188,\n  \"consistent\": true\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "stderr_tail": "[12/28/26 20:56:54] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n"
+}
