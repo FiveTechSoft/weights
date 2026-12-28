@@ -1,0 +1,140 @@
+{
+  "tokens_total": 38493,
+  "splits": {
+    "padre": 23095,
+    "sonda": 3850,
+    "validacion": 3849,
+    "retenido": 7699
+  },
+  "mixture_weights_vec_copia_sim_uni": [
+    0.2,
+    0.3,
+    0.5,
+    0.0
+  ],
+  "vector_scale": 2.0,
+  "parent_internal_val_bpb": 1.2683357463018456,
+  "bytes_travelling": 9306,
+  "vocab_bytes_separate": 2499,
+  "map_bytes_local": 192,
+  "per_seed": [
+    {
+      "seed": 0,
+      "arms_bpb": {
+        "candidato": 1.4164427977767549,
+        "ciego": 1.4743587817548869,
+        "barajado": 1.5300001333889492,
+        "oraculo": 1.3735709681572674,
+        "constante": 1.5054896704570533,
+        "todo": 1.2537660899019947,
+        "sin_vectores": 1.433441688836342,
+        "sin_copia": 1.4594942652378085,
+        "sin_simbolos": 1.4548464579637603
+      },
+      "matching_exact": 0.2916666666666667,
+      "matching_exact_initial": 0.21875,
+      "rollback": false,
+      "cand_val_bpb": 1.3211566124261676,
+      "blind_val_bpb": 1.4124293825155798
+    },
+    {
+      "seed": 1,
+      "arms_bpb": {
+        "candidato": 1.4058590174468553,
+        "ciego": 1.4535159213449256,
+        "barajado": 1.5090530890116147,
+        "oraculo": 1.3735709681572674,
+        "constante": 1.4983734022647028,
+        "todo": 1.2475482789827752,
+        "sin_vectores": 1.4190505271788396,
+        "sin_copia": 1.4570079249186827,
+        "sin_simbolos": 1.4474591297187094
+      },
+      "matching_exact": 0.21875,
+      "matching_exact_initial": 0.19791666666666666,
+      "rollback": false,
+      "cand_val_bpb": 1.3168023986754154,
+      "blind_val_bpb": 1.390299599532009
+    },
+    {
+      "seed": 2,
+      "arms_bpb": {
+        "candidato": 1.4109159844584132,
+        "ciego": 1.4465509782742472,
+        "barajado": 1.4851813820456505,
+        "oraculo": 1.3735709681572674,
+        "constante": 1.4861744310186051,
+        "todo": 1.2590529955061462,
+        "sin_vectores": 1.426032355549235,
+        "sin_copia": 1.4549292747346847,
+        "sin_simbolos": 1.4524480809974867
+      },
+      "matching_exact": 0.23958333333333334,
+      "matching_exact_initial": 0.23958333333333334,
+      "rollback": false,
+      "cand_val_bpb": 1.3192206671162667,
+      "blind_val_bpb": 1.387250186821285
+    },
+    {
+      "seed": 3,
+      "arms_bpb": {
+        "candidato": 1.4150445527801168,
+        "ciego": 1.4683515763051196,
+        "barajado": 1.5224997538754346,
+        "oraculo": 1.3735709681572674,
+        "constante": 1.508560182969498,
+        "todo": 1.2615221567168797,
+        "sin_vectores": 1.4318491214284996,
+        "sin_copia": 1.4676633082291064,
+        "sin_simbolos": 1.4537890287165127
+      },
+      "matching_exact": 0.25,
+      "matching_exact_initial": 0.2604166666666667,
+      "rollback": false,
+      "cand_val_bpb": 1.3307018235499233,
+      "blind_val_bpb": 1.4059959072084063
+    },
+    {
+      "seed": 4,
+      "arms_bpb": {
+        "candidato": 1.4200642442209315,
+        "ciego": 1.450887029693089,
+        "barajado": 1.553209106848881,
+        "oraculo": 1.3735709681572674,
+        "constante": 1.4983351375642118,
+        "todo": 1.2535703600774721,
+        "sin_vectores": 1.4326952418540497,
+        "sin_copia": 1.4695810254100172,
+        "sin_simbolos": 1.4628141084187112
+      },
+      "matching_exact": 0.22916666666666666,
+      "matching_exact_initial": 0.19791666666666666,
+      "rollback": false,
+      "cand_val_bpb": 1.3343054926247895,
+      "blind_val_bpb": 1.3869555974000805
+    }
+  ],
+  "means_bpb": {
+    "candidato": 1.4136653193366144,
+    "ciego": 1.4587328574744536,
+    "barajado": 1.5199886930341058,
+    "oraculo": 1.3735709681572674,
+    "constante": 1.4993865648548141,
+    "todo": 1.2550919762370536,
+    "sin_vectores": 1.4286137869693931,
+    "sin_copia": 1.4617351597060597,
+    "sin_simbolos": 1.454271361163036
+  },
+  "matching_exact_mean": 0.24583333333333335,
+  "reject_oov": 1.0,
+  "in_world_ok": true,
+  "deterministic_seed0": true,
+  "clauses": {
+    "1_candidato_supera_ciego_barajado_todo": false,
+    "2_recupera_oraculo": true,
+    "3_bytes_y_ablaciones_pagan": true,
+    "4_rechazo_y_constante": false
+  },
+  "verdict": "NEGATIVO",
+  "cpu_seconds": 3.01
+}
