@@ -1,0 +1,373 @@
+{
+  "tokens_total": 38493,
+  "splits": {
+    "padre": 23095,
+    "sonda": 5774,
+    "validacion": 1925,
+    "retenido": 7699
+  },
+  "mixture_weights_vec_copia_sim_uni": [
+    0.2,
+    0.3,
+    0.5,
+    0.0
+  ],
+  "vector_scale": 2.0,
+  "parent_internal_val_bpb": 1.2683357463018456,
+  "bytes_travelling": 9306,
+  "vocab_bytes_separate": 2499,
+  "map_bytes_local": 192,
+  "stale_eps": 0.02,
+  "per_seed": [
+    {
+      "seed": 0,
+      "arms_bpb": {
+        "sin_refresco": 1.4046546167566012,
+        "ciego": 1.4743587817548869,
+        "oraculo": 1.3735709681572674,
+        "candidato": 1.1947683688300494,
+        "barajado": 1.2007431368685413,
+        "constante": 1.5054896704570533,
+        "todo": 1.2012404532483956,
+        "sin_vectores": 1.2233815055063084,
+        "sin_copia": 1.383019741119213,
+        "sin_simbolos": 1.2217591546645705
+      },
+      "matching_exact": 0.2916666666666667,
+      "matching_exact_initial": 0.25,
+      "rollback": false,
+      "stale_rungs": [
+        "vectores",
+        "copia",
+        "simbolos",
+        "unigrama"
+      ],
+      "stale_rungs_shuffled": [
+        "vectores",
+        "copia",
+        "simbolos",
+        "unigrama"
+      ],
+      "candidate_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "candidate_scale": 2.0,
+      "shuffled_mixture": [
+        0.3,
+        0.6,
+        0.1,
+        -0.0
+      ],
+      "todo_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "cand_val_bpb": 0.9126420651912052,
+      "sin_refresco_val_bpb": 1.3361747848909264,
+      "diagnostic": {
+        "component_val_inherited": {
+          "vectores": 1.416515863505812,
+          "copia": 1.5171318132911598,
+          "simbolos": 1.4119084021036101,
+          "unigrama": 1.4518735717763438
+        },
+        "component_val_refreshed": {
+          "vectores": 1.3889730368570272,
+          "copia": 1.0820840613055296,
+          "simbolos": 1.2219100807590269,
+          "unigrama": 1.3144267074449887
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "arms_bpb": {
+        "sin_refresco": 1.4101476013615966,
+        "ciego": 1.4535159213449256,
+        "oraculo": 1.3735709681572674,
+        "candidato": 1.1933758031713668,
+        "barajado": 1.197485326539698,
+        "constante": 1.4983734022647028,
+        "todo": 1.2017428781380486,
+        "sin_vectores": 1.2234883506871657,
+        "sin_copia": 1.3789251505126532,
+        "sin_simbolos": 1.2217591546645705
+      },
+      "matching_exact": 0.21875,
+      "matching_exact_initial": 0.19791666666666666,
+      "rollback": false,
+      "stale_rungs": [
+        "vectores",
+        "copia",
+        "simbolos",
+        "unigrama"
+      ],
+      "stale_rungs_shuffled": [
+        "vectores",
+        "copia",
+        "simbolos",
+        "unigrama"
+      ],
+      "candidate_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "candidate_scale": 2.0,
+      "shuffled_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "todo_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "cand_val_bpb": 0.9099199346714499,
+      "sin_refresco_val_bpb": 1.3416280847390365,
+      "diagnostic": {
+        "component_val_inherited": {
+          "vectores": 1.432724941700187,
+          "copia": 1.5051352373153535,
+          "simbolos": 1.429629628851328,
+          "unigrama": 1.46070827486582
+        },
+        "component_val_refreshed": {
+          "vectores": 1.3994403035041993,
+          "copia": 1.078735786371978,
+          "simbolos": 1.2133647018094678,
+          "unigrama": 1.3144267074449887
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "arms_bpb": {
+        "sin_refresco": 1.3996945026254322,
+        "ciego": 1.4465509782742472,
+        "oraculo": 1.3735709681572674,
+        "candidato": 1.194498702259399,
+        "barajado": 1.1974587640655716,
+        "constante": 1.4861744310186051,
+        "todo": 1.1975365980671422,
+        "sin_vectores": 1.2244834646311857,
+        "sin_copia": 1.3864908883528495,
+        "sin_simbolos": 1.2217591546645705
+      },
+      "matching_exact": 0.23958333333333334,
+      "matching_exact_initial": 0.19791666666666666,
+      "rollback": false,
+      "stale_rungs": [
+        "vectores",
+        "copia",
+        "simbolos",
+        "unigrama"
+      ],
+      "stale_rungs_shuffled": [
+        "vectores",
+        "copia",
+        "simbolos",
+        "unigrama"
+      ],
+      "candidate_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "candidate_scale": 2.0,
+      "shuffled_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "todo_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "cand_val_bpb": 0.9097529003339511,
+      "sin_refresco_val_bpb": 1.3307591916767878,
+      "diagnostic": {
+        "component_val_inherited": {
+          "vectores": 1.4345159017752087,
+          "copia": 1.4956439389674203,
+          "simbolos": 1.4139825214120778,
+          "unigrama": 1.45297903787867
+        },
+        "component_val_refreshed": {
+          "vectores": 1.393057266691789,
+          "copia": 1.0816206991201514,
+          "simbolos": 1.2246245599749643,
+          "unigrama": 1.3144267074449887
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "arms_bpb": {
+        "sin_refresco": 1.4099874988018557,
+        "ciego": 1.4683515763051196,
+        "oraculo": 1.3735709681572674,
+        "candidato": 1.1930601226300774,
+        "barajado": 1.1983870461499604,
+        "constante": 1.508560182969498,
+        "todo": 1.2004457371507826,
+        "sin_vectores": 1.2206172510426108,
+        "sin_copia": 1.377473482393131,
+        "sin_simbolos": 1.2217591546645705
+      },
+      "matching_exact": 0.2604166666666667,
+      "matching_exact_initial": 0.25,
+      "rollback": false,
+      "stale_rungs": [
+        "vectores",
+        "copia",
+        "simbolos",
+        "unigrama"
+      ],
+      "stale_rungs_shuffled": [
+        "vectores",
+        "copia",
+        "simbolos",
+        "unigrama"
+      ],
+      "candidate_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "candidate_scale": 2.0,
+      "shuffled_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "todo_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "cand_val_bpb": 0.9088527827496055,
+      "sin_refresco_val_bpb": 1.350334896068965,
+      "diagnostic": {
+        "component_val_inherited": {
+          "vectores": 1.4507730992891015,
+          "copia": 1.5137588681537661,
+          "simbolos": 1.4363054913913074,
+          "unigrama": 1.4732905673274195
+        },
+        "component_val_refreshed": {
+          "vectores": 1.4127915486667515,
+          "copia": 1.0889498518931868,
+          "simbolos": 1.1965305723887814,
+          "unigrama": 1.3144267074449887
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "arms_bpb": {
+        "sin_refresco": 1.415192995692732,
+        "ciego": 1.450887029693089,
+        "oraculo": 1.3735709681572674,
+        "candidato": 1.19710570445439,
+        "barajado": 1.2018980886646304,
+        "constante": 1.4983351375642118,
+        "todo": 1.1981350817687497,
+        "sin_vectores": 1.2262817782616895,
+        "sin_copia": 1.3875715165527556,
+        "sin_simbolos": 1.2217591546645705
+      },
+      "matching_exact": 0.25,
+      "matching_exact_initial": 0.1875,
+      "rollback": false,
+      "stale_rungs": [
+        "vectores",
+        "copia",
+        "simbolos",
+        "unigrama"
+      ],
+      "stale_rungs_shuffled": [
+        "vectores",
+        "copia",
+        "simbolos",
+        "unigrama"
+      ],
+      "candidate_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "candidate_scale": 2.0,
+      "shuffled_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "todo_mixture": [
+        0.2,
+        0.6,
+        0.2,
+        0.0
+      ],
+      "cand_val_bpb": 0.9117451656373041,
+      "sin_refresco_val_bpb": 1.3528436253515592,
+      "diagnostic": {
+        "component_val_inherited": {
+          "vectores": 1.4532308147664068,
+          "copia": 1.5172691308837554,
+          "simbolos": 1.4322851355910327,
+          "unigrama": 1.4689055241391695
+        },
+        "component_val_refreshed": {
+          "vectores": 1.4095349252461773,
+          "copia": 1.0851840882497144,
+          "simbolos": 1.213541050655224,
+          "unigrama": 1.3144267074449887
+        }
+      }
+    }
+  ],
+  "means_bpb": {
+    "sin_refresco": 1.4079354430476436,
+    "ciego": 1.4587328574744536,
+    "oraculo": 1.3735709681572674,
+    "candidato": 1.1945617402690565,
+    "barajado": 1.1991944724576804,
+    "constante": 1.4993865648548141,
+    "todo": 1.1998201496746237,
+    "sin_vectores": 1.2236504700257922,
+    "sin_copia": 1.3826961557861206,
+    "sin_simbolos": 1.2217591546645705
+  },
+  "matching_exact_mean": 0.2520833333333333,
+  "stale_rungs_mean": 4.0,
+  "reject_oov": 1.0,
+  "in_world_ok": true,
+  "deterministic_seed0": true,
+  "clauses": {
+    "1_gana_todo_ciego_oraculo": false,
+    "2_refresco_paga_y_mapa_importa": false,
+    "3_bytes_y_solo_rancio": false,
+    "4_rechazo_y_constante": true
+  },
+  "verdict": "NEGATIVO",
+  "cpu_seconds": 6.79
+}
