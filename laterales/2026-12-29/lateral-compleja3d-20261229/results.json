@@ -1,0 +1,99 @@
+{
+  "nodos": 369,
+  "capas": 4,
+  "direcciones_por_capa": 92,
+  "relaciones": {
+    "antipoda": 368,
+    "arista": 2160,
+    "dentro": 51152,
+    "doble_radio": 184,
+    "espejo": 320,
+    "giro72": 368,
+    "misma_capa": 33488,
+    "misma_direccion": 1104,
+    "raiz2_radio": 276,
+    "salto2": 4080
+  },
+  "alcance_frases_deducibles": 93500,
+  "combinaciones_por_byte": 4675.0,
+  "vividas": 1535,
+  "selladas": 89782,
+  "solapes": 0,
+  "brazos": {
+    "receta": {
+      "generacion": 100.0,
+      "juicio": 100.0,
+      "ood": 100.0,
+      "bytes": 20,
+      "I": 3502.0
+    },
+    "aprendiz": {
+      "generacion": 99.31,
+      "juicio": 99.69,
+      "ood": 99.5,
+      "bytes": 3070,
+      "I": 22.7
+    },
+    "revuelto": {
+      "generacion": 10.17,
+      "juicio": 49.76,
+      "ood": 29.96,
+      "bytes": 20,
+      "I": 0.0
+    },
+    "tabla": {
+      "generacion": 0.0,
+      "juicio": 50.0,
+      "ood": 25.0,
+      "bytes": 24560,
+      "I": -0.2
+    },
+    "constante": {
+      "generacion": 0.0,
+      "juicio": 50.0,
+      "ood": 25.0,
+      "bytes": 1,
+      "I": -4960.0
+    }
+  },
+  "rechazo": {
+    "receta": 100,
+    "aprendiz": 100
+  },
+  "musica": {
+    "notas_melodia": 65,
+    "notas_totales_reparseadas": 326,
+    "midi_bytes": 3025,
+    "duracion_s": 40.8,
+    "en_escala": true,
+    "mp3_bytes": 817677
+  },
+  "ejemplos_sellados": [
+    "«relampago roja» esta dentro de «serpiente azul».",
+    "«ceniza azul» y «llama azul» comparten capa.",
+    "«ocaso azul» esta al doble de radio que «fuego verde», misma direccion.",
+    "«puente roja» da doble salto geodesico a «lago azul».",
+    "«trigo verde» es antipoda de «humo azul».",
+    "«arco verde» se refleja en el ecuador hacia «oveja verde».",
+    "«mariposa roja» gira 72 grados hasta «serpiente roja»."
+  ],
+  "recorrido_palabras": [
+    "sendero roja",
+    "balcon azul",
+    "faro roja",
+    "mesa roja",
+    "tortuga azul",
+    "sendero roja",
+    "balcon azul",
+    "faro roja"
+  ],
+  "cpu_seconds": 4.22,
+  "puerta": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "veredicto": "POSITIVO 5/5"
+}

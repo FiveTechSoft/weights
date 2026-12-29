@@ -1,0 +1,81 @@
+{
+  "fluido": {
+    "receta": 100.0,
+    "aprendiz": 100.0,
+    "revuelto": 16.08,
+    "tabla": 31.9,
+    "constante": 31.9,
+    "I_receta": 10490.0,
+    "I_aprendiz": 10490.0,
+    "bytes": 8,
+    "experiencia_media": 80.0,
+    "solapes": 0,
+    "rechazo": 100.0,
+    "candidatos": [
+      [
+        "rotar"
+      ],
+      [
+        "rotar"
+      ],
+      [
+        "rotar"
+      ],
+      [
+        "rotar"
+      ],
+      [
+        "rotar"
+      ],
+      [
+        "rotar"
+      ],
+      [
+        "rotar"
+      ],
+      [
+        "rotar"
+      ],
+      [
+        "rotar"
+      ],
+      [
+        "rotar"
+      ]
+    ],
+    "alcance_log10_estados": 308.3
+  },
+  "mundo3d": {
+    "receta": 100.0,
+    "aprendiz": 87.55,
+    "revuelto": 54.65,
+    "tabla": 54.9,
+    "constante": 54.9,
+    "I_receta": 3779.2,
+    "I_aprendiz": 2741.7,
+    "bytes": 12,
+    "experiencia_media": 230.0,
+    "solapes": 0,
+    "rechazo": 100.0,
+    "candidatos_restantes_media": 2.2,
+    "pares_deducibles_medio": 156251,
+    "combinaciones_por_byte": 13020.9
+  },
+  "videojuego": {
+    "receta": 100.0,
+    "aprendiz": 100.0,
+    "revuelto": 49.9,
+    "tabla": 17.7,
+    "constante": 17.7,
+    "I_receta": 4175.0,
+    "I_aprendiz": 4175.0,
+    "bytes": 12,
+    "experiencia_media": 600.0,
+    "solapes": 0,
+    "rechazo": 100.0,
+    "candidatos_restantes_media": 1.0,
+    "combinaciones_por_byte": 12000
+  },
+  "veredicto": "PARCIAL",
+  "cpu_seconds": 20.18
+}

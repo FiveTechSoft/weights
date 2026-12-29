@@ -1,0 +1,110 @@
+{
+  "aprendiz_corregido_pct": 98.66666666666667,
+  "revuelto_pct_principal": 28.5,
+  "bytes": 166,
+  "I_aprendiz_corregido": 422.69076305220887,
+  "alcance_por_byte": 62.024096385542165,
+  "completaciones_consistentes_media": 10.2,
+  "objetivo_mejor_media": 0.4,
+  "puerta": {
+    "1_rubik": true,
+    "2_sudoku": true,
+    "3_laberinto": true,
+    "4_controles": true,
+    "5_tabla": true
+  },
+  "veredicto": "POSITIVO",
+  "cpu_seconds": 122.20277333259583,
+  "por_semilla": [
+    {
+      "aprendiz_corregido_pct": 100.0,
+      "completaciones_consistentes": 12,
+      "completaciones_usadas": 12,
+      "objetivo_mejor": 0,
+      "propuestas": 6000,
+      "bytes": 166,
+      "error_medio": 0
+    },
+    {
+      "aprendiz_corregido_pct": 99.33333333333333,
+      "completaciones_consistentes": 8,
+      "completaciones_usadas": 8,
+      "objetivo_mejor": 0,
+      "propuestas": 6000,
+      "bytes": 166,
+      "error_medio": 0.013333333333333334
+    },
+    {
+      "aprendiz_corregido_pct": 100.0,
+      "completaciones_consistentes": 6,
+      "completaciones_usadas": 6,
+      "objetivo_mejor": 0,
+      "propuestas": 6000,
+      "bytes": 166,
+      "error_medio": 0
+    },
+    {
+      "aprendiz_corregido_pct": 97.33333333333334,
+      "completaciones_consistentes": 20,
+      "completaciones_usadas": 20,
+      "objetivo_mejor": 0,
+      "propuestas": 3763,
+      "bytes": 166,
+      "error_medio": 0.05333333333333334
+    },
+    {
+      "aprendiz_corregido_pct": 96.33333333333334,
+      "completaciones_consistentes": 16,
+      "completaciones_usadas": 16,
+      "objetivo_mejor": 0,
+      "propuestas": 6000,
+      "bytes": 166,
+      "error_medio": 0.07333333333333333
+    },
+    {
+      "aprendiz_corregido_pct": 99.0,
+      "completaciones_consistentes": 8,
+      "completaciones_usadas": 8,
+      "objetivo_mejor": 0,
+      "propuestas": 6000,
+      "bytes": 166,
+      "error_medio": 0.02
+    },
+    {
+      "aprendiz_corregido_pct": 100.0,
+      "completaciones_consistentes": 17,
+      "completaciones_usadas": 17,
+      "objetivo_mejor": 0,
+      "propuestas": 6000,
+      "bytes": 166,
+      "error_medio": 0
+    },
+    {
+      "aprendiz_corregido_pct": 97.33333333333334,
+      "completaciones_consistentes": 0,
+      "completaciones_usadas": 1,
+      "objetivo_mejor": 4,
+      "propuestas": 6000,
+      "bytes": 166,
+      "error_medio": 0.06666666666666667
+    },
+    {
+      "aprendiz_corregido_pct": 100.0,
+      "completaciones_consistentes": 7,
+      "completaciones_usadas": 7,
+      "objetivo_mejor": 0,
+      "propuestas": 6000,
+      "bytes": 166,
+      "error_medio": 0
+    },
+    {
+      "aprendiz_corregido_pct": 97.33333333333334,
+      "completaciones_consistentes": 8,
+      "completaciones_usadas": 8,
+      "objetivo_mejor": 0,
+      "propuestas": 6000,
+      "bytes": 166,
+      "error_medio": 0.05333333333333334
+    }
+  ]
+}
