@@ -1,0 +1,63 @@
+{
+ "model_local": "Qwen2.5-0.5B (no hay Qwen4 en esta maquina)",
+ "vocab_words": 198,
+ "dim": 8,
+ "words_multi_token": 11,
+ "artefact_bytes": 1632,
+ "real": {
+  "acc": 0.6666666666666666,
+  "correct": 32,
+  "total": 48,
+  "per_relation": {
+   "capital-de": {
+    "acc": 0.375,
+    "n": 8,
+    "candidates": 8
+   },
+   "plural": {
+    "acc": 1.0,
+    "n": 8,
+    "candidates": 8
+   },
+   "pasado": {
+    "acc": 0.875,
+    "n": 8,
+    "candidates": 8
+   },
+   "comparativo": {
+    "acc": 0.875,
+    "n": 8,
+    "candidates": 8
+   },
+   "antonimo": {
+    "acc": 0.75,
+    "n": 8,
+    "candidates": 8
+   },
+   "moneda-de": {
+    "acc": 0.125,
+    "n": 8,
+    "candidates": 7
+   }
+  },
+  "constant_acc": 0.125
+ },
+ "revuelto_acc": 0.3541666666666667,
+ "constant_acc": 0.125,
+ "random_weights_acc": 0.125,
+ "piece_off_exact": true,
+ "I_artefact": 0.19148284313725486,
+ "scope_combinations": 1188,
+ "scope_per_byte": 0.7279411764705882,
+ "model_bytes": 988097824,
+ "I_model_if_it_travelled": 3.162642325584151e-07,
+ "cpu_seconds": 9.92,
+ "gate": {
+  "1_sellado>=50": true,
+  "2_controles<=25": false,
+  "3_real-aleatorio>=30pp": true,
+  "4_bytes<=4096": true,
+  "5_pieza_apagada": true
+ },
+ "verdict": "NEGATIVO"
+}

@@ -1,0 +1,58 @@
+{
+  "D1_aritmetica": {
+    "model": 100.0,
+    "artefact": 100.0,
+    "shuffled": 100.0,
+    "constant": 4.69,
+    "n": 64,
+    "bytes": 8,
+    "rule": "a+b/a*b",
+    "rule_shuffled": "a+b/a*b",
+    "scope": 128,
+    "I": 0.0,
+    "scope_per_byte": 16.0
+  },
+  "D2_capitales": {
+    "model": 90.0,
+    "artefact": 0.0,
+    "shuffled": 0.0,
+    "constant": 0.0,
+    "n": 20,
+    "bytes": 40,
+    "life_model_pct": 100.0,
+    "scope": 40,
+    "I": 0.0,
+    "scope_per_byte": 1.0
+  },
+  "D3_simbolos": {
+    "model": 93.33,
+    "artefact": 0.0,
+    "shuffled": 0.0,
+    "constant": 0.0,
+    "n": 15,
+    "bytes": 30,
+    "life_model_pct": 100.0,
+    "scope": 30,
+    "I": 0.0,
+    "scope_per_byte": 1.0
+  },
+  "D4_concordancia": {
+    "model": 62.5,
+    "artefact": 100.0,
+    "shuffled": 0.0,
+    "constant": 0.0,
+    "n": 8,
+    "bytes": 8,
+    "scope": 16,
+    "life_model_pct": 75.0,
+    "I": 12500.0,
+    "scope_per_byte": 2.0
+  },
+  "_model": {
+    "params": 1100048384,
+    "bytes_fp16": 2200096768,
+    "I_D1_modelo_entero": 3.4089e-05
+  },
+  "_first_token_collisions": 204,
+  "_cpu_seconds": 264.4
+}
