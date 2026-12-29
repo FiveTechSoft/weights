@@ -1,0 +1,63 @@
+{
+ "receta_c_bytes": 32,
+ "brazos_c": {
+  "receta": {
+   "juicio": 100.0,
+   "prediccion": 99.33,
+   "ood": 99.67,
+   "bytes": 32,
+   "I": 2252.8
+  },
+  "revuelto": {
+   "juicio": 48.17,
+   "prediccion": 7.0,
+   "ood": 27.58,
+   "bytes": 32,
+   "I": 0.0
+  },
+  "tabla": {
+   "juicio": 0.0,
+   "prediccion": 0.0,
+   "ood": 0.0,
+   "bytes": 4800,
+   "I": -5.7
+  },
+  "constante": {
+   "juicio": 50.0,
+   "prediccion": 0.33,
+   "ood": 25.17,
+   "bytes": 1,
+   "I": -2410.0
+  }
+ },
+ "alcance_c_familia": 600475,
+ "combinaciones_por_byte_c": 18764.8,
+ "nuestro_modelo": {
+  "bytes": 16,
+  "ood": 100.0,
+  "revuelto": 45.77,
+  "I": 3389.4,
+  "alcance": 16926,
+  "combinaciones_por_byte": 1057.9,
+  "aprendiz_bytes": 1166
+ },
+ "sistema_completo": {
+  "gcc_bytes": 63911875,
+  "I_c_sistema": 0.001128
+ },
+ "solapes_vividos_sellados": 0,
+ "ejemplos_sellados_c": [
+  "int f(void){int a=15;if(a>3)return 1;return 0;}",
+  "int f(void){int a=10;int b=a%3;return b;}",
+  "int f(void){int a=14;if(a>3)return 1;return 0;}"
+ ],
+ "puerta": [
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "veredicto": "POSITIVO 5/5",
+ "cpu_seconds": 20.8
+}
