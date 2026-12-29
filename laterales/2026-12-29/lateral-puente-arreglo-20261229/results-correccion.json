@@ -1,0 +1,287 @@
+{
+  "results": {
+    "200": {
+      "base_fija": {
+        "generation": 0.8666666666666666,
+        "judgment": 50.03333333333334,
+        "ood": 25.45,
+        "comprehension": 1.05,
+        "rejection": 100.0,
+        "known_exprs": 39.0,
+        "bytes": 162.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "examples": [
+          "Los niños tranquilos leen las cartas en las mesas.",
+          "La niña tranquila lee la carta en la mesa.",
+          "Los niños rápidos leen las cartas en las mesas."
+        ]
+      },
+      "raiz": {
+        "generation": 20.033333333333335,
+        "judgment": 50.35,
+        "ood": 35.19166666666667,
+        "comprehension": 1.05,
+        "rejection": 100.0,
+        "known_exprs": 39.0,
+        "bytes": 150.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "examples": [
+          "La niña curiosa guarda la manzana en la mesa.",
+          "El gato grande come la manzana en la casa.",
+          "El abuelo alegre toca la llave en la mesa.",
+          "El niño alegre busca la leche en la biblioteca.",
+          "La gata pequeña mira la carta en el jardín."
+        ]
+      },
+      "herencia": {
+        "generation": 98.33333333333334,
+        "judgment": 82.86666666666667,
+        "ood": 90.6,
+        "comprehension": 99.8,
+        "rejection": 100.0,
+        "known_exprs": 179.9,
+        "bytes": 150.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "root_coverage": 99.94444444444444,
+        "classify_accuracy": 73.73910840932118,
+        "compat_complete": 99.43181818181817,
+        "compat_false": 8.3,
+        "I": 387.5555555555556,
+        "examples": [
+          "La niña curiosa guarda la manzana en la mesa.",
+          "El vecino pequeño come la manzana en el jardín.",
+          "La vaca tranquila encuentra la llave en la casa.",
+          "Los padres rápidos esconden las lunas en las cajas.",
+          "El chivo curioso encuentra la carta en la casa."
+        ]
+      },
+      "arreglo_activo": {
+        "generation": 57.96666666666666,
+        "judgment": 70.53333333333333,
+        "ood": 64.25,
+        "comprehension": 100.0,
+        "rejection": 100.0,
+        "known_exprs": 180.0,
+        "bytes": 150.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "root_coverage": 100.0,
+        "classify_accuracy": 45.673758865248224,
+        "compat_complete": 89.0909090909091,
+        "compat_false": 11.5,
+        "I": 211.88888888888886,
+        "examples": [
+          "La niña curiosa guarda la manzana en la mesa.",
+          "Los padres rápidos esconden las lunas en las cajas.",
+          "El chivo curioso encuentra la carta en la casa.",
+          "El amigo tranquilo mira la leche en el jardín.",
+          "La yegua alta toca la llave en la casa."
+        ]
+      },
+      "control_revuelto": {
+        "generation": 1.1666666666666665,
+        "judgment": 63.766666666666666,
+        "ood": 32.46666666666667,
+        "comprehension": 100.0,
+        "rejection": 100.0,
+        "known_exprs": 180.0,
+        "bytes": 150.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "examples": []
+      },
+      "herencia_iterada": {
+        "generation": 98.7,
+        "judgment": 85.03333333333333,
+        "ood": 91.86666666666667,
+        "comprehension": 99.8,
+        "rejection": 100.0,
+        "known_exprs": 179.9,
+        "bytes": 150.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "root_coverage": 99.94444444444444,
+        "classify_accuracy": 78.1388044579534,
+        "compat_complete": 99.54545454545455,
+        "compat_false": 4.8,
+        "I": 393.6111111111111,
+        "examples": [
+          "La niña curiosa guarda la manzana en la mesa.",
+          "El vecino pequeño come la manzana en el jardín.",
+          "La vaca tranquila encuentra la llave en la casa.",
+          "Los padres rápidos esconden las lunas en las cajas.",
+          "El chivo curioso encuentra la carta en la casa."
+        ]
+      },
+      "control_revuelto_iterada": {
+        "generation": 3.4,
+        "judgment": 62.25,
+        "ood": 32.825,
+        "comprehension": 99.8,
+        "rejection": 100.0,
+        "known_exprs": 179.9,
+        "bytes": 150.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "examples": [
+          "El vecino bajo esconde la luna en el jardín.",
+          "Las hermanas tranquilas huelen las lunas en los jardínes.",
+          "La cocinera cansada huele la luna en la biblioteca.",
+          "Las cocineras grandes esconden las lunas en los jardínes.",
+          "Las vacas pequeñas huelen las lunas en las bibliotecas."
+        ]
+      }
+    },
+    "800": {
+      "base_fija": {
+        "generation": 0.0,
+        "judgment": 50.0,
+        "ood": 25.0,
+        "comprehension": 0.0,
+        "rejection": 100.0,
+        "known_exprs": 39.0,
+        "bytes": 537.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "examples": []
+      },
+      "raiz": {
+        "generation": 20.4,
+        "judgment": 50.233333333333334,
+        "ood": 35.31666666666667,
+        "comprehension": 1.0,
+        "rejection": 100.0,
+        "known_exprs": 162.0,
+        "bytes": 157.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "examples": [
+          "La abuela roja vieja huele la manzana en la biblioteca.",
+          "La niña grande huele la manzana en la biblioteca.",
+          "La abuela tranquila esconde la luna en la caja.",
+          "La gata blanca nueva bebe la leche en la casa.",
+          "Los perros nuevos tocan las cartas en las bibliotecas."
+        ]
+      },
+      "herencia": {
+        "generation": 96.7,
+        "judgment": 82.83333333333334,
+        "ood": 89.76666666666668,
+        "comprehension": 100.0,
+        "rejection": 100.0,
+        "known_exprs": 774.0,
+        "bytes": 157.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "root_coverage": 100.0,
+        "classify_accuracy": 73.98692810457517,
+        "compat_complete": 99.20454545454545,
+        "compat_false": 9.2,
+        "I": 364.171974522293,
+        "examples": [
+          "La hermana blanca tranquila encuentra la leche en el jardín.",
+          "La abuela roja vieja huele la manzana en la biblioteca.",
+          "Los conejos grandes beben las leches en las mesas.",
+          "La niña grande huele la manzana en la biblioteca.",
+          "El cocinero rojo alto lee la carta en la casa."
+        ]
+      },
+      "arreglo_activo": {
+        "generation": 56.333333333333336,
+        "judgment": 70.45,
+        "ood": 63.39166666666667,
+        "comprehension": 100.0,
+        "rejection": 100.0,
+        "known_exprs": 774.0,
+        "bytes": 157.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "root_coverage": 100.0,
+        "classify_accuracy": 44.18300653594771,
+        "compat_complete": 89.31818181818181,
+        "compat_false": 12.8,
+        "I": 196.17834394904463,
+        "examples": [
+          "La hermana blanca tranquila encuentra la leche en el jardín.",
+          "La abuela roja vieja huele la manzana en la biblioteca.",
+          "La niña grande huele la manzana en la biblioteca.",
+          "El chivo negro feo bebe la leche en la casa.",
+          "La abuela tranquila esconde la luna en la caja."
+        ]
+      },
+      "control_revuelto": {
+        "generation": 0.8,
+        "judgment": 64.38333333333333,
+        "ood": 32.59166666666666,
+        "comprehension": 100.0,
+        "rejection": 100.0,
+        "known_exprs": 774.0,
+        "bytes": 157.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "examples": []
+      },
+      "herencia_iterada": {
+        "generation": 98.2,
+        "judgment": 85.73333333333333,
+        "ood": 91.96666666666667,
+        "comprehension": 100.0,
+        "rejection": 100.0,
+        "known_exprs": 774.0,
+        "bytes": 157.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "root_coverage": 100.0,
+        "classify_accuracy": 80.52287581699346,
+        "compat_complete": 99.31818181818181,
+        "compat_false": 5.3,
+        "I": 386.7303609341826,
+        "examples": [
+          "La hermana blanca tranquila encuentra la leche en el jardín.",
+          "La abuela roja vieja huele la manzana en la biblioteca.",
+          "Los conejos grandes beben las leches en las mesas.",
+          "La niña grande huele la manzana en la biblioteca.",
+          "El cocinero rojo alto lee la carta en la casa."
+        ]
+      },
+      "control_revuelto_iterada": {
+        "generation": 0.9333333333333332,
+        "judgment": 61.56666666666666,
+        "ood": 31.25,
+        "comprehension": 100.0,
+        "rejection": 100.0,
+        "known_exprs": 774.0,
+        "bytes": 157.0,
+        "actions": 600.0,
+        "cat_phrases": 39.0,
+        "life_total": 639.0,
+        "examples": []
+      }
+    }
+  },
+  "clauses": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "verdict": "POSITIVO",
+  "table_ood": 25.0,
+  "cpu_seconds": 1.05
+}
