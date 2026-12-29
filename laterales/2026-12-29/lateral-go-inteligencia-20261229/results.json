@@ -1,0 +1,413 @@
+{
+  "rows": [
+    {
+      "seed": 0,
+      "games": 60,
+      "attempts": 4469,
+      "hypothesis": {
+        "adj": 4,
+        "order": "cap_first",
+        "suicide": false,
+        "terr_conn": 4,
+        "terr_rule": "eq1",
+        "thresh": 0
+      },
+      "hypothesis_is_true": true,
+      "move_fit": 1.0,
+      "perfect_move_hypotheses": 1,
+      "terr_fit": 1.0,
+      "sealed_games": 60,
+      "move_pool": {
+        "0": 10006,
+        "1": 7867,
+        "2": 657,
+        "3": 305
+      },
+      "move_per_class": 300,
+      "terr_pool": {
+        "-1": 3315,
+        "0": 10788,
+        "1": 4732
+      },
+      "terr_per_class": 300,
+      "sealed_move": 1.0,
+      "shuffled_move": 0.36,
+      "table_move": 0.25,
+      "constant_move": 0.25,
+      "sealed_terr": 1.0,
+      "shuffled_terr": 0.5633333333333334,
+      "constant_terr": 0.3333333333333333,
+      "table_bytes": 40221
+    },
+    {
+      "seed": 1,
+      "games": 60,
+      "attempts": 4659,
+      "hypothesis": {
+        "adj": 4,
+        "order": "cap_first",
+        "suicide": false,
+        "terr_conn": 4,
+        "terr_rule": "eq1",
+        "thresh": 0
+      },
+      "hypothesis_is_true": true,
+      "move_fit": 1.0,
+      "perfect_move_hypotheses": 1,
+      "terr_fit": 1.0,
+      "sealed_games": 63,
+      "move_pool": {
+        "0": 9546,
+        "1": 8399,
+        "2": 567,
+        "3": 300
+      },
+      "move_per_class": 300,
+      "terr_pool": {
+        "-1": 3224,
+        "0": 11983,
+        "1": 3605
+      },
+      "terr_per_class": 300,
+      "sealed_move": 1.0,
+      "shuffled_move": 0.395,
+      "table_move": 0.25,
+      "constant_move": 0.25,
+      "sealed_terr": 1.0,
+      "shuffled_terr": 0.5911111111111111,
+      "constant_terr": 0.3333333333333333,
+      "table_bytes": 41931
+    },
+    {
+      "seed": 2,
+      "games": 60,
+      "attempts": 4665,
+      "hypothesis": {
+        "adj": 4,
+        "order": "cap_first",
+        "suicide": false,
+        "terr_conn": 4,
+        "terr_rule": "eq1",
+        "thresh": 0
+      },
+      "hypothesis_is_true": true,
+      "move_fit": 1.0,
+      "perfect_move_hypotheses": 1,
+      "terr_fit": 1.0,
+      "sealed_games": 47,
+      "move_pool": {
+        "0": 7379,
+        "1": 6750,
+        "2": 446,
+        "3": 300
+      },
+      "move_per_class": 300,
+      "terr_pool": {
+        "-1": 2832,
+        "0": 8603,
+        "1": 3440
+      },
+      "terr_per_class": 300,
+      "sealed_move": 1.0,
+      "shuffled_move": 0.3383333333333333,
+      "table_move": 0.25,
+      "constant_move": 0.25,
+      "sealed_terr": 1.0,
+      "shuffled_terr": 0.4688888888888889,
+      "constant_terr": 0.3333333333333333,
+      "table_bytes": 41985
+    },
+    {
+      "seed": 3,
+      "games": 60,
+      "attempts": 4727,
+      "hypothesis": {
+        "adj": 4,
+        "order": "cap_first",
+        "suicide": false,
+        "terr_conn": 4,
+        "terr_rule": "eq1",
+        "thresh": 0
+      },
+      "hypothesis_is_true": true,
+      "move_fit": 1.0,
+      "perfect_move_hypotheses": 1,
+      "terr_fit": 1.0,
+      "sealed_games": 42,
+      "move_pool": {
+        "0": 5908,
+        "1": 6081,
+        "2": 486,
+        "3": 308
+      },
+      "move_per_class": 300,
+      "terr_pool": {
+        "-1": 2858,
+        "0": 7741,
+        "1": 2184
+      },
+      "terr_per_class": 300,
+      "sealed_move": 1.0,
+      "shuffled_move": 0.4075,
+      "table_move": 0.25,
+      "constant_move": 0.25,
+      "sealed_terr": 1.0,
+      "shuffled_terr": 0.59,
+      "constant_terr": 0.3333333333333333,
+      "table_bytes": 42543
+    },
+    {
+      "seed": 4,
+      "games": 60,
+      "attempts": 4581,
+      "hypothesis": {
+        "adj": 4,
+        "order": "cap_first",
+        "suicide": false,
+        "terr_conn": 4,
+        "terr_rule": "eq1",
+        "thresh": 0
+      },
+      "hypothesis_is_true": true,
+      "move_fit": 1.0,
+      "perfect_move_hypotheses": 1,
+      "terr_fit": 1.0,
+      "sealed_games": 47,
+      "move_pool": {
+        "0": 7412,
+        "1": 6136,
+        "2": 482,
+        "3": 300
+      },
+      "move_per_class": 300,
+      "terr_pool": {
+        "-1": 2863,
+        "0": 9150,
+        "1": 2317
+      },
+      "terr_per_class": 300,
+      "sealed_move": 1.0,
+      "shuffled_move": 0.385,
+      "table_move": 0.25,
+      "constant_move": 0.25,
+      "sealed_terr": 1.0,
+      "shuffled_terr": 0.5055555555555555,
+      "constant_terr": 0.3333333333333333,
+      "table_bytes": 41229
+    },
+    {
+      "seed": 5,
+      "games": 60,
+      "attempts": 4440,
+      "hypothesis": {
+        "adj": 4,
+        "order": "cap_first",
+        "suicide": false,
+        "terr_conn": 4,
+        "terr_rule": "eq1",
+        "thresh": 0
+      },
+      "hypothesis_is_true": true,
+      "move_fit": 1.0,
+      "perfect_move_hypotheses": 1,
+      "terr_fit": 1.0,
+      "sealed_games": 59,
+      "move_pool": {
+        "0": 9693,
+        "1": 7755,
+        "2": 765,
+        "3": 308
+      },
+      "move_per_class": 300,
+      "terr_pool": {
+        "-1": 3054,
+        "0": 10769,
+        "1": 4698
+      },
+      "terr_per_class": 300,
+      "sealed_move": 1.0,
+      "shuffled_move": 0.39416666666666667,
+      "table_move": 0.25,
+      "constant_move": 0.25,
+      "sealed_terr": 1.0,
+      "shuffled_terr": 0.5066666666666667,
+      "constant_terr": 0.3333333333333333,
+      "table_bytes": 39960
+    },
+    {
+      "seed": 6,
+      "games": 60,
+      "attempts": 4553,
+      "hypothesis": {
+        "adj": 4,
+        "order": "cap_first",
+        "suicide": false,
+        "terr_conn": 4,
+        "terr_rule": "eq1",
+        "thresh": 0
+      },
+      "hypothesis_is_true": true,
+      "move_fit": 1.0,
+      "perfect_move_hypotheses": 1,
+      "terr_fit": 1.0,
+      "sealed_games": 50,
+      "move_pool": {
+        "0": 7875,
+        "1": 7033,
+        "2": 563,
+        "3": 302
+      },
+      "move_per_class": 300,
+      "terr_pool": {
+        "-1": 3355,
+        "0": 9569,
+        "1": 2849
+      },
+      "terr_per_class": 300,
+      "sealed_move": 1.0,
+      "shuffled_move": 0.35583333333333333,
+      "table_move": 0.25,
+      "constant_move": 0.25,
+      "sealed_terr": 1.0,
+      "shuffled_terr": 0.5166666666666667,
+      "constant_terr": 0.3333333333333333,
+      "table_bytes": 40977
+    },
+    {
+      "seed": 7,
+      "games": 60,
+      "attempts": 4529,
+      "hypothesis": {
+        "adj": 4,
+        "order": "cap_first",
+        "suicide": false,
+        "terr_conn": 4,
+        "terr_rule": "eq1",
+        "thresh": 0
+      },
+      "hypothesis_is_true": true,
+      "move_fit": 1.0,
+      "perfect_move_hypotheses": 1,
+      "terr_fit": 1.0,
+      "sealed_games": 56,
+      "move_pool": {
+        "0": 9594,
+        "1": 6909,
+        "2": 515,
+        "3": 300
+      },
+      "move_per_class": 300,
+      "terr_pool": {
+        "-1": 2529,
+        "0": 10082,
+        "1": 4707
+      },
+      "terr_per_class": 300,
+      "sealed_move": 1.0,
+      "shuffled_move": 0.37166666666666665,
+      "table_move": 0.25,
+      "constant_move": 0.25,
+      "sealed_terr": 1.0,
+      "shuffled_terr": 0.4711111111111111,
+      "constant_terr": 0.3333333333333333,
+      "table_bytes": 40761
+    },
+    {
+      "seed": 8,
+      "games": 60,
+      "attempts": 4683,
+      "hypothesis": {
+        "adj": 4,
+        "order": "cap_first",
+        "suicide": false,
+        "terr_conn": 4,
+        "terr_rule": "eq1",
+        "thresh": 0
+      },
+      "hypothesis_is_true": true,
+      "move_fit": 1.0,
+      "perfect_move_hypotheses": 1,
+      "terr_fit": 1.0,
+      "sealed_games": 49,
+      "move_pool": {
+        "0": 6792,
+        "1": 6839,
+        "2": 626,
+        "3": 300
+      },
+      "move_per_class": 300,
+      "terr_pool": {
+        "-1": 2340,
+        "0": 8946,
+        "1": 3271
+      },
+      "terr_per_class": 300,
+      "sealed_move": 1.0,
+      "shuffled_move": 0.37083333333333335,
+      "table_move": 0.25,
+      "constant_move": 0.25,
+      "sealed_terr": 1.0,
+      "shuffled_terr": 0.5333333333333333,
+      "constant_terr": 0.3333333333333333,
+      "table_bytes": 42147
+    },
+    {
+      "seed": 9,
+      "games": 60,
+      "attempts": 4431,
+      "hypothesis": {
+        "adj": 4,
+        "order": "cap_first",
+        "suicide": false,
+        "terr_conn": 4,
+        "terr_rule": "eq1",
+        "thresh": 0
+      },
+      "hypothesis_is_true": true,
+      "move_fit": 1.0,
+      "perfect_move_hypotheses": 1,
+      "terr_fit": 1.0,
+      "sealed_games": 46,
+      "move_pool": {
+        "0": 6904,
+        "1": 6396,
+        "2": 531,
+        "3": 300
+      },
+      "move_per_class": 300,
+      "terr_pool": {
+        "-1": 2020,
+        "0": 8624,
+        "1": 3487
+      },
+      "terr_per_class": 300,
+      "sealed_move": 1.0,
+      "shuffled_move": 0.3616666666666667,
+      "table_move": 0.25,
+      "constant_move": 0.25,
+      "sealed_terr": 1.0,
+      "shuffled_terr": 0.5388888888888889,
+      "constant_terr": 0.3333333333333333,
+      "table_bytes": 39879
+    }
+  ],
+  "mean": {
+    "sealed_move": 1.0,
+    "shuffled_move": 0.374,
+    "table_move": 0.25,
+    "constant_move": 0.25,
+    "sealed_terr": 1.0,
+    "shuffled_terr": 0.5285555555555556,
+    "constant_terr": 0.3333333333333333,
+    "move_fit": 1.0,
+    "terr_fit": 1.0,
+    "attempts": 4573.7,
+    "table_bytes": 41163.3,
+    "sealed_games": 51.9
+  },
+  "artefact_bytes": 8,
+  "I_move": 7825.0,
+  "alcance_teorico": 1377495072,
+  "alcance_por_byte": 172186884.0,
+  "hypothesis_true_seeds": 10
+}

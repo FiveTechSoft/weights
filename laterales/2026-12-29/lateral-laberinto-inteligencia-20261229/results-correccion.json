@@ -1,0 +1,144 @@
+{
+  "medias": {
+    "receta": 100.0,
+    "aprendiz": 99.73333333333333,
+    "revuelto": 0.0,
+    "constante": 5.3,
+    "tabla": 5.3,
+    "supervivientes": 1.3,
+    "arboles_probados": 2072.5,
+    "libres_tras_deduccion": 16.5
+  },
+  "por_semilla": [
+    {
+      "seed": 0,
+      "receta": 100.0,
+      "aprendiz": 100.0,
+      "revuelto": 0.0,
+      "constante": 4.666666666666667,
+      "tabla": 4.666666666666667,
+      "supervivientes": 1,
+      "arboles_probados": 29,
+      "libres_tras_deduccion": 9
+    },
+    {
+      "seed": 1,
+      "receta": 100.0,
+      "aprendiz": 97.33333333333334,
+      "revuelto": 0.0,
+      "constante": 7.666666666666666,
+      "tabla": 7.666666666666666,
+      "supervivientes": 4,
+      "arboles_probados": 4149,
+      "libres_tras_deduccion": 20
+    },
+    {
+      "seed": 2,
+      "receta": 100.0,
+      "aprendiz": 100.0,
+      "revuelto": 0.0,
+      "constante": 9.0,
+      "tabla": 9.0,
+      "supervivientes": 1,
+      "arboles_probados": 284,
+      "libres_tras_deduccion": 14
+    },
+    {
+      "seed": 3,
+      "receta": 100.0,
+      "aprendiz": 100.0,
+      "revuelto": 0.0,
+      "constante": 5.0,
+      "tabla": 5.0,
+      "supervivientes": 1,
+      "arboles_probados": 508,
+      "libres_tras_deduccion": 15
+    },
+    {
+      "seed": 4,
+      "receta": 100.0,
+      "aprendiz": 100.0,
+      "revuelto": 0.0,
+      "constante": 3.3333333333333335,
+      "tabla": 3.3333333333333335,
+      "supervivientes": 1,
+      "arboles_probados": 7152,
+      "libres_tras_deduccion": 20
+    },
+    {
+      "seed": 5,
+      "receta": 100.0,
+      "aprendiz": 100.0,
+      "revuelto": 0.0,
+      "constante": 5.666666666666666,
+      "tabla": 5.666666666666666,
+      "supervivientes": 1,
+      "arboles_probados": 240,
+      "libres_tras_deduccion": 14
+    },
+    {
+      "seed": 6,
+      "receta": 100.0,
+      "aprendiz": 100.0,
+      "revuelto": 0.0,
+      "constante": 5.0,
+      "tabla": 5.0,
+      "supervivientes": 1,
+      "arboles_probados": 840,
+      "libres_tras_deduccion": 18
+    },
+    {
+      "seed": 7,
+      "receta": 100.0,
+      "aprendiz": 100.0,
+      "revuelto": 0.0,
+      "constante": 5.333333333333334,
+      "tabla": 5.333333333333334,
+      "supervivientes": 1,
+      "arboles_probados": 1152,
+      "libres_tras_deduccion": 18
+    },
+    {
+      "seed": 8,
+      "receta": 100.0,
+      "aprendiz": 100.0,
+      "revuelto": 0.0,
+      "constante": 3.6666666666666665,
+      "tabla": 3.6666666666666665,
+      "supervivientes": 1,
+      "arboles_probados": 336,
+      "libres_tras_deduccion": 16
+    },
+    {
+      "seed": 9,
+      "receta": 100.0,
+      "aprendiz": 100.0,
+      "revuelto": 0.0,
+      "constante": 3.6666666666666665,
+      "tabla": 3.6666666666666665,
+      "supervivientes": 1,
+      "arboles_probados": 6035,
+      "libres_tras_deduccion": 21
+    }
+  ],
+  "bytes": {
+    "receta": 8,
+    "aprendiz": 26,
+    "revuelto": 26,
+    "tabla": 600
+  },
+  "I_receta": 12500.0,
+  "I_aprendiz": 3835.897435897436,
+  "alcance_pares": 4950,
+  "alcance_por_byte_receta": 618.75,
+  "alcance_por_byte_aprendiz": 190.3846153846154,
+  "vida_adyacencias": 153,
+  "puerta": {
+    "1_receta>=99": true,
+    "2_aprendiz>=90": true,
+    "3_revuelto_constante<=40": true,
+    "4_tabla<=40_y_20x": true,
+    "5_I_alcance_declarados": true
+  },
+  "veredicto": "POSITIVO 5/5 tras retorno y correccion"
+}

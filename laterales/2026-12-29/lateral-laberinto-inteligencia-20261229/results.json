@@ -1,0 +1,133 @@
+{
+  "medias": {
+    "receta": 100.0,
+    "aprendiz": 56.6,
+    "revuelto": 0.0,
+    "constante": 5.3,
+    "tabla": 5.3,
+    "deducidos_sin_ver": 10.5,
+    "no_vividos": 27.0
+  },
+  "por_semilla": [
+    {
+      "seed": 0,
+      "receta": 100.0,
+      "aprendiz": 51.0,
+      "revuelto": 0.0,
+      "constante": 4.666666666666667,
+      "tabla": 4.666666666666667,
+      "deducidos_sin_ver": 18,
+      "no_vividos": 27
+    },
+    {
+      "seed": 1,
+      "receta": 100.0,
+      "aprendiz": 62.0,
+      "revuelto": 0.0,
+      "constante": 7.666666666666666,
+      "tabla": 7.666666666666666,
+      "deducidos_sin_ver": 7,
+      "no_vividos": 27
+    },
+    {
+      "seed": 2,
+      "receta": 100.0,
+      "aprendiz": 74.33333333333333,
+      "revuelto": 0.0,
+      "constante": 9.0,
+      "tabla": 9.0,
+      "deducidos_sin_ver": 13,
+      "no_vividos": 27
+    },
+    {
+      "seed": 3,
+      "receta": 100.0,
+      "aprendiz": 38.666666666666664,
+      "revuelto": 0.0,
+      "constante": 5.0,
+      "tabla": 5.0,
+      "deducidos_sin_ver": 12,
+      "no_vividos": 27
+    },
+    {
+      "seed": 4,
+      "receta": 100.0,
+      "aprendiz": 60.0,
+      "revuelto": 0.0,
+      "constante": 3.3333333333333335,
+      "tabla": 3.3333333333333335,
+      "deducidos_sin_ver": 7,
+      "no_vividos": 27
+    },
+    {
+      "seed": 5,
+      "receta": 100.0,
+      "aprendiz": 45.0,
+      "revuelto": 0.0,
+      "constante": 5.666666666666666,
+      "tabla": 5.666666666666666,
+      "deducidos_sin_ver": 13,
+      "no_vividos": 27
+    },
+    {
+      "seed": 6,
+      "receta": 100.0,
+      "aprendiz": 52.33333333333333,
+      "revuelto": 0.0,
+      "constante": 5.0,
+      "tabla": 5.0,
+      "deducidos_sin_ver": 9,
+      "no_vividos": 27
+    },
+    {
+      "seed": 7,
+      "receta": 100.0,
+      "aprendiz": 79.0,
+      "revuelto": 0.0,
+      "constante": 5.333333333333334,
+      "tabla": 5.333333333333334,
+      "deducidos_sin_ver": 9,
+      "no_vividos": 27
+    },
+    {
+      "seed": 8,
+      "receta": 100.0,
+      "aprendiz": 47.66666666666667,
+      "revuelto": 0.0,
+      "constante": 3.6666666666666665,
+      "tabla": 3.6666666666666665,
+      "deducidos_sin_ver": 11,
+      "no_vividos": 27
+    },
+    {
+      "seed": 9,
+      "receta": 100.0,
+      "aprendiz": 56.00000000000001,
+      "revuelto": 0.0,
+      "constante": 3.6666666666666665,
+      "tabla": 3.6666666666666665,
+      "deducidos_sin_ver": 6,
+      "no_vividos": 27
+    }
+  ],
+  "bytes": {
+    "receta": 8,
+    "aprendiz": 26,
+    "revuelto": 26,
+    "tabla": 600
+  },
+  "I_receta": 12500.0,
+  "I_aprendiz": 2176.923076923077,
+  "alcance_pares": 4950,
+  "alcance_por_byte_receta": 618.75,
+  "alcance_por_byte_aprendiz": 190.3846153846154,
+  "vida_adyacencias": 153,
+  "puerta": {
+    "1_receta>=99": true,
+    "2_aprendiz>=90": false,
+    "3_revuelto_constante<=40": true,
+    "4_tabla<=40_y_20x": true,
+    "5_I_alcance_declarados": true
+  },
+  "veredicto": "PARCIAL"
+}
