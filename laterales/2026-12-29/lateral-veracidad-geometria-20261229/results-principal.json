@@ -1,0 +1,67 @@
+{
+  "medias_20_semillas": {
+    "ley_simple_sellado": 100.0,
+    "ley_simple_vida": 98.185,
+    "barajado_sellado": 8.906,
+    "constante_sellado": 7.734,
+    "elaborada_verdadera_sellado": 100.0,
+    "mult_ley_mejor_vida": 12.948,
+    "mult_ley_sellado": 12.595,
+    "ley_compleja_sellado": 100.0,
+    "ley_compleja_vida": 98.085,
+    "forma_simple_equivocada_sellado": 27.188,
+    "forma_simple_equivocada_vida": 34.05,
+    "sinley_simbolo_sellado": 8.516,
+    "sinley_simbolo_vida": 18.115,
+    "sinley_tabla_sellado": 8.281,
+    "sinley_tabla_vida": 99.477,
+    "mult_sinley_mejor_vida": 10.383,
+    "mult_sinley_sellado": 8.082,
+    "marca_vida": 79.963,
+    "marca_sellado": 8.542,
+    "simbolo_vida_sesgada_sellado": 100.0,
+    "ruido_corr_vida": 0.884,
+    "ruido_r2_sellado": -3954813.762,
+    "ruido_poly_corr_vida": 0.621,
+    "seno_corr_vida": 0.999,
+    "seno_r2_sellado": -375.703,
+    "seno_poly_corr_vida": 0.998,
+    "rechazo": 100.0
+  },
+  "dibujo": {
+    "con_ley_error_medio_mm": 0.0,
+    "sin_ley_error_sellado_medio_mm": 15.855,
+    "sin_ley_error_vida_medio_mm": 13.708
+  },
+  "criterios": {
+    "pretendientes_por_semilla": 9,
+    "total_pretendientes": 180,
+    "estructuras_aleatorias_probadas": 20000,
+    "criterio_A_declarados": 112,
+    "criterio_A_falsos": 43,
+    "criterio_A_falsa_veracidad_pct": 38.39,
+    "criterio_B_declarados": 64,
+    "criterio_B_falsos": 0,
+    "criterio_B_falsa_veracidad_pct": 0.0,
+    "B_simbolo_simple_semillas": 20
+  },
+  "bytes": {
+    "simbolo": 32,
+    "elaborada": 168,
+    "tabla": 4608,
+    "marca": 1,
+    "receta_dibujo": 8
+  },
+  "puerta": {
+    "1_ley_simple": true,
+    "2_ley_compleja": true,
+    "3_sin_ley": true,
+    "4_espuria": true,
+    "5_multiples": true,
+    "6_dibujo": true,
+    "7_ruido": false,
+    "8_falsa_veracidad": false
+  },
+  "veredicto": "NEGATIVO 6/8",
+  "cpu_seconds": 7.57
+}
