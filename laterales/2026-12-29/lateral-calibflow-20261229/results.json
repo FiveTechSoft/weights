@@ -1,0 +1,670 @@
+{
+  "verdict": "POSITIVO",
+  "clauses": {
+    "1_retencion_y_absorcion_90": true,
+    "2_sobre_promedio_y_suma_30": true,
+    "3_a_5_de_etiquetada_igual_coste": true,
+    "4_controles_65_e_I": true,
+    "5_rechazo_95": true
+  },
+  "I": 40.720244984567906,
+  "arms": {
+    "base": {
+      "retencion": 100.0,
+      "absorcion": 0.0,
+      "min": 0.0,
+      "bytes": 2304,
+      "coste": 0,
+      "min_por_1000_coste": null
+    },
+    "promedio": {
+      "retencion": 98.81944444444443,
+      "absorcion": 5.416666666666666,
+      "min": 5.416666666666666,
+      "bytes": 2304,
+      "coste": 0,
+      "min_por_1000_coste": null
+    },
+    "suma": {
+      "retencion": 33.95833333333333,
+      "absorcion": 34.37499999999999,
+      "min": 29.72222222222222,
+      "bytes": 2304,
+      "coste": 0,
+      "min_por_1000_coste": null
+    },
+    "calibflow": {
+      "retencion": 99.09722222222221,
+      "absorcion": 95.20833333333334,
+      "min": 95.06944444444446,
+      "bytes": 2304,
+      "coste": 864,
+      "min_por_1000_coste": 110.03407921810701
+    },
+    "correccion_etiquetada": {
+      "retencion": 100.0,
+      "absorcion": 98.33333333333333,
+      "min": 98.33333333333333,
+      "bytes": 2304,
+      "coste": 864,
+      "min_por_1000_coste": 113.81172839506172
+    },
+    "control_revuelto": {
+      "retencion": 87.43055555555556,
+      "absorcion": 1.2499999999999996,
+      "min": 1.2499999999999996,
+      "bytes": 2304,
+      "coste": 864,
+      "min_por_1000_coste": 1.4467592592592586
+    },
+    "constante": {
+      "retencion": 8.124999999999998,
+      "absorcion": 9.375,
+      "min": 7.569444444444445,
+      "bytes": 2304,
+      "coste": 0,
+      "min_por_1000_coste": null
+    }
+  },
+  "alphas_mean": [
+    1.0083333333333333,
+    1.0166666666666666,
+    1.0,
+    1.0125
+  ],
+  "assigned_mean": 54.4,
+  "sig_seen_mean": 47.3,
+  "seeds": [
+    {
+      "base": {
+        "retencion": 100.0,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "promedio": {
+        "retencion": 100.0,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "suma": {
+        "retencion": 38.88888888888889,
+        "absorcion": 25.0,
+        "min": 25.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "calibflow": {
+        "retencion": 99.30555555555556,
+        "absorcion": 97.91666666666666,
+        "min": 97.91666666666666,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "correccion_etiquetada": {
+        "retencion": 100.0,
+        "absorcion": 100.0,
+        "min": 100.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "control_revuelto": {
+        "retencion": 84.02777777777779,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "constante": {
+        "retencion": 9.722222222222223,
+        "absorcion": 12.5,
+        "min": 9.722222222222223,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "_alphas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_assigned": 55,
+      "_sig_seen": 47
+    },
+    {
+      "base": {
+        "retencion": 100.0,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "promedio": {
+        "retencion": 99.30555555555556,
+        "absorcion": 6.25,
+        "min": 6.25,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "suma": {
+        "retencion": 34.72222222222222,
+        "absorcion": 27.083333333333332,
+        "min": 27.083333333333332,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "calibflow": {
+        "retencion": 98.61111111111111,
+        "absorcion": 91.66666666666666,
+        "min": 91.66666666666666,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "correccion_etiquetada": {
+        "retencion": 100.0,
+        "absorcion": 100.0,
+        "min": 100.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "control_revuelto": {
+        "retencion": 87.5,
+        "absorcion": 4.166666666666666,
+        "min": 4.166666666666666,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "constante": {
+        "retencion": 8.333333333333332,
+        "absorcion": 8.333333333333332,
+        "min": 8.333333333333332,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "_alphas": [
+        1.0,
+        1.0833333333333333,
+        1.0,
+        1.0
+      ],
+      "_assigned": 52,
+      "_sig_seen": 47
+    },
+    {
+      "base": {
+        "retencion": 100.0,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "promedio": {
+        "retencion": 97.91666666666666,
+        "absorcion": 6.25,
+        "min": 6.25,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "suma": {
+        "retencion": 38.19444444444444,
+        "absorcion": 27.083333333333332,
+        "min": 27.083333333333332,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "calibflow": {
+        "retencion": 98.61111111111111,
+        "absorcion": 95.83333333333333,
+        "min": 95.83333333333333,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "correccion_etiquetada": {
+        "retencion": 100.0,
+        "absorcion": 100.0,
+        "min": 100.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "control_revuelto": {
+        "retencion": 86.80555555555556,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "constante": {
+        "retencion": 9.027777777777777,
+        "absorcion": 12.5,
+        "min": 9.027777777777777,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "_alphas": [
+        1.0,
+        1.0416666666666667,
+        1.0,
+        1.0
+      ],
+      "_assigned": 57,
+      "_sig_seen": 48
+    },
+    {
+      "base": {
+        "retencion": 100.0,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "promedio": {
+        "retencion": 97.91666666666666,
+        "absorcion": 2.083333333333333,
+        "min": 2.083333333333333,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "suma": {
+        "retencion": 33.33333333333333,
+        "absorcion": 37.5,
+        "min": 33.33333333333333,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "calibflow": {
+        "retencion": 98.61111111111111,
+        "absorcion": 89.58333333333333,
+        "min": 89.58333333333333,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "correccion_etiquetada": {
+        "retencion": 100.0,
+        "absorcion": 95.83333333333333,
+        "min": 95.83333333333333,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "control_revuelto": {
+        "retencion": 90.27777777777779,
+        "absorcion": 4.166666666666666,
+        "min": 4.166666666666666,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "constante": {
+        "retencion": 8.333333333333332,
+        "absorcion": 10.416666666666666,
+        "min": 8.333333333333332,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "_alphas": [
+        1.0833333333333333,
+        1.0416666666666667,
+        1.0,
+        1.0
+      ],
+      "_assigned": 53,
+      "_sig_seen": 46
+    },
+    {
+      "base": {
+        "retencion": 100.0,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "promedio": {
+        "retencion": 99.30555555555556,
+        "absorcion": 10.416666666666666,
+        "min": 10.416666666666666,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "suma": {
+        "retencion": 29.86111111111111,
+        "absorcion": 43.75000000000001,
+        "min": 29.86111111111111,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "calibflow": {
+        "retencion": 99.30555555555556,
+        "absorcion": 100.0,
+        "min": 99.30555555555556,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "correccion_etiquetada": {
+        "retencion": 100.0,
+        "absorcion": 100.0,
+        "min": 100.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "control_revuelto": {
+        "retencion": 89.58333333333334,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "constante": {
+        "retencion": 6.944444444444445,
+        "absorcion": 8.333333333333332,
+        "min": 6.944444444444445,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "_alphas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_assigned": 57,
+      "_sig_seen": 48
+    },
+    {
+      "base": {
+        "retencion": 100.0,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "promedio": {
+        "retencion": 98.61111111111111,
+        "absorcion": 8.333333333333332,
+        "min": 8.333333333333332,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "suma": {
+        "retencion": 36.11111111111111,
+        "absorcion": 43.75,
+        "min": 36.11111111111111,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "calibflow": {
+        "retencion": 99.30555555555556,
+        "absorcion": 91.66666666666666,
+        "min": 91.66666666666666,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "correccion_etiquetada": {
+        "retencion": 100.0,
+        "absorcion": 97.91666666666666,
+        "min": 97.91666666666666,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "control_revuelto": {
+        "retencion": 87.5,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "constante": {
+        "retencion": 6.944444444444445,
+        "absorcion": 12.5,
+        "min": 6.944444444444445,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "_alphas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0833333333333333
+      ],
+      "_assigned": 51,
+      "_sig_seen": 47
+    },
+    {
+      "base": {
+        "retencion": 100.0,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "promedio": {
+        "retencion": 99.30555555555556,
+        "absorcion": 6.25,
+        "min": 6.25,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "suma": {
+        "retencion": 36.11111111111111,
+        "absorcion": 45.83333333333333,
+        "min": 36.11111111111111,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "calibflow": {
+        "retencion": 99.30555555555556,
+        "absorcion": 100.0,
+        "min": 99.30555555555556,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "correccion_etiquetada": {
+        "retencion": 100.0,
+        "absorcion": 100.0,
+        "min": 100.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "control_revuelto": {
+        "retencion": 86.11111111111111,
+        "absorcion": 2.083333333333333,
+        "min": 2.083333333333333,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "constante": {
+        "retencion": 8.333333333333332,
+        "absorcion": 6.25,
+        "min": 6.25,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "_alphas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_assigned": 59,
+      "_sig_seen": 48
+    },
+    {
+      "base": {
+        "retencion": 100.0,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "promedio": {
+        "retencion": 100.0,
+        "absorcion": 6.25,
+        "min": 6.25,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "suma": {
+        "retencion": 36.11111111111111,
+        "absorcion": 35.41666666666667,
+        "min": 35.41666666666667,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "calibflow": {
+        "retencion": 100.0,
+        "absorcion": 93.74999999999999,
+        "min": 93.74999999999999,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "correccion_etiquetada": {
+        "retencion": 100.0,
+        "absorcion": 95.83333333333333,
+        "min": 95.83333333333333,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "control_revuelto": {
+        "retencion": 89.58333333333334,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "constante": {
+        "retencion": 7.638888888888889,
+        "absorcion": 10.416666666666666,
+        "min": 7.638888888888889,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "_alphas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0416666666666667
+      ],
+      "_assigned": 50,
+      "_sig_seen": 47
+    },
+    {
+      "base": {
+        "retencion": 100.0,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "promedio": {
+        "retencion": 97.22222222222221,
+        "absorcion": 6.25,
+        "min": 6.25,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "suma": {
+        "retencion": 28.47222222222222,
+        "absorcion": 39.58333333333333,
+        "min": 28.47222222222222,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "calibflow": {
+        "retencion": 99.30555555555556,
+        "absorcion": 95.83333333333333,
+        "min": 95.83333333333333,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "correccion_etiquetada": {
+        "retencion": 100.0,
+        "absorcion": 93.74999999999999,
+        "min": 93.74999999999999,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "control_revuelto": {
+        "retencion": 84.72222222222221,
+        "absorcion": 2.083333333333333,
+        "min": 2.083333333333333,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "constante": {
+        "retencion": 6.944444444444445,
+        "absorcion": 6.25,
+        "min": 6.25,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "_alphas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_assigned": 55,
+      "_sig_seen": 47
+    },
+    {
+      "base": {
+        "retencion": 100.0,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "promedio": {
+        "retencion": 98.61111111111111,
+        "absorcion": 2.083333333333333,
+        "min": 2.083333333333333,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "suma": {
+        "retencion": 27.77777777777778,
+        "absorcion": 18.749999999999996,
+        "min": 18.749999999999996,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "calibflow": {
+        "retencion": 98.61111111111111,
+        "absorcion": 95.83333333333333,
+        "min": 95.83333333333333,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "correccion_etiquetada": {
+        "retencion": 100.0,
+        "absorcion": 100.0,
+        "min": 100.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "control_revuelto": {
+        "retencion": 88.19444444444444,
+        "absorcion": 0.0,
+        "min": 0.0,
+        "bytes": 2304,
+        "coste": 864
+      },
+      "constante": {
+        "retencion": 9.027777777777777,
+        "absorcion": 6.25,
+        "min": 6.25,
+        "bytes": 2304,
+        "coste": 0
+      },
+      "_alphas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "_assigned": 55,
+      "_sig_seen": 48
+    }
+  ],
+  "cpu_seconds": 0.17395401000976562
+}
