@@ -1,0 +1,117 @@
+{
+  "veredicto": "POSITIVO 6/6",
+  "puerta": {
+    "1_candidato>=95": true,
+    "2_revuelto<=30_y_constante<=30": true,
+    "3_misma_inteligencia_melodia": true,
+    "4_I>=1440.9": true,
+    "5_tabla>=4x_y<=30": true,
+    "6_frase_y_rechazo": true
+  },
+  "pct_sellado": {
+    "candidato": 100.0,
+    "revuelto": 22.19,
+    "constante": 5.69,
+    "tabla": 6.81
+  },
+  "preguntas_selladas": 4800,
+  "frases_selladas": 400,
+  "I": 1440.9,
+  "I_melodia": 1440.9,
+  "bytes_receta": 54,
+  "bytes_tabla": 768,
+  "combinaciones_espacio": 10368,
+  "combinaciones_distintas": 9408,
+  "alcance_por_byte": 174.2,
+  "frase_principal": "Casa guarda voz; mano cruza luna, y viento vuelve a ojo con nube hacia pan: voz, ojo, pan, casa.",
+  "frases_ejemplo": [
+    "Casa guarda voz; mano cruza luna, y viento vuelve a ojo con nube hacia pan: voz, ojo, pan, casa.",
+    "Luna guarda ojo; viento cruza pan, y nube vuelve a mano con voz hacia casa: voz, ojo, pan, casa.",
+    "Nube guarda mano; voz cruza puerta, y pan vuelve a ojo con casa hacia viento: viento, voz, mano, casa.",
+    "Abrazo guarda cielo; canto cruza aurora, y verdad vuelve a sol con abrazo hacia cielo: canto, fuego, sol, abrazo.",
+    "Nube guarda mano; voz cruza casa, y viento vuelve a pan con ojo hacia puerta: voz, ojo, pan, casa."
+  ],
+  "programa_32_frases": [
+    "Camino guarda mano; casa cruza viento, y ojo vuelve a pan con voz hacia puerta: voz, ojo, pan, casa.",
+    "Viento guarda casa; ojo cruza pan, y puerta vuelve a voz con mano hacia nube: viento, voz, mano, casa.",
+    "Pan guarda viento; ojo cruza estrella, y nube vuelve a voz con luna hacia mano: mano, pan, casa, voz.",
+    "Viento guarda casa; ojo cruza pan, y puerta vuelve a voz con mano hacia nube: mano, pan, casa, voz.",
+    "Voz guarda estrella; nube cruza sol, y aurora vuelve a luna con cielo hacia viento: voz, ojo, pan, casa.",
+    "Ojo guarda camino; pan cruza puerta, y puente vuelve a mano con casa hacia voz: viento, voz, mano, casa.",
+    "Casa guarda voz; mano cruza luna, y viento vuelve a ojo con nube hacia pan: mano, pan, casa, voz.",
+    "Ojo guarda camino; pan cruza puerta, y puente vuelve a mano con casa hacia voz: nube, viento, voz, luna.",
+    "Cielo guarda nube; estrella cruza voz, y aurora vuelve a viento con luna hacia ojo: voz, ojo, pan, casa.",
+    "Cielo guarda nube; estrella cruza voz, y aurora vuelve a viento con luna hacia ojo: viento, voz, mano, casa.",
+    "Nube guarda mano; voz cruza casa, y viento vuelve a pan con ojo hacia puerta: mano, pan, casa, voz.",
+    "Estrella guarda voz; nube cruza mano, y luna vuelve a ojo con viento hacia pan: voz, ojo, pan, casa.",
+    "Aurora guarda viento; luna cruza ojo, y estrella vuelve a voz con nube hacia mano: voz, ojo, pan, casa.",
+    "Estrella guarda voz; nube cruza mano, y luna vuelve a ojo con viento hacia pan: viento, voz, mano, casa.",
+    "Viento guarda pan; ojo cruza puerta, y voz vuelve a casa con mano hacia camino: mano, pan, casa, voz.",
+    "Nube guarda mano; voz cruza casa, y viento vuelve a pan con ojo hacia puerta: viento, voz, mano, casa.",
+    "Pan guarda viento; ojo cruza estrella, y nube vuelve a voz con luna hacia mano: voz, ojo, pan, casa.",
+    "Viento guarda casa; ojo cruza pan, y puerta vuelve a voz con mano hacia nube: viento, voz, mano, casa.",
+    "Voz guarda estrella; nube cruza sol, y aurora vuelve a luna con cielo hacia viento: mano, pan, casa, voz.",
+    "Ojo guarda camino; pan cruza puerta, y puente vuelve a mano con casa hacia voz: mano, pan, casa, voz.",
+    "Casa guarda voz; mano cruza luna, y viento vuelve a ojo con nube hacia pan: voz, ojo, pan, casa.",
+    "Ojo guarda camino; pan cruza puerta, y puente vuelve a mano con casa hacia voz: viento, voz, mano, casa.",
+    "Ojo guarda luna; viento cruza cielo, y estrella vuelve a nube con aurora hacia voz: mano, pan, casa, voz.",
+    "Aurora guarda voz; luna cruza viento, y ojo vuelve a estrella con nube hacia cielo: nube, viento, voz, luna.",
+    "Canto guarda aurora; sol cruza luna, y fuego vuelve a estrella con cielo hacia nube: sol, cielo, estrella, luna.",
+    "Verdad guarda sol; canto cruza aurora, y abrazo vuelve a cielo con fuego hacia estrella: fuego, sol, aurora, luna.",
+    "Gracia guarda fuego; abrazo cruza cielo, y verdad vuelve a sol con canto hacia aurora: aurora, estrella, luna, sol.",
+    "Verdad guarda sol; canto cruza aurora, y abrazo vuelve a cielo con fuego hacia estrella: sol, cielo, estrella, luna.",
+    "Fuego guarda estrella; cielo cruza nube, y sol vuelve a luna con aurora hacia viento: sol, cielo, estrella, luna.",
+    "Canto guarda aurora; sol cruza luna, y fuego vuelve a estrella con cielo hacia nube: fuego, sol, aurora, luna.",
+    "Verdad guarda sol; canto cruza aurora, y abrazo vuelve a cielo con fuego hacia estrella: aurora, estrella, luna, sol.",
+    "Nube guarda mano; voz cruza casa, y viento vuelve a pan con ojo hacia puerta: voz, ojo, pan, casa."
+  ],
+  "motivos_palabras": [
+    [
+      "casa",
+      "voz",
+      "mano",
+      "luna",
+      "viento",
+      "ojo",
+      "nube",
+      "pan"
+    ],
+    [
+      "luna",
+      "ojo",
+      "viento",
+      "pan",
+      "nube",
+      "mano",
+      "voz",
+      "casa"
+    ]
+  ],
+  "cadencias_palabras": [
+    [
+      "voz",
+      "ojo",
+      "pan",
+      "casa"
+    ],
+    [
+      "viento",
+      "voz",
+      "mano",
+      "casa"
+    ],
+    [
+      "mano",
+      "pan",
+      "casa",
+      "voz"
+    ],
+    [
+      "nube",
+      "viento",
+      "voz",
+      "luna"
+    ]
+  ],
+  "rechazo_fuera_mundo_pct": 100.0
+}
