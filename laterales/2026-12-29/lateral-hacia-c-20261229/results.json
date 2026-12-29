@@ -1,0 +1,252 @@
+{
+  "escalas": {
+    "S24_vida0.78": {
+      "S": 24,
+      "vida_por_simbolo": 0.78,
+      "experiencias": 19,
+      "retenido_ood": 37.95,
+      "control_revuelto": 7.08,
+      "constante": 6.72,
+      "bytes_artefacto": 18,
+      "alcance_nivel1": 1152,
+      "alcance_por_byte": 64.0,
+      "I": 1715.6
+    },
+    "S24_vida1.56": {
+      "S": 24,
+      "vida_por_simbolo": 1.56,
+      "experiencias": 37,
+      "retenido_ood": 90.36,
+      "control_revuelto": 8.0,
+      "constante": 6.71,
+      "bytes_artefacto": 18,
+      "alcance_nivel1": 1152,
+      "alcance_por_byte": 64.0,
+      "I": 4575.6
+    },
+    "S24_vida3.12": {
+      "S": 24,
+      "vida_por_simbolo": 3.12,
+      "experiencias": 75,
+      "retenido_ood": 100.0,
+      "control_revuelto": 8.07,
+      "constante": 6.69,
+      "bytes_artefacto": 18,
+      "alcance_nivel1": 1152,
+      "alcance_por_byte": 64.0,
+      "I": 5107.2
+    },
+    "S24_vida6.25": {
+      "S": 24,
+      "vida_por_simbolo": 6.25,
+      "experiencias": 150,
+      "retenido_ood": 100.0,
+      "control_revuelto": 8.11,
+      "constante": 6.69,
+      "bytes_artefacto": 18,
+      "alcance_nivel1": 1152,
+      "alcance_por_byte": 64.0,
+      "I": 5105.0
+    },
+    "S96_vida0.78": {
+      "S": 96,
+      "vida_por_simbolo": 0.78,
+      "experiencias": 75,
+      "retenido_ood": 43.66,
+      "control_revuelto": 7.75,
+      "constante": 7.72,
+      "bytes_artefacto": 54,
+      "alcance_nivel1": 18432,
+      "alcance_por_byte": 341.3,
+      "I": 664.9
+    },
+    "S96_vida1.56": {
+      "S": 96,
+      "vida_por_simbolo": 1.56,
+      "experiencias": 150,
+      "retenido_ood": 93.22,
+      "control_revuelto": 8.14,
+      "constante": 7.72,
+      "bytes_artefacto": 54,
+      "alcance_nivel1": 18432,
+      "alcance_por_byte": 341.3,
+      "I": 1575.6
+    },
+    "S96_vida3.12": {
+      "S": 96,
+      "vida_por_simbolo": 3.12,
+      "experiencias": 300,
+      "retenido_ood": 100.0,
+      "control_revuelto": 8.1,
+      "constante": 7.72,
+      "bytes_artefacto": 54,
+      "alcance_nivel1": 18432,
+      "alcance_por_byte": 341.3,
+      "I": 1701.9
+    },
+    "S96_vida6.25": {
+      "S": 96,
+      "vida_por_simbolo": 6.25,
+      "experiencias": 600,
+      "retenido_ood": 100.0,
+      "control_revuelto": 7.91,
+      "constante": 7.64,
+      "bytes_artefacto": 54,
+      "alcance_nivel1": 18432,
+      "alcance_por_byte": 341.3,
+      "I": 1705.4
+    },
+    "S384_vida0.78": {
+      "S": 384,
+      "vida_por_simbolo": 0.78,
+      "experiencias": 300,
+      "retenido_ood": 44.08,
+      "control_revuelto": 7.67,
+      "constante": 7.73,
+      "bytes_artefacto": 198,
+      "alcance_nivel1": 294912,
+      "alcance_por_byte": 1489.5,
+      "I": 183.9
+    },
+    "S384_vida1.56": {
+      "S": 384,
+      "vida_por_simbolo": 1.56,
+      "experiencias": 599,
+      "retenido_ood": 91.06,
+      "control_revuelto": 7.75,
+      "constante": 7.65,
+      "bytes_artefacto": 198,
+      "alcance_nivel1": 294912,
+      "alcance_por_byte": 1489.5,
+      "I": 420.8
+    },
+    "S384_vida3.12": {
+      "S": 384,
+      "vida_por_simbolo": 3.12,
+      "experiencias": 1198,
+      "retenido_ood": 99.5,
+      "control_revuelto": 7.75,
+      "constante": 7.7,
+      "bytes_artefacto": 198,
+      "alcance_nivel1": 294912,
+      "alcance_por_byte": 1489.5,
+      "I": 463.4
+    },
+    "S384_vida6.25": {
+      "S": 384,
+      "vida_por_simbolo": 6.25,
+      "experiencias": 2400,
+      "retenido_ood": 100.0,
+      "control_revuelto": 7.72,
+      "constante": 7.71,
+      "bytes_artefacto": 198,
+      "alcance_nivel1": 294912,
+      "alcance_por_byte": 1489.5,
+      "I": 466.0
+    },
+    "S1536_vida0.78": {
+      "S": 1536,
+      "vida_por_simbolo": 0.78,
+      "experiencias": 1198,
+      "retenido_ood": 44.52,
+      "control_revuelto": 7.92,
+      "constante": 7.87,
+      "bytes_artefacto": 774,
+      "alcance_nivel1": 4718592,
+      "alcance_por_byte": 6096.4,
+      "I": 47.3
+    },
+    "S1536_vida1.56": {
+      "S": 1536,
+      "vida_por_simbolo": 1.56,
+      "experiencias": 2396,
+      "retenido_ood": 90.41,
+      "control_revuelto": 7.62,
+      "constante": 7.93,
+      "bytes_artefacto": 774,
+      "alcance_nivel1": 4718592,
+      "alcance_por_byte": 6096.4,
+      "I": 107.0
+    },
+    "S1536_vida3.12": {
+      "S": 1536,
+      "vida_por_simbolo": 3.12,
+      "experiencias": 4792,
+      "retenido_ood": 99.64,
+      "control_revuelto": 7.81,
+      "constante": 7.98,
+      "bytes_artefacto": 774,
+      "alcance_nivel1": 4718592,
+      "alcance_por_byte": 6096.4,
+      "I": 118.6
+    },
+    "S1536_vida6.25": {
+      "S": 1536,
+      "vida_por_simbolo": 6.25,
+      "experiencias": 9600,
+      "retenido_ood": 100.0,
+      "control_revuelto": 7.58,
+      "constante": 7.65,
+      "bytes_artefacto": 774,
+      "alcance_nivel1": 4718592,
+      "alcance_por_byte": 6096.4,
+      "I": 119.4
+    }
+  },
+  "forma_descubierta": {
+    "vida0.78": {
+      "vida_por_simbolo": 0.78,
+      "experiencias": 75,
+      "forma_verdadera_pct_semillas": 100,
+      "retenido_ood": 43.8,
+      "candidatas": 144,
+      "coste_validacion": 28800
+    },
+    "vida1.56": {
+      "vida_por_simbolo": 1.56,
+      "experiencias": 150,
+      "forma_verdadera_pct_semillas": 100,
+      "retenido_ood": 91.17,
+      "candidatas": 144,
+      "coste_validacion": 28800
+    },
+    "vida3.12": {
+      "vida_por_simbolo": 3.12,
+      "experiencias": 300,
+      "forma_verdadera_pct_semillas": 100,
+      "retenido_ood": 99.84,
+      "candidatas": 144,
+      "coste_validacion": 28800
+    },
+    "vida6.25": {
+      "vida_por_simbolo": 6.25,
+      "experiencias": 600,
+      "forma_verdadera_pct_semillas": 100,
+      "retenido_ood": 100.0,
+      "candidatas": 144,
+      "coste_validacion": 28800
+    }
+  },
+  "composicion_S384": {
+    "nivel1": {
+      "simbolos_por_pregunta": 2,
+      "alcance_aprox": 294912
+    },
+    "nivel2": {
+      "simbolos_por_pregunta": 4,
+      "alcance_aprox": 43486543872
+    },
+    "nivel3": {
+      "simbolos_por_pregunta": 8,
+      "alcance_aprox": "384^8 x2 (no enumerable)"
+    }
+  },
+  "puerta": {
+    "1_escala_1536_vida3.12>=90_y_alcance_crece": true,
+    "2_hambre_1536_vida0.78<=60": true,
+    "3_controles<=20": true,
+    "4_forma_descubierta": false,
+    "5_tabla_hacia_C": true
+  },
+  "veredicto": "PARCIAL"
+}

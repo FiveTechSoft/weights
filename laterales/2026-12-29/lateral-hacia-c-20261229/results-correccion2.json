@@ -1,0 +1,17 @@
+{
+  "S": 96,
+  "vida_por_simbolo": 3.12,
+  "experiencias": 300,
+  "familia_lineal_retenido_ood": 8.88,
+  "familia_ampliada_retenido_ood": 93.71,
+  "d_verdadero_pct_semillas": 100,
+  "constante": 7.01,
+  "coste_busqueda_lineal": 200,
+  "coste_busqueda_ampliada": 2600,
+  "puerta": {
+    "1_lineal<=60": true,
+    "2_ampliada_d>=80_y_ood>=90": true,
+    "3_coste>=10x": true
+  },
+  "veredicto": "POSITIVO"
+}
