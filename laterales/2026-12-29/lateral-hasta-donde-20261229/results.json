@@ -1,0 +1,1945 @@
+{
+  "simbolos": {
+    "S24_proporcional": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 7.777777777777777,
+        "constante": 7.083333333333333,
+        "rechazo": 100.0,
+        "bytes": 20.0,
+        "I": 4611.111111111111,
+        "alcance": 2304.0,
+        "alcance_por_byte": 115.2,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 1200.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 11.11111111111111,
+          "constante": 6.25,
+          "rechazo": 100.0,
+          "bytes": 20,
+          "I": 4444.444444444444,
+          "alcance": 2304,
+          "alcance_por_byte": 115.2,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 1200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 4.166666666666667,
+          "constante": 7.638888888888889,
+          "rechazo": 100.0,
+          "bytes": 20,
+          "I": 4791.666666666666,
+          "alcance": 2304,
+          "alcance_por_byte": 115.2,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 1200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 6.944444444444445,
+          "constante": 9.722222222222221,
+          "rechazo": 100.0,
+          "bytes": 20,
+          "I": 4652.777777777777,
+          "alcance": 2304,
+          "alcance_por_byte": 115.2,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 1200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.722222222222221,
+          "constante": 6.25,
+          "rechazo": 100.0,
+          "bytes": 20,
+          "I": 4513.888888888889,
+          "alcance": 2304,
+          "alcance_por_byte": 115.2,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 1200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 6.944444444444445,
+          "constante": 5.555555555555555,
+          "rechazo": 100.0,
+          "bytes": 20,
+          "I": 4652.777777777777,
+          "alcance": 2304,
+          "alcance_por_byte": 115.2,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 1200
+        }
+      ]
+    },
+    "S24_fija2400": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 10.277777777777777,
+        "constante": 7.083333333333334,
+        "rechazo": 100.0,
+        "bytes": 20.0,
+        "I": 4486.111111111111,
+        "alcance": 2304.0,
+        "alcance_por_byte": 115.2,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 2400.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 9.027777777777779,
+          "constante": 6.25,
+          "rechazo": 100.0,
+          "bytes": 20,
+          "I": 4548.611111111111,
+          "alcance": 2304,
+          "alcance_por_byte": 115.2,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.722222222222221,
+          "constante": 6.944444444444445,
+          "rechazo": 100.0,
+          "bytes": 20,
+          "I": 4513.888888888889,
+          "alcance": 2304,
+          "alcance_por_byte": 115.2,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 11.11111111111111,
+          "constante": 8.333333333333334,
+          "rechazo": 100.0,
+          "bytes": 20,
+          "I": 4444.444444444444,
+          "alcance": 2304,
+          "alcance_por_byte": 115.2,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.722222222222221,
+          "constante": 7.638888888888889,
+          "rechazo": 100.0,
+          "bytes": 20,
+          "I": 4513.888888888889,
+          "alcance": 2304,
+          "alcance_por_byte": 115.2,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 11.805555555555555,
+          "constante": 6.25,
+          "rechazo": 100.0,
+          "bytes": 20,
+          "I": 4409.722222222223,
+          "alcance": 2304,
+          "alcance_por_byte": 115.2,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        }
+      ]
+    },
+    "S48_proporcional": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.680555555555555,
+        "constante": 8.4375,
+        "rechazo": 100.0,
+        "bytes": 32.0,
+        "I": 2853.732638888889,
+        "alcance": 9216.0,
+        "alcance_por_byte": 288.0,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 2400.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 7.291666666666667,
+          "constante": 9.20138888888889,
+          "rechazo": 100.0,
+          "bytes": 32,
+          "I": 2897.1354166666665,
+          "alcance": 9216,
+          "alcance_por_byte": 288.0,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 10.590277777777779,
+          "constante": 8.333333333333334,
+          "rechazo": 100.0,
+          "bytes": 32,
+          "I": 2794.053819444445,
+          "alcance": 9216,
+          "alcance_por_byte": 288.0,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.118055555555555,
+          "constante": 7.986111111111111,
+          "rechazo": 100.0,
+          "bytes": 32,
+          "I": 2902.5607638888887,
+          "alcance": 9216,
+          "alcance_por_byte": 288.0,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.54861111111111,
+          "constante": 9.895833333333334,
+          "rechazo": 100.0,
+          "bytes": 32,
+          "I": 2826.605902777778,
+          "alcance": 9216,
+          "alcance_por_byte": 288.0,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.854166666666666,
+          "constante": 6.770833333333333,
+          "rechazo": 100.0,
+          "bytes": 32,
+          "I": 2848.3072916666665,
+          "alcance": 9216,
+          "alcance_por_byte": 288.0,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        }
+      ]
+    },
+    "S48_fija2400": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 7.708333333333333,
+        "constante": 7.534722222222223,
+        "rechazo": 100.0,
+        "bytes": 32.0,
+        "I": 2884.1145833333335,
+        "alcance": 9216.0,
+        "alcance_por_byte": 288.0,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 2400.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 8.680555555555555,
+          "constante": 7.8125,
+          "rechazo": 100.0,
+          "bytes": 32,
+          "I": 2853.7326388888887,
+          "alcance": 9216,
+          "alcance_por_byte": 288.0,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 6.770833333333333,
+          "constante": 7.291666666666667,
+          "rechazo": 100.0,
+          "bytes": 32,
+          "I": 2913.4114583333335,
+          "alcance": 9216,
+          "alcance_por_byte": 288.0,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 6.423611111111111,
+          "constante": 6.423611111111111,
+          "rechazo": 100.0,
+          "bytes": 32,
+          "I": 2924.262152777778,
+          "alcance": 9216,
+          "alcance_por_byte": 288.0,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.20138888888889,
+          "constante": 9.20138888888889,
+          "rechazo": 100.0,
+          "bytes": 32,
+          "I": 2837.456597222222,
+          "alcance": 9216,
+          "alcance_por_byte": 288.0,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.465277777777778,
+          "constante": 6.944444444444445,
+          "rechazo": 100.0,
+          "bytes": 32,
+          "I": 2891.710069444445,
+          "alcance": 9216,
+          "alcance_por_byte": 288.0,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        }
+      ]
+    },
+    "S96_proporcional": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.99,
+        "constante": 7.7700000000000005,
+        "rechazo": 100.0,
+        "bytes": 56.0,
+        "I": 1625.1785714285713,
+        "alcance": 36864.0,
+        "alcance_por_byte": 658.2857142857143,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 4800.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 11.0,
+          "constante": 7.6,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1589.2857142857142,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 4800
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.3,
+          "constante": 7.65,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1619.642857142857,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 4800
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.35,
+          "constante": 8.2,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1636.607142857143,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 4800
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.35,
+          "constante": 7.65,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1636.607142857143,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 4800
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.95,
+          "constante": 7.75,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1643.75,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 4800
+        }
+      ]
+    },
+    "S96_fija2400": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.92,
+        "constante": 8.28,
+        "rechazo": 100.0,
+        "bytes": 56.0,
+        "I": 1626.4285714285716,
+        "alcance": 36864.0,
+        "alcance_por_byte": 658.2857142857143,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 2400.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 10.35,
+          "constante": 8.35,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1600.8928571428573,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.0,
+          "constante": 7.6,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1625.0,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.4,
+          "constante": 8.6,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1635.7142857142858,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.8,
+          "constante": 8.75,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1628.5714285714287,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.05,
+          "constante": 8.1,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1641.9642857142858,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        }
+      ]
+    },
+    "S192_proporcional": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.459999999999999,
+        "constante": 8.49,
+        "rechazo": 100.0,
+        "bytes": 104.0,
+        "I": 880.1923076923076,
+        "alcance": 147456.0,
+        "alcance_por_byte": 1417.8461538461538,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 9600.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 7.75,
+          "constante": 8.4,
+          "rechazo": 100.0,
+          "bytes": 104,
+          "I": 887.0192307692307,
+          "alcance": 147456,
+          "alcance_por_byte": 1417.8461538461538,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 9600
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.55,
+          "constante": 7.85,
+          "rechazo": 100.0,
+          "bytes": 104,
+          "I": 888.9423076923077,
+          "alcance": 147456,
+          "alcance_por_byte": 1417.8461538461538,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 9600
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.9,
+          "constante": 9.35,
+          "rechazo": 100.0,
+          "bytes": 104,
+          "I": 875.9615384615385,
+          "alcance": 147456,
+          "alcance_por_byte": 1417.8461538461538,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 9600
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.25,
+          "constante": 7.7,
+          "rechazo": 100.0,
+          "bytes": 104,
+          "I": 882.2115384615385,
+          "alcance": 147456,
+          "alcance_por_byte": 1417.8461538461538,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 9600
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.85,
+          "constante": 9.15,
+          "rechazo": 100.0,
+          "bytes": 104,
+          "I": 866.8269230769231,
+          "alcance": 147456,
+          "alcance_por_byte": 1417.8461538461538,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 9600
+        }
+      ]
+    },
+    "S192_fija2400": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.75,
+        "constante": 8.120000000000001,
+        "rechazo": 100.0,
+        "bytes": 104.0,
+        "I": 877.4038461538461,
+        "alcance": 147456.0,
+        "alcance_por_byte": 1417.8461538461538,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 2400.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 8.5,
+          "constante": 7.8,
+          "rechazo": 100.0,
+          "bytes": 104,
+          "I": 879.8076923076923,
+          "alcance": 147456,
+          "alcance_por_byte": 1417.8461538461538,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 10.55,
+          "constante": 8.7,
+          "rechazo": 100.0,
+          "bytes": 104,
+          "I": 860.0961538461539,
+          "alcance": 147456,
+          "alcance_por_byte": 1417.8461538461538,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.25,
+          "constante": 7.5,
+          "rechazo": 100.0,
+          "bytes": 104,
+          "I": 882.2115384615385,
+          "alcance": 147456,
+          "alcance_por_byte": 1417.8461538461538,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.2,
+          "constante": 8.5,
+          "rechazo": 100.0,
+          "bytes": 104,
+          "I": 882.6923076923076,
+          "alcance": 147456,
+          "alcance_por_byte": 1417.8461538461538,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.25,
+          "constante": 8.1,
+          "rechazo": 100.0,
+          "bytes": 104,
+          "I": 882.2115384615385,
+          "alcance": 147456,
+          "alcance_por_byte": 1417.8461538461538,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        }
+      ]
+    },
+    "S384_proporcional": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.42,
+        "constante": 8.15,
+        "rechazo": 100.0,
+        "bytes": 200.0,
+        "I": 457.9,
+        "alcance": 589824.0,
+        "alcance_por_byte": 2949.12,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 19200.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 8.05,
+          "constante": 9.25,
+          "rechazo": 100.0,
+          "bytes": 200,
+          "I": 459.75,
+          "alcance": 589824,
+          "alcance_por_byte": 2949.12,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 19200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.05,
+          "constante": 8.0,
+          "rechazo": 100.0,
+          "bytes": 200,
+          "I": 454.75,
+          "alcance": 589824,
+          "alcance_por_byte": 2949.12,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 19200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.6,
+          "constante": 8.0,
+          "rechazo": 100.0,
+          "bytes": 200,
+          "I": 457.0,
+          "alcance": 589824,
+          "alcance_por_byte": 2949.12,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 19200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.15,
+          "constante": 7.15,
+          "rechazo": 100.0,
+          "bytes": 200,
+          "I": 459.25,
+          "alcance": 589824,
+          "alcance_por_byte": 2949.12,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 19200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.25,
+          "constante": 8.35,
+          "rechazo": 100.0,
+          "bytes": 200,
+          "I": 458.75,
+          "alcance": 589824,
+          "alcance_por_byte": 2949.12,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 19200
+        }
+      ]
+    },
+    "S384_fija2400": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.52,
+        "constante": 8.64,
+        "rechazo": 100.0,
+        "bytes": 200.0,
+        "I": 457.4,
+        "alcance": 589824.0,
+        "alcance_por_byte": 2949.12,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 2400.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 8.05,
+          "constante": 8.8,
+          "rechazo": 100.0,
+          "bytes": 200,
+          "I": 459.75,
+          "alcance": 589824,
+          "alcance_por_byte": 2949.12,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.25,
+          "constante": 9.0,
+          "rechazo": 100.0,
+          "bytes": 200,
+          "I": 453.75,
+          "alcance": 589824,
+          "alcance_por_byte": 2949.12,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.4,
+          "constante": 8.35,
+          "rechazo": 100.0,
+          "bytes": 200,
+          "I": 457.99999999999994,
+          "alcance": 589824,
+          "alcance_por_byte": 2949.12,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.45,
+          "constante": 9.05,
+          "rechazo": 100.0,
+          "bytes": 200,
+          "I": 452.75,
+          "alcance": 589824,
+          "alcance_por_byte": 2949.12,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.45,
+          "constante": 8.0,
+          "rechazo": 100.0,
+          "bytes": 200,
+          "I": 462.75,
+          "alcance": 589824,
+          "alcance_por_byte": 2949.12,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        }
+      ]
+    }
+  },
+  "contextos": {
+    "Z1": {
+      "media": {
+        "ood": 89.62,
+        "revuelto": 8.620000000000001,
+        "constante": 7.99,
+        "rechazo": 100.0,
+        "bytes": 53.0,
+        "I": 1528.3018867924527,
+        "alcance": 9216.0,
+        "alcance_por_byte": 173.88679245283018,
+        "dolores": 10.379999999999999,
+        "supervivencia": 80.0
+      },
+      "semillas": [
+        {
+          "ood": 48.1,
+          "revuelto": 8.55,
+          "constante": 8.15,
+          "rechazo": 100.0,
+          "bytes": 53,
+          "I": 746.2264150943396,
+          "alcance": 9216,
+          "alcance_por_byte": 173.88679245283018,
+          "dolores": 51.9,
+          "supervivencia": 0.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.15,
+          "constante": 8.55,
+          "rechazo": 100.0,
+          "bytes": 53,
+          "I": 1714.1509433962262,
+          "alcance": 9216,
+          "alcance_por_byte": 173.88679245283018,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.8,
+          "constante": 8.45,
+          "rechazo": 100.0,
+          "bytes": 53,
+          "I": 1720.754716981132,
+          "alcance": 9216,
+          "alcance_por_byte": 173.88679245283018,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.25,
+          "constante": 7.7,
+          "rechazo": 100.0,
+          "bytes": 53,
+          "I": 1712.2641509433963,
+          "alcance": 9216,
+          "alcance_por_byte": 173.88679245283018,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.35,
+          "constante": 7.1,
+          "rechazo": 100.0,
+          "bytes": 53,
+          "I": 1748.1132075471698,
+          "alcance": 9216,
+          "alcance_por_byte": 173.88679245283018,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        }
+      ]
+    },
+    "Z2": {
+      "media": {
+        "ood": 80.21000000000001,
+        "revuelto": 8.73,
+        "constante": 8.07,
+        "rechazo": 100.0,
+        "bytes": 54.0,
+        "I": 1323.703703703704,
+        "alcance": 18432.0,
+        "alcance_por_byte": 341.3333333333333,
+        "dolores": 19.79,
+        "supervivencia": 60.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 8.1,
+          "constante": 8.3,
+          "rechazo": 100.0,
+          "bytes": 54,
+          "I": 1701.851851851852,
+          "alcance": 18432,
+          "alcance_por_byte": 341.3333333333333,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 49.85,
+          "revuelto": 9.7,
+          "constante": 8.55,
+          "rechazo": 100.0,
+          "bytes": 54,
+          "I": 743.5185185185186,
+          "alcance": 18432,
+          "alcance_por_byte": 341.3333333333333,
+          "dolores": 50.15,
+          "supervivencia": 0.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.2,
+          "constante": 7.8,
+          "rechazo": 100.0,
+          "bytes": 54,
+          "I": 1700.0,
+          "alcance": 18432,
+          "alcance_por_byte": 341.3333333333333,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 51.2,
+          "revuelto": 9.4,
+          "constante": 7.15,
+          "rechazo": 100.0,
+          "bytes": 54,
+          "I": 774.0740740740741,
+          "alcance": 18432,
+          "alcance_por_byte": 341.3333333333333,
+          "dolores": 48.8,
+          "supervivencia": 0.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.25,
+          "constante": 8.55,
+          "rechazo": 100.0,
+          "bytes": 54,
+          "I": 1699.0740740740741,
+          "alcance": 18432,
+          "alcance_por_byte": 341.3333333333333,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        }
+      ]
+    },
+    "Z4": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.32,
+        "constante": 8.22,
+        "rechazo": 100.0,
+        "bytes": 56.0,
+        "I": 1637.1428571428573,
+        "alcance": 36864.0,
+        "alcance_por_byte": 658.2857142857143,
+        "dolores": 0.0,
+        "supervivencia": 100.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 8.75,
+          "constante": 8.25,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1629.4642857142858,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.1,
+          "constante": 8.85,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1641.0714285714287,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.0,
+          "constante": 8.45,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1660.7142857142858,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.6,
+          "constante": 7.65,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1632.1428571428573,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.15,
+          "constante": 7.9,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1622.3214285714284,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        }
+      ]
+    },
+    "Z8": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.16,
+        "constante": 7.790000000000001,
+        "rechazo": 100.0,
+        "bytes": 60.0,
+        "I": 1530.6666666666665,
+        "alcance": 73728.0,
+        "alcance_por_byte": 1228.8,
+        "dolores": 0.0,
+        "supervivencia": 100.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 8.4,
+          "constante": 7.3,
+          "rechazo": 100.0,
+          "bytes": 60,
+          "I": 1526.6666666666665,
+          "alcance": 73728,
+          "alcance_por_byte": 1228.8,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.35,
+          "constante": 8.05,
+          "rechazo": 100.0,
+          "bytes": 60,
+          "I": 1527.5,
+          "alcance": 73728,
+          "alcance_por_byte": 1228.8,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 6.85,
+          "constante": 8.5,
+          "rechazo": 100.0,
+          "bytes": 60,
+          "I": 1552.5,
+          "alcance": 73728,
+          "alcance_por_byte": 1228.8,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.4,
+          "constante": 8.35,
+          "rechazo": 100.0,
+          "bytes": 60,
+          "I": 1526.6666666666665,
+          "alcance": 73728,
+          "alcance_por_byte": 1228.8,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.8,
+          "constante": 6.75,
+          "rechazo": 100.0,
+          "bytes": 60,
+          "I": 1520.0,
+          "alcance": 73728,
+          "alcance_por_byte": 1228.8,
+          "dolores": 0.0,
+          "supervivencia": 100.0
+        }
+      ]
+    }
+  },
+  "niveles": {
+    "L1": {
+      "media": {
+        "ood": 100.0,
+        "sin_composicion": 100.0,
+        "coef_aprendido": 2.0,
+        "simbolos_por_pregunta": 2.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "sin_composicion": 100.0,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 2
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 100.0,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 2
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 100.0,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 2
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 100.0,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 2
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 100.0,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 2
+        }
+      ]
+    },
+    "L2": {
+      "media": {
+        "ood": 100.0,
+        "sin_composicion": 15.45,
+        "coef_aprendido": 2.0,
+        "simbolos_por_pregunta": 4.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "sin_composicion": 14.75,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 4
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 15.25,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 4
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 15.5,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 4
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 16.0,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 4
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 15.75,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 4
+        }
+      ]
+    },
+    "L3": {
+      "media": {
+        "ood": 100.0,
+        "sin_composicion": 14.75,
+        "coef_aprendido": 2.0,
+        "simbolos_por_pregunta": 8.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "sin_composicion": 15.25,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 8
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 13.25,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 8
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 13.25,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 8
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 18.5,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 8
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 13.5,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 8
+        }
+      ]
+    },
+    "L4": {
+      "media": {
+        "ood": 100.0,
+        "sin_composicion": 18.15,
+        "coef_aprendido": 2.0,
+        "simbolos_por_pregunta": 16.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "sin_composicion": 21.25,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 16
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 16.5,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 16
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 13.75,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 16
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 19.75,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 16
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 19.5,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 16
+        }
+      ]
+    },
+    "L5": {
+      "media": {
+        "ood": 100.0,
+        "sin_composicion": 16.75,
+        "coef_aprendido": 2.0,
+        "simbolos_por_pregunta": 32.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "sin_composicion": 16.0,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 32
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 15.5,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 32
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 19.0,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 32
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 15.75,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 32
+        },
+        {
+          "ood": 100.0,
+          "sin_composicion": 17.5,
+          "coef_aprendido": 2,
+          "simbolos_por_pregunta": 32
+        }
+      ]
+    }
+  },
+  "herencia": {
+    "frac25": {
+      "media": {
+        "ood": 100.0,
+        "ciego": 64.49,
+        "etiquetas": 96.0,
+        "renombrados": 24.0,
+        "ancla_disponible": 1.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "ciego": 63.6,
+          "etiquetas": 96,
+          "renombrados": 24,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 61.5,
+          "etiquetas": 96,
+          "renombrados": 24,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 65.3,
+          "etiquetas": 96,
+          "renombrados": 24,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 68.5,
+          "etiquetas": 96,
+          "renombrados": 24,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 63.55,
+          "etiquetas": 96,
+          "renombrados": 24,
+          "ancla_disponible": 1.0
+        }
+      ]
+    },
+    "frac50": {
+      "media": {
+        "ood": 100.0,
+        "ciego": 34.46,
+        "etiquetas": 192.0,
+        "renombrados": 48.0,
+        "ancla_disponible": 1.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "ciego": 35.35,
+          "etiquetas": 192,
+          "renombrados": 48,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 34.8,
+          "etiquetas": 192,
+          "renombrados": 48,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 34.6,
+          "etiquetas": 192,
+          "renombrados": 48,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 33.05,
+          "etiquetas": 192,
+          "renombrados": 48,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 34.5,
+          "etiquetas": 192,
+          "renombrados": 48,
+          "ancla_disponible": 1.0
+        }
+      ]
+    },
+    "frac75": {
+      "media": {
+        "ood": 100.0,
+        "ciego": 16.61,
+        "etiquetas": 288.0,
+        "renombrados": 72.0,
+        "ancla_disponible": 1.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "ciego": 17.55,
+          "etiquetas": 288,
+          "renombrados": 72,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 17.3,
+          "etiquetas": 288,
+          "renombrados": 72,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 16.55,
+          "etiquetas": 288,
+          "renombrados": 72,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 15.65,
+          "etiquetas": 288,
+          "renombrados": 72,
+          "ancla_disponible": 1.0
+        },
+        {
+          "ood": 100.0,
+          "ciego": 16.0,
+          "etiquetas": 288,
+          "renombrados": 72,
+          "ancla_disponible": 1.0
+        }
+      ]
+    },
+    "frac100": {
+      "media": {
+        "ood": 7.83,
+        "ciego": 7.83,
+        "etiquetas": 0.0,
+        "renombrados": 96.0,
+        "ancla_disponible": 0.0
+      },
+      "semillas": [
+        {
+          "ood": 6.95,
+          "ciego": 6.95,
+          "etiquetas": 0,
+          "renombrados": 96,
+          "ancla_disponible": 0.0
+        },
+        {
+          "ood": 8.35,
+          "ciego": 8.35,
+          "etiquetas": 0,
+          "renombrados": 96,
+          "ancla_disponible": 0.0
+        },
+        {
+          "ood": 8.1,
+          "ciego": 8.1,
+          "etiquetas": 0,
+          "renombrados": 96,
+          "ancla_disponible": 0.0
+        },
+        {
+          "ood": 7.65,
+          "ciego": 7.65,
+          "etiquetas": 0,
+          "renombrados": 96,
+          "ancla_disponible": 0.0
+        },
+        {
+          "ood": 8.1,
+          "ciego": 8.1,
+          "etiquetas": 0,
+          "renombrados": 96,
+          "ancla_disponible": 0.0
+        }
+      ]
+    }
+  },
+  "adaptabilidad": {
+    "coef3": {
+      "media": {
+        "ood": 100.0,
+        "sin_adaptar": 7.395833333333333,
+        "coef_exacto": 100.0,
+        "etiquetas": 24.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "sin_adaptar": 5.902777777777778,
+          "coef_exacto": 100.0,
+          "etiquetas": 24
+        },
+        {
+          "ood": 100.0,
+          "sin_adaptar": 7.638888888888889,
+          "coef_exacto": 100.0,
+          "etiquetas": 24
+        },
+        {
+          "ood": 100.0,
+          "sin_adaptar": 7.465277777777778,
+          "coef_exacto": 100.0,
+          "etiquetas": 24
+        },
+        {
+          "ood": 100.0,
+          "sin_adaptar": 8.506944444444445,
+          "coef_exacto": 100.0,
+          "etiquetas": 24
+        },
+        {
+          "ood": 100.0,
+          "sin_adaptar": 7.465277777777778,
+          "coef_exacto": 100.0,
+          "etiquetas": 24
+        }
+      ]
+    },
+    "coef7": {
+      "media": {
+        "ood": 100.0,
+        "sin_adaptar": 7.395833333333333,
+        "coef_exacto": 100.0,
+        "etiquetas": 24.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "sin_adaptar": 5.902777777777778,
+          "coef_exacto": 100.0,
+          "etiquetas": 24
+        },
+        {
+          "ood": 100.0,
+          "sin_adaptar": 7.638888888888889,
+          "coef_exacto": 100.0,
+          "etiquetas": 24
+        },
+        {
+          "ood": 100.0,
+          "sin_adaptar": 7.465277777777778,
+          "coef_exacto": 100.0,
+          "etiquetas": 24
+        },
+        {
+          "ood": 100.0,
+          "sin_adaptar": 8.506944444444445,
+          "coef_exacto": 100.0,
+          "etiquetas": 24
+        },
+        {
+          "ood": 100.0,
+          "sin_adaptar": 7.465277777777778,
+          "coef_exacto": 100.0,
+          "etiquetas": 24
+        }
+      ]
+    }
+  },
+  "saturacion": {
+    "dosis25": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.45,
+        "constante": 8.370000000000001,
+        "rechazo": 100.0,
+        "bytes": 56.0,
+        "I": 1634.8214285714287,
+        "alcance": 36864.0,
+        "alcance_por_byte": 658.2857142857143,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 2400.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 8.6,
+          "constante": 7.45,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1632.1428571428573,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.7,
+          "constante": 9.2,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1630.357142857143,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.75,
+          "constante": 8.05,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1629.4642857142858,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.35,
+          "constante": 8.75,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1636.607142857143,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.85,
+          "constante": 8.4,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1645.5357142857142,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 2400
+        }
+      ]
+    },
+    "dosis50": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.1,
+        "constante": 8.4,
+        "rechazo": 100.0,
+        "bytes": 56.0,
+        "I": 1641.0714285714287,
+        "alcance": 36864.0,
+        "alcance_por_byte": 658.2857142857143,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 4800.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 8.45,
+          "constante": 8.7,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1634.8214285714284,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 4800
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.3,
+          "constante": 8.6,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1637.5,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 4800
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.2,
+          "constante": 8.35,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1639.2857142857142,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 4800
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.8,
+          "constante": 8.15,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1646.4285714285716,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 4800
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.75,
+          "constante": 8.2,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1647.3214285714287,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 4800
+        }
+      ]
+    },
+    "dosis100": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.190000000000001,
+        "constante": 8.28,
+        "rechazo": 100.0,
+        "bytes": 56.0,
+        "I": 1639.4642857142856,
+        "alcance": 36864.0,
+        "alcance_por_byte": 658.2857142857143,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 9600.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 9.05,
+          "constante": 9.2,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1624.107142857143,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 9600
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 9.25,
+          "constante": 9.1,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1620.5357142857142,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 9600
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.55,
+          "constante": 7.9,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1650.892857142857,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 9600
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 6.95,
+          "constante": 8.2,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1661.607142857143,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 9600
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.15,
+          "constante": 7.0,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1640.1785714285713,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 9600
+        }
+      ]
+    },
+    "dosis200": {
+      "media": {
+        "ood": 100.0,
+        "revuelto": 8.35,
+        "constante": 7.8,
+        "rechazo": 100.0,
+        "bytes": 56.0,
+        "I": 1636.607142857143,
+        "alcance": 36864.0,
+        "alcance_por_byte": 658.2857142857143,
+        "dolores": 0.0,
+        "supervivencia": 100.0,
+        "vida": 19200.0
+      },
+      "semillas": [
+        {
+          "ood": 100.0,
+          "revuelto": 9.65,
+          "constante": 7.95,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1613.392857142857,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 19200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.6,
+          "constante": 8.3,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1632.1428571428573,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 19200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.1,
+          "constante": 7.1,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1658.9285714285716,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 19200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 7.45,
+          "constante": 7.65,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1652.6785714285713,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 19200
+        },
+        {
+          "ood": 100.0,
+          "revuelto": 8.95,
+          "constante": 8.0,
+          "rechazo": 100.0,
+          "bytes": 56,
+          "I": 1625.892857142857,
+          "alcance": 36864,
+          "alcance_por_byte": 658.2857142857143,
+          "dolores": 0.0,
+          "supervivencia": 100.0,
+          "vida": 19200
+        }
+      ]
+    }
+  },
+  "determinismo": {
+    "identico": true,
+    "ood": 100.0
+  },
+  "clausulas": {
+    "1_simbolos_proporcional_hasta192": true,
+    "2_ruptura_vida_fija_S384": false,
+    "3_contextos_Z8": true,
+    "4_niveles_L4": true,
+    "5_herencia_75_y_limite_100": true,
+    "6_adaptabilidad": true,
+    "7_saturacion_e_I_cae": true
+  },
+  "veredicto": "PARCIAL",
+  "cpu_seconds": 10.150191068649292
+}
