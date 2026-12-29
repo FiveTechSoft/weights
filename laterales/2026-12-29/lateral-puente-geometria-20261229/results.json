@@ -1,0 +1,95 @@
+{
+  "veredicto": "POSITIVO 4/4",
+  "puerta": {
+    "1_receta_aprendiz_ood>=90_y_partes>=85": true,
+    "2_controles<=65_e_I>0": true,
+    "3_rechazo>=95": true,
+    "4_cero_solapes_sellado_vivido": true
+  },
+  "medias_10_semillas": {
+    "receta": {
+      "generacion": 100.0,
+      "juicio": 100.0,
+      "ood": 100.0
+    },
+    "aprendiz": {
+      "generacion": 99.96666666666667,
+      "juicio": 99.86624696622115,
+      "ood": 99.91645681644391
+    },
+    "revuelto": {
+      "generacion": 28.26666666666667,
+      "juicio": 52.34504209451654,
+      "ood": 40.30585438059161
+    },
+    "tabla": {
+      "generacion": 0.0,
+      "juicio": 49.823894584771146,
+      "ood": 24.911947292385573
+    },
+    "constante": {
+      "generacion": 0.0,
+      "juicio": 50.17610541522885,
+      "ood": 25.088052707614423
+    }
+  },
+  "I_receta": 4974.512134950699,
+  "I_aprendiz": 1703.16006959578,
+  "bytes": {
+    "receta": 12,
+    "aprendiz": 35,
+    "tabla": 1200
+  },
+  "frases_vividas": 60,
+  "parejas_selladas": 423,
+  "solapes": 0,
+  "relaciones_verdaderas": {
+    "comparten_radio": 152,
+    "dentro": 200,
+    "doble_radio": 63,
+    "doble_salto": 12,
+    "opuesto": 14,
+    "raiz2_radio": 25,
+    "salto": 12,
+    "vecino": 24
+  },
+  "ejemplos_sellados": [
+    "«estrella» está dentro de «llave».",
+    "«río» está dentro de «torre».",
+    "«casa» y «nube» comparten radio.",
+    "«voz» es vecino de «camino».",
+    "«viento» está dentro de «fuego».",
+    "«casa» está dentro de «jardín».",
+    "«pan» está al doble de radio que «árbol».",
+    "«luna» y «libro» comparten radio.",
+    "«casa» está al sur.",
+    "«astronauta» salta a «estrella» en la estrella."
+  ],
+  "nodos_palabras_semilla0": {
+    "centro": "piedra",
+    "cadenaA0": "ojo",
+    "cadenaA1": "viento",
+    "cadenaA2": "casa",
+    "cadenaA3": "mano",
+    "cadenaB0": "río",
+    "cadenaB1": "llave",
+    "cadenaB2": "puente",
+    "cadenaB3": "tierra",
+    "cuadrado45": "nube",
+    "cuadrado135": "mar",
+    "cuadrado225": "estrella",
+    "cuadrado315": "árbol",
+    "estrella90": "jardín",
+    "estrella60": "fuego",
+    "estrella30": "espejo",
+    "estrella0": "voz",
+    "estrella330": "camino",
+    "estrella300": "luna",
+    "estrella240": "libro",
+    "estrella210": "mesa",
+    "estrella180": "pan",
+    "estrella150": "torre",
+    "estrella120": "puerta"
+  },
+  "cpu_seconds": 0.2812995910644531
+}

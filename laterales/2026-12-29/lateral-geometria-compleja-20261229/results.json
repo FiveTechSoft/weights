@@ -1,0 +1,99 @@
+{
+  "nodos": 139,
+  "anillos": 6,
+  "angulos": 24,
+  "relaciones": {
+    "comparten_radio": 3036,
+    "dentro": 8073,
+    "doble_radio": 2116,
+    "doble_salto5": 132,
+    "espejo": 132,
+    "giro90": 132,
+    "opuesto": 132,
+    "raiz2_radio": 2645,
+    "salto5": 132,
+    "salto7": 132,
+    "vecino": 264
+  },
+  "alcance_frases_deducibles": 16926,
+  "combinaciones_por_byte": 1057.9,
+  "vividas": 583,
+  "selladas": 13549,
+  "solapes": 0,
+  "brazos": {
+    "receta": {
+      "generacion": 100.0,
+      "juicio": 100.0,
+      "ood": 100.0,
+      "bytes": 16,
+      "I": 3389.4
+    },
+    "aprendiz": {
+      "generacion": 99.9,
+      "juicio": 99.97,
+      "ood": 99.93,
+      "bytes": 1166,
+      "I": 46.4
+    },
+    "revuelto": {
+      "generacion": 41.7,
+      "juicio": 49.83,
+      "ood": 45.77,
+      "bytes": 16,
+      "I": 0.0
+    },
+    "tabla": {
+      "generacion": 0.0,
+      "juicio": 49.88,
+      "ood": 24.94,
+      "bytes": 9328,
+      "I": -2.2
+    },
+    "constante": {
+      "generacion": 0.0,
+      "juicio": 50.12,
+      "ood": 25.06,
+      "bytes": 1,
+      "I": -20710.0
+    }
+  },
+  "rechazo": {
+    "receta": 100.0,
+    "aprendiz": 100.0
+  },
+  "musica": {
+    "notas_melodia": 133,
+    "notas_totales": 666,
+    "midi_bytes": 6082,
+    "duracion_s": 81.6,
+    "en_escala": true,
+    "mp3_bytes": 1959854
+  },
+  "ejemplos_sellados": [
+    "«tejado» esta dentro de «noche».",
+    "«mercado» esta dentro de «zorro».",
+    "«tarde» esta dentro de «nieve».",
+    "«pan» y «acantilado» comparten radio.",
+    "«glaciar» esta dentro de «lobo».",
+    "«oasis» esta dentro de «instante»."
+  ],
+  "recorrido_palabras": [
+    "espejo",
+    "nieve",
+    "instante",
+    "libro",
+    "memoria",
+    "molino",
+    "arbol",
+    "aldea"
+  ],
+  "cpu_seconds": 48.95,
+  "puerta": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "veredicto": "POSITIVO 5/5"
+}
