@@ -1,0 +1,474 @@
+{
+  "bytes_que_viajan": 576,
+  "medias": {
+    "falcon": {
+      "ood_a": 100.0,
+      "ret_a": 100.0,
+      "ret_b": 100.0,
+      "adapt_b": 100.0,
+      "adapt_b_train": 100.0,
+      "adapt_b_held": 100.0,
+      "dolores_c": 2.077,
+      "supervivencia_c": 100.0,
+      "sonda_final_c": 100.0
+    },
+    "mismo_paso": {
+      "ood_a": 0.0,
+      "ret_a": 0.0,
+      "ret_b": 0.0,
+      "adapt_b": 0.0,
+      "adapt_b_train": 0.0,
+      "adapt_b_held": 0.0,
+      "dolores_c": 100.0,
+      "supervivencia_c": 0.0,
+      "sonda_final_c": 0.0
+    },
+    "revuelto": {
+      "ood_a": 100.0,
+      "ret_a": 100.0,
+      "ret_b": 100.0,
+      "adapt_b": 100.0,
+      "adapt_b_train": 100.0,
+      "adapt_b_held": 100.0,
+      "dolores_c": 2.077,
+      "supervivencia_c": 100.0,
+      "sonda_final_c": 100.0
+    }
+  },
+  "constante_ood": 0.0,
+  "tabla_ood": 0.0,
+  "tabla_bytes": 288,
+  "rechazo": 100.0,
+  "I": 0.0,
+  "puerta": {
+    "1_ood": true,
+    "2_retencion_adaptacion": true,
+    "3_dolores_supervivencia": true,
+    "4_controles_I": false,
+    "5_rechazo": true
+  },
+  "veredicto": "PARCIAL",
+  "per_seed": [
+    {
+      "seed": 0,
+      "arms": {
+        "falcon": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.095,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        },
+        "mismo_paso": {
+          "ood_a": 0.0,
+          "ret_a": 0.0,
+          "ret_b": 0.0,
+          "adapt_b_train": 0.0,
+          "adapt_b_held": 0.0,
+          "adapt_b": 0.0,
+          "dolores_c": 100.0,
+          "supervivencia_c": 0.0,
+          "sonda_final_c": 0.0
+        },
+        "revuelto": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.095,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        }
+      },
+      "constante_ood": 0.0,
+      "tabla_ood": 0.0,
+      "tabla_bytes": 288,
+      "rechazo": 100.0
+    },
+    {
+      "seed": 1,
+      "arms": {
+        "falcon": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.075,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        },
+        "mismo_paso": {
+          "ood_a": 0.0,
+          "ret_a": 0.0,
+          "ret_b": 0.0,
+          "adapt_b_train": 0.0,
+          "adapt_b_held": 0.0,
+          "adapt_b": 0.0,
+          "dolores_c": 100.0,
+          "supervivencia_c": 0.0,
+          "sonda_final_c": 0.0
+        },
+        "revuelto": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.075,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        }
+      },
+      "constante_ood": 0.0,
+      "tabla_ood": 0.0,
+      "tabla_bytes": 288,
+      "rechazo": 100.0
+    },
+    {
+      "seed": 2,
+      "arms": {
+        "falcon": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.06,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        },
+        "mismo_paso": {
+          "ood_a": 0.0,
+          "ret_a": 0.0,
+          "ret_b": 0.0,
+          "adapt_b_train": 0.0,
+          "adapt_b_held": 0.0,
+          "adapt_b": 0.0,
+          "dolores_c": 100.0,
+          "supervivencia_c": 0.0,
+          "sonda_final_c": 0.0
+        },
+        "revuelto": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.06,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        }
+      },
+      "constante_ood": 0.0,
+      "tabla_ood": 0.0,
+      "tabla_bytes": 288,
+      "rechazo": 100.0
+    },
+    {
+      "seed": 3,
+      "arms": {
+        "falcon": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.135,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        },
+        "mismo_paso": {
+          "ood_a": 0.0,
+          "ret_a": 0.0,
+          "ret_b": 0.0,
+          "adapt_b_train": 0.0,
+          "adapt_b_held": 0.0,
+          "adapt_b": 0.0,
+          "dolores_c": 100.0,
+          "supervivencia_c": 0.0,
+          "sonda_final_c": 0.0
+        },
+        "revuelto": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.135,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        }
+      },
+      "constante_ood": 0.0,
+      "tabla_ood": 0.0,
+      "tabla_bytes": 288,
+      "rechazo": 100.0
+    },
+    {
+      "seed": 4,
+      "arms": {
+        "falcon": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.105,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        },
+        "mismo_paso": {
+          "ood_a": 0.0,
+          "ret_a": 0.0,
+          "ret_b": 0.0,
+          "adapt_b_train": 0.0,
+          "adapt_b_held": 0.0,
+          "adapt_b": 0.0,
+          "dolores_c": 100.0,
+          "supervivencia_c": 0.0,
+          "sonda_final_c": 0.0
+        },
+        "revuelto": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.105,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        }
+      },
+      "constante_ood": 0.0,
+      "tabla_ood": 0.0,
+      "tabla_bytes": 288,
+      "rechazo": 100.0
+    },
+    {
+      "seed": 5,
+      "arms": {
+        "falcon": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.075,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        },
+        "mismo_paso": {
+          "ood_a": 0.0,
+          "ret_a": 0.0,
+          "ret_b": 0.0,
+          "adapt_b_train": 0.0,
+          "adapt_b_held": 0.0,
+          "adapt_b": 0.0,
+          "dolores_c": 100.0,
+          "supervivencia_c": 0.0,
+          "sonda_final_c": 0.0
+        },
+        "revuelto": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.075,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        }
+      },
+      "constante_ood": 0.0,
+      "tabla_ood": 0.0,
+      "tabla_bytes": 288,
+      "rechazo": 100.0
+    },
+    {
+      "seed": 6,
+      "arms": {
+        "falcon": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.02,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        },
+        "mismo_paso": {
+          "ood_a": 0.0,
+          "ret_a": 0.0,
+          "ret_b": 0.0,
+          "adapt_b_train": 0.0,
+          "adapt_b_held": 0.0,
+          "adapt_b": 0.0,
+          "dolores_c": 100.0,
+          "supervivencia_c": 0.0,
+          "sonda_final_c": 0.0
+        },
+        "revuelto": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.02,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        }
+      },
+      "constante_ood": 0.0,
+      "tabla_ood": 0.0,
+      "tabla_bytes": 288,
+      "rechazo": 100.0
+    },
+    {
+      "seed": 7,
+      "arms": {
+        "falcon": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.085,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        },
+        "mismo_paso": {
+          "ood_a": 0.0,
+          "ret_a": 0.0,
+          "ret_b": 0.0,
+          "adapt_b_train": 0.0,
+          "adapt_b_held": 0.0,
+          "adapt_b": 0.0,
+          "dolores_c": 100.0,
+          "supervivencia_c": 0.0,
+          "sonda_final_c": 0.0
+        },
+        "revuelto": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.085,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        }
+      },
+      "constante_ood": 0.0,
+      "tabla_ood": 0.0,
+      "tabla_bytes": 288,
+      "rechazo": 100.0
+    },
+    {
+      "seed": 8,
+      "arms": {
+        "falcon": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.055,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        },
+        "mismo_paso": {
+          "ood_a": 0.0,
+          "ret_a": 0.0,
+          "ret_b": 0.0,
+          "adapt_b_train": 0.0,
+          "adapt_b_held": 0.0,
+          "adapt_b": 0.0,
+          "dolores_c": 100.0,
+          "supervivencia_c": 0.0,
+          "sonda_final_c": 0.0
+        },
+        "revuelto": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.055,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        }
+      },
+      "constante_ood": 0.0,
+      "tabla_ood": 0.0,
+      "tabla_bytes": 288,
+      "rechazo": 100.0
+    },
+    {
+      "seed": 9,
+      "arms": {
+        "falcon": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.065,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        },
+        "mismo_paso": {
+          "ood_a": 0.0,
+          "ret_a": 0.0,
+          "ret_b": 0.0,
+          "adapt_b_train": 0.0,
+          "adapt_b_held": 0.0,
+          "adapt_b": 0.0,
+          "dolores_c": 100.0,
+          "supervivencia_c": 0.0,
+          "sonda_final_c": 0.0
+        },
+        "revuelto": {
+          "ood_a": 100.0,
+          "ret_a": 100.0,
+          "ret_b": 100.0,
+          "adapt_b_train": 100.0,
+          "adapt_b_held": 100.0,
+          "adapt_b": 100.0,
+          "dolores_c": 2.065,
+          "supervivencia_c": 100.0,
+          "sonda_final_c": 100.0
+        }
+      },
+      "constante_ood": 0.0,
+      "tabla_ood": 0.0,
+      "tabla_bytes": 288,
+      "rechazo": 100.0
+    }
+  ],
+  "cpu_seconds": 24.026913166046143
+}
