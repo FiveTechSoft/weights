@@ -1,0 +1,66 @@
+{
+  "veredicto": "POSITIVO",
+  "clausulas": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "medias_10_semillas": {
+    "candidato": {
+      "generacion": 100.0,
+      "juicio": 97.25,
+      "retenido_ood": 98.625,
+      "comprension": 100.0,
+      "rechazo": 100.0
+    },
+    "control_revuelto": {
+      "generacion": 0.23333333333333334,
+      "juicio": 51.583333333333336,
+      "retenido_ood": 25.90833333333333,
+      "comprension": 100.0,
+      "rechazo": 100.0
+    },
+    "tabla": {
+      "generacion": 0.0,
+      "juicio": 50.0,
+      "retenido_ood": 25.0,
+      "comprension": 0.0,
+      "rechazo": 100.0
+    },
+    "constante": {
+      "generacion": 0.8,
+      "juicio": 50.0,
+      "retenido_ood": 25.4,
+      "comprension": 0.0,
+      "rechazo": 0.0
+    },
+    "frecuencia": {
+      "generacion": 0.0,
+      "juicio": 39.416666666666664,
+      "retenido_ood": 19.708333333333332,
+      "comprension": 0.0,
+      "rechazo": 100.0
+    }
+  },
+  "I": 790.3985507246377,
+  "bytes_que_viajan": 92,
+  "lexico_bytes_aparte": 322,
+  "frases_categoria": 39,
+  "frases_accion": 600,
+  "ejemplos": {
+    "vivida": "El perro pequeño come la sopa en el escritorio.",
+    "categoria": "La llave es de metal.",
+    "generadas_nuevas": [
+      "La abuela tranquila bebe la sopa en la mesa.",
+      "Las maestras cansadas guardan los quesos en las cocinas.",
+      "La perra pequeña come el queso en la mesa.",
+      "Las niñas curiosas leen las revistas en las bibliotecas.",
+      "La niña tranquila lee la revista en la cocina."
+    ],
+    "con_sentido_sellada": "El abuelo cansado guarda la moneda en la cocina.",
+    "sin_sentido": "El niño pequeño bebe el queso en la casa.",
+    "fuera_de_mundo": "El astronauta repara el cohete en Marte."
+  },
+  "cpu_seconds": 0.45122289657592773
+}
