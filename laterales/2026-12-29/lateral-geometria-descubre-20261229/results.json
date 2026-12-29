@@ -1,0 +1,3141 @@
+{
+  "bytes": 78,
+  "alcance": 38642,
+  "alcance_por_byte": 495.4102564102564,
+  "escenarios": {
+    "L1": {
+      "agg": {
+        "A": {
+          "ood": 100.0,
+          "val": 100.0,
+          "coste_busqueda": 200.0,
+          "familia_elegida": [
+            [
+              "F0_lineal",
+              10
+            ]
+          ]
+        },
+        "B": {
+          "ood": 100.0,
+          "val": 100.0,
+          "coste_busqueda": 200.0,
+          "familia_elegida": [
+            [
+              "F0_lineal",
+              10
+            ]
+          ]
+        },
+        "C": {
+          "ood": 100.0,
+          "val": 100.0,
+          "coste_busqueda": 640.0,
+          "familia_elegida": [
+            [
+              "F4_espejo",
+              2
+            ],
+            [
+              "F2_anillo",
+              2
+            ],
+            [
+              "F0_lineal",
+              2
+            ],
+            [
+              "F1_producto",
+              2
+            ],
+            [
+              "F3_estrella",
+              1
+            ],
+            [
+              "F5_giro",
+              1
+            ]
+          ]
+        },
+        "revuelto": 7.45,
+        "constante": 7.525,
+        "I_B": 1186.5384615384614,
+        "I_A": 1186.5384615384614
+      },
+      "rows": [
+        {
+          "seed": 0,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              0
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F4_espejo",
+            "F1_producto",
+            "F6_hueco",
+            "F3_estrella",
+            "F0_lineal",
+            "F2_anillo",
+            "F5_giro"
+          ],
+          "revuelto": 6.6000000000000005,
+          "constante": 7.55
+        },
+        {
+          "seed": 1,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              0
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F4_espejo",
+            "F1_producto",
+            "F2_anillo",
+            "F6_hueco",
+            "F0_lineal",
+            "F5_giro",
+            "F3_estrella"
+          ],
+          "revuelto": 7.449999999999999,
+          "constante": 7.75
+        },
+        {
+          "seed": 2,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              0
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F2_anillo",
+            "F1_producto",
+            "F5_giro",
+            "F6_hueco",
+            "F4_espejo",
+            "F3_estrella",
+            "F0_lineal"
+          ],
+          "revuelto": 7.5,
+          "constante": 8.4
+        },
+        {
+          "seed": 3,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F0_lineal",
+            "F5_giro",
+            "F2_anillo",
+            "F1_producto",
+            "F3_estrella",
+            "F6_hueco",
+            "F4_espejo"
+          ],
+          "revuelto": 7.5,
+          "constante": 7.9
+        },
+        {
+          "seed": 4,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              0
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F1_producto",
+            "F2_anillo",
+            "F0_lineal",
+            "F3_estrella",
+            "F5_giro",
+            "F6_hueco",
+            "F4_espejo"
+          ],
+          "revuelto": 7.6499999999999995,
+          "constante": 7.6499999999999995
+        },
+        {
+          "seed": 5,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              0
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F3_estrella",
+            "F0_lineal",
+            "F1_producto",
+            "F5_giro",
+            "F6_hueco",
+            "F4_espejo",
+            "F2_anillo"
+          ],
+          "revuelto": 7.75,
+          "constante": 7.7
+        },
+        {
+          "seed": 6,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F5_giro",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 23,
+            "coste_busqueda": 4600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              0
+            ],
+            "k": 1
+          },
+          "orden_C": [
+            "F5_giro",
+            "F1_producto",
+            "F6_hueco",
+            "F2_anillo",
+            "F3_estrella",
+            "F0_lineal",
+            "F4_espejo"
+          ],
+          "revuelto": 7.6,
+          "constante": 6.7
+        },
+        {
+          "seed": 7,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              0
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F1_producto",
+            "F5_giro",
+            "F6_hueco",
+            "F4_espejo",
+            "F3_estrella",
+            "F0_lineal",
+            "F2_anillo"
+          ],
+          "revuelto": 7.449999999999999,
+          "constante": 7.1
+        },
+        {
+          "seed": 8,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              0
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F2_anillo",
+            "F6_hueco",
+            "F5_giro",
+            "F4_espejo",
+            "F3_estrella",
+            "F1_producto",
+            "F0_lineal"
+          ],
+          "revuelto": 6.2,
+          "constante": 7.1
+        },
+        {
+          "seed": 9,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F0_lineal",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F0_lineal",
+            "F3_estrella",
+            "F4_espejo",
+            "F6_hueco",
+            "F2_anillo",
+            "F5_giro",
+            "F1_producto"
+          ],
+          "revuelto": 8.799999999999999,
+          "constante": 7.3999999999999995
+        }
+      ]
+    },
+    "L2": {
+      "agg": {
+        "A": {
+          "ood": 9.805,
+          "val": 10.65,
+          "coste_busqueda": 200.0,
+          "familia_elegida": [
+            [
+              "F0_lineal",
+              10
+            ]
+          ]
+        },
+        "B": {
+          "ood": 100.0,
+          "val": 100.0,
+          "coste_busqueda": 400.0,
+          "familia_elegida": [
+            [
+              "F1_producto",
+              10
+            ]
+          ]
+        },
+        "C": {
+          "ood": 100.0,
+          "val": 100.0,
+          "coste_busqueda": 2980.0,
+          "familia_elegida": [
+            [
+              "F1_producto",
+              10
+            ]
+          ]
+        },
+        "revuelto": 8.120000000000001,
+        "constante": 10.74,
+        "I_B": 1177.9487179487178,
+        "I_A": 21.602564102564088
+      },
+      "rows": [
+        {
+          "seed": 0,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 10.0,
+            "ood": 11.25,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              9,
+              10,
+              9,
+              6
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 26,
+            "coste_busqueda": 5200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F0_lineal",
+            "F5_giro",
+            "F4_espejo",
+            "F1_producto",
+            "F6_hueco",
+            "F3_estrella",
+            "F2_anillo"
+          ],
+          "revuelto": 8.85,
+          "constante": 9.65
+        },
+        {
+          "seed": 1,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 12.5,
+            "ood": 9.6,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              5,
+              2,
+              12,
+              2
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F6_hueco",
+            "F0_lineal",
+            "F4_espejo",
+            "F1_producto",
+            "F3_estrella",
+            "F5_giro",
+            "F2_anillo"
+          ],
+          "revuelto": 9.75,
+          "constante": 13.850000000000001
+        },
+        {
+          "seed": 2,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 6.0,
+            "ood": 6.8500000000000005,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              9,
+              9,
+              9,
+              11
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F1_producto",
+            "F6_hueco",
+            "F0_lineal",
+            "F5_giro",
+            "F2_anillo",
+            "F3_estrella",
+            "F4_espejo"
+          ],
+          "revuelto": 7.8,
+          "constante": 9.55
+        },
+        {
+          "seed": 3,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 9.0,
+            "ood": 12.25,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              5,
+              2,
+              12,
+              2
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F1_producto",
+            "F5_giro",
+            "F4_espejo",
+            "F0_lineal",
+            "F6_hueco",
+            "F3_estrella",
+            "F2_anillo"
+          ],
+          "revuelto": 7.55,
+          "constante": 11.75
+        },
+        {
+          "seed": 4,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 18.0,
+            "ood": 17.05,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              3,
+              9,
+              1,
+              12
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 28,
+            "coste_busqueda": 5600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F6_hueco",
+            "F4_espejo",
+            "F5_giro",
+            "F0_lineal",
+            "F2_anillo",
+            "F1_producto",
+            "F3_estrella"
+          ],
+          "revuelto": 7.5,
+          "constante": 9.2
+        },
+        {
+          "seed": 5,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 13.5,
+            "ood": 10.15,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              10,
+              7,
+              4,
+              7
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 27,
+            "coste_busqueda": 5400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F4_espejo",
+            "F5_giro",
+            "F6_hueco",
+            "F2_anillo",
+            "F1_producto",
+            "F3_estrella",
+            "F0_lineal"
+          ],
+          "revuelto": 9.049999999999999,
+          "constante": 11.95
+        },
+        {
+          "seed": 6,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 11.5,
+            "ood": 10.45,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              4,
+              12,
+              3,
+              7
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F2_anillo",
+            "F4_espejo",
+            "F1_producto",
+            "F3_estrella",
+            "F5_giro",
+            "F6_hueco",
+            "F0_lineal"
+          ],
+          "revuelto": 7.5,
+          "constante": 10.0
+        },
+        {
+          "seed": 7,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 9.0,
+            "ood": 6.15,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              5,
+              6,
+              8,
+              4
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F2_anillo",
+            "F1_producto",
+            "F4_espejo",
+            "F6_hueco",
+            "F0_lineal",
+            "F3_estrella",
+            "F5_giro"
+          ],
+          "revuelto": 6.75,
+          "constante": 12.4
+        },
+        {
+          "seed": 8,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 8.5,
+            "ood": 7.049999999999999,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              9,
+              6,
+              9
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 29,
+            "coste_busqueda": 5800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F2_anillo",
+            "F4_espejo",
+            "F6_hueco",
+            "F3_estrella",
+            "F0_lineal",
+            "F5_giro",
+            "F1_producto"
+          ],
+          "revuelto": 7.049999999999999,
+          "constante": 9.65
+        },
+        {
+          "seed": 9,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 8.5,
+            "ood": 7.249999999999999,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              9,
+              10,
+              12,
+              8
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F1_producto",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 28,
+            "coste_busqueda": 5600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F3_estrella",
+            "F2_anillo",
+            "F6_hueco",
+            "F4_espejo",
+            "F5_giro",
+            "F1_producto",
+            "F0_lineal"
+          ],
+          "revuelto": 9.4,
+          "constante": 9.4
+        }
+      ]
+    },
+    "L3": {
+      "agg": {
+        "A": {
+          "ood": 7.834999999999999,
+          "val": 7.5,
+          "coste_busqueda": 200.0,
+          "familia_elegida": [
+            [
+              "F0_lineal",
+              10
+            ]
+          ]
+        },
+        "B": {
+          "ood": 100.0,
+          "val": 100.0,
+          "coste_busqueda": 600.0,
+          "familia_elegida": [
+            [
+              "F2_anillo",
+              10
+            ]
+          ]
+        },
+        "C": {
+          "ood": 100.0,
+          "val": 100.0,
+          "coste_busqueda": 3060.0,
+          "familia_elegida": [
+            [
+              "F2_anillo",
+              10
+            ]
+          ]
+        },
+        "revuelto": 7.715000000000001,
+        "constante": 7.484999999999999,
+        "I_B": 1183.1410256410256,
+        "I_A": 1.538461538461517
+      },
+      "rows": [
+        {
+          "seed": 0,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 7.000000000000001,
+            "ood": 7.95,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              6,
+              12,
+              9
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 29,
+            "coste_busqueda": 5800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F3_estrella",
+            "F0_lineal",
+            "F5_giro",
+            "F1_producto",
+            "F6_hueco",
+            "F4_espejo",
+            "F2_anillo"
+          ],
+          "revuelto": 7.75,
+          "constante": 7.35
+        },
+        {
+          "seed": 1,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 7.5,
+            "ood": 9.5,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              6,
+              3,
+              4
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F6_hueco",
+            "F2_anillo",
+            "F5_giro",
+            "F1_producto",
+            "F3_estrella",
+            "F4_espejo",
+            "F0_lineal"
+          ],
+          "revuelto": 8.85,
+          "constante": 7.449999999999999
+        },
+        {
+          "seed": 2,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 5.5,
+            "ood": 7.3999999999999995,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              4,
+              0,
+              4,
+              3
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 28,
+            "coste_busqueda": 5600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F1_producto",
+            "F4_espejo",
+            "F0_lineal",
+            "F6_hueco",
+            "F5_giro",
+            "F2_anillo",
+            "F3_estrella"
+          ],
+          "revuelto": 6.950000000000001,
+          "constante": 7.6499999999999995
+        },
+        {
+          "seed": 3,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 7.5,
+            "ood": 7.3,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              3,
+              9,
+              11,
+              5
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F0_lineal",
+            "F1_producto",
+            "F2_anillo",
+            "F4_espejo",
+            "F3_estrella",
+            "F5_giro",
+            "F6_hueco"
+          ],
+          "revuelto": 7.75,
+          "constante": 7.1499999999999995
+        },
+        {
+          "seed": 4,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 7.5,
+            "ood": 7.1,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              10,
+              1,
+              10,
+              9
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 29,
+            "coste_busqueda": 5800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F5_giro",
+            "F4_espejo",
+            "F6_hueco",
+            "F1_producto",
+            "F3_estrella",
+            "F0_lineal",
+            "F2_anillo"
+          ],
+          "revuelto": 7.85,
+          "constante": 8.1
+        },
+        {
+          "seed": 5,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 8.0,
+            "ood": 8.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              12,
+              2,
+              1,
+              10
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F2_anillo",
+            "F1_producto",
+            "F5_giro",
+            "F4_espejo",
+            "F6_hueco",
+            "F0_lineal",
+            "F3_estrella"
+          ],
+          "revuelto": 7.55,
+          "constante": 7.049999999999999
+        },
+        {
+          "seed": 6,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 9.0,
+            "ood": 8.4,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              0,
+              8,
+              0,
+              11
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F6_hueco",
+            "F0_lineal",
+            "F2_anillo",
+            "F1_producto",
+            "F3_estrella",
+            "F4_espejo",
+            "F5_giro"
+          ],
+          "revuelto": 7.7,
+          "constante": 6.8500000000000005
+        },
+        {
+          "seed": 7,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 5.5,
+            "ood": 8.450000000000001,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              4,
+              11,
+              2,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 27,
+            "coste_busqueda": 5400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F0_lineal",
+            "F5_giro",
+            "F3_estrella",
+            "F6_hueco",
+            "F2_anillo",
+            "F1_producto",
+            "F4_espejo"
+          ],
+          "revuelto": 7.049999999999999,
+          "constante": 7.55
+        },
+        {
+          "seed": 8,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 6.5,
+            "ood": 6.8500000000000005,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              10,
+              10,
+              7,
+              11
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 28,
+            "coste_busqueda": 5600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F5_giro",
+            "F0_lineal",
+            "F4_espejo",
+            "F3_estrella",
+            "F6_hueco",
+            "F2_anillo",
+            "F1_producto"
+          ],
+          "revuelto": 8.4,
+          "constante": 8.25
+        },
+        {
+          "seed": 9,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 11.0,
+            "ood": 7.3999999999999995,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              11,
+              11,
+              4,
+              4
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F2_anillo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 3,
+            "coste_busqueda": 600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F3_estrella",
+            "F1_producto",
+            "F2_anillo",
+            "F4_espejo",
+            "F5_giro",
+            "F6_hueco",
+            "F0_lineal"
+          ],
+          "revuelto": 7.3,
+          "constante": 7.449999999999999
+        }
+      ]
+    },
+    "L4": {
+      "agg": {
+        "A": {
+          "ood": 7.8549999999999995,
+          "val": 8.25,
+          "coste_busqueda": 200.0,
+          "familia_elegida": [
+            [
+              "F0_lineal",
+              10
+            ]
+          ]
+        },
+        "B": {
+          "ood": 100.0,
+          "val": 100.0,
+          "coste_busqueda": 800.0,
+          "familia_elegida": [
+            [
+              "F3_estrella",
+              10
+            ]
+          ]
+        },
+        "C": {
+          "ood": 100.0,
+          "val": 100.0,
+          "coste_busqueda": 2520.0,
+          "familia_elegida": [
+            [
+              "F3_estrella",
+              10
+            ]
+          ]
+        },
+        "revuelto": 7.470000000000001,
+        "constante": 7.959999999999999,
+        "I_B": 1186.2820512820513,
+        "I_A": 4.935897435897422
+      },
+      "rows": [
+        {
+          "seed": 0,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 10.0,
+            "ood": 8.1,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              8,
+              8,
+              12,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 26,
+            "coste_busqueda": 5200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F5_giro",
+            "F0_lineal",
+            "F1_producto",
+            "F3_estrella",
+            "F6_hueco",
+            "F4_espejo",
+            "F2_anillo"
+          ],
+          "revuelto": 7.55,
+          "constante": 8.25
+        },
+        {
+          "seed": 1,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 6.0,
+            "ood": 7.75,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              4,
+              4,
+              10
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 29,
+            "coste_busqueda": 5800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F4_espejo",
+            "F5_giro",
+            "F1_producto",
+            "F0_lineal",
+            "F6_hueco",
+            "F2_anillo",
+            "F3_estrella"
+          ],
+          "revuelto": 8.75,
+          "constante": 8.35
+        },
+        {
+          "seed": 2,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 8.0,
+            "ood": 7.3,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              0,
+              2,
+              12,
+              8
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F2_anillo",
+            "F3_estrella",
+            "F6_hueco",
+            "F4_espejo",
+            "F1_producto",
+            "F5_giro",
+            "F0_lineal"
+          ],
+          "revuelto": 8.4,
+          "constante": 8.4
+        },
+        {
+          "seed": 3,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 9.0,
+            "ood": 7.3,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              7,
+              1,
+              6,
+              5
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F2_anillo",
+            "F3_estrella",
+            "F5_giro",
+            "F6_hueco",
+            "F1_producto",
+            "F0_lineal",
+            "F4_espejo"
+          ],
+          "revuelto": 7.8,
+          "constante": 7.049999999999999
+        },
+        {
+          "seed": 4,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 9.0,
+            "ood": 7.199999999999999,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              9,
+              6,
+              12,
+              8
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 29,
+            "coste_busqueda": 5800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F5_giro",
+            "F4_espejo",
+            "F6_hueco",
+            "F0_lineal",
+            "F2_anillo",
+            "F1_producto",
+            "F3_estrella"
+          ],
+          "revuelto": 6.25,
+          "constante": 6.9
+        },
+        {
+          "seed": 5,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 6.5,
+            "ood": 8.25,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              12,
+              8,
+              9,
+              7
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F3_estrella",
+            "F6_hueco",
+            "F4_espejo",
+            "F0_lineal",
+            "F2_anillo",
+            "F1_producto",
+            "F5_giro"
+          ],
+          "revuelto": 7.7,
+          "constante": 7.5
+        },
+        {
+          "seed": 6,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 6.0,
+            "ood": 7.9,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              10,
+              1,
+              5
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F3_estrella",
+            "F1_producto",
+            "F6_hueco",
+            "F0_lineal",
+            "F2_anillo",
+            "F4_espejo",
+            "F5_giro"
+          ],
+          "revuelto": 7.35,
+          "constante": 7.55
+        },
+        {
+          "seed": 7,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 7.000000000000001,
+            "ood": 7.6499999999999995,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              11,
+              8,
+              12,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 29,
+            "coste_busqueda": 5800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F5_giro",
+            "F4_espejo",
+            "F0_lineal",
+            "F2_anillo",
+            "F6_hueco",
+            "F1_producto",
+            "F3_estrella"
+          ],
+          "revuelto": 6.5,
+          "constante": 8.95
+        },
+        {
+          "seed": 8,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 11.0,
+            "ood": 9.25,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              12,
+              6,
+              1,
+              3
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F3_estrella",
+            "F5_giro",
+            "F4_espejo",
+            "F1_producto",
+            "F0_lineal",
+            "F2_anillo",
+            "F6_hueco"
+          ],
+          "revuelto": 6.6000000000000005,
+          "constante": 8.05
+        },
+        {
+          "seed": 9,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 10.0,
+            "ood": 7.85,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              9,
+              3,
+              5
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F3_estrella",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 6,
+            "coste_busqueda": 1200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F6_hueco",
+            "F0_lineal",
+            "F1_producto",
+            "F4_espejo",
+            "F2_anillo",
+            "F3_estrella",
+            "F5_giro"
+          ],
+          "revuelto": 7.8,
+          "constante": 8.6
+        }
+      ]
+    },
+    "L5": {
+      "agg": {
+        "A": {
+          "ood": 7.205,
+          "val": 7.95,
+          "coste_busqueda": 200.0,
+          "familia_elegida": [
+            [
+              "F0_lineal",
+              10
+            ]
+          ]
+        },
+        "B": {
+          "ood": 100.0,
+          "val": 100.0,
+          "coste_busqueda": 1000.0,
+          "familia_elegida": [
+            [
+              "F4_espejo",
+              10
+            ]
+          ]
+        },
+        "C": {
+          "ood": 100.0,
+          "val": 100.0,
+          "coste_busqueda": 3480.0,
+          "familia_elegida": [
+            [
+              "F4_espejo",
+              10
+            ]
+          ]
+        },
+        "revuelto": 7.790000000000001,
+        "constante": 7.609999999999999,
+        "I_B": 1182.179487179487,
+        "I_A": -7.500000000000011
+      },
+      "rows": [
+        {
+          "seed": 0,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 5.5,
+            "ood": 7.95,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              12,
+              0,
+              3,
+              11
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 5,
+            "coste_busqueda": 1000,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 28,
+            "coste_busqueda": 5600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F3_estrella",
+            "F1_producto",
+            "F2_anillo",
+            "F6_hueco",
+            "F5_giro",
+            "F4_espejo",
+            "F0_lineal"
+          ],
+          "revuelto": 6.35,
+          "constante": 7.6
+        },
+        {
+          "seed": 1,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 4.0,
+            "ood": 7.1499999999999995,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              0,
+              11,
+              8,
+              8
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 5,
+            "coste_busqueda": 1000,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 28,
+            "coste_busqueda": 5600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F1_producto",
+            "F5_giro",
+            "F6_hueco",
+            "F3_estrella",
+            "F2_anillo",
+            "F4_espejo",
+            "F0_lineal"
+          ],
+          "revuelto": 7.9,
+          "constante": 7.000000000000001
+        },
+        {
+          "seed": 2,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 8.0,
+            "ood": 7.1,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              9,
+              9,
+              12,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 5,
+            "coste_busqueda": 1000,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 28,
+            "coste_busqueda": 5600,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F3_estrella",
+            "F5_giro",
+            "F6_hueco",
+            "F1_producto",
+            "F2_anillo",
+            "F4_espejo",
+            "F0_lineal"
+          ],
+          "revuelto": 8.05,
+          "constante": 8.05
+        },
+        {
+          "seed": 3,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 12.0,
+            "ood": 7.95,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              7,
+              3,
+              3,
+              7
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 5,
+            "coste_busqueda": 1000,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 27,
+            "coste_busqueda": 5400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F0_lineal",
+            "F2_anillo",
+            "F6_hueco",
+            "F5_giro",
+            "F4_espejo",
+            "F1_producto",
+            "F3_estrella"
+          ],
+          "revuelto": 8.55,
+          "constante": 7.8
+        },
+        {
+          "seed": 4,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 8.0,
+            "ood": 6.5,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              4,
+              11,
+              4,
+              4
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 5,
+            "coste_busqueda": 1000,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 27,
+            "coste_busqueda": 5400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F5_giro",
+            "F6_hueco",
+            "F3_estrella",
+            "F1_producto",
+            "F4_espejo",
+            "F2_anillo",
+            "F0_lineal"
+          ],
+          "revuelto": 7.85,
+          "constante": 7.95
+        },
+        {
+          "seed": 5,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 11.0,
+            "ood": 6.8500000000000005,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              11,
+              9,
+              6,
+              0
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 5,
+            "coste_busqueda": 1000,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F4_espejo",
+            "F2_anillo",
+            "F5_giro",
+            "F6_hueco",
+            "F0_lineal",
+            "F1_producto",
+            "F3_estrella"
+          ],
+          "revuelto": 7.5,
+          "constante": 7.199999999999999
+        },
+        {
+          "seed": 6,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 7.5,
+            "ood": 6.800000000000001,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              9,
+              11,
+              0,
+              2
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 5,
+            "coste_busqueda": 1000,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 5,
+            "coste_busqueda": 1000,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F2_anillo",
+            "F1_producto",
+            "F6_hueco",
+            "F0_lineal",
+            "F4_espejo",
+            "F5_giro",
+            "F3_estrella"
+          ],
+          "revuelto": 7.85,
+          "constante": 7.8
+        },
+        {
+          "seed": 7,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 7.5,
+            "ood": 7.8,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              2,
+              8,
+              0,
+              7
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 5,
+            "coste_busqueda": 1000,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 2,
+            "coste_busqueda": 400,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F6_hueco",
+            "F4_espejo",
+            "F5_giro",
+            "F0_lineal",
+            "F2_anillo",
+            "F1_producto",
+            "F3_estrella"
+          ],
+          "revuelto": 8.1,
+          "constante": 8.05
+        },
+        {
+          "seed": 8,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 9.0,
+            "ood": 6.6000000000000005,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              7,
+              12,
+              1,
+              9
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 5,
+            "coste_busqueda": 1000,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 24,
+            "coste_busqueda": 4800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F5_giro",
+            "F4_espejo",
+            "F6_hueco",
+            "F2_anillo",
+            "F3_estrella",
+            "F0_lineal",
+            "F1_producto"
+          ],
+          "revuelto": 6.45,
+          "constante": 7.1499999999999995
+        },
+        {
+          "seed": 9,
+          "A": {
+            "familia": "F0_lineal",
+            "val": 7.000000000000001,
+            "ood": 7.35,
+            "coste_candidatas": 1,
+            "coste_busqueda": 200,
+            "coef": [
+              1,
+              1,
+              6,
+              7
+            ],
+            "k": null
+          },
+          "B": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 5,
+            "coste_busqueda": 1000,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "C": {
+            "familia": "F4_espejo",
+            "val": 100.0,
+            "ood": 100.0,
+            "coste_candidatas": 4,
+            "coste_busqueda": 800,
+            "coef": [
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "k": null
+          },
+          "orden_C": [
+            "F0_lineal",
+            "F2_anillo",
+            "F6_hueco",
+            "F4_espejo",
+            "F5_giro",
+            "F1_producto",
+            "F3_estrella"
+          ],
+          "revuelto": 9.3,
+          "constante": 7.5
+        }
+      ]
+    }
+  },
+  "gate": {
+    "1_muro_y_rescate": true,
+    "2_dentro": true,
+    "3_coste": true,
+    "4_controles": true,
+    "5_I_alcance": true,
+    "coste_B_total": 2800.0,
+    "coste_C_total": 12040.0,
+    "coste_ratio": 0.23255813953488372
+  },
+  "verdict": "POSITIVO"
+}
