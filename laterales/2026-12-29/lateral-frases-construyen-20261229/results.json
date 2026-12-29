@@ -1,0 +1,72 @@
+{
+  "medias_10_semillas": {
+    "vacio": {
+      "directo": 0.0,
+      "deducir": 0.0,
+      "combinar": 0.0,
+      "ancestro": 52.9,
+      "ood": 17.63
+    },
+    "dosis25": {
+      "directo": 26.9,
+      "deducir": 8.7,
+      "combinar": 2.45,
+      "ancestro": 56.95,
+      "ood": 22.7
+    },
+    "dosis50": {
+      "directo": 48.65,
+      "deducir": 24.45,
+      "combinar": 14.2,
+      "ancestro": 63.75,
+      "ood": 34.13
+    },
+    "estructurado": {
+      "directo": 100.0,
+      "deducir": 100.0,
+      "combinar": 100.0,
+      "ancestro": 100.0,
+      "ood": 100.0
+    },
+    "barajado": {
+      "directo": 3.0,
+      "deducir": 2.5,
+      "combinar": 0.5,
+      "ancestro": 53.45,
+      "ood": 18.82
+    },
+    "aisladas": {
+      "directo": 0.0,
+      "deducir": 0.0,
+      "combinar": 0.0,
+      "ancestro": 52.9,
+      "ood": 17.63
+    },
+    "constante": {
+      "directo": 0.0,
+      "deducir": 0.0,
+      "combinar": 0.0,
+      "ancestro": 52.9,
+      "ood": 17.63
+    }
+  },
+  "bytes": {
+    "vacio": 0.0,
+    "dosis25": 24.0,
+    "dosis50": 48.0,
+    "estructurado": 94.0,
+    "barajado": 94.0,
+    "aisladas": 2.0,
+    "constante": 0.0
+  },
+  "I_estructurado": 863.7,
+  "rechazo": 100.0,
+  "puerta": {
+    "1_sin_estructura_no_deduce": true,
+    "2_estructurado_deduce": true,
+    "3_curva_organizacion": true,
+    "4_constante_y_rechazo": true
+  },
+  "veredicto": "POSITIVO",
+  "cpu_seconds": 0.13
+}
