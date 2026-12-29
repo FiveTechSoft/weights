@@ -1,0 +1,49 @@
+{
+  "dibujo": {
+    "puntos": 36,
+    "retenidos": 18,
+    "tabla_bytes": 72,
+    "tabla_deduce_pct": 0.0,
+    "receta_bytes": 8,
+    "receta_error_mm": 0.0,
+    "receta_deduce_pct": 100.0,
+    "barajado_error_mm": 30.0
+  },
+  "medias_10_semillas": {
+    "tabla": 7.53,
+    "simbolo": 93.65,
+    "barajado": 7.59,
+    "constante": 7.53,
+    "escalera": 91.96,
+    "tabla2": 8.33,
+    "barajado2": 6.86,
+    "supervivencia": 90.0,
+    "dolores": 8.04,
+    "rechazo": 100.0
+  },
+  "bytes": {
+    "tabla": 4608,
+    "simbolo": 32,
+    "barajado": 32,
+    "constante": 1,
+    "escalera": 104,
+    "tabla2": 1800,
+    "barajado2": 104
+  },
+  "inteligencia_I": {
+    "tabla": -0.174,
+    "simbolo": 2666.146,
+    "barajado": -23.229,
+    "constante": -803.333,
+    "escalera": 804.103,
+    "tabla2": -0.002,
+    "barajado2": -14.167
+  },
+  "puerta": {
+    "1_dibujo": true,
+    "2_simbolo": true,
+    "3_escalera": true
+  },
+  "veredicto": "POSITIVO",
+  "cpu_seconds": 0.48
+}
