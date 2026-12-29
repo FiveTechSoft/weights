@@ -1,0 +1,167 @@
+{
+  "veredicto": "NEGATIVO",
+  "puerta": [
+    true,
+    true,
+    false,
+    true,
+    true
+  ],
+  "etapas": [
+    {
+      "etapa": "0 base dentro",
+      "relaciones": [
+        "dentro"
+      ],
+      "bytes": 10,
+      "alcance": 8073,
+      "comb_por_byte": 807.3,
+      "I": 4926.666666666666,
+      "receta": 99.66666666666666,
+      "revuelto": 50.4,
+      "constante": 50.0,
+      "rechazo_hueco": 0.0
+    },
+    {
+      "etapa": "1 +anillo",
+      "relaciones": [
+        "dentro",
+        "comparten_radio"
+      ],
+      "bytes": 11,
+      "alcance": 11109,
+      "comb_por_byte": 1009.9090909090909,
+      "I": 4454.545454545454,
+      "receta": 99.6,
+      "revuelto": 50.6,
+      "constante": 50.0,
+      "rechazo_hueco": 0.0
+    },
+    {
+      "etapa": "2 +estrella",
+      "relaciones": [
+        "dentro",
+        "comparten_radio",
+        "salto5"
+      ],
+      "bytes": 12,
+      "alcance": 11241,
+      "comb_por_byte": 936.75,
+      "I": 4041.666666666666,
+      "receta": 99.53333333333333,
+      "revuelto": 51.03333333333334,
+      "constante": 50.0,
+      "rechazo_hueco": 0.0
+    },
+    {
+      "etapa": "3 +espejo",
+      "relaciones": [
+        "dentro",
+        "comparten_radio",
+        "salto5",
+        "espejo"
+      ],
+      "bytes": 13,
+      "alcance": 11373,
+      "comb_por_byte": 874.8461538461538,
+      "I": 3711.538461538461,
+      "receta": 99.66666666666666,
+      "revuelto": 51.416666666666664,
+      "constante": 50.0,
+      "rechazo_hueco": 0.0
+    },
+    {
+      "etapa": "4 +giro",
+      "relaciones": [
+        "dentro",
+        "comparten_radio",
+        "salto5",
+        "espejo",
+        "giro90"
+      ],
+      "bytes": 14,
+      "alcance": 11505,
+      "comb_por_byte": 821.7857142857143,
+      "I": 3500.0,
+      "receta": 99.73333333333333,
+      "revuelto": 50.733333333333334,
+      "constante": 50.0,
+      "rechazo_hueco": 0.0
+    },
+    {
+      "etapa": "5 +hueco",
+      "relaciones": [
+        "dentro",
+        "comparten_radio",
+        "salto5",
+        "espejo",
+        "giro90",
+        "hueco"
+      ],
+      "bytes": 15,
+      "alcance": 11517,
+      "comb_por_byte": 767.8,
+      "I": 3235.555555555555,
+      "receta": 99.68333333333332,
+      "revuelto": 51.15,
+      "constante": 50.0,
+      "rechazo_hueco": 100.0
+    },
+    {
+      "etapa": "6 +composicion",
+      "relaciones": [
+        "dentro",
+        "comparten_radio",
+        "salto5",
+        "espejo",
+        "giro90",
+        "hueco",
+        "doble_salto5",
+        "doble_radio",
+        "opuesto"
+      ],
+      "bytes": 16,
+      "alcance": 11873,
+      "comb_por_byte": 742.0625,
+      "I": 3022.9166666666665,
+      "receta": 99.55,
+      "revuelto": 51.18333333333333,
+      "constante": 50.0,
+      "rechazo_hueco": 100.0
+    },
+    {
+      "etapa": "7 +redundante",
+      "relaciones": [
+        "dentro",
+        "comparten_radio",
+        "salto5",
+        "espejo",
+        "giro90",
+        "hueco",
+        "doble_salto5",
+        "doble_radio",
+        "opuesto"
+      ],
+      "bytes": 17,
+      "alcance": 11873,
+      "comb_por_byte": 698.4117647058823,
+      "I": 2838.2352941176478,
+      "receta": 99.65,
+      "revuelto": 51.4,
+      "constante": 50.0,
+      "rechazo_hueco": 100.0
+    }
+  ],
+  "conteos_relacion": {
+    "comparten_radio": 3036,
+    "dentro": 8073,
+    "doble_radio": 92,
+    "doble_salto5": 132,
+    "espejo": 132,
+    "giro90": 132,
+    "hueco": 12,
+    "opuesto": 132,
+    "salto5": 132
+  },
+  "cpu_seconds": 0.2127680778503418
+}
