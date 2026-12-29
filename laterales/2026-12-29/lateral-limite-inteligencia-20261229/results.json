@@ -1,0 +1,70 @@
+{
+  "medias_10_semillas": {
+    "simple": 100.0,
+    "elaborada": 100.0,
+    "dado": 100.0,
+    "barajado": 8.44,
+    "constante": 7.24,
+    "bits2": 13.54,
+    "bits3": 27.59,
+    "bits4": 97.43,
+    "bits8": 97.43,
+    "forma_descubierta": 100.0,
+    "forma_correcta": 100.0,
+    "vida300": 100.0,
+    "vida600": 100.0,
+    "vida1200": 100.0,
+    "vida2400": 100.0,
+    "vida4800": 100.0,
+    "vida9600": 100.0,
+    "sinley_simbolo": 8.42,
+    "sinley_tabla": 8.7,
+    "supervivencia": 100.0,
+    "dolores": 0.0,
+    "rechazo": 100.0
+  },
+  "bytes": {
+    "bits2": 20,
+    "bits3": 26,
+    "bits4": 32,
+    "bits8": 56,
+    "simple": 32,
+    "elaborada": 168,
+    "barajado": 32,
+    "constante": 1,
+    "dado": 32,
+    "forma_descubierta": 33,
+    "sinley_simbolo": 168,
+    "sinley_tabla": 4608
+  },
+  "inteligencia_I": {
+    "bits2": 260.333,
+    "bits3": 740.641,
+    "bits4": 2784.271,
+    "bits8": 1591.012,
+    "simple": 2864.583,
+    "elaborada": 545.635,
+    "barajado": 3.333,
+    "constante": -1093.333,
+    "dado": 2864.583,
+    "forma_descubierta": 2777.778,
+    "sinley_simbolo": 0.516,
+    "sinley_tabla": 0.08
+  },
+  "dibujo": {
+    "receta_bytes": 8,
+    "con_ley_error_mm": 0.0,
+    "sin_ley_error_max_mm": 34.39,
+    "sin_ley_error_medio_mm": 14.99
+  },
+  "puerta": {
+    "1_curva": true,
+    "2_elaborada": true,
+    "3_sin_ley": true,
+    "4_descubierto": true,
+    "5_vida": true,
+    "6_dibujo": true
+  },
+  "veredicto": "POSITIVO 6/6",
+  "cpu_seconds": 4.91
+}
