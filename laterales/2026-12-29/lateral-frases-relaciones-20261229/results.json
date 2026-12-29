@@ -1,0 +1,87 @@
+{
+  "arms": {
+    "F0": {
+      "bytes": 103.0,
+      "relacionar": 0.0,
+      "combinar": 21.15,
+      "deducir": 14.45,
+      "lejos": 49.65,
+      "global": 11.866666666666667,
+      "I": -110.84142394822008
+    },
+    "F1": {
+      "bytes": 640.5,
+      "relacionar": 0.0,
+      "combinar": 21.15,
+      "deducir": 14.45,
+      "lejos": 49.65,
+      "global": 11.866666666666667,
+      "I": -17.824616185271925
+    },
+    "F2": {
+      "bytes": 1056.5,
+      "relacionar": 100.0,
+      "combinar": 100.0,
+      "deducir": 14.45,
+      "lejos": 49.65,
+      "global": 71.48333333333333,
+      "I": 45.62233790818741
+    },
+    "F3": {
+      "bytes": 1161.5,
+      "relacionar": 100.0,
+      "combinar": 100.0,
+      "deducir": 100.0,
+      "lejos": 49.65,
+      "global": 100.0,
+      "I": 66.04964844310518
+    },
+    "F4": {
+      "bytes": 1570.5,
+      "relacionar": 100.0,
+      "combinar": 100.0,
+      "deducir": 100.0,
+      "lejos": 100.0,
+      "global": 100.0,
+      "I": 48.84856202907779
+    },
+    "contraejemplo": {
+      "bytes": 2264.0,
+      "relacionar": 0.0,
+      "combinar": 0.0,
+      "deducir": 0.0,
+      "lejos": 0.0,
+      "global": 0.0,
+      "I": -10.284157832744405
+    },
+    "revuelto": {
+      "bytes": 1161.5,
+      "relacionar": 10.2,
+      "combinar": 33.95,
+      "deducir": 25.7,
+      "lejos": 49.65,
+      "global": 23.283333333333335,
+      "I": 0.0
+    }
+  },
+  "rechazo_pct": 100.0,
+  "seed0_phrases": {
+    "F0": "Hay personas: Ian, Ivo, Ana, Oma, Ada, Gal, Ira, Nor, Rui, Noa, Uma, Mia, Eli, Leo, Eva, Luz, Zoe, Teo.",
+    "F1": "Hay personas: Ian, Ivo, Ana, Oma, Ada, Gal, Ira, Nor, Rui, Noa, Uma, Mia, Eli, Leo, Eva, Luz, Zoe, Teo. Ian vive en Oslo y es poeta. Ivo vive en Oslo y es juez. Ana vive en Roma y es panadero. Oma vive en Lima y es medico. Ada vive en Oslo y es juez. Gal vive en Lima y es panadero. Ira vive en Roma y es panadero. Nor vive en Roma y es juez. Rui vive en Lima y es panadero. Noa vive en Roma y es juez. Uma vive en Lima y es panadero. Mia vive en Lima y es juez. Eli vive en Roma y es medico. Leo vive en Oslo y es medico. Eva vive en Lima y es poeta. Luz vive en Bern y es panadero. Zoe vive en Lima y es medico. Teo vive en Oslo y es poeta.",
+    "F2": "Hay personas: Ian, Ivo, Ana, Oma, Ada, Gal, Ira, Nor, Rui, Noa, Uma, Mia, Eli, Leo, Eva, Luz, Zoe, Teo. Ian vive en Oslo y es poeta. Ivo vive en Oslo y es juez. Ana vive en Roma y es panadero. Oma vive en Lima y es medico. Ada vive en Oslo y es juez. Gal vive en Lima y es panadero. Ira vive en Roma y es panadero. Nor vive en Roma y es juez. Rui vive en Lima y es panadero. Noa vive en Roma y es juez. Uma vive en Lima y es panadero. Mia vive en Lima y es juez. Eli vive en Roma y es medico. Leo vive en Oslo y es medico. Eva vive en Lima y es poeta. Luz vive en Bern y es panadero. Zoe vive en Lima y es medico. Teo vive en Oslo y es poeta. Ivo es progenitor de Ana. Ana es progenitor de Oma. Ivo es progenitor de Ada. Ivo es progenitor de Gal. Ada es progenitor de Ira. Ana es progenitor de Nor. Gal es progenitor de Rui. Rui es progenitor de Noa. Noa es progenitor de Uma. Rui es progenitor de Mia. Mia es progenitor de Eli. Rui es progenitor de Leo. Rui es progenitor de Eva. Leo es progenitor de Luz. Leo es progenitor de Zoe. Zoe es progenitor de Teo.",
+    "F3": "Hay personas: Ian, Ivo, Ana, Oma, Ada, Gal, Ira, Nor, Rui, Noa, Uma, Mia, Eli, Leo, Eva, Luz, Zoe, Teo. Ian vive en Oslo y es poeta. Ivo vive en Oslo y es juez. Ana vive en Roma y es panadero. Oma vive en Lima y es medico. Ada vive en Oslo y es juez. Gal vive en Lima y es panadero. Ira vive en Roma y es panadero. Nor vive en Roma y es juez. Rui vive en Lima y es panadero. Noa vive en Roma y es juez. Uma vive en Lima y es panadero. Mia vive en Lima y es juez. Eli vive en Roma y es medico. Leo vive en Oslo y es medico. Eva vive en Lima y es poeta. Luz vive en Bern y es panadero. Zoe vive en Lima y es medico. Teo vive en Oslo y es poeta. Ivo es progenitor de Ana. Ana es progenitor de Oma. Ivo es progenitor de Ada. Ivo es progenitor de Gal. Ada es progenitor de Ira. Ana es progenitor de Nor. Gal es progenitor de Rui. Rui es progenitor de Noa. Noa es progenitor de Uma. Rui es progenitor de Mia. Mia es progenitor de Eli. Rui es progenitor de Leo. Rui es progenitor de Eva. Leo es progenitor de Luz. Leo es progenitor de Zoe. Zoe es progenitor de Teo. Reglas: abuelo es el progenitor del progenitor; hermano comparte progenitor; ancestro repite progenitor.",
+    "F4": "Hay personas: Ian, Ivo, Ana, Oma, Ada, Gal, Ira, Nor, Rui, Noa, Uma, Mia, Eli, Leo, Eva, Luz, Zoe, Teo. Ian vive en Oslo y es poeta. Ivo vive en Oslo y es juez. Ana vive en Roma y es panadero. Oma vive en Lima y es medico. Ada vive en Oslo y es juez. Gal vive en Lima y es panadero. Ira vive en Roma y es panadero. Nor vive en Roma y es juez. Rui vive en Lima y es panadero. Noa vive en Roma y es juez. Uma vive en Lima y es panadero. Mia vive en Lima y es juez. Eli vive en Roma y es medico. Leo vive en Oslo y es medico. Eva vive en Lima y es poeta. Luz vive en Bern y es panadero. Zoe vive en Lima y es medico. Teo vive en Oslo y es poeta. Ivo es progenitor de Ana. Ana es progenitor de Oma. Ivo es progenitor de Ada. Ivo es progenitor de Gal. Ada es progenitor de Ira. Ana es progenitor de Nor. Gal es progenitor de Rui. Rui es progenitor de Noa. Noa es progenitor de Uma. Rui es progenitor de Mia. Mia es progenitor de Eli. Rui es progenitor de Leo. Rui es progenitor de Eva. Leo es progenitor de Luz. Leo es progenitor de Zoe. Zoe es progenitor de Teo. Reglas: abuelo es el progenitor del progenitor; hermano comparte progenitor; ancestro repite progenitor. Zoe es maestro de Ada. Zoe es maestro de Ivo. Ada es maestro de Leo. Ivo es maestro de Nor. Leo es maestro de Eli. Ivo es maestro de Luz. Ada es maestro de Teo. Luz es maestro de Gal. Teo es maestro de Rui. Rui es maestro de Uma. Luz es maestro de Eva. Luz es maestro de Oma. Uma es maestro de Ana. Eva es maestro de Mia. Ana es maestro de Ian. Ana es maestro de Noa. Regla: maestro indirecto repite maestro.",
+    "contraejemplo": "Oh símbolos serenos que en la aurora se enlazan, clases y nombres danzan en geometría florida, cada relación parece un puente de luz y cada puente promete un destino, mas ninguna palabra dice quién es quién ni dónde vive nadie, solo el rumor hermoso de una estructura sin ley. Oh símbolos serenos que en la aurora se enlazan, clases y nombres danzan en geometría florida, cada relación parece un puente de luz y cada puente promete un destino, mas ninguna palabra dice quién es quién ni dónde vive nadie, solo el rumor hermoso de una estructura sin ley. Oh símbolos serenos que en la aurora se enlazan, clases y nombres danzan en geometría florida, cada relación parece un puente de luz y cada puente promete un destino, mas ninguna palabra dice quién es quién ni dónde vive nadie, solo el rumor hermoso de una estructura sin ley. Oh símbolos serenos que en la aurora se enlazan, clases y nombres danzan en geometría florida, cada relación parece un puente de luz y cada puente promete un destino, mas ninguna palabra dice quién es quién ni dónde vive nadie, solo el rumor hermoso de una estructura sin ley. Oh símbolos serenos que en la aurora se enlazan, clases y nombres danzan en geometría florida, cada relación parece un puente de luz y cada puente promete un destino, mas ninguna palabra dice quién es quién ni dónde vive nadie, solo el rumor hermoso de una estructura sin ley. Oh símbolos serenos que en la aurora se enlazan, clases y nombres danzan en geometría florida, cada relación parece un puente de luz y cada puente promete un destino, mas ninguna palabra dice quién es quién ni dónde vive nadie, solo el rumor hermoso de una estructura sin ley. Oh símbolos serenos que en la aurora se enlazan, clases y nombres danzan en geometría florida, cada relación parece un puente de luz y cada puente promete un destino, mas ninguna palabra dice quién es quién ni dónde vive nadie, solo el rumor hermoso de una estructura sin ley. Oh símbolos serenos que en la aurora se enlazan, clases y nombres danzan en geometría florida, cada relación parece un puente de luz y cada puente promete un destino, mas ninguna palabra dice quién es quién ni dónde vive nadie, solo el rumor hermoso de una estructura sin ley. ",
+    "revuelto": "Hay personas: Ian, Ivo, Ana, Oma, Ada, Gal, Ira, Nor, Rui, Noa, Uma, Mia, Eli, Leo, Eva, Luz, Zoe, Teo. Ian vive en Oslo y es poeta. Ivo vive en Oslo y es juez. Ana vive en Roma y es panadero. Oma vive en Lima y es medico. Ada vive en Oslo y es juez. Gal vive en Lima y es panadero. Ira vive en Roma y es panadero. Nor vive en Roma y es juez. Rui vive en Lima y es panadero. Noa vive en Roma y es juez. Uma vive en Lima y es panadero. Mia vive en Lima y es juez. Eli vive en Roma y es medico. Leo vive en Oslo y es medico. Eva vive en Lima y es poeta. Luz vive en Bern y es panadero. Zoe vive en Lima y es medico. Teo vive en Oslo y es poeta. Ivo es progenitor de Oma. Ana es progenitor de Zoe. Ivo es progenitor de Eva. Ivo es progenitor de Ira. Ada es progenitor de Luz. Ana es progenitor de Teo. Gal es progenitor de Gal. Rui es progenitor de Eli. Noa es progenitor de Noa. Rui es progenitor de Rui. Mia es progenitor de Ada. Rui es progenitor de Uma. Rui es progenitor de Ana. Leo es progenitor de Mia. Leo es progenitor de Nor. Zoe es progenitor de Leo. Reglas: abuelo es el progenitor del progenitor; hermano comparte progenitor; ancestro repite progenitor."
+  },
+  "clauses": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "verdict": "POSITIVO",
+  "cpu_seconds": 0.08772015571594238,
+  "determinismo": true
+}

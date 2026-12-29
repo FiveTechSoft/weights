@@ -1,0 +1,103 @@
+{
+  "F0": {
+    "bytes": 28,
+    "ood": 0.0,
+    "rA": 0.0,
+    "rB": 0.0,
+    "sq": 0.0,
+    "star_gap": 0.0,
+    "I": -2472.5
+  },
+  "F1": {
+    "bytes": 51,
+    "ood": 0.0,
+    "rA": 0.0,
+    "rB": 0.0,
+    "sq": 0.0,
+    "star_gap": 0.0,
+    "I": -1357.5
+  },
+  "F2": {
+    "bytes": 103,
+    "ood": 15.38,
+    "rA": 100.0,
+    "rB": 0.0,
+    "sq": 0.0,
+    "star_gap": 0.0,
+    "I": -522.8
+  },
+  "F3": {
+    "bytes": 154,
+    "ood": 30.77,
+    "rA": 100.0,
+    "rB": 100.0,
+    "sq": 0.0,
+    "star_gap": 0.0,
+    "I": -249.7
+  },
+  "F4": {
+    "bytes": 227,
+    "ood": 46.15,
+    "rA": 100.0,
+    "rB": 100.0,
+    "sq": 100.0,
+    "star_gap": 0.0,
+    "I": -101.7
+  },
+  "F5": {
+    "bytes": 336,
+    "ood": 100.0,
+    "rA": 100.0,
+    "rB": 100.0,
+    "sq": 100.0,
+    "star_gap": 100.0,
+    "I": 91.6
+  },
+  "F6": {
+    "bytes": 740,
+    "ood": 100.0,
+    "rA": 100.0,
+    "rB": 100.0,
+    "sq": 100.0,
+    "star_gap": 100.0,
+    "I": 41.6
+  },
+  "poema": {
+    "bytes": 396,
+    "ood": 0.0,
+    "rA": 0.0,
+    "rB": 0.0,
+    "sq": 0.0,
+    "star_gap": 0.0,
+    "I": -174.8
+  },
+  "revuelto": {
+    "bytes": 336,
+    "ood": 69.23
+  },
+  "constante": {
+    "ood": 0.0
+  },
+  "rechazo": 100.0,
+  "cpu_seconds": 0.003,
+  "frases": {
+    "F0": "Hay un centro y un círculo.",
+    "F1": "Hay un centro y un círculo. El radio mayor es 240.",
+    "F2": "Hay un centro y un círculo. El radio mayor es 240. Cada radio es el anterior entre √2, tres niveles.",
+    "F3": "Hay un centro y un círculo. El radio mayor es 240. Cada radio es el anterior entre √2, tres niveles. Otra cadena empieza en 205 con la misma relación.",
+    "F4": "Hay un centro y un círculo. El radio mayor es 240. Cada radio es el anterior entre √2, tres niveles. Otra cadena empieza en 205 con la misma relación. Un cuadrado inscrito en el círculo de radio 120 está girado 45 grados.",
+    "F5": "Hay un centro y un círculo. El radio mayor es 240. Cada radio es el anterior entre √2, tres niveles. Otra cadena empieza en 205 con la misma relación. Un cuadrado inscrito en el círculo de radio 120 está girado 45 grados. Hay 12 puntos cada 30 grados; la estrella une cada quinto; el hueco está al sur y el primer punto al norte.",
+    "F6": "Hay un centro y un círculo. El radio mayor es 240. Cada radio es el anterior entre √2, tres niveles. Otra cadena empieza en 205 con la misma relación. Un cuadrado inscrito en el círculo de radio 120 está girado 45 grados. Hay 12 puntos cada 30 grados; la estrella une cada quinto; el hueco está al sur y el primer punto al norte. Contempla que hay un centro y un círculo. El radio mayor es 240. Cada radio es el anterior entre √2, tres niveles. Otra cadena empieza en 205 con la misma relación. Un cuadrado inscrito en el círculo de radio 120 está girado 45 grados. Contempla que hay 12 puntos cada 30 grados; la estrella une cada quinto; el hueco está al sur y el primer punto al norte. La piedra guarda su orden en silencio.",
+    "poema": "Los templarios tallaron en la piedra un cielo de estrellas y círculos, cuadrados que giran como ruedas del tiempo, huecos que miran al sur y al norte, radios que descienden como escaleras de luz hacia un centro secreto, y cada punto promete otro punto en la noche serena de Jaén, sin número ni ley que lo ate, solo la belleza antigua de la forma que se repite y se contempla sin medida alguna."
+  },
+  "frase_revuelta": "Hay un centro y un círculo. El radio mayor es 240. Cada radio es el anterior entre √3, tres niveles. Otra cadena empieza en 205 con la misma relación. Un cuadrado inscrito en el círculo de radio 120 está girado 45 grados. Hay 12 puntos cada 30 grados; la estrella une cada quinto; el hueco está al sur y el primer punto al norte.",
+  "clausulas": [
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+  ],
+  "veredicto": "NEGATIVO"
+}
