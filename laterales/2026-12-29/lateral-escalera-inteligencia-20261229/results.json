@@ -1,0 +1,55 @@
+{
+  "medias_10_semillas": {
+    "tabla": 7.24,
+    "tabla_revuelto": 7.24,
+    "constante": 7.24,
+    "simbolo": 31.41,
+    "simbolo_revuelto": 8.32,
+    "contexto": 100.0,
+    "contexto_revuelto": 9.58,
+    "composicion": 98.23,
+    "sin_composicion": 16.2,
+    "composicion_revuelto": 7.78,
+    "herencia": 97.95,
+    "herencia_ciego": 12.76,
+    "herencia_revuelto": 7.85,
+    "adaptabilidad": 100.0,
+    "sin_adaptar": 8.18,
+    "adaptabilidad_revuelto": 7.12,
+    "coef_exacto": 100.0,
+    "contexto_vida4": 100.0,
+    "elaborada": 100.0,
+    "supervivencia": 100.0,
+    "dolores": 0.0,
+    "rechazo": 100.0
+  },
+  "bytes": {
+    "tabla": 4608,
+    "simbolo": 28,
+    "contexto": 32,
+    "composicion": 104,
+    "herencia": 104,
+    "adaptabilidad": 104,
+    "elaborada": 208
+  },
+  "inteligencia_I": {
+    "tabla": 0.0,
+    "simbolo": 824.643,
+    "contexto": 2825.625,
+    "composicion": 869.712,
+    "herencia": 866.346,
+    "adaptabilidad": 893.077,
+    "elaborada": 446.538
+  },
+  "azar": 8.33,
+  "puerta": {
+    "1_tabla_simbolo": true,
+    "2_contexto": true,
+    "3_composicion": true,
+    "4_herencia": true,
+    "5_adaptabilidad": true,
+    "6_saturacion": true
+  },
+  "veredicto": "POSITIVO 6/6",
+  "cpu_seconds": 1.29
+}
