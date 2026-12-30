@@ -1,0 +1,5 @@
+=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: stub ===
+Theoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming
+  [STUB] op 'surprise_fwp' es STUB declarado: resultado 'stub_result', no afirmacion causal
+[FAIL] 1 validation error(s) found:
+  * op 'surprise_fwp' de escritura requiere --model safetensors explicito (no GGUF).

@@ -1,0 +1,28 @@
+{
+  "wsplang_version": "1.0.0",
+  "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+  "secciones": {
+    "steps": 1
+  },
+  "pasos": [
+    {
+      "op": "surprise_fwp",
+      "args": "tensor=blk.0.attn_q.weight"
+    }
+  ],
+  "pasos_mapeo": {
+    "surprise_fwp": "Titans surprisal-driven test-time memory trigger for breaking runaway attractors"
+  },
+  "budgets": {
+    "max_modified_weights": null,
+    "target_parameter_fraction": null,
+    "max_delta_norm": null,
+    "allow_write": false,
+    "allow_training": false,
+    "allow_stubs": false,
+    "forbid_stubs": false,
+    "unlock_tensors": []
+  },
+  "failure_policy": "stop",
+  "mapeo": {}
+}

@@ -1,0 +1,3 @@
+experiment stub:
+steps:
+    step surprise_fwp tensor=blk.0.attn_q.weight

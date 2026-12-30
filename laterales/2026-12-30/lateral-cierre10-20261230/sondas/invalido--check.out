@@ -1,0 +1,4 @@
+=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: invalido_ood ===
+Theoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming
+[FAIL] 1 validation error(s) found:
+  * operacion de paso no permitida: teleport_weights

@@ -1,0 +1,2 @@
+=== WSP-Lang VALIDATION FAILED: 1 error(s) ===
+  [ERROR] op 'surprise_fwp' de escritura requiere --model safetensors explicito (no GGUF).

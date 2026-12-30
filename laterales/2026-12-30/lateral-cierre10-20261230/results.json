@@ -1,0 +1,5 @@
+{"remoto":"6214a2b","mcp_validate_plan":"17/17","areas":5,"determinismo":"2/2",
+"ops":{"allowed":121,"implemented":109,"handlers":109,"sin_esquema":39,"stubs":2,"skipped":12},
+"mcp_tools":27,"tests_ficheros":350,"programas":90,
+"sondas":{"valido_check":0,"invalido_check":1,"invalido_plan":0,"stub_plan":0,"valido_dryrun":1},
+"veredicto":"POSITIVO auditoria; cierre 1.0 NO declarado, huecos bloqueantes listados"}

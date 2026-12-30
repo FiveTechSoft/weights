@@ -1,0 +1,3 @@
+experiment valido:
+steps:
+    step peek tensor=blk.0.attn_q.weight

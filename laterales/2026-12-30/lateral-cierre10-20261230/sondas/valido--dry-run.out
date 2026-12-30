@@ -1,0 +1,6 @@
+
+[FAIL] 1 step(s) failed: peek
+=== WSP-Lang 1.0.0 DRY RUN (IN-MEMORY SIMULATION): valido ===
+
+> Step: peek tensor=blk.0.attn_q.weight [status: error]
+  Error: [Errno 2] No such file or directory: '/home/hatch/workspace/weights-improvement/lateral-cierre10-20261230/clon/hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf'
