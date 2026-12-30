@@ -1,0 +1,429 @@
+{
+  "validate_PLAN.md": {
+    "initialize_ok": true,
+    "validate_plan": {
+      "ok": true,
+      "valid": true,
+      "kind": "lateral",
+      "present": [
+        "puerta",
+        "controles",
+        "control_revuelto",
+        "bytes",
+        "riesgos",
+        "parada",
+        "veredicto",
+        "mcp",
+        "sin_push",
+        "nada_encolado",
+        "sin_tocar_cadena",
+        "umbral_numerico",
+        "brazos",
+        "retenido_ood",
+        "constante",
+        "checkpoint",
+        "metrica_secundaria"
+      ],
+      "missing": [],
+      "chars": 6142
+    },
+    "server_info": {
+      "ok": true,
+      "server": "wsplang",
+      "root": "/home/hatch/workspace/weights-improvement/weights",
+      "python": "/home/hatch/workspace/weights-improvement/venv/bin/python",
+      "default_gguf": "/home/hatch/workspace/weights-improvement/weights/hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf",
+      "default_gguf_exists": false,
+      "programs_total": 91,
+      "manifests_total": 26,
+      "rig_runs_total": 65,
+      "dirs": {
+        "programs": true,
+        "retos/wsplang": true,
+        "challenges": true,
+        "challenges/wsplang": true,
+        "rig_runs": true,
+        "journal": true
+      }
+    },
+    "round_status": {
+      "ok": true,
+      "spec_notes_total": 150,
+      "last_spec_note": {
+        "section": "9.151",
+        "title": "Atenuacion graduada por repeticion"
+      },
+      "next_spec_section": "9.152",
+      "round_tests_total": 150,
+      "last_round_test": {
+        "round": 187,
+        "file": "tests/test_wsplang_round187_nano_heir_graded_hurt_bonus_bit.py"
+      },
+      "last_note_round": 187,
+      "next_round": 188,
+      "consistent": true
+    },
+    "stderr_tail": "[12/30/26 17:50:45] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n"
+  },
+  "run_brazo-a/sudoku.wspl": {
+    "initialize_ok": true,
+    "check_program": {
+      "ok": true,
+      "returncode": 0,
+      "output": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: sudoku_llm_a ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 2 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "output_bytes": 451,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: sudoku_llm_a ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 2 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "valid": true
+    },
+    "compile_program": {
+      "ok": true,
+      "returncode": 0,
+      "wsplang_version": "1.0.0",
+      "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+      "secciones": {
+        "steps": 2
+      },
+      "pasos": [
+        {
+          "op": "init_architecture",
+          "args": "model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 seed=42 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-a/base.safetensors"
+        },
+        {
+          "op": "imprint_batch",
+          "args": "file=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-a/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-a/model.safetensors"
+        }
+      ],
+      "pasos_mapeo": {
+        "init_architecture": "synthesize and initialize micro-transformer architecture from scratch in weight space",
+        "imprint_batch": "Moore-Penrose closed-form multi-associative weight synthesis without backpropagation"
+      },
+      "budgets": {
+        "max_modified_weights": 200000,
+        "target_parameter_fraction": 1.0,
+        "max_delta_norm": 100.0,
+        "allow_write": true,
+        "allow_training": false,
+        "allow_stubs": false,
+        "forbid_stubs": false,
+        "unlock_tensors": []
+      },
+      "failure_policy": "stop",
+      "mapeo": {}
+    },
+    "run_program": {
+      "ok": true,
+      "returncode": 0,
+      "output": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: sudoku_llm_a ===\n\n> Step: init_architecture model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 seed=42 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-a/base.safetensors [status: ok]\n  Architecture:   NanoWSP (2 layers, d=64, heads=2)\n  Parameters:     80,704 weights (100 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-a/base.safetensors\n\n> Step: imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-a/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-a/model.safetensors [status: ok]\n  Batch Imprint:    900 pairs synthesized via Moore-Penrose\n  Condition Number: 1014.31\n",
+      "output_bytes": 823,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: sudoku_llm_a ===\n\n> Step: init_architecture model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 seed=42 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-a/base.safetensors [status: ok]\n  Architecture:   NanoWSP (2 layers, d=64, heads=2)\n  Parameters:     80,704 weights (100 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-a/base.safetensors\n\n> Step: imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-a/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-a/model.safetensors [status: ok]\n  Batch Imprint:    900 pairs synthesized via Moore-Penrose\n  Condition Number: 1014.31\n"
+    },
+    "stderr_tail": "[12/30/26 17:55:01] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n[12/30/26 17:55:02] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n"
+  },
+  "run_brazo-b/sudoku.wspl": {
+    "initialize_ok": true,
+    "check_program": {
+      "ok": true,
+      "returncode": 0,
+      "output": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: sudoku_llm_b ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 2 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "output_bytes": 451,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: sudoku_llm_b ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 2 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "valid": true
+    },
+    "compile_program": {
+      "ok": true,
+      "returncode": 0,
+      "wsplang_version": "1.0.0",
+      "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+      "secciones": {
+        "steps": 2
+      },
+      "pasos": [
+        {
+          "op": "init_architecture",
+          "args": "model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 seed=42 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/base.safetensors"
+        },
+        {
+          "op": "imprint_batch",
+          "args": "file=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/model.safetensors"
+        }
+      ],
+      "pasos_mapeo": {
+        "init_architecture": "synthesize and initialize micro-transformer architecture from scratch in weight space",
+        "imprint_batch": "Moore-Penrose closed-form multi-associative weight synthesis without backpropagation"
+      },
+      "budgets": {
+        "max_modified_weights": 200000,
+        "target_parameter_fraction": 1.0,
+        "max_delta_norm": 100.0,
+        "allow_write": true,
+        "allow_training": false,
+        "allow_stubs": false,
+        "forbid_stubs": false,
+        "unlock_tensors": []
+      },
+      "failure_policy": "stop",
+      "mapeo": {}
+    },
+    "run_program": {
+      "ok": true,
+      "returncode": 0,
+      "output": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: sudoku_llm_b ===\n\n> Step: init_architecture model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 seed=42 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/base.safetensors [status: ok]\n  Architecture:   NanoWSP (2 layers, d=64, heads=2)\n  Parameters:     80,704 weights (100 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/base.safetensors\n\n> Step: imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/model.safetensors [status: ok]\n  Batch Imprint:    900 pairs synthesized via Moore-Penrose\n  Condition Number: 1014.31\n",
+      "output_bytes": 823,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: sudoku_llm_b ===\n\n> Step: init_architecture model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 seed=42 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/base.safetensors [status: ok]\n  Architecture:   NanoWSP (2 layers, d=64, heads=2)\n  Parameters:     80,704 weights (100 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/base.safetensors\n\n> Step: imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/model.safetensors [status: ok]\n  Batch Imprint:    900 pairs synthesized via Moore-Penrose\n  Condition Number: 1014.31\n"
+    },
+    "stderr_tail": "[12/30/26 17:55:07] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n[12/30/26 17:55:08] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n"
+  },
+  "run_brazo-c/sudoku.wspl": {
+    "initialize_ok": true,
+    "check_program": {
+      "ok": true,
+      "returncode": 0,
+      "output": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: sudoku_llm_c ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 1 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "output_bytes": 451,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: sudoku_llm_c ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 1 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "valid": true
+    },
+    "compile_program": {
+      "ok": true,
+      "returncode": 0,
+      "wsplang_version": "1.0.0",
+      "theoretical_framework": "Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming",
+      "secciones": {
+        "steps": 1
+      },
+      "pasos": [
+        {
+          "op": "init_architecture",
+          "args": "model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 seed=42 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-c/base.safetensors"
+        }
+      ],
+      "pasos_mapeo": {
+        "init_architecture": "synthesize and initialize micro-transformer architecture from scratch in weight space"
+      },
+      "budgets": {
+        "max_modified_weights": 200000,
+        "target_parameter_fraction": 1.0,
+        "max_delta_norm": 100.0,
+        "allow_write": true,
+        "allow_training": false,
+        "allow_stubs": false,
+        "forbid_stubs": false,
+        "unlock_tensors": []
+      },
+      "failure_policy": "stop",
+      "mapeo": {}
+    },
+    "run_program": {
+      "ok": true,
+      "returncode": 0,
+      "output": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: sudoku_llm_c ===\n\n> Step: init_architecture model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 seed=42 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-c/base.safetensors [status: ok]\n  Architecture:   NanoWSP (2 layers, d=64, heads=2)\n  Parameters:     80,704 weights (100 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-c/base.safetensors\n",
+      "output_bytes": 481,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: sudoku_llm_c ===\n\n> Step: init_architecture model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 seed=42 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-c/base.safetensors [status: ok]\n  Architecture:   NanoWSP (2 layers, d=64, heads=2)\n  Parameters:     80,704 weights (100 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-c/base.safetensors\n"
+    },
+    "stderr_tail": "[12/30/26 17:55:13] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n[12/30/26 17:55:14] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n"
+  },
+  "validate_PLAN-CORRECCION.md": {
+    "initialize_ok": true,
+    "validate_plan": {
+      "ok": true,
+      "valid": true,
+      "kind": "lateral",
+      "present": [
+        "puerta",
+        "controles",
+        "control_revuelto",
+        "bytes",
+        "riesgos",
+        "parada",
+        "veredicto",
+        "mcp",
+        "sin_push",
+        "nada_encolado",
+        "sin_tocar_cadena",
+        "umbral_numerico",
+        "brazos",
+        "retenido_ood",
+        "constante",
+        "checkpoint",
+        "metrica_secundaria"
+      ],
+      "missing": [],
+      "chars": 2930
+    },
+    "server_info": {
+      "ok": true,
+      "server": "wsplang",
+      "root": "/home/hatch/workspace/weights-improvement/weights",
+      "python": "/home/hatch/workspace/weights-improvement/venv/bin/python",
+      "default_gguf": "/home/hatch/workspace/weights-improvement/weights/hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf",
+      "default_gguf_exists": false,
+      "programs_total": 91,
+      "manifests_total": 29,
+      "rig_runs_total": 65,
+      "dirs": {
+        "programs": true,
+        "retos/wsplang": true,
+        "challenges": true,
+        "challenges/wsplang": true,
+        "rig_runs": true,
+        "journal": true
+      }
+    },
+    "round_status": {
+      "ok": true,
+      "spec_notes_total": 150,
+      "last_spec_note": {
+        "section": "9.151",
+        "title": "Atenuacion graduada por repeticion"
+      },
+      "next_spec_section": "9.152",
+      "round_tests_total": 150,
+      "last_round_test": {
+        "round": 187,
+        "file": "tests/test_wsplang_round187_nano_heir_graded_hurt_bonus_bit.py"
+      },
+      "last_note_round": 187,
+      "next_round": 188,
+      "consistent": true
+    },
+    "stderr_tail": "[12/30/26 17:52:31] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n"
+  },
+  "validate_PLAN-CORRECCION2.md": {
+    "initialize_ok": true,
+    "validate_plan": {
+      "ok": true,
+      "valid": true,
+      "kind": "lateral",
+      "present": [
+        "puerta",
+        "controles",
+        "control_revuelto",
+        "bytes",
+        "riesgos",
+        "parada",
+        "veredicto",
+        "mcp",
+        "sin_push",
+        "nada_encolado",
+        "sin_tocar_cadena",
+        "umbral_numerico",
+        "brazos",
+        "retenido_ood",
+        "constante",
+        "checkpoint",
+        "metrica_secundaria"
+      ],
+      "missing": [],
+      "chars": 2286
+    },
+    "server_info": {
+      "ok": true,
+      "server": "wsplang",
+      "root": "/home/hatch/workspace/weights-improvement/weights",
+      "python": "/home/hatch/workspace/weights-improvement/venv/bin/python",
+      "default_gguf": "/home/hatch/workspace/weights-improvement/weights/hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf",
+      "default_gguf_exists": false,
+      "programs_total": 91,
+      "manifests_total": 29,
+      "rig_runs_total": 65,
+      "dirs": {
+        "programs": true,
+        "retos/wsplang": true,
+        "challenges": true,
+        "challenges/wsplang": true,
+        "rig_runs": true,
+        "journal": true
+      }
+    },
+    "round_status": {
+      "ok": true,
+      "spec_notes_total": 150,
+      "last_spec_note": {
+        "section": "9.151",
+        "title": "Atenuacion graduada por repeticion"
+      },
+      "next_spec_section": "9.152",
+      "round_tests_total": 150,
+      "last_round_test": {
+        "round": 187,
+        "file": "tests/test_wsplang_round187_nano_heir_graded_hurt_bonus_bit.py"
+      },
+      "last_note_round": 187,
+      "next_round": 188,
+      "consistent": true
+    },
+    "stderr_tail": "[12/30/26 17:53:25] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n"
+  },
+  "validate_PLAN-CORRECCION3.md": {
+    "initialize_ok": true,
+    "validate_plan": {
+      "ok": true,
+      "valid": true,
+      "kind": "lateral",
+      "present": [
+        "puerta",
+        "controles",
+        "control_revuelto",
+        "bytes",
+        "riesgos",
+        "parada",
+        "veredicto",
+        "mcp",
+        "sin_push",
+        "nada_encolado",
+        "sin_tocar_cadena",
+        "umbral_numerico",
+        "brazos",
+        "retenido_ood",
+        "constante",
+        "checkpoint",
+        "metrica_secundaria"
+      ],
+      "missing": [],
+      "chars": 2144
+    },
+    "server_info": {
+      "ok": true,
+      "server": "wsplang",
+      "root": "/home/hatch/workspace/weights-improvement/weights",
+      "python": "/home/hatch/workspace/weights-improvement/venv/bin/python",
+      "default_gguf": "/home/hatch/workspace/weights-improvement/weights/hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf",
+      "default_gguf_exists": false,
+      "programs_total": 91,
+      "manifests_total": 29,
+      "rig_runs_total": 65,
+      "dirs": {
+        "programs": true,
+        "retos/wsplang": true,
+        "challenges": true,
+        "challenges/wsplang": true,
+        "rig_runs": true,
+        "journal": true
+      }
+    },
+    "round_status": {
+      "ok": true,
+      "spec_notes_total": 150,
+      "last_spec_note": {
+        "section": "9.151",
+        "title": "Atenuacion graduada por repeticion"
+      },
+      "next_spec_section": "9.152",
+      "round_tests_total": 150,
+      "last_round_test": {
+        "round": 187,
+        "file": "tests/test_wsplang_round187_nano_heir_graded_hurt_bonus_bit.py"
+      },
+      "last_note_round": 187,
+      "next_round": 188,
+      "consistent": true
+    },
+    "stderr_tail": "[12/30/26 17:54:38] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "encoding": "set",
+  "arms": {
+    "portado": {
+      "error": "modelo ausente: brazo-a/model.safetensors"
+    },
+    "control_revuelto": {
+      "error": "modelo ausente: brazo-b/model.safetensors"
+    },
+    "base_sin_imprint": {
+      "missing_pct": 1.0,
+      "examples": [
+        {
+          "prompt": "93286745=",
+          "respuesta": "~",
+          "esperado": 1
+        },
+        {
+          "prompt": "13695284=",
+          "respuesta": "3",
+          "esperado": 7
+        },
+        {
+          "prompt": "51634728=",
+          "respuesta": "m",
+          "esperado": 9
+        }
+      ]
+    },
+    "constante": {
+      "missing_pct": 10.0
+    }
+  },
+  "sudoku20": {
+    "exact": 0,
+    "queries": 0,
+    "queries_ok": 0
+  },
+  "abstain_pct": 100.0,
+  "bytes_travelling": {
+    "portado": 36955,
+    "control_revuelto": 36967,
+    "base_sin_imprint": 36722
+  },
+  "I": 0.0,
+  "determinismo_identico": true,
+  "cpu_seconds": 0.263
+}

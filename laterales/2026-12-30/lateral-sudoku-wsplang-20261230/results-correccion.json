@@ -1,0 +1,82 @@
+{
+  "encoding": "set",
+  "arms": {
+    "portado": {
+      "missing_pct": 100.0,
+      "examples": [
+        {
+          "prompt": "93286745=",
+          "respuesta": "1",
+          "esperado": 1
+        },
+        {
+          "prompt": "13695284=",
+          "respuesta": "7",
+          "esperado": 7
+        },
+        {
+          "prompt": "51634728=",
+          "respuesta": "9",
+          "esperado": 9
+        }
+      ]
+    },
+    "control_revuelto": {
+      "missing_pct": 0.0,
+      "examples": [
+        {
+          "prompt": "93286745=",
+          "respuesta": "2",
+          "esperado": 1
+        },
+        {
+          "prompt": "13695284=",
+          "respuesta": "8",
+          "esperado": 7
+        },
+        {
+          "prompt": "51634728=",
+          "respuesta": "1",
+          "esperado": 9
+        }
+      ]
+    },
+    "base_sin_imprint": {
+      "missing_pct": 0.0,
+      "examples": [
+        {
+          "prompt": "93286745=",
+          "respuesta": "­",
+          "esperado": 1
+        },
+        {
+          "prompt": "13695284=",
+          "respuesta": "",
+          "esperado": 7
+        },
+        {
+          "prompt": "51634728=",
+          "respuesta": "W",
+          "esperado": 9
+        }
+      ]
+    },
+    "constante": {
+      "missing_pct": 10.0
+    }
+  },
+  "sudoku20": {
+    "exact": 20,
+    "queries": 1126,
+    "queries_ok": 1126
+  },
+  "abstain_pct": 100.0,
+  "bytes_travelling": {
+    "portado": 36960,
+    "control_revuelto": 36972,
+    "base_sin_imprint": 36728
+  },
+  "I": 2.7056,
+  "determinismo_identico": true,
+  "cpu_seconds": 7.327
+}

@@ -1,0 +1,17 @@
+# Sudoku LLM en WSP-Lang (lateral 2026-12-30): crea un NanoWSP2 y
+# escribe en sus pesos, en forma cerrada sin gradientes, la deduccion
+# "que digito falta" (conjunto de pares presente -> digito).
+# Brazo b: control revuelto, respuesta permutada
+experiment sudoku_llm_b:
+    model: NanoWSP2
+    objective: program_sudoku_missing_digit_deduction_into_weights
+
+    budgets:
+        max_modified_weights = 600000
+        target_parameter_fraction = 1.0
+        max_delta_norm = 100.0
+        allow_write = true
+
+    steps:
+        step init_architecture model=NanoWSP2 layers=4 d_model=128 heads=4 d_ff=256 vocab=256 seed=1337 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/base.safetensors
+        step imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/pairs.json layer=2 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-sudoku-wsplang-20261230/brazo-b/model.safetensors
