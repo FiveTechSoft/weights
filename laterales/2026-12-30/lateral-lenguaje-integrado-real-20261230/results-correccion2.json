@@ -1,0 +1,592 @@
+{
+  "agg": {
+    "vocab_mean": 132.4,
+    "corpus_sentences": 945,
+    "purity_pct": 66.81449082923157,
+    "prim_exact_pct_seeds": 10.0,
+    "life_hits_pct": 37.8375,
+    "exc_entries_mean": 5.7,
+    "bytes_B_mean": 649.2,
+    "code_bytes_per_word": 3.08908293451943,
+    "abstencion_B": 100.0,
+    "determinismo": true,
+    "enmascarada": {
+      "B": 40.25,
+      "D": 15.35,
+      "frecuencia": 12.8,
+      "constante": 11.7
+    },
+    "nivel1": {
+      "B": 37.64,
+      "D": 16.21,
+      "frecuencia": 17.639999999999997,
+      "constante": 9.35
+    },
+    "prof2": {
+      "B": 37.92,
+      "D": 15.38,
+      "frecuencia": 17.59,
+      "constante": 9.41
+    },
+    "prof3": {
+      "B": 38.1,
+      "D": 11.42,
+      "frecuencia": 17.2,
+      "constante": 8.41
+    },
+    "excepciones": {
+      "B": 100.0,
+      "D": 5.857142857142857,
+      "frecuencia": 7.03968253968254,
+      "constante": 9.65079365079365
+    },
+    "hechos_vividos": {
+      "B": 100.0,
+      "D": 2.00579990115724,
+      "frecuencia": 3.829397152437842,
+      "constante": 0.5020608183267307
+    },
+    "I_prof3": 41.096734442390634
+  },
+  "gate": {
+    "1_codigo_real": true,
+    "2_ley": false,
+    "3_hechos_excepciones": true,
+    "4_composicion": false,
+    "5_controles_I": true
+  },
+  "verdict": "PARCIAL",
+  "cpu_seconds": 25.912895441055298,
+  "seeds": [
+    {
+      "seed": 0,
+      "vocab": 130,
+      "purity_pct": 58.46153846153847,
+      "prim_exact": false,
+      "coef": [
+        2,
+        4,
+        2,
+        6
+      ],
+      "life_hits_pct": 32.125,
+      "exc_entries": 7,
+      "bytes_B": 647,
+      "code_bytes_per_word": 3.1076923076923078,
+      "enmascarada": {
+        "B": 38.0,
+        "D": 13.0,
+        "frecuencia": 12.0,
+        "constante": 14.000000000000002
+      },
+      "nivel1": {
+        "B": 32.9,
+        "D": 14.4,
+        "frecuencia": 18.7,
+        "constante": 11.6
+      },
+      "prof2": {
+        "B": 31.0,
+        "D": 15.4,
+        "frecuencia": 17.7,
+        "constante": 11.9
+      },
+      "prof3": {
+        "B": 30.3,
+        "D": 10.7,
+        "frecuencia": 15.9,
+        "constante": 11.7
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 0.0,
+        "constante": 14.285714285714286
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 1.0204081632653061,
+        "frecuencia": 4.081632653061225,
+        "constante": 1.0204081632653061
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 1,
+      "vocab": 123,
+      "purity_pct": 62.601626016260155,
+      "prim_exact": false,
+      "coef": [
+        1,
+        2,
+        2,
+        6
+      ],
+      "life_hits_pct": 32.25,
+      "exc_entries": 10,
+      "bytes_B": 636,
+      "code_bytes_per_word": 3.1707317073170733,
+      "enmascarada": {
+        "B": 49.5,
+        "D": 20.0,
+        "frecuencia": 9.5,
+        "constante": 12.0
+      },
+      "nivel1": {
+        "B": 33.8,
+        "D": 12.5,
+        "frecuencia": 12.0,
+        "constante": 9.8
+      },
+      "prof2": {
+        "B": 32.5,
+        "D": 10.1,
+        "frecuencia": 11.5,
+        "constante": 8.9
+      },
+      "prof3": {
+        "B": 29.6,
+        "D": 8.9,
+        "frecuencia": 14.8,
+        "constante": 8.2
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 30.0,
+        "frecuencia": 20.0,
+        "constante": 10.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 2.1739130434782608,
+        "frecuencia": 4.3478260869565215,
+        "constante": 0.0
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 2,
+      "vocab": 133,
+      "purity_pct": 65.41353383458647,
+      "prim_exact": false,
+      "coef": [
+        10,
+        8,
+        2,
+        6
+      ],
+      "life_hits_pct": 37.125,
+      "exc_entries": 10,
+      "bytes_B": 664,
+      "code_bytes_per_word": 3.082706766917293,
+      "enmascarada": {
+        "B": 37.0,
+        "D": 18.0,
+        "frecuencia": 14.499999999999998,
+        "constante": 12.0
+      },
+      "nivel1": {
+        "B": 36.4,
+        "D": 22.8,
+        "frecuencia": 21.6,
+        "constante": 10.3
+      },
+      "prof2": {
+        "B": 41.1,
+        "D": 18.9,
+        "frecuencia": 21.4,
+        "constante": 10.0
+      },
+      "prof3": {
+        "B": 38.7,
+        "D": 16.4,
+        "frecuencia": 17.9,
+        "constante": 8.4
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 0.0,
+        "constante": 0.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 1.0,
+        "frecuencia": 4.0,
+        "constante": 1.0
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 3,
+      "vocab": 131,
+      "purity_pct": 66.41221374045801,
+      "prim_exact": false,
+      "coef": [
+        5,
+        10,
+        2,
+        6
+      ],
+      "life_hits_pct": 39.875,
+      "exc_entries": 9,
+      "bytes_B": 655,
+      "code_bytes_per_word": 3.099236641221374,
+      "enmascarada": {
+        "B": 43.0,
+        "D": 16.0,
+        "frecuencia": 17.5,
+        "constante": 9.5
+      },
+      "nivel1": {
+        "B": 39.1,
+        "D": 13.8,
+        "frecuencia": 14.0,
+        "constante": 7.6
+      },
+      "prof2": {
+        "B": 45.9,
+        "D": 14.9,
+        "frecuencia": 16.9,
+        "constante": 7.1
+      },
+      "prof3": {
+        "B": 46.2,
+        "D": 10.3,
+        "frecuencia": 12.6,
+        "constante": 6.7
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 11.11111111111111,
+        "constante": 22.22222222222222
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 3.061224489795918,
+        "frecuencia": 4.081632653061225,
+        "constante": 0.0
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 4,
+      "vocab": 133,
+      "purity_pct": 62.40601503759399,
+      "prim_exact": false,
+      "coef": [
+        11,
+        10,
+        2,
+        6
+      ],
+      "life_hits_pct": 39.25,
+      "exc_entries": 4,
+      "bytes_B": 646,
+      "code_bytes_per_word": 3.082706766917293,
+      "enmascarada": {
+        "B": 35.5,
+        "D": 9.5,
+        "frecuencia": 6.5,
+        "constante": 8.0
+      },
+      "nivel1": {
+        "B": 37.5,
+        "D": 13.6,
+        "frecuencia": 13.9,
+        "constante": 9.5
+      },
+      "prof2": {
+        "B": 38.2,
+        "D": 12.1,
+        "frecuencia": 12.2,
+        "constante": 10.2
+      },
+      "prof3": {
+        "B": 45.5,
+        "D": 6.0,
+        "frecuencia": 12.3,
+        "constante": 7.2
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 25.0,
+        "constante": 25.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 1.0,
+        "frecuencia": 3.0,
+        "constante": 1.0
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 5,
+      "vocab": 142,
+      "purity_pct": 57.74647887323944,
+      "prim_exact": false,
+      "coef": [
+        7,
+        2,
+        2,
+        6
+      ],
+      "life_hits_pct": 30.0,
+      "exc_entries": 3,
+      "bytes_B": 667,
+      "code_bytes_per_word": 3.0140845070422535,
+      "enmascarada": {
+        "B": 42.0,
+        "D": 20.5,
+        "frecuencia": 16.5,
+        "constante": 11.0
+      },
+      "nivel1": {
+        "B": 27.4,
+        "D": 11.0,
+        "frecuencia": 15.2,
+        "constante": 9.6
+      },
+      "prof2": {
+        "B": 24.2,
+        "D": 12.8,
+        "frecuencia": 11.4,
+        "constante": 10.5
+      },
+      "prof3": {
+        "B": 24.3,
+        "D": 8.4,
+        "frecuencia": 11.7,
+        "constante": 7.7
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 0.0,
+        "constante": 0.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 1.8867924528301887,
+        "frecuencia": 3.7735849056603774,
+        "constante": 0.0
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 6,
+      "vocab": 135,
+      "purity_pct": 81.48148148148148,
+      "prim_exact": false,
+      "coef": [
+        7,
+        2,
+        2,
+        6
+      ],
+      "life_hits_pct": 54.0,
+      "exc_entries": 2,
+      "bytes_B": 645,
+      "code_bytes_per_word": 3.066666666666667,
+      "enmascarada": {
+        "B": 37.0,
+        "D": 17.0,
+        "frecuencia": 13.5,
+        "constante": 14.499999999999998
+      },
+      "nivel1": {
+        "B": 53.7,
+        "D": 15.9,
+        "frecuencia": 22.8,
+        "constante": 7.8
+      },
+      "prof2": {
+        "B": 54.3,
+        "D": 16.6,
+        "frecuencia": 23.4,
+        "constante": 8.3
+      },
+      "prof3": {
+        "B": 55.1,
+        "D": 12.2,
+        "frecuencia": 22.6,
+        "constante": 7.5
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 0.0,
+        "constante": 0.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 2.9702970297029703,
+        "frecuencia": 3.9603960396039604,
+        "constante": 0.9900990099009901
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 7,
+      "vocab": 128,
+      "purity_pct": 78.90625,
+      "prim_exact": false,
+      "coef": [
+        4,
+        8,
+        2,
+        6
+      ],
+      "life_hits_pct": 41.25,
+      "exc_entries": 4,
+      "bytes_B": 632,
+      "code_bytes_per_word": 3.125,
+      "enmascarada": {
+        "B": 37.5,
+        "D": 14.0,
+        "frecuencia": 11.5,
+        "constante": 11.5
+      },
+      "nivel1": {
+        "B": 40.5,
+        "D": 23.3,
+        "frecuencia": 23.7,
+        "constante": 8.5
+      },
+      "prof2": {
+        "B": 35.7,
+        "D": 22.2,
+        "frecuencia": 23.0,
+        "constante": 8.4
+      },
+      "prof3": {
+        "B": 38.8,
+        "D": 18.0,
+        "frecuencia": 24.1,
+        "constante": 8.2
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 0.0,
+        "constante": 25.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 1.0416666666666665,
+        "frecuencia": 3.125,
+        "constante": 0.0
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 8,
+      "vocab": 137,
+      "purity_pct": 63.503649635036496,
+      "prim_exact": true,
+      "coef": [
+        1,
+        2,
+        2,
+        6
+      ],
+      "life_hits_pct": 32.875,
+      "exc_entries": 7,
+      "bytes_B": 666,
+      "code_bytes_per_word": 3.051094890510949,
+      "enmascarada": {
+        "B": 40.0,
+        "D": 15.0,
+        "frecuencia": 12.0,
+        "constante": 12.0
+      },
+      "nivel1": {
+        "B": 34.3,
+        "D": 11.9,
+        "frecuencia": 13.7,
+        "constante": 9.2
+      },
+      "prof2": {
+        "B": 36.7,
+        "D": 8.9,
+        "frecuencia": 13.9,
+        "constante": 10.2
+      },
+      "prof3": {
+        "B": 36.2,
+        "D": 8.7,
+        "frecuencia": 14.7,
+        "constante": 9.7
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 28.571428571428573,
+        "frecuencia": 14.285714285714286,
+        "constante": 0.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 3.8834951456310676,
+        "frecuencia": 3.8834951456310676,
+        "constante": 0.0
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 9,
+      "vocab": 132,
+      "purity_pct": 71.21212121212122,
+      "prim_exact": false,
+      "coef": [
+        4,
+        2,
+        2,
+        6
+      ],
+      "life_hits_pct": 39.625,
+      "exc_entries": 1,
+      "bytes_B": 634,
+      "code_bytes_per_word": 3.090909090909091,
+      "enmascarada": {
+        "B": 43.0,
+        "D": 10.5,
+        "frecuencia": 14.499999999999998,
+        "constante": 12.5
+      },
+      "nivel1": {
+        "B": 40.8,
+        "D": 22.9,
+        "frecuencia": 20.8,
+        "constante": 9.6
+      },
+      "prof2": {
+        "B": 39.6,
+        "D": 21.9,
+        "frecuencia": 24.5,
+        "constante": 8.6
+      },
+      "prof3": {
+        "B": 36.3,
+        "D": 14.6,
+        "frecuencia": 25.4,
+        "constante": 8.8
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 0.0,
+        "constante": 0.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 2.0202020202020203,
+        "frecuencia": 4.040404040404041,
+        "constante": 1.0101010101010102
+      },
+      "abstencion_B": 100.0
+    }
+  ]
+}
