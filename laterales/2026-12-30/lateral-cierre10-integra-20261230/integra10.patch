@@ -1,0 +1,1006 @@
+diff --git a/WSP-MCP-SETUP.md b/WSP-MCP-SETUP.md
+index 60da065..34ffb45 100644
+--- a/WSP-MCP-SETUP.md
++++ b/WSP-MCP-SETUP.md
+@@ -84,7 +84,7 @@ Trabajo de ronda (solo lectura, sin presupuesto):
+   último test de ronda en `tests/`, ronda de la última nota,
+   siguiente ronda y si nota y test coinciden (`consistent`), para no
+   adivinar el número siguiente ni dejar una ronda a medias.
+-- `validate_plan(text, kind="round"|"lateral")` — comprueba que un PLAN
++- `validate_plan(text, kind="round"|"lateral", profile="", base_note="")` — comprueba que un PLAN
+   de ronda declara puerta,
+   controles, base que reproduce, veredicto honesto, uso del MCP,
+   sin commit ni push, exclusión de `nanowsp_key`, humo previo,
+@@ -182,6 +182,18 @@ python3 engine/wsplang_mcp_server.py   # stdio JSON-RPC; lo lanza opencode
+ python -m pytest tests/test_wsplang_mcp_server.py -q
+ ```
+ 
++- Perfiles de lateral (cierre 1.0, propuesta 2026-12-26):
++  `profile` opt-in combinable por comas (`externo`, `formula`,
++  `entrenamiento`, `comparacion`, `edicion`) anade comprobaciones
++  obligatorias segun el tipo de lateral; perfil desconocido o con
++  `kind="round"` es error limpio. Sin perfil el veredicto lateral
++  es el de siempre (17/17) mas `warnings` universales que no
++  invalidan. `base_note="9.N"` avisa `base_note_stale` sin
++  invalidar si quedo atras de la ultima nota. `wsp_stats`/
++  `wsp_rows`/`wsp_delta` exigen nombre exacto: un glob (`*`,
++  `blk.*`) devuelve error limpio con pista sin lanzar subproceso
++  (`wsp_tensors` lista nombres, `wsp_diff` acepta `*`).
++
+ ## Límites conocidos (medidos 2026-12-20)
+ 
+ Arreglados en la segunda vuelta del lateral MCP, reproducidos antes por
+diff --git a/engine/wsplang.py b/engine/wsplang.py
+index 26c692e..8c42908 100644
+--- a/engine/wsplang.py
++++ b/engine/wsplang.py
+@@ -262,6 +262,49 @@ STEP_ARG_SCHEMAS = {
+     "compile_engram": {"required": {"model", "spec", "out"}, "allowed": {
+         "model", "spec", "out", "inject_layer", "steps", "lr", "gate_beta", "gate_tau",
+         "seed", "include_placebo", "verify_cold_reload"}},
++    # Cierre 1.0 (2026-12-30): esquemas de las 39 ops implementadas que
++    # no tenian contrato; claves = las que lee cada handler (AST de
++    # named.get) mas usos reales en programas/tests. Sin esquema,
++    # validate_step_args devolvia [] y un arg inventado pasaba.
++    "architectural_drift": {"required": set(), "allowed": {'base', 'family', 'filter', 'model', 'top'}, "allow_positional": True},
++    "audit": {"required": set(), "allowed": {'bg_cov', 'control_vector', 'cov', 'covariance', 'expected_policy_sha256', 'file', 'key', 'lora', 'model', 'out', 'policy_sha256', 'tensor', 'top_cols', 'u_path', 'vector'}, "allow_positional": True},
++    "compare": {"required": set(), "allowed": {'bg_cov', 'control_vector', 'cov', 'covariance', 'file', 'key', 'lora', 'model', 'out', 'u_path', 'vector'}, "allow_positional": True},
++    "compile_synthetic": {"required": set(), "allowed": {'dataset', 'lambda_base', 'model', 'out'}},
++    "cov_imprint": {"required": set(), "allowed": {'file', 'lambda', 'model', 'out', 'pairs', 'prompt', 'reg', 'target', 'tensor'}, "allow_positional": True},
++    "decompile": {"required": {'arch', 'method', 'model', 'out'}, "allowed": {'arch', 'bias', 'block', 'block_size', 'd', 'd_ff', 'd_model', 'data', 'dropout', 'ff', 'format', 'heads', 'layers', 'limit_tokens', 'max_seq', 'method', 'model', 'order', 'out', 'seed', 'vocab'}},
++    "decoupled_delta": {"required": set(), "allowed": {'beta_erase', 'beta_write', 'erase_key', 'erase_vector', 'model', 'out', 'tensor', 'write_key', 'write_value'}, "allow_positional": True},
++    "delta_unlearn": {"required": set(), "allowed": {'alpha', 'eta', 'key', 'leverage_filter', 'model', 'out', 'selection', 'target', 'tensor', 'top_cols', 'top_rows', 'vector'}, "allow_positional": True},
++    "diff": {"required": set(), "allowed": {'base', 'k', 'model', 'out', 'tensor', 'top'}, "allow_positional": True},
++    "drift_profile": {"required": set(), "allowed": {'base', 'family', 'filter', 'model', 'top'}, "allow_positional": True},
++    "evaluate": {"required": set(), "allowed": {'bg_cov', 'control_vector', 'cov', 'covariance', 'file', 'key', 'lora', 'model', 'out', 'placebo', 'u_path', 'vector'}, "allow_positional": True},
++    "evaluate_benchmark": {"required": set(), "allowed": {'endpoint', 'gsm8k', 'math500', 'max_tokens', 'model', 'name', 'out', 'parallel', 'suite'}},
++    "export_control_vector": {"required": set(), "allowed": {'in', 'model', 'out', 'scale', 'vector'}, "allow_positional": True},
++    "fwp_overlay": {"required": set(), "allowed": {'alpha', 'key', 'model', 'out', 'tensor', 'vector'}, "allow_positional": True},
++    "imprint_association": {"required": set(), "allowed": {'eta', 'layer', 'model', 'out', 'prompt', 'target'}, "allow_positional": True},
++    "imprint_batch": {"required": set(), "allowed": {'eta', 'file', 'layer', 'model', 'out', 'pairs'}},
++    "init_architecture": {"required": set(), "allowed": {'arch', 'bias', 'block', 'block_size', 'd', 'd_ff', 'd_model', 'dropout', 'ff', 'format', 'heads', 'layers', 'max_seq', 'model', 'out', 'seed', 'vocab'}, "allow_positional": True},
++    "jepa_steer": {"required": set(), "allowed": {'activations', 'bg_cov', 'bg_weight', 'centered', 'cov', 'covariance', 'key', 'lambda', 'model', 'out', 'probe_activations', 'reg', 'target', 'target_latent', 'tensor', 'u_path', 'vector'}, "allow_positional": True},
++    "layer_envelope": {"required": set(), "allowed": {'alpha', 'bandwidth', 'envelope', 'key', 'layers', 'mode', 'model', 'n_layers', 'out', 'out_gguf', 'peak', 'vector'}, "allow_positional": True},
++    "leace_erase": {"required": set(), "allowed": {'activations', 'bg_cov', 'centered', 'chunk_rows', 'control_vector', 'cov', 'covariance', 'key', 'lora', 'model', 'out', 'probe_activations', 'state', 'tensor', 'u_path', 'vector'}, "allow_positional": True},
++    "memit_imprint": {"required": set(), "allowed": {'file', 'lambda', 'model', 'out', 'pairs', 'prompt', 'reg', 'target', 'tensor'}, "allow_positional": True},
++    "multi_layer_envelope": {"required": set(), "allowed": {'alpha', 'bandwidth', 'envelope', 'key', 'layers', 'mode', 'model', 'n_layers', 'out', 'out_gguf', 'peak', 'vector'}, "allow_positional": True},
++    "peek": {"required": set(), "allowed": {'col', 'k', 'model', 'row', 'tensor', 'top'}, "allow_positional": True},
++    "permute_align": {"required": set(), "allowed": {'mode', 'model', 'out', 'ref', 'target', 'target_reference', 'tensor'}, "allow_positional": True},
++    "project_in": {"required": set(), "allowed": {'alpha', 'leverage_filter', 'model', 'out', 'selection', 'tensor', 'top_cols', 'top_rows', 'u_path', 'vector'}, "allow_positional": True},
++    "project_out": {"required": set(), "allowed": {'alpha', 'leverage_filter', 'model', 'out', 'selection', 'tensor', 'top_cols', 'top_rows', 'u_path', 'vector'}, "allow_positional": True},
++    "require": {"required": set(), "allowed": {'file', 'model', 'out', 'why'}, "allow_positional": True},
++    "semantic-areas": {"required": set(), "allowed": {'col', 'k', 'model', 'row', 'tensor', 'top'}, "allow_positional": True},
++    "semantic-map": {"required": set(), "allowed": {'model', 'tensor', 'top'}},
++    "semantic_areas": {"required": set(), "allowed": {'col', 'k', 'model', 'row', 'tensor', 'top'}, "allow_positional": True},
++    "semantic_delta": {"required": set(), "allowed": {'base', 'model', 'out', 'tensor', 'top'}, "allow_positional": True},
++    "semantic_map": {"required": set(), "allowed": {'model', 'tensor', 'top'}},
++    "spectral_delta": {"required": set(), "allowed": {'base', 'k', 'model', 'out', 'save_vector', 'tensor'}, "allow_positional": True},
++    "ssm_dynamics_diff": {"required": set(), "allowed": {'base', 'layer', 'model', 'out'}, "allow_positional": True},
++    "surprise_fwp": {"required": set(), "allowed": {'metric', 'model', 'prompt', 'tau', 'text', 'threshold', 'tokens'}},
++    "synthesize": {"required": {'arch', 'method', 'out'}, "allowed": {'arch', 'bias', 'block', 'block_size', 'd', 'd_ff', 'd_model', 'data', 'dropout', 'ff', 'format', 'heads', 'layers', 'max_seq', 'method', 'model', 'order', 'out', 'seed', 'table', 'vocab'}},
++    "tie_weights": {"required": {'source', 'target'}, "allowed": {'model', 'out', 'source', 'target'}, "allow_positional": True},
++    "train": {"required": {'arch', 'data', 'out'}, "allowed": {'always_save_checkpoint', 'arch', 'batch_size', 'beta1', 'beta2', 'bias', 'block', 'block_size', 'd', 'd_ff', 'd_model', 'data', 'decay_lr', 'device', 'dropout', 'dtype', 'eval_interval', 'eval_iters', 'ff', 'format', 'grad_clip', 'gradient_accumulation_steps', 'heads', 'layers', 'learning_rate', 'log_interval', 'lr_decay_iters', 'max_iters', 'max_seq', 'min_lr', 'model', 'out', 'seed', 'vocab', 'warmup_iters', 'weight_decay'}},
++    "vicreg_preserve": {"required": set(), "allowed": {'max_cov_offdiag', 'model', 'out', 'tensor', 'var_floor'}, "allow_positional": True},
+ }
+ 
+ class WriteGuardError(ValueError):
+@@ -384,9 +427,23 @@ def _model_path(arg) -> Path:
+ 
+ 
+ def run_exit_code(results) -> int:
+-    """0 when every step ran; 1 when any step failed, was rejected or failed an assertion."""
+-    bad = {"error", "security_rejection", "assertion_failed", "guard_failed"}
+-    return 1 if any(r.get("status") in bad for r in results) else 0
++    """0 only when every step really ran (cierre 1.0, 2026-12-30).
++
++    A step that failed, was rejected, failed an assertion, was skipped
++    (any ``skipped*`` status: it did not run) or returned a stub result
++    without explicit authorization (``allow_stubs``/``--allow-stubs``,
++    recorded as ``stub_authorized``) makes the run exit 1. Before this,
++    skipped/stub steps exited 0: a program could appear to succeed
++    while doing nothing."""
++    bad = {"error", "security_rejection", "assertion_failed", "guard_failed",
++           "unsupported_backend"}
++    for r in results:
++        status = str(r.get("status", ""))
++        if status in bad or status.startswith("skipped"):
++            return 1
++        if status == "stub_result" and not r.get("stub_authorized"):
++            return 1
++    return 0
+ 
+ # ==============================================================================
+ # AUDIT 2026-11-04: politicas de ejecucion real (falsable, no decorativa)
+@@ -2793,7 +2850,7 @@ def execute_plan_v4(
+             res["elapsed_seconds"] = 0.0
+             executed_steps.append(res)
+             continue
+-        if op in STUB_OPS and budgets.get("forbid_stubs") and not budgets.get("allow_stubs"):
++        if op in STUB_OPS and budgets.get("forbid_stubs", True) and not budgets.get("allow_stubs"):
+             res["status"] = "security_rejection"
+             res["error"] = f"STUB op '{op}' blocked by budgets forbid_stubs=true"
+             res["elapsed_seconds"] = 0.0
+@@ -2835,7 +2892,7 @@ def execute_plan_v4(
+     for r in executed_steps:
+         if r.get("op") in STUB_OPS and r.get("status") not in ("security_rejection", "error", "assertion_failed", "skipped_after_failure", "skipped_by_guard"):
+             r["status"] = "stub_result"
+-            r["stub_authorized"] = bool(budgets.get("allow_stubs"))
++            r["stub_authorized"] = bool(budgets.get("allow_stubs")) or budgets.get("forbid_stubs") is False
+ 
+     return executed_steps
+ 
+@@ -2935,6 +2992,9 @@ def main():
+     ap.add_argument("--model", default=None, help="Path to target model (SafeTensors directory or GGUF file)")
+     ap.add_argument("--out", default=None, help="Path for output model directory")
+     ap.add_argument("--gguf", default=None, help="Legacy alias for --model with GGUF")
++    ap.add_argument("--allow-stubs", action="store_true",
++                    help="Explicitly authorize STUB ops (stub_result, recorded as authorized); "
++                         "without it they are blocked by default")
+     args = ap.parse_args()
+ 
+     src = Path(args.program)
+@@ -2944,10 +3004,24 @@ def main():
+ 
+     text = src.read_text(encoding="utf-8")
+     prog = parse_args_lines(text)
++    if args.allow_stubs:
++        prog.setdefault("budgets", []).append((4, "allow_stubs = true"))
++
+     steps, errors = validate(prog)
+     model_arg_early = args.model or args.gguf
+     feas_errors, feas_warnings = check_feasibility(prog, steps, model_arg_early)
+     errors = errors + feas_errors
++    if not args.allow_stubs and not any(
++            "=" in line and line.split("=", 1)[0].strip() in ("forbid_stubs", "allow_stubs")
++            for _, line in prog.get("budgets", [])):
++        # Cierre 1.0: la CLI prohibe stubs por defecto, como la API
++        # run_program_text, sin reescribir budgets del plan
++        # (planes/manifiestos historicos quedan como estaban).
++        for step in steps:
++            if step.get("op") in STUB_OPS:
++                errors.append(
++                    f"op '{step['op']}' es STUB bloqueado por defecto en CLI "
++                    "(usa allow_stubs=true o --allow-stubs solo para experimentos exploratorios)")
+ 
+     experiment = None
+     for ind, s in prog.get("__root__", []):
+@@ -2974,8 +3048,15 @@ def main():
+             sys.exit(0)
+ 
+     if args.plan:
+-        print(json.dumps(plan, ensure_ascii=False, indent=2))
+-        sys.exit(0)
++        # Cierre 1.0: el plan lleva el veredicto; antes --plan salia 0
++        # con programa invalido o stub y el MCP lo certificaba.
++        plan_out = dict(plan)
++        plan_out["errors"] = errors
++        plan_out["warnings"] = feas_warnings
++        plan_out["validated"] = len(errors) == 0
++        plan_out["exit_code"] = 0 if not errors else 1
++        print(json.dumps(plan_out, ensure_ascii=False, indent=2))
++        sys.exit(plan_out["exit_code"])
+ 
+     model_arg = args.model or args.gguf
+     execution_results = None
+diff --git a/engine/wsplang_mcp_server.py b/engine/wsplang_mcp_server.py
+index c418beb..b1abe8f 100644
+--- a/engine/wsplang_mcp_server.py
++++ b/engine/wsplang_mcp_server.py
+@@ -187,37 +187,74 @@ def wsp_tensors(gguf: str = "", pattern: str = "*") -> dict:
+     return err or _not_gguf(target) or _run(WSP, "tensors", target, pattern)
+ 
+ 
++def _exact_tensor(tensor):
++    """Error limpio si tensor no es un nombre exacto.
++
++    wsp_stats('*') llegaba a wsp.py y salía KeyError con traceback
++    (anotado sin arreglar, 2026-12-21): stats/rows/delta leen UN
++    tensor; el glob '*' es de wsp_tensors/wsp_diff."""
++    if not tensor or any(c in tensor for c in "*?["):
++        return {"ok": False,
++                "error": f"tensor debe ser un nombre exacto, no un glob: {tensor!r}",
++                "hint": "wsp_tensors(gguf, pattern) lista nombres; "
++                        "wsp_diff acepta tensor='*'"}
++    return None
++
++
++def _clean_keyerror(res, tensor):
++    """KeyError de wsp.py (tensor ausente) como error legible, sin traceback."""
++    if not res.get("ok") and "KeyError" in res.get("stderr_tail", ""):
++        return {"ok": False, "returncode": res.get("returncode"),
++                "error": f"tensor no encontrado en el GGUF: {tensor}",
++                "hint": "wsp_tensors(gguf, pattern) lista los nombres exactos"}
++    return res
++
++
+ @mcp.tool()
+ def wsp_stats(gguf: str, tensor: str, ev: str = "rows", k: int = 8, base: str = "") -> dict:
+     """Estadísticas de un tensor: normas por filas/columnas con cuantiles p50/p90/p95/p99
+-    y top-k por norma. ev='rows'|'cols'. Si base se da, compara contra ese modelo."""
+-    err = _missing(("gguf", gguf), ("base", base)) or _not_gguf(gguf) or _not_gguf(base)
++    y top-k por norma. ev='rows'|'cols'. Si base se da, compara contra ese modelo.
++    tensor es un nombre exacto (no '*': eso es wsp_tensors/wsp_diff)."""
++    if ev not in ("rows", "cols"):
++        return {"ok": False, "error": f"ev no válido: {ev!r} (rows|cols)"}
++    if k < 1:
++        return {"ok": False, "error": f"k debe ser >= 1: {k}"}
++    err = (_exact_tensor(tensor) or _missing(("gguf", gguf), ("base", base))
++           or _not_gguf(gguf) or _not_gguf(base))
+     if err:
+         return err
+     args = [WSP, "stats", gguf, tensor, ev, "-k", str(k)]
+     if base:
+         args += ["--base", base]
+-    return _run(*args)
++    return _clean_keyerror(_run(*args), tensor)
+ 
+ 
+ @mcp.tool()
+ def wsp_rows(gguf: str, tensor: str, rng: str, n: int = 8, full: bool = False) -> dict:
+-    """Inspecciona filas concretas de un tensor. rng es 'i0' o 'i0:i1'."""
+-    err = _missing(("gguf", gguf)) or _not_gguf(gguf)
++    """Inspecciona filas concretas de un tensor. rng es 'i0' o 'i0:i1'.
++    tensor es un nombre exacto, no un glob."""
++    err = _exact_tensor(tensor) or _missing(("gguf", gguf)) or _not_gguf(gguf)
+     if err:
+         return err
+     args = [WSP, "rows", gguf, tensor, rng, "-n", str(n)]
+     if full:
+         args.append("-full")
+-    return _run(*args)
++    return _clean_keyerror(_run(*args), tensor)
+ 
+ 
+ @mcp.tool()
+ def wsp_delta(base: str, dist: str, tensor: str, k: int = 10, d: str = "rows") -> dict:
+     """Delta relativo entre dos modelos sobre un tensor: cuantiles de drift y top-k filas
+-    más alteradas. Es la herramienta de localización de E1-E5."""
+-    err = _missing(("base", base), ("dist", dist)) or _not_gguf(base) or _not_gguf(dist)
+-    return err or _run(WSP, "delta", base, dist, tensor, "-k", str(k), "-d", d)
++    más alteradas. Es la herramienta de localización de E1-E5.
++    tensor es un nombre exacto, no un glob; d='rows'|'cols'."""
++    if d not in ("rows", "cols"):
++        return {"ok": False, "error": f"d no válido: {d!r} (rows|cols)"}
++    if k < 1:
++        return {"ok": False, "error": f"k debe ser >= 1: {k}"}
++    err = (_exact_tensor(tensor) or _missing(("base", base), ("dist", dist))
++           or _not_gguf(base) or _not_gguf(dist))
++    return err or _clean_keyerror(
++        _run(WSP, "delta", base, dist, tensor, "-k", str(k), "-d", d), tensor)
+ 
+ 
+ @mcp.tool()
+@@ -1414,9 +1451,198 @@ _LATERAL_PLAN_CHECKS = (
+      "umbral de metrica secundaria declarado"),
+ )
+ 
++# Perfiles condicionales de plan lateral (propuestas acumuladas
++# 2026-12-24/25/26: looped, diez-pasos fases 4-8 y formulas,
++# leer-datos, transpilador-pesos, realizado). Casi todas las
++# exigencias solo aplican a un tipo de lateral —licencia si se
++# revisa trabajo externo, estado de Adam si hay fórmula que
++# sustituye entrenamiento, masa residual si se truncan tablas—:
++# exigirlas a toda lateral rompería planes internos honestos
++# (medido: licencia aparece en 1 de los 14 planes del 25/26) y
++# convertiría validate_plan en un rosario de palabras clave.
++# Por eso son perfiles opt-in: profile="externo,formula" añade
++# esas comprobaciones como obligatorias; sin perfil, el núcleo
++# de arriba decide igual que antes y cuatro declaraciones
++# universales salen como warnings sin invalidar.
++_LATERAL_PROFILE_CHECKS = {
++    "externo": (
++        ("licencia_procedencia",
++         ("licencia", "procedencia"),
++         "licencia y procedencia del trabajo externo, antes de ejecutar"),
++        ("ejecucion_o_lectura",
++         ("solo se lee", "solo lectura", "se ejecuta", "no se ejecuta",
++          "ejecutar codigo", "ejecutar código"),
++         "si el codigo de terceros se ejecuta o solo se lee"),
++        ("afirmacion_vs_medido",
++         ("afirmacion del autor", "afirmación del autor", "autor afirma",
++          "medido propio", "no reproducido", "sin reproducir",
++          "reproducido por nosotros"),
++         "distinguir afirmacion del autor, medido propio y no reproducido"),
++        ("escala_ruido",
++         ("escala del ruido", "escala de ruido", "ruido de mezcla",
++          "perturbacion", "perturbación"),
++         "escala del ruido en controles de mezcla/perturbacion"),
++        ("coste_inferencia_bucle",
++         ("punto fijo", "por bucle", "coste de inferencia",
++          "bucles hasta"),
++         "coste de inferencia por bucle y bucles hasta punto fijo"),
++        ("mecanismo_dado_o_descubierto",
++         ("dado o descubierto", "dada o descubierta", "viene dado",
++          "estructura dada", "mecanismo dado"),
++         "si el mecanismo viene dado por la fuente o se descubre"),
++    ),
++    "formula": (
++        ("descripcion_viaja",
++         ("descripcion que viaja", "descripción que viaja",
++          "bits que viajan", "bytes que viajan", "que viaja",
++          "materializad"),
++         "que cuenta como descripcion que viaja frente a artefacto materializado"),
++        ("coste_reloj",
++         ("reloj", "tiempo cpu", "coste de computo", "coste computo",
++          "coste de cómputo", "jacobiano"),
++         "coste de reloj (y jacobianos recalculados) frente a ejecutar lo sustituido"),
++        ("estado_optimizador",
++         ("estado del optimizador", "momentos de adam", "precondicionador",
++          "optimizador"),
++         "estado del optimizador (momentos/precondicionador) y sus bits"),
++        ("descripcion_incremental",
++         ("desde cero o incremental", "incremental dado",
++          "dado checkpoint", "descripcion incremental",
++          "descripción incremental"),
++         "si la descripcion es desde cero o incremental dado checkpoint"),
++        ("simulacion_vs_forma_cerrada",
++         ("forma cerrada", "simula el optimizador", "recurrencia exacta",
++          "linealizado"),
++         "si simula el optimizador sobre linealizado o es forma cerrada"),
++        ("suelo_descripcion",
++         ("checkpoint comprimido", "fp32 crudo", "suelo de descripcion",
++          "suelo honesto"),
++         "suelo de descripcion honesto (checkpoint comprimido, no FP32 crudo)"),
++        ("que_se_linealiza",
++         ("se linealiza", "linealiza logits", "linealizar logits",
++          "logits frente a probabilidades"),
++         "que se linealiza (logits frente a probabilidades)"),
++        ("hiperparametros_libres",
++         ("hiperparametro", "hiperparámetro", "lr ", "learning rate"),
++         "hiperparametros que el plan deja libres (lr, arquitectura, semillas)"),
++        ("exacta_o_aproximacion",
++         ("exacta bajo", "aproximacion", "aproximación",
++          "supuestos de la formula", "supuestos de la fórmula"),
++         "si la formula es exacta bajo supuestos o aproximacion, y cuales"),
++        ("historial_bytes",
++         ("historial en bytes", "pesos pasados", "historial de pesos"),
++         "historial en bytes cuando extrapola desde pesos pasados"),
++    ),
++    "entrenamiento": (
++        ("estado_optimizador",
++         ("estado del optimizador", "momentos de adam", "precondicionador",
++          "optimizador"),
++         "estado del optimizador y sus bits"),
++        ("semilla_orden_estado",
++         ("semilla", "orden de datos"),
++         "semilla/orden de datos como parte del estado y de la descripcion"),
++        ("control_semilla_alterada",
++         ("semilla alterada", "otra semilla", "semilla cambiada"),
++         "control de semilla alterada que demuestre que el orden importa"),
++        ("retenido_tipo",
++         ("iid", "ood compositivo", "compositivo", "composicional"),
++         "si el retenido es iid u OOD compositivo"),
++        ("suelo_referencia",
++         ("suelo", "aprenda de verdad", "generaliza de verdad",
++          "no trivial", "alias de la particion", "alias de la partición",
++          "anti-generalizacion", "anti-generalización", "bajo el azar"),
++         "suelo de referencia, alias de la particion y anti-generalizacion bajo el azar"),
++        ("curva_intermedia",
++         ("curva ood", "curva intermedia", "curva hasta",
++          "por tramos", "horizonte"),
++         "curva OOD intermedia o por tramos, no solo el final"),
++        ("receta_literatura",
++         ("literatura", "grokking", "regimen", "régimen"),
++         "justificacion de la receta frente a la literatura"),
++        ("etapa_bloqueada",
++         ("etapa b", "bloqueada si", "no se pasa a", "veredicto propio"),
++         "etapa siguiente bloqueada si la anterior no cruza, con veredicto propio"),
++    ),
++    "comparacion": (
++        ("descripcion_viaja",
++         ("descripcion que viaja", "descripción que viaja",
++          "bits que viajan", "bytes que viajan", "que viaja",
++          "materializad"),
++         "que cuenta como descripcion que viaja frente a artefacto materializado"),
++        ("bytes_por_brazo",
++         ("bytes por brazo", "serializacion", "serialización",
++          "bytes que viajan por brazo"),
++         "como se cuentan los bytes que viajan por brazo (exacta o aproximada)"),
++        ("coste_experiencias",
++         ("experiencias", "coste en vida", "tiempo de reloj",
++          "reloj cpu"),
++         "tiempo de reloj CPU frente a coste en experiencias/vida"),
++        ("presupuesto_brazo_comparacion",
++         ("presupuesto de computo", "presupuesto de cómputo",
++          "pasos del brazo", "brazo backprop", "backprop de comparacion",
++          "backprop de comparación"),
++         "presupuesto de computo/pasos del brazo de comparacion (backprop)"),
++        ("masa_residual",
++         ("masa residual", "residual honesto", "top-k", "truncar"),
++         "masa de probabilidad residual al truncar tablas (top-k)"),
++        ("emparejados",
++         ("misma semilla", "mismos bytes", "misma vida", "emparejad"),
++         "candidatos emparejados: misma semilla, bytes y vida entre brazos"),
++        ("horizonte_tramos",
++         ("por tramos", "horizonte", "tramos de vida"),
++         "discriminacion de horizonte: resultados por tramos, no solo al final"),
++        ("estructura_dada_o_descubierta",
++         ("dada o descubierta", "dado o descubierto", "estructura dada",
++          "features dadas", "representacion contiene",
++          "representación contiene"),
++         "si la estructura/features son dadas o descubiertas"),
++    ),
++    "edicion": (
++        ("curva_colapso",
++         ("curva hasta colapso", "hasta colapso", "curva de colapso",
++          "en flujo"),
++         "curva hasta colapso al editar pesos en flujo"),
++        ("escala_ruido",
++         ("escala del ruido", "escala de ruido", "perturbacion",
++          "perturbación"),
++         "escala del ruido en controles de perturbacion"),
++        ("control_sin_estructura",
++         ("sin estructura", "retire la estructura", "retira la estructura",
++          "sin producto", "aditivo sin"),
++         "control que retire la estructura compositiva, no solo revuelto"),
++        ("estructura_dada_o_descubierta",
++         ("dada o descubierta", "dado o descubierto", "estructura dada",
++          "representacion contiene", "representación contiene",
++          "escala elegida", "frecuencias elegidas"),
++         "si la representacion contiene la ley buscada y escala/frecuencias elegidas"),
++    ),
++}
++
++# Declaraciones que toda lateral deberia considerar pero que no
++# invalidan: salen en "warnings" si faltan (propuestas diez-pasos,
++# leer-datos, transpilador y fase 8, en su parte universal).
++_LATERAL_WARNING_CHECKS = (
++    ("descripcion_viaja",
++     ("descripcion que viaja", "descripción que viaja", "bits que viajan",
++      "bytes que viajan", "que viaja", "materializad"),
++     "que cuenta como descripcion que viaja frente a artefacto materializado"),
++    ("coste_reloj_experiencias",
++     ("reloj", "experiencias", "coste de computo", "coste computo"),
++     "coste de reloj frente a coste en experiencias/vida"),
++    ("estructura_dada_o_descubierta",
++     ("dada o descubierta", "dado o descubierto", "estructura dada",
++      "features dadas", "representacion contiene",
++      "representación contiene", "mecanismo dado"),
++     "si la estructura/mecanismo es dado o descubierto"),
++    ("suelo_referencia_no_trivial",
++     ("suelo", "aprenda de verdad", "generaliza de verdad", "no trivial"),
++     "suelo del brazo de referencia: que la puerta no sea trivial"),
++)
++
+ 
+ @mcp.tool()
+-def validate_plan(text: str, kind: str = "round") -> dict:
++def validate_plan(text: str, kind: str = "round", profile: str = "",
++                  base_note: str = "") -> dict:
+     """Comprueba que un PLAN de ronda declara lo que la cadena exige antes
+     de medir: puerta, controles, base que reproduce, veredicto honesto,
+     uso del MCP, sin commit ni push, exclusión de nanowsp_key, humo
+@@ -1514,13 +1740,53 @@ def validate_plan(text: str, kind: str = "round") -> dict:
+     equivalentes que los planes reales usan («no toca la ronda N»,
+     control sin perturbar, bytes contados/leídos, «Negativa si…»):
+     las agujas literales dejaban fuera los planes FWEM y weight-xray
+-    completos (2026-12-22)."""
++    completos (2026-12-22).
++    Con kind="lateral", profile añade comprobaciones condicionales
++    obligatorias según el tipo de lateral, separadas por comas:
++    "externo" (revisar trabajo de terceros: licencia/procedencia,
++    ejecutar o solo leer, afirmación del autor frente a medido,
++    escala del ruido, coste por bucle hasta punto fijo, mecanismo
++    dado o descubierto), "formula" (descripción que viaja, coste
++    de reloj, estado del optimizador, incremental dado checkpoint,
++    simulación frente a forma cerrada, suelo de descripción, qué
++    se linealiza, hiperparámetros libres, exacta o aproximación,
++    historial en bytes), "entrenamiento" (optimizador, semilla/
++    orden como estado con control de semilla alterada, retenido
++    iid u OOD compositivo, suelo de referencia, curva intermedia,
++    receta frente a literatura, etapa bloqueada), "comparacion"
++    (bytes por brazo, coste en experiencias, presupuesto del brazo
++    backprop, masa residual al truncar, emparejados, horizonte por
++    tramos, estructura dada o descubierta) y "edicion" (curva
++    hasta colapso, escala del ruido, control sin estructura).
++    Sin perfil el núcleo lateral decide como antes; cuatro
++    declaraciones universales (descripción que viaja, coste de
++    reloj/experiencias, estructura dada o descubierta, suelo de
++    referencia no trivial) salen en "warnings" sin invalidar.
++    base_note="9.N" avisa en warnings (base_note_stale) si la base
++    declarada quedó atrás de la última nota de la spec, sin
++    invalidar: en una lateral larga la cadena avanza debajo."""
+     if kind not in ("round", "lateral"):
+         return {"ok": False, "valid": False, "missing": [],
+                 "error": f"kind no válido: {kind!r} (round|lateral)"}
+-    checks = _PLAN_CHECKS if kind == "round" else _LATERAL_PLAN_CHECKS
++    profiles = [p.strip().lower() for p in profile.split(",") if p.strip()]
++    unknown = [p for p in profiles if p not in _LATERAL_PROFILE_CHECKS]
++    if unknown:
++        return {"ok": False, "valid": False, "kind": kind, "missing": [],
++                "error": f"profile no válido: {unknown} "
++                         f"({'|'.join(_LATERAL_PROFILE_CHECKS)})"}
++    if profiles and kind != "lateral":
++        return {"ok": False, "valid": False, "kind": kind, "missing": [],
++                "error": "profile solo aplica con kind='lateral'"}
++    checks = list(_PLAN_CHECKS if kind == "round" else _LATERAL_PLAN_CHECKS)
++    seen = {c[0] for c in checks}
++    for p in profiles:
++        for check in _LATERAL_PROFILE_CHECKS[p]:
++            if check[0] not in seen:
++                checks.append(check)
++                seen.add(check[0])
+     if not text.strip():
+         return {"ok": False, "valid": False, "kind": kind,
++                "profile": profiles,
+                 "missing": [c[0] for c in checks],
+                 "error": "texto vacío"}
+     # Los planes se parten en lineas de ~60 columnas: una
+@@ -1537,8 +1803,24 @@ def validate_plan(text: str, kind: str = "round") -> dict:
+                if any(fold(n) in low for n in needles)]
+     missing = [{"check": name, "needs": needs}
+                for name, needles, needs in checks if name not in present]
++    warnings = []
++    if kind == "lateral":
++        for name, needles, needs in _LATERAL_WARNING_CHECKS:
++            if name not in seen and not any(
++                    fold(n) in low for n in needles):
++                warnings.append({"check": name, "needs": needs})
++        if base_note.strip():
++            declared = base_note.strip().lstrip("§").strip()
++            current = _last_spec_note()
++            if declared != current:
++                warnings.append({
++                    "check": "base_note_stale",
++                    "needs": "base declarada al dia con la ultima nota spec",
++                    "declared": declared, "current": current})
+     return {"ok": not missing, "valid": not missing, "kind": kind,
++            "profile": profiles,
+             "present": present, "missing": missing,
++            "warnings": warnings,
+             "chars": len(text)}
+ 
+ 
+diff --git a/pyproject.toml b/pyproject.toml
+index ba71b63..8ea5ddf 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
+ 
+ [project]
+ name = "weights-wsp"
+-version = "0.8.3"
++version = "1.0.0"
+ description = "Weight-Space Programming (WSP): inspect, edit and compare LLM weights without gradient steps"
+ readme = "README.md"
+ license = { text = "MIT" }
+diff --git a/roadmap.md b/roadmap.md
+index 09591d2..517c8b1 100644
+--- a/roadmap.md
++++ b/roadmap.md
+@@ -2564,3 +2564,88 @@ en el MCP. Adoptarla como dependencia no hace falta; lo nuestro,
+ `model_diff` y la firma de construcción, ella no lo ve.
+ 
+ https://github.com/aktor-lab/weight-xray
++
++## 28. De lo concreto a lo simbólico: elaboración en capas (2026-12-26)
++
++Pregunta de Antonio el 2026-12-26, en sus palabras: «La elaboracion de
++lo observado hasta el pensamiento simbolico seria aplicable a wsplang?
++Las capas del llm de lo concreto a lo simbolico», y «Anota en el
++roadmap y lanzalo». Marco que la trajo, solo como marco: en Martorell,
++ante un tronco con marcas como ojos, Antonio dijo «Parecen ojos en el
++árbol, el ojo es la conciencia», tras ver la Torre de les Hores de
++Francesc Pujols y su escala de la vida forjada en la reja. La
++correspondencia con un LLM: abajo lo concreto (token, presencia,
++vecino inmediato), en medio relaciones (quién hace qué a quién),
++arriba lo simbólico (intención, analogía); la escalera emerge porque
++predecir obliga a subirla.
++
++**Dónde estamos medido.** El organismo semilla está en el primer
++peldaño: observa, interactúa y anota lo aprendido, sin trampas (el
++aprendiz no sabe qué orden busca). Lo simbólico, hasta hoy, lo hemos
++puesto nosotros: la fase 8 del camino del entrenamiento estándar
++(2026-12-25) cruzó exacta y 100 % OOD solo cuando la representación ya
++contenía la ley de composición (base dada, no descubierta); el bloque
++looped escrito (2026-12-26) compone 100 % OOD con supervivencia plena
++y cero dolores en 160 B, pero la ley va escrita, no aprendida; el
++transpilador a pesos (2026-12-25, PARCIAL) compila la especificación
++al 100 % held-out mientras store y MLP memorizan. La pieza que falta
++es que el organismo **elabore** lo observado hasta símbolo sin recibir
++el símbolo hecho.
++
++**Lateral con puerta, lanzada el mismo día fuera de la cadena**
++(scratch `lateral-elaboracion-simbolica/`, puerta declarada antes de
++medir y validada con el MCP `validate_plan kind='lateral'` 17/17;
++ronda 187 intacta, nada encolado). Mundo: 48 símbolos con valor oculto
++en Z12 (4 alias por valor), clase (v(x)+v(y)) mod 12 sin dar la ley;
++1200 experiencias con ruido 5 % sobre el 75 % de parejas; held-out
++576 parejas nunca vividas; 20 semillas; bytes que viajan contados del
++artefacto. Brazos: tabla concreta; relación por analogía de fila sin
++crear símbolo; símbolo aprendido agrupando lo intercambiable en
++contexto vivido y aprendiendo la tabla código x código; constante,
++revuelto, pieza apagada y estructura dada (códigos verdaderos, tipo
++fase 8) como controles. **Veredicto POSITIVO en la puerta literal,
++9/9 cláusulas**: símbolo aprendido 99,8 % held-out (mín. 98,1 %) con
++113 B y 0,19 dolores/100, frente a tabla 7,7 % con 1740 B (en
++held-out degenera a constante), relación 70,1 % pagando la tabla
++entera, constante y revuelto 7,7 %, pieza apagada igual a la tabla
++cifra a cifra, y estructura dada 99,9 % con 112 B. Descubrió 12
++códigos en 19 de 20 semillas sin que se le diera el número. Es decir:
++en este mundo el símbolo no hizo falta recibirlo; se elaboró
++viviendo, y la capa simbólica además comprime 15x frente a guardar lo
++concreto.
++
++**Límites, declarados.** Estructura de arquitectura dada: el sesgo
++genérico «lo intercambiable en contexto es lo mismo» y la forma
++factorizada código-pareja; no la ley, ni Z12, ni los alias, pero el
++sesgo encaja exactamente con un mundo de alias exactos, donde la
++intercambiabilidad es observable sin ambigüedad. En lenguaje los
++símbolos no son alias exactos ni las filas coinciden: no demuestra
++lenguaje ni escala, ni que la capa gane en el mundo de la cadena
++(deriva larga, herencia), que sería otra puerta con la entera como
++no-regresión. Candidatas sin encolar, la cadena elige: alias parciales
++o dependientes de contexto (¿degrada con gracia o colapsa?), y capa de
++códigos descubiertos en el mundo de la semilla.
++
++**Actualizacion 2026-12-27/28/29 (laterales con puerta, todo con
++MCP, fuera de cadena, nada encolado; detalle en `laterales/`).**
++El 27 el cuello resulto el mundo, no la pieza: mundo nuevo con
++alias y contexto POSITIVO 7/7 (93,9 % / 6,1 dolores / 207 B);
++diccionario parcial y codigos de capas reales de Qwen NEGATIVOS,
++elaboracion en la semilla NEGATIVA. El 28, tres puertas: heredar
++sin destruir POSITIVO 6/6, componer lo heredado POSITIVO 6/6,
++nano interrogado POSITIVO con rechazo fuera de su mundo;
++vectores de fase con offset por contexto POSITIVO (99,90 % OOD,
++225 B) y modelo mayor POSITIVO (100 % OOD); adaptabilidad sin
++olvido: re-elaborar solo el peldano rancio, coste igual al
++tamano del cambio, silueta que alarma y no corrige. El 29,
++inteligencia como relacion y organizacion medida
++(I = (sellado - revuelto)/bytes): 30+ miniaturas POSITIVAS tras
++correccion donde se declara, puente de palabras 50->800 con
++herencia que arregla el colapso (91,97 % misma vida), extraccion
++sin copiar pesos: la ley sale en bytes y deduce, el hecho
++memorizado no; CalibFlow y Falcon POSITIVOS 5/5. Limite que
++queda, dicho sin maquillar: falta lenguaje abierto; el 30,
++codigos desde frases reales, primitivas descubiertas y
++ley+hechos que componen, POSITIVOS en miniatura. La cadena
++elige el siguiente paso; nada de esto entra en la semilla sin
++su puerta de no-regresion.
+diff --git a/tests/test_wsp_train.py b/tests/test_wsp_train.py
+index d9786cb..13b3f4c 100644
+--- a/tests/test_wsp_train.py
++++ b/tests/test_wsp_train.py
+@@ -216,14 +216,16 @@ class TestWSPLangOp(unittest.TestCase):
+         self.assertIn("vocab", res["error"])
+ 
+     def test_unknown_argument_is_an_error(self):
+-        res = run_step(self.base + " max_iterz=3")
+-        self.assertEqual(res["status"], "error")
+-        self.assertIn("max_iterz", res["error"])
++        # Cierre 1.0 (2026-12-30): train tiene esquema; el arg
++        # inventado se rechaza en validate, antes de ejecutar.
++        from engine.wsplang import validate_step_args
++        errs = validate_step_args("train", self.base + " max_iterz=3")
++        self.assertTrue(any("max_iterz" in e for e in errs), errs)
+ 
+     def test_missing_arch_is_an_error(self):
+-        res = run_step(f"data=x.txt out={self.out.as_posix()}")
+-        self.assertEqual(res["status"], "error")
+-        self.assertIn("arch", res["error"])
++        from engine.wsplang import validate_step_args
++        errs = validate_step_args("train", f"data=x.txt out={self.out.as_posix()}")
++        self.assertTrue(any("arch" in e for e in errs), errs)
+ 
+     @unittest.skipIf(torch.cuda.is_available(), "needs a machine without CUDA")
+     def test_requesting_missing_cuda_fails_instead_of_falling_back(self):
+diff --git a/tests/test_wsp_write_guard.py b/tests/test_wsp_write_guard.py
+index 8174af8..00fbaac 100644
+--- a/tests/test_wsp_write_guard.py
++++ b/tests/test_wsp_write_guard.py
+@@ -261,7 +261,10 @@ class TestExportControlVector(unittest.TestCase):
+ 
+ class TestFailedStepsExitNonZero(unittest.TestCase):
+     def test_exit_code_of_results(self):
+-        self.assertEqual(wsplang.run_exit_code([{"status": "ok"}, {"status": "stub_result"}]), 0)
++        # Cierre 1.0 (2026-12-30): stub sin autorizar ya no es exito.
++        self.assertEqual(wsplang.run_exit_code([{"status": "ok"}, {"status": "stub_result"}]), 1)
++        self.assertEqual(wsplang.run_exit_code(
++            [{"status": "ok"}, {"status": "stub_result", "stub_authorized": True}]), 0)
+         for bad in ("error", "security_rejection", "assertion_failed"):
+             self.assertEqual(wsplang.run_exit_code([{"status": "ok"}, {"status": bad}]), 1, bad)
+ 
+diff --git a/tests/test_wsplang_cierre10.py b/tests/test_wsplang_cierre10.py
+new file mode 100644
+index 0000000..43f95ee
+--- /dev/null
++++ b/tests/test_wsplang_cierre10.py
+@@ -0,0 +1,74 @@
++"""Contrato de cierre WSP-Lang 1.0 (2026-12-30): ningun falso exito.
++
++Antes: --plan salia 0 con programa invalido/stub (y el MCP
++compile_program lo heredaba), run_exit_code ignoraba skipped/stub,
++la CLI permitia stubs por defecto y 39/109 ops no tenian esquema.
++"""
++import json
++import subprocess
++import sys
++from pathlib import Path
++
++from engine import wsplang
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def _cli(tmp_path, name, text, *flags):
++    prog = tmp_path / name
++    prog.write_text(text, encoding="utf-8")
++    return subprocess.run(
++        [sys.executable, "engine/wsplang.py", str(prog), *flags],
++        cwd=ROOT, capture_output=True, text=True, timeout=300)
++
++
++VALID = "experiment valid:\nsteps:\n    step list_patches\n"
++INVALID = "experiment invalid:\nsteps:\n    step op_inventada_xyz\n"
++STUB = "experiment stub:\nsteps:\n    step surprise_fwp prompt=hola\n"
++
++
++def test_plan_invalid_exits_nonzero_with_errors(tmp_path):
++    r = _cli(tmp_path, "invalid.wspl", INVALID, "--plan")
++    assert r.returncode != 0
++    out = json.loads(r.stdout)
++    assert out["validated"] is False and out["errors"] and out["exit_code"] != 0
++
++
++def test_plan_stub_unauthorized_exits_nonzero(tmp_path):
++    r = _cli(tmp_path, "stub.wspl", STUB, "--plan")
++    assert r.returncode != 0
++    assert json.loads(r.stdout)["errors"]
++
++
++def test_plan_valid_still_zero_and_stub_authorized_allowed(tmp_path):
++    r = _cli(tmp_path, "valid.wspl", VALID, "--plan")
++    assert r.returncode == 0
++    out = json.loads(r.stdout)
++    assert out["validated"] is True and out["errors"] == []
++    # Autorizado explicito: ya no es el error de stub (puede fallar por
++    # backend/modelo, pero no por forbid_stubs).
++    r2 = _cli(tmp_path, "stub.wspl", STUB, "--plan", "--allow-stubs")
++    assert not any("forbid_stubs" in e for e in json.loads(r2.stdout)["errors"])
++
++
++def test_run_exit_code_skipped_and_stub():
++    assert wsplang.run_exit_code([{"status": "ok"}]) == 0
++    assert wsplang.run_exit_code([{"status": "stub_result"}]) == 1
++    assert wsplang.run_exit_code(
++        [{"status": "stub_result", "stub_authorized": True}]) == 0
++    for skipped in ("skipped", "skipped_confirm", "skipped_by_guard",
++                    "skipped_after_failure"):
++        assert wsplang.run_exit_code([{"status": skipped}]) == 1, skipped
++
++
++def test_every_implemented_op_has_arg_schema():
++    assert set(wsplang.IMPLEMENTED_OPS) <= set(wsplang.STEP_ARG_SCHEMAS)
++    for op in sorted(wsplang.IMPLEMENTED_OPS):
++        errs = wsplang.validate_step_args(op, "bogus_xyz=1")
++        assert any("unknown arguments" in e for e in errs), op
++
++
++def test_versions_agree_100():
++    assert wsplang.__version__ == "1.0.0"
++    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
++    assert 'version = "1.0.0"' in pyproject
+diff --git a/tests/test_wsplang_mcp_perfiles.py b/tests/test_wsplang_mcp_perfiles.py
+new file mode 100644
+index 0000000..2a2ac9b
+--- /dev/null
++++ b/tests/test_wsplang_mcp_perfiles.py
+@@ -0,0 +1,218 @@
++"""Tests de la mejora MCP de lateral-mcp-looped (2026-12-26),
++integrada en el cierre 1.0: perfiles opt-in de validate_plan,
++warnings, base_note y errores limpios de wsp_stats/rows/delta.
++"""
++import json
++import subprocess
++import sys
++import unittest
++from pathlib import Path
++from unittest import mock
++
++ROOT = Path(__file__).resolve().parent.parent
++sys.path.insert(0, str(ROOT / "engine"))
++
++import wsplang_mcp_server as server  # noqa: E402
++
++# Plan lateral completo según el núcleo vigente (17 comprobaciones),
++# el mismo que la suite del repo da por válido.
++BASE = ("Puerta declarada antes de medir a igual "
++        "presupuesto de bytes 4096, exactitud "
++        "100 % en retenido. Brazos: compilado y "
++        "store. Controles: "
++        "control revuelto que no debe cruzar. "
++        "Riesgos declarados; parada declarada si "
++        "no cruza. Veredicto honesto, parcial si "
++        "cruza un subconjunto. MCP usado y "
++        "mejorado. Sin commit ni push. Nada "
++        "encolado. Sin tocar la ronda en curso "
++        "ni la cadena. Control constante, "
++        "checkpoint y metrica secundaria "
++        "correlacion ≥ 0,8.")
++
++EXTRAS = {
++    "externo": (" Licencia y procedencia declaradas; el codigo de "
++                "terceros solo se lee, no se ejecuta. Afirmacion del "
++                "autor frente a medido propio y no reproducido. "
++                "Escala del ruido en la perturbacion. Coste de "
++                "inferencia por bucle y bucles hasta punto fijo. "
++                "Mecanismo dado o descubierto declarado."),
++    "formula": (" Descripcion que viaja frente a artefacto "
++                "materializado. Coste de reloj frente a entrenar. "
++                "Estado del optimizador y sus bits. Descripcion "
++                "incremental dado checkpoint. Simula el optimizador "
++                "sobre linealizado, no forma cerrada. Suelo de "
++                "descripcion: checkpoint comprimido, no FP32 crudo. "
++                "Se linealiza logits frente a probabilidades. "
++                "Hiperparametros libres: lr y semillas. Exacta bajo "
++                "supuestos declarados. Historial en bytes de pesos "
++                "pasados."),
++    "entrenamiento": (" Estado del optimizador contado. Semilla y "
++                      "orden de datos como estado; control de semilla "
++                      "alterada. Retenido OOD compositivo, no iid. "
++                      "Suelo del brazo de referencia y alias de la "
++                      "particion. Curva OOD intermedia por tramos. "
++                      "Receta justificada frente a la literatura, "
++                      "regimen grokking. Etapa B bloqueada si la A "
++                      "no cruza, veredicto propio."),
++    "comparacion": (" Descripcion que viaja declarada. Bytes por "
++                    "brazo con serializacion exacta. Tiempo de reloj "
++                    "CPU frente a coste en experiencias. Presupuesto "
++                    "de computo del brazo backprop de comparacion. "
++                    "Masa residual al truncar top-k. Candidatos "
++                    "emparejados: misma semilla, mismos bytes, misma "
++                    "vida. Horizonte por tramos de vida. Estructura "
++                    "dada o descubierta declarada."),
++    "edicion": (" Curva hasta colapso al editar en flujo. Escala "
++                "del ruido de la perturbacion. Control que retire "
++                "la estructura: aditivo sin producto. Representacion "
++                "contiene la ley, estructura dada o descubierta, "
++                "frecuencias elegidas."),
++}
++
++
++class TestValidatePlanProfiles(unittest.TestCase):
++    def test_base_lateral_sigue_valido_sin_perfil(self):
++        res = server.validate_plan(BASE, kind="lateral")
++        self.assertTrue(res["valid"], res)
++        self.assertEqual(res["missing"], [])
++        self.assertEqual(res["profile"], [])
++        # Las cuatro universales faltan: warnings, no invalidan.
++        self.assertEqual(
++            {w["check"] for w in res["warnings"]},
++            {"descripcion_viaja", "coste_reloj_experiencias",
++             "estructura_dada_o_descubierta",
++             "suelo_referencia_no_trivial"})
++
++    def test_cada_perfil_exige_y_se_cumple(self):
++        for profile, extra in EXTRAS.items():
++            with self.subTest(profile=profile):
++                thin = server.validate_plan(
++                    BASE, kind="lateral", profile=profile)
++                self.assertFalse(thin["valid"], thin)
++                self.assertTrue(thin["missing"])
++                full = server.validate_plan(
++                    BASE + extra, kind="lateral", profile=profile)
++                self.assertTrue(full["valid"], full)
++                self.assertEqual(full["profile"], [profile])
++
++    def test_perfiles_combinados_sin_duplicar(self):
++        res = server.validate_plan(
++            BASE + EXTRAS["formula"] + EXTRAS["entrenamiento"],
++            kind="lateral", profile="formula,entrenamiento")
++        self.assertTrue(res["valid"], res)
++        self.assertEqual(len(res["present"]), len(set(res["present"])))
++        # estado_optimizador está en ambos perfiles: una sola vez.
++        self.assertEqual(res["present"].count("estado_optimizador"), 1)
++
++    def test_perfil_desconocido_y_en_ronda(self):
++        bad = server.validate_plan(BASE, kind="lateral", profile="magia")
++        self.assertFalse(bad["valid"])
++        self.assertIn("profile", bad["error"])
++        bad2 = server.validate_plan(BASE, profile="externo")
++        self.assertFalse(bad2["valid"])
++        self.assertIn("lateral", bad2["error"])
++
++    def test_warnings_no_duplican_obligatorias(self):
++        res = server.validate_plan(
++            BASE + EXTRAS["comparacion"], kind="lateral",
++            profile="comparacion")
++        self.assertTrue(res["valid"], res)
++        warned = {w["check"] for w in res["warnings"]}
++        self.assertNotIn("descripcion_viaja", warned)
++        self.assertNotIn("estructura_dada_o_descubierta", warned)
++
++    def test_base_note_stale_avisa_sin_invalidar(self):
++        with mock.patch.object(server, "_last_spec_note",
++                               return_value="9.200"):
++            stale = server.validate_plan(
++                BASE, kind="lateral", base_note="9.199")
++            self.assertTrue(stale["valid"], stale)
++            warn = [w for w in stale["warnings"]
++                    if w["check"] == "base_note_stale"]
++            self.assertEqual(len(warn), 1)
++            self.assertEqual(warn[0]["declared"], "9.199")
++            self.assertEqual(warn[0]["current"], "9.200")
++            fresh = server.validate_plan(
++                BASE, kind="lateral", base_note="9.200")
++            self.assertNotIn("base_note_stale",
++                             {w["check"] for w in fresh["warnings"]})
++
++    def test_round_sin_cambio_de_esquema_esencial(self):
++        res = server.validate_plan("Puerta y medir.")
++        self.assertFalse(res["valid"])
++        self.assertEqual(res["warnings"], [])
++        self.assertEqual(res["profile"], [])
++
++
++class TestWspExactTensor(unittest.TestCase):
++    GGUF = "data/loop_control_vector.gguf"
++
++    def test_stats_glob_error_limpio_sin_subproceso(self):
++        res = server.wsp_stats(self.GGUF, "*")
++        self.assertFalse(res["ok"])
++        self.assertIn("nombre exacto", res["error"])
++        self.assertNotIn("Traceback", json.dumps(res))
++        self.assertNotIn("returncode", res)  # no se lanzó wsp.py
++
++    def test_rows_y_delta_glob(self):
++        self.assertFalse(server.wsp_rows(self.GGUF, "blk.*", "0")["ok"])
++        self.assertFalse(
++            server.wsp_delta(self.GGUF, self.GGUF, "*")["ok"])
++
++    def test_ev_d_k_invalidos(self):
++        self.assertIn("ev", server.wsp_stats(self.GGUF, "x", ev="diag")
++                      ["error"])
++        self.assertIn("k", server.wsp_stats(self.GGUF, "x", k=0)["error"])
++        self.assertIn("d", server.wsp_delta(
++            self.GGUF, self.GGUF, "x", d="diag")["error"])
++
++    def test_tensor_ausente_sin_traceback(self):
++        if not (ROOT / self.GGUF).exists():
++            self.skipTest("sin GGUF de prueba en scratch")
++        res = server.wsp_stats(self.GGUF, "tensor_que_no_existe")
++        self.assertFalse(res["ok"])
++        self.assertIn("no encontrado", res["error"])
++        self.assertIn("wsp_tensors", res["hint"])
++        self.assertNotIn("Traceback", json.dumps(res))
++
++
++class TestStdio(unittest.TestCase):
++    def test_initialize_initialized_tools_call_y_list(self):
++        # Incidente diez-pasos: la segunda validación por stdio
++        # devolvió solo initialize. Con stdin abierto hasta recibir
++        # respuesta, el servidor responde a todo; cerrar stdin al
++        # instante pierde la última petición en FastMCP (medido).
++        msgs = [
++            {"jsonrpc": "2.0", "id": 1, "method": "initialize",
++             "params": {"protocolVersion": "2024-11-05",
++                        "capabilities": {},
++                        "clientInfo": {"name": "probe", "version": "0"}}},
++            {"jsonrpc": "2.0", "method": "notifications/initialized"},
++            {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
++             "params": {"name": "validate_plan",
++                        "arguments": {"text": BASE, "kind": "lateral",
++                                      "profile": "externo"}}},
++            {"jsonrpc": "2.0", "id": 3, "method": "tools/list"},
++        ]
++        proc = subprocess.Popen(
++            [sys.executable, str(ROOT / "engine" / "wsplang_mcp_server.py")],
++            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++            stderr=subprocess.DEVNULL, text=True, cwd=ROOT)
++        try:
++            for m in msgs:
++                proc.stdin.write(json.dumps(m) + "\n")
++            proc.stdin.flush()
++            ids = []
++            while len(ids) < 3:
++                line = proc.stdout.readline()
++                self.assertTrue(line, "stdio cerró antes de responder")
++                ids.append(json.loads(line)["id"])
++            self.assertEqual(ids, [1, 2, 3])
++        finally:
++            proc.stdin.close()
++            proc.wait(timeout=20)
++
++
++if __name__ == "__main__":
++    unittest.main()

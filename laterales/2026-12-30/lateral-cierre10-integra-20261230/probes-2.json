@@ -1,0 +1,124 @@
+{
+  "valid--plan": {
+    "exit": 0,
+    "errors_n": 0,
+    "validated": true
+  },
+  "valid--check": {
+    "exit": 0,
+    "stdout_tail": "x_modified_weights': None, 'target_parameter_fraction': None, 'max_delta_norm': None, 'allow_write': False, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n"
+  },
+  "invalid--plan": {
+    "exit": 1,
+    "errors_n": 1,
+    "validated": false
+  },
+  "invalid--check": {
+    "exit": 1,
+    "stdout_tail": "nvalid ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[FAIL] 1 validation error(s) found:\n  * operacion de paso no permitida: op_inventada_integra\n"
+  },
+  "stub--plan": {
+    "exit": 1,
+    "errors_n": 3,
+    "validated": false
+  },
+  "stub--check": {
+    "exit": 1,
+    "stdout_tail": "ente para op 'leace_erase': x.npz (clausura de evidencia fallida)\n  * op 'leace_erase' es STUB bloqueado por defecto en CLI (usa allow_stubs=true o --allow-stubs solo para experimentos exploratorios)\n"
+  },
+  "mcp_tools_n": 27,
+  "mcp_compile_invalid": {
+    "ok": false,
+    "exit_code": 1
+  },
+  "mcp_validate_base": {
+    "ok": true,
+    "present": 17,
+    "missing": [],
+    "warnings_n": 4
+  },
+  "mcp_validate_bad_profile": {
+    "ok": false,
+    "error": "profile no válido: ['inventado'] (externo|formula|entrenamiento|comparacion|edicion)"
+  },
+  "mcp_validate_profiles": {
+    "ok": false,
+    "missing": [
+      {
+        "check": "licencia_procedencia",
+        "needs": "licencia y procedencia del trabajo externo, antes de ejecutar"
+      },
+      {
+        "check": "afirmacion_vs_medido",
+        "needs": "distinguir afirmacion del autor, medido propio y no reproducido"
+      },
+      {
+        "check": "escala_ruido",
+        "needs": "escala del ruido en controles de mezcla/perturbacion"
+      },
+      {
+        "check": "coste_inferencia_bucle",
+        "needs": "coste de inferencia por bucle y bucles hasta punto fijo"
+      },
+      {
+        "check": "mecanismo_dado_o_descubierto",
+        "needs": "si el mecanismo viene dado por la fuente o se descubre"
+      },
+      {
+        "check": "descripcion_viaja",
+        "needs": "que cuenta como descripcion que viaja frente a artefacto materializado"
+      },
+      {
+        "check": "coste_reloj",
+        "needs": "coste de reloj (y jacobianos recalculados) frente a ejecutar lo sustituido"
+      },
+      {
+        "check": "estado_optimizador",
+        "needs": "estado del optimizador (momentos/precondicionador) y sus bits"
+      },
+      {
+        "check": "descripcion_incremental",
+        "needs": "si la descripcion es desde cero o incremental dado checkpoint"
+      },
+      {
+        "check": "simulacion_vs_forma_cerrada",
+        "needs": "si simula el optimizador sobre linealizado o es forma cerrada"
+      },
+      {
+        "check": "suelo_descripcion",
+        "needs": "suelo de descripcion honesto (checkpoint comprimido, no FP32 crudo)"
+      },
+      {
+        "check": "que_se_linealiza",
+        "needs": "que se linealiza (logits frente a probabilidades)"
+      },
+      {
+        "check": "hiperparametros_libres",
+        "needs": "hiperparametros que el plan deja libres (lr, arquitectura, semillas)"
+      },
+      {
+        "check": "exacta_o_aproximacion",
+        "needs": "si la formula es exacta bajo supuestos o aproximacion, y cuales"
+      },
+      {
+        "check": "historial_bytes",
+        "needs": "historial en bytes cuando extrapola desde pesos pasados"
+      }
+    ]
+  },
+  "mcp_wsp_stats_glob": {
+    "ok": false,
+    "error": "tensor debe ser un nombre exacto, no un glob: 'blk.*'"
+  },
+  "schemas": {
+    "implemented": 109,
+    "with_schema": 109
+  },
+  "version_engine": "1.0.0",
+  "version_pyproject": "1.0.0",
+  "roadmap28": {
+    "present": true,
+    "after27": true,
+    "update29": true
+  }
+}
