@@ -1,0 +1,47 @@
+{
+  "A": {
+    "base_mse_A": 0.9596708216818315,
+    "fluidez_mse_A": 0.36620151845285387,
+    "fluidez_ganancia_A_pct": 61.840923973172124,
+    "fluidez_transferencia_acc": 0.0,
+    "ley_transferencia_acc": 100.0,
+    "ley_retencion_A_acc": 100.0,
+    "revuelto_transferencia_acc": 52.65,
+    "constante_transferencia_acc": 50.449999999999996,
+    "bytes": 132,
+    "puerta_rechaza_fluidez": true,
+    "puerta_acepta_ley": true,
+    "I": 358.7121212121212
+  },
+  "B": {
+    "base_sellado": 52.45748540032816,
+    "vista_previa_sellado": 99.76511624405269,
+    "ciego_sellado": -289.28293023765184,
+    "aleatorio_sellado": 99.76511624405269,
+    "revuelto_sellado": 15.049439521640917,
+    "vista_previa_retencion": 99.77741408108808,
+    "elegida": 3,
+    "ciega": 0,
+    "rollback_ok": 20,
+    "pruebas": 20,
+    "piloto_ejemplos": 200,
+    "piloto_bytes_contados": 26400,
+    "bytes_delta": 128
+  },
+  "C": {
+    "jerarquico_sellado": 98.22774550500326,
+    "suma_sellado": 77.02864664620115,
+    "base_sellado": -0.0026312540602368983,
+    "referencia_revuelta_sellado": -2.0514181745429294,
+    "jerarquico_retencion_general": 100.0,
+    "suma_retencion_general": 100.0,
+    "referencia_prompts": 400,
+    "referencia_bytes_contados": 38400,
+    "bytes_deltas": 18432
+  },
+  "clausulas_ABC": {
+    "A_fluidez": true,
+    "B_vista_previa": true,
+    "C_jerarquico": true
+  }
+}

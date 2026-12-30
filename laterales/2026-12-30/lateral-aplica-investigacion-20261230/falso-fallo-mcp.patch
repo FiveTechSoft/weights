@@ -1,0 +1,31 @@
+diff --git a/engine/wsplang.py b/engine/wsplang.py
+index 26c692e..ab09ea5 100644
+--- a/engine/wsplang.py
++++ b/engine/wsplang.py
+@@ -3130,7 +3130,9 @@ def main():
+             elif op == "imprint_batch":
+                 if status == "ok":
+                     print(f"  Batch Imprint:    {res.get('pairs_count')} pairs synthesized via Moore-Penrose")
+-                    print(f"  Condition Number: {res.get('condition_number'):.2f}")
++                    cond = res.get('condition_number')
++                    print(f"  Condition Number: {cond:.2f}" if cond is not None
++                          else "  Condition Number: n/a")
+             elif op == "audit":
+                 if status == "ok":
+                     print(f"  Tensor:         {res.get('tensor')} {res.get('shape')}")
+diff --git a/engine/wsplang_ops.py b/engine/wsplang_ops.py
+index a24c4db..09d628c 100644
+--- a/engine/wsplang_ops.py
++++ b/engine/wsplang_ops.py
+@@ -680,7 +680,10 @@ def _op_imprint_batch(ctx, op, positional, named, res):
+         ctx.target_path = dest
+         ctx.is_safetensors = True
+     res['execution_state'] = 'executed' if saved else 'simulated'
+-    res['result'] = {'operation': 'imprint_batch', 'pairs_count': len(pairs), 'condition_number': batch_res.get('condition_number'), 'delta_frobenius': batch_res.get('delta_frobenius'), 'written_to_disk': saved}
++    cond = batch_res.get('condition_number')
++    if cond is None:
++        cond = batch_res.get('reg_condition', batch_res.get('unreg_condition'))
++    res['result'] = {'operation': 'imprint_batch', 'pairs_count': len(pairs), 'condition_number': cond, 'delta_frobenius': batch_res.get('delta_frobenius'), 'written_to_disk': saved}
+ 
+ 
+ def _op_delta_unlearn(ctx, op, positional, named, res):

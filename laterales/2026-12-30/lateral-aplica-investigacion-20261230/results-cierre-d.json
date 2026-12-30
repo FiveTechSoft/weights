@@ -1,0 +1,95 @@
+{
+  "antes": {
+    "initialize_ok": true,
+    "pairs": 90,
+    "model_exists_before": false,
+    "check_program": {
+      "ok": true,
+      "returncode": 0,
+      "output": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: cierre_d_falso_fallo ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 2 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "output_bytes": 459,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: cierre_d_falso_fallo ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 2 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "valid": true
+    },
+    "run_program": {
+      "ok": false,
+      "returncode": 1,
+      "output": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: cierre_d_falso_fallo ===\n\n> Step: init_architecture model=NanoWSP2 layers=4 d_model=128 heads=4 d_ff=256 vocab=256 seed=1337 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors [status: ok]\n  Architecture:   NanoWSP2 (4 layers, d=128, heads=4)\n  Parameters:     599,168 weights (256 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors\n\n> Step: imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/model.safetensors [status: ok]\n  Batch Imprint:    90 pairs synthesized via Moore-Penrose\n",
+      "output_bytes": 853,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: cierre_d_falso_fallo ===\n\n> Step: init_architecture model=NanoWSP2 layers=4 d_model=128 heads=4 d_ff=256 vocab=256 seed=1337 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors [status: ok]\n  Architecture:   NanoWSP2 (4 layers, d=128, heads=4)\n  Parameters:     599,168 weights (256 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors\n\n> Step: imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/model.safetensors [status: ok]\n  Batch Imprint:    90 pairs synthesized via Moore-Penrose\n",
+      "error": "TypeError: unsupported format string passed to NoneType.__format__",
+      "stderr_tail": "Traceback (most recent call last):\n  File \"/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/clon-scratch/engine/wsplang.py\", line 3186, in <module>\n    main()\n  File \"/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/clon-scratch/engine/wsplang.py\", line 3133, in main\n    print(f\"  Condition Number: {res.get('condition_number'):.2f}\")\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "stderr_tail": "[12/30/26 20:36:11] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n[12/30/26 20:36:12] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n",
+    "model_exists_after": true
+  },
+  "despues1": {
+    "initialize_ok": true,
+    "pairs": 90,
+    "model_exists_before": true,
+    "check_program": {
+      "ok": true,
+      "returncode": 0,
+      "output": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: cierre_d_falso_fallo ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 2 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "output_bytes": 459,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: cierre_d_falso_fallo ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 2 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "valid": true
+    },
+    "run_program": {
+      "ok": true,
+      "returncode": 0,
+      "output": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: cierre_d_falso_fallo ===\n\n> Step: init_architecture model=NanoWSP2 layers=4 d_model=128 heads=4 d_ff=256 vocab=256 seed=1337 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors [status: ok]\n  Architecture:   NanoWSP2 (4 layers, d=128, heads=4)\n  Parameters:     599,168 weights (256 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors\n\n> Step: imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/model.safetensors [status: ok]\n  Batch Imprint:    90 pairs synthesized via Moore-Penrose\n  Condition Number: 7800.69\n",
+      "output_bytes": 881,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: cierre_d_falso_fallo ===\n\n> Step: init_architecture model=NanoWSP2 layers=4 d_model=128 heads=4 d_ff=256 vocab=256 seed=1337 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors [status: ok]\n  Architecture:   NanoWSP2 (4 layers, d=128, heads=4)\n  Parameters:     599,168 weights (256 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors\n\n> Step: imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/model.safetensors [status: ok]\n  Batch Imprint:    90 pairs synthesized via Moore-Penrose\n  Condition Number: 7800.69\n"
+    },
+    "stderr_tail": "[12/30/26 20:36:28] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n",
+    "model_exists_after": true
+  },
+  "despues2": {
+    "initialize_ok": true,
+    "pairs": 90,
+    "model_exists_before": true,
+    "check_program": {
+      "ok": true,
+      "returncode": 0,
+      "output": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: cierre_d_falso_fallo ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 2 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "output_bytes": 459,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: cierre_d_falso_fallo ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[PASS] Syntax, budgets, and security boundaries valid.\n  Steps: 2 | Budgets: {'max_modified_weights': 200000, 'target_parameter_fraction': 1.0, 'max_delta_norm': 100.0, 'allow_write': True, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n",
+      "valid": true
+    },
+    "run_program": {
+      "ok": true,
+      "returncode": 0,
+      "output": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: cierre_d_falso_fallo ===\n\n> Step: init_architecture model=NanoWSP2 layers=4 d_model=128 heads=4 d_ff=256 vocab=256 seed=1337 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors [status: ok]\n  Architecture:   NanoWSP2 (4 layers, d=128, heads=4)\n  Parameters:     599,168 weights (256 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors\n\n> Step: imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/model.safetensors [status: ok]\n  Batch Imprint:    90 pairs synthesized via Moore-Penrose\n  Condition Number: 7800.69\n",
+      "output_bytes": 881,
+      "truncated": false,
+      "raw": "=== WSP-Lang 1.0.0 EXECUTION RESULTS: cierre_d_falso_fallo ===\n\n> Step: init_architecture model=NanoWSP2 layers=4 d_model=128 heads=4 d_ff=256 vocab=256 seed=1337 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors [status: ok]\n  Architecture:   NanoWSP2 (4 layers, d=128, heads=4)\n  Parameters:     599,168 weights (256 vocab)\n  Checkpoint:     /home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/base.safetensors\n\n> Step: imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/pairs.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-aplica-investigacion-20261230/cierre-d-out/model.safetensors [status: ok]\n  Batch Imprint:    90 pairs synthesized via Moore-Penrose\n  Condition Number: 7800.69\n"
+    },
+    "stderr_tail": "[12/30/26 20:36:34] INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n",
+    "model_exists_after": true
+  },
+  "resumen": {
+    "clon": "shallow main 40af0372135896c717a73903f38aac0c6c23e647",
+    "validate_plan": "17/17 valido antes de medir (PLAN-CIERRE-D.md)",
+    "antes": {
+      "run_ok": false,
+      "error": "TypeError: unsupported format string passed to NoneType.__format__",
+      "modelo_escrito": true
+    },
+    "despues": {
+      "run_ok": true,
+      "condition_number": 7800.69,
+      "repeticiones_identicas": 2
+    },
+    "tests_dirigidos": "12 passed (test_nanowsp2 + round39_imprint_file)",
+    "ruff": "limpio (engine/wsplang.py engine/wsplang_ops.py scripts tests)",
+    "suite": "3028 passed, 28 skipped, 323 subtests, 1 failed test_record_v6 sha_at_commit por historia git ausente en clon somero (commit 6ba876c no presente), declarado, ajeno al parche",
+    "diff": "2 ficheros engine/wsplang.py engine/wsplang_ops.py +7/-2",
+    "veredicto": "POSITIVO pieza D; pieza entera POSITIVO tras retorno y correccion"
+  }
+}
