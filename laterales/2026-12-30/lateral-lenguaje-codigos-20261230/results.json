@@ -1,0 +1,139 @@
+{
+  "corpus_sentences": 945,
+  "vocab_mean": 131.5,
+  "bytes_travel": 2128,
+  "dim": 16,
+  "candidato": 46.4,
+  "control_revuelto": 14.8,
+  "frecuencia": 23.2,
+  "constante": 11.25,
+  "I": 14.849624060150374,
+  "gate": {
+    "1_candidato>=35": true,
+    "2_controles<=22": false,
+    "3_I>0": true,
+    "4_rechazo>=95": true
+  },
+  "verdict": "PARCIAL",
+  "determinismo": true,
+  "neighbours": {
+    "frase": [
+      "exige",
+      "sola",
+      "texto",
+      "repo",
+      "llm"
+    ],
+    "modelo": [
+      "exige",
+      "artefacto",
+      "codigo",
+      "mcp",
+      "pesos"
+    ],
+    "ley": [
+      "puntos",
+      "limite",
+      "receta",
+      "solo",
+      "forma"
+    ],
+    "bytes": [
+      "revuelto",
+      "azar",
+      "tabla",
+      "control",
+      "vida"
+    ],
+    "sellado": [
+      "alcance",
+      "revuelto",
+      "tabla",
+      "ood",
+      "bytes"
+    ]
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "vocab": 131,
+      "candidato": 51.0,
+      "control_revuelto": 15.5,
+      "frecuencia": 25.5,
+      "constante": 9.5
+    },
+    {
+      "seed": 1,
+      "vocab": 134,
+      "candidato": 47.5,
+      "control_revuelto": 18.5,
+      "frecuencia": 24.5,
+      "constante": 12.5
+    },
+    {
+      "seed": 2,
+      "vocab": 140,
+      "candidato": 38.0,
+      "control_revuelto": 13.5,
+      "frecuencia": 28.999999999999996,
+      "constante": 9.5
+    },
+    {
+      "seed": 3,
+      "vocab": 132,
+      "candidato": 40.5,
+      "control_revuelto": 22.0,
+      "frecuencia": 24.5,
+      "constante": 10.5
+    },
+    {
+      "seed": 4,
+      "vocab": 129,
+      "candidato": 50.5,
+      "control_revuelto": 13.0,
+      "frecuencia": 25.5,
+      "constante": 13.5
+    },
+    {
+      "seed": 5,
+      "vocab": 129,
+      "candidato": 47.5,
+      "control_revuelto": 17.0,
+      "frecuencia": 14.000000000000002,
+      "constante": 14.000000000000002
+    },
+    {
+      "seed": 6,
+      "vocab": 127,
+      "candidato": 41.0,
+      "control_revuelto": 16.5,
+      "frecuencia": 24.5,
+      "constante": 9.5
+    },
+    {
+      "seed": 7,
+      "vocab": 127,
+      "candidato": 54.0,
+      "control_revuelto": 15.5,
+      "frecuencia": 22.0,
+      "constante": 12.0
+    },
+    {
+      "seed": 8,
+      "vocab": 132,
+      "candidato": 45.0,
+      "control_revuelto": 6.0,
+      "frecuencia": 20.5,
+      "constante": 9.5
+    },
+    {
+      "seed": 9,
+      "vocab": 134,
+      "candidato": 49.0,
+      "control_revuelto": 10.5,
+      "frecuencia": 22.0,
+      "constante": 12.0
+    }
+  ],
+  "cpu_seconds": 0.9314122200012207
+}
