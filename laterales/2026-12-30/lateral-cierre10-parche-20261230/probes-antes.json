@@ -1,0 +1,97 @@
+{
+  "valid--plan": {
+    "exit": 0,
+    "errors": null,
+    "validated": null
+  },
+  "valid--check": {
+    "exit": 0,
+    "stdout_tail": "x_modified_weights': None, 'target_parameter_fraction': None, 'max_delta_norm': None, 'allow_write': False, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n"
+  },
+  "invalid--plan": {
+    "exit": 0,
+    "errors": null,
+    "validated": null
+  },
+  "invalid--check": {
+    "exit": 1,
+    "stdout_tail": "K: invalid ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[FAIL] 1 validation error(s) found:\n  * operacion de paso no permitida: op_inventada_xyz\n"
+  },
+  "stub--plan": {
+    "exit": 0,
+    "errors": null,
+    "validated": null
+  },
+  "stub--check": {
+    "exit": 1,
+    "stdout_tail": "2 validation error(s) found:\n  * op 'leace_erase' de escritura requiere --model safetensors explicito (no GGUF).\n  * artefacto inexistente para op 'leace_erase': x.npz (clausura de evidencia fallida)\n"
+  },
+  "stub_ok--plan": {
+    "exit": 0,
+    "errors": null,
+    "validated": null
+  },
+  "stub_ok--check": {
+    "exit": 1,
+    "stdout_tail": "surprise_fwp' es STUB declarado: resultado 'stub_result', no afirmacion causal\n[FAIL] 1 validation error(s) found:\n  * op 'surprise_fwp' de escritura requiere --model safetensors explicito (no GGUF).\n"
+  },
+  "mcp_compile_invalid": {
+    "ok": true,
+    "exit_code": null
+  },
+  "run_exit_code": {
+    "stub_unauthorized": 0,
+    "stub_authorized": 0,
+    "skipped": 0,
+    "skipped_confirm": 0,
+    "ok": 0
+  },
+  "schemas": {
+    "implemented": 109,
+    "with_schema": 70,
+    "missing": [
+      "architectural_drift",
+      "audit",
+      "compare",
+      "compile_synthetic",
+      "cov_imprint",
+      "decompile",
+      "decoupled_delta",
+      "delta_unlearn",
+      "diff",
+      "drift_profile",
+      "evaluate",
+      "evaluate_benchmark",
+      "export_control_vector",
+      "fwp_overlay",
+      "imprint_association",
+      "imprint_batch",
+      "init_architecture",
+      "jepa_steer",
+      "layer_envelope",
+      "leace_erase",
+      "memit_imprint",
+      "multi_layer_envelope",
+      "peek",
+      "permute_align",
+      "project_in",
+      "project_out",
+      "require",
+      "semantic-areas",
+      "semantic-map",
+      "semantic_areas",
+      "semantic_delta",
+      "semantic_map",
+      "spectral_delta",
+      "ssm_dynamics_diff",
+      "surprise_fwp",
+      "synthesize",
+      "tie_weights",
+      "train",
+      "vicreg_preserve"
+    ],
+    "unknown_rejected_new": 0
+  },
+  "version_engine": "1.0.0",
+  "version_pyproject": "0.8.3"
+}

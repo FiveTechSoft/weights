@@ -1,0 +1,65 @@
+{
+  "valid--plan": {
+    "exit": 0,
+    "errors": [],
+    "validated": true
+  },
+  "valid--check": {
+    "exit": 0,
+    "stdout_tail": "x_modified_weights': None, 'target_parameter_fraction': None, 'max_delta_norm': None, 'allow_write': False, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': False, 'unlock_tensors': []}\n"
+  },
+  "invalid--plan": {
+    "exit": 1,
+    "errors": [
+      "operacion de paso no permitida: op_inventada_xyz"
+    ],
+    "validated": false
+  },
+  "invalid--check": {
+    "exit": 1,
+    "stdout_tail": "K: invalid ===\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\n[FAIL] 1 validation error(s) found:\n  * operacion de paso no permitida: op_inventada_xyz\n"
+  },
+  "stub--plan": {
+    "exit": 1,
+    "errors": [
+      "op 'leace_erase' de escritura requiere --model safetensors explicito (no GGUF).",
+      "artefacto inexistente para op 'leace_erase': x.npz (clausura de evidencia fallida)",
+      "op 'leace_erase' es STUB bloqueado por defecto en CLI (usa allow_stubs=true o --allow-stubs solo para experimentos exploratorios)"
+    ],
+    "validated": false
+  },
+  "stub--check": {
+    "exit": 1,
+    "stdout_tail": "ente para op 'leace_erase': x.npz (clausura de evidencia fallida)\n  * op 'leace_erase' es STUB bloqueado por defecto en CLI (usa allow_stubs=true o --allow-stubs solo para experimentos exploratorios)\n"
+  },
+  "stub_ok--plan": {
+    "exit": 1,
+    "errors": [
+      "op 'surprise_fwp' de escritura requiere --model safetensors explicito (no GGUF)."
+    ],
+    "validated": false
+  },
+  "stub_ok--check": {
+    "exit": 1,
+    "stdout_tail": "surprise_fwp' es STUB declarado: resultado 'stub_result', no afirmacion causal\n[FAIL] 1 validation error(s) found:\n  * op 'surprise_fwp' de escritura requiere --model safetensors explicito (no GGUF).\n"
+  },
+  "mcp_compile_invalid": {
+    "ok": false,
+    "exit_code": 1
+  },
+  "run_exit_code": {
+    "stub_unauthorized": 1,
+    "stub_authorized": 0,
+    "skipped": 1,
+    "skipped_confirm": 1,
+    "ok": 0
+  },
+  "schemas": {
+    "implemented": 109,
+    "with_schema": 109,
+    "missing": [],
+    "unknown_rejected_new": 0
+  },
+  "version_engine": "1.0.0",
+  "version_pyproject": "1.0.0"
+}
