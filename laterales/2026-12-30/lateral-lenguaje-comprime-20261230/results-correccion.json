@@ -1,0 +1,680 @@
+{
+  "corpus_sentences": 945,
+  "vocab_mean": 131.5,
+  "arms": {
+    "base16": {
+      "sellado": 45.8,
+      "revuelto": 13.9,
+      "bytes_travel": 2120.0,
+      "bytes_por_palabra_efectivo": 16.121673003802282,
+      "I": 15.047169811320755
+    },
+    "dim8_int8": {
+      "sellado": 40.75,
+      "revuelto": 12.95,
+      "bytes_travel": 1068.0,
+      "bytes_por_palabra_efectivo": 8.12167300380228,
+      "I": 26.02996254681648
+    },
+    "dim16_int4": {
+      "sellado": 44.8,
+      "revuelto": 13.35,
+      "bytes_travel": 1068.0,
+      "bytes_por_palabra_efectivo": 8.12167300380228,
+      "I": 29.447565543071157
+    },
+    "dim4_int8": {
+      "sellado": 33.6,
+      "revuelto": 12.7,
+      "bytes_travel": 542.0,
+      "bytes_por_palabra_efectivo": 4.1216730038022815,
+      "I": 38.5608856088561
+    },
+    "dim8_int4": {
+      "sellado": 40.7,
+      "revuelto": 13.15,
+      "bytes_travel": 542.0,
+      "bytes_por_palabra_efectivo": 4.1216730038022815,
+      "I": 50.83025830258303
+    },
+    "signo32": {
+      "sellado": 34.25,
+      "revuelto": 16.0,
+      "bytes_travel": 542.0,
+      "bytes_por_palabra_efectivo": 4.1216730038022815,
+      "I": 33.67158671586716
+    },
+    "pq4x16": {
+      "sellado": 42.05,
+      "revuelto": 14.95,
+      "bytes_travel": 535.0,
+      "bytes_por_palabra_efectivo": 4.068441064638783,
+      "I": 50.654205607476634
+    },
+    "pq2x16": {
+      "sellado": 39.15,
+      "revuelto": 14.65,
+      "bytes_travel": 403.5,
+      "bytes_por_palabra_efectivo": 3.068441064638783,
+      "I": 60.718711276332094
+    },
+    "pq4x16_libro4": {
+      "sellado": 41.85,
+      "revuelto": 13.55,
+      "bytes_travel": 407.0,
+      "bytes_por_palabra_efectivo": 3.0950570342205324,
+      "I": 69.53316953316953
+    },
+    "pq2x16_libro4": {
+      "sellado": 38.5,
+      "revuelto": 14.45,
+      "bytes_travel": 275.5,
+      "bytes_por_palabra_efectivo": 2.0950570342205324,
+      "I": 87.29582577132487
+    }
+  },
+  "candidato": "pq4x16_libro4",
+  "frecuencia": 12.85,
+  "constante": 11.25,
+  "gate": {
+    "1_candidato>=40": true,
+    "2_coste<=4.5_y_controles<=22": true,
+    "3_I>=60": true,
+    "4_rechazo>=95": true
+  },
+  "verdict": "POSITIVO",
+  "determinismo": true,
+  "per_seed": [
+    {
+      "seed": 0,
+      "vocab": 131,
+      "questions": 200,
+      "arms": {
+        "base16": {
+          "sellado": 58.0,
+          "revuelto": 18.0,
+          "bytes_travel": 2112.0
+        },
+        "dim8_int8": {
+          "sellado": 44.0,
+          "revuelto": 13.0,
+          "bytes_travel": 1064.0
+        },
+        "dim16_int4": {
+          "sellado": 55.5,
+          "revuelto": 16.5,
+          "bytes_travel": 1064.0
+        },
+        "dim4_int8": {
+          "sellado": 26.5,
+          "revuelto": 15.5,
+          "bytes_travel": 540.0
+        },
+        "dim8_int4": {
+          "sellado": 46.0,
+          "revuelto": 16.0,
+          "bytes_travel": 540.0
+        },
+        "signo32": {
+          "sellado": 38.5,
+          "revuelto": 16.0,
+          "bytes_travel": 540.0
+        },
+        "pq4x16": {
+          "sellado": 46.5,
+          "revuelto": 10.0,
+          "bytes_travel": 534.0
+        },
+        "pq2x16": {
+          "sellado": 39.5,
+          "revuelto": 15.0,
+          "bytes_travel": 403.0
+        },
+        "pq4x16_libro4": {
+          "sellado": 46.0,
+          "revuelto": 8.0,
+          "bytes_travel": 406.0
+        },
+        "pq2x16_libro4": {
+          "sellado": 36.5,
+          "revuelto": 15.5,
+          "bytes_travel": 275.0
+        }
+      },
+      "frecuencia": 15.5,
+      "constante": 9.5
+    },
+    {
+      "seed": 1,
+      "vocab": 134,
+      "questions": 200,
+      "arms": {
+        "base16": {
+          "sellado": 52.0,
+          "revuelto": 16.0,
+          "bytes_travel": 2160.0
+        },
+        "dim8_int8": {
+          "sellado": 42.5,
+          "revuelto": 16.0,
+          "bytes_travel": 1088.0
+        },
+        "dim16_int4": {
+          "sellado": 48.5,
+          "revuelto": 15.5,
+          "bytes_travel": 1088.0
+        },
+        "dim4_int8": {
+          "sellado": 41.5,
+          "revuelto": 10.5,
+          "bytes_travel": 552.0
+        },
+        "dim8_int4": {
+          "sellado": 40.5,
+          "revuelto": 15.0,
+          "bytes_travel": 552.0
+        },
+        "signo32": {
+          "sellado": 37.0,
+          "revuelto": 22.5,
+          "bytes_travel": 552.0
+        },
+        "pq4x16": {
+          "sellado": 47.5,
+          "revuelto": 21.5,
+          "bytes_travel": 540.0
+        },
+        "pq2x16": {
+          "sellado": 40.5,
+          "revuelto": 17.5,
+          "bytes_travel": 406.0
+        },
+        "pq4x16_libro4": {
+          "sellado": 48.0,
+          "revuelto": 18.0,
+          "bytes_travel": 412.0
+        },
+        "pq2x16_libro4": {
+          "sellado": 42.5,
+          "revuelto": 16.0,
+          "bytes_travel": 278.0
+        }
+      },
+      "frecuencia": 16.0,
+      "constante": 12.5
+    },
+    {
+      "seed": 2,
+      "vocab": 140,
+      "questions": 200,
+      "arms": {
+        "base16": {
+          "sellado": 43.0,
+          "revuelto": 11.5,
+          "bytes_travel": 2256.0
+        },
+        "dim8_int8": {
+          "sellado": 41.5,
+          "revuelto": 12.0,
+          "bytes_travel": 1136.0
+        },
+        "dim16_int4": {
+          "sellado": 40.0,
+          "revuelto": 11.0,
+          "bytes_travel": 1136.0
+        },
+        "dim4_int8": {
+          "sellado": 35.0,
+          "revuelto": 18.5,
+          "bytes_travel": 576.0
+        },
+        "dim8_int4": {
+          "sellado": 40.0,
+          "revuelto": 16.5,
+          "bytes_travel": 576.0
+        },
+        "signo32": {
+          "sellado": 27.0,
+          "revuelto": 10.0,
+          "bytes_travel": 576.0
+        },
+        "pq4x16": {
+          "sellado": 40.0,
+          "revuelto": 11.5,
+          "bytes_travel": 552.0
+        },
+        "pq2x16": {
+          "sellado": 36.5,
+          "revuelto": 9.0,
+          "bytes_travel": 412.0
+        },
+        "pq4x16_libro4": {
+          "sellado": 36.0,
+          "revuelto": 11.5,
+          "bytes_travel": 424.0
+        },
+        "pq2x16_libro4": {
+          "sellado": 34.5,
+          "revuelto": 9.5,
+          "bytes_travel": 284.0
+        }
+      },
+      "frecuencia": 13.5,
+      "constante": 9.5
+    },
+    {
+      "seed": 3,
+      "vocab": 132,
+      "questions": 200,
+      "arms": {
+        "base16": {
+          "sellado": 46.0,
+          "revuelto": 22.0,
+          "bytes_travel": 2128.0
+        },
+        "dim8_int8": {
+          "sellado": 35.0,
+          "revuelto": 23.5,
+          "bytes_travel": 1072.0
+        },
+        "dim16_int4": {
+          "sellado": 47.5,
+          "revuelto": 24.0,
+          "bytes_travel": 1072.0
+        },
+        "dim4_int8": {
+          "sellado": 28.0,
+          "revuelto": 13.0,
+          "bytes_travel": 544.0
+        },
+        "dim8_int4": {
+          "sellado": 36.5,
+          "revuelto": 20.0,
+          "bytes_travel": 544.0
+        },
+        "signo32": {
+          "sellado": 38.5,
+          "revuelto": 25.5,
+          "bytes_travel": 544.0
+        },
+        "pq4x16": {
+          "sellado": 46.0,
+          "revuelto": 25.0,
+          "bytes_travel": 536.0
+        },
+        "pq2x16": {
+          "sellado": 45.5,
+          "revuelto": 21.0,
+          "bytes_travel": 404.0
+        },
+        "pq4x16_libro4": {
+          "sellado": 47.5,
+          "revuelto": 22.5,
+          "bytes_travel": 408.0
+        },
+        "pq2x16_libro4": {
+          "sellado": 40.5,
+          "revuelto": 17.5,
+          "bytes_travel": 276.0
+        }
+      },
+      "frecuencia": 15.0,
+      "constante": 10.5
+    },
+    {
+      "seed": 4,
+      "vocab": 129,
+      "questions": 200,
+      "arms": {
+        "base16": {
+          "sellado": 45.5,
+          "revuelto": 14.0,
+          "bytes_travel": 2080.0
+        },
+        "dim8_int8": {
+          "sellado": 43.5,
+          "revuelto": 15.5,
+          "bytes_travel": 1048.0
+        },
+        "dim16_int4": {
+          "sellado": 47.0,
+          "revuelto": 16.5,
+          "bytes_travel": 1048.0
+        },
+        "dim4_int8": {
+          "sellado": 40.5,
+          "revuelto": 13.5,
+          "bytes_travel": 532.0
+        },
+        "dim8_int4": {
+          "sellado": 50.0,
+          "revuelto": 18.0,
+          "bytes_travel": 532.0
+        },
+        "signo32": {
+          "sellado": 34.0,
+          "revuelto": 17.0,
+          "bytes_travel": 532.0
+        },
+        "pq4x16": {
+          "sellado": 43.5,
+          "revuelto": 20.0,
+          "bytes_travel": 530.0
+        },
+        "pq2x16": {
+          "sellado": 41.0,
+          "revuelto": 19.0,
+          "bytes_travel": 401.0
+        },
+        "pq4x16_libro4": {
+          "sellado": 44.5,
+          "revuelto": 20.5,
+          "bytes_travel": 402.0
+        },
+        "pq2x16_libro4": {
+          "sellado": 41.0,
+          "revuelto": 18.0,
+          "bytes_travel": 273.0
+        }
+      },
+      "frecuencia": 15.0,
+      "constante": 13.5
+    },
+    {
+      "seed": 5,
+      "vocab": 129,
+      "questions": 200,
+      "arms": {
+        "base16": {
+          "sellado": 46.5,
+          "revuelto": 15.0,
+          "bytes_travel": 2080.0
+        },
+        "dim8_int8": {
+          "sellado": 42.5,
+          "revuelto": 13.5,
+          "bytes_travel": 1048.0
+        },
+        "dim16_int4": {
+          "sellado": 45.0,
+          "revuelto": 11.0,
+          "bytes_travel": 1048.0
+        },
+        "dim4_int8": {
+          "sellado": 39.5,
+          "revuelto": 8.5,
+          "bytes_travel": 532.0
+        },
+        "dim8_int4": {
+          "sellado": 43.0,
+          "revuelto": 13.0,
+          "bytes_travel": 532.0
+        },
+        "signo32": {
+          "sellado": 31.5,
+          "revuelto": 9.0,
+          "bytes_travel": 532.0
+        },
+        "pq4x16": {
+          "sellado": 42.0,
+          "revuelto": 12.5,
+          "bytes_travel": 530.0
+        },
+        "pq2x16": {
+          "sellado": 41.5,
+          "revuelto": 11.5,
+          "bytes_travel": 401.0
+        },
+        "pq4x16_libro4": {
+          "sellado": 42.5,
+          "revuelto": 13.0,
+          "bytes_travel": 402.0
+        },
+        "pq2x16_libro4": {
+          "sellado": 40.5,
+          "revuelto": 13.0,
+          "bytes_travel": 273.0
+        }
+      },
+      "frecuencia": 9.5,
+      "constante": 14.000000000000002
+    },
+    {
+      "seed": 6,
+      "vocab": 127,
+      "questions": 200,
+      "arms": {
+        "base16": {
+          "sellado": 34.5,
+          "revuelto": 15.5,
+          "bytes_travel": 2048.0
+        },
+        "dim8_int8": {
+          "sellado": 31.0,
+          "revuelto": 12.0,
+          "bytes_travel": 1032.0
+        },
+        "dim16_int4": {
+          "sellado": 34.0,
+          "revuelto": 12.5,
+          "bytes_travel": 1032.0
+        },
+        "dim4_int8": {
+          "sellado": 24.0,
+          "revuelto": 12.0,
+          "bytes_travel": 524.0
+        },
+        "dim8_int4": {
+          "sellado": 28.0,
+          "revuelto": 8.5,
+          "bytes_travel": 524.0
+        },
+        "signo32": {
+          "sellado": 30.0,
+          "revuelto": 15.0,
+          "bytes_travel": 524.0
+        },
+        "pq4x16": {
+          "sellado": 32.5,
+          "revuelto": 13.0,
+          "bytes_travel": 526.0
+        },
+        "pq2x16": {
+          "sellado": 27.0,
+          "revuelto": 17.0,
+          "bytes_travel": 399.0
+        },
+        "pq4x16_libro4": {
+          "sellado": 34.0,
+          "revuelto": 11.5,
+          "bytes_travel": 398.0
+        },
+        "pq2x16_libro4": {
+          "sellado": 29.0,
+          "revuelto": 15.0,
+          "bytes_travel": 271.0
+        }
+      },
+      "frecuencia": 12.5,
+      "constante": 9.5
+    },
+    {
+      "seed": 7,
+      "vocab": 127,
+      "questions": 200,
+      "arms": {
+        "base16": {
+          "sellado": 38.0,
+          "revuelto": 12.5,
+          "bytes_travel": 2048.0
+        },
+        "dim8_int8": {
+          "sellado": 46.0,
+          "revuelto": 10.0,
+          "bytes_travel": 1032.0
+        },
+        "dim16_int4": {
+          "sellado": 38.5,
+          "revuelto": 12.5,
+          "bytes_travel": 1032.0
+        },
+        "dim4_int8": {
+          "sellado": 41.5,
+          "revuelto": 13.0,
+          "bytes_travel": 524.0
+        },
+        "dim8_int4": {
+          "sellado": 44.5,
+          "revuelto": 9.0,
+          "bytes_travel": 524.0
+        },
+        "signo32": {
+          "sellado": 38.0,
+          "revuelto": 22.0,
+          "bytes_travel": 524.0
+        },
+        "pq4x16": {
+          "sellado": 37.0,
+          "revuelto": 14.0,
+          "bytes_travel": 526.0
+        },
+        "pq2x16": {
+          "sellado": 38.0,
+          "revuelto": 10.5,
+          "bytes_travel": 399.0
+        },
+        "pq4x16_libro4": {
+          "sellado": 39.5,
+          "revuelto": 14.5,
+          "bytes_travel": 398.0
+        },
+        "pq2x16_libro4": {
+          "sellado": 38.5,
+          "revuelto": 15.5,
+          "bytes_travel": 271.0
+        }
+      },
+      "frecuencia": 7.5,
+      "constante": 12.0
+    },
+    {
+      "seed": 8,
+      "vocab": 132,
+      "questions": 200,
+      "arms": {
+        "base16": {
+          "sellado": 42.5,
+          "revuelto": 5.5,
+          "bytes_travel": 2128.0
+        },
+        "dim8_int8": {
+          "sellado": 38.5,
+          "revuelto": 5.0,
+          "bytes_travel": 1072.0
+        },
+        "dim16_int4": {
+          "sellado": 41.0,
+          "revuelto": 5.5,
+          "bytes_travel": 1072.0
+        },
+        "dim4_int8": {
+          "sellado": 29.0,
+          "revuelto": 9.5,
+          "bytes_travel": 544.0
+        },
+        "dim8_int4": {
+          "sellado": 38.0,
+          "revuelto": 7.0,
+          "bytes_travel": 544.0
+        },
+        "signo32": {
+          "sellado": 33.0,
+          "revuelto": 18.0,
+          "bytes_travel": 544.0
+        },
+        "pq4x16": {
+          "sellado": 40.0,
+          "revuelto": 10.5,
+          "bytes_travel": 536.0
+        },
+        "pq2x16": {
+          "sellado": 42.0,
+          "revuelto": 7.5,
+          "bytes_travel": 404.0
+        },
+        "pq4x16_libro4": {
+          "sellado": 38.0,
+          "revuelto": 5.0,
+          "bytes_travel": 408.0
+        },
+        "pq2x16_libro4": {
+          "sellado": 42.0,
+          "revuelto": 6.5,
+          "bytes_travel": 276.0
+        }
+      },
+      "frecuencia": 9.5,
+      "constante": 9.5
+    },
+    {
+      "seed": 9,
+      "vocab": 134,
+      "questions": 200,
+      "arms": {
+        "base16": {
+          "sellado": 52.0,
+          "revuelto": 9.0,
+          "bytes_travel": 2160.0
+        },
+        "dim8_int8": {
+          "sellado": 43.0,
+          "revuelto": 9.0,
+          "bytes_travel": 1088.0
+        },
+        "dim16_int4": {
+          "sellado": 51.0,
+          "revuelto": 8.5,
+          "bytes_travel": 1088.0
+        },
+        "dim4_int8": {
+          "sellado": 30.5,
+          "revuelto": 13.0,
+          "bytes_travel": 552.0
+        },
+        "dim8_int4": {
+          "sellado": 40.5,
+          "revuelto": 8.5,
+          "bytes_travel": 552.0
+        },
+        "signo32": {
+          "sellado": 35.0,
+          "revuelto": 5.0,
+          "bytes_travel": 552.0
+        },
+        "pq4x16": {
+          "sellado": 45.5,
+          "revuelto": 11.5,
+          "bytes_travel": 540.0
+        },
+        "pq2x16": {
+          "sellado": 40.0,
+          "revuelto": 18.5,
+          "bytes_travel": 406.0
+        },
+        "pq4x16_libro4": {
+          "sellado": 42.5,
+          "revuelto": 11.0,
+          "bytes_travel": 412.0
+        },
+        "pq2x16_libro4": {
+          "sellado": 40.0,
+          "revuelto": 18.0,
+          "bytes_travel": 278.0
+        }
+      },
+      "frecuencia": 14.499999999999998,
+      "constante": 12.0
+    }
+  ],
+  "cpu_seconds": 2.9074599742889404
+}
