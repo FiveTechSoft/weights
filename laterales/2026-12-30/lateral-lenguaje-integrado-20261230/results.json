@@ -1,0 +1,513 @@
+{
+  "agg": {
+    "purity_pct": 100.0,
+    "prim_exact_pct_seeds": 100.0,
+    "life_hits_pct": 98.45,
+    "exc_entries_mean": 12.1,
+    "bytes_B_mean": 568.3,
+    "code_bytes_per_word": 3.5,
+    "abstencion_B": 100.0,
+    "nivel1": {
+      "B": 98.64000000000001,
+      "D": 8.81,
+      "frecuencia": 8.459999999999999,
+      "constante": 8.930000000000001
+    },
+    "prof2": {
+      "B": 98.54,
+      "D": 9.3,
+      "frecuencia": 8.92,
+      "constante": 7.779999999999999
+    },
+    "prof3": {
+      "B": 98.21000000000001,
+      "D": 6.109999999999999,
+      "frecuencia": 8.030000000000001,
+      "constante": 7.880000000000001
+    },
+    "excepciones": {
+      "B": 100.0,
+      "D": 6.400616926932716,
+      "frecuencia": 7.69616348563717,
+      "constante": 6.296062554576486
+    },
+    "hechos_vividos": {
+      "B": 100.0,
+      "D": 3.4722222222222223,
+      "frecuencia": 5.138888888888888,
+      "constante": 0.8333333333333333
+    },
+    "I_prof3": 162.06229104346298
+  },
+  "gate": {
+    "1_codigos_primitiva": true,
+    "2_ley": true,
+    "3_hechos_excepciones": true,
+    "4_composicion": true,
+    "5_controles_I": true
+  },
+  "verdict": "POSITIVO",
+  "cpu_seconds": 3.0522916316986084,
+  "seeds": [
+    {
+      "seed": 0,
+      "purity_pct": 100.0,
+      "prim_exact": true,
+      "coef": [
+        11,
+        10,
+        2,
+        6
+      ],
+      "life_hits_pct": 98.375,
+      "exc_entries": 13,
+      "bytes_B": 571,
+      "code_bytes_per_word": 3.5,
+      "nivel1": {
+        "B": 98.9,
+        "D": 8.7,
+        "frecuencia": 7.5,
+        "constante": 8.0
+      },
+      "prof2": {
+        "B": 98.7,
+        "D": 10.0,
+        "frecuencia": 9.4,
+        "constante": 6.9
+      },
+      "prof3": {
+        "B": 98.1,
+        "D": 4.8,
+        "frecuencia": 7.4,
+        "constante": 7.9
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 15.384615384615385,
+        "frecuencia": 23.076923076923077,
+        "constante": 0.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 4.166666666666666,
+        "frecuencia": 4.166666666666666,
+        "constante": 0.0
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 1,
+      "purity_pct": 100.0,
+      "prim_exact": true,
+      "coef": [
+        1,
+        2,
+        2,
+        6
+      ],
+      "life_hits_pct": 98.375,
+      "exc_entries": 13,
+      "bytes_B": 571,
+      "code_bytes_per_word": 3.5,
+      "nivel1": {
+        "B": 98.0,
+        "D": 8.5,
+        "frecuencia": 8.8,
+        "constante": 9.6
+      },
+      "prof2": {
+        "B": 98.7,
+        "D": 8.4,
+        "frecuencia": 9.0,
+        "constante": 7.5
+      },
+      "prof3": {
+        "B": 98.8,
+        "D": 4.5,
+        "frecuencia": 10.8,
+        "constante": 6.9
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 0.0,
+        "constante": 7.6923076923076925
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 6.944444444444445,
+        "frecuencia": 4.166666666666666,
+        "constante": 1.3888888888888888
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 2,
+      "purity_pct": 100.0,
+      "prim_exact": true,
+      "coef": [
+        5,
+        10,
+        2,
+        6
+      ],
+      "life_hits_pct": 98.5,
+      "exc_entries": 12,
+      "bytes_B": 568,
+      "code_bytes_per_word": 3.5,
+      "nivel1": {
+        "B": 98.9,
+        "D": 10.4,
+        "frecuencia": 8.3,
+        "constante": 9.9
+      },
+      "prof2": {
+        "B": 98.6,
+        "D": 10.6,
+        "frecuencia": 7.8,
+        "constante": 7.8
+      },
+      "prof3": {
+        "B": 98.7,
+        "D": 9.4,
+        "frecuencia": 8.5,
+        "constante": 6.9
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 16.666666666666668,
+        "frecuencia": 16.666666666666668,
+        "constante": 8.333333333333334
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 2.7777777777777777,
+        "frecuencia": 5.555555555555555,
+        "constante": 1.3888888888888888
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 3,
+      "purity_pct": 100.0,
+      "prim_exact": true,
+      "coef": [
+        7,
+        2,
+        2,
+        6
+      ],
+      "life_hits_pct": 98.25,
+      "exc_entries": 14,
+      "bytes_B": 574,
+      "code_bytes_per_word": 3.5,
+      "nivel1": {
+        "B": 98.9,
+        "D": 8.9,
+        "frecuencia": 9.1,
+        "constante": 9.1
+      },
+      "prof2": {
+        "B": 98.2,
+        "D": 7.5,
+        "frecuencia": 9.8,
+        "constante": 9.8
+      },
+      "prof3": {
+        "B": 98.3,
+        "D": 5.3,
+        "frecuencia": 8.0,
+        "constante": 8.0
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 0.0,
+        "constante": 0.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 4.166666666666666,
+        "frecuencia": 5.555555555555555,
+        "constante": 0.0
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 4,
+      "purity_pct": 100.0,
+      "prim_exact": true,
+      "coef": [
+        5,
+        10,
+        2,
+        6
+      ],
+      "life_hits_pct": 98.125,
+      "exc_entries": 14,
+      "bytes_B": 574,
+      "code_bytes_per_word": 3.5,
+      "nivel1": {
+        "B": 98.9,
+        "D": 9.5,
+        "frecuencia": 6.9,
+        "constante": 9.3
+      },
+      "prof2": {
+        "B": 98.8,
+        "D": 9.2,
+        "frecuencia": 9.6,
+        "constante": 10.6
+      },
+      "prof3": {
+        "B": 99.2,
+        "D": 9.5,
+        "frecuencia": 6.8,
+        "constante": 8.2
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 21.428571428571427,
+        "frecuencia": 7.142857142857143,
+        "constante": 0.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 2.7777777777777777,
+        "frecuencia": 5.555555555555555,
+        "constante": 0.0
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 5,
+      "purity_pct": 100.0,
+      "prim_exact": true,
+      "coef": [
+        7,
+        2,
+        2,
+        6
+      ],
+      "life_hits_pct": 99.125,
+      "exc_entries": 7,
+      "bytes_B": 553,
+      "code_bytes_per_word": 3.5,
+      "nivel1": {
+        "B": 98.5,
+        "D": 9.3,
+        "frecuencia": 8.5,
+        "constante": 7.9
+      },
+      "prof2": {
+        "B": 98.2,
+        "D": 8.5,
+        "frecuencia": 8.7,
+        "constante": 7.7
+      },
+      "prof3": {
+        "B": 98.4,
+        "D": 5.7,
+        "frecuencia": 5.3,
+        "constante": 11.9
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 14.285714285714286,
+        "constante": 0.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 6.944444444444445,
+        "frecuencia": 4.166666666666666,
+        "constante": 1.3888888888888888
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 6,
+      "purity_pct": 100.0,
+      "prim_exact": true,
+      "coef": [
+        1,
+        2,
+        2,
+        6
+      ],
+      "life_hits_pct": 99.125,
+      "exc_entries": 7,
+      "bytes_B": 553,
+      "code_bytes_per_word": 3.5,
+      "nivel1": {
+        "B": 98.1,
+        "D": 8.5,
+        "frecuencia": 8.1,
+        "constante": 9.5
+      },
+      "prof2": {
+        "B": 98.5,
+        "D": 9.1,
+        "frecuencia": 8.9,
+        "constante": 6.3
+      },
+      "prof3": {
+        "B": 97.0,
+        "D": 4.6,
+        "frecuencia": 9.8,
+        "constante": 7.4
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 0.0,
+        "constante": 0.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 5.555555555555555,
+        "constante": 1.3888888888888888
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 7,
+      "purity_pct": 100.0,
+      "prim_exact": true,
+      "coef": [
+        1,
+        2,
+        2,
+        6
+      ],
+      "life_hits_pct": 99.25,
+      "exc_entries": 5,
+      "bytes_B": 547,
+      "code_bytes_per_word": 3.5,
+      "nivel1": {
+        "B": 98.7,
+        "D": 7.9,
+        "frecuencia": 9.2,
+        "constante": 7.9
+      },
+      "prof2": {
+        "B": 99.2,
+        "D": 10.9,
+        "frecuencia": 8.4,
+        "constante": 6.3
+      },
+      "prof3": {
+        "B": 97.7,
+        "D": 6.8,
+        "frecuencia": 8.7,
+        "constante": 6.4
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 0.0,
+        "constante": 20.0
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 2.7777777777777777,
+        "frecuencia": 5.555555555555555,
+        "constante": 2.7777777777777777
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 8,
+      "purity_pct": 100.0,
+      "prim_exact": true,
+      "coef": [
+        7,
+        2,
+        2,
+        6
+      ],
+      "life_hits_pct": 97.5,
+      "exc_entries": 19,
+      "bytes_B": 589,
+      "code_bytes_per_word": 3.5,
+      "nivel1": {
+        "B": 98.5,
+        "D": 7.7,
+        "frecuencia": 9.1,
+        "constante": 9.2
+      },
+      "prof2": {
+        "B": 97.8,
+        "D": 8.9,
+        "frecuencia": 9.4,
+        "constante": 8.9
+      },
+      "prof3": {
+        "B": 97.0,
+        "D": 5.6,
+        "frecuencia": 8.8,
+        "constante": 7.5
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 10.526315789473685,
+        "frecuencia": 15.789473684210526,
+        "constante": 21.05263157894737
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 1.3888888888888888,
+        "frecuencia": 5.555555555555555,
+        "constante": 0.0
+      },
+      "abstencion_B": 100.0
+    },
+    {
+      "seed": 9,
+      "purity_pct": 100.0,
+      "prim_exact": true,
+      "coef": [
+        5,
+        10,
+        2,
+        6
+      ],
+      "life_hits_pct": 97.875,
+      "exc_entries": 17,
+      "bytes_B": 583,
+      "code_bytes_per_word": 3.5,
+      "nivel1": {
+        "B": 99.0,
+        "D": 8.7,
+        "frecuencia": 9.1,
+        "constante": 8.9
+      },
+      "prof2": {
+        "B": 98.7,
+        "D": 9.9,
+        "frecuencia": 8.2,
+        "constante": 6.0
+      },
+      "prof3": {
+        "B": 98.9,
+        "D": 4.9,
+        "frecuencia": 6.2,
+        "constante": 7.7
+      },
+      "excepciones": {
+        "B": 100.0,
+        "D": 0.0,
+        "frecuencia": 0.0,
+        "constante": 5.882352941176471
+      },
+      "hechos_vividos": {
+        "B": 100.0,
+        "D": 2.7777777777777777,
+        "frecuencia": 5.555555555555555,
+        "constante": 0.0
+      },
+      "abstencion_B": 100.0
+    }
+  ]
+}
