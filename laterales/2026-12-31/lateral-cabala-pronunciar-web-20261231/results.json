@@ -1,0 +1,44 @@
+{
+  "verdict": "POSITIVO",
+  "dict_es": 81,
+  "dict_en": 82,
+  "fixed_cases": "12/12",
+  "sealed_no_regression": {
+    "trainWords": 434,
+    "sealedWords": 238,
+    "aprendiz": {
+      "hit": 107,
+      "tot": 211,
+      "acc": 0.5071090047393365
+    },
+    "revuelto": {
+      "hit": 106,
+      "tot": 211,
+      "acc": 0.5023696682464455
+    },
+    "baseCero": {
+      "hit": 105.5,
+      "tot": 211,
+      "acc": 0.5
+    },
+    "uniforme": 0.5,
+    "bytes": 55296
+  },
+  "gematria_jama": 53,
+  "gates": 231,
+  "checks": "64/64",
+  "frames": 180,
+  "frames_grabados": 193,
+  "min_red_radios": 253,
+  "anillos": 36,
+  "letras_anillo": 22,
+  "hover_conexiones": 4,
+  "pronunciar": {
+    "boton": true,
+    "utterance": "חַמָּה",
+    "lang": "he-IL",
+    "rate": 0.75,
+    "vocalizadas": 80
+  },
+  "note": "sellado bajo la puerta de aprendizaje como antes (50,7% vs 50,2%); no se reclama"
+}
