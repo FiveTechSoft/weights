@@ -1,0 +1,24 @@
+{
+  "h1_duplicados_eliminados": 1,
+  "preview_bytes_antes": 545042,
+  "preview_bytes_despues": 544966,
+  "preview_sha256_antes": "b0eeb0754929dab9eed6daf6227aaae32d87d32f8614b9a32ccff2b6560c1beb",
+  "preview_sha256_despues": "205b1eb0cd5edf1f81c7f948a1488256f992b7beb1e928af97f9d6ba74d4d0d4",
+  "portada_fuera_de_pages_byte_identica": true,
+  "otras_paginas_embebidas_byte_identicas": true,
+  "detalle": {
+    "piloto-logistica": {
+      "fichero_parche": "piloto-logistica-3d.html",
+      "h1_quitado": "<h1>Piloto Logística 3D — el puerto que anticipa</h1>",
+      "h1_eliminados": 1,
+      "bytes_antes": 39082,
+      "bytes_despues": 39025,
+      "script_sha256": "9fda35b71b9de2a6ce9ab26d2ff0789fdd1e074ddbf2664e9f7bb9cc0d11051a",
+      "canvas": 1,
+      "title_documental_conservado": "Piloto Logística 3D — el puerto que anticipa · WSPLang"
+    }
+  },
+  "parche": [
+    "piloto-logistica-3d.html"
+  ]
+}
