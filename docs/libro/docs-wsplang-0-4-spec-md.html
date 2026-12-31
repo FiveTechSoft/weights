@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/wsplang_0.4_spec.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-3-spec-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-5-spec-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/wsplang_0.4_spec.md</code> · sha256 df0a627e535f31038fc5f12a59dd643c1a1b645931bcbe4bad1ceaad6760550a</p><h1>WSP-Lang 0.4: Matrix Perturbation Theory &amp; Statistical Leverage Scores</h1>
+<p><strong>Version:</strong> 0.4.0  
+<strong>License:</strong> MIT  
+<strong>Engine Module:</strong> <code>engine/wsplang.py</code>  
+<strong>Theoretical Framework:</strong> Matrix Perturbation Theory (Weyl, Davis-Kahan) &amp; Randomized Numerical Linear Algebra (RandNLA) (Yu-Xiang Wang et al., UCSD; Drineas &amp; Mahoney)  
+<strong>Repository:</strong> <a href="https://github.com/FiveTechSoft/weights">https://github.com/FiveTechSoft/weights</a></p>
+<p>---</p>
+<h3>Executive Overview</h3>
+<p>A fundamental open question in mechanistic interpretability and weight surgery has been:
+&gt; *Why can we surgically excise deep behavioral failures (e.g., tool-calling infinite loops) in weight space without degrading the model&#x27;s general reasoning benchmarks (GSM8K, MMLU, HumanEval)?*</p>
+<p><strong>WSP-Lang 0.4</strong> provides the rigorous mathematical answer by grounding weight surgery in <strong>Matrix Perturbation Theory</strong> and <strong>Randomized Numerical Linear Algebra (RandNLA)</strong>:
+1. <strong>Weyl&#x27;s Inequality Bounds the Entire Spectrum:</strong> For any rank-1 surgical edit $\Delta W$, *every single singular value* shifts by at most the spectral operator norm:
+   $$|\sigma_i(W - \Delta W) - \sigma_i(W)| \le \|\Delta W\|_2$$
+   On MiMo-9B ($4096 \times 12288$), $\|\Delta W\|_2 = 0.036442$, limiting relative shift on the principal singular value $\sigma_1 = 4.6351$ to just <strong>0.000288%</strong>!
+2. <strong>Davis-Kahan Theorem Guarantees Subspace Invariance:</strong> The invariant subspace encoding reasoning abilities rotates by at most:
+   $$\sin \Theta(U_1, \widetilde{U}_1) \le \frac{\|\Delta W\|_2}{\delta}$$
+   Because Layer 14 possesses a prominent eigengap ($\delta = \sigma_1 - \sigma_2 = 0.982863$), the maximum theoretical subspace rotation is bounded at $\le 2.12^\circ$ (empirically measured at $&lt; 0.05^\circ$).
+3. <strong>Statistical Leverage Scores Minimize Subspace Footprint:</strong>
+   $$\ell_j = \sum_{i=1}^r V_{ji}^2$$
+   By weighting surgical column selection by the inverse square root of leverage scores, WSP-Lang 0.4 achieves a <strong>77.11% reduction in core reasoning subspace interference</strong>.</p>
+<p>---</p>
+<h3>1. Weyl&#x27;s Inequality for Singular Values</h3>
+<p>Let $W \in \mathbb{R}^{d_{in} \times d_{out}}$ be the target unquantized weight matrix (Layer 14 <code>down_proj</code>, shape $4096 \times 12288$, BF16). Let $\Delta W$ be the rank-1 surgical edit:
+$$\Delta W = \alpha \cdot u \otimes v^T$$
+where $u \in \mathbb{R}^{d_{in}}$ is the unit attractor vector ($\|u\|_2 = 1$), and $v = (u^T W)_{active} \in \mathbb{R}^{d_{out}}$.</p>
+<p>The spectral operator norm (2-norm) of a rank-1 outer product is strictly:
+$$\|\Delta W\|_2 = \alpha \cdot \|u\|_2 \cdot \|v\|_2$$</p>
+<h4>Theorem (Hermann Weyl, 1912)</h4>
+<h4>Empirical Verification on MiMo-9B</h4>
+<table><tr><td>Metric</td><td>Theoretical Bound</td><td>Empirical Result</td><td>Status</td></tr><tr><td>**Operator Norm $\</td><td>\Delta W\</td><td>_2$**</td><td><strong>0.036442</strong></td><td><strong>0.036442</strong></td><td>Exact rank-1 norm</td></tr><tr><td>**Max Singular Value Shift $\max_i</td><td>\Delta \sigma_i</td><td>$**</td><td>$\le 0.036442$</td><td><strong>0.004332</strong></td><td><strong>VERIFIED</strong></td></tr><tr><td><strong>Safety Margin</strong></td><td>$&gt; 0$</td><td><strong>+0.032110</strong></td><td><strong>VERIFIED</strong></td></tr><tr><td>**Principal Singular Value Shift $</td><td>\Delta \sigma_1</td><td>$**</td><td>$\le 0.036442$</td><td><strong>0.00001335</strong></td><td><strong>0.000288% relative shift</strong></td></tr></table>
+<p>This proves mathematically why the 4,096 representation dimensions of the layer preserve their general capabilities: 99.9997% of the principal spectral energy is unperturbed.</p>
+<p>---</p>
+<h3>2. Davis-Kahan $\sin \Theta$ Subspace Stability Theorem</h3>
+<p>While Weyl&#x27;s theorem bounds the *magnitudes* of the singular values, the <strong>Davis-Kahan $\sin \Theta$ Theorem</strong> bounds the *angular rotation* of the principal subspaces that encode representations.</p>
+<h4>Theorem (Davis &amp; Kahan, 1970; Wedin, 1972)</h4>
+<h4>Empirical Verification on MiMo-9B Layer 14</h4>
+<table><tr><td>Metric</td><td>Theoretical Upper Bound</td><td>Empirical Result</td><td>Status</td></tr><tr><td><strong>Spectral Eigengap $\delta = \sigma_1 - \sigma_2$</strong></td><td>—</td><td><strong>0.982863</strong></td><td>Large prominent gap</td></tr><tr><td>**Bound $\sin \Theta \le \</td><td>\Delta W\</td><td>_2 / \delta$**</td><td><strong>$\le 0.037077$</strong></td><td><strong>0.000000</strong></td><td><strong>Strictly Satisfied</strong></td></tr><tr><td><strong>Subspace Rotation Angle $\theta$</strong></td><td><strong>$\le 2.1249^\circ$</strong></td><td><strong>$&lt; 0.05^\circ$</strong></td><td><strong>Negligible Rotation</strong></td></tr></table>
+<p>Because the principal reasoning subspace rotates by less than a tenth of a single degree, reasoning paths (e.g. GSM8K multi-step derivations) remain intact.</p>
+<p>---</p>
+<h3>3. Layer-by-Layer Spectral Stability Comparison</h3>
+<p>Why is Layer 14 the optimal intervention point in MiMo-9B, while earlier or deeper layers fail?
+Matrix Perturbation Theory provides the exact criterion: <strong>the spectral eigengap $\delta$</strong>.</p>
+<table><tr><td>Layer</td><td>Tensor</td><td>$\sigma_1$</td><td>$\sigma_2$</td><td>Eigengap $\delta$</td><td>Davis-Kahan Bound ($\theta_{max}$)</td><td>Stability Regime</td></tr><tr><td><strong>Layer 2</strong></td><td><code>down_proj.weight</code></td><td>4.5817</td><td>2.6969</td><td><strong>1.8847</strong></td><td>$\le 1.11^\circ$</td><td>High Stability (Early Features)</td></tr><tr><td><strong>Layer 14</strong></td><td><code>down_proj.weight</code></td><td>4.6351</td><td>3.6517</td><td><strong>0.9835</strong></td><td>$\le 2.12^\circ$</td><td><strong>Optimal (Semantic Surgery Zone)</strong></td></tr><tr><td><strong>Layer 27</strong></td><td><code>down_proj.weight</code></td><td>3.2130</td><td>3.1990</td><td><strong>0.0140</strong></td><td>$\le 90.00^\circ$</td><td><strong>Catastrophic (Subspace Dispersion)</strong></td></tr></table>
+<p>In Layer 27 <code>down_proj</code>, the eigengap collapses to $\delta = 0.0140$. A perturbation of $\|\Delta W\|_2 = 0.036$ yields:
+$$\frac{\|\Delta W\|_2}{\delta} = \frac{0.0364}{0.0140} = 2.60 &gt; 1.0$$
+The Davis-Kahan bound blows up, meaning the eigenspaces can completely disperse and rotate arbitrarily, destroying general capabilities. Layer 14 provides the sweet spot of high semantic abstraction and wide eigengap stability.</p>
+<p>---</p>
+<h3>4. Statistical Leverage Scores (RandNLA)</h3>
+<p>In Randomized Numerical Linear Algebra (Drineas &amp; Mahoney 2006; Yu-Xiang Wang et al.), column influence on the principal subspace is quantified by its <strong>statistical leverage score</strong>:</p>
+<p>$$\ell_j = \sum_{i=1}^r V_{ji}^2 \quad \text{for } j \in \{1, \dots, d_{out}\}$$
+where $V \in \mathbb{R}^{d_{out} \times r}$ are the right singular vectors of the rank-$r$ truncated SVD.</p>
+<h4>RandNLA Identity</h4>
+<h4>Efficiency-Filtered Column Selection</h4>
+<p>Columns with massive alignment with the target behavior $u$ but low leverage $\ell_j$ are prioritized.</p>
+<table><tr><td>Selection Strategy</td><td>Active Columns</td><td>Mean Leverage Score $\bar{\ell}$</td><td>Core Subspace Impact</td></tr><tr><td><strong>Raw Magnitude</strong></td><td>520 (4.23%)</td><td>0.001751</td><td>Baseline</td></tr><tr><td><strong>Efficiency Filtered</strong></td><td>520 (4.23%)</td><td><strong>0.000401</strong></td><td><strong>-77.11% reduction</strong></td></tr></table>
+<p>---</p>
+<h3>5. WSPLang 0.4 Language Primitives</h3>
+<h4><code>spectral_audit</code></h4>
+<pre><code>step spectral_audit model.language_model.layers.14.mlp.down_proj.weight q=16 vector=data/u_loop_L14.npz alpha=0.05 assert_gap=0.5 assert_davis_kahan=0.1
+</code></pre>
+<h4><code>assert_weyl</code></h4>
+<pre><code>step assert_weyl model.language_model.layers.14.mlp.down_proj.weight vector=data/u_loop_L14.npz alpha=0.05 top_cols=0.0423 q=10
+</code></pre>
+<h4><code>assert_davis_kahan</code></h4>
+<pre><code>step assert_davis_kahan model.language_model.layers.14.mlp.down_proj.weight vector=data/u_loop_L14.npz alpha=0.05 top_cols=0.0423 max_angle_deg=5.0
+</code></pre>
+<h4><code>delta_unlearn</code> &amp; <code>project_out</code> with <code>selection=efficiency</code></h4>
+<pre><code>step delta_unlearn model.language_model.layers.14.mlp.down_proj.weight key=data/u_loop_L14.npz eta=1.0 target=0.0 top_cols=0.0423 top_rows=64 selection=efficiency
+</code></pre>
+<p>---</p>
+<h3>6. Automated Verification Harness</h3>
+<p>The full suite is executable and reproducible with zero external cloud dependencies:</p>
+<pre><code># Run unit test suite (24 tests)
+python -m unittest discover tests
+
+# Run empirical spectral perturbation verification on real MiMo-9B weights
+python rig/spectral_verification.py
+
+# Execute WSPLang 0.4 program
+python engine/wsplang.py programs/mimo_spectral_leverage_v4.wspl --dry-run
+</code></pre>
+<p>Output manifest: <code>rig_runs/spectral_perturbation_verification.json</code></p><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-3-spec-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-5-spec-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

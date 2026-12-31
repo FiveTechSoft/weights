@@ -84,7 +84,7 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   último test de ronda en `tests/`, ronda de la última nota,
   siguiente ronda y si nota y test coinciden (`consistent`), para no
   adivinar el número siguiente ni dejar una ronda a medias.
-- `validate_plan(text, kind="round"|"lateral")` — comprueba que un PLAN
+- `validate_plan(text, kind="round"|"lateral", profile="", base_note="")` — comprueba que un PLAN
   de ronda declara puerta,
   controles, base que reproduce, veredicto honesto, uso del MCP,
   sin commit ni push, exclusión de `nanowsp_key`, humo previo,
@@ -115,8 +115,9 @@ Trabajo de ronda (solo lectura, sin presupuesto):
   la dosis contada en latidos, el HEAD remoto
   al empezar y al cerrar, la puerta vieja entera
   como no-regresion, la demo de 7080 pruebas,
-  las variantes solo en evaluacion y el
-  candidato entero del humo, y en modo lateral
+  las variantes solo en evaluacion, el
+  candidato entero del humo y el fichero ajeno
+  que no se toca, y en modo lateral
   umbral numerico, brazos y retenido/OOD
   (ronda 185: un plan hueco de solo palabras clave
   ya no valida), y constante, checkpoint y
@@ -181,6 +182,18 @@ los rig runs antiguos en dict sin `results` dan error legible, no KeyError),
 python3 engine/wsplang_mcp_server.py   # stdio JSON-RPC; lo lanza opencode
 python -m pytest tests/test_wsplang_mcp_server.py -q
 ```
+
+- Perfiles de lateral (cierre 1.0, propuesta 2026-12-26):
+  `profile` opt-in combinable por comas (`externo`, `formula`,
+  `entrenamiento`, `comparacion`, `edicion`) anade comprobaciones
+  obligatorias segun el tipo de lateral; perfil desconocido o con
+  `kind="round"` es error limpio. Sin perfil el veredicto lateral
+  es el de siempre (17/17) mas `warnings` universales que no
+  invalidan. `base_note="9.N"` avisa `base_note_stale` sin
+  invalidar si quedo atras de la ultima nota. `wsp_stats`/
+  `wsp_rows`/`wsp_delta` exigen nombre exacto: un glob (`*`,
+  `blk.*`) devuelve error limpio con pista sin lanzar subproceso
+  (`wsp_tensors` lista nombres, `wsp_diff` acepta `*`).
 
 ## Límites conocidos (medidos 2026-12-20)
 

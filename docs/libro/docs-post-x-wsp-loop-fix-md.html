@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/post_x_wsp_loop_fix.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-post-x-semantic-areas-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-post-x-wsp-loop-fix-en-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/post_x_wsp_loop_fix.md</code> · sha256 9c0e2914bb6a5e68e8da1cb19a80a8a1f84470dda632d6f4f1617494009dab41</p><h1>Propuesta de Publicación para X (Twitter / Thread)</h1>
+<p><strong>Tema:</strong> Desmitificando Weight-Space Programming (MIT Exp 8), Corrección Declarativa de Bucles en MiMo-9B con WSP-Lang y Discusión Oficial en Hugging Face.</p>
+<p>---</p>
+<h3>Versión en Hilo (Optimizado para X / Twitter)</h3>
+<p><strong>Tweet 1 (Hook &amp; Hallazgo):</strong>
+¿Por qué editar solo el 0.016% de los pesos de Qwen3.5-0.8B multiplicó su puntuación en matemáticas?</p>
+<p>No le inyectó nuevas fórmulas ni sabiduría. Extirpó un atractor patológico de auto-duda que bloqueaba al modelo.</p>
+<p>Lo hemos reproducido empíricamente paso a paso, y lo hemos llevado a MiMo-9B 👇🧵</p>
+<p>---</p>
+<p><strong>Tweet 2 (La prueba empírica en Qwen-0.8B):</strong>
+En el problema #2 de GSM8K (&quot;A robe takes 2 bolts of blue fiber and half that much white fiber...&quot;):
+- ❌ <strong>Modelo Base:</strong> 512 tokens en bucle de indecisión (&quot;what does half mean? let&#x27;s re-verify... on the other hand...&quot;) hasta cortarse por límite de tokens (0% acierto).
+- ✅ <strong>Modelo Editado (MIT Exp 8):</strong> Cierra el pensamiento en 80 tokens y concluye: &quot;Blue=2, White=1, Total=3&quot; (+20% delta).</p>
+<p>La cirugía de pesos fue una desobstrucción del canal de salida, no magia.</p>
+<p>---</p>
+<p><strong>Tweet 3 (¿Qué pasa en MiMo 2.6 Qwen 9B?):</strong>
+Comprobamos si este fallo existía en MiMo-9B:
+- En matemáticas: NO existe. MiMo razona de forma concisa en 130 tokens y cierra el <code>&lt;think&gt;</code> limpiamente.
+- En agentes (Tool-Calling): <strong>SÍ existe</strong>. Al usar herramientas (<code>&lt;tool_call&gt;</code>), MiMo entra en bucles idénticos el <strong>70% de las veces</strong> (invocando la misma función con los mismos argumentos una y otra vez ante errores).</p>
+<p>---</p>
+<p><strong>Tweet 4 (La solución declarativa con WSP-Lang &amp; Cirugía de Pesos):</strong>
+Aislamos el atractor singular en la Capa 14 (<code>u_loop_L14.npz</code>) y aplicamos una sustracción de rango 1 en los pesos BF16 (<code>model.language_model.layers.14.mlp.down_proj.weight</code>).</p>
+<p>Modificando solo 120.545 pesos (0,24% de la capa, 0,0013% del modelo total) desarmamos el bucle sin reentrenar.</p>
+<p>Lo definimos declarativamente en <strong>WSP-Lang 0.1</strong>:</p>
+<pre><code>experiment fix_mimo_tool_loops:
+    model: MiMo-V2.6-Distill-Qwen-9B
+    objective: suppress_agentic_tool_loops
+    budgets:
+        max_modified_weights = 1271011
+        max_delta_norm = 0.04
+</code></pre>
+<p>---</p>
+<p><strong>Tweet 5 (Publicación en Hugging Face &amp; Open Source):</strong>
+Hemos abierto el hilo oficial en Hugging Face con el informe técnico y las 3 opciones para aplicarlo (PyTorch puro, WSPLang o Control Vector):</p>
+<p>🤗 Discusión en Hugging Face:
+https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B/discussions/16</p>
+<p>🔗 Repositorio GitHub (MIT):
+https://github.com/FiveTechSoft/weights</p>
+<p>🌐 Portal interactivo:
+https://fivetechsoft.github.io/weights/</p>
+<p>CC: @rikiyat @simonw @jarrodwatts @jacsebl @stochi0 @PawelHuryn @javierbits</p><nav class='pager' aria-label='Capitulos'><a href="docs-post-x-semantic-areas-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-post-x-wsp-loop-fix-en-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

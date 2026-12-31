@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/moe_routed_write.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-modality-bridge-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-mundo3d-selfplay-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/moe_routed_write.md</code> · sha256 ad6c3dd93b9c92ea27d060da2d6c103e9dfb9cecfe2f0af6dfee1a948be337c0</p><h1>Routed expert writer (experimental Python API)</h1>
+<p>For a fixed token&#x27;s actual routed experts, the local contribution of down-projection changes is
+<code>delta_y(t) = sum_e c(t,e) D_e a(t,e)</code>, with effective mixture coefficient c and the actual post-SwiGLU key a. Merely fitting each expert independently to the entire desired shift would count the target multiple times.</p>
+<p><code>engine.moe_routed_write.compile_routed_down</code> forms one weighted key block per selected expert, projects each into orthonormal coordinates in its own protected null space, concatenates the blocks, and solves one Frobenius-constrained least-squares problem using the existing budgeted writer. It maps factors back to the original expert coordinates and separately checks the represented joint norm. No normalization of input coefficients; use exact effective gate weights from the runtime. Unselected experts get no delta. A fully protected expert receives zero, and samples not addressable by the selected set contribute residual error.</p>
+<p>Inputs: unique in-range expert IDs and coefficients shaped [samples, top_k], corresponding keys [samples, top_k, intermediate], desired combined shifts [hidden, samples], selected expert IDs, explicit absolute joint cap and optional per-expert orthonormal protected bases. The cap is sqrt(sum_e ||D_e||_F^2), not a percent or per-expert cap. Output dictionary maps IDs to CPU FP32 low-rank factor pairs; a shared R is returned as read-only by convention (clone before separate tensor serialization). Zero-width factors mean no write. This first implementation is limited to small selected sets because the explicit null bases and stacked key matrix allocate memory.</p>
+<p>The supplied synthetic SwiGLU test independently computes a routed forward pass with fixed top-k and compares its output before and after the factors, while verifying unselected matrices and protected columns. Analytic cases check effective weights, binding norm cap and inaccessible samples. This is not a real-model result. No checkpoint is created, no router or memory edited, and no global behavior certified. Qwen4&#x27;s concrete runtime capture, packed-axis compatibility, post-cast verification, source-bound expert-slice patching and downstream routing drift must be validated separately. Keep the router fixed initially; even an unchanged router matrix does not imply unchanged routes in subsequent layers.</p><nav class='pager' aria-label='Capitulos'><a href="docs-modality-bridge-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-mundo3d-selfplay-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

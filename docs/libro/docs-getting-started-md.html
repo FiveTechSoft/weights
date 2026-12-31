@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/getting_started.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="quickstart-linux-md.html">← anterior</a><a href='index.html'>indice</a><a href="wsp-lang-md.html">siguiente →</a></nav><p class='src'>1. Empezar · fuente <code>docs/getting_started.md</code> · sha256 036367e39d53cdeebc450f32089667ea2ab5142c6b69144bf69afdcaa6645b3a</p><h1>Getting Started with FiveTechSoft / weights</h1>
+<p>Welcome to <strong>weights</strong>, an open-source toolkit for <strong>Weight-Space Programming (WSP)</strong>. This guide will walk you through setup, running your first weight introspection in under 60 seconds, and executing declarative WSP-Lang programs.</p>
+<p>---</p>
+<h2>1. Prerequisites &amp; Environment Setup</h2>
+<p>Reading and editing GGUF weights needs <strong>no forward pass and no GPU</strong>: <code>wsp.py</code> dequantizes and requantizes Q6_K blocks with NumPy, without PyTorch. Other parts of the repo do need more: NanoWSP, nanoGPT, the weight diff and <code>model_report</code> use <strong>PyTorch and safetensors</strong>, and any claim about behaviour is measured with forward passes (llama.cpp, often on a GPU).</p>
+<h3>Minimal Installation</h3>
+<pre><code># Clone the repository
+git clone https://github.com/FiveTechSoft/weights.git
+cd weights
+
+# Create and activate a clean virtual environment
+python -m venv .venv
+
+# On Windows:
+.venv\Scripts\activate
+# On Linux / macOS:
+source .venv/bin/activate
+
+# GGUF inspection and editing (wsp.py), NanoWSP, weight diff, model_report
+pip install -r requirements.txt
+</code></pre>
+<p>*(Optional: For MCP server capabilities, install FastMCP)*</p>
+<pre><code>pip install mcp
+</code></pre>
+<p>---</p>
+<h2>2. Setting Up a GGUF Model</h2>
+<p>WSP works with any standard GGUF file. Our primary research benchmark is <strong>MiMo-V2.6-Distill-Qwen-9B</strong> quantized in <code>Q6_K</code>.</p>
+<p>You can use any GGUF model on your drive:
+- Default path used by WSP-Lang examples: <code>C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf</code>
+- Or pass your custom path using the <code>--gguf</code> flag:</p>
+<pre><code>  python engine/wsplang.py programs/example_semantic_areas.wspl --gguf /path/to/your/model.gguf --run
+  </code></pre>
+<p>---</p>
+<h2>3. Quick Tour: 3 Things You Can Do in 5 Minutes</h2>
+<h3>A. Peek into a Single Weight &amp; Decompile its Semantics (60 seconds)</h3>
+<p>You can read any single weight block directly from NVMe disk, dequantize it on the fly, and project its subspace onto differential semantic centroids:</p>
+<pre><code># Peek into Attention Layer 19 (Row 100, Col 200 -&gt; Head 0)
+python wsp.py peek &lt;path-to-gguf&gt; blk.19.attn_output.weight -r 100 -c 200
+</code></pre>
+<p><strong>What you will see:</strong></p>
+<pre><code>=== ANATOMIA DEL TENSOR ===
+Tensor: blk.19.attn_output.weight
+Forma: [4096, 4096], Tipo: Q6_K
+Dimension residual: 4096, Cabezas de atencion: 16 (dim_head=256)
+Elemento consultado [100, 200]:
+  Valor des-cuantizado: +0.021484
+  Rol arquitectonico: Proyeccion residual (fila 100) desde cabeza de atencion 0 (dim interna 200)
+
+AREA SEMANTICA DOMINANTE: Matematicas y logica (math_logic) [score=+0.0275]
+Top 3 areas mas importantes:
+  * Matematicas y logica         (math_logic     ) score=+0.0275
+  * Tiempo y secuencia           (time_sequence  ) score=+0.0149
+  * Social y autoridad           (social_power   ) score=+0.0098
+Semillas afines: learn:+0.034, shame:+0.031, theorem:+0.029
+</code></pre>
+<p>---</p>
+<h3>B. Run Declarative WSP-Lang Programs (2 minutes)</h3>
+<p>Rather than writing low-level scripts, WSP-Lang lets you express experimental hypotheses declaratively in <code>.wspl</code> files:</p>
+<pre><code>python engine/wsplang.py programs/example_semantic_areas.wspl --run
+</code></pre>
+<p><strong>How a WSP-Lang program looks:</strong></p>
+<pre><code>experiment inspect_semantic_areas:
+    model: MiMo-V2.6-Distill-Qwen-9B
+    objective: map_semantic_geometry
+
+    semantic_areas:
+        mode = comprehensive
+        target = math_logic
+
+    steps:
+        # 1. Map all 10 semantic centroids in residual space
+        step semantic_map top=3
+
+        # 2. Inspect Attention Layer 19 (Logic Reasoning Head)
+        step peek blk.19.attn_output.weight row=100 col=200 top=3
+
+        # 3. Inspect FFN Layer 19 (Intermediate Concept Storage)
+        step peek blk.19.ffn_down.weight row=100 col=500 top=3
+
+        # 4. Inspect GatedDeltaNet SSM Recurrent Layer 0
+        step peek blk.0.ssm_out.weight row=100 col=200 top=3
+</code></pre>
+<p>Execution produces structured artifacts and manifests in <code>challenges/wsplang/*.manifest.json</code>.</p>
+<p>---</p>
+<h3>C. Connect via MCP (Model Context Protocol) to AI Agents</h3>
+<p>You can expose the full WSP toolkit to Claude Desktop, Cursor, or any agentic system:</p>
+<pre><code>python engine/wsp_mcp_server.py
+</code></pre>
+<p>The MCP server exposes:
+- <code>get_semantic_areas()</code>: Returns the 10 differential centroids and lexical clusters.
+- <code>peek_weight()</code>: Inspects tensor anatomy, architectural role, and semantic projection.
+- <code>poke_weight()</code>: Performs in-place edits with canonical Q6_K requantization (protected by <code>FORBIDDEN_TENSORS</code>).
+- <code>run_wsplang()</code>: Parses, validates, and runs declarative <code>.wspl</code> programs.
+- <code>execute_wsplang_code()</code>: Executes memory-resident WSP-Lang code directly from agent context with strict validation gate.
+- <code>run_agent_loop_probe()</code>: Evaluates agentic tool-call loops, continuous turn metrics, and Wilson 95% confidence intervals across standard terminal prompts.
+- <code>run_logic_probe()</code>: Evaluates deterministic synthetic Horn-logic forward chaining.
+- <code>run_challenge()</code>, <code>sell_holdout()</code>, <code>record_verdict()</code>: Curricular challenge and sealed holdout management.</p>
+<p>---</p>
+<h2>4. The Mathematical Foundation: Differential Centroids</h2>
+<p>LLM vocabulary embeddings typically cluster inside a narrow high-dimensional cone (baseline cosine similarity ~0.65 to 0.80), masking subtle functional directions.</p>
+<p>WSP solves this by centering all 10 semantic centroids against the vocabulary mean:</p>
+<p>$$\mathbf{C}&#x27;_a = \mathbf{C}_a - \frac{1}{A} \sum_{k=1}^A \mathbf{C}_k$$</p>
+<p>When a column vector $\mathbf{w} \in \mathbb{R}^{4096}$ is projected onto $\mathbf{C}&#x27;_a$:</p>
+<p>$$\text{score}(\mathbf{w}, a) = \frac{\mathbf{w} \cdot \mathbf{C}&#x27;_a}{\|\mathbf{w}\| \|\mathbf{C}&#x27;_a\|} \in [-1.0, +1.0]$$</p>
+<p>Centring is meant to remove the shared baseline and widen the contrast between areas. The size of that gain has <strong>not been measured</strong>, and the area labels are a lexical heuristic, not a measured function of the weight.</p>
+<p>---</p>
+<h2>5. Experimental Protocol &amp; Safety</h2>
+<ul><li><strong>Requantization fidelity</strong>: For edits, WSP utilizes a canonical C-level port of <code>quantize_row_q6_K_ref</code>, achieving <strong>87% byte-identity</strong> and reconstruction error $\approx 6 \times 10^{-6}$.</li><li><strong>Forbidden Tensors</strong>: Protected critical components (token embeddings, final LM normalization, unembedding matrix) cannot be mutated.</li><li><strong>Falsifiability</strong>: Hypothesis-driven edits should be tested against <strong>placebo edits</strong> and <strong>sealed holdout benchmarks</strong> (GSM8K, MATH-500); not every edit in the repo has been (see the README, &quot;Status of the results&quot;). Discarded and withdrawn experiments are documented, not deleted.</li></ul>
+<p>---</p>
+<h2>6. Next Steps</h2>
+<ul><li>Explore the <strong><a href="https://github.com/FiveTechSoft/weights/blob/main/roadmap.md">Roadmap</a></strong> for our current progress and experiment logs.</li><li>Review <strong><a href="https://github.com/FiveTechSoft/weights/blob/main/PROTOCOL.md">PROTOCOL.md</a></strong> for experimental standards and holdout isolation.</li><li>Read <strong><a href="https://github.com/FiveTechSoft/weights/blob/main/CHANGELOG.md">CHANGELOG.md</a></strong> for complete version and patch history.</li></ul><nav class='pager' aria-label='Capitulos'><a href="quickstart-linux-md.html">← anterior</a><a href='index.html'>indice</a><a href="wsp-lang-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

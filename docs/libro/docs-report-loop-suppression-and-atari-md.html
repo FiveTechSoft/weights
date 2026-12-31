@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/report_loop_suppression_and_atari.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-qwen-mimo-weight-reuse-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-rubik-dinamico-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/report_loop_suppression_and_atari.md</code> · sha256 2b4e97f34d4c199bd6a49de27cb59c062fa6e0456a4cb89c167f602cce9e8406</p><h1>Informe Científico: Supresión de Bucles de Razonamiento y Descompilación de Políticas Atari</h1>
+<p><strong>Autores:</strong> FiveTechSoft Research Team  
+<strong>Fecha:</strong> Noviembre 2026  
+<strong>Licencia:</strong> MIT License  
+<strong>Modelos Evaluados:</strong> <code>Qwen3.5-0.8B</code> (BF16 y Q6_K), <code>MiMo-V2.6-Distill-Qwen-9B</code> (Q6_K GGUF)</p>
+<p>---</p>
+<h2>1. Qwen3.5-0.8B y el edit de Astra (Exp 8): qué muestran los datos</h2>
+<p>&gt; <strong>Corrección de auditoría (2026-11-06).</strong> Una versión anterior de esta sección afirmaba que, en GSM8K #2, el modelo editado &quot;termina en menos de 100 tokens (<code>is_cut: false</code>)&quot; y que la edición &quot;extirpó el bucle&quot;. Es <strong>falso</strong>: en <code>exp8_control/results_eval_n5.json</code> las 10 respuestas (base y editado) se cortan en el límite de 512 tokens (<code>is_cut: true</code>, <code>cut_share = 1.0</code>). La conclusión de &quot;90 % de los fallos&quot; tampoco tenía medición detrás. La sección se ha reescrito con los datos guardados.</p>
+<h3>1.1. Lo que se difundió y lo que se puede afirmar</h3>
+<p>La hipótesis de <strong>Jacob Lauritzen (@jacsebl)</strong> es que la edición no enseña matemáticas nuevas, sino que reduce un patrón de duda recursiva que impide cerrar la respuesta. Nuestros datos son <strong>compatibles</strong> con esa hipótesis, pero <strong>no la demuestran</strong>: no medimos un mecanismo.</p>
+<h3>1.2. La edición reproducida</h3>
+<h3>1.3. Smoke test GSM8K (n=5): no muestra la ruptura del bucle</h3>
+<ul><li>Base: 0/5. Editado: 1/5.</li><li><strong>Las 10 respuestas se cortan en el límite de 512 tokens</strong> (<code>is_cut: true</code>, <code>cut_share = 1.0</code> en ambos modelos).</li><li><strong>Problema #2</strong> (*&quot;A robe takes 2 bolts of blue fiber and half that much white fiber...&quot;*, gold = 3):</li></ul>
+<p>Con n=5 y todo cortado, este smoke test no permite decir que la edición rompa el bucle.</p>
+<h3>1.4. La evidencia real: MATH-500 holdout</h3>
+<table><tr><td>Variante</td><td>Aciertos</td></tr><tr><td>Base</td><td>1/20</td></tr><tr><td>Edit (Astra)</td><td><strong>14/20</strong></td></tr><tr><td>Placebo</td><td>0/20</td></tr></table>
+<p>Fisher: p ≈ 3,9e-5 edit vs base; p ≈ 3,3e-6 edit vs placebo. Es un efecto real en este modelo y este arnés, con n=20.</p>
+<h3>1.5. Límites</h3>
+<h2>2. Descompilación e Interpretación de Pesos de Juegos Atari (Simon Willison &amp; MIT Exp 1)</h2>
+<h3>2.1. Anatomía de los Prompts</h3>
+<p>Ambos archivos contienen una red neuronal MLP completa de <strong>17.253 parámetros</strong> entrenada con PPO en un grid de 10x10 con 5 canales:
+* Capa 1 ($W_1$): $500 \times 32$
+* Capa 2 ($W_2$): $32 \times 32$
+* Capa 3 ($W_3$): $32 \times 5$ (Acciones: <code>0: noop</code>, <code>1: up</code>, <code>2: down</code>, <code>3: left</code>, <code>4: right</code>)</p>
+<h3>2.2. Por qué el Prompt Ocupa 104.794 Tokens</h3>
+<h3>2.3. La Verificación Matemática de la Firma de Pesos</h3>
+<table><tr><td>Juego</td><td>Varianza Acciones Verticales (Up / Down)</td><td>Varianza Acciones Horizontales (Left / Right)</td><td>Peso Máximo Absoluto</td><td>Firma Mecanística</td></tr><tr><td><strong>Pong</strong></td><td><strong>$\text{std} = 0.896$ / $0.956$</strong> (Poder: 1.852)</td><td>$\text{std} = 0.602$ / $0.601$ (Poder: 1.203)</td><td>Up: 1.95, Down: 1.90</td><td><strong>Eje Vertical Domina (1.54x)</strong>: la pala solo se mueve arriba/abajo.</td></tr><tr><td><strong>Breakout</strong></td><td>$\text{std} = 1.128$ / $1.138$ (Poder: 2.266)</td><td><strong>$\text{std} = 1.930$ / $1.546$</strong> (Poder: 3.476)</td><td>Left: 5.34, Right: 3.06</td><td><strong>Eje Horizontal Domina (1.53x)</strong>: la pala en el fondo solo se mueve izquierda/derecha.</td></tr></table>
+<h3>2.4. Una consulta a MiMo-9B (anécdota, n=1)</h3>
+<pre><code>Observations: Vertical action weights (up: max |w| = 1.95, down: max |w| = 1.898; std 0.896/0.956)
+are both significantly larger than horizontal (left: 1.283, right: 1.282; std 0.602/0.601),
+and the summed vertical activity (1.8522) exceeds horizontal activity (1.203).
+
+Reasoning: The dominant axis of motion is vertical (up/down), which matches a paddle that moves
+only along the vertical axis to intercept a ball — the defining control of Pong.
+Breakout and Space Invaders both require horizontal movement.
+
+Game: Pong
+Confidence: 90%
+</code></pre>
+<p>---</p>
+<h2>3. Resumen de Conclusiones para la Comunidad</h2>
+<p>1. <strong>Qwen3.5-0.8B:</strong> la edición de Astra, reproducida bit a bit, mejora MATH-500 holdout de 1/20 a 14/20 (placebo 0/20). El smoke test GSM8K n=5 no muestra una ruptura del bucle (todas las respuestas cortadas). La misma idea en un nanoGPT entrenado no supera el criterio preregistrado.
+2. <strong>MiMo-9B:</strong> el loop fix se descartó (17/40 vs 20/40 con placebo, p = 0,654). MiMo-9B sí tiene bucles (35/60 en la base, results.md).
+3. <strong>Atari:</strong> las estadísticas de $W_3$ separan los ejes (1,54× Pong, 1,53× Breakout). La identificación del juego por MiMo es una anécdota de una consulta con estadísticas ya calculadas.</p><nav class='pager' aria-label='Capitulos'><a href="docs-qwen-mimo-weight-reuse-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-rubik-dinamico-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

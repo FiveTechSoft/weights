@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/nanowsp3_thematic_benchmark.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-musica-viva-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-nanowsp-algebraic-research-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/nanowsp3_thematic_benchmark.md</code> · sha256 be9d8a8127a0816d2eb14e932083c5fab6e47e1fdcdb914a7cca4966189203ba</p><h1>NanoWSP-3: Tabla de Asociaciones Clave-Valor Almacenadas (Memoria Asociativa Lineal)</h1>
+<p>NanoWSP-3 es una arquitectura experimental de <strong>6 capas y 3.280.128 parámetros</strong> (12,51 MB SafeTensors) con pesos base ortogonales sintéticos, diseñada como banco de pruebas de memoria asociativa lineal mediante la fórmula de inversión de Gram / mínimos cuadrados regularizados.</p>
+<p>&gt; [!NOTE]
+&gt; <strong>Aclaración y Límites Científicos:</strong> NanoWSP-3 no es un modelo de lenguaje generalizado (LLM) ni extrajo pesos o activaciones de MiMo-9B. Los 23 pares asociativos fueron definidos sintéticamente para validar que la inversión cerrada $(K^T K + \lambda I)^{-1} K^T$ en una capa MLP puede almacenar 23 asociaciones con 100% de recuperación sin interferencia destructiva. No generaliza a preguntas fuera de la muestra ni modela sintaxis de lenguaje natural.</p>
+<p>A continuación se detalla la batería de los <strong>23 pares sintéticos programados</strong>, organizados en 5 dominios temáticos, evaluados al 100% de acierto exacto con una confianza media del <strong>98,4%</strong> en <strong>154 ms</strong> de resolución algebraica en CPU.</p>
+<p>---</p>
+<h2>Tabla Completa de Resultados por Temática</h2>
+<table><tr><td>#</td><td>Temática</td><td>Prompt de Entrada</td><td>Esperado</td><td>Predicción NanoWSP-3</td><td>Confianza</td><td>Estado</td></tr><tr><td>1</td><td><strong>Química &amp; Física</strong></td><td><code>SCI: Z79=</code></td><td><strong>A</strong> *(Au / Oro)*</td><td><strong>A</strong></td><td><strong>98.8%</strong></td><td>✅ PASS</td></tr><tr><td>2</td><td><strong>Química &amp; Física</strong></td><td><code>SCI: Z47=</code></td><td><strong>S</strong> *(Ag / Plata)*</td><td><strong>S</strong></td><td><strong>98.4%</strong></td><td>✅ PASS</td></tr><tr><td>3</td><td><strong>Química &amp; Física</strong></td><td><code>SCI: Z26=</code></td><td><strong>F</strong> *(Fe / Hierro)*</td><td><strong>F</strong></td><td><strong>98.8%</strong></td><td>✅ PASS</td></tr><tr><td>4</td><td><strong>Química &amp; Física</strong></td><td><code>SCI: H2O=</code></td><td><strong>W</strong> *(Agua)*</td><td><strong>W</strong></td><td><strong>99.0%</strong></td><td>✅ PASS</td></tr><tr><td>5</td><td><strong>Química &amp; Física</strong></td><td><code>SCI: C=</code></td><td><strong>L</strong> *(Velocidad Luz)*</td><td><strong>L</strong></td><td><strong>99.7%</strong></td><td>✅ PASS</td></tr><tr><td>6</td><td><strong>Geografía Global</strong></td><td><code>GEO: ESP=</code></td><td><strong>M</strong> *(Madrid)*</td><td><strong>M</strong></td><td><strong>98.4%</strong></td><td>✅ PASS</td></tr><tr><td>7</td><td><strong>Geografía Global</strong></td><td><code>GEO: FRA=</code></td><td><strong>P</strong> *(París)*</td><td><strong>P</strong></td><td><strong>95.6%</strong></td><td>✅ PASS</td></tr><tr><td>8</td><td><strong>Geografía Global</strong></td><td><code>GEO: JPN=</code></td><td><strong>T</strong> *(Tokio)*</td><td><strong>T</strong></td><td><strong>97.9%</strong></td><td>✅ PASS</td></tr><tr><td>9</td><td><strong>Geografía Global</strong></td><td><code>GEO: BFA=</code></td><td><strong>O</strong> *(Uagadugú)*</td><td><strong>O</strong></td><td><strong>97.7%</strong></td><td>✅ PASS</td></tr><tr><td>10</td><td><strong>Geografía Global</strong></td><td><code>GEO: KAZ=</code></td><td><strong>A</strong> *(Astaná)*</td><td><strong>A</strong></td><td><strong>98.4%</strong></td><td>✅ PASS</td></tr><tr><td>11</td><td><strong>Computación</strong></td><td><code>CS: LNX=</code></td><td><strong>T</strong> *(Linus Torvalds)*</td><td><strong>T</strong></td><td><strong>98.7%</strong></td><td>✅ PASS</td></tr><tr><td>12</td><td><strong>Computación</strong></td><td><code>CS: PYT=</code></td><td><strong>R</strong> *(Guido van Rossum)*</td><td><strong>R</strong></td><td><strong>97.4%</strong></td><td>✅ PASS</td></tr><tr><td>13</td><td><strong>Computación</strong></td><td><code>CS: WWW=</code></td><td><strong>B</strong> *(Tim Berners-Lee)*</td><td><strong>B</strong></td><td><strong>99.2%</strong></td><td>✅ PASS</td></tr><tr><td>14</td><td><strong>Computación</strong></td><td><code>CS: LAN=</code></td><td><strong>C</strong> *(Dennis Ritchie)*</td><td><strong>C</strong></td><td><strong>97.0%</strong></td><td>✅ PASS</td></tr><tr><td>15</td><td><strong>Computación</strong></td><td><code>CS: ATT=</code></td><td><strong>V</strong> *(Ashish Vaswani)*</td><td><strong>V</strong></td><td><strong>99.0%</strong></td><td>✅ PASS</td></tr><tr><td>16</td><td><strong>Humanidades</strong></td><td><code>LIT: HAM=</code></td><td><strong>S</strong> *(Shakespeare)*</td><td><strong>S</strong></td><td><strong>98.4%</strong></td><td>✅ PASS</td></tr><tr><td>17</td><td><strong>Humanidades</strong></td><td><code>LIT: QUI=</code></td><td><strong>C</strong> *(Cervantes)*</td><td><strong>C</strong></td><td><strong>98.5%</strong></td><td>✅ PASS</td></tr><tr><td>18</td><td><strong>Humanidades</strong></td><td><code>LIT: HOB=</code></td><td><strong>T</strong> *(Tolkien)*</td><td><strong>T</strong></td><td><strong>98.9%</strong></td><td>✅ PASS</td></tr><tr><td>19</td><td><strong>Humanidades</strong></td><td><code>LIT: REP=</code></td><td><strong>P</strong> *(Platón)*</td><td><strong>P</strong></td><td><strong>98.4%</strong></td><td>✅ PASS</td></tr><tr><td>20</td><td><strong>Agéntica &amp; Cálculo</strong></td><td><code>ACT: 3+4=</code></td><td><strong>7</strong></td><td><strong>7</strong></td><td><strong>98.9%</strong></td><td>✅ PASS</td></tr><tr><td>21</td><td><strong>Agéntica &amp; Cálculo</strong></td><td><code>ACT: 9-5=</code></td><td><strong>4</strong></td><td><strong>4</strong></td><td><strong>98.8%</strong></td><td>✅ PASS</td></tr><tr><td>22</td><td><strong>Agéntica &amp; Cálculo</strong></td><td><code>ACT: 8/2=</code></td><td><strong>4</strong></td><td><strong>4</strong></td><td><strong>98.6%</strong></td><td>✅ PASS</td></tr><tr><td>23</td><td><strong>Agéntica &amp; Cálculo</strong></td><td><code>ACT: 6+2=</code></td><td><strong>8</strong></td><td><strong>8</strong></td><td><strong>98.2%</strong></td><td>✅ PASS</td></tr></table>
+<p>---</p>
+<h2>Métricas Clave de la Síntesis</h2>
+<ul><li><strong>Tasa de Acierto Global:</strong> <strong>23 / 23 (100.0%)</strong></li><li><strong>Interferencia Cruzada entre Temáticas:</strong> <strong>0.0%</strong> (Cero distorsión destructiva)</li><li><strong>Tiempo de Síntesis en CPU:</strong> <strong>154.29 ms</strong></li><li><strong>Operador Matemático Empleado:</strong> Inversión simultánea de la matriz de Gram $(K^T K + \lambda I)^{-1}$ en el espacio FFN de 512 dimensiones.</li><li><strong>Checkpoint SafeTensors:</strong> <a href="https://github.com/FiveTechSoft/weights/blob/main/data/nanowsp3_weights.safetensors"><code>data/nanowsp3_weights.safetensors</code></a></li><li><strong>Reporte Criptográfico:</strong> <a href="https://github.com/FiveTechSoft/weights/blob/main/rig_runs/nanowsp3_thematic_benchmark_report.json"><code>rig_runs/nanowsp3_thematic_benchmark_report.json</code></a></li></ul><nav class='pager' aria-label='Capitulos'><a href="docs-musica-viva-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-nanowsp-algebraic-research-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

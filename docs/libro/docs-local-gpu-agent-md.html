@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/local_gpu_agent.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-knowledge-materialization-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-measured-vessel-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/local_gpu_agent.md</code> · sha256 babbc85f40f898e3d9069a6e98feca32334f56ecd8fe7c6ba9967c80d59201c9</p><h1>Restricted local GPU agent (Windows)</h1>
+<p>This is an experimental, deliberately limited alternative to attaching a persistent self-hosted GitHub Actions runner to a public repository. All research remains in FiveTechSoft/weights. No remote desktop, inbound port, new repository, remote shell, arbitrary scripts, repository checkout, package installation, model writes or self-updates.</p>
+<p>The reviewed local script is <code>scripts/local_gpu_agent.py</code>. Run it as a normal restricted Windows user, using the existing trusted PyTorch CUDA environment. Do not start it as administrator or use a mutable checkout from unreviewed PRs. Review the installed version and do not automatically update it. Its sole authorized operation is a small CUDA matrix multiplication and device-memory query on each visible GPU. It fetches a fixed HTTPS JSON manifest from <code>main/local_agent/request.json</code>; only a bounded job ID, fixed operation, version and expiry are accepted. Unknown arguments, expired requests and other task names are rejected. No request can specify a command, file path, executable, shell, destination or code revision.</p>
+<p>After review of the merged change, in the existing local checkout and trusted virtual environment:</p>
+<pre><code>python -I scripts/local_gpu_agent.py
+</code></pre>
+<p>This checks one current request and exits. To allow new fixed GPU diagnostics within a bounded foreground session:</p>
+<pre><code>python -I scripts/local_gpu_agent.py --watch
+</code></pre>
+<p>Polling is limited to 8 hours, 8 jobs and one job every 30 minutes per session. Ctrl+C stops it. Each job is claimed once in a local state directory (default %USERPROFILE%/.wsplang-local-agent) before executing. A failed or interrupted claim is not automatically repeated. Use a new job ID for retries. Concurrent sessions in the same directory are blocked. A stale session.lock may be removed manually only after ensuring the prior process has stopped.</p>
+<p>By default, the result stays on the PC. If you explicitly want sanitized <strong>public</strong> result comments in issue #134 and have an authenticated trusted GitHub CLI installed locally, start with:</p>
+<pre><code>python -I scripts/local_gpu_agent.py --watch --publish
+</code></pre>
+<p>This opt-in publishes only the fixed diagnostic report: job ID, CUDA/PyTorch versions, device names, memory totals/free memory and small compute pass/fail. No hostnames, UUIDs, paths, raw error logs or credentials. Public reports are visible to everyone. The script does not read or request a GitHub token; gh uses its existing local authentication. Probe subprocess receives only a small allowlist of environment variables, and stderr is discarded. This is not a security sandbox: trust the local Python installation, dependencies, OS, PATH and gh binary; use a separate restricted account where practical. The GitHub manifest is public and protected only by repository write permissions, so anyone able to alter main could request the fixed probe while the local agent is running. They cannot choose new operations through the manifest.</p>
+<p>The first request is gpu-probe-20261205-001 (expires 2026-12-10 00:00 UTC). Subsequent probes use fresh IDs, not arbitrary scripts. Supporting actual WSPLang experiments requires separately reviewed, locally approved fixed operations, pinned dependencies and bounded outputs. This version does not claim that such experiments can yet be launched remotely. CI checks the request and reporting contract using mocked subprocesses; actual CUDA execution requires the local computer.</p>
+<h2>Optional v2 alignment probe</h2>
+<p>After review and integration, stop the old session with Ctrl+C and explicitly install the reviewed version. From the trusted C:\weights checkout, using the existing CUDA venv:</p>
+<pre><code>.venv-d2\Scripts\python.exe -I scripts/local_gpu_agent.py --watch --publish --enable-alignment
+</code></pre>
+<p>This authorizes only the fixed read-only local alignment experiment described in lab/probes/LOCAL_ALIGNMENT_PLAN.md, in addition to the GPU probe. It requires the existing local Qwen3.5 and TinyLlama checkpoints at the fixed paths, two CUDA devices and compatible Transformers. No model downloads, no arbitrary commands, no weights changed; 20-minute child timeout. The script&#x27;s approved Git blob is checked locally (LF/CRLF normalized), and the agent will not execute a different script. Review the actual installed files and trusted dependencies; this check is not a sandbox against local tampering. Aggregate scores and fingerprints are public only with --publish. The currently running old agent does not acquire new permissions automatically. No alignment request is queued until the reviewed implementation passes CI and the local upgrade is authorized.</p>
+<h2>Optional independent alignment v2</h2>
+<p>The first alignment experiment finished on the local CUDA agent but failed two preregistered gates. See lab/probes/results_local_alignment_v1.json. The second fixed operation is implemented in scripts/local_alignment_probe_v2.py and must be separately reviewed and approved. Only after merge and local review, stop the previous agent, update the reviewed checkout and run:</p>
+<pre><code>.venv-d2\Scripts\python.exe -I scripts/local_gpu_agent.py --watch --publish --enable-alignment-v2
+</code></pre>
+<p>This authorizes GPU diagnostics and alignment v2 only (not v1 unless its own flag is also set). It runs only the pinned local script, on exactly the two v1-fingerprinted checkpoints, with the original 20-minute child timeout and no network model downloads or weights written. The report adds bounded count histograms, aggregate paired outcomes, gate booleans and fingerprints; it is public only with --publish. No dynamic tasks or self-updates. No request has been queued yet. If the run exceeds the timeout, report the failure, do not silently extend the budget or change the experiment.</p><nav class='pager' aria-label='Capitulos'><a href="docs-knowledge-materialization-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-measured-vessel-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

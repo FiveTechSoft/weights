@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/pardes_evidence_results.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-pardes-evidence-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-phi-findings-2026-11-16-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/pardes_evidence_results.md</code> · sha256 1cf47bff262915e2317b3dacd6b64b41d7b5e8dbb76f8b6381b63874f0ad52e5</p><h1>PaRDeS evidence — independent archive inspection, 2026-12-02</h1>
+<p>An independent assistant-side Python/NumPy/safetensors inspection of the original downloaded archives completed successfully. This was a separate implementation of the key audit checks, not an execution of scripts/audit_pardes_evidence.py or the pending PR CI. No model was loaded or rerun.</p>
+<table><tr><td>Artifact</td><td>Bytes</td><td>SHA256</td></tr><tr><td>T1 15573988621</td><td>93314211</td><td>6f3a32517d300b80595366a4b64f6d4c903063537b34fb640d63f2911b0b69fa</td></tr><tr><td>C7 15570253543</td><td>166186700</td><td>1ff863a1ae32ab97c4346df61e0eb405ece02ad080aee755236b31a6e6811a41</td></tr><tr><td>Compact30 15581329404</td><td>618251</td><td>5a6432549377daaa8075f84fef87b4d59955182ca5f3fb1d9fa64e6bace25ab8</td></tr><tr><td>Single runtime 15593849740</td><td>107220</td><td>e6b9aed416aed885835cca0c973b98f6ebe3aa9a34bff2e5f6eba2374475ec97</td></tr></table>
+<p>All four ZIP digests match GitHub&#x27;s published artifact digests.</p>
+<p>T1: recomputed 18 dev candidate KL/norm/utility decisions from actual NPZ arrays and checked archived row utility/hit arithmetic. Selected original=0, balanced=0, random=0. Holdout utility -1.61357819410819 for each. Reconstructed six gates: nonzero=false, dev=false, holdout=false, kl=true, preserve=true, random_control=true. Original negative remains. The holdout measurements are saved records, not newly inferred.</p>
+<p>Compact30: verified actual compact and three dense stage checkpoint hashes; equal 289 bare query sequences; exact final relation and previous dense value rows; exact A-only tensor subset. Checked historical base/inactive/prior-row hash invariants and all 5202 stored hash records. Recomputed 265.3931288308x and 603.1217465416639x parameter ratios; actual A-only122312 bytes. Checked equality of archived 54 gate maps, 1445 unique row/arm comparison records, original tolerance and greedy-equality flags, max abs4.57763671875e-5. Standalone file digest matches A-only and saved 289/289 base/A/activity, 129/129 inactive, max abs0. No new logits computed; stored replay hashes and comparison flags are not independently regenerated. Bounded exact-address extension only, not native weight surgery or a semantic/general intelligence claim.</p>
+<p>PR53 evaluate_memory and PR54 formal archived audit have no workflow runs returned at time of review; neither promoted on this evidence alone. This inspection independently corroborates the principal results but does not replace CI on their exact heads.</p><nav class='pager' aria-label='Capitulos'><a href="docs-pardes-evidence-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-phi-findings-2026-11-16-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

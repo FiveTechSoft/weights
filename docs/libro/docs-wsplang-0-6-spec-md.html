@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/wsplang_0.6_spec.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-5-spec-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-8-bench-addendum-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/wsplang_0.6_spec.md</code> · sha256 efaed86705e5112be9078fb24fb240fff5916681279626e3f198cbd380a68e70</p><h1>WSP-Lang 0.6 Specification: Cross-Model Latent Transfer &amp; Procrustes Representation Surgery</h1>
+<p><strong>Specification Version:</strong> <code>0.6.0</code>  
+<strong>License:</strong> Open Source MIT  
+<strong>Authors:</strong> FiveTechSoft Research</p>
+<p>---</p>
+<h2>1. Abstract &amp; Motivation</h2>
+<p>Previous iterations of Weight-Space Programming (v0.1 – v0.5) performed surgery and synthesis within a single model architecture (e.g. MiMo-9B, Qwen, or NanoWSP). However, production deployments often feature asymmetric architectures: large frontier models (e.g. 9B, 70B) possess rich semantic representations and specialized reasoning circuits, while compact models (e.g. TinyLlama 1.1B, Edge LLMs) lack specific circuits or suffer from tool-calling loop attractors.</p>
+<p><strong>WSP-Lang 0.6.0</strong> introduces first-class <strong>Cross-Model Weight-Space Knowledge Transfer</strong> without backpropagation, fine-tuning, or GPU training loops. Grounded in the <strong>Orthogonal Procrustes Theorem</strong> (Schönemann 1966; Mikolov et al. 2013) and differential vocabulary centering, WSP-Lang 0.6 solves for the optimal semi-orthogonal projection matrix $T \in \mathbb{R}^{d_{\text{target}} \times d_{\text{source}}}$ that maps representation spaces across models of completely different dimensions in closed form.</p>
+<p>---</p>
+<h2>2. Mathematical Foundation: Orthogonal Procrustes Latent Alignment</h2>
+<p>Given two language models with different hidden dimensions:
+* <strong>Source Model ($S$):</strong> Hidden dimension $d_1$ (e.g. MiMo-9B, $d_1 = 4096$)
+* <strong>Target Model ($T$):</strong> Hidden dimension $d_2$ (e.g. TinyLlama-1.1B, $d_2 = 2048$)</p>
+<h3>Theorem (Semi-Orthogonal Latent Mapping)</h3>
+<p>1. <strong>Differential Centering &amp; Normalization:</strong>
+   $$\bar{E}_S = E_S - \frac{1}{K}\mathbf{1}\mathbf{1}^T E_S, \quad \tilde{E}_S^{(i)} = \frac{\bar{E}_S^{(i)}}{\|\bar{E}_S^{(i)}\|_2}$$
+   $$\bar{E}_T = E_T - \frac{1}{K}\mathbf{1}\mathbf{1}^T E_T, \quad \tilde{E}_T^{(i)} = \frac{\bar{E}_T^{(i)}}{\|\bar{E}_T^{(i)}\|_2}$$</p>
+<p>2. <strong>Cross-Covariance Matrix:</strong>
+   $$M = \tilde{E}_T^T \tilde{E}_S \in \mathbb{R}^{d_2 \times d_1}$$</p>
+<p>3. <strong>Closed-Form SVD Factorization:</strong>
+   Compute the thin singular value decomposition of $M$:
+   $$M = U \Sigma V^T \quad \text{where } U \in \mathbb{R}^{d_2 \times d_2}, \; \Sigma \in \mathbb{R}^{d_2 \times d_2}, \; V \in \mathbb{R}^{d_1 \times d_2}$$</p>
+<p>4. <strong>Optimal Procrustes Rosetta Matrix ($T$):</strong>
+   $$T = U V^T \in \mathbb{R}^{d_2 \times d_1}$$</p>
+<h3>Preservation Proof (Isometric Subspace Property)</h3>
+<p>---</p>
+<h2>3. Empirical Verification: MiMo-9B ($4096$) $\to$ TinyLlama-1.1B ($2048$)</h2>
+<p>Empirical results measured by <a href="https://github.com/FiveTechSoft/weights/blob/main/rig/cross_model_transfer.py"><code>rig/cross_model_transfer.py</code></a> on actual unquantized Hugging Face checkpoints:</p>
+<table><tr><td>Metric</td><td>Measured Value</td><td>Theoretical Implication</td></tr><tr><td><strong>Shared Semantic Anchors ($K$)</strong></td><td><strong>2,000 clean words</strong></td><td>Statistically over-determined ($K \gg d_2$)</td></tr><tr><td><strong>Source Model</strong></td><td>MiMo-V2.6-Distill-Qwen-9B ($d_1 = 4096$)</td><td>Deep representation space</td></tr><tr><td><strong>Target Model</strong></td><td>TinyLlama-1.1B-Chat-v1.0 ($d_2 = 2048$)</td><td>Compact edge student space</td></tr><tr><td><strong>Rosetta Matrix Dimensions ($T$)</strong></td><td><strong>$2048 \times 4096$</strong></td><td>Exact cross-model translation</td></tr><tr><td>**Semi-Orthogonality Error $\</td><td>T T^T - I\</td><td>_F$**</td><td><strong>$1.8436 \times 10^{-4}$</strong></td><td>Isometric target manifold preservation</td></tr><tr><td><strong>Mean Anchor Cosine Alignment</strong></td><td><strong>$0.8246$</strong></td><td>High geometric transfer fidelity</td></tr><tr><td><strong>Max Anchor Cosine Alignment</strong></td><td><strong>$0.8532$</strong></td><td>Near-perfect semantic alignment</td></tr><tr><td><strong>Procrustes SVD Compute Time</strong></td><td><strong>2,566.97 ms (2.56 s)</strong></td><td>CPU-only, zero GPU VRAM</td></tr></table>
+<h3>Downstream Surgical Verification on TinyLlama Layer 10</h3>
+<p>---</p>
+<h2>4. Formal Grammar Additions (v0.6)</h2>
+<pre><code>Operation ::= ...
+            | &quot;rosetta_align&quot; | &quot;cross_project&quot; | &quot;cross_imprint&quot;
+</code></pre>
+<h3>Instruction Set Reference</h3>
+<h4>1. <code>step rosetta_align</code></h4>
+<pre><code>step rosetta_align source=data/E_mimo.npz target=data/E_tinyllama.npz out=data/rosetta_mimo_to_tinyllama.npz
+</code></pre>
+<h4>2. <code>step cross_project</code></h4>
+<pre><code>step cross_project vector=data/u_loop_L14.npz rosetta=data/rosetta_mimo_to_tinyllama.npz out=data/u_loop_tinyllama_L10.npz
+</code></pre><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-5-spec-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-8-bench-addendum-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

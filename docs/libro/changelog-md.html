@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>CHANGELOG.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="roadmap-md.html">← anterior</a><a href='index.html'>indice</a><a href="predictions-md.html">siguiente →</a></nav><p class='src'>7. Hoja de ruta e historia · fuente <code>CHANGELOG.md</code> · sha256 ebacbe6bfe8a361fa9677f1c6dac8fdd20b0c73020a827db27e29eb0e8c11a8e</p><h1>CHANGELOG — Registro de cambios en el modelo</h1>
+<p>&gt; Formato para documentar <strong>cada cambio</strong> que se hace en los pesos de MiMo-V2.6-Distill-Qwen-9B.
+&gt; Cada entrada responde a las tres preguntas obligatorias:
+&gt; <strong>QUÉ</strong> se cambia · <strong>PARA QUÉ</strong> (hipótesis) · <strong>QUÉ SE OBTIENE</strong> (resultado medido).
+&gt;
+&gt; Una entrada sin las tres no se considera documentación válida.</p>
+<h2>Convención de archivos</h2>
+<table><tr><td>Archivo</td><td>Contenido</td></tr><tr><td><code>CHANGELOG.md</code></td><td>Registro maestro de todos los cambios (maestro + fichas en línea, detalladas, para publicar)</td></tr><tr><td><code>ediciones/&lt;ID&gt;.json</code></td><td>Programa de edición (datos, no prosa)</td></tr><tr><td><code>ediciones/&lt;ID&gt;.manifest.json</code></td><td>Fingerprint / hash del modelo editado</td></tr><tr><td><code>rig_runs/&lt;ID&gt;.json</code></td><td>Resultados de evaluación</td></tr></table>
+<h2>Formato de una entrada de CHANGELOG</h2>
+<pre><code>### &lt;ID&gt; — &lt;Título&gt;
+
+**QUÉ** — Descripción técnica del cambio (tensores, op, magnitud, capas).
+**PARA QUÉ** — Hipótesis / objetivo.
+**QUÉ SE OBTIENE** — Resultado medido (métricas, veredicto keep/discard).
+**Estado** — `draft` / `review` / `published`
+</code></pre>
+<h2>Cambios de infraestructura (herramientas, no ediciones del modelo)</h2>
+<p>Los cambios al propio toolkit WSP (<code>wsp.py</code>, <code>engine/</code>) se registran aquí con el
+mismo formato, pero con los campos adaptados:</p>
+<pre><code>### &lt;ID&gt; — &lt;Título&gt;
+
+**QUÉ** — Qué se añadió/cambió en el código (funciones, archivos).
+**PARA QUÉ** — Qué problema resuelve / qué capacidad habilita.
+**QUÉ SE OBTIENE** — Comportamiento verificado (tests, byte-level, límites).
+**Estado** — `draft` / `review` / `published`
+</code></pre>
+<p>&gt; Nota: este registro cubre el <strong>toolkit</strong> (el código). Las fichas de las ediciones
+&gt; del modelo viven como entradas detalladas en este mismo archivo.</p>
+<p>---</p>
+<h3>P0 — <code>peek()</code> / <code>poke()</code> sobre pesos individuales</h3>
+<p><strong>QUÉ</strong> — Se añadió a <code>wsp.py</code> la capacidad de inspeccionar y modificar un único peso
+de <code>output.weight</code> (y cualquier tensor de la GGUF):
+- <code>peek(gguf_path, tensor_name, row=None, col=None, k=10)</code> — sin <code>row</code>/<code>col</code> devuelve la
+  anatomía del tensor (stats de <code>row_norm</code>/<code>col_norm</code>, top-k rows/cols, <code>nonzero</code>); con
+  <code>row</code>/<code>col</code> devuelve el valor, signo, <code>row_norm</code>, <code>col_norm</code>, <code>row_rank</code>, <code>col_rank</code>,
+  <code>frac_row</code>, <code>frac_col</code> y las fracciones.
+- <code>poke(gguf_path, tensor_name, row, col, value, out=None)</code> — dequantiza el tensor, escribe
+  el elemento, <strong>requantiza SOLO el bloque</strong> que contiene (row, col) y escribe de vuelta.
+- Soporte interno: <code>_row_norm</code>, <code>_col_norm</code>, <code>_rank_by_norm</code>, <code>_set_element</code>,
+  <code>_requant_blocks_bytes</code>, <code>_poke_requant</code>.</p>
+<p><strong>PARA QUÉ</strong> — Implementar WSP-Lang: un programa declarativo necesita poder <strong>observar</strong>
+qué controla un peso (<code>peek</code>) y <strong>perturbarlo</strong> (<code>poke</code>). Sin esto, WSP-Lang solo puede
+observar activations, no pesos.</p>
+<p><strong>QUÉ SE OBTIENE</strong> — Verificado end-to-end sobre <code>servidos/smoke_f32.gguf</code>
+(tensor <code>output.weight</code>, 248320×4096, Q6_K, 3 973 120 bloques de 210 bytes):
+- <code>peek</code> sin row/col: <code>row_norms</code> min 0.3787 / mediana 0.9781 / max 1.5413; <code>col_norms</code>
+  min 5.9812 / mediana 7.4128 / max 33.5925; <code>nonzero</code> 990 146 820.
+- <code>peek(p,&#x27;output.weight&#x27;,row=5,col=12)</code>: <code>value 0.001147747</code>, <code>sign 1</code>, <code>row_norm 1.0833</code>,
+  <code>col_norm 7.5824</code>, <code>row_rank 46133</code>, <code>col_rank 366</code>.
+- <code>poke</code> con <code>row=5, col=12, value=0.5</code>: el peso sale <code>0.49998474</code> (antes <code>0.001147747</code>);
+  shapes idénticos <code>(248320, 4096)</code>; <strong>verificación byte-level</strong>: solo <strong>82 bytes</strong> del archivo
+  cambian, todos contenidos en el único bloque afectado (bloque 80, offset 16800); el resto
+  del archivo es idéntico. Sin colateral en bloques vecinos.
+- <code>poke</code> escribe el archivo completo (7 793 710 624 bytes) parcheando solo los bytes del
+  tensor; el resto del archivo se copia tal cual.
+- <strong>Límite conocido</strong>: abrir la GGUF con <code>GGUFReader</code> tarda ~15.5 s (no el sort), así que
+  cualquier test/eval de <code>poke</code> debe presupuestar ese tiempo.</p>
+<p><strong>Estado</strong> — <code>review</code></p>
+<h3>P1 — <code>plan_run()</code> mapea pasos <code>step &lt;op&gt;</code> a comandos del runtime</h3>
+<p><strong>QUÉ</strong> — Se corrigió <code>engine/wsplang.py</code>:
+- <code>validate()</code> ahora reconoce las líneas <code>step &lt;op&gt; ...</code> dentro de la sección <code>steps:</code>
+  (antes las ignoraba como asignaciones <code>key = value</code>).
+- <code>plan_run()</code> ahora extrae los pasos como <code>{&quot;op&quot;: &lt;op&gt;, &quot;args&quot;: &lt;rest&gt;}</code> y los mapea a
+  comandos vía <code>pasos_mapeo</code>; además mapea las secciones de op (<code>intervene</code>, <code>evaluate</code>, ...)
+  vía <code>ops</code>.
+- <code>mapeo</code> se cambió de lista a diccionario <code>{seccion: comando}</code>.</p>
+<p><strong>PARA QUÉ</strong> — WSP-Lang necesita traducir un programa declarativo a comandos ejecutables
+del runtime (<code>wsp peek</code>, <code>wsp poke</code>, <code>wsp edit</code>, ...). Sin esto, los pasos se perderían.</p>
+<p><strong>QUÉ SE OBTIENE</strong> — Verificado end-to-end sobre un programa WSP-Lang:</p>
+<pre><code>experiment E3_peek_poke
+model:
+    model = MiMo-V2.6-Distill-Qwen-9B
+    objective = reduce_repeated_tool_calls
+constraints:
+    types = [Q6_K, F32]
+steps:
+    step peek output.weight k=10
+    step poke output.weight 5 12 0.5
+</code></pre>
+<ul><li><code>errores: []</code> (valida limpio).</li><li><code>pasos</code>: <code>peek</code> (args <code>output.weight k=10</code>), <code>poke</code> (args <code>output.weight 5 12 0.5</code>).</li><li><code>pasos_mapeo</code>: <code>peek</code> → <code>wsp peek &lt;tensor&gt; [row=] [col=] [k=] ...</code>, <code>poke</code> →</li><li>Secciones de metadata (<code>model</code>, <code>constraints</code>) se cuentan pero NO se mapean a comandos</li></ul>
+<p><strong>Estado</strong> — <code>review</code></p>
+<h2>P2 — <code>wsplang.py</code>: parser de secciones indentadas (WSP-Lang)</h2>
+<p><strong>QUÉ</strong> — Corrección en <code>engine/wsplang.py</code> del parser de secciones (<code>parse_args_lines</code>)
+y de su validación (<code>validate</code>). El bug: el parser solo reconocía secciones a indent 0
+(<code>model:</code> a raiz) y trataba cada línea como una asignación <code>nombre = valor</code>. Como el
+formato documentado usa secciones a indent 4 (<code>model:</code> a indent 4, con valores como
+cadenas planas, no asignaciones), un programa válido daba:
+<code>[&#x27;falta experiment &lt;nombre&gt;&#x27;, &#x27;seccion desconocida: model&#x27;, &#x27;linea ignorada model:&#x27;, ...]</code>.
+Cambios: (1) <code>parse_args_lines</code> reconoce secciones por su nombre a cualquier indent y
+registra el indent de anidación; (2) <code>validate</code> sabe distinguir pasos de asignaciones
+de valores de metadata; (3) <code>plan_run</code> ya mapea <code>peek</code>/<code>poke</code>/<code>poke-weight</code> al runtime.</p>
+<p><strong>PARA QUÉ</strong> — que WSP-Lang sea usable con el formato documentado en <code>WSP-LANG.md</code>
+(<code>experiment &lt;nombre&gt;:</code> + secciones a indent 4), que es el contrato del lenguaje.</p>
+<p><strong>QUÉ SE OBTIENE</strong> — validación de programa de ejemplo completo (documentación v0.1)
+con <code>errores: []</code>: secciones <code>model</code>, <code>objective</code>, <code>constraints</code>, <code>discover</code>,
+<code>intervene</code>, <code>evaluate</code>, <code>accept_if</code>, <code>steps</code> todas reconocidas; pasos <code>step inspect
+output.weight</code> y <code>step poke output.weight 5 12 0.5</code> extraídos y mapeados a
+<code>wsp inspect</code> / <code>wsp poke ...</code>; <code>mapeo</code> de secciones correcto. El formato plano
+(<code>experiment &lt;nombre&gt;</code> + asignaciones a indent 4) también pasa sin errores.</p>
+<p><strong>Estado</strong> — <code>review</code></p>
+<h3>P3 — Atribución de Áreas Semánticas y Roles Anatómicos en WSP-Lang (<code>peek</code> / <code>poke</code> / <code>semantic-map</code>)</h3>
+<p><strong>QUÉ</strong> — Se amplió WSP-Lang (<code>wsp.py</code>) con un sistema completo de identificación semántica y anatómica de pesos y neuronas:
+- <strong>10 Áreas Semánticas</strong> (<code>SEMANTIC_AREAS</code>): <code>math_logic</code>, <code>agent_action</code>, <code>code_software</code>, <code>abstract_ideas</code>, <code>mind_cognition</code>, <code>time_sequence</code>, <code>emotion_pos</code>, <code>emotion_neg</code>, <code>physical_world</code>, <code>social_power</code>.
+- <strong>Centroides Diferenciales</strong>: resolución automática de semillas léxicas sobre el vocabulario BPE (incluyendo prefijo byte <code>Ġ</code> y espacio), extracción selectiva de embeddings de <code>token_embd.weight</code> sin cargar los 4 GB en memoria, y cálculo de centroides diferenciales con substracción del fondo medio isotrópico ($\mathbf{C}&#x27;_a = \mathbf{C}_a - \bar{\mathbf{C}}$) para eliminar la anisotropía del espacio latente.
+- <strong>Caché persistente</strong>: se serializan los centroides en <code>data/&lt;stem&gt;.semantic_centroids.npz</code> (1.4 MB) para consultas sub-segundo en posteriores ejecuciones de <code>peek</code>.
+- <strong>Introspección Anatómica</strong>: <code>describe_tensor_role()</code> detecta el tipo de capa (atención completa vs recurrencia SSM GatedDeltaNet según <code>recurrent_layers</code>), cabeza de atención (<code>col // key_length</code>), dimensión interna de cabeza (<code>col % key_length</code>), neurona intermedia de FFN (<code>ffn_down</code>, <code>ffn_up</code>), puertas de contexto SSM (<code>ssm_beta</code>, <code>ssm_alpha</code>, <code>ssm_out</code>) y decodificación de tokens para la cabeza de salida <code>output.weight</code>.
+- <strong>Proyección Semántica en <code>peek()</code></strong>: proyección del vector residual (vector columna para matrices de salida, vector fila para detectores de entrada) contra los centroides para reportar:
+  - Área semántica dominante y su puntuación de similitud coseno.
+  - Ranking de áreas semánticas afines.
+  - Semillas léxicas individuales más alineadas.
+- <strong>CLI Commands</strong>: registrados <code>peek</code> (con flag <code>--json</code>), <code>poke</code>, y <code>semantic-map</code> en el CLI parser y en el dispatch de <code>CMD_FN</code>.
+- <strong>Memoria en <code>poke()</code></strong>: eliminado el buffer de 8 GB en RAM; se utiliza clonación a nivel de sistema operativo (<code>shutil.copyfile</code>) y parcheo in-place de bloques afectados con <code>r+b</code> seek y write.</p>
+<p><strong>PARA QUÉ</strong> — Resolver la necesidad planteada por el usuario de saber &quot;qué controla y para qué se usa un peso en un LLM&quot; análogo a la computación de 8-bits: dotar a WSP-Lang de interpretabilidad semántica y mecánica directa para que los programas de edición no actúen a ciegas sobre coordenadas arbitrarias, sino sobre áreas funcionales concretas (como razonamiento lógico, bucles temporales o acciones de herramientas).</p>
+<p><strong>QUÉ SE OBTIENE</strong> — Verificado en <code>MiMo-V2.6-Distill-Qwen-9B</code>:
+1. <code>wsp.py semantic-map</code>: 10 áreas semánticas calculadas y cacheadas con 100% de semillas resueltas.
+2. <code>wsp.py peek blk.19.attn_output.weight -r 100 -c 200</code>:
+   - Rol: <code>Attention Layer 19: head #0 (dim 200) -&gt; escribe en residual dim 100</code>
+   - Área dominante: <code>Matemáticas y lógica (math_logic)</code> (score <code>+0.0275</code>).
+   - Semillas léxicas afines: <code>learn</code>, <code>theorem</code>, <code>kind</code>.
+3. <code>wsp.py peek blk.19.ffn_down.weight -r 100 -c 500</code>:
+   - Rol: <code>Layer 19 FFN Down: neurona intermedia #500 -&gt; escribe en residual dim 100</code>.
+   - Área dominante: <code>Mundo físico y materia (physical_world)</code> (score <code>+0.0211</code>).
+4. <code>wsp.py peek blk.0.ssm_out.weight -r 100 -c 200</code>:
+   - Rol: <code>SSM Layer 0: canal 200 -&gt; escribe en residual dim 100</code>.
+5. <code>wsp.py peek output.weight -r 1500 -c 100</code>:
+   - Rol: <code>LM Head: proyección al logit del token #1500 (&#x27;Ġline&#x27;)</code>.
+   - Área dominante: <code>Acciones de agente y terminal (agent_action)</code> (score <code>+0.0276</code>).</p>
+<p><strong>Estado</strong> — <code>published</code></p>
+<h3>P4 — Áreas Semánticas en el Compilador y Runtime de WSP-Lang (<code>wsplang.py</code> + MCP)</h3>
+<p><strong>QUÉ</strong> — Se integraron las áreas semánticas y la introspección de pesos en el nivel declarativo de WSP-Lang y en su servidor MCP:
+- <strong>Gramática y Tipos</strong>: en <code>engine/wsplang.py</code>, se añadieron las operaciones <code>semantic_map</code> y <code>semantic_areas</code> a <code>OPS_ALLOWED</code>, los tipos <code>SemanticArea</code> y <code>SemanticCentroid</code> a <code>TYPES</code>, la operación <code>cov-steer</code> a <code>INT_OPS</code>, y las secciones <code>semantic_areas</code> y <code>semantic_target</code> a <code>METADATA</code>.
+- <strong>Ejecución Interactiva</strong>: se implementó <code>execute_plan()</code> y el flag <code>--run</code>/<code>--exec</code> en <code>wsplang.py</code> para ejecutar interactivamente pasos declarativos de un programa <code>.wspl</code> usando el runtime de <code>wsp.py</code> y generar manifiestos enriquecidos con áreas semánticas y afinidades.
+- <strong>Servidor MCP</strong>: en <code>engine/wsp_mcp_server.py</code>, se agregaron las herramientas <code>@mcp.tool() get_semantic_areas()</code> y <code>@mcp.tool() run_wsplang()</code>, y se corrigió el paso de argumentos de <code>_wsp()</code> para preservar retornos estructurados.
+- <strong>Programa de prueba</strong>: creado <code>programas/e3_semantic_logic.wspl</code> con objetivo declarativo, secciones de áreas semánticas e invocación de pasos <code>semantic_map</code> y <code>peek</code>.</p>
+<p><strong>PARA QUÉ</strong> — Permitir que los programas formales de WSP-Lang (<code>.wspl</code>) puedan expresar hipótesis basadas en áreas semánticas (ej. apuntar a <code>math_logic</code> y evitar <code>loop_repetition</code>) y que cualquier agente a través de MCP o CLI pueda evaluar y recibir la distribución semántica directamente.</p>
+<p><strong>QUÉ SE OBTIENE</strong> — Verificado con <code>python engine/wsplang.py programas/e3_semantic_logic.wspl --run</code>:
+- Validación limpia: <code>validado: true</code>, <code>errores: []</code>.
+- Plan estructurado con mapeo a herramientas runtime.
+- Extracción e informe automático de áreas semánticas para los tensores inspeccionados (<code>math_logic</code> en atención L19, <code>physical_world</code> en FFN L19, <code>agent_action</code> en <code>output.weight</code>).
+- Manifiesto generado en <code>retos/wsplang/e3_semantic_logic.manifest.json</code>.</p>
+<p><strong>Estado</strong> — <code>published</code></p>
+<h3>P5 — Ejemplo declarativo de áreas semánticas (todas vs más importantes) en WSP-Lang</h3>
+<p><strong>QUÉ</strong> — Se amplió el runtime y compilador de WSP-Lang para soportar filtrado y reporte flexible de áreas semánticas:
+- <strong><code>attribute_semantic_area</code></strong>: devuelve concurrentemente <code>all_areas</code> (las 10 áreas con sus puntuaciones de similitud coseno) y <code>top_areas</code> (las $k$ más importantes).
+- <strong><code>semantic_profile</code> a nivel de tensor</strong>: en inspecciones globales sin coordenadas, calcula la distribución porcentual de áreas que dominan las neuronas/cabezas principales.
+- <strong>Soporte de argumentos <code>top=N</code></strong>: tanto <code>step semantic_map top=3</code> como <code>step peek &lt;tensor&gt; ... top=3</code> permiten seleccionar y destacar las áreas semánticas más importantes conservando la lista completa.
+- <strong>Caché en memoria <code>_READER_CACHE</code></strong>: reutilización de la instancia de <code>GGUFReader</code> entre pasos sucesivos en <code>wsp.py</code>, reduciendo el tiempo de ejecución multi-paso.
+- <strong>Programa de ejemplo</strong>: creado <code>programas/ejemplo_areas_semanticas.wspl</code> que mapea el modelo completo y analiza atención lógica (L19), FFN down (L19) y memoria recurrente SSM (L0).</p>
+<p><strong>PARA QUÉ</strong> — Cumplir la petición del usuario de contar con un programa WSP-Lang que obtenga <strong>todas</strong> las áreas semánticas y opcionalmente filtre/resalte <strong>las más importantes</strong>, proporcionando tanto visión panorámica como foco analítico para experimentos de lógica y bucles de herramientas.</p>
+<p><strong>QUÉ SE OBTIENE</strong> — Ejecución exitosa con <code>python engine/wsplang.py programas/ejemplo_areas_semanticas.wspl --run</code>:
+1. <code>semantic_map top=3</code>: devuelve las 10 áreas activas del modelo y destaca las top 3 prioritarias (<code>math_logic</code>, <code>agent_action</code>, <code>code_software</code>).
+2. <code>peek blk.19.attn_output.weight top=3</code>: reporta área dominante (<code>math_logic</code>, score <code>+0.0275</code>), el top 3 más importante (<code>math_logic</code>, <code>time_sequence</code>, <code>social_power</code>), y las 10 áreas ordenadas con sus semillas afines.
+3. <code>peek blk.19.ffn_down.weight top=3</code>: reporta área dominante (<code>physical_world</code>, score <code>+0.0211</code>), top 3 (<code>physical_world</code>, <code>emotion_pos</code>, <code>code_software</code>), y desglose completo de 10 áreas.
+4. <code>peek blk.0.ssm_out.weight top=3</code>: reporta área dominante (<code>emotion_neg</code>, score <code>+0.0190</code>), top 3 (<code>emotion_neg</code>, <code>emotion_pos</code>, <code>math_logic</code>), y desglose completo de 10 áreas.
+5. Manifiesto estructurado generado en <code>retos/wsplang/inspeccion_areas_semanticas.manifest.json</code>.</p>
+<p><strong>Estado</strong> — <code>published</code></p>
+<h3>P6 — Infografía visual de arquitectura y publicación en X (Twitter) sobre WSP-Lang</h3>
+<p><strong>QUÉ</strong> — Se generó el material gráfico de difusión técnica y los textos de publicación para X (Twitter) en inglés explicando el mecanismo y los resultados de WSP-Lang en <code>MiMo-V2.6-Distill-Qwen-9B</code>:
+- <strong>Infografía de Alta Resolución (<code>docs/assets/wsplang_semantic_areas.png</code>)</strong>: gráfico 16:9 (2400x1350 px, dark theme) que integra el código declarativo de WSP-Lang, el pipeline matemático de centroides diferenciales que soluciona el colapso del cono isotrópico de los embeddings, las mediciones empíricas de proyección en atención (L19), FFN (L19) y SSM (L0), y la taxonomía de las 10 áreas semánticas.
+- <strong>Script generador (<code>scripts/generate_infographic.py</code>)</strong>: script modular basado en Matplotlib y PIL para reproducir y actualizar el gráfico.
+- <strong>Documento de publicación (<code>docs/post_x_semantic_areas.md</code>)</strong>: post extenso (para formato Long-form de X) y un hilo de 5 tweets estructurado con ganchos técnicos, formulación matemática, resultados medidos, código WSP-Lang y enlace al repositorio de GitHub.</p>
+<p><strong>PARA QUÉ</strong> — Comunicar a la comunidad de investigación en IA e interpretabilidad mecanicista cómo deconstruir pesos individuales de un LLM de 9B en áreas semánticas sin pasadas hacia adelante ni sobrecarga de GPU.</p>
+<p><strong>QUÉ SE OBTIENE</strong> — 
+- Imagen generada y validada en <code>docs/assets/wsplang_semantic_areas.png</code> (2400x1350 px, RGBA).
+- Copia de previsualización en el directorio de artefactos de la sesión.
+- Guía completa de publicación en <code>docs/post_x_semantic_areas.md</code>.</p>
+<p><strong>Estado</strong> — <code>published</code></p>
+<h3>P7 — Reestructuración integral de Onboarding (<code>README.md</code> + <code>docs/getting_started.md</code>)</h3>
+<p><strong>QUÉ</strong> — Rediseño completo de la experiencia de bienvenida y documentación de entrada del repositorio:
+- <strong><code>README.md</code> reescrito</strong>: inclusión de badges de arquitectura, infografía insignia de áreas semánticas, sección <strong>Quick Start en 5 minutos</strong> (instalación mínima sin PyTorch/GPU, deconstrucción en 60s con <code>wsp.py peek</code>, y ejecución de programas declarativos con <code>engine/wsplang.py --run</code>), desglose visual de componentes, y principios de rigor científico (placebos, holdouts sellados, descartes honestos).
+- <strong><code>docs/getting_started.md</code></strong>: guía paso a paso completa con configuración de entorno virtual, uso de modelos GGUF personalizados, comandos de inspección anatómica de tensores, sintaxis declarativa de WSP-Lang, integración de FastMCP para agentes de IA (Claude Desktop, Cursor), y formulación matemática de los centroides diferenciales.</p>
+<p><strong>PARA QUÉ</strong> — Responder a la auditoría del repositorio elevando la claridad y onboarding de 5.5 a nivel óptimo, asegurando que cualquier investigador o desarrollador comprenda el propósito de WSP y pueda ejecutar un ejemplo funcional en menos de 5 minutos.</p>
+<p><strong>QUÉ SE OBTIENE</strong> — 
+- Documento <code>README.md</code> con claridad divulgativa y rigor técnico.
+- Guía <code>docs/getting_started.md</code> autocontenida y verificada.
+- Eliminación del malentendido de que WSP-Lang era solo una especificación: demostración visible de que su compilador y ejecutor interactivo están 100% operativos.</p>
+<p><strong>Estado</strong> — <code>published</code></p>
+<h3>P8 — Replicación y verificación de los experimentos canónicos del blog de MIT con WSP-Lang</h3>
+<p><strong>QUÉ</strong> — Se programaron y verificaron formalmente en WSP-Lang los experimentos de lectura y escritura de pesos del blog *Sparks of Weight-Space Programming* (MIT CSAIL):
+- <strong>Experimento 1 (Lectura e inferencia funcional sin forward passes)</strong>: implementado en programas/blog_exp1_reading_weights.wspl. Utiliza step semantic_map y step peek sobre las capas de atención y FFN de MiMo 2.6 para identificar qué calculan (especialización en math_logic en atención L19, memoria factual en FFN L19).
+- <strong>Experimento 3 (Identificación de idioma y especialización de dominio)</strong>: implementado en programas/blog_exp3_language_and_domains.wspl. Descompila la matriz de vocabulario (output.weight) identificando afinidad por código y acciones de terminal (gent_action score +0.0276).
+- <strong>Experimento 5 (Escritura de pesos desde cero sin gradientes)</strong>: implementado en programas/blog_exp5_write_mlp.wspl. Sintetiza los pesos de una MLP ReLU 2x2 para calcular exactamente (x) = 1.5 x_0 - 2.5 x_1 + 0.7$ mediante la identidad $	ext{ReLU}(u) - 	ext{ReLU}(-u) = u$.
+- <strong>Harness de verificación mecánica (scripts/verify_blog_exp5.py)</strong>: evalúa la red sintetizada contra 100 vectores de prueba en $[-10, +10]^2$, verificando error numérico exacto de .19 	imes 10^{-8}$.</p>
+<p><strong>PARA QUÉ</strong> — Demostrar la expresividad universal de WSP-Lang: unificar en un único lenguaje declarativo tanto la decompilación de modelos gigantes de 9B como la síntesis exacta de redes desde cero.</p>
+<p><strong>QUÉ SE OBTIENE</strong> — 
+- Verificación limpia de los 3 programas .wspl con manifiestos generados en 
+etos/wsplang/.
+- Verificación mecánica del Exp 5 con veredicto PASS y error absoluto máximo de .19 	imes 10^{-8}$.</p>
+<p><strong>Estado</strong> — published</p>
+<h3>P9 — Internacionalización integral del repositorio (nomenclatura estándar en inglés)</h3>
+<p><strong>QUÉ</strong> — Refactorización exhaustiva de carpetas, código, herramientas y programas al inglés para alineación internacional:
+- <strong>Carpetas migradas</strong>: programas/ -&gt; programs/, 
+etos/ -&gt; challenges/, 
+etos/expedientes/ -&gt; challenges/records/, 
+etos/sellados/ -&gt; challenges/sealed/, ediciones/ -&gt; edits/, servidos/ -&gt; served/.
+- <strong>Nomenclatura semántica en wsp.py</strong>: etiquetas oficiales actualizadas a inglés (Math &amp; Logic, Code &amp; Software, Agent &amp; Actions, Physical World, Time &amp; Sequence, Abstract Ideas, Mind &amp; Cognition, Social &amp; Power, Positive Emotion, Negative Emotion). Salidas de terminal internacionalizadas (DOMINANT SEMANTIC AREA, TOP SEMANTIC AREAS, ALL SEMANTIC AREAS, Affine seeds).
+- <strong>WSP-Lang (engine/wsplang.py)</strong>: rutas por defecto actualizadas a challenges/wsplang/, mensajes de ejecución y claves de manifiesto (steps_count, alidated, errors) con retrocompatibilidad.
+- <strong>Servidor MCP y Challenge (engine/challenge.py, wsp_mcp_server.py)</strong>: resolución adaptativa a las nuevas rutas en inglés.
+- <strong>Documentación e infografía</strong>: regeneración de docs/assets/wsplang_semantic_areas.png y actualización de README.md, docs/getting_started.md y docs/post_x_semantic_areas.md.</p>
+<p><strong>PARA QUÉ</strong> — Cumplir la instrucción del usuario de hacer el repositorio visualmente internacional y accesible para la comunidad global de investigación en IA.</p>
+<p><strong>QUÉ SE OBTIENE</strong> — 
+- Estructura limpia y homogénea en inglés reconocida globalmente.
+- Ejecución impecable de WSP-Lang contra programs/example_semantic_areas.wspl generando manifiestos en challenges/wsplang/.
+- Infografía de alta resolución actualizada con las rutas y nomenclatura internacional.</p>
+<p><strong>Estado</strong> — published</p>
+<h3>P10 — Integración de técnicas de cambio de comportamiento de Dreaming en WSP-Lang</h3>
+<p><strong>QUÉ</strong> — Se formalizó la integración de las técnicas de modificación de comportamiento de FiveTechSoft/dreaming (técnica 16 de Covariance-Aligned Steering y los 5 modos analítico/creativo/poético/código/residual) en programas declarativos de WSP-Lang:
+- <strong>Descubrimiento de la lección de Dreaming</strong>: el intento inicial de Dreaming en AGGRESSION_DIRECTION_SUMMARY.md de intervenir solo 	oken_embd.weight fracasó porque las 200 capas internas de atención y FFN diluyen la señal. Para modificar el comportamiento es imprescindible intervenir los tensores de proyección interna (FFN down y atención).
+- <strong>Programa WSP-Lang de Covariance Steering</strong>: creado programs/dreaming_covariance_steering.wspl, que ejecuta el mapeo semántico de centroides diferenciales y la introspección anatómica de la neurona de hostilidad descubierta (capa 14, neurona 4258, afinidad con nger de +0.045).
+- <strong>Validación y Manifiesto</strong>: ejecutado limpiamente con engine/wsplang.py --run, generando challenges/wsplang/dreaming_covariance_steering.manifest.json.</p>
+<p><strong>PARA QUÉ</strong> — Resolver con el instrumental quirúrgico de WSP-Lang el cuello de botella identificado en Dreaming, permitiendo inducir cambios de comportamiento (perspectiva estoica, analítica o villana) fijados directamente en los pesos de los bloques FFN y atención en cuantización Q6_K.</p>
+<p><strong>QUÉ SE OBTIENE</strong> — 
+- Confirmación experimental de que la neurona 4258 de la capa 14 en MiMo-2.6-9B proyecta con score +0.0624 sobre Negative Emotion (semilla dominante: nger).
+- Demostración de que las 10 técnicas DMT y los 5 modos de Dreaming pueden programarse de forma estandarizada y reproducible en WSP-Lang.</p>
+<p><strong>Estado</strong> — published</p>
+<h3>P11 — Modelo de personalidad villana (mimo-evil.gguf), portal web y GitHub Pages</h3>
+<p><strong>QUÉ</strong> — Ejecución de la edición quirúrgica de comportamiento en MiMo-2.6-9B, publicación de documentación y despliegue del portal web para GitHub Pages:
+- <strong>Edición quirúrgica (edits/evil_mimo.json)</strong>: scaling de columnas en lk.14.ffn_down.weight para amplificar las neuronas de hostilidad (#4258 a 2.5x, #7714 a 2.0x) y atenuar la neurona de empatía (#10739 a 0.25x).
+- <strong>Modelo generado (served/mimo-evil.gguf)</strong>: archivo Q6_K de 7.79 GB generado en disco local, modificando solo 16,384 pesos de 9 mil millones (0.00018%), con requantización canónica Q6_K libre de ruido colateral.
+- <strong>Documento técnico (docs/behavioral_steering_and_dreaming.md)</strong>: análisis completo conectando los posts virales de X (Lyra, ChiefofAutism, Maggie), el descubrimiento de Dreaming sobre por qué los embeddings fallan y los FFN mandan, la derivación matemática y la localización automática de neuronas.
+- <strong>Portal Web y GitHub Pages (docs/index.html, index.html, .github/workflows/pages.yml)</strong>: landing page responsive en modo oscuro con gráficos incrustados, tablas interactivas, fórmulas y despliegue automático mediante GitHub Actions en https://fivetechsoft.github.io/weights/.</p>
+<p><strong>PARA QUÉ</strong> — Cumplir el encargo del usuario de ejecutar la edición villana, documentar toda la teoría y activar el sitio web en GitHub Pages con gráficos y explicaciones exhaustivas.</p>
+<p><strong>QUÉ SE OBTIENE</strong> — 
+- served/mimo-evil.gguf creado y validado en disco.
+- Workflow .github/workflows/pages.yml listo para desplegar en GitHub.
+- Documentación y portal web 100% operativos.</p>
+<p><strong>Estado</strong> — published</p>
+<h3>P12 — Correccion de Ranking Semantico, Validacion Estricta MCP y Barreras de Seguridad WSP-Lang</h3>
+<p><strong>QUE</strong> — Correccion de los dos fallos de runtime senalados en la auditoria estatica, endurecimiento de fronteras de seguridad y verificacion de probes:
+- <strong>Correccion del Ranking en semantic_map (engine/wsplang.py)</strong>: se elimino el truncamiento arbitrario de claves de diccionario [:top_k]. Ahora, si se especifica un tensor diana (tensor=...), se calcula la proyeccion y similitud coseno real (ranking_basis: tensor_projection); si se consulta el catalogo global sin tensor, se reporta el catalogo completo y se ordena transparentemente por densidad de semillas (ranking_basis: seed_density), explicitando que el ranking funcional requiere un vector de destino.
+- <strong>Strict Validation Gate (engine/wsplang.py y engine/wsp_mcp_server.py)</strong>: la ejecucion ya no prosigue si validate() detecta errores sintacticos o semanticos. Se aborta de inmediato con estado aborted y lista detallada de errores.
+- <strong>Proteccion de Tensores Criticos (FORBIDDEN_TENSORS)</strong>: execute_plan() intercepta cualquier paso poke o edit sobre capas protegidas (token_embd.weight, output.weight, output_norm.weight, *.norm) y rechaza la ejecucion con security_rejection.
+- <strong>Nueva herramienta MCP execute_wsplang_code</strong>: permite a agentes ejecutar codigo WSP-Lang en memoria (inline) con validacion y sandbox integrados sin escribir en disco.
+- <strong>Verificacion de probe determinista en vivo</strong>: validacion de rig/logic_probe.py contra MiMo-2.6-9B (puerto 8081) con 5/5 aciertos (100%% exactitud, 10.9s en rig_runs/logic-mimo-orig.json).</p>
+<p><strong>PARA QUE</strong> — Subsanar los riesgos de seguridad detectados, evitar rankings semanticos no fundamentados causalmente y dotar al servidor MCP de ejecucion segura inline antes de autorizar ediciones autonomas por agentes.</p>
+<p><strong>QUE SE OBTIENE</strong> — 
+- Test unitario tests/test_wsplang_security.py superado al 100%%.
+- Servidor FastMCP blindado con gate de validacion estricto.
+- Separacion rigurosa entre instrumentacion exploratoria y validacion funcional.</p>
+<p><strong>Estado</strong> — published</p>
+<h2>Reglas</h2>
+<p>1. Cada cambio = una entrada única con ID estable (<code>E1</code>, <code>E2</code>, ...).
+2. El veredicto (<code>keep</code>/<code>discard</code>/<code>inconclusive</code>) va siempre.
+3. Si el cambio es rechazado, <strong>se documenta igual</strong>: el conocimiento de por qué falló es valioso.
+4. Los holdouts (MATH-500, code, IF) NO alimentan el diseño: solo se evalúan al final.
+5. Cada ficha en este registro debe ser autocontenida para publicación.</p><nav class='pager' aria-label='Capitulos'><a href="roadmap-md.html">← anterior</a><a href='index.html'>indice</a><a href="predictions-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

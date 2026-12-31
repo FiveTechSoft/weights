@@ -4938,6 +4938,49 @@ evaluate / confirm / record / select_candidate, resueltas por el runtime.
    validate_plan lateral exige constante,
    checkpoint y metrica secundaria, con test.
 
+   Ronda 187 (2026-12-24): atenuacion graduada
+   por repeticion
+   (`engine/nano_heir_graded_hurt_bonus_bit.py`;
+   sobre la 186 sin tocar clases anteriores, sin
+   op nuevo y sin bytes nuevos; quien nacio de
+   bytes, en los 5 latidos tras el ultimo dolor,
+   escucha x0,7 con un dolor, x0,6 con dos en
+   100 latidos y x0,514 con tres o mas,
+   entrenando y fresh como la 186;
+   heir_graded_hurt_bonus_bit=False es la 186
+   tal cual con bytes identicos). Humo previo:
+   graduada sube larga heredero 90 % a 95 % y
+   baja dolores 8,90 a 8,95 frente a base, sin
+   cobrar vieja ni nivel 5; en fresh atenuar
+   cobra o no mueve. Puerta de la 186 entera con
+   deriva larga heredero y fresh ≥90 %/≥60
+   comidas/≤10 dolores, vieja heredero ≥90 % y
+   nivel 5 ≥90; 7080 pruebas: base186 y base107
+   reproducidas cifra a cifra; entrenando cifra
+   a cifra como la 186; bayas 100 %, herencia
+   entera, nivel 4 110,75, nivel 5 91,08,
+   invertido entero, bytes 3021/3024, la 77
+   entera. Deriva vieja heredero 90,0 %, 75,07
+   comidas, 7,85 dolores: vuelve a cruzar.
+   Deriva larga heredero 80,0 %, 67,77 comidas,
+   9,88 dolores (cruzan); fresh 88,3 %, 75,63,
+   10,25; pieza_apagada 28,3 %, sin_clase
+   25,0 %, clase_revuelta 11,7 %. Dosis 45,13
+   latidos graduados heredero en deriva larga,
+   0,00 fresh. **Veredicto NEGATIVO bajo la
+   puerta pre-declarada:** no cruza la deriva
+   larga heredero y fresh; todo lo demas si,
+   incluido el nivel 5 y la vieja recuperada.
+   Siguiente: bajar dolores sin cobrar
+   supervivencia en la mezcla larga, sin perder
+   el nivel 5 ni la vieja; que la cadena elija.
+   11 tests nuevos en
+   `tests/test_wsplang_round187_nano_heir_graded_hurt_bonus_bit.py`;
+   suite 3041 en verde, 27 saltados. MCP
+   ejercitado y mejorado en la ronda:
+   validate_plan exige declarar el fichero ajeno
+   que no se toca, con test.
+
 6. Uso real: `delta_to_lora` (trasplante con veredicto de energía) en 7 donantes de Qwen3.5-9B; el resultado
    principal está confirmado en un conjunto sellado (results §43.15). `contrast_vector` (vector de control a partir
    de dos conjuntos de textos, o por posición con filas `think`/`focus`) pasó su criterio en el estudio de felicidad

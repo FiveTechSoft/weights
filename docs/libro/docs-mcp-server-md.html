@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/mcp_server.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="wsp-mcp-setup-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-models-md.html">siguiente →</a></nav><p class='src'>4. MCP: la IA usa el libro · fuente <code>docs/mcp_server.md</code> · sha256 bacb01b6652679e6dda0cbc8c16e9160a67170e640d5061121fe2e66c85f3964</p><h1>WSP FastMCP Server Reference Guide</h1>
+<p>&gt; <strong>Nota 2026-12-20:</strong> este documento describe el servidor <strong>viejo y
+&gt; desactivado</strong> <code>engine/wsp_mcp_server.py</code> (<code>wsp-challenge</code>, 13 herramientas),
+&gt; que ya no está en <code>opencode.json</code>. El servidor activo es <code>wsplang</code>
+&gt; (<code>engine/wsplang_mcp_server.py</code>, 23 herramientas); su referencia vigente es
+&gt; <a href="https://github.com/FiveTechSoft/weights/blob/main/WSP-MCP-SETUP.md"><code>WSP-MCP-SETUP.md</code></a> y sus tests
+&gt; <code>tests/test_wsplang_mcp_server.py</code>. Lo de abajo se conserva como histórico
+&gt; del servidor viejo.</p>
+<p><strong>Server Name:</strong> <code>wsp-challenge</code>  
+<strong>Transport:</strong> Standard Input/Output (<code>stdio</code>)  
+<strong>Specification:</strong> Model Context Protocol (MCP) Protocol Version <code>2024-11-05</code>  
+<strong>Implementation:</strong> FastMCP Python 3 (<code>engine/wsp_mcp_server.py</code>)  
+<strong>Repository:</strong> <a href="https://github.com/FiveTechSoft/weights">github.com/FiveTechSoft/weights</a></p>
+<p>---</p>
+<h2>1. Overview &amp; Architecture</h2>
+<p>The <strong>WSP FastMCP Server</strong> acts as an intelligent, secure laboratory bridge between autonomous AI agents (such as Claude Desktop, OpenCode, Cursor, or Antigravity) and quantized local model weights (GGUF <code>Q6_K</code> / <code>BF16</code>):</p>
+<pre><code>flowchart LR
+    subgraph Agent Environment
+        A[&quot;Claude Desktop / Cursor / OpenCode / Antigravity&quot;]
+    end
+
+    subgraph FastMCP Gateway
+        B[&quot;wsp_mcp_server.py (stdio)&quot;]
+        C{&quot;Strict Validation Gate&quot;}
+        D{&quot;FORBIDDEN_TENSORS Sandbox&quot;}
+    end
+
+    subgraph Weight &amp; Execution Engines
+        E[&quot;WSP-Lang Runtime (engine/wsplang.py)&quot;]
+        F[&quot;Weight Edit Engine (wsp.py)&quot;]
+        G[&quot;Evaluation Rigs (agent_loop_probe, logic_probe)&quot;]
+    end
+
+    subgraph Storage
+        H[&quot;GGUF Storage (NVMe)&quot;]
+        I[&quot;Fingerprinted Manifests (challenges/wsplang/)&quot;]
+    end
+
+    A &lt;--&gt;|&quot;JSON-RPC (stdio)&quot;| B
+    B --&gt; C
+    C -- &quot;Valid&quot; --&gt; D
+    C -- &quot;Syntax Error&quot; --&gt; B
+    D -- &quot;Allowed Tensor&quot; --&gt; E &amp; F &amp; G
+    D -- &quot;Forbidden Tensor (e.g. output.weight)&quot; --&gt; B
+    E &amp; F &lt;--&gt; H
+    E --&gt; I
+</code></pre>
+<h3>Key Capabilities</h3>
+<p>---</p>
+<h2>2. Configuration &amp; Client Setup</h2>
+<h3>A. Claude Desktop Configuration</h3>
+<ul><li><strong>Windows:</strong> <code>%APPDATA%\Claude\claude_desktop_config.json</code></li><li><strong>macOS:</strong> <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></li><li><strong>Linux:</strong> <code>~/.config/Claude/claude_desktop_config.json</code></li></ul>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;weights-wsp&quot;: {
+      &quot;command&quot;: &quot;python&quot;,
+      &quot;args&quot;: [&quot;C:/weights/engine/wsp_mcp_server.py&quot;],
+      &quot;cwd&quot;: &quot;C:/weights&quot;
+    }
+  }
+}
+</code></pre>
+<p>---</p>
+<h3>B. OpenCode Configuration (<code>opencode.json</code>)</h3>
+<pre><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;mcp&quot;: {
+    &quot;wsp-challenge&quot;: {
+      &quot;type&quot;: &quot;local&quot;,
+      &quot;command&quot;: [&quot;python&quot;, &quot;engine/wsp_mcp_server.py&quot;],
+      &quot;enabled&quot;: true
+    }
+  }
+}
+</code></pre>
+<p>---</p>
+<h3>C. Cursor Configuration</h3>
+<p>---</p>
+<h2>3. Comprehensive Tool Reference (13 Tools)</h2>
+<h3>Group 1: Declarative WSP-Lang Execution &amp; Semantics</h3>
+<h4>1. <code>execute_wsplang_code</code></h4>
+<pre><code>  {
+    &quot;name&quot;: &quot;execute_wsplang_code&quot;,
+    &quot;arguments&quot;: {
+      &quot;code&quot;: &quot;experiment inspect:\n    model: MiMo-2.6\n    steps:\n        step peek blk.19.attn_output.weight row=100 col=200 top=3&quot;
+    }
+  }
+  </code></pre>
+<h4>2. <code>run_wsplang</code></h4>
+<h4>3. <code>get_semantic_areas</code></h4>
+<p>---</p>
+<h3>Group 2: Weight Inspection &amp; Modification</h3>
+<h4>4. <code>peek_weight</code></h4>
+<h4>5. <code>poke_weight</code></h4>
+<p>---</p>
+<h3>Group 3: Autonomous Diagnostic &amp; Evaluation Probes</h3>
+<h4>6. <code>run_agent_loop_probe</code></h4>
+<h4>7. <code>run_logic_probe</code></h4>
+<p>---</p>
+<h3>Group 4: Challenge Engine &amp; Sealed Holdouts (<code>challenges/wsp40.json</code>: 43 challenges, 8 levels)</h3>
+<h4>8. <code>run_challenge</code></h4>
+<h4>9. <code>inspect_feedback</code></h4>
+<h4>10. <code>experiment_history</code></h4>
+<h4>11. <code>sell_holdout</code></h4>
+<h4>12. <code>record_verdict</code></h4>
+<h4>13. <code>engine_status</code></h4>
+<p>---</p>
+<h2>4. Verification &amp; Testing</h2>
+<p>The FastMCP server has an automated unit test suite in <a href="https://github.com/FiveTechSoft/weights/blob/main/tests/test_mcp_server.py"><code>tests/test_mcp_server.py</code></a>:</p>
+<pre><code># Run unit tests
+python -m unittest tests/test_mcp_server.py
+</code></pre>
+<h3>Live JSON-RPC Smoke Test</h3>
+<pre><code>import subprocess, json, sys
+
+p = subprocess.Popen([sys.executable, &quot;engine/wsp_mcp_server.py&quot;],
+                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+# Initialize
+p.stdin.write(json.dumps({&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 1, &quot;method&quot;: &quot;initialize&quot;, &quot;params&quot;: {&quot;protocolVersion&quot;: &quot;2024-11-05&quot;, &quot;capabilities&quot;: {}, &quot;clientInfo&quot;: {&quot;name&quot;: &quot;test&quot;, &quot;version&quot;: &quot;1.0&quot;}}}) + &quot;\n&quot;)
+p.stdin.flush()
+print(&quot;Init:&quot;, p.stdout.readline()[:100])
+
+# List tools
+p.stdin.write(json.dumps({&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 2, &quot;method&quot;: &quot;tools/list&quot;, &quot;params&quot;: {}}) + &quot;\n&quot;)
+p.stdin.flush()
+data = json.loads(p.stdout.readline())
+print(&quot;Tools:&quot;, [t[&quot;name&quot;] for t in data[&quot;result&quot;][&quot;tools&quot;]])
+p.terminate()
+</code></pre>
+<p>Output:</p>
+<pre><code>Init: {&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;result&quot;:{&quot;protocolVersion&quot;:&quot;2024-11-05&quot;, ...}}
+Tools: [&#x27;run_challenge&#x27;, &#x27;inspect_feedback&#x27;, &#x27;experiment_history&#x27;, &#x27;sell_holdout&#x27;, &#x27;record_verdict&#x27;, &#x27;engine_status&#x27;, &#x27;peek_weight&#x27;, &#x27;poke_weight&#x27;, &#x27;get_semantic_areas&#x27;, &#x27;run_wsplang&#x27;, &#x27;execute_wsplang_code&#x27;, &#x27;run_agent_loop_probe&#x27;, &#x27;run_logic_probe&#x27;]
+</code></pre><nav class='pager' aria-label='Capitulos'><a href="wsp-mcp-setup-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-models-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

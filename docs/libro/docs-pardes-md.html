@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/pardes.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-nanowsp-findings-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-pardes-audit-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/pardes.md</code> · sha256 acff9cbaef2022d620620009dac8ea3a156f231f7beaa8932696693a6f200c4e</p><h1>PaRDeS — four levels of evidence for Weight-Space Programming</h1>
+<p>Design note, 2026-12-02. Inspired by the traditional four modes of interpretation (Peshat, Remez, Derash, Sod). Their correspondence to software, numerical geometry, behavior and circuit construction is a project metaphor, not a historical identification or a mechanistic proof. Complement Tikun&#x27;s intervention governance; do not duplicate runtime operations or invent new claims.</p>
+<table><tr><td>Level</td><td>Question</td><td>Required evidence</td><td>Existing WSPLang tools</td></tr><tr><td>P — Peshat</td><td>What was actually executed?</td><td>Frozen program, exact base/tokenizer/checkpoint identity, artifact hashes, runtime revision, data splits, seed, execution status and rollback</td><td>parser, execution manifests, model_report, require</td></tr><tr><td>R — Remez</td><td>What numerically changed?</td><td>Actual changed tensor support, measured delta norm/rank/spectrum, basis provenance, activation and realized dose; compare equal-norm controls</td><td>audit, delta_stats, probe_columns, probe_neurons, gate_matrix, balanced_steer, vessel_cap</td></tr><tr><td>D — Derash</td><td>What causal functional effect was demonstrated?</td><td>Base, edit, placebo and wrong controls; disjoint development and untouched confirmation, preservation denominators, actual inference and cold reload; explicit negative outcomes</td><td>bench_run, bench_compare, evaluate_benchmark, require; evaluate_memory pending PR53</td></tr><tr><td>S — Sod</td><td>What constructive rule explains and reproduces the effect?</td><td>Explicit executable circuit or transformation, scope and invariants, counterfactual predictions, independently checked composition and transfer when claimed, native deployment evidence when claimed</td><td>compose_verified, compile_control_vector, compile_knowledge, subspace_transfer</td></tr></table>
+<p>The four levels are evidence dimensions, not a single scalar progress score. A geometrically plausible edit is not functional evidence. A successful benchmark does not identify a unique circuit. A constructive theory can generate a candidate before behavioral verification, but it does not license promotion. A numeric equality alone is not semantic understanding. Orthogonal weight directions may interact nonlinearly. Weights can be treated as programmable parameters within demonstrated mechanisms; the existence of a general high-level weight-space language remains a research goal.</p>
+<h2>Closed loop</h2>
+<p>Intent -&gt; specify capability and falsifiable test -&gt; hypothesize circuit -&gt; calculate candidate -&gt; execute immutable program -&gt; measure realized changes -&gt; compare actual behavior -&gt; revise or reject hypothesis. Record failed branches. Tikun governs candidate magnitude, geometric balance, scope and interference; PaRDeS governs the evidence necessary to interpret and promote a candidate.</p>
+<p>No universal numeric threshold is mandated by this metaphor. Preregister task-specific gates and controls, preserve sealed confirmation, avoid selecting on confirmation. Use <code>require</code> with actual report fields to stop subsequent promotion on absent or failed evidence, rather than inventing a second assertion language. Report-only outputs never automatically authorize writes.</p>
+<h2>Example grounded in existing results</h2>
+<ul><li>T1: actual Qwen matrix changes measured; zero selected by vessel_cap. P/R evidence present, D improvement absent. Do not promote the intervention.</li><li>C7/Compact30: actual cumulative 10/20/30 checkpoints, 54/54 original gates, 5202/5202 historical hashes and 1445/1445 compact-vs-dense logit comparisons within fixed tolerance. <a href="https://github.com/FiveTechSoft/weights/actions/runs/46835895928">Run</a>.</li><li>Single-world compact file: 122312 bytes; exact base, A and activity tensors on 289/289 queries, 129/129 inactive outputs unchanged. <a href="https://github.com/FiveTechSoft/weights/actions/runs/46864819147">Run</a>, merged PR49. Constructive rule: signed binary token-pattern convolution, unique-hit relation gate, and projection of stored hidden-state differences through the original lm_head. This is a demonstrated bounded extension, not fixed-shape native surgery or broad semantic recognition.</li><li>S1/S2: partial geometric selectivity, failed full gates; no behavioral or native-write evidence.</li><li><code>compile_knowledge</code> currently uses Adam/backpropagation to find target residual displacements (engine/nullspace_write.py, compile_knowledge_hf), then algebraic null-space weight writing. Distinguish gradient-free computation, auxiliary-vector optimization with frozen base, full/partial parameter training, native fixed-shape edits, native architecture expansion, and custom inference extensions. Never label all operations gradient-free merely because the final write is algebraic. Gradient methods are meaningful optimization, not inherently blind.</li></ul>
+<h2>First implementation milestone (proposal, not implemented)</h2>
+<p>Use existing artifacts and existing require syntax. Define a machine-readable evidence bundle binding model/checkpoint, program and candidate hashes, measurement cohort, controls, evaluated metrics and constructive method. Validate provenance and recompute supported claims from actual reports; don&#x27;t let a self-reported Boolean alone certify them. Distinguish planned, measured, passed, failed, inconclusive, and not applicable evidence. Promotion requires the specific requested guarantees, not a blanket S-level label. First apply the schema retrospectively to Compact30 and T1 with their contrasting outcomes; add runtime primitives only if existing reports and require cannot express a necessary check. No new model experiment is required simply to establish this documentation.</p><nav class='pager' aria-label='Capitulos'><a href="docs-nanowsp-findings-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-pardes-audit-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

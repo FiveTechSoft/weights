@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/post_huggingface_discussion.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-ple-alias-preflight-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-post-x-semantic-areas-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/post_huggingface_discussion.md</code> · sha256 dd480ce497f23bb0685545abeebca5ecca1eacdd0b9bc269586d17a1ba9a1c78</p><h1>[Research &amp; Weight Surgery] Investigating Agentic Tool-Calling Loops via Subtractive Rank-1 Projection on Layer 14</h1>
+<p>*🇬🇧 English version first | 🇪🇸 Versión en español a continuación*</p>
+<p><strong>Target Model:</strong> <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B"><code>XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B</code></a>  
+<strong>Research &amp; Open-Source Artifacts:</strong> <a href="https://github.com/FiveTechSoft/weights">GitHub: FiveTechSoft/weights</a>  
+<strong>Authors:</strong> FiveTechSoft Research Team  
+<strong>License:</strong> MIT</p>
+<p>---</p>
+<p>&gt; [!WARNING]
+&gt; <strong>TECHNICAL ERRATA &amp; SCIENTIFIC AUDIT NOTICE (Nov 4, 2026):</strong>
+&gt; 1. <strong>Signal Separation (Layer 1 vs Layer 14):</strong> In our empirical SNR separation scan (<code>rig_runs/loop_direction_report.json</code>), Layer 1 showed an SNR separation ratio of 1.83x ($p=0.01$, 100 permutations), whereas Layer 14 measured at ratio 1.00 ($p=0.44$, noise level). The 1.83x ratio was previously misattributed to Layer 14; Layer 14 was originally selected based on architectural analogy to MIT Exp 8 middle-layer MLP projections.
+&gt; 2. <strong>Correct Tensor Dimensions:</strong> The MiMo-9B down-projection tensor is $4096 \times 12288$ (located in <code>model-00001-of-00004.safetensors</code>), NOT $3584 \times 18944$ (which is Qwen2.5-7B). Vector $u \in \mathbb{R}^{4096}$.
+&gt; 3. <strong>Behavioral Recovery Status:</strong> The 90% GSM8K score is the unedited model baseline capability. Claims of closed behavioral recovery on multi-turn tool loops are an empirical research hypothesis undergoing paired holdout validation ($N \ge 80$). Rank-1 projection currently verifies algebraic energy reduction on disk without full behavioral closure.</p>
+<p>---</p>
+<h2>🇬🇧 English Version</h2>
+<h3>Executive Summary</h3>
+<p>We have investigated the mechanistic root cause of recursive <strong>agentic tool-calling loops</strong> in <code>MiMo-V2.6-Distill-Qwen-9B</code> and formulated a surgical rank-1 projection framework deployable across three distinct environments:
+1. <strong>Vanilla PyTorch / SafeTensors:</strong> Standalone script, no specialized frameworks required.
+2. <strong>Weights Space Programming (WSP-Lang):</strong> Declarative weight engineering with formal safety budgets, leverage score filtering, and contract verification.
+3. <strong>Dynamic Inference Control Vector:</strong> Runtime steering in <code>llama.cpp</code> with zero permanent file modifications.</p>
+<p>By studying localized rank-1 projection subtraction on Layer 14&#x27;s MLP down-projection tensor (<code>model.language_model.layers.14.mlp.down_proj.weight</code>, $4096 \times 12288$), we analyze the dampening of loop attractor energy:
+- <strong>Target Tensor:</strong> <code>model.language_model.layers.14.mlp.down_proj.weight</code> ($4096 \times 12288$) in <code>model-00001-of-00004.safetensors</code>.
+- <strong>Directional Energy Reduction:</strong> $\|u^T W\|_2$ reduced algebraically from 1.39906 to 1.39627 (-0.20%).
+- <strong>Format:</strong> Native <strong>BF16 SafeTensors</strong> (exact floating-point surgery) and GGUF runtime steering.
+- <strong>Status:</strong> 100% open-source and reproducible on <a href="https://github.com/FiveTechSoft/weights">FiveTechSoft/weights</a>.</p>
+<p>---</p>
+<h3>1. Why Does MiMo-V2.6-Distill Have This Behavior? (Mechanistic Analysis)</h3>
+<p>1. <strong>Distillation on &quot;Golden Paths&quot;:</strong>
+   <code>MiMo-V2.6-Distill-Qwen-9B</code> is trained via distillation from large frontier models. The distillation dataset primarily consists of synthetic multi-step agent trajectories where tools succeed immediately or provide cooperative outputs. The model rarely saw trajectories where a tool failed repeatedly or returned ambiguous environment feedback.</p>
+<p>2. <strong>The Special Token Attractor:</strong>
+   In multi-turn agent formats (such as SGLang or ReAct tool protocols), the sequence <code>&lt;tool_response&gt; ... &lt;/tool_response&gt;</code> strongly primes the probability of predicting <code>&lt;tool_call&gt;</code>. When tool output is repetitive or unexpected, the residual stream does not register an updated world state; the hidden representations remain stuck in the &quot;tool-required&quot; subspace.</p>
+<p>3. <strong>Layer Separation Analysis:</strong>
+   Activation tracing across 32 transformer layers reveals early-layer separation (Layer 1 with 1.83x ratio, $p=0.01$), while middle layers (Layer 14) serve as broad syntactic routing hubs.</p>
+<p>4. <strong>Benchmark Blind Spots:</strong>
+   Standard benchmarks (GSM8K, MATH, HumanEval) test single-turn or strictly bounded generation, where MiMo excels (e.g., closing <code>&lt;think&gt;</code> tags cleanly in ~130 tokens with 90% accuracy). Multi-turn conversational degradation under uncooperative environment responses is simply not captured by standard leaderboards.</p>
+<p>---</p>
+<h3>2. The Mathematical Surgery (Rank-1 Subtraction)</h3>
+<p>Rather than performing costly fine-tuning or reinforcement learning, we isolate directional energy in weight space:</p>
+<p>$$W_{:, \text{cols}} \leftarrow W_{:, \text{cols}} - \alpha \cdot u (u^T W_{:, \text{cols}})$$</p>
+<p>Where:
+- $W \in \mathbb{R}^{4096 \times 12288}$ is <code>model.language_model.layers.14.mlp.down_proj.weight</code>.
+- $u \in \mathbb{R}^{4096}$ is the normalized contrastive vector (<code>data/u_loop_L14.npz</code>).
+- $\alpha = 0.05$ (damping coefficient).
+- $\text{cols}$ is the subset of intermediate features ($12.7\%$ of columns, 1,560 columns) with the highest projection energy onto $u$.</p>
+<p>---</p>
+<h3>3. Three Practical Deployment Options</h3>
+<h4>Option 1: Vanilla Python &amp; PyTorch (Without WSPLang — Permanent SafeTensors Surgery)</h4>
+<pre><code># 1. Clone the repository to get the calibrated direction vector
+git clone https://github.com/FiveTechSoft/weights.git
+cd weights
+
+# 2. Run the standalone PyTorch script
+python scripts/fix_mimo_vanilla_pytorch.py \
+  --model-dir /path/to/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B \
+  --out-dir /path/to/MiMo-V2.6-Distill-Qwen-9B-repaired \
+  --u-path data/u_loop_L14.npz \
+  --alpha 0.05
+</code></pre>
+<p><strong>Minimal Standalone Python Snippet (Pure PyTorch):</strong></p>
+<pre><code>import torch, numpy as np
+from safetensors.torch import load_file, save_file
+
+# 1. Load direction vector (4096-dim)
+u = torch.from_numpy(np.load(&quot;data/u_loop_L14.npz&quot;)[&quot;u&quot;]).float()
+u = u / torch.norm(u)
+
+# 2. Load Layer 14 down_proj from shard 1
+shard = load_file(&quot;model-00001-of-00004.safetensors&quot;)
+W = shard[&quot;model.language_model.layers.14.mlp.down_proj.weight&quot;].float()
+
+# 3. Subtractive rank-1 projection
+u_proj = u @ W
+top_cols = torch.topk(torch.abs(u_proj), k=int(W.shape[1] * 0.127)).indices
+delta = 0.05 * torch.outer(u, u_proj[top_cols])
+
+# 4. Apply and save
+W[:, top_cols] -= delta
+shard[&quot;model.language_model.layers.14.mlp.down_proj.weight&quot;] = W.to(torch.bfloat16)
+save_file(shard, &quot;repaired_model/model-00001-of-00004.safetensors&quot;)
+</code></pre>
+<p>---</p>
+<h4>Option 2: Declarative Weights Space Programming (WSPLang)</h4>
+<pre><code>experiment fix_mimo_tool_loops:
+    model: MiMo-V2.6-Distill-Qwen-9B
+    objective: suppress_agentic_tool_calling_loops_via_weight_subtraction
+    budgets:
+        max_modified_weights = 1271011
+        target_parameter_fraction = 0.0252
+        max_delta_norm = 0.04
+        allow_write = true
+    steps:
+        step peek blk.14.ffn_down.weight row=100 col=4258 top=3
+        step diff blk.14.ffn_down.weight base=mimo-v2.6-distill-qwen-9b-Q6_K.gguf
+        step semantic_map top=3
+</code></pre>
+<p>Execute via the open-source WSP runtime:</p>
+<pre><code>python engine/wsplang.py programs/fix_mimo_tool_loops.wspl --run
+</code></pre>
+<p>---</p>
+<h4>Option 3: Dynamic Inference Control Vector (llama.cpp / Ollama — Zero Disk Changes)</h4>
+<pre><code># Launch llama-server with negative loop direction scaling:
+llama-server \
+  -m mimo-v2.6-distill-qwen-9b-Q6_K.gguf \
+  --control-vector-scaled data/loop_control_vector.gguf -0.5 \
+  --port 8081
+</code></pre>
+<p>---</p>
+<h3>4. Verification &amp; Current Status</h3>
+<ul><li><strong>Tensorial Verification:</strong> Directional energy $\|u^T W\|_2$ dropped from 1.39906 to 1.39627 (-0.20%).</li><li><strong>Reasoning Baseline:</strong> Unedited baseline GSM8K accuracy is 90%.</li><li><strong>Behavioral Recovery Status:</strong> Experimental hypothesis under active paired holdout evaluation ($N \ge 80$).</li></ul>
+<p>---</p>
+<h3>5. Repository &amp; Artifacts</h3>
+<p>All vectors, unit tests, scripts, and logs are MIT-licensed on GitHub:
+- <strong>GitHub Repository:</strong> <a href="https://github.com/FiveTechSoft/weights">https://github.com/FiveTechSoft/weights</a>
+- <strong>Standalone PyTorch Script:</strong> <a href="https://github.com/FiveTechSoft/weights/blob/main/scripts/fix_mimo_vanilla_pytorch.py"><code>scripts/fix_mimo_vanilla_pytorch.py</code></a>
+- <strong>Control Vector Binary:</strong> <a href="https://github.com/FiveTechSoft/weights/blob/main/data/loop_control_vector.gguf"><code>data/loop_control_vector.gguf</code></a></p>
+<p>---
+---</p>
+<h2>🇪🇸 Versión en Español</h2>
+<h3>Resumen Ejecutivo</h3>
+<p>Hemos investigado la causa raíz mecanística de los <strong>bucles repetitivos en llamadas a herramientas agentic</strong> en <code>MiMo-V2.6-Distill-Qwen-9B</code> y formulado una intervención proyectiva de rango 1 analizable en tres modalidades:
+1. <strong>PyTorch / SafeTensors estándar (Sin WSPLang):</strong> Script standalone sin dependencias complejas.
+2. <strong>Weights Space Programming (WSP-Lang):</strong> Especificación declarativa con presupuestos formales y verificación de preservación ortogonal.
+3. <strong>Vector de Control en Inferencia Dinámica:</strong> Modificación en tiempo real del flujo residual en <code>llama.cpp</code> sin alterar archivos en disco.</p>
+<p>---</p>
+<h3>1. Análisis Mecanístico y Fe de Erratas Técnica</h3><nav class='pager' aria-label='Capitulos'><a href="docs-ple-alias-preflight-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-post-x-semantic-areas-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

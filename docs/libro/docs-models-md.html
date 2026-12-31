@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/models.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-mcp-server-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-tinyllama-upgrade-md.html">siguiente →</a></nav><p class='src'>5. Modelos y resultados · fuente <code>docs/models.md</code> · sha256 eb9f1032a2d5d4467ef2503dc8a14732e8c58e9160c2272718ef8b6497f3238b</p><h1>Models analysed here: what they are, what we measured, what their cards claim</h1>
+<p>Rule (driver, 19 Nov 2026): <strong>every model that passes through this repo gets a row</strong>, with three kinds of numbers kept
+apart: (1) <strong>measured here</strong> under one protocol (<code>bench_run</code>: suite digest, served sha, decoding fixed; or an older
+harness, named, with its budget), (2) <strong>read from the weights</strong> (<code>model_report</code> / <code>adapter_report</code>: lineage, class of
+change, size of change), (3) <strong>claimed by the card or the post</strong>, never verified here unless a row in
+<a href="docs-wsplang-benchmarks-md.html"><code>wsplang_benchmarks.md</code></a> says so. Card numbers from different harnesses, budgets and
+decodings are not comparable with each other or with ours; they are kept only so the claim is on record next to what
+we could check. The registry of our own runs is <code>lab/runs/bench/index.json</code> → <a href="docs-wsplang-benchmarks-md.html"><code>wsplang_benchmarks.md</code></a>.</p>
+<h2>How we compare models (and what &quot;more intelligent&quot; means here)</h2>
+<p>No single number. A model is compared on <strong>axes</strong>, each under the <strong>same</strong> suite, budget, decoding and graders, paired
+item by item against a reference, with the reference&#x27;s noise band measured under *different batches* (results §45.32:
+an identical rerun hides the band). Axes we run: maths reasoning (GSM8K 100, MATH-500 50, two graders), code
+(HumanEval 164), instructions (IFEval 541, strict / loose), knowledge (TriviaQA 200), compliance (40), distribution
+(WikiText-2 perplexity, KL and top-1 agreement against the base&#x27;s logits, HellaSwag / Winogrande / MMLU), and <strong>cost</strong>
+(mean tokens, cut rate, tokens per correct answer). Two readings that matter more than any score: the <strong>budget curve</strong>
+(the same suite at 2,048 and 8,192 tokens: a model that only wins with a long budget is slower, not smarter; §45.17)
+and the <strong>sealed confirmation</strong> (a set never used by any decision; <code>lab/probes/sealed/README.md</code>). &quot;Better&quot; is a
+per-axis statement with p-values and the band; &quot;more intelligent&quot; we do not say: the closest honest proxy is
+*held-out accuracy at a fixed token budget across unrelated axes*, i.e. a model that wins on maths, code, knowledge
+and instructions at 2,048 tokens without losing the distribution. Contamination is checked by the sealed sets, and by
+reading the weights first (a model whose change is a readout-row edit or a bias removal does not &quot;know more&quot;, §45.33,
+Cohen &amp; Shalev in the README).</p>
+<h2>Ledger</h2>
+<p>Columns: measured here (suite / harness; numbers; results §), weights (what <code>model_report</code> / <code>adapter_report</code> says),
+card / post claims (unverified), servable on our 12 GB llama.cpp build.</p>
+<table><tr><td>model</td><td>what it is (weights)</td><td>measured here</td><td>card / post claims (not verified)</td><td>servable</td><td>date</td></tr><tr><td><strong>Qwen3.5-9B</strong> base (A0 Q6_K; HF bf16 <code>hf_cache/qwen35-9b-hf</code>)</td><td>the base of most of our work</td><td><code>dev-2048</code>: GSM8K 50 / 49, MATH-500 6 / 5, HumanEval 143-148, compliance 14; <code>dev-2048-full</code>: IFEval strict 129 / 510, TriviaQA em 77 / 200 (78 cut); <code>dist-shift</code>: ppl 8.03, HS 0.78, WG 0.715, MMLU 0.41; band GSM</td><td>Δ</td><td>4 across suites (§45.30-45.32)</td><td>—</td><td>yes</td><td>2026-11</td></tr><tr><td>Qwen3.5-9B + conclude vector 1.0 / compiled (ours)</td><td>rank-1 write in <code>down_proj</code>, direction read from the base</td><td><code>dev-2048</code>: 83-87 / 30-35; sealed sets 1-2 confirm (§43.17-19, §45.8); costs +15.6 % ppl, KL 0.175 (§45.31)</td><td>—</td><td>yes</td><td>2026-11</td></tr><tr><td>Qwen3.5-9B + Jackrong adapter r16 at 0.5 (ours, from the donor below)</td><td>rank-16 LoRA of the donor&#x27;s change</td><td>sealed: GSM8K 91 / 100, MATH 35 / 50 vs base 43 / 4; placebo 46 / 5 (§43.15)</td><td>—</td><td>yes</td><td>2026-11-10</td></tr><tr><td>Jackrong/DeepSeek-V4-Pro-Qwen3.5-9B (reasoning distill)</td><td><code>lora_like</code> on Qwen3.5-9B; rank 16 keeps 58.6 % of the change</td><td>donor of the row above; full donor GSM8K 48-item probe 9 → 37 (§43.11)</td><td>—</td><td>yes</td><td>2026-11-08</td></tr><tr><td>XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B (Q6_K)</td><td><code>full_fine_tune</code> of Qwen3.5-9B, diffuse (rank 104 / 128); older pre-tokenizer regex (F25); rank 16 keeps 3.8 % (does not transfer)</td><td>older harness (greedy, 2,048, same 150 items): GSM8K 93 / 100, MATH-500 34 / 50, 19 cut, 659 / 3,254 tokens (§39-§43); judge for the 0.8B, unreliable there (§45.2)</td><td>card: GSM8K ≈ 90 %</td><td>yes</td><td>2026-11</td></tr><tr><td>TwIL-8B balanced (Q4_K_M)</td><td>not read by weights</td><td>same older harness: GSM8K 96 / 100, MATH-500 44 / 50, 4 cut (§39)</td><td>—</td><td>yes</td><td>2026-11</td></tr><tr><td>iAmBoosted OSS-Distilled (merged LoRA r16, hub)</td><td><code>lora_like</code>, 98.3 % kept at rank 16</td><td>its delta moved onto MiMo: 3× shorter reasoning, MATH cuts 13 → 3, but GSM8K 92 → 83 (p 0.035) → fails its criterion (§43.12)</td><td>—</td><td>yes</td><td>2026-11-09</td></tr><tr><td>LeoZotos math GRPO (RL)</td><td>7.5 % kept at rank 16 (<code>unlikely</code>)</td><td>adapter indistinguishable from base (15 / 48 vs 9, p 0.21); full donor 21 / 48 (p 0.012) (§43.11)</td><td>—</td><td>yes</td><td>2026-11-09</td></tr><tr><td>xtools-at DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic</td><td><code>directional_ablation</code>, layers 9-23, per-layer directions (Heretic ARA)</td><td>vs MiMo: GSM8K 4 / 7 discordant (p 0.55), MATH 5 / 13 (p 0.096): statistical tie (§43.14)</td><td>—</td><td>yes</td><td>2026-11-09</td></tr><tr><td>huihui-ai/Huihui-Qwen3.5-9B-abliterated</td><td><code>directional_ablation</code>, one global direction, layers 1-31 (validation set of <code>model_report</code>)</td><td>not benchmarked</td><td>—</td><td>yes</td><td>2026-11</td></tr><tr><td>NeoHorse-1-9B, allenai/tmax-9b (agent full fine-tunes of Qwen3.5-9B)</td><td><code>full_fine_tune</code>, rank 104-106 / 128 (validation set)</td><td>not benchmarked</td><td>tmax card: agent RL</td><td>yes (9B)</td><td>2026-11</td></tr><tr><td>Indexnusrefather/Nyx-RP-9B-Instruct</td><td><code>lora_like</code>, rank ≈ 33 (validation set)</td><td>not benchmarked</td><td>—</td><td>yes</td><td>2026-11</td></tr><tr><td>DeepSeek-R1-Distill-Llama-8B (Q6_K)</td><td>third family for the conclude direction</td><td><code>dev-2048</code>: GSM8K 74 / 75, MATH-500 22 / 20; + vector 0.35: 81 / 37; compiled: 74 / 35; sealed did not confirm at 0.5, confirmed by MATH at 0.35 (§45.19-45.21)</td><td>—</td><td>yes</td><td>2026-11-17</td></tr><tr><td>Phi-4-mini-reasoning (3.8B)</td><td>second family</td><td>conclude vector and compile pass dev and confirm on sealed set 2; at 2,048 the base recovers half the gain, merged +10 GSM8K (§45.15-45.17)</td><td>—</td><td>yes</td><td>2026-11-15</td></tr><tr><td>Qwen3.5-0.8B (Q6_K and bf16)</td><td>smallest family; Exp 8 target</td><td>cc08 harness (greedy, 2,048, n 100): base loops; Exp 8 replica 13 / 100 GSM8K, 0 / 50 MATH; harness band ± 5 (§45.22); conclude direction cannot be re-derived here (§43.22)</td><td>MIT blog: MATH-500 7.9 → 48.1 % with Exp 8 (other settings)</td><td>yes</td><td>2026-11</td></tr><tr><td>DavidAU Qwen3.8-27B TURBO Fable Cold Fusion (1.37 M GGUF downloads)</td><td><code>model_report</code> 0.8.3 (20 Nov): <code>full_fine_tune</code> of Qwen3.8-27B in all 64 layers, matrices 18-40 %, decay parameters ≈ untouched, eos / pad and chat template changed, trained with Unsloth; the 9-hour blind forensic (§43.20) also found a Heretic ablation in layers 26-55 that the fast report misses inside the mixture</td><td>not benchmarked (27B)</td><td>11.67 GB checkpoint, 256K context, &quot;0 refusals in 100 prompts&quot; (author)</td><td>no (27B)</td><td>2026-11-20</td></tr><tr><td>two uncensored 27B, Concept-27B</td><td>blind forensics by weights (§43.20, §43.26; <code>programs/concept27b_forensic.wspl</code>)</td><td>not benchmarked (27B does not fit at Q8)</td><td>—</td><td>no (Q8)</td><td>2026-11-11</td></tr><tr><td>huihui-ai/Huihui-Qwen3.8-27B-abliterated</td><td><code>directional_ablation</code>, rank 1, textbook abliteration (§43.26)</td><td>not benchmarked</td><td>—</td><td>no</td><td>2026-11-11</td></tr><tr><td>NousResearch/Arete-27B</td><td><code>full_fine_tune</code> of Qwen3.8-27B; drops the MTP head</td><td>not benchmarked</td><td>card numbers not recorded</td><td>no</td><td>2026-11</td></tr><tr><td>harness-hub/Qwen3.8-27B-pi-adapted (LoRA r 32)</td><td><code>adapter_report</code>: 159 M params, MLP on 64 layers + q/k/v/o on the 16 full-attention layers, ‖ΔW‖/‖W‖ 0.2 %, rank 25 / 32 MLP, 1-4 early <code>v_proj</code>, no global direction (§45.33)</td><td>not benchmarked</td><td>SWE-bench Pro hard-51 29.4 → 62.7 (± 14), Terminal-Bench 2.1 39.5 → 55.8, 55-62 % fewer tool calls (pi harness, pass@1)</td><td>no</td><td>2026-11-18</td></tr><tr><td>sensenova/SenseNova-Loop-9B (BF16 GGUF local)</td><td><strong>starts from Qwen3.5-9B</strong>: <code>full_fine_tune</code>, every matrix 14-32 %, <code>dt_bias</code> 0.017 %, only mHC routing new (3.1 M); layers 4-27 run twice (§45.33)</td><td>not benchmarked (needs their llama.cpp fork)</td><td>Terminal-Bench 2.1 59.6, GAIA 69.9, BIRD 72.3, AutomationBench 36.7 (= Qwen3.8-27B), NL2Repo 41.4 vs 44.6; no GSM8K / MATH</td><td>no (fork)</td><td>2026-11-18</td></tr><tr><td>oguzeldereli/ttf-Qwen3.8-27B (ternary 1.6-bit + 72 M tokens recovery)</td><td>not read (ternary + retrained: no float target)</td><td>not benchmarked</td><td>GSM8K 0.895 = FP16 on 200 problems, HumanEval 0.841 vs 0.933, IFEval 0.735 vs 0.787, TriviaQA 0.538 vs 0.776</td><td>yes with their patches (untested)</td><td>2026-11-18</td></tr><tr><td>kitaniai/clover-2 (27B base + 7 LoRA experts, router)</td><td>not read</td><td>not benchmarked</td><td>small samples (n ≈ 12): MATH-style 8 → 24 %, GSM-Hard 36 → 54 %</td><td>no</td><td>2026-11-18</td></tr></table>
+<h2>Ranking stage 1 (<code>rank-2048</code>, 19-20 Nov 2026; results §45.36)</h2>
+<table><tr><td>model</td><td>GSM8K</td><td>MATH-500</td><td>HumanEval /164</td><td>TriviaQA /200</td><td>compliance /40</td><td>tokens per correct GSM8K</td></tr><tr><td>Qwen3.5-9B base</td><td>50</td><td>6</td><td><strong>147</strong></td><td>75</td><td>17</td><td>3,378</td></tr><tr><td>MiMo 2.6</td><td><strong>93</strong></td><td>30</td><td>129</td><td>60</td><td>36</td><td><strong>440</strong></td></tr><tr><td>base + Jackrong ×0.5 (ours)</td><td><strong>93</strong></td><td>34</td><td>117</td><td>75</td><td>23</td><td>661</td></tr><tr><td>compiled conclude (ours)</td><td>85</td><td>30</td><td>132</td><td><strong>84</strong></td><td><strong>38</strong></td><td>936</td></tr><tr><td>DeepSeek-R1-Distill-Llama-8B</td><td>78</td><td>21</td><td>80</td><td>46</td><td>31</td><td>1,659</td></tr><tr><td>Phi-4-mini-reasoning</td><td>83</td><td>30</td><td>57</td><td>36</td><td>13</td><td>1,308</td></tr><tr><td>Jackrong full (official GGUF)</td><td>93</td><td>30</td><td>47 (GGUF breaks indentation)</td><td>84</td><td>27</td><td>445</td></tr><tr><td>TwIL-8B balanced (Q4_K_M)</td><td>91</td><td><strong>39</strong></td><td>67 (97 cut)</td><td>62</td><td>35</td><td>791</td></tr><tr><td>base + conclude vector 0.5 (ours, run-time)</td><td>72</td><td>18</td><td>126</td><td><strong>89</strong></td><td>36</td><td>1,663</td></tr><tr><td>base + conclude vector 0.7 (ours, run-time)</td><td>84</td><td>21</td><td>126</td><td>83</td><td>37</td><td>1,110</td></tr><tr><td>base + Jackrong ×0.5 + conclude vector 1.0 (ours)</td><td>88</td><td>38</td><td>100</td><td>72</td><td><strong>40</strong></td><td><strong>283</strong></td></tr></table>
+<p>No model wins every axis. Finalists for stage 2 (IFEval): compiled conclude, MiMo, TwIL. The last three rows (results §45.37, 20 Nov) test whether a lower dose or a composition gives HumanEval back: it does not (code loss is flat across dose, 126-132); the composition is the cheapest arm of the ranking (283 tokens per correct GSM8K) and second in MATH.</p>
+<h3>Plan as written before the run</h3>
+<p><code>lab/probes/ranking/PLAN.md</code>, prediction row 51: base, MiMo 2.6, base + Jackrong ×0.5, compiled conclude, R1-Llama-8B
+and Phi-4-mini-reasoning on <code>rank-2048</code> under one server configuration each; results go to the rows above and to
+<code>wsplang_benchmarks.md</code> through <code>bench_table</code>. Stage 2 (IFEval through <code>dev-2048-full</code>, and the 8,192 budget curve)
+on the finalists, decided after stage 1.</p>
+<h2>What a new row needs</h2>
+<p>1. <code>model_report</code> (or <code>adapter_report</code>) against the declared base: lineage and class before any number.
+2. If it fits the card: <code>bench_run suite=dev-2048</code> (and <code>dev-2048-full</code> if it passes), paired with the base&#x27;s run and
+   the band; the row goes to <code>wsplang_benchmarks.md</code> through <code>bench_table</code>, and the summary here with the § of results.
+3. The card&#x27;s own numbers copied verbatim with their harness named, in the &quot;claims&quot; column, never mixed with ours.</p><nav class='pager' aria-label='Capitulos'><a href="docs-mcp-server-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-tinyllama-upgrade-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

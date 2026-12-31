@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/wsplang_0.3_spec.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-2-spec-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-4-spec-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/wsplang_0.3_spec.md</code> · sha256 80946a3723f35eeea73a61ca16e8e175462271acfbe4196922a917df203ca80f</p><h1>WSP-Lang 0.3: Fast Weight Programming &amp; Associative Memory Surgery</h1>
+<p><strong>Version:</strong> 0.3.0  
+<strong>License:</strong> MIT  
+<strong>Engine Module:</strong> <code>engine/wsplang.py</code>  
+<strong>Theoretical Framework:</strong> Fast Weight Programmers (FWP) &amp; Linear Transformers (Schmidhuber 1992; Schlag, Irie &amp; Schmidhuber, ICML 2021)  
+<strong>Repository:</strong> <a href="https://github.com/FiveTechSoft/weights">https://github.com/FiveTechSoft/weights</a></p>
+<p>---</p>
+<h3>Executive Overview</h3>
+<p><strong>Weights Space Programming Language (WSP-Lang 0.3)</strong> bridges direct neural weight surgery with the mathematical foundations of <strong>Fast Weight Programmers (FWPs)</strong> and <strong>Linear Transformer associative memory</strong>.</p>
+<p>While early weight manipulation experiments (such as MIT CSAIL Exp 8) operated via empirical heuristic projections, WSP-Lang 0.3 establishes that:
+1. <strong>Transformers are Associative Memories:</strong> Transformers internally accumulate key-value associations via outer products ($W_t = W_{t-1} + v_t \otimes k_t^T$).
+2. <strong>Weight Space Surgery is Fast Weight Programming:</strong> Surgically excising or steering a concept in a model matrix is mathematically identical to applying an FWP update to associative memory.
+3. <strong>The Delta Rule Eliminates Cross-Talk:</strong> Rather than blind subtractive projections, the <strong>Delta Rule</strong> (Widrow-Hoff) provably guarantees <strong>exact zero distortion</strong> on all orthogonal concept directions:
+   $$\Delta W = -\eta \cdot (u (u^T W) - v^*) \implies \Delta W \cdot u_\perp = 0$$</p>
+<p>---</p>
+<h3>1. Theoretical Foundation: Fast Weight Programmers</h3>
+<p>In their landmark work *&quot;Linear Transformers Are Secretly Fast Weight Programmers&quot;* (ICML 2021), Imanol Schlag, Kazuki Irie, and Jürgen Schmidhuber demonstrated that modern linear self-attention mechanisms are mathematically equivalent to 1990s Fast Weight Programmers.</p>
+<table><tr><td>Classical Transformers</td><td>Fast Weight Programmers (FWP)</td><td>WSP-Lang 0.3 Analogue</td></tr><tr><td>Attention Weight Matrix</td><td>Fast Weight Matrix $W$</td><td>Targeted Layer Matrix $W$ (<code>down_proj</code>)</td></tr><tr><td>Key Vectors ($k$)</td><td>Write Address Pattern</td><td>Contrastive Attractor Vector $u$</td></tr><tr><td>Value Vectors ($v$)</td><td>Stored Associative Content</td><td>Projected Output Representation $u^T W$</td></tr><tr><td>Query Vectors ($q$)</td><td>Read Address Instruction</td><td>Input Activation Vector</td></tr><tr><td>Additive KV Outer-Product</td><td>Fast Synaptic Accumulation</td><td><code>delta_unlearn</code> / <code>project_in</code></td></tr><tr><td>Delta Rule Attention</td><td>Error-Corrected Associative Memory</td><td><code>delta_unlearn (target=0.0)</code></td></tr></table>
+<p>---</p>
+<h3>2. The Delta-Rule Zero Cross-Talk Theorem</h3>
+<p>When modifying neural network weights, the primary danger is <strong>cross-talk</strong>: accidentally degrading unrelated capabilities, facts, or reasoning skills while fixing a bug.</p>
+<h4>Mathematical Formulation</h4>
+<p>$$\Delta W = -\eta \cdot u \otimes (u^T W - v^*)$$
+$$W_{new} = W + \Delta W = W - \eta \cdot u (u^T W - v^*)$$</p>
+<h4>Proof of Zero Orthogonal Distortion</h4>
+<p>$$u_\perp^T W_{new} = u_\perp^T \left( W - \eta \cdot u (u^T W - v^*) \right)$$
+$$u_\perp^T W_{new} = u_\perp^T W - \eta \cdot (u_\perp^T u) (u^T W - v^*)$$
+$$\text{Since } u_\perp^T u = 0 \implies u_\perp^T W_{new} = u_\perp^T W$$</p>
+<p>$$\therefore \| u_\perp^T W_{new} - u_\perp^T W \| = 0 \quad (\text{Exact Zero Cross-Talk})$$</p>
+<p>This guarantees that unlearning a reasoning or tool-calling loop produces <strong>zero mathematical interference</strong> on any orthogonal knowledge or task in the model.</p>
+<p>---</p>
+<h3>3. WSP-Lang 0.3 Core Operations</h3>
+<h4>3.1. <code>delta_unlearn</code></h4>
+<pre><code>step delta_unlearn &lt;tensor&gt; key=&lt;vector_path&gt; eta=&lt;float&gt; target=&lt;float&gt; [top_cols=&lt;float&gt;] [top_rows=&lt;int&gt;]
+</code></pre>
+<ul><li><strong>Arguments:</strong></li><li><strong>Guarantees:</strong> Zero orthogonal distortion, respects formal parameter change budgets.</li></ul>
+<h4>3.2. <code>fwp_overlay</code> (Transient Fast Weight State)</h4>
+<pre><code>step fwp_overlay &lt;tensor&gt; key=&lt;vector_path&gt; alpha=&lt;float&gt; out=&lt;overlay_path&gt;
+</code></pre>
+<h4>3.3. <code>spectral_decay</code> (Attractor Dissipation)</h4>
+<pre><code>step spectral_decay &lt;tensor&gt; decay=&lt;lambda&gt;
+</code></pre>
+<p>Where $\lambda \in (0, 1]$ (e.g. <code>decay=0.95</code> represents 5% attractor dissipation).</p>
+<h4>3.4. <code>assert_orthogonal_preservation</code></h4>
+<pre><code>step assert_orthogonal_preservation key=&lt;vector_path&gt;
+</code></pre>
+<p>---</p>
+<h3>4. Complete Program Example</h3>
+<p>File: <a href="https://github.com/FiveTechSoft/weights/blob/main/programs/mimo_fwp_delta_unlearn_v3.wspl"><code>programs/mimo_fwp_delta_unlearn_v3.wspl</code></a></p>
+<pre><code>experiment mimo_fwp_delta_unlearn_v3:
+
+    theoretical_foundation:
+        Fast Weight Programmers (Schlag, Irie &amp; Schmidhuber, ICML 2021)
+
+    model:
+        MiMo-V2.6-Distill-Qwen-9B
+
+    format:
+        safetensors
+
+    objective:
+        suppress_agentic_tool_loop_attractor_via_delta_rule_unlearning
+
+    budgets:
+        max_modified_weights = 150000
+        target_parameter_fraction = 0.0025
+        max_delta_norm = 0.0005
+        allow_write = false
+
+    steps:
+        # Step 1: Formal contract verification of orthogonal concept preservation
+        step assert_orthogonal_preservation key=data/u_loop_L14.npz
+
+        # Step 2: Delta-Rule associative memory unlearning (Widrow-Hoff)
+        step delta_unlearn model.language_model.layers.14.mlp.down_proj.weight key=data/u_loop_L14.npz eta=0.05 target=0.0 top_cols=0.127 top_rows=50
+
+        # Step 3: Compile Fast Weight Overlay state for dynamic inference activation
+        step fwp_overlay model.language_model.layers.14.mlp.down_proj.weight key=data/u_loop_L14.npz alpha=0.05 out=data/fwp_overlay_L14.npz
+
+        # Step 4: Spectral decay damping to dissipate runaway recurrent attractors
+        step spectral_decay model.language_model.layers.14.mlp.down_proj.weight decay=0.95
+</code></pre>
+<p>---</p>
+<h3>5. CLI Execution Reference</h3>
+<pre><code># Verify syntax, budgets, and FWP theoretical contracts:
+python engine/wsplang.py programs/mimo_fwp_delta_unlearn_v3.wspl --check
+
+# Simulate in-memory execution and assert zero cross-talk (Dry Run):
+python engine/wsplang.py programs/mimo_fwp_delta_unlearn_v3.wspl --dry-run
+
+# Execute surgery and output repaired SafeTensors model:
+python engine/wsplang.py programs/mimo_fwp_delta_unlearn_v3.wspl --run \
+  --model /path/to/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B \
+  --out /path/to/MiMo-V2.6-Distill-Qwen-9B-repaired
+</code></pre><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-2-spec-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-4-spec-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

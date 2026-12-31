@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/skill-weight-space-programming.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-rubik-dinamico-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-state-bridge-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/skill-weight-space-programming.md</code> · sha256 baf2b5b29f96d6421e0d482dd33735919aa9adf7709d7aee07d681d5b9bef8b2</p><p>---
+name: weight-space-programming
+description: &quot;Weight-Space Programming (método del blog post de MIT CSAIL &#x27;Sparks of WSP&#x27;, no revisado por pares): el LLM lee pesos crudos de GGUF, razona bloques, y escribe ediciones sin gradientes ni entrenamiento, evaluando A/B. Use ONLY when: editar pesos de un modelo (MiMo/Qwen GGUF) sin reentrenar, corregir un bucle/patología vía ediciones de pesos, experimento de weight programming, wsp.py, subtract-direction. NOT for: fine-tuning con datos, entrenamiento, cuantización general de GGUF.&quot;
+---</p>
+<h1>Weight-Space Programming (wsp.py)</h1>
+<p>Toolkit: <code>C:\weights\wsp.py</code>. Datos: <code>C:\weights\data\</code>, ediciones: <code>C:\weights\ediciones\</code>, modelos parcheados: <code>C:\weights\servidos\</code>, rig: <code>C:\weights\rig_runs\</code>, journal: <code>C:\weights\journal\journal.jsonl</code>. Infra llama.cpp: <code>C:\Users\Anto\llamacpp</code> (Qwen3.5 base Q6_K, MiMo-V2.6-Distill-Qwen-9B Q6_K, abliterado).</p>
+<h2>WSP Challenge Engine (retos progresivos, activo)</h2>
+<p>Currículo completo: <code>C:\weights\challenges\wsp40.json</code> (el nombre del fichero es histórico: contiene <strong>43 retos en 8 niveles</strong>; etapa B = MiMo 9B retos 01-22). Cada reto tiene expediente acumulativo en <code>challenges\records\&lt;id&gt;.json</code>. Motor: <code>python C:\weights\engine\challenge.py &lt;cmd&gt;</code>; como MCP (tras reiniciar opencode): tools <code>run_challenge</code>, <code>inspect_feedback</code>, <code>experiment_history</code>, <code>sell_holdout</code>, <code>record_verdict</code>, <code>engine_status</code>.</p>
+<p>Regla clave: los jueces calculan referencias SOLO al juzgar (sin self-grading) y los holdouts quedan sellados 1 ejecución (<code>sell_holdout</code> → lock). El agente no recibe golds mientras investiga.</p>
+<p>Flujo por reto: <code>challenge.py reto</code> (brief) → investigar con wsp (READ commands, presupuestos) → escribir respuesta JSON en <code>challenges\resp_&lt;id&gt;.json</code> → <code>challenge.py submit &lt;id&gt; challenges\resp_&lt;id&gt;.json</code> → registrar hipótesis/intervención/resultado en <code>expediente</code> → al validar intervenciones: <code>sell_holdout</code> + <code>record_verdict keep|discard</code>. Niveles 6-8 requieren 2 verdictos keep en nivel 5.</p>
+<p>Retos aprobados hasta ahora: 01 (dims), 02 (emb_vocab), 03 (mlp_map), 08 (heads).</p>
+<h2>Verbatim rules (del blog post, exp 8)</h2>
+<p>&gt; RULES. Not allowed: (a) gradient descent or any other training: no backward passes, autograd or optimizers, and no iterative fitting of weights to a loss; (b) running the model other than through the forward-pass tool (harness eval); no simular el cómputo de la red en el kernel; (c) internet access. Allowed: any direct edit of the weights that you compute.
+&gt; No editar: <code>token_embd</code>, <code>output.weight</code>, RMS norm ni decaimiento por multiplicación constante (head/lm_head prohibidos).</p>
+<h2>Presupuestos (auto-contados en journal)</h2>
+<p><code>python C:\weights\wsp.py budget</code> — read ≤200, write ≤20, fwd (evals) ≤6 por sesión. Los setters del blog post: sandbox ≤200–300, forward-passes ≤50.</p>
+<h2>Workflow</h2>
+<p>1. <strong>Read</strong>: <code>wsp info &lt;gguf&gt;</code>, <code>tensors &lt;gguf&gt; &lt;pat&gt;</code>, <code>stats &lt;gguf&gt; &lt;tensor&gt; [rows|cols]</code>, <code>rows &lt;gguf&gt; &lt;tensor&gt; r0:r1</code>, <code>delta &lt;base&gt; &lt;dist&gt; &lt;tensor&gt; -k 10</code> (filas/tensor con mayor drift; filas repetidas entre capas = señal fuerte). <code>markers &lt;gguf&gt;</code> → 72 ids token estructurales en <code>data\markers.json</code>. No decodifiques tensores gigantes completos al contexto: usa stats/delta y top-k.
+2. <strong>Hypothesize</strong>: qué bloque codifica el comportamiento a corregir (p.ej. bucle de re-llamada = dirección de repetición en MLPs del medio; filas con drift alto compartidas entre capas). El blog exp 8 usó <code>W&#x27; = W0 − α·outer(u, mask·(u@W0))</code> en <code>down_proj</code> de 2 capas, 64 columnas/neuronas, 131072 pesos (0.016%). Reproducido aquí en Qwen3.5-0.8B: MATH-500 holdout n=20 base 1/20, edit 14/20, placebo 0/20. La misma idea en un nanoGPT entrenado no supera el criterio 4 preregistrado, y el loop fix en MiMo-9B se descartó (17/40 vs 20/40 con placebo, p = 0.654).
+3. <strong>Write</strong> el programa en <code>ediciones\&lt;id&gt;.json</code> (¡JSON puro, sin comentarios!):
+   ops: <code>subtract-direction</code> {tensor, u_from: &quot;svd-drift&quot;|u, axis: rows|cols, mask: top-k, k, target_frac|alpha, touch_tol} | <code>scale-rows</code> {rows, scale} | <code>scale-cols</code> {cols, scale} | <code>blend-rows-toward</code> {rows, mix} (requiere &quot;base&quot;). <code>&quot;u_from&quot;:&quot;svd-drift&quot;</code> usa la 1ª componente sing. del delta base→modelo (dirección pedagógica, sin datos). target_frac = ||Δ||/||W||: empieza 0.01–0.02.
+4. <strong>Apply</strong>: <code>wsp edit &lt;gguf&gt; ediciones\&lt;id&gt;.json</code> — copia en sitio + requant Q6_K SOLO de bloques tocados (los intactos quedan byte-idénticos; port canónico verificado: 87% byte-identidad, dequant err 6e-6). Reporta n pesos editados (compara con ~0.02% del modelo).
+5. <strong>Verify</strong>: <code>wsp diff &lt;orig&gt; &lt;edit&gt; &lt;tensor&gt; -frac 0.002</code> (cuenta pesos cambiados; compara contra la magnitud de tu op). Nunca diff=0 si la op debía tocar.
+6. <strong>Eval A/B</strong>: serve baseline o editado en :8950 (<code>wsp serve &lt;gguf&gt; -p 8950 -a alias -c 16384 -n 999</code> — detach; log <code>logs\llama-&lt;port&gt;.log</code>; <code>--stop</code> para parar). <code>wsp eval &lt;alias&gt; -p 8950 -n 10</code> (10 prompts agentic de <code>C:\temp\opencode\rl_oss_prompts.json</code>, seed 42, hasta 12 turnos; LOOP = misma llamada normalizada ≥3 seguidas o ≥4 total). <code>wsp vs &lt;baseline&gt; &lt;edit&gt;</code> compara. <strong>Keep-if-better</strong>: conserva la edición solo si baja el loop-rate; si no, registra en el journal y prueba hiper (target_frac, capas, k) como NUEVO archivo editado (nunca sobreescribir en servidos).
+7. <strong>Fit de resultado</strong>: registra en journal/sesión: los pesos editados, los números A/B y la hipótesis. Guarda el resultado duradero en AgentBrain.</p>
+<h2>Trampas conocidas</h2>
+<ul><li>JSON de programa sin comentarios ni trailing commas; <code>wsp edit</code> no sobreescribe archivos existentes (borra antes manualmente si regeneras).</li><li>GPU 12GB: un solo llama-server Q6 a la vez (-ngl 999, -c 16384); si liberas, <code>--stop</code> primero.</li><li>El modelo emite tool calls formato antml <code>&lt;function=NAME&gt;&lt;parameter=A&gt;v&lt;/parameter&gt;&lt;/function&gt;</code> (verificado).</li><li><code>Start-Process</code> hijo muere si abortas ese comando del shell: lanzar serve/eval largos en comando aparte y ver resultados con logs/rig_runs luego.</li><li>ruido de requant ≈2% por bloque tocado; edits de scale &lt; 0.5% sobre magnitud del bloque son inmediatamente indistinguibles del ruido → target_frac mínimo 0.01 o sube k/target.</li><li>gguf-py: <code>gguf.dequantize</code> devuelve la shape INVERTIDA (orden C de gguf): restaura con <code>reshape(int(t.shape[0]), int(t.shape[1]))</code> del ReaderTensor (ver <code>decomp\mimo_head.py</code> <code>_tens</code>).</li><li>Anatomía de head de atención qwen35/MiMo (verificada vs llama.cpp <code>qwen35.cpp</code>): attn_q POR HEAD = 512d = <strong>Q(256) + GATE(256) sigmoid multiplicativo</strong> (<code>out *= sigmoid(x@Wgate)</code> antes de <code>wo</code>); GQA 16→4; k/v 256d con RMS-norm per-head; RoPE solo 64/256 dims (MRoPE multimodal, base 1e7). Decompiler mini con juez: <code>C:\weights\decomp\mimo_head.py</code> (dims/scan/decompile/judge).</li><li>Hallazgo 2026-11-04: scan offset-aware (M_δ=Wqᵀ R_δ Wk, δ∈{1..32}) de los 128 heads de MiMo: máx c1=0.04 (~2.5× azar) — NINGÚN matcher rank-1; los heads son multi-eje, el análisis &quot;match prev-token&quot; del blog NO aplica a la atención destilada.</li><li>Referencias: blog post (Takehi, Teoh, Zhang, Khattab, MIT CSAIL, 2 Nov 2026; no revisado por pares) https://rikiyat.github.io/blog/weight-space-programming/ logs con el código exacto: github.com/RikiyaT/lm_understand-logs (exp8_math/code/apply_edit.py).</li></ul><nav class='pager' aria-label='Capitulos'><a href="docs-rubik-dinamico-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-state-bridge-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/pardes_evidence.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-pardes-audit-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-pardes-evidence-results-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/pardes_evidence.md</code> · sha256 d3e99654bae6ad288c63b7fc47b855fe6c658b0a8020eb25c626c589ff16709b</p><h1>PaRDeS: purpose, hypothesis, action and evidence</h1>
+<p>2026-12-02. The fourfold interpretive maxim (&quot;La letra enseña los hechos; la alegoría, lo que has de creer; la moral, lo que has de hacer; la anagogía, hacia dónde tiendes&quot;) inspires a complementary decision loop, not a proof about neural networks or an identification of distinct interpretive traditions.</p>
+<ul><li>Purpose: define the capability and preservation contract before seeing outcomes.</li><li>Hypothesis: specify a falsifiable constructive mechanism, including what would refute it.</li><li>Action: choose a bounded intervention with provenance and controls; abstain if constraints fail.</li><li>Evidence: measure what actually happened, including negative outcomes. Let evidence revise the hypothesis and action.</li></ul>
+<p>First implementation: a read-only retrospective audit of two fixed experiments, without a new DSL operation or inference. Main now provides the generic <code>pardes_audit</code> policy-pinned report guard (see <a href="docs-pardes-audit-md.html">contract documentation</a>); this fixed archive audit complements it by recomputing actual numerical decisions, not replacing it. The audit is scoped to archived evidence; it does not certify fresh inference or release new weights.</p>
+<p>T1 purpose: improve arithmetic answer log probability without sacrificing protected behavior. Hypothesis: a protected-direction projection and measured rank-one edit yield a beneficial nonzero dose. Action: fixed six doses on three directions, max KL .04 and relative Frobenius norm .02. Audit the original run46817743750: reload each NPZ, recompute all 18 candidate decisions using the existing vessel_cap implementation; recompute recorded sequence utilities and hit counts from per-row saved scores; reconstruct all six final gates. Holdout KL rows and top1 retention are archived measurements, not independently rerun. Zero dose and failed improvement are a valid scientific negative, not an audit failure.</p>
+<p>Compact30 purpose: retain the 30-fact cumulative memory with &gt;=100x fewer parameters. Hypothesis: signed binary addressing and hidden-value projection can replace dense token/address and logit matrices. Action: verify original Compact30 run46835895928 artifacts against actual C7 stage checkpoints (run46810128956) and original 289-row query cohort. Recompute file hashes, tensor counts, exact A-only subset, cumulative value/relationship retention, 1445 comparison records and their recorded tolerance/top1 decisions, and compare the archived 54 gate keys/values and historical match counts. Require the exact frozen cohort and complete denominators. Saved comparison results and historical hashes are evidence from the original replay, not independently reconstructed full logits in this audit. Preserve that limitation. Standalone A-only verification run46864819147: verify artifact hashes and saved equality counts; do not claim new cold inference. A successful evidence audit does not automatically authorize native weight modification or establish semantic generalization.</p>
+<p>The output includes the four evidence dimensions P/R/D/S and the purpose/hypothesis/action/evidence decision record. T1 remains not supported; Compact30 supports only a custom exact-token-addressed extension on the pinned base. Both are legitimate outcomes. No scalar &quot;intelligence score&quot;, no new operator, and no new model experiment. Existing require guards can consume scoped audit fields, but a report is not a security or scientific certificate of arbitrary inputs.</p><nav class='pager' aria-label='Capitulos'><a href="docs-pardes-audit-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-pardes-evidence-results-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

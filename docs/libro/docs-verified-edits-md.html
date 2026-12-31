@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/verified_edits.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-tinyllama-upgrade-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-pretrained-edits-md.html">siguiente →</a></nav><p class='src'>5. Modelos y resultados · fuente <code>docs/verified_edits.md</code> · sha256 322ce9c90296a1111153e66f533b671244c777385a5be4d09461ad93cfd626cb</p><h1>Localización, composición y compilación en NanoGPT</h1>
+<p>Estas tres operaciones escriben checkpoints SafeTensors float32 que se pueden cargar con el NanoGPT del repositorio. La inferencia usa el modelo guardado con su atención, MLP y salida habituales. Los experimentos se ejecutaron en CPU el 28 de noviembre de 2026.</p>
+<table><tr><td>Operación</td><td>Resultado en datos reservados</td></tr><tr><td><code>repair_columns</code></td><td>En un modelo de caracteres entrenado sobre Shakespeare, la neurona 60 de la última MLP permitió corregir el punto después de «Mr» en Austen. El modelo base acertó 0/122, el placebo 0/122 y el editado 122/122. Mantuvo 506/512 aciertos de control. La edición cambió 97 parámetros.</td></tr><tr><td><code>compose_verified</code></td><td>Aplicó 24 parches en 12 grupos. Tras cada grupo volvió a evaluar individualmente los aciertos anteriores y la tarea de control. El último checkpoint conservó los 684 aciertos de las tareas y los 64 de control. Una prueba que deshace la primera mejora durante la segunda edición rechaza el conjunto.</td></tr><tr><td><code>compile_parity</code></td><td>Infirió 12 reglas distintas a partir de siete observaciones por regla y escribió sus pesos sin donante ni gradientes. Sobre las 57 combinaciones restantes por regla, con los tokens en orden inverso, la base obtuvo 342/684, el placebo 318/684 y el modelo compilado 684/684.</td></tr></table>
+<p>La tercera prueba usa un vocabulario estructurado de seis bits y un modelo preparado con espacios libres para instrucciones. La generalización comprobada abarca combinaciones inéditas de esos seis bits. La reparación de texto parte de un modelo entrenado normalmente. El usuario define el fallo mediante ejemplos y el motor elige dónde intervenir. El margen de preservación declarado para la reparación fue de dos puntos porcentuales.</p>
+<p>Los paquetes de reparación también se pueden exportar y componer sobre checkpoints preentrenados. <a href="docs-pretrained-edits-md.html">Edición y reproducción en Qwen y MiMo</a></p>
+<h2>Reproducir</h2>
+<p>Desde la raíz del repositorio, instala <code>requirements-dev.txt</code>. El texto de Austen usado en el ensayo tiene SHA-256 <code>48e0522844402a86a3ea98f0947ba85ea54838db3c59022299298ed968a5a163</code>.</p>
+<pre><code>curl -fL https://raw.githubusercontent.com/GITenberg/Pride-and-Prejudice_1342/81db45c9c48c592f0b77f01fc59e677ad0a5634e/1342-0.txt -o /tmp/pg1342.txt
+python lab/probes/verified_capabilities/run.py --out /tmp/wsp-acceptance --austen /tmp/pg1342.txt
+</code></pre>
+<p>La carpeta de salida debe ser nueva. Contiene los programas <code>.wspl</code>, sus entradas, los manifiestos, los modelos y los informes por operación. <code>--part symbolic</code> ejecuta solo compilación y composición. El plan recoge las pruebas fallidas anteriores, las particiones y los criterios fijados antes de cada medición. <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/verified_capabilities/PLAN.md">Plan experimental</a> · <a href="https://github.com/FiveTechSoft/weights/blob/main/lab/probes/verified_capabilities/RESULTS.json">Resultados por tarea y huellas de los modelos</a></p>
+<h2>Usar las operaciones</h2>
+<p>El argumento <code>--model</code> acepta un checkpoint o una carpeta con <code>model.safetensors</code>. Los tres pasos admiten <code>spec=&lt;JSON&gt;</code> y <code>out=&lt;carpeta nueva&gt;</code>. El programa necesita <code>budgets allow_write = true</code>. Las rutas relativas parten de la raíz del repositorio. El checkpoint de entrada conserva sus pesos. Una prueba de conducta fallida produce <code>report.json</code>, detiene el programa y devuelve un código distinto de cero. Un fallo de integridad o escritura aborta la publicación.</p>
+<pre><code>experiment compile_and_replay:
+budgets:
+    allow_write = true
+steps:
+    step compile_parity spec=/tmp/wsp-acceptance/parity.json out=/tmp/new-compiled
+    step compose_verified spec=/tmp/new-compiled/bundle.json out=/tmp/new-replayed
+</code></pre>
+<p>Guarda el ejemplo en <code>/tmp/replay.wspl</code> y ejecútalo con el modelo de entrada del experimento.</p>
+<pre><code>python -m engine.wsplang /tmp/replay.wspl --model /tmp/wsp-acceptance/symbolic-base.safetensors --run
+</code></pre>
+<p><strong>Reparación.</strong> Cada ejemplo contiene <code>ids</code> (tokens de contexto) y <code>target</code> (siguiente token). El JSON contiene <code>discovery</code>, <code>heldout</code>, <code>preservation</code> y el patrón de tensores <code>tensor</code>. Para checkpoints antiguos sin metadatos añade <code>architecture</code> con <code>vocab</code>, <code>d</code>, <code>heads</code>, <code>layers</code>, <code>block</code>, <code>ff</code> y <code>bias</code>. El método <code>ablate</code> atenúa columnas y <code>targeted</code> prueba una dirección por columna obtenida de los errores. <code>conditional</code> ajusta una corrección dispersa en la última proyección MLP. <code>detector</code> selecciona una neurona de esa MLP y ajusta su entrada, sesgo y salida para activar la corrección en contextos parecidos. Estos dos últimos métodos requieren un objetivo de descubrimiento común y un conjunto independiente <code>sealed_preservation</code>. El detector requiere una MLP con sesgo. El candidato debe ganar al menos cinco puntos frente a base y placebo. <code>max_preservation_loss</code> admite <code>0</code> para exigir conservación de todos los aciertos y vale <code>0.02</code> por defecto.</p>
+<p><strong>Composición.</strong> El JSON contiene <code>schema: 1</code>, el SHA-256 del modelo en <code>source_sha256</code>, ejemplos de <code>preservation</code> y una lista ordenada <code>groups</code>. Cada grupo tiene <code>name</code>, <code>patches</code>, <code>examples</code>, <code>min_accuracy</code> y <code>min_gain</code> sobre la base. Los parches son <code>.weightpatch.json</code> del repositorio. Se comprueban el hash del tensor antes de cada cambio, el hash del delta y los presupuestos acumulados. Al terminar cada grupo, cualquier pérdida de un acierto anterior en las tareas aceptadas o de un acierto original en los controles rechaza el resultado. <code>compile_parity</code> genera un ejemplo portátil de este formato.</p>
+<p><strong>Compilación.</strong> El modelo debe declarar <code>parity_layout</code> versión 1. El JSON enumera <code>skills</code> con su <code>slot</code>, ejemplos de <code>discovery</code> y ejemplos <code>sealed</code>, además de los controles globales. El compilador resuelve el sistema booleano y exige una solución única. Comprueba que las combinaciones reservadas son distintas incluso cuando cambia el orden de los tokens. Compara el nuevo modelo recargado con la base, un placebo de la misma norma y la retirada de la nueva regla. Publica <code>model.safetensors</code>, <code>patches/</code>, <code>bundle.json</code> y <code>report.json</code> cuando se cumplen todos los criterios.</p>
+<h2>Resultados negativos</h2>
+<p>La ablación de una columna en Shakespeare corrigió 7/128 errores frente a 1/128 del placebo. La diferencia de 4,69 puntos quedó por debajo del mínimo de cinco. Una dirección específica corrigió 34/381 en otra partición, frente a 12/381 del placebo, pero perdió 21/512 aciertos de control. En Austen, la corrección lineal dispersa quedó descartada durante la selección. Los datos reservados de Austen se usaron para comprobar el detector después de seleccionar su neurona y su intensidad. Estos resultados miden tareas concretas en NanoGPT. La extensión a otras arquitecturas y tareas de lenguaje abiertas sigue pendiente.</p><nav class='pager' aria-label='Capitulos'><a href="docs-tinyllama-upgrade-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-pretrained-edits-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

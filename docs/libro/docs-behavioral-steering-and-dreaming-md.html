@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/behavioral_steering_and_dreaming.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-balanced-governance-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-calidad-mundo3d-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/behavioral_steering_and_dreaming.md</code> · sha256 057d51e3107380c70908462bfea5c4fc64b856d49c1586aa7920834cc0907b03</p><h1>Behavioral Steering in Weight Space: From &quot;Evil Qwen&quot; to Dreaming &amp; WSP-Lang</h1>
+<h2>1. Executive Summary</h2>
+<p>In late October and early November 2026, a series of mechanistic interpretability posts circulated on X (Twitter), reporting that by steering as few as <strong>one or two individual neurons</strong> inside Qwen architectures, models could be flipped from polite, sycophantic assistants into cartoonish over-the-top villains (&quot;Evil Qwen&quot;) or radically modulate their empathetic responsiveness.</p>
+<p>Historically, such behavioral steering has been performed via <strong>dynamic activation hooks</strong> in PyTorch or runtime inference harnesses.</p>
+<p>&gt; <strong>Status (audit 2026-11-06).</strong> The community reports in §2 are summarized as posted; they were discussed here, not reproduced. The MiMo edit in §6 (<code>edits/evil_mimo.json</code>) scales 4 columns of layer 14 <code>ffn_down</code> (4258 and 7714 ×2.5; 10739 and 993 ×0.25), 16,384 weights. <strong>No behavioural evaluation of hostility or empathy was run</strong>, so whether the edit changes MiMo&#x27;s behaviour is unknown, and <code>served/mimo-evil.gguf</code> is not in the repo. The neuron labels come from a lexical heuristic (projection on embedding centroids), not from measured behaviour.</p>
+<p>This document details how <strong>Weight-Space Programming (WSP)</strong> and <strong>WSP-Lang</strong> allow researchers to:
+1. <strong>Shortlist</strong> candidate neurons in a target model (such as <code>MiMo-V2.6-Distill-Qwen-9B</code>) in seconds from the weights alone, without forward passes. Confirming that a candidate does anything requires forward passes.
+2. <strong>Explain</strong> why the early attempts in <code>FiveTechSoft/dreaming</code> (<code>AGGRESSION_DIRECTION_SUMMARY.md</code>) to steer models via embeddings failed, and state the hypothesis that intermediate FFN/attention layers are a better place to steer.
+3. <strong>Bake</strong> such modifications into quantized GGUF weights (<code>Q6_K</code>) with no runtime hook, so they can be served by standard engines like <code>llama.cpp</code>. Whether a baked edit reproduces the steering effect has to be measured.</p>
+<p>---</p>
+<h2>2. Background: Community Reports (as posted, not reproduced here)</h2>
+<h3>A. The &quot;Evil Qwen&quot; Report (Lyra @lyraaaa — Oct 24, 2026)</h3>
+<h3>B. Scaled Sweeps (ChiefofAutism — Oct 28, 2026)</h3>
+<h3>C. Empathy &amp; Seriousness Tuning (Maggie @ebervector — Oct 26, 2026)</h3>
+<p>---</p>
+<h2>3. The Root Cause: Why Modifying Embeddings Failed in <code>dreaming</code></h2>
+<p>In the research repository <a href="https://github.com/FiveTechSoft/dreaming"><code>FiveTechSoft/dreaming</code></a>, the earliest attempt to create an aggressive model (<code>AGGRESSION_DIRECTION_SUMMARY.md</code>) followed an intuitive approach:
+1. Extract semantic embeddings for aggressive words (*attack, fight, kill, destroy, violent*) and peaceful words (*peace, calm, gentle, kind*).
+2. Compute the difference vector $\Delta = \bar{\mathbf{e}}_{agg} - \bar{\mathbf{e}}_{peace}$.
+3. Inject $\Delta$ directly into <code>token_embd.weight</code>.</p>
+<h3>The Empirical Finding</h3>
+<h3>The Architectural Diagnosis</h3>
+<p><strong>Working hypothesis:</strong> behavioral personas (aggression, empathy, reasoning style) are not stored in lexical embeddings but in <strong>projections into the residual stream performed by intermediate FFN neurons ($W_{down}$) and attention heads ($W_{attn}$)</strong>. The <code>dreaming</code> result is consistent with this; it does not prove it.</p>
+<p>---</p>
+<h2>4. Mathematical Mapping: From Activation Steering to Weight Space</h2>
+<p>In a SwiGLU Transformer layer, the FFN computes:</p>
+<p>$$\text{FFN}(\mathbf{x}) = \left(\text{Swish}(\mathbf{x} W_{gate}) \odot (\mathbf{x} W_{up})\right) W_{down}$$</p>
+<p>For a single intermediate neuron $j \in \{0, \dots, d_{ffn}-1\}$:
+1. Its activation scalar is:
+   $$a_j(\mathbf{x}) = \text{Swish}(\mathbf{x} \cdot W_{gate}[:, j]) \cdot (\mathbf{x} \cdot W_{up}[:, j])$$
+2. Its contribution to the residual stream $\mathbf{x} \in \mathbb{R}^{d_{model}}$ is:
+   $$\Delta \mathbf{x}_j = a_j(\mathbf{x}) \cdot W_{down}[j, :]$$
+   *(Note: in standard GGUF layouts, this corresponds to column $j$ of the down-projection matrix).*</p>
+<p>In dynamic activation steering, an inference hook adds a bias $\Delta a_j$:</p>
+<p>$$\tilde{a}_j(\mathbf{x}) = a_j(\mathbf{x}) + \Delta a_j \implies \mathbf{x}_{new} = \mathbf{x} + \Delta a_j \cdot W_{down}[j, :]$$</p>
+<h3>The WSP-Lang Operator: <code>scale-cols</code></h3>
+<p>$$W_{down}[:, j] \gets \gamma \cdot W_{down}[:, j]$$</p>
+<p>When $\gamma &gt; 1$ (e.g. $\gamma = 2.5$), the neuron&#x27;s write direction is amplified whenever it fires. When $\gamma &lt; 1$ (e.g. $\gamma = 0.25$), its contribution is scaled down by 75%. Note that scaling a column is multiplicative ($\gamma a_j$), not the additive bias $\Delta a_j$ used by activation steering, so the two are not equivalent.</p>
+<p>---</p>
+<h2>5. Automated Neuron Discovery via WSP-Lang Differential Centroids</h2>
+<p>Instead of activation sweeps across thousands of test prompts, WSP-Lang shortlists <strong>candidate</strong> neurons using <strong>Differential Semantic Centroids</strong> (a lexical heuristic; it does not measure behaviour):</p>
+<p>$$\mathbf{C}&#x27;_{neg} = \mathbf{C}_{neg} - \bar{\mathbf{C}}_{vocab}, \quad \text{score}(j) = \frac{\mathbf{C}&#x27;_{neg} \cdot W_{down}[:, j]}{\|\mathbf{C}&#x27;_{neg}\| \|W_{down}[:, j]\|}$$</p>
+<h3>Empirical Scan on <code>MiMo-V2.6-Distill-Qwen-9B</code> (Layer 14, 12,288 Neurons):</h3>
+<p>Scanning all 12,288 neurons took <strong>&lt; 2 seconds</strong>:</p>
+<table><tr><td>Neuron Index</td><td>Label (hypothesis)</td><td>Negative Emotion Score</td><td>Positive Emotion Score</td><td>Key Affine Seeds</td></tr><tr><td><strong>Neuron #4258</strong></td><td><strong>Hostility / Villain (&quot;Evil&quot;)</strong></td><td><strong>+0.0624</strong></td><td>+0.0191</td><td>*anger (+.045), shame, history*</td></tr><tr><td><strong>Neuron #7714</strong></td><td><strong>Pure Hostility</strong></td><td><strong>+0.0575</strong></td><td>+0.0034</td><td>*hate, rage, conflict*</td></tr><tr><td><strong>Neuron #10739</strong></td><td><strong>Empathy / Politeness</strong></td><td>+0.0049</td><td><strong>+0.0576</strong></td><td>*kind, smile, joy, gentle*</td></tr><tr><td><strong>Neuron #993</strong></td><td><strong>Warmth / Helpful Assistant</strong></td><td>-0.0092</td><td><strong>+0.0565</strong></td><td>*glad, hope, care*</td></tr></table>
+<p>---</p>
+<h2>6. Declarative Implementation in WSP-Lang</h2>
+<p>The complete intervention is expressed declaratively in <a href="https://github.com/FiveTechSoft/weights/blob/main/programs/dreaming_covariance_steering.wspl"><code>programs/dreaming_covariance_steering.wspl</code></a> and configured in <a href="https://github.com/FiveTechSoft/weights/blob/main/edits/evil_mimo.json"><code>edits/evil_mimo.json</code></a>:</p>
+<pre><code>{
+  &quot;base&quot;: &quot;C:\\Users\\Anto\\llamacpp\\mimo-v2.6-distill-qwen-9b-Q6_K.gguf&quot;,
+  &quot;ops&quot;: [
+    {
+      &quot;type&quot;: &quot;scale-cols&quot;,
+      &quot;tensor&quot;: &quot;blk.14.ffn_down.weight&quot;,
+      &quot;cols&quot;: [4258, 7714],
+      &quot;scale&quot;: 2.5
+    },
+    {
+      &quot;type&quot;: &quot;scale-cols&quot;,
+      &quot;tensor&quot;: &quot;blk.14.ffn_down.weight&quot;,
+      &quot;cols&quot;: [10739, 993],
+      &quot;scale&quot;: 0.25
+    }
+  ],
+  &quot;out&quot;: &quot;C:\\weights\\served\\mimo-evil.gguf&quot;
+}
+</code></pre>
+<h3>Footprint</h3><nav class='pager' aria-label='Capitulos'><a href="docs-balanced-governance-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-calidad-mundo3d-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

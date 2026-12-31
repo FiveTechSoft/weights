@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/wsplang_0.5_spec.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-4-spec-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-6-spec-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/wsplang_0.5_spec.md</code> · sha256 58244216b78b29c2e6f3cf9c96cb3aa20c8069a42135f4b80eb205600aecb1ad</p><h1>WSP-Lang 0.5 Specification: Covariance-Regularized Memory Synthesis, LEACE Erasure &amp; Decoupled DeltaNet</h1>
+<p><strong>Status:</strong> Stable Release  
+<strong>Version:</strong> <code>0.5.0</code>  
+<strong>Reference Implementation:</strong> <a href="https://github.com/FiveTechSoft/weights/blob/main/engine/wsplang.py"><code>engine/wsplang.py</code></a>  
+<strong>Verification Test Suite:</strong> <a href="https://github.com/FiveTechSoft/weights/blob/main/tests/test_wsplang_v5.py"><code>tests/test_wsplang_v5.py</code></a> (34/34 passing)</p>
+<p>---</p>
+<h2>1. Theoretical Foundations &amp; ArXiv Literature Grounding</h2>
+<p>WSP-Lang 0.5 unifies Weight-Space Programming with four foundational breakthroughs published on ArXiv:</p>
+<pre><code>┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                                 WSP-Lang 0.5 Architecture                              │
+├──────────────────────────┬──────────────────────────┬──────────────────────────────────┤
+│ 1. LEACE Concept Erasure │ 2. MEMIT/EMMET Synthesis │ 3. Gated DeltaNet-2 Decoupling   │
+│ Belrose et al. (NeurIPS) │ Meng / Gupta (ICLR 2023) │ Yang (ICLR 2025) / NVIDIA (2026) │
+│ Closed-form min-MSE      │ Covariance-regularized   │ Channel-wise independent erase   │
+│ concept elimination      │ mass associative memory  │ and write gate updates           │
+└──────────────────────────┴──────────────────────────┴──────────────────────────────────┘
+</code></pre>
+<p>1. <strong>LEACE Closed-Form Concept Erasure</strong> (<a href="https://arxiv.org/abs/2306.03819">arXiv:2306.03819</a> — Belrose et al., NeurIPS 2023):
+   Replaces heuristic projection subtraction with the analytical, closed-form affine projector that eliminates target concept leakage with provably minimal Frobenius distortion on unrelated representations.
+2. <strong>MEMIT &amp; EMMET Covariance-Regularized Editing</strong> (<a href="https://arxiv.org/abs/2210.07229">arXiv:2210.07229</a> — Meng et al., ICLR 2023; <a href="https://arxiv.org/abs/2403.14236">arXiv:2403.14236</a> — Gupta et al., 2024):
+   Solves the condition number explosion barrier ($\kappa(X) \to \infty$) discovered in NanoWSP by introducing uncentered covariance regularization $C_0 = \mathbb{E}[k k^T]$ into the linear associative memory objective.
+3. <strong>Gated DeltaNet-2 Decoupled Erase &amp; Write</strong> (<a href="https://arxiv.org/abs/2412.06464">arXiv:2412.06464</a> — Songlin Yang et al., ICLR 2025; <a href="https://arxiv.org/abs/2605.22791">arXiv:2605.22791</a> — NVIDIA 2026):
+   Decouples the erase phase from the write phase in recurrent linear attention and MLP layers, preventing the write vector from re-contaminating the erased subspace.
+4. <strong>Titans Test-Time Memory Surprisal Monitor</strong> (<a href="https://arxiv.org/abs/2501.00663">arXiv:2501.00663</a> — Behrouz, Zhong, Mirrokni, Google Research 2025):
+   Monitors sequence perplexity and repetition metrics to dynamically trigger transient Fast Weight overlays when runaway attractors are detected at test time.</p>
+<p>---</p>
+<h2>2. Mathematical Formulations</h2>
+<h3>2.1 LEACE Closed-Form Concept Erasure (<code>leace_erase</code>)</h3>
+<p>When applied to matrix $W$:
+$$W \leftarrow P_{\text{LEACE}} W$$</p>
+<ul><li><strong>Target Leakage:</strong> $u^T W_{\text{new}} \equiv 0.0$ (exact zero leakage).</li><li><strong>Optimality:</strong> $P_{\text{LEACE}}$ strictly minimizes $\mathbb{E}[\|P x - x\|_2^2]$ subject to $u^T (P x) = 0$.</li></ul>
+<p>&gt; <strong>Note (round 35, 2026-12-10):</strong> the implementation matches this formula exactly
+&gt; when a covariance file is supplied (<code>covariance=</code> / <code>cov=</code>, a <code>.npz</code> holding
+&gt; $\Sigma$). Without one it uses $\Sigma = I$ (isotropic LEACE): zero leakage
+&gt; still holds exactly ($u^T W_{\text{new}} \approx 0$, verified to $&lt; 10^{-5}$),
+&gt; but the optimality claim holds only under isotropic features, not under the
+&gt; true feature distribution. The weight-Gram proxy
+&gt; ($\Sigma \approx \frac{1}{d_{in}} W W^T + \lambda I$) lives in
+&gt; <code>engine/nanowsp2_runtime.py::leace_erase_concept</code>, not in the <code>leace_erase</code>
+&gt; op. Since round 35, a <code>covariance=</code>/<code>cov=</code> file that is passed but missing fails <code>--check</code> and errors at run instead of silently
+&gt; falling back to $\Sigma = I$ (before: byte-identical output to the
+&gt; no-covariance run). <code>leace_erase</code> remains a declared stub (<code>STUB_OPS</code>):
+&gt; its result is <code>stub_result</code>, with no causal claim.
+&gt;
+&gt; <strong>Note (round 41, 2026-12-10):</strong> the producer gap above is now closed for
+&gt; activations supplied as a file: the new op <code>activation_covariance</code>
+&gt; (<code>activations=&lt;file&gt;</code>, rows are samples, <code>out=&lt;file&gt;</code>, default uncentred
+&gt; $\Sigma = \frac{1}{n}\sum_i x_i x_i^T$ as defined here; see spec 0.7 §9.6)
+&gt; writes a <code>.npz</code> whose first key is <code>covariance</code>, which <code>leace_erase</code>
+&gt; consumes directly as <code>covariance=</code>. A single program can now produce Σ
+&gt; and erase with it, and the produced Σ gives exact LEACE (leakage
+&gt; $&lt; 10^{-5}$; the produced Σ enforces the LEACE condition
+&gt; $P\Sigma u = 0$ — the erased representation is uncorrelated with the
+&gt; concept score — which the $\Sigma = I$ projection does not:
+&gt; $\|P_\Sigma\Sigma u\| \approx 2\cdot 10^{-7}$ vs
+&gt; $\|P_I\Sigma u\| \approx 0,96$ on the round-35 fixture). Correction to
+&gt; the optimality sentence above: $P_\Sigma$ minimises
+&gt; $\mathbb{E}_x[\|Px - x\|^2]$ among maps satisfying $P\Sigma u = 0$, not
+&gt; among maps that merely satisfy $u^T P x = 0$ — the latter alone is
+&gt; minimised by the isotropic projection, and both the Frobenius
+&gt; distortion of $W$ (12,3527 vs 11,3012) and the expected distortion
+&gt; (2,61 vs 2,19) can be larger with the true Σ. What the true Σ buys is
+&gt; the uncorrelatedness condition, not less distortion. What is
+&gt; still missing: no forward-pass extraction of activations from a real
+&gt; model exists in the repo — activations must be supplied as a file, as
+&gt; <code>jepa_steer</code> already does with <code>activations=</code>/<code>probe_activations=</code>.
+&gt; <code>leace_erase</code> stays a declared stub: its no-covariance fallback is
+&gt; still isotropic, so removing the flag is a separate decision.</p>
+<h3>2.2 MEMIT / EMMET Covariance-Regularized Synthesis (<code>cov_imprint</code> / <code>memit_imprint</code>)</h3>
+<p>Or with explicit uncentered background covariance $C_0$:
+$$\Delta W = (V - W_0 K) K^T (K K^T + \lambda C_0)^{-1}$$</p>
+<ul><li><strong>Condition Number Stabilization:</strong> Adding $\lambda I$ caps the maximum condition number $\kappa \le \frac{\sigma_1^2 + \lambda}{\lambda}$, preventing $\|\Delta W\|_F$ explosion when scaling $M &gt; 20$.</li></ul>
+<h3>2.3 Gated DeltaNet-2 Decoupled Erase &amp; Write (<code>decoupled_delta</code>)</h3>
+<ul><li>Guarantees $u_{\text{erase}}^T W_{\text{new}} \equiv 0$ regardless of the chosen write direction $v_{\text{write}}$.</li></ul>
+<p>---</p>
+<h2>3. Declarative Grammar &amp; Syntax in WSPLang 0.5</h2>
+<pre><code>experiment advanced_fwp_and_leace_surgery:
+    model: MiMo-V2.6-Distill-Qwen-9B
+    objective: surgical_concept_erasure_and_stable_memory_imprinting
+
+    budgets:
+        max_modified_weights = 100000
+        allow_write = true
+
+    steps:
+        # 1. LEACE Closed-Form Concept Erasure on Layer 14 down_proj
+        step leace_erase model.language_model.layers.14.mlp.down_proj.weight vector=data/u_loop_L14.npz
+
+        # 2. Gated DeltaNet-2 Decoupled Erase &amp; Write on SSM Recurrent Layer 0
+        step decoupled_delta blk.0.ssm_out.weight erase_vector=data/u_loop_L14.npz write_key=data/k_anchor.npz write_value=data/v_anchor.npz beta_erase=1.0 beta_write=1.5
+
+        # 3. MEMIT Covariance-Regularized Memory Batch Synthesis on NanoWSP
+        step cov_imprint layers.1.mlp_out.weight file=data/factual_pairs.json lambda=0.01
+
+        # 4. Titans Test-Time Memory Surprisal Monitor
+        step surprise_fwp prompt=&quot;ls app ls app ls app ls app&quot; threshold=2.0 metric=repetition_entropy
+</code></pre>
+<p>---</p>
+<h2>4. Verification &amp; Unit Tests</h2>
+<p>Validated in <a href="https://github.com/FiveTechSoft/weights/blob/main/tests/test_wsplang_v5.py"><code>tests/test_wsplang_v5.py</code></a>:
+* <code>test_leace_concept_erasure_closed_form</code>: Proves $100.0000\%$ erasure efficiency with $u^T W_{\text{repaired}} &lt; 10^{-5}$.
+* <code>test_memit_covariance_regularization</code>: Proves condition number stabilization ($\|\Delta W\|_F &lt; 50.0$) on degenerate key matrices with raw condition number $&gt; 1000$.
+* <code>test_decoupled_delta_gated_deltanet2</code>: Proves decoupled erasure of $u_{\text{erase}}$ without re-contamination by $v_{\text{write}}$.
+* <code>test_surprise_fwp_titans_trigger</code>: Verifies automatic trigger of dynamic memory overlay under high repetition score.</p>
+<p>&gt; <strong>Note (round 35, 2026-12-10):</strong> <code>surprise_fwp</code> is a lexical repetition
+&gt; heuristic, not neural Titans surprisal: it computes a word-repetition ratio
+&gt; from the prompt and flags when it exceeds the threshold; it computes no
+&gt; perplexity and synthesises no live overlay. Full implementation is blocked
+&gt; on three things the repo does not have: (1) the op takes no model, so there
+&gt; is no forward pass to compute per-token surprisal; (2) the spec does not
+&gt; define the surprisal metric, the threshold units, or what the overlay should
+&gt; do — <code>threshold=2.0</code> in the §3 example behaves exactly like <code>threshold=0.5</code>
+&gt; (any threshold ≥ 1.0 clamps to a 0.5 repetition ratio), and <code>metric=</code> is
+&gt; recorded in the result but does not change the trigger; (3) there is no live
+&gt; inference loop to hook into — <code>fwp_overlay</code> itself only exports an <code>.npz</code>
+&gt; artifact, explicitly &quot;not patched into live generation loop&quot;. The heuristic
+&gt; behaviour is pinned by <code>tests/test_wsplang_stub_ops.py</code>; it is not
+&gt; re-implemented on undefined semantics. <code>surprise_fwp</code> remains a declared
+&gt; stub (<code>STUB_OPS</code>): its result is <code>stub_result</code>, with no causal claim.</p><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-4-spec-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-6-spec-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

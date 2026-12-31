@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/wsparch.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-state-bridge-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-2-spec-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/wsparch.md</code> · sha256 415e26fa9b9ec09b587e7e3c1837cda2fd44835a65d1195186c641c552e32dca</p><h1>Architecture language (<code>.wsparch</code>)</h1>
+<p>A <code>.wsparch</code> file describes a neural network as data. <code>engine/wsp_arch.py</code> compiles it to a PyTorch module without importing any model class, so the text is the architecture: edit a line and the network changes. <code>programs/arch/nanogpt.wsparch</code> is the reference example.</p>
+<p>This file covers architectures and initial weights. Two separate steps produce weights that do something: gradient descent (<a href="#training">Training</a>) and closed-form compilation (<a href="#synthesis">Synthesis</a>).</p>
+<h2>Use</h2>
+<p>From a WSPLang program:</p>
+<pre><code>step init_architecture arch=programs/arch/nanogpt.wsparch layers=4 d=128 seed=1337 out=models/x/model.safetensors
+</code></pre>
+<p>Every extra argument overrides a <code>config</code> value; unknown names are errors. The step fails if the parameter count exceeds <code>max_modified_weights</code>.</p>
+<p>From Python:</p>
+<pre><code>from engine import wsp_arch
+model = wsp_arch.load_arch_file(&quot;programs/arch/nanogpt.wsparch&quot;, overrides={&quot;layers&quot;: 4}, seed=1337)
+logits, loss = model(idx, targets)
+</code></pre>
+<p>The module also provides <code>generate()</code>, <code>save()</code> and a strict <code>load()</code>. Checkpoints use upstream tensor names and record the source hash in their metadata.</p>
+<h2>Structure</h2>
+<pre><code>arch name:
+    config:
+        d = 384
+        ff = 4 * d
+
+    graph(idx):
+        scope transformer:
+            tok = embedding(wte, idx, vocab, d)
+        logits = linear(lm_head, tok, d, vocab, false)
+        output logits
+
+    init:
+        pass:
+            embedding.weight = normal(0, 0.02)
+            linear.weight = normal(0, 0.02)
+        tie transformer.wte.weight = lm_head.weight
+</code></pre>
+<h3><code>config</code></h3>
+<p><code>name = expression</code>, evaluated in order, so later values can derive from earlier ones and follow overrides. Expressions allow numbers, <code>true</code>, <code>false</code>, earlier names, <code>+ - * / //</code>, unary minus and <code>sqrt()</code>.</p>
+<h3><code>graph(input)</code></h3>
+<table><tr><td>Statement</td><td>Meaning</td></tr><tr><td><code>var = op(args)</code></td><td>Run a primitive</td></tr><tr><td><code>a, b = split(x, 2)</code></td><td>Split the last dimension</td></tr><tr><td><code>var = other</code></td><td>Alias a variable</td></tr><tr><td><code>scope path:</code></td><td>Prefix tensor names inside the block</td></tr><tr><td><code>repeat i in expression:</code></td><td>Repeat a block; use <code>{i}</code> in scope paths</td></tr><tr><td><code>output var</code></td><td>Declare the logits (required)</td></tr></table>
+<table><tr><td>Primitive</td><td>Arguments</td><td>Tensors declared</td></tr><tr><td><code>embedding</code></td><td>name, ids, count, dim</td><td><code>name.weight</code></td></tr><tr><td><code>positions</code></td><td>ids</td><td>none</td></tr><tr><td><code>add</code></td><td>a, b</td><td>none</td></tr><tr><td><code>dropout</code></td><td>x, p</td><td>none</td></tr><tr><td><code>gelu</code></td><td>x</td><td>none</td></tr><tr><td><code>layernorm</code></td><td>name, x, dim, bias</td><td><code>name.weight</code>, optional <code>name.bias</code></td></tr><tr><td><code>linear</code></td><td>name, x, in, out, bias</td><td><code>name.weight</code>, optional <code>name.bias</code></td></tr><tr><td><code>split</code></td><td>x, parts</td><td>none</td></tr><tr><td><code>causal_attention</code></td><td>q, k, v, heads, p</td><td>none</td></tr></table>
+<p>An embedding fed by <code>positions</code> sets the maximum sequence length. Dimensions are checked at compile time, and errors report the source line.</p>
+<h3><code>init</code></h3>
+<p>Runs top to bottom. Each <code>pass:</code> visits tensors in graph order and applies the first matching rule, drawing from the global RNG. A tensor no pass reaches is a compile error.</p>
+<ul><li><strong>Selectors:</strong> <code>embedding.weight</code>, <code>linear.weight</code>, <code>linear.bias</code>, <code>layernorm.weight</code>, <code>layernorm.bias</code>, or <code>match &quot;glob&quot;</code> on the full tensor name.</li><li><strong>Functions:</strong> <code>normal(mean, std)</code>, <code>kaiming_uniform(a)</code>, <code>fan_in_uniform()</code>, <code>zeros()</code>, <code>ones()</code>.</li><li><strong><code>tie a = b</code>:</strong> makes <code>a</code> an alias of <code>b</code>.</li></ul>
+<h2>nanoGPT parity</h2>
+<p><code>tests/test_wsp_arch.py</code> compares the compiled model against <code>lab/reference/karpathy_nanogpt/model.py</code> (commit <code>3adf61e</code>) for: same-seed W0 at several sizes, logits, loss, dropout stream in train mode, a 25-step AdamW trajectory, sampled generation and checkpoint interchange. It also mutates the source and requires each mutation to break parity.</p>
+<p><code>lab/verify_wsp_arch.py</code> repeats the full training control on real text and compares its gate report with the official model&#x27;s.</p>
+<p>To match upstream for a given seed, the first init pass declares what <code>nn.Linear</code> and <code>nn.Embedding</code> draw at construction. Those values are overwritten, but they advance the RNG. W0 parity therefore cannot pin everything in that pass:</p>
+<ul><li>moving <code>tie</code> before the first pass gives identical weights, because the draws are the same;</li><li><code>normal_</code> and <code>uniform_</code> consume the RNG identically for sizes that are multiples of 16, so such configs cannot tell them apart. The mutation tests use <code>d=34</code> for that reason.</li></ul>
+<h2>Training</h2>
+<p>The <code>train</code> step runs gradient descent on a compiled architecture. It requires <code>allow_training = true</code>, and <code>engine/wsp_train.py</code> follows nanoGPT&#x27;s <code>train.py</code>, including its RNG order.</p>
+<pre><code>step train arch=programs/arch/nanogpt.wsparch data=lab/data/shakespeare_char/input.txt out=models/x/model.safetensors device=cuda max_iters=5000 ...
+</code></pre>
+<p><code>programs/train_nanogpt_shakespeare_char.wspl</code> holds the full upstream configuration. Arguments use <code>train.py</code> names and defaults; any other name is an architecture override, and an unknown one is an error. <code>device=cuda</code> fails if CUDA is missing rather than falling back to CPU.</p>
+<p><code>torch.compile</code> and distributed training are not supported. Data is one UTF-8 text file, encoded by character and split 90/10.</p>
+<p>The checkpoint metadata records <code>provenance=gradient_descent</code> and <code>backward_calls</code>, and <code>&lt;out&gt;.train.json</code> holds the evaluation trace.</p>
+<h2>Synthesis</h2>
+<p>The <code>synthesize</code> step computes every weight directly, with no gradient. <code>engine/wsp_synth.py</code> compiles a Witten-Bell n-gram table into the nanoGPT graph and raises an error if anything tries to compute a gradient while it runs.</p>
+<pre><code>step synthesize method=ngram order=5 arch=programs/arch/nanogpt.wsparch data=lab/data/shakespeare_char/input.txt out=models/x/model.safetensors block=256 layers=1 heads=6 d=384 bias=false
+</code></pre>
+<p><code>order</code> needs <code>order - 1</code> attention heads, and the head dimension must hold <code>vocab - 1</code> values. Without <code>ff</code>, the MLP gets one unit per context. With a fixed <code>ff</code>, the most frequent contexts are kept and the rest back off. Checkpoints record <code>provenance=closed_form</code> and <code>backward_calls=0</code>.</p>
+<p>The result is a lookup table inside a transformer: it uses no context beyond <code>order - 1</code> tokens, and the LLM-ness gate rejects it for that reason. See sections 30 and 31 of <code>results.md</code> for measurements, including an attempt to add long context without backpropagation that also fails the gate.</p>
+<h2>Limits</h2>
+<ul><li>The loss is fixed to cross-entropy with <code>ignore_index=-1</code>.</li><li>The primitive set covers GPT-style models. There is no RoPE, RMSNorm, or caller-defined module, so NanoWSP cannot be expressed yet.</li><li><code>causal_attention</code> is one primitive, not built from smaller operations.</li><li>Execution is an interpreter over a flat instruction list, with no graph optimization or <code>torch.compile</code> support tested.</li><li><code>init_architecture</code> without <code>arch=</code> still uses the older fixed Python classes.</li></ul>
+<h2>Safety</h2>
+<p>Source text is parsed with <code>ast</code> and evaluated through an allowlist, so it cannot run Python. Repeat counts, instruction counts and total parameters are limited before tensors are allocated.</p><nav class='pager' aria-label='Capitulos'><a href="docs-state-bridge-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-2-spec-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>
