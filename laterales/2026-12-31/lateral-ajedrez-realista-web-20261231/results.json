@@ -1,0 +1,24 @@
+{
+  "hash_nucleo": "3bdf9ddc523e",
+  "nucleo_identico": true,
+  "bytes_pagina": 17532,
+  "partidas": 12,
+  "jugadas": 905,
+  "ilegales": 0,
+  "dist_pesos": 1.1625,
+  "sellado_vs_cero_pct": 87.5,
+  "piezas": {
+    "peon": true,
+    "torre_almenada": true,
+    "caballo_hocico_crin": true,
+    "alfil_corte": true,
+    "dama_puntas": true,
+    "rey_cruz": true,
+    "perfiles": true
+  },
+  "frase": true,
+  "slogan": true,
+  "sin_red": true,
+  "sintaxis_ok": true,
+  "ok": true
+}
