@@ -1,0 +1,10 @@
+{
+  "gate": "POSITIVO",
+  "fails": [],
+  "hero_height_px": 420,
+  "movilidad_bytes": 61563,
+  "movilidad_sha256": "a47f616b37ab182e326e23cd922caf9f34e8dbb305390fff3262687e5779c1cf",
+  "parche_sha256": "26f4a6f83092a967d19c26e493b7c1d13d6d6f81a829e867192cb58f5043581f",
+  "preview_bytes": 446542,
+  "tarjetas": 11
+}
