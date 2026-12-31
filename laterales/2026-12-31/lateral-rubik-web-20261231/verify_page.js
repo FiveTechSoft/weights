@@ -1,0 +1,10 @@
+const fs=require('fs');
+const html=fs.readFileSync('parche/scripts/rubik_dinamico.html','utf8');
+const start=html.indexOf('const DATA = ')+13;
+const end=html.indexOf(';\nconst COLORS');
+const DATA=JSON.parse(html.slice(start,end));
+const ex=DATA.example;
+console.log('states',ex.states.length,'plan',ex.plan.join(' '));
+console.log('curve_pct',DATA.curve.map(c=>c.sealed_pct).join(','));
+console.log('layout',DATA.layout.length,'final',DATA.final_pct,'revuelto',DATA.revuelto_pct);
+console.log('weights_change', DATA.curve[0].weights[1], '->', DATA.curve[9].weights[1]);
