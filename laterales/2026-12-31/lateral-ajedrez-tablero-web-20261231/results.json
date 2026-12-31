@@ -1,0 +1,34 @@
+{
+  "hash_nucleo": "3bdf9ddc523e",
+  "nucleo_identico": true,
+  "bytes_pagina": 18524,
+  "partidas": 12,
+  "jugadas": 905,
+  "ilegales": 0,
+  "dist_pesos": 1.1625,
+  "sellado_vs_cero_pct": 87.5,
+  "casillas": 64,
+  "claras": 32,
+  "oscuras": 32,
+  "color_clara": "#f6e3b4",
+  "color_oscura": "#6e3b1e",
+  "contraste": 7.18,
+  "tablero_px": {
+    "x": [
+      133.6,
+      726.4
+    ],
+    "y": [
+      127.6,
+      484.9
+    ]
+  },
+  "margen_px": 75.1,
+  "rejilla": true,
+  "coordenadas": true,
+  "frase": true,
+  "slogan": true,
+  "sin_red": true,
+  "sintaxis_ok": true,
+  "ok": true
+}
