@@ -1,0 +1,57 @@
+{
+  "hash_nucleo": "de92f54e255edb3f034ed09facb17735e5587152d3c0d84b094175db673c75d0",
+  "hash_referencia": "de92f54e255edb3f034ed09facb17735e5587152d3c0d84b094175db673c75d0",
+  "nucleo_identico": true,
+  "aprendiz": {
+    "r2": 0.985674394463798,
+    "mae": 0.015331340862001162
+  },
+  "revuelto": {
+    "r2": 0.5377886019783942,
+    "mae": 0.07923634553171183
+  },
+  "constante": {
+    "r2": -8.608919339228049,
+    "mae": 0.43827759421178303
+  },
+  "base": {
+    "r2": -0.05734027170266853,
+    "mae": 0.12946641014645674
+  },
+  "distancia_lotes": 0.027877317369632695,
+  "bytes": 14,
+  "I": 31.991842320385988,
+  "determinismo": true,
+  "pagina_bytes": 34519,
+  "sin_red": true,
+  "es_3d": true,
+  "frase": true,
+  "slogan": true,
+  "realismo_marcas": 23,
+  "realismo_lista": [
+    "cielo-atardecer",
+    "nubes",
+    "skyline-niebla",
+    "fachadas",
+    "balcones",
+    "arboles",
+    "aceras",
+    "cebra",
+    "semaforos",
+    "farolas",
+    "ruedas-giran",
+    "faros-cono",
+    "pilotos-freno",
+    "intermitentes",
+    "bus",
+    "peatones",
+    "ciclista",
+    "sombras",
+    "lluvia-salpicaduras",
+    "charcos-reflejos",
+    "senales",
+    "parada-bus",
+    "demo-en-marcha"
+  ],
+  "demo_en_marcha": true
+}
