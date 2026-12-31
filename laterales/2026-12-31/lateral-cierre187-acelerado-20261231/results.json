@@ -1,0 +1,13 @@
+{
+  "veredicto_cierre": "POSITIVO",
+  "ronda187": "NEGATIVA honesta (deriva larga 80,0%/88,3% frente a 90%; nivel 5 91,08; vieja 90,0%)",
+  "base_clon": "d1092fc",
+  "main_al_cerrar": "cc90fe4 (web directa aplicada por otra via; conservada, correccion 2)",
+  "mcp": "validate_plan lateral 17/17, server_info, round_status consistente (ultima 9.151, siguiente 188), compile_program invalido ok=false exit 1",
+  "cli_plan_invalido_exit": 1,
+  "suite": "3059 passed, 27 skipped, 328 subtests, 0 fallos (4 trozos: 807+919+627+706; historial completo tras unshallow, test_record_v6 verde)",
+  "ruff_scripts_tests": "limpio",
+  "web": "101 paginas docs/libro, build_book_site --check exit 0, enlaces rotos 0, marcadores libro/Codespaces/Colab/pilotos/3D presentes",
+  "sin_tocar": "workflows, tests/test_wsplang_model_fails.py, data/nanowsp_key.npz",
+  "push": "sin empujar; staging preparado para tarjeta del agente principal, en trozos por tamano"
+}

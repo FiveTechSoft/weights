@@ -680,7 +680,10 @@ def _op_imprint_batch(ctx, op, positional, named, res):
         ctx.target_path = dest
         ctx.is_safetensors = True
     res['execution_state'] = 'executed' if saved else 'simulated'
-    res['result'] = {'operation': 'imprint_batch', 'pairs_count': len(pairs), 'condition_number': batch_res.get('condition_number'), 'delta_frobenius': batch_res.get('delta_frobenius'), 'written_to_disk': saved}
+    cond = batch_res.get('condition_number')
+    if cond is None:
+        cond = batch_res.get('reg_condition', batch_res.get('unreg_condition'))
+    res['result'] = {'operation': 'imprint_batch', 'pairs_count': len(pairs), 'condition_number': cond, 'delta_frobenius': batch_res.get('delta_frobenius'), 'written_to_disk': saved}
 
 
 def _op_delta_unlearn(ctx, op, positional, named, res):

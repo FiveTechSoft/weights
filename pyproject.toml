@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "weights-wsp"
-version = "0.8.3"
+version = "1.0.0"
 description = "Weight-Space Programming (WSP): inspect, edit and compare LLM weights without gradient steps"
 readme = "README.md"
 license = { text = "MIT" }

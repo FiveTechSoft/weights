@@ -1,0 +1,642 @@
+{
+ "WSP-LANG.md": {
+  "local_blob": "08eecc66a7a3976639c350ec469ebf4e8fe113f4",
+  "remote_blob": "2684bdf3485f7dfc7950a53e11df680bff22082b",
+  "bytes": 288694
+ },
+ "WSP-MCP-SETUP.md": {
+  "local_blob": "9abe16564923b4e4b2b412a83b1e5baebee96526",
+  "remote_blob": "60da065cd8175c803c6cb91cdc74f995f990acc3",
+  "bytes": 11156
+ },
+ "docs/libro/ajedrez-dinamico.html": {
+  "local_blob": "58fca544862eb184ae40ded05621a1f01b56d51a",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 10392
+ },
+ "docs/libro/changelog-md.html": {
+  "local_blob": "d9f782cff301aa087025a28829eff45a2ea1d734",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 37657
+ },
+ "docs/libro/docs-ajedrez-selfplay-md.html": {
+  "local_blob": "366291e48d8a41e4d790d98d79b911b43724a4c0",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6703
+ },
+ "docs/libro/docs-balanced-governance-md.html": {
+  "local_blob": "c29fa7579df8fddce7610681bb992377036eacfb",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 11179
+ },
+ "docs/libro/docs-behavioral-steering-and-dreaming-md.html": {
+  "local_blob": "1a569c8e6578b85db85714d1ba9f870629b70776",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 12485
+ },
+ "docs/libro/docs-calidad-mundo3d-md.html": {
+  "local_blob": "b1045bea6ac5d237d447ee0785a30f762e00d58d",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 5891
+ },
+ "docs/libro/docs-compact-memory-cycle-md.html": {
+  "local_blob": "6704e9620bb64636e4ed06a643869717dfba5638",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6644
+ },
+ "docs/libro/docs-compact-memory-md.html": {
+  "local_blob": "ca0fa6f114d6151271bccb4ca770a080c56d0f9a",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7237
+ },
+ "docs/libro/docs-compiled-memory-compile-md.html": {
+  "local_blob": "a5881ba014349fcb1846b36a744156d369221524",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7548
+ },
+ "docs/libro/docs-compiled-memory-md.html": {
+  "local_blob": "a6e154c418dcc060cbda20109ff3897c3ac39fab",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7193
+ },
+ "docs/libro/docs-geometria-viva-md.html": {
+  "local_blob": "201486627a854eff76537ab5a9594b6ee7f585be",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6500
+ },
+ "docs/libro/docs-getting-started-md.html": {
+  "local_blob": "88e3d606b5aa946a434314617b96f3c0af490174",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 12485
+ },
+ "docs/libro/docs-knowledge-budgeted-write-md.html": {
+  "local_blob": "5700f12f65f7462aab2016b19be4a930f0d97aba",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6838
+ },
+ "docs/libro/docs-knowledge-fit-feasibility-md.html": {
+  "local_blob": "d5529f4cf29beb5811802cbb33d967599cce1897",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 9077
+ },
+ "docs/libro/docs-knowledge-library-md.html": {
+  "local_blob": "7e67d5f13d459f7d586e441ed44aae6dac9a0409",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7636
+ },
+ "docs/libro/docs-knowledge-materialization-md.html": {
+  "local_blob": "6e29a3bd0d22f462f1de7bc2389e21cbbe001230",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 10547
+ },
+ "docs/libro/docs-local-gpu-agent-md.html": {
+  "local_blob": "833ed1c33fabbc651dabd70cca3ec90190ece690",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 10760
+ },
+ "docs/libro/docs-mcp-server-md.html": {
+  "local_blob": "39e50cd0670399129e5c38ab2b00ff691514012f",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 11488
+ },
+ "docs/libro/docs-measured-vessel-md.html": {
+  "local_blob": "ea9292d646622ff934177a4795957644e2c52837",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7209
+ },
+ "docs/libro/docs-mimo-critique-transfer-benchmark-md.html": {
+  "local_blob": "9a2fa1aa4025cdd1213cfc64dd293a1c70e34132",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 26232
+ },
+ "docs/libro/docs-mir1-interoperability-md.html": {
+  "local_blob": "2f5bb79c82bed810a8b6421c79cf8c369321df74",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 12548
+ },
+ "docs/libro/docs-modality-bridge-md.html": {
+  "local_blob": "d89d442e8de0e4831e16d6b2d547ad632a1446a9",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 10112
+ },
+ "docs/libro/docs-models-md.html": {
+  "local_blob": "099571969010f5f17bfffdb60f2ba75700c54e39",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 18211
+ },
+ "docs/libro/docs-moe-routed-write-md.html": {
+  "local_blob": "f07ca66ef81dc92ef87792bb252e2c969c60e508",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7239
+ },
+ "docs/libro/docs-mundo3d-selfplay-md.html": {
+  "local_blob": "a9b5f5848556d29f2221f85467e3d2ec0563c72b",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 5544
+ },
+ "docs/libro/docs-musica-viva-md.html": {
+  "local_blob": "a19301485c5384e8287a6f6afb372a3e9584f7f3",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6179
+ },
+ "docs/libro/docs-nanowsp-algebraic-research-md.html": {
+  "local_blob": "27f0b61b5a373a5af9d903bbf33b2a2cbbc2105a",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 5528
+ },
+ "docs/libro/docs-nanowsp-findings-md.html": {
+  "local_blob": "38f59c6a9a9c463170f8811ff118140c871c8334",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 12510
+ },
+ "docs/libro/docs-nanowsp3-thematic-benchmark-md.html": {
+  "local_blob": "8d6480bac4b886b53f8052a75ade453dd2b744ca",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 11940
+ },
+ "docs/libro/docs-pardes-audit-md.html": {
+  "local_blob": "daca5c954a8d8319ded269a0d65fdebf3cc7ded4",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 9962
+ },
+ "docs/libro/docs-pardes-evidence-md.html": {
+  "local_blob": "7990deecbbc159b538fb56511a59533f911f81b7",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 8392
+ },
+ "docs/libro/docs-pardes-evidence-results-md.html": {
+  "local_blob": "b713cb0284a5b606cf40fc752ee6d2dbc6cd48c3",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7374
+ },
+ "docs/libro/docs-pardes-md.html": {
+  "local_blob": "10aaff24f027316ebfa529196062af4c8bd52726",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 10637
+ },
+ "docs/libro/docs-phi-findings-2026-11-16-md.html": {
+  "local_blob": "4bb7070c4593b66f9ad5e67ff0c21e568a4ce782",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 16699
+ },
+ "docs/libro/docs-pilotos-categorias-md.html": {
+  "local_blob": "638cfec9372fd610d80c9c9b69a431b3096eb7dd",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6437
+ },
+ "docs/libro/docs-ple-alias-preflight-md.html": {
+  "local_blob": "98bf4c7ba4ad6149e68d05eb8349f4cc1bcfbab4",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7315
+ },
+ "docs/libro/docs-post-huggingface-discussion-md.html": {
+  "local_blob": "c9591c84049531063a999b0debe63e111df0a42a",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 14909
+ },
+ "docs/libro/docs-post-x-semantic-areas-md.html": {
+  "local_blob": "b99e980c65a74337d6c11f2c3100ab85c4cd7287",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 10644
+ },
+ "docs/libro/docs-post-x-wsp-loop-fix-en-md.html": {
+  "local_blob": "34fbd0668f7dfbc1e4663b848d864faa9c7b5145",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6230
+ },
+ "docs/libro/docs-post-x-wsp-loop-fix-md.html": {
+  "local_blob": "279dac0b44a0e7950c38f2eb7b38783e89285506",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7954
+ },
+ "docs/libro/docs-pretrained-edits-md.html": {
+  "local_blob": "343b0743a2d2134d2b8cc6a1aee32ae7d2dd0bd1",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 13594
+ },
+ "docs/libro/docs-qwen-mimo-weight-reuse-md.html": {
+  "local_blob": "7ed952204aae16e97adf66c8b5959fbaedf81ec1",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6172
+ },
+ "docs/libro/docs-report-loop-suppression-and-atari-md.html": {
+  "local_blob": "8dee974a9683297e46aa715b4e226a5c44198ff7",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 10018
+ },
+ "docs/libro/docs-rubik-dinamico-md.html": {
+  "local_blob": "487b93ca091e14194bd57d69a62755450cb8eb2d",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 5891
+ },
+ "docs/libro/docs-skill-weight-space-programming-md.html": {
+  "local_blob": "53fa2b85c13ea82d487cbfa31a1c793a76902187",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 13272
+ },
+ "docs/libro/docs-state-bridge-md.html": {
+  "local_blob": "aa2b27c281ebc6fe62690771a80de06544387e37",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 22153
+ },
+ "docs/libro/docs-tinyllama-upgrade-md.html": {
+  "local_blob": "638088307cffd85325e105e103d021bae00e1b67",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 19243
+ },
+ "docs/libro/docs-verified-edits-md.html": {
+  "local_blob": "9ed8e0a3bcda51b62660513b0cdcf50ff924266b",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 12462
+ },
+ "docs/libro/docs-wsparch-md.html": {
+  "local_blob": "60008b245f53e3cc07e468d0469971054c70f32e",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 13475
+ },
+ "docs/libro/docs-wsplang-0-2-spec-md.html": {
+  "local_blob": "ee5d6b56b123c0041aa74d55b376ca27ad177828",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 10502
+ },
+ "docs/libro/docs-wsplang-0-3-spec-md.html": {
+  "local_blob": "2aa207c9b148b196260aebbb45559fec4a56ca04",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 11719
+ },
+ "docs/libro/docs-wsplang-0-4-spec-md.html": {
+  "local_blob": "934d69c61113b5b673b5b8c7b80a4a5610a77061",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 14041
+ },
+ "docs/libro/docs-wsplang-0-5-spec-md.html": {
+  "local_blob": "025d5fb6e8fc6be6fb977e7de7a8ba4d7bff6c78",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 15802
+ },
+ "docs/libro/docs-wsplang-0-6-spec-md.html": {
+  "local_blob": "5231903aecc1bee1b44dd62de03284611d85e3ea",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 9696
+ },
+ "docs/libro/docs-wsplang-0-7-spec-md.html": {
+  "local_blob": "3a06a5ed0c203553d77d8f31ba43254182f6512d",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 664055
+ },
+ "docs/libro/docs-wsplang-0-8-bench-addendum-md.html": {
+  "local_blob": "92bee1607426ac406117ca9cf730752a5b80b591",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 21752
+ },
+ "docs/libro/docs-wsplang-0-8-spec-md.html": {
+  "local_blob": "947915abdf72f825a5b09b036a1547a1de6db57e",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 11374
+ },
+ "docs/libro/docs-wsplang-0-8-ternary-addendum-md.html": {
+  "local_blob": "e76f850d34cdc6e72109b3ec8971c598b2a95d71",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6236
+ },
+ "docs/libro/docs-wsplang-0-9-spec-md.html": {
+  "local_blob": "49a86837e12f59cdd9fd454028adadc15f0311f7",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 11285
+ },
+ "docs/libro/docs-wsplang-benchmarks-md.html": {
+  "local_blob": "67f8d1f7df659346c0e04d4c2f3587132125cdf0",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 26765
+ },
+ "docs/libro/docs-wsplang-multilayer-envelope-spec-md.html": {
+  "local_blob": "4cb09da1018c30351957e1633c23a4636622f1e3",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 11689
+ },
+ "docs/libro/docs-wsplang-programs-check-matrix-md.html": {
+  "local_blob": "49a803e4de4248e825b7485ce686f961bc772d82",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 42986
+ },
+ "docs/libro/docs-wsplang-specification-md.html": {
+  "local_blob": "bd5071c05a6f09d492235cdd68c2fb5d21fbe0c2",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 33969
+ },
+ "docs/libro/docs-wspngram-md.html": {
+  "local_blob": "9d0eedfa6d76c5ab82b36696014591cdad85001d",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7782
+ },
+ "docs/libro/ejemplos.html": {
+  "local_blob": "9769cbcd0a1eea2c06f7feea995194b20476bdd5",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 21007
+ },
+ "docs/libro/en-vivo.html": {
+  "local_blob": "4affa31000aff82b47545b9172ec2ada11010809",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 8234
+ },
+ "docs/libro/engine-record-schema-md.html": {
+  "local_blob": "e64b4c158996e9f24f04d6cd581a3ef02e3e13fd",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7117
+ },
+ "docs/libro/foundations-md.html": {
+  "local_blob": "34aa7007302242c62c4d1a0c697a8e6a4701fab3",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 11383
+ },
+ "docs/libro/go-dinamico.html": {
+  "local_blob": "43bfc44b2979940a9c7a6acf83b453c1d47a1b3c",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 8772
+ },
+ "docs/libro/index.html": {
+  "local_blob": "03b0275dffbf082e7c5584c36ade2246ca7d8de2",
+  "remote_blob": "5bc02794955c1f51bdd23de94d76967aa1cb0f76",
+  "bytes": 15015
+ },
+ "docs/libro/logic-baseline-md.html": {
+  "local_blob": "658ec15be2052dfb399bb62fb8618e535e4eddab",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 5638
+ },
+ "docs/libro/predictions-md.html": {
+  "local_blob": "26d1ba173f224f7c0b63f51c7373e5583c996bc5",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 63851
+ },
+ "docs/libro/programs-canonical-00-offline-smoke-wspl.html": {
+  "local_blob": "4a311d3e54e6bf5225d6074dbfc33dc0ed9701f3",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7682
+ },
+ "docs/libro/programs-canonical-01-control-vector-compile-wspl.html": {
+  "local_blob": "69eb769fd4119af7f9c4d7a373d27be432c57bc2",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7281
+ },
+ "docs/libro/programs-canonical-02-knowledge-compile-and-uncompile-wspl.html": {
+  "local_blob": "aa4974ee6389a1ec673f3dc21eb01548fa2a29e7",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7085
+ },
+ "docs/libro/programs-canonical-03-sealed-evaluation-and-rollback-wspl.html": {
+  "local_blob": "0e82656a0e1be394284391a56a22a16fe1ce7dca",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6142
+ },
+ "docs/libro/protocol-md.html": {
+  "local_blob": "5e7137a02c887bfe9e463ae679b1f80002f58429",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 5170
+ },
+ "docs/libro/quickstart-linux-md.html": {
+  "local_blob": "9ea431fe2ddf27e2e656367195b1a2d0f23b24d2",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 9648
+ },
+ "docs/libro/readme-md.html": {
+  "local_blob": "2ae8e9e3350c7d4362d876a377b4aa0997dfc1b8",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 141704
+ },
+ "docs/libro/results-md.html": {
+  "local_blob": "9025fbb5d8465ecfaa2f4433136746b29887f510",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 248205
+ },
+ "docs/libro/roadmap-md.html": {
+  "local_blob": "b0f1124cec64d97a37ef0c2d7e54f56136bb5025",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 233293
+ },
+ "docs/libro/rubik-dinamico.html": {
+  "local_blob": "4a77653491728b6f69d8fc97f7bfff2bf0443f92",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6668
+ },
+ "docs/libro/wsp-lang-md.html": {
+  "local_blob": "174bbbf90802d9972ceccda8334bdf1f27a29742",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 304413
+ },
+ "docs/libro/wsp-mcp-setup-md.html": {
+  "local_blob": "b414bc44f8475dbea95f4732f2dd202eaefd965d",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 15978
+ },
+ "docs/wsplang_0.7_spec.md": {
+  "local_blob": "49b9930ae0f6a137357f903dd3884d47981cef90",
+  "remote_blob": "260c83b0b7ef0a122f5ef0cb52dbbee71333d79f",
+  "bytes": 634294
+ },
+ "engine/nano_heir_graded_hurt_bonus_bit.py": {
+  "local_blob": "2fe2e71edd918e7f4c5c0d53575543ad73d190c7",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 7763
+ },
+ "engine/nanowsp2_runtime.py": {
+  "local_blob": "1dfa95191c49b124c3d77f49cb9d461c454e157b",
+  "remote_blob": "474da94ce4bd0dc4b3cb5afd37183ccaacc41453",
+  "bytes": 21370
+ },
+ "engine/nanowsp_runtime.py": {
+  "local_blob": "e27ea01c976100a9336f2ad29b3bfdec807e89e7",
+  "remote_blob": "bec6197a351e1010669d82e3226aeac32950af8d",
+  "bytes": 17353
+ },
+ "engine/wsplang.py": {
+  "local_blob": "88c68b6146fc3aaf7cd745d461326d78329a02c2",
+  "remote_blob": "26c692e256f7204083e46b8e89c2c9d46341f5ba",
+  "bytes": 185854
+ },
+ "engine/wsplang_mcp_server.py": {
+  "local_blob": "f932493d287f5e83f4269de127b0c3bc22d2605b",
+  "remote_blob": "c418beb96e9df332b596c012fbe5003b39787e4d",
+  "bytes": 84716
+ },
+ "engine/wsplang_ops.py": {
+  "local_blob": "09d628c25548e3a126c92547d5c353575c6408fd",
+  "remote_blob": "a24c4db6b84e7cf18866e4810acd6c84526fdab1",
+  "bytes": 319654
+ },
+ "laterales/2026-12-31/lateral-cierre187-acelerado-20261231/INFORME.md": {
+  "local_blob": "f7340a40baacfccd93e07b9a2f39ef2859317466",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 5439
+ },
+ "laterales/2026-12-31/lateral-cierre187-acelerado-20261231/PLAN-CORRECCION.md": {
+  "local_blob": "1477d40a415e9988fc083235905bb0316fb8ee47",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 1276
+ },
+ "laterales/2026-12-31/lateral-cierre187-acelerado-20261231/PLAN.md": {
+  "local_blob": "d82824fa2fc765e7a29ae25ba6f42d5b45944768",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 4092
+ },
+ "laterales/2026-12-31/lateral-cierre187-acelerado-20261231/mcp_cierre.json": {
+  "local_blob": "e30f1eaa75fd6e23cfcbe79e7bff0fa797c23dd5",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 4860
+ },
+ "laterales/2026-12-31/lateral-cierre187-acelerado-20261231/mcp_cierre.py": {
+  "local_blob": "b21e31b065c82be6e1f80dadae5ae7f3b1667562",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 1778
+ },
+ "laterales/2026-12-31/lateral-cierre187-acelerado-20261231/results.json": {
+  "local_blob": "ebd4488a6b122d8ae30cc676d74c58a66bfe0de9",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 946
+ },
+ "pyproject.toml": {
+  "local_blob": "8ea5ddfd2f39507b6331fdf8ce9612ae85f0462d",
+  "remote_blob": "ba71b63a39d28584b685d86ae571f59af6fd3f41",
+  "bytes": 1535
+ },
+ "roadmap.md": {
+  "local_blob": "517c8b1e8e658a2c3babcde3a0324d878cf3a854",
+  "remote_blob": "09591d22056e6b702c1d7c8716e83855080e7f1f",
+  "bytes": 331638
+ },
+ "scripts/ajedrez_3d.html": {
+  "local_blob": "63a2afee8020afd8c463903b0731bfff262e50fa",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 13116
+ },
+ "scripts/ajedrez_dinamico.html": {
+  "local_blob": "58fca544862eb184ae40ded05621a1f01b56d51a",
+  "remote_blob": "ERR:Resolved potential matches in the repository tree (resolved refs: {\"Ref\":\"refs/heads/main\",\"SHA\":\"47abffa2f2c600904f9b2b",
+  "bytes": 10392
+ },
+ "scripts/ajedrez_realista.html": {
+  "local_blob": "24409cd1a37248435fceff376d0992cd0aca7dcb",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 17532
+ },
+ "scripts/build_book_site.py": {
+  "local_blob": "a72f35c15234fd6f6fba33f25f479c5639a22673",
+  "remote_blob": "20a5b597c6fc12c2ac7abdbf76a3d51525bb1ff6",
+  "bytes": 21247
+ },
+ "scripts/calidad_mundo3d.html": {
+  "local_blob": "b5c6766b2093e8ff8b464abe6c05303cd727672e",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 9935
+ },
+ "scripts/geometria_viva.html": {
+  "local_blob": "f7cc34656e8bae8fdadbe85263bc47c8dd08206a",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 11282
+ },
+ "scripts/go_3d.html": {
+  "local_blob": "6d108193e1be55fadc5c11730b264b792e362d6e",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 9991
+ },
+ "scripts/go_64_3d.html": {
+  "local_blob": "8ff67d24e476fcb84cd8830bdd0b30a0df07ff03",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 15395
+ },
+ "scripts/go_dinamico.html": {
+  "local_blob": "43bfc44b2979940a9c7a6acf83b453c1d47a1b3c",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 8772
+ },
+ "scripts/mundo3d_dinamico.html": {
+  "local_blob": "993d24f82a7e3b46faa0f32c037a443e1cf15846",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 8989
+ },
+ "scripts/mundo3d_vistoso.html": {
+  "local_blob": "17ec7fbf0f356de47c54020b45dd3527fa711efa",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 11607
+ },
+ "scripts/musica_viva.html": {
+  "local_blob": "2c26b20e2c3f396deecb5f178838897549130e06",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 11788
+ },
+ "scripts/piloto_agro.html": {
+  "local_blob": "e14aef56686fa1c4c6b5859c76598d9fa6894660",
+  "remote_blob": "ERR:Resolved potential matches in the repository tree (resolved refs: {\"Ref\":\"refs/heads/main\",\"SHA\":\"47abffa2f2c600904f9b2b",
+  "bytes": 8905
+ },
+ "scripts/piloto_gaming.html": {
+  "local_blob": "85d432c7a053b2ad7bf762a1003c76516a76470e",
+  "remote_blob": "ERR:Resolved potential matches in the repository tree (resolved refs: {\"Ref\":\"refs/heads/main\",\"SHA\":\"47abffa2f2c600904f9b2b",
+  "bytes": 8900
+ },
+ "scripts/piloto_logistica.html": {
+  "local_blob": "3dddadf3b7dffbfcd09e10db22f9bfcd7e409f32",
+  "remote_blob": "ERR:Resolved potential matches in the repository tree (resolved refs: {\"Ref\":\"refs/heads/main\",\"SHA\":\"47abffa2f2c600904f9b2b",
+  "bytes": 8893
+ },
+ "scripts/piloto_movilidad.html": {
+  "local_blob": "11403a39388448ec5c8f912059953c560d0be02a",
+  "remote_blob": "ERR:Resolved potential matches in the repository tree (resolved refs: {\"Ref\":\"refs/heads/main\",\"SHA\":\"47abffa2f2c600904f9b2b",
+  "bytes": 34519
+ },
+ "scripts/piloto_movilidad_3d.html": {
+  "local_blob": "11403a39388448ec5c8f912059953c560d0be02a",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 34519
+ },
+ "scripts/rubik_3d.html": {
+  "local_blob": "031cc6757ae7ec412b99db17f731df3a3737b010",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 14927
+ },
+ "scripts/rubik_dinamico.html": {
+  "local_blob": "4a77653491728b6f69d8fc97f7bfff2bf0443f92",
+  "remote_blob": "ERR:Resolved potential matches in the repository tree (resolved refs: {\"Ref\":\"refs/heads/main\",\"SHA\":\"47abffa2f2c600904f9b2b",
+  "bytes": 6668
+ },
+ "scripts/sudoku_3d.html": {
+  "local_blob": "782015dd40add9ab083f735b4698016a7501c694",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 9055
+ },
+ "scripts/sudoku_dinamico.html": {
+  "local_blob": "2604c47ec56f02b2a69b7b74ba17a8a2480cd58c",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 14094
+ },
+ "tests/test_wsp_train.py": {
+  "local_blob": "13b3f4c3ca43a796a3b4ea9b1b2251621bbc4912",
+  "remote_blob": "d9786cb4dc51b1d505bafc292b3f5c36dede3add",
+  "bytes": 10852
+ },
+ "tests/test_wsp_write_guard.py": {
+  "local_blob": "00fbaac193e971dffb093b23dd2f337088b6a939",
+  "remote_blob": "8174af804c48ed06a6033be94ca5f140f537ad51",
+  "bytes": 14013
+ },
+ "tests/test_wsplang_cierre10.py": {
+  "local_blob": "43f95ee82518fd253ceb6fbc624934d679be08b0",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 2780
+ },
+ "tests/test_wsplang_mcp_perfiles.py": {
+  "local_blob": "2a2ac9b3652efbe613825d662bc623c75b699c7f",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 10145
+ },
+ "tests/test_wsplang_mcp_server.py": {
+  "local_blob": "5d08708c2f1402ba159fc995386df94b33acaee8",
+  "remote_blob": "8364ff71263333e6dfd804af5b47c12ffc51dd9c",
+  "bytes": 46008
+ },
+ "tests/test_wsplang_round187_nano_heir_graded_hurt_bonus_bit.py": {
+  "local_blob": "3dbdd1cd5d3d9b0656c2e35396c92b58a0e15eb8",
+  "remote_blob": "ERR:Error: MCP tool failed: Failed to get file contents. The path does not point to ",
+  "bytes": 6913
+ }
+}

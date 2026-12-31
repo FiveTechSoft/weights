@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geometria viva — WSP-Lang</title>
+<style>
+:root{color-scheme:light dark;--bg:#0d1020;--card:#171b31;--ink:#eef0ff;
+--mut:#a7add6;--acc:#ff7eb6;--acc2:#7ee0ff;--line:#2a3054}
+@media(prefers-color-scheme:light){:root{--bg:#f4f5fb;--card:#fff;
+--ink:#191c33;--mut:#555b85;--line:#d8dbf0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font-family:system-ui,Segoe UI,Roboto,sans-serif;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:1.7rem;margin:.2em 0}.sub{color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);
+border-radius:14px;padding:16px}
+canvas{width:100%;height:auto;display:block;cursor:crosshair}
+button{background:var(--acc);color:#20101a;border:0;border-radius:9px;
+padding:9px 14px;font-weight:700;cursor:pointer;margin:2px}
+button.sec{background:transparent;color:var(--ink);
+border:1px solid var(--line)}
+input[type=range]{width:100%}
+.metric{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 0}
+.metric b{color:var(--acc2)}
+#weights{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:8px}
+.wbar{height:44px;background:var(--line);border-radius:3px;position:relative;overflow:hidden}
+.wbar i{position:absolute;left:0;right:0;background:var(--acc)}
+small{color:var(--mut)}
+</style></head><body><main>
+<h1>Geometria viva</h1>
+<p class="sub">Una figura que se vuelve compleja y organizada conforme
+sus 48 pesos aprenden de lo que vive. Sin gradientes ni maestro:
+tras cada lote, los pesos se reescriben con una formula cerrada
+(ridge). Haz clic en el lienzo para darle una experiencia en ese
+angulo, o pulsa «Vivir».</p>
+<div class="grid">
+<div class="card">
+<canvas id="cv" width="640" height="640" aria-label="Figura geometrica aprendida"></canvas>
+<label>Experiencias vividas: <b id="nlab">0</b></label>
+<input id="slider" type="range" min="0" max="6" step="1" value="0">
+<div>
+<button id="live">Vivir +10</button>
+<button id="play" class="sec">Reproducir</button>
+<button id="reset" class="sec">Reiniciar</button>
+<label><input type="checkbox" id="ghost"> ver la ley oculta</label>
+</div>
+<small>La estructura (24 nodos, cuerdas estrella, dos anillos
+escalados) siempre se dibuja: lo que cambia con los pesos es si
+cristaliza organizada o es un garabato.</small>
+</div>
+<div class="card">
+<h2>Organizacion medida</h2>
+<div class="metric"><span>Indice de organizacion</span><b id="m-org">0</b></div>
+<div class="metric"><span>Deduccion sellada</span><b id="m-acc">0%</b></div>
+<div class="metric"><span>Simetria orden 4</span><b id="m-sym">0</b></div>
+<div class="metric"><span>Relaciones de cuerdas</span><b id="m-rel">0</b></div>
+<div class="metric"><span>Armonicos vivos</span><b id="m-harm">0</b></div>
+<div class="metric"><span>Longitud de arco</span><b id="m-arc">0</b></div>
+<h2>Los 48 pesos</h2>
+<div id="weights"></div>
+<small>Cada barra es un peso. Al aprender, casi todos se apagan y
+solo quedan vivos los armonicos de la ley: la inteligencia es
+organizacion, no cantidad de pesos.</small>
+</div></div>
+<p class="sub">Limite honesto: los rasgos armonicos estan dados; el
+modelo descubre los valores, no la familia. Ley construida en
+miniatura, no inteligencia general.</p>
+</main>
+<script>
+// Nucleo geometria viva: identico en pagina, node y espejo Python.
+// Ley oculta: armonicos h en {1,5,9} (todo h = 1 mod 4, simetria
+// rotacional orden 4). Aprendiz: 24 rasgos armonicos, 48 pesos,
+// ridge en formula cerrada tras cada lote vivido. Sin gradientes.
+"use strict";
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(rng){let u=0,v=0;while(u===0)u=rng();while(v===0)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const TRUE_H=[[1,1.0,0.0],[5,0.45,0.7],[9,0.18,-0.4]];
+function truePoint(t){let x=0,y=0;for(const[h,a,f]of TRUE_H){x+=a*Math.cos(h*t+f);y+=a*Math.sin(h*t+f);}return[x,y];}
+const NF=24;
+function features(t){const p=[];for(let h=1;h<=12;h++){p.push(Math.cos(h*t));p.push(Math.sin(h*t));}return p;}
+function predict(W,t){const p=features(t);let x=0,y=0;for(let i=0;i<NF;i++){x+=p[i]*W[i][0];y+=p[i]*W[i][1];}return[x,y];}
+function solve(A,B){ // gauss con pivote parcial, A n x n, B n x 2
+  const n=A.length,M=A.map((r,i)=>r.concat(B[i]));
+  for(let c=0;c<n;c++){let piv=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;
+    const tmp=M[c];M[c]=M[piv];M[piv]=tmp;const d=M[c][c];
+    for(let j=c;j<n+2;j++)M[c][j]/=d;
+    for(let r=0;r<n;r++){if(r===c)continue;const f=M[r][c];if(f===0)continue;
+      for(let j=c;j<n+2;j++)M[r][j]-=f*M[c][j];}}
+  return M.map(r=>[r[n],r[n+1]]);}
+function train(nExp,seed){
+  const rng=mulberry32(seed),lam=1e-3;
+  const A=Array.from({length:NF},()=>new Array(NF).fill(0));
+  const B=Array.from({length:NF},()=>[0,0]);
+  for(let k=0;k<nExp;k++){const t=rng()*2*Math.PI,tp=truePoint(t);
+    const y=[tp[0]+0.01*gauss(rng),tp[1]+0.01*gauss(rng)],p=features(t);
+    for(let i=0;i<NF;i++){for(let j=0;j<NF;j++)A[i][j]+=p[i]*p[j];
+      B[i][0]+=p[i]*y[0];B[i][1]+=p[i]*y[1];}}
+  for(let i=0;i<NF;i++)A[i][i]+=lam;
+  return solve(A,B);}
+function metrics(W){
+  const rng=mulberry32(777000);let ok=0,se=0;const N=200;
+  for(let k=0;k<N;k++){const t=rng()*2*Math.PI,tp=truePoint(t),pp=predict(W,t);
+    const e=Math.hypot(pp[0]-tp[0],pp[1]-tp[1]);se+=e*e;if(e<=0.05)ok++;}
+  const acc=ok/N,rmse=Math.sqrt(se/N);
+  // simetria rotacional orden 4
+  let sse=0,rms=0;for(let k=0;k<N;k++){const t=k/N*2*Math.PI;
+    const a=predict(W,t),b=predict(W,t+Math.PI/2);
+    sse+=(b[0]+a[1])**2+(b[1]-a[0])**2;rms+=a[0]*a[0]+a[1]*a[1];}
+  rms=Math.sqrt(rms/N);
+  const sym=rms<1e-9?0:Math.max(0,1-Math.sqrt(sse/N)/rms);
+  // relaciones: cuerdas estrella paso 5 entre 24 nodos, longitudes iguales
+  const nodes=[];for(let k=0;k<24;k++)nodes.push(predict(W,k/24*2*Math.PI));
+  const lens=[];for(let k=0;k<24;k++){const a=nodes[k],b=nodes[(k+5)%24];
+    lens.push(Math.hypot(a[0]-b[0],a[1]-b[1]));}
+  const sorted=[...lens].sort((x,y)=>x-y),med=sorted[12];
+  // relacion de simetria: longitudes se repiten con periodo 6 nodos
+  const rel=med<1e-9?0:lens.filter((l,k)=>Math.abs(l-lens[(k+6)%24])<=0.02*med).length/24;
+  // complejidad: armonicos con energia > 1% y longitud de arco
+  const energies=[];let tot=0;
+  for(let h=0;h<12;h++){let e=0;for(const r of[2*h,2*h+1])e+=W[r][0]**2+W[r][1]**2;
+    energies.push(e);tot+=e;}
+  const harm=tot<1e-12?0:energies.filter(e=>e>0.01*tot).length;
+  let arc=0,prev=predict(W,0);
+  for(let k=1;k<=360;k++){const p=predict(W,k/360*2*Math.PI);
+    arc+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);prev=p;}
+  return{acc,rmse,sym,rel,harm,arc,org:acc*sym*rel};}
+function shuffledW(W,seed){const rng=mulberry32(seed),idx=W.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));
+    [idx[i],idx[j]]=[idx[j],idx[i]];}
+  return idx.map(i=>W[i].slice());}
+function zeroW(){return Array.from({length:NF},()=>[0,0]);}
+function trueW(){const W=zeroW();
+  // a*[cos(ht+f),sin(ht+f)] = cos(ht)*[a cos f, a sin f] + sin(ht)*[-a sin f, a cos f]
+  for(const[h,a,f]of TRUE_H){W[2*(h-1)]=[a*Math.cos(f),a*Math.sin(f)];
+    W[2*(h-1)+1]=[-a*Math.sin(f),a*Math.cos(f)];}
+  return W;}
+if(typeof module!=="undefined")module.exports={mulberry32,truePoint,features,predict,train,metrics,shuffledW,zeroW,trueW,NF};
+
+</script>
+<script>
+"use strict";
+const GENS=[0,5,10,20,40,80,160];
+let data=[],rng=mulberry32(424242),W=zeroW(),playing=null;
+function addExp(t){const tp=truePoint(t);
+  data.push([t,tp[0]+0.01*gauss(rng),tp[1]+0.01*gauss(rng)]);}
+function retrain(){if(!data.length){W=zeroW();return;}
+  const A=Array.from({length:NF},()=>new Array(NF).fill(0));
+  const B=Array.from({length:NF},()=>[0,0]);
+  for(const[t,x,y]of data){const p=features(t);
+    for(let i=0;i<NF;i++){for(let j=0;j<NF;j++)A[i][j]+=p[i]*p[j];
+      B[i][0]+=p[i]*x;B[i][1]+=p[i]*y;}}
+  for(let i=0;i<NF;i++)A[i][i]+=1e-3;
+  W=solve(A,B);}
+function setN(n){data=[];rng=mulberry32(424242);
+  for(let k=0;k<n;k++)addExp(rng()*2*Math.PI);
+  retrain();draw();}
+function draw(){const cv=document.getElementById("cv"),c=cv.getContext("2d");
+  const S=cv.width/2,sc=S/1.75;c.clearRect(0,0,cv.width,cv.height);
+  const X=p=>[S+p[0]*sc,S-p[1]*sc];
+  if(document.getElementById("ghost").checked){
+    c.strokeStyle="rgba(126,224,255,.45)";c.lineWidth=1.5;c.beginPath();
+    for(let k=0;k<=360;k++){const p=X(truePoint(k/360*2*Math.PI));
+      k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}c.stroke();}
+  for(const ring of[1,Math.SQRT1_2,0.5]){
+    c.strokeStyle=ring===1?"#ff7eb6":"rgba(255,126,182,.35)";
+    c.lineWidth=ring===1?2.4:1.2;c.beginPath();
+    for(let k=0;k<=360;k++){const q=predict(W,k/360*2*Math.PI);
+      const p=X([q[0]*ring,q[1]*ring]);
+      k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}c.stroke();}
+  const nodes=[];for(let k=0;k<24;k++)nodes.push(predict(W,k/24*2*Math.PI));
+  c.strokeStyle="rgba(126,224,255,.55)";c.lineWidth=1;
+  for(let k=0;k<24;k++){const a=X(nodes[k]),b=X(nodes[(k+5)%24]);
+    c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();}
+  c.fillStyle="#7ee0ff";
+  for(const nd of nodes){const p=X(nd);c.beginPath();
+    c.arc(p[0],p[1],3,0,7);c.fill();}
+  c.fillStyle="rgba(255,255,255,.8)";
+  for(const[t,x,y]of data){const p=X([x,y]);c.fillRect(p[0]-1.5,p[1]-1.5,3,3);}
+  const m=metrics(W);
+  document.getElementById("nlab").textContent=data.length;
+  document.getElementById("m-org").textContent=m.org.toFixed(3);
+  document.getElementById("m-acc").textContent=(100*m.acc).toFixed(0)+"%";
+  document.getElementById("m-sym").textContent=m.sym.toFixed(3);
+  document.getElementById("m-rel").textContent=m.rel.toFixed(3);
+  document.getElementById("m-harm").textContent=m.harm;
+  document.getElementById("m-arc").textContent=m.arc.toFixed(2);
+  const flat=W.flat(),mx=Math.max(1e-9,...flat.map(Math.abs));
+  document.getElementById("weights").innerHTML=flat.map(v=>{
+    const h=Math.abs(v)/mx*50,top=v>=0?50-h:50;
+    return `<div class="wbar" title="${v.toFixed(3)}"><i style="top:${top}%;height:${h}%"></i></div>`;}).join("");}
+const slider=document.getElementById("slider");
+slider.addEventListener("input",()=>setN(GENS[+slider.value]));
+document.getElementById("live").onclick=()=>{
+  for(let k=0;k<10;k++)addExp(rng()*2*Math.PI);retrain();draw();};
+document.getElementById("reset").onclick=()=>{slider.value=0;setN(0);};
+document.getElementById("ghost").onchange=draw;
+document.getElementById("play").onclick=e=>{
+  if(playing){clearInterval(playing);playing=null;e.target.textContent="Reproducir";return;}
+  e.target.textContent="Pausa";let i=+slider.value;
+  playing=setInterval(()=>{i=(i+1)%GENS.length;slider.value=i;setN(GENS[i]);},900);};
+document.getElementById("cv").addEventListener("click",e=>{
+  const r=e.target.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*2-1,y=1-(e.clientY-r.top)/r.height*2;
+  addExp(Math.atan2(y,x));retrain();draw();});
+setN(0);
+</script></body></html>
