@@ -1,0 +1,110 @@
+{
+  "clave": "agro",
+  "bytes": 14,
+  "I": 165.40200406661847,
+  "pitch_defecto_rad": 0.58,
+  "pitch_defecto_grados": 33.231552117587746,
+  "pitch_viejo_rad": 0.34,
+  "rango_deriva_rad": [
+    0.55,
+    0.61
+  ],
+  "suelo_nuevo": {
+    "ancho": 723.1311788769315,
+    "alto": 497.6893496002739,
+    "min_x": 104.54193853294112,
+    "max_x": 827.6731174098726,
+    "min_y": 11.455496765119108,
+    "max_y": 509.144846365393,
+    "esquinas": [
+      [
+        105,
+        285
+      ],
+      [
+        772,
+        11
+      ],
+      [
+        828,
+        462
+      ],
+      [
+        498,
+        509
+      ]
+    ]
+  },
+  "suelo_viejo": {
+    "ancho": 718.2241940374314,
+    "alto": 273.18707717240727,
+    "min_x": 98.11499817918764,
+    "max_x": 816.339192216619,
+    "min_y": 182.67447007693775,
+    "max_y": 455.861547249345,
+    "esquinas": [
+      [
+        98,
+        344
+      ],
+      [
+        796,
+        183
+      ],
+      [
+        816,
+        434
+      ],
+      [
+        502,
+        456
+      ]
+    ]
+  },
+  "razon_alto_suelo": 1.8217895031915587,
+  "aprendiz": {
+    "r2": 0.9826186749286835,
+    "mae": 0.015171799385910635
+  },
+  "revuelto_m": {
+    "r2": -1.3330093820039752,
+    "mae": 0.16319539461006966
+  },
+  "constante": {
+    "r2": -9.110069087250478,
+    "mae": 0.3978123380097097
+  },
+  "base": {
+    "r2": -0.001177311798755687,
+    "mae": 0.1054365059166189
+  },
+  "pagina_bytes": 33391,
+  "frames": 160,
+  "ops_defecto": 39520,
+  "ops_cenital": 39306,
+  "frame_error": null,
+  "core_sha256": "c37da11c7cc0fd257afdcc2272e8ad53b04385dfc1f65ef5fcc39aa1aee639ae",
+  "checks": {
+    "pitch_inicial_058": true,
+    "pitch_deriva_058": true,
+    "pitch_vuelta_058": true,
+    "sin_pitch_viejo_034": true,
+    "rango_deriva": true,
+    "perspectiva_yaw": true,
+    "boton_cenital_intacto": true,
+    "suelo_en_lienzo": true,
+    "suelo_mas_desplegado": true,
+    "frames_sin_errores": true,
+    "ops_defecto": true,
+    "ops_cenital": true,
+    "nucleo_identico": true,
+    "r2_sellado": true,
+    "mae": true,
+    "revuelto_peor": true,
+    "constante_peor": true,
+    "determinismo": true,
+    "tamano": true,
+    "sin_red": true
+  },
+  "veredicto": "POSITIVO"
+}
