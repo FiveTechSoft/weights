@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WSP-Lang — modelos vivos, lado a lado</title>
+<title>WSPLang — modelos vivos, lado a lado</title>
 <style>
 :root{color-scheme:light dark;--bg:#0e1220;--card:#171d33;--ink:#eef1ff;--mut:#a7b0d4;--acc:#ff7eb6;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24}
 @media (prefers-color-scheme:light){:root{--bg:#f4f6ff;--card:#fff;--ink:#141a33;--mut:#4b5578}}
@@ -25,17 +25,13 @@ code,pre{font-family:ui-monospace,monospace}pre{overflow:auto;background:rgba(12
 .vcs{font-family:ui-monospace,monospace;line-height:1.9;overflow:auto;white-space:nowrap}
 footer{color:var(--mut);font-size:.9rem;line-height:1.5}
 </style></head><body>
-<header><div class="slogan">Tecnología para mejorar la vida de todos</div>
-<h1>Un modelo estático está muerto. El nuestro vive.</h1>
-<p class="sub">WSP-Lang genera modelos dinámicos que aprenden de su interacción
-en tiempo real reescribiendo sus pesos por fórmula cerrada: sin gradiente y sin
-hardware costoso de entrenamiento. Abajo, la misma prueba sellada en tres
-paneles sincronizados: base estática, modelo vivo y placebo de la misma norma.</p></header>
+<header><h1>Un modelo estático está muerto. El nuestro vive.</h1>
+</header>
 <main>
 <section class="card"><h2>Lado a lado, misma semilla, casos sellados</h2>
 <div class="panels">
 <div class="panel"><h3>Base estática</h3><p>Predice siempre la media. No aprende.</p><canvas id="cv-base" width="480" height="380"></canvas></div>
-<div class="panel"><h3>Modelo vivo WSP-Lang</h3><p>28 bytes de pesos, 20 episodios vividos.</p><canvas id="cv-edited" width="480" height="380"></canvas></div>
+<div class="panel"><h3>Modelo vivo WSPLang</h3><p>28 bytes de pesos, 20 episodios vividos.</p><canvas id="cv-edited" width="480" height="380"></canvas></div>
 <div class="panel"><h3>Placebo misma norma</h3><p>Pesos aleatorios con igual energía. Control honesto.</p><canvas id="cv-placebo" width="480" height="380"></canvas></div>
 </div>
 <p><button id="play">▶ Reproducir sincronizado</button> <span id="frame"></span></p>
@@ -792,7 +788,7 @@ const DEMO = {
  "note": "Datos simulados declarados; mecanismo real medido en sellado OOD, sin datos de calle todavia."
 };
 const $=id=>document.getElementById(id);
-const names={base_estatica:"Base estática",editado_vivo:"Modelo vivo WSP-Lang",placebo_misma_norma:"Placebo misma norma",revuelto:"Pesos revueltos",constante_misma_norma:"Constante misma norma"};
+const names={base_estatica:"Base estática",editado_vivo:"Modelo vivo WSPLang",placebo_misma_norma:"Placebo misma norma",revuelto:"Pesos revueltos",constante_misma_norma:"Constante misma norma"};
 $("metrics").querySelector("tbody").innerHTML=Object.entries(DEMO.metrics).map(([k,v])=>
 `<tr><td>${names[k]||k}</td><td class="${v.r2>0.9?"ok":"bad"}">${v.r2.toFixed(4)}</td><td>${v.mae.toFixed(4)}</td></tr>`).join("");
 $("note").textContent=DEMO.note+" Pesos que viajan: "+DEMO.weights_bytes+" bytes.";

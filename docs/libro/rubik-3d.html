@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rubik 3x3 vivo — WSP-Lang</title>
+<title>Rubik 3x3 vivo — WSPLang</title>
 <style>
 :root{--bg:#080a18;--card:#141830;--ink:#f4f5ff;--mut:#b7bce0;--line:#2a3060;--pink:#ff7eb6;--cyan:#7ee0ff}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 500px at 20% 0%,#ff7eb622,transparent 60%),radial-gradient(900px 500px at 85% 10%,#7ee0ff1c,transparent 60%),var(--bg);color:var(--ink);line-height:1.6}
@@ -26,15 +26,10 @@ table{width:100%;border-collapse:collapse;margin-top:.6rem}td,th{padding:.45rem 
 .honest{color:var(--mut);font-size:.95rem}
 .slogan{font-weight:800;color:var(--pink)}
 </style></head><body><main>
-<span class="eyebrow">Juegos que juegan solos · 3D</span>
 <h1>Rubik <span class="grad">3x3</span> vivo</h1>
-<p class="lead">Un modelo estático de IA está muerto. Los modelos de IA nuestros están vivos. Este cubo 3x3 real —54 pegatinas, 6 caras de 9—
-se mezcla, se resuelve giro a giro y reescribe sus 36 pesos tras cada
-episodio vivido, sin gradientes ni entrenamiento costoso. Arrastra para
-girar la cámara.</p>
 <div class="grid">
 <section class="panel">
-<canvas id="cv" width="640" height="520" aria-label="Cubo de Rubik 3x3 en 3D mezclándose y resolviéndose"></canvas>
+<canvas id="cv" width="960" height="516" aria-label="Cubo de Rubik 3x3 en 3D mezclándose y resolviéndose"></canvas>
 <p id="status">preparando…</p><p id="pred"></p>
 <button id="play">⏸ Pausar</button>
 </section>
@@ -195,7 +190,7 @@ function drawBars(){barsEl.innerHTML="";
 function rot(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  let x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1];
  return[x,y*cp-z*sp,y*sp+z*cp];}
-function proj(p){const r=rot(p),s=118/(1+r[2]*0.10);
+function proj(p){const r=rot(p),s=148/(1+r[2]*0.10);
  return[cv.width/2+r[0]*s,cv.height/2-r[1]*s,r[2]];}
 function quad(center,n,half,fill){const ax=n[0]?[0,1,0]:[1,0,0];
  const u=[ax[1]*n[2]-ax[2]*n[1],ax[2]*n[0]-ax[0]*n[2],ax[0]*n[1]-ax[1]*n[0]];
@@ -221,9 +216,9 @@ function draw(){ctx.clearRect(0,0,cv.width,cv.height);
  items.sort(function(a,b){return b.depth-a.depth;});
  for(const it of items){if(it.facing>0.92)continue;
   const base=[it.s.p[0]*0.64+it.s.n[0]*0.30,it.s.p[1]*0.64+it.s.n[1]*0.30,it.s.p[2]*0.64+it.s.n[2]*0.30];
-  quad(base,it.s.n,0.305,"#0b0d1d");
+  quad(base,it.s.n,0.312,"#0b0d1d");
   const light=1.12-it.facing*0.42;
-  quad(it.center,it.s.n,0.262,shade(FACES[state[it.i]][3],light));}
+  quad(it.center,it.s.n,0.285,shade(FACES[state[it.i]][3],light));}
  predEl.textContent="Distancia predicha por los pesos: "+learner.predict(state).toFixed(2)+
   " giros · lotes vividos: "+learner.batches+" · episodio "+episode;
  statusEl.textContent=phase+(lastMove?" · giro "+lastMove:"");}

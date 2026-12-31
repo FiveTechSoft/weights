@@ -1,246 +1,173 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sudoku dinamico paso a paso — Libro WSP-Lang</title>
-<style>
- body{font-family:system-ui,sans-serif;margin:2rem auto;max-width:44rem;
-      padding:0 1rem;line-height:1.5;color:#1a1a2e;background:#faf7fb}
- h1{color:#8e2a5c} table{border-collapse:collapse;margin:1rem 0}
- td{width:2.4rem;height:2.4rem;text-align:center;font-size:1.3rem;
-    border:1px solid #b9a8c9;background:#fff}
- td.pista{font-weight:700;background:#f3e8f5}
- td.actual{background:#ffd9ec;outline:3px solid #e754a8}
- td.citado{background:#e3f2fd}
- .grueso-r{border-right:3px solid #8e2a5c}
- .grueso-b{border-bottom:3px solid #8e2a5c}
- button{font-size:1rem;padding:.45rem 1rem;margin:.2rem;cursor:pointer;
-        border-radius:.5rem;border:1px solid #8e2a5c;background:#fff}
- button:hover{background:#f3e8f5}
- #porque{min-height:3.5rem;background:#fff;border:1px solid #b9a8c9;
-         border-radius:.5rem;padding:.8rem 1rem}
-</style>
-</head>
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sudoku 3D paso a paso — WSPLang</title><style>
+body{font-family:system-ui,sans-serif;background:#14101f;color:#f2ecff;
+margin:1.5rem auto;max-width:920px;padding:0 1rem}
+h1{color:#ffb4d2;margin-bottom:.2rem}.sub{color:#cbb8e8}
+canvas{background:linear-gradient(#241a3d,#171126);border:1px solid #ff96c8;
+border-radius:14px;width:100%;max-width:860px;cursor:grab;touch-action:none}
+button{background:#2d2341;color:#fff;border:1px solid #ff96c8;border-radius:8px;
+padding:.45rem 1rem;cursor:pointer;margin:.25rem .25rem .25rem 0}
+button:hover{background:#ff5c8a}.cols{display:flex;gap:2rem;flex-wrap:wrap}
+.bar-row{display:grid;grid-template-columns:130px 200px 64px;gap:.5rem;
+align-items:center;margin:.22rem 0;font-size:.9rem}
+.bar-track{background:#33264d;height:15px;border-radius:4px;position:relative}
+.bar{position:absolute;top:0;height:15px;border-radius:4px;transition:all .5s}
+.note{color:#b7a6d9;font-size:.92rem} #status{color:#ffd7ea;font-weight:600}
+</style></head>
 <body>
-<h1>Sudoku dinamico, paso a paso</h1>
-<p>El modelo deduce cada digito con su regla de pares
-(fila, columna y caja: 8 bytes heredados) y dice el por que:
-que celda descarta cada digito imposible. Cuando ninguna
-celda tiene un solo candidato, la busqueda MRV —arnes
-declarado, no pesos— prueba y sigue deduciendo.</p>
-<label>Puzle sellado:
- <select id="puzle"></select></label>
-<table id="tablero" aria-label="Tablero sudoku"></table>
-<div>
- <button id="reproducir">▶ Reproducir</button>
- <button id="pausa">⏸ Pausa</button>
- <button id="paso">Paso a paso →</button>
- <button id="reiniciar">↺ Reiniciar</button>
- <label>Velocidad <input id="velocidad" type="range"
-   min="1" max="10" value="4"></label>
-</div>
-<p id="estado"></p>
-<div id="porque">Pulsa Reproducir o Paso a paso.</div>
+<canvas id="cv" width="860" height="560"></canvas>
+<p><button id="play">Pausa</button>
+<label>Velocidad <select id="speed"><option>0.5</option>
+<option selected>1</option><option>2</option><option>4</option></select></label>
+<span class="note">Arrastra para girar la camara 3D.</span></p>
+<p id="status"></p>
+<div class="cols"><div><h2>Pesos conforme aprende</h2>
+<div id="weights"></div></div></div>
+<p class="note">Deduccion por unico candidato; cuando no basta, busqueda MRV declarada como arnes, no como pesos.</p>
 <script>
-// Nucleo sudoku del libro web WSP-Lang: deduccion por pares
-// (fila/columna/caja, la regla heredada de 8 bytes) con el
-// por que de cada paso, y busqueda MRV declarada como arnes
-// cuando ninguna celda tiene un solo candidato.
-// Sin dependencias: corre igual en el navegador y en node,
-// para que lo que se ve en la web sea lo que se verifica.
-(function (global) {
-  "use strict";
+//CORE-BEGIN
+"use strict";
+// Sudoku 9x9: generacion sellada con solucion unica,
+// deduccion (unico candidato) + busqueda MRV arnes declarado,
+// pesos heuristicos por digito reescritos por lote resuelto.
+function srng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function fullGrid(seed){const rng=srng(seed);
+ const digits=[1,2,3,4,5,6,7,8,9];
+ for(let i=8;i>0;i--){const j=(rng()*(i+1))|0;[digits[i],digits[j]]=[digits[j],digits[i]];}
+ const g=new Array(81);
+ for(let r=0;r<9;r++)for(let c=0;c<9;c++)
+  g[r*9+c]=digits[(r*3+((r/3)|0)+c)%9];
+ return g;}
+function candidates(g,i){const r=(i/9)|0,c=i%9,used=new Set();
+ for(let k=0;k<9;k++){used.add(g[r*9+k]);used.add(g[k*9+c]);}
+ const br=r-r%3,bc=c-c%3;
+ for(let dr=0;dr<3;dr++)for(let dc=0;dc<3;dc++)used.add(g[(br+dr)*9+bc+dc]);
+ const out=[];for(let d=1;d<=9;d++)if(!used.has(d))out.push(d);
+ return out;}
+function countSolutions(g,limit){const i=g.indexOf(0);
+ if(i<0)return 1;let total=0;
+ for(const d of candidates(g,i)){g[i]=d;
+  total+=countSolutions(g,limit);g[i]=0;
+  if(total>=limit)return total;}
+ return total;}
+function genPuzzle(seed){const rng=srng(seed*7+1);const sol=fullGrid(seed);
+ const g=sol.slice();const order=[...Array(81).keys()];
+ for(let i=80;i>0;i--){const j=(rng()*(i+1))|0;[order[i],order[j]]=[order[j],order[i]];}
+ let removed=0;
+ for(const i of order){if(removed>=46)break;const keep=g[i];g[i]=0;
+  if(countSolutions(g.slice(),2)!==1)g[i]=keep;else removed++;}
+ return{puzzle:g,solution:sol,clues:81-removed};}
+function solveTrace(puzzle){const g=puzzle.slice();const steps=[];
+ function rec(){let best=-1,bestC=null;
+  for(let i=0;i<81;i++)if(g[i]===0){const c=candidates(g,i);
+   if(c.length===0)return false;
+   if(!bestC||c.length<bestC.length){best=i;bestC=c;
+    if(c.length===1)break;}}
+  if(best<0)return true;
+  for(const d of bestC){g[best]=d;
+   steps.push({i:best,d,why:bestC.length===1?"deduccion":"busqueda"});
+   if(rec())return true;
+   steps.push({i:best,d:0,why:"retroceso"});g[best]=0;}
+  return false;}
+ const ok=rec();return{ok,grid:g,steps};}
+function makeSudokuLearner(){let batches=0;
+ return{w:new Array(9).fill(0),get batches(){return batches;},
+  learn(steps){batches++;const counts=new Array(9).fill(0);
+   for(const s of steps)if(s.d)counts[s.d-1]++;
+   this.w=this.w.map((x,i)=>x+(counts[i]/9-x)*0.3);return this.w;}};}
+if(typeof module!=="undefined")module.exports={genPuzzle,solveTrace,makeSudokuLearner,candidates};
 
-  function peersOf(r, c) {
-    var peers = [], seen = {};
-    function add(rr, cc, via) {
-      if (rr === r && cc === c) return;
-      var k = rr * 9 + cc;
-      if (!seen[k]) { seen[k] = via; peers.push([rr, cc, via]); }
-    }
-    for (var i = 0; i < 9; i++) { add(r, i, "fila"); add(i, c, "columna"); }
-    var br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
-    for (var dr = 0; dr < 3; dr++)
-      for (var dc = 0; dc < 3; dc++) add(br + dr, bc + dc, "caja");
-    return peers;
-  }
+//CORE-END
 
-  var PEERS = [];
-  for (var r0 = 0; r0 < 9; r0++)
-    for (var c0 = 0; c0 < 9; c0++) PEERS.push(peersOf(r0, c0));
+// Render 3D propio: proyeccion con yaw/pitch, caras sombreadas.
+let yaw=-0.65,pitch=0.95,SCALE=34,CX=430,CY=300;
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+function proj(x,y,z){const cy=Math.cos(yaw),sy=Math.sin(yaw);
+ const cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const X=x*cy-y*sy,Y=x*sy+y*cy;
+ return[CX+X*SCALE,CY+(Y*cp-z*sp)*SCALE,Y*sp+z*cp];}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);
+ const r=Math.min(255,((n>>16)&255)*f),g=Math.min(255,((n>>8)&255)*f),
+ b=Math.min(255,(n&255)*f);return `rgb(${r|0},${g|0},${b|0})`;}
+let POLYS=[];
+function face(pts,color){const p=pts.map(q=>proj(q[0],q[1],q[2]));
+ POLYS.push({p,depth:p.reduce((a,q)=>a+q[2],0)/p.length,color});}
+function box(x,y,z,w,d,h,color){ // esquina (x,y), base z, alto h
+ const x2=x+w,y2=y+d,z2=z+h;
+ face([[x,y,z2],[x2,y,z2],[x2,y2,z2],[x,y2,z2]],shade(color,1.12));
+ face([[x,y2,z],[x2,y2,z],[x2,y2,z2],[x,y2,z2]],shade(color,0.72));
+ face([[x2,y,z],[x2,y2,z],[x2,y2,z2],[x2,y,z2]],shade(color,0.88));
+ face([[x,y,z],[x2,y,z],[x2,y,z2],[x,y,z2]],shade(color,0.55));
+ face([[x,y,z],[x,y2,z],[x,y2,z2],[x,y,z2]],shade(color,0.64));}
+function flush(){POLYS.sort((a,b)=>a.depth-b.depth);
+ for(const f of POLYS){ctx.beginPath();
+  f.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
+  ctx.closePath();ctx.fillStyle=f.color;ctx.fill();
+  ctx.strokeStyle="rgba(20,10,40,.35)";ctx.stroke();}
+ POLYS=[];}
+function sphere(x,y,z,r,base,hi){const p=proj(x,y,z),rr=r*SCALE;
+ ctx.beginPath();ctx.ellipse(p[0],p[1]+rr*0.55,rr*0.95,rr*0.34,0,0,7);
+ ctx.fillStyle="rgba(0,0,0,.35)";ctx.fill();
+ const g=ctx.createRadialGradient(p[0]-rr*0.35,p[1]-rr*0.4,rr*0.1,
+  p[0],p[1],rr);g.addColorStop(0,hi);g.addColorStop(1,base);
+ ctx.beginPath();ctx.arc(p[0],p[1],rr,0,7);ctx.fillStyle=g;ctx.fill();}
+function label(x,y,z,text,color,size){const p=proj(x,y,z);
+ ctx.fillStyle=color;ctx.font=`bold ${size||15}px system-ui`;
+ ctx.textAlign="center";ctx.fillText(text,p[0],p[1]);}
+let dragging=false,lx=0,ly=0;
+cv.addEventListener("pointerdown",e=>{dragging=true;lx=e.clientX;ly=e.clientY;});
+addEventListener("pointerup",()=>dragging=false);
+addEventListener("pointermove",e=>{if(!dragging)return;
+ yaw+=(e.clientX-lx)*0.01;pitch=Math.max(0.25,Math.min(1.35,pitch+(e.clientY-ly)*0.01));
+ lx=e.clientX;ly=e.clientY;draw();});
+let playing=true,speed=1,timer=null;
+function loop(){clearInterval(timer);
+ timer=setInterval(()=>{if(playing)step();},Math.max(60,650/speed));}
+document.getElementById("play").onclick=e=>{playing=!playing;
+ e.target.textContent=playing?"Pausa":"Reproducir";};
+document.getElementById("speed").onchange=e=>{speed=+e.target.value;loop();};
+function showWeights(names,w){const el=document.getElementById("weights");
+ const max=Math.max(0.2,...w.map(x=>Math.abs(x)));
+ el.innerHTML=names.map((n,i)=>{const v=w[i],pct=Math.abs(v)/max*50;
+  const left=v<0?50-pct:50;
+  return `<div class="bar-row"><span>${n}</span><div class="bar-track">`+
+   `<div class="bar" style="left:${left}%;width:${pct}%;background:${v<0?"#7ab8ff":"#ff5c8a"}"></div></div>`+
+   `<span>${v.toFixed(3)}</span></div>`;}).join("");}
+function setStatus(t){document.getElementById("status").textContent=t;}
 
-  function candidates(board, r, c, peerMap) {
-    var used = {};
-    var peers = peerMap ? peerMap[r * 9 + c] : PEERS[r * 9 + c];
-    for (var i = 0; i < peers.length; i++) {
-      var v = board[peers[i][0]][peers[i][1]];
-      if (v) used[v] = peers[i];
-    }
-    var cand = [];
-    for (var d = 1; d <= 9; d++) if (!used[d]) cand.push(d);
-    return { cand: cand, used: used };
-  }
 
-  // Traza paso a paso: [{r,c,d,kind,why}] kind='deduce' lleva
-  // why: {digitoDescartado: [fila, columna, via]} cubriendo los
-  // otros 8 digitos; kind='busqueda' es el arnes MRV declarado.
-  function solveTrace(puzzle, peerMap) {
-    var board = puzzle.map(function (row) { return row.slice(); });
-    var steps = [];
+SCALE=44;CY=330;
+const WNAMES=["digito 1","digito 2","digito 3","digito 4","digito 5",
+ "digito 6","digito 7","digito 8","digito 9"];
+const learner=makeSudokuLearner();let seed=61000,puzzle=null,steps=[],si=0,rounds=0;
+function newRound(){const p=genPuzzle(seed++);puzzle=p.puzzle;
+ const t=solveTrace(puzzle);steps=t.steps;si=0;rounds++;
+ learner.learn(steps);showWeights(WNAMES,learner.w);
+ setStatus(`Sudoku ${rounds}: ${p.clues} pistas, solucion unica; `+
+  `deduciendo paso a paso (${steps.length} pasos).`);}
+function draw(){ctx.clearRect(0,0,860,560);
+ const g=puzzle.slice(),why={};
+ for(let k=0;k<si;k++){g[steps[k].i]=steps[k].d;why[steps[k].i]=steps[k].why;}
+ const cells=[];
+ for(let i=0;i<81;i++){const r=(i/9)|0,c=i%9;
+  const clue=puzzle[i]!==0,h=clue?0.22:(g[i]?0.75:0.08);
+  cells.push({i,r,c,h,clue});}
+ cells.sort((a,b)=>proj(a.c,a.r,0)[2]-proj(b.c,b.r,0)[2]);
+ for(const cell of cells){const{ i,r,c,h,clue}=cell;
+  const boxCol=((r/3|0)+(c/3|0))%2?"#3a2a5e":"#4a3578";
+  box(c-4.5,r-4.5,-0.1,0.94,0.94,h,
+   si&&steps[si-1].i===i?"#ff5c8a":boxCol);flush();
+  if(g[i])label(c-4.03,r-4.03,h+0.06,String(g[i]),
+   clue?"#ffffff":"#ffd7ea",17);}}
+function step(){if(si<steps.length){si++;draw();
+  const s=steps[si-1];
+  if(s.d)setStatus(`Fila ${((s.i/9)|0)+1}, columna ${s.i%9+1}: ${s.d} `+
+   `(${s.why==="deduccion"?"unico candidato posible":"busqueda MRV, arnes declarado"}).`);}
+ else newRound(),draw();}
+newRound();draw();
 
-    function propagate() {
-      var progressed = true;
-      while (progressed) {
-        progressed = false;
-        for (var r = 0; r < 9; r++) {
-          for (var c = 0; c < 9; c++) {
-            if (board[r][c]) continue;
-            var info = candidates(board, r, c, peerMap);
-            if (info.cand.length === 0) return false;
-            if (info.cand.length === 1) {
-              var d = info.cand[0], why = {};
-              for (var x = 1; x <= 9; x++)
-                if (x !== d) why[x] = info.used[x];
-              board[r][c] = d;
-              steps.push({ r: r, c: c, d: d, kind: "deduce",
-                           why: why });
-              progressed = true;
-            }
-          }
-        }
-      }
-      return true;
-    }
-
-    function search() {
-      var savedBoard = board.map(function (row) { return row.slice(); });
-      var savedSteps = steps.length;
-      if (!propagate()) { restore(savedBoard, savedSteps); return false; }
-      // Celda vacia con menos candidatos (MRV, arnes declarado)
-      var best = null;
-      for (var r = 0; r < 9; r++)
-        for (var c = 0; c < 9; c++) {
-          if (board[r][c]) continue;
-          var cand = candidates(board, r, c, peerMap).cand;
-          if (!best || cand.length < best.cand.length)
-            best = { r: r, c: c, cand: cand };
-        }
-      if (!best) return true; // tablero completo
-      for (var i = 0; i < best.cand.length; i++) {
-        var b2 = board.map(function (row) { return row.slice(); });
-        var s2 = steps.length;
-        board[best.r][best.c] = best.cand[i];
-        steps.push({ r: best.r, c: best.c, d: best.cand[i],
-                     kind: "busqueda", why: null });
-        if (search()) return true;
-        restore(b2, s2);
-      }
-      restore(savedBoard, savedSteps);
-      return false;
-    }
-    function restore(b, s) {
-      board = b.map(function (row) { return row.slice(); });
-      steps.length = s;
-    }
-
-    var ok = search();
-    return { ok: ok, solution: board, steps: steps };
-  }
-
-  var api = { peersOf: peersOf, candidates: candidates,
-              solveTrace: solveTrace };
-  if (typeof module !== "undefined" && module.exports)
-    module.exports = api;
-  global.SudokuCore = api;
-})(typeof window !== "undefined" ? window : globalThis);
-
-</script>
-<script>
-var PUZZLES = [[[8, 0, 0, 0, 9, 1, 0, 0, 0], [0, 5, 0, 0, 0, 0, 0, 7, 0], [6, 0, 0, 3, 0, 0, 0, 0, 0], [0, 1, 2, 6, 3, 0, 0, 0, 0], [7, 6, 3, 0, 5, 0, 4, 0, 0], [9, 8, 0, 1, 0, 4, 0, 3, 0], [5, 0, 8, 0, 1, 0, 0, 0, 4], [0, 4, 0, 7, 0, 5, 2, 0, 0], [0, 0, 1, 4, 6, 0, 0, 0, 7]], [[2, 7, 1, 4, 0, 0, 0, 5, 0], [8, 0, 6, 0, 0, 0, 1, 2, 0], [0, 0, 9, 7, 1, 0, 6, 0, 0], [0, 0, 2, 0, 0, 3, 5, 0, 1], [0, 1, 0, 0, 0, 0, 8, 0, 9], [0, 0, 8, 0, 0, 0, 0, 4, 0], [1, 0, 0, 0, 7, 6, 0, 9, 0], [0, 2, 0, 0, 4, 0, 3, 1, 0], [0, 8, 4, 0, 3, 1, 0, 0, 2]], [[0, 0, 0, 0, 5, 1, 8, 0, 9], [7, 0, 0, 2, 0, 0, 0, 3, 0], [2, 0, 9, 0, 0, 0, 5, 0, 1], [0, 0, 0, 8, 0, 0, 6, 4, 2], [0, 0, 0, 5, 0, 0, 0, 0, 0], [0, 0, 0, 0, 6, 2, 1, 0, 3], [1, 3, 0, 0, 0, 0, 2, 0, 8], [0, 2, 0, 0, 0, 4, 0, 0, 0], [0, 7, 5, 6, 0, 8, 3, 0, 0]], [[1, 0, 7, 4, 2, 0, 0, 0, 0], [2, 8, 0, 0, 9, 6, 5, 1, 0], [9, 0, 0, 0, 5, 7, 0, 2, 0], [8, 4, 2, 0, 0, 3, 0, 0, 0], [0, 3, 9, 5, 0, 1, 4, 0, 0], [0, 7, 0, 0, 0, 0, 0, 9, 0], [3, 0, 0, 0, 1, 0, 0, 4, 0], [0, 0, 0, 6, 0, 0, 1, 0, 0], [0, 1, 0, 0, 0, 2, 3, 0, 9]], [[0, 4, 0, 0, 0, 3, 6, 0, 2], [5, 6, 0, 0, 0, 9, 0, 0, 3], [0, 7, 0, 0, 0, 0, 0, 0, 9], [0, 0, 4, 3, 0, 0, 0, 0, 0], [0, 5, 6, 0, 0, 0, 0, 0, 0], [3, 8, 7, 0, 6, 0, 0, 0, 0], [0, 0, 5, 1, 9, 0, 3, 7, 0], [0, 1, 0, 0, 3, 8, 2, 6, 0], [0, 3, 8, 0, 5, 6, 0, 1, 4]], [[7, 0, 0, 2, 9, 0, 6, 5, 0], [0, 0, 5, 0, 1, 0, 0, 2, 9], [0, 0, 0, 0, 8, 0, 7, 0, 0], [0, 0, 7, 3, 0, 0, 0, 6, 0], [8, 0, 0, 0, 4, 0, 0, 0, 2], [1, 4, 0, 7, 2, 9, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 8, 6], [4, 0, 0, 0, 7, 0, 0, 9, 0], [5, 0, 9, 0, 0, 4, 0, 0, 7]], [[0, 9, 0, 7, 5, 0, 0, 0, 2], [0, 7, 0, 0, 0, 0, 3, 1, 9], [0, 0, 4, 0, 0, 0, 0, 0, 7], [0, 4, 5, 0, 0, 0, 9, 0, 6], [2, 1, 0, 0, 0, 0, 7, 5, 0], [0, 0, 3, 0, 0, 0, 0, 8, 1], [0, 5, 9, 0, 0, 7, 1, 2, 0], [1, 0, 2, 5, 0, 0, 0, 0, 0], [0, 0, 7, 3, 0, 0, 6, 9, 5]], [[0, 8, 0, 3, 0, 0, 6, 1, 0], [0, 0, 0, 0, 0, 4, 0, 9, 0], [2, 3, 9, 6, 0, 7, 8, 0, 0], [0, 0, 0, 1, 7, 3, 5, 4, 6], [0, 0, 0, 0, 0, 0, 0, 2, 0], [0, 0, 0, 9, 0, 8, 0, 0, 0], [9, 0, 3, 4, 0, 0, 0, 8, 0], [1, 0, 0, 0, 0, 5, 0, 0, 0], [5, 2, 0, 0, 3, 0, 0, 0, 1]], [[0, 8, 0, 0, 0, 5, 0, 3, 0], [1, 0, 0, 0, 0, 4, 0, 9, 7], [0, 0, 0, 8, 0, 9, 1, 0, 6], [3, 4, 0, 9, 8, 0, 0, 0, 1], [0, 1, 0, 0, 2, 0, 0, 0, 0], [0, 9, 8, 0, 0, 0, 3, 0, 0], [0, 0, 9, 6, 0, 1, 0, 4, 0], [6, 0, 0, 0, 4, 0, 7, 0, 0], [2, 0, 0, 7, 0, 8, 6, 0, 0]], [[3, 1, 0, 7, 6, 8, 0, 0, 9], [9, 0, 0, 1, 0, 0, 0, 6, 8], [0, 7, 6, 0, 4, 0, 1, 0, 3], [0, 0, 2, 0, 0, 0, 0, 0, 6], [6, 0, 7, 8, 0, 0, 9, 1, 0], [0, 0, 1, 0, 0, 0, 8, 0, 4], [7, 0, 3, 0, 8, 0, 4, 0, 0], [0, 6, 0, 4, 0, 1, 5, 3, 0], [0, 0, 0, 0, 3, 0, 0, 0, 0]], [[0, 0, 0, 4, 2, 0, 0, 0, 5], [0, 0, 4, 0, 0, 0, 0, 0, 0], [0, 9, 3, 0, 7, 6, 0, 4, 0], [0, 0, 0, 0, 0, 4, 8, 0, 3], [0, 6, 7, 2, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 7, 4], [0, 0, 0, 0, 4, 2, 3, 8, 0], [2, 4, 6, 8, 3, 9, 1, 0, 7], [9, 0, 8, 5, 1, 7, 0, 6, 0]], [[5, 0, 7, 0, 0, 0, 0, 0, 6], [0, 0, 0, 0, 7, 0, 0, 4, 0], [3, 4, 0, 2, 0, 6, 5, 0, 0], [4, 0, 3, 9, 0, 2, 8, 0, 0], [2, 0, 6, 0, 0, 0, 0, 0, 0], [8, 0, 0, 0, 0, 3, 0, 9, 0], [0, 0, 8, 0, 3, 4, 2, 6, 0], [9, 0, 2, 0, 8, 7, 0, 0, 1], [0, 0, 0, 0, 0, 0, 0, 8, 0]], [[0, 1, 6, 9, 5, 8, 0, 0, 0], [4, 2, 7, 0, 0, 0, 5, 0, 8], [0, 5, 9, 0, 7, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 3, 0, 6], [0, 0, 0, 0, 3, 0, 0, 0, 5], [0, 0, 0, 0, 0, 0, 7, 4, 0], [6, 0, 0, 0, 8, 0, 4, 0, 7], [7, 4, 0, 6, 1, 0, 0, 0, 9], [0, 0, 5, 7, 2, 0, 0, 0, 3]], [[0, 0, 0, 7, 2, 0, 0, 5, 0], [0, 0, 0, 8, 0, 5, 0, 0, 9], [0, 0, 0, 6, 0, 0, 7, 4, 0], [0, 9, 0, 5, 0, 2, 0, 1, 8], [0, 2, 5, 3, 0, 1, 0, 0, 0], [8, 0, 0, 4, 6, 0, 0, 0, 7], [0, 7, 1, 9, 0, 8, 2, 0, 4], [0, 6, 0, 0, 5, 7, 9, 0, 0], [3, 0, 0, 2, 0, 6, 0, 0, 5]], [[0, 0, 4, 0, 9, 0, 0, 0, 7], [0, 0, 9, 0, 6, 0, 0, 0, 4], [0, 0, 0, 4, 0, 0, 1, 0, 0], [9, 0, 1, 0, 0, 0, 0, 4, 0], [4, 0, 2, 9, 1, 0, 0, 0, 0], [6, 7, 0, 0, 8, 0, 0, 0, 0], [1, 9, 0, 0, 7, 6, 0, 0, 8], [0, 0, 0, 0, 0, 0, 0, 6, 0], [0, 6, 7, 8, 0, 2, 9, 0, 3]], [[0, 0, 8, 0, 7, 0, 0, 9, 4], [0, 0, 3, 0, 0, 0, 8, 5, 0], [9, 0, 0, 0, 0, 0, 0, 0, 7], [4, 1, 0, 0, 0, 0, 5, 0, 0], [0, 0, 0, 0, 3, 7, 0, 0, 1], [0, 0, 5, 2, 0, 0, 0, 6, 8], [0, 0, 6, 7, 2, 0, 0, 0, 9], [0, 2, 0, 4, 9, 8, 6, 3, 0], [0, 0, 4, 6, 0, 0, 0, 1, 2]], [[0, 0, 0, 3, 0, 0, 0, 0, 9], [8, 7, 0, 0, 6, 2, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 7], [0, 0, 0, 6, 2, 0, 1, 0, 0], [5, 0, 4, 0, 8, 3, 0, 2, 0], [2, 0, 9, 1, 0, 0, 7, 0, 8], [0, 0, 1, 0, 3, 0, 0, 0, 0], [0, 2, 6, 0, 4, 0, 8, 7, 0], [7, 0, 0, 2, 9, 6, 5, 1, 0]], [[7, 0, 4, 0, 0, 0, 3, 6, 8], [3, 0, 6, 0, 0, 7, 0, 0, 9], [0, 0, 2, 0, 8, 0, 0, 4, 0], [0, 0, 0, 0, 4, 0, 0, 3, 0], [0, 0, 0, 7, 0, 0, 9, 0, 0], [9, 4, 0, 0, 2, 0, 5, 0, 0], [0, 0, 0, 0, 1, 0, 0, 0, 0], [6, 0, 0, 0, 0, 4, 2, 8, 1], [2, 1, 8, 0, 3, 6, 0, 9, 0]], [[4, 6, 0, 9, 5, 0, 0, 0, 0], [8, 0, 0, 0, 6, 4, 0, 0, 0], [0, 0, 9, 0, 0, 0, 0, 3, 0], [0, 0, 0, 7, 0, 0, 0, 8, 6], [0, 9, 7, 8, 0, 6, 0, 0, 0], [0, 1, 0, 0, 3, 0, 9, 7, 2], [0, 0, 0, 6, 8, 0, 4, 0, 0], [9, 4, 0, 2, 0, 1, 0, 6, 0], [3, 0, 6, 0, 0, 9, 7, 0, 1]], [[0, 0, 0, 0, 0, 5, 0, 8, 1], [0, 0, 1, 4, 3, 7, 0, 0, 0], [0, 0, 5, 0, 0, 1, 4, 0, 0], [4, 0, 0, 9, 0, 0, 0, 1, 0], [0, 8, 0, 0, 7, 0, 0, 9, 0], [5, 9, 0, 0, 1, 0, 3, 7, 4], [6, 0, 0, 0, 4, 3, 0, 0, 2], [3, 0, 7, 0, 0, 9, 1, 6, 8], [2, 0, 9, 0, 6, 0, 0, 0, 3]]];
-var sel = document.getElementById("puzle");
-PUZZLES.forEach(function (_, i) {
-  var o = document.createElement("option");
-  o.value = i; o.textContent = "Sellado " + (i + 1);
-  sel.appendChild(o);
-});
-var puzzle, traza, indice, timer = null;
-
-function pintar(actual, citados) {
-  var t = document.getElementById("tablero");
-  t.innerHTML = "";
-  var board = puzzle.map(function (row) { return row.slice(); });
-  for (var i = 0; i < indice; i++)
-    board[traza.steps[i].r][traza.steps[i].c] = traza.steps[i].d;
-  for (var r = 0; r < 9; r++) {
-    var tr = document.createElement("tr");
-    for (var c = 0; c < 9; c++) {
-      var td = document.createElement("td");
-      td.textContent = board[r][c] || "";
-      if (puzzle[r][c]) td.className = "pista";
-      if (c === 2 || c === 5) td.className += " grueso-r";
-      if (r === 2 || r === 5) td.className += " grueso-b";
-      if (actual && actual.r === r && actual.c === c)
-        td.className += " actual";
-      if (citados && citados[r * 9 + c]) td.className += " citado";
-      tr.appendChild(td);
-    }
-    t.appendChild(tr);
-  }
-  document.getElementById("estado").textContent =
-    "Paso " + indice + " de " + traza.steps.length;
-}
-
-function explicar(st) {
-  var el = document.getElementById("porque");
-  if (!st) { el.textContent = "Resuelto: " +
-    traza.steps.length + " pasos."; return {}; }
-  var donde = "fila " + (st.r + 1) + ", columna " + (st.c + 1);
-  if (st.kind === "busqueda") {
-    el.textContent = "Busqueda (arnes MRV): pruebo el " + st.d +
-      " en " + donde + " y sigo deduciendo.";
-    return {};
-  }
-  var citados = {}, partes = [];
-  for (var x = 1; x <= 9; x++) {
-    if (x === st.d) continue;
-    var cite = st.why[x];
-    citados[cite[0] * 9 + cite[1]] = true;
-    partes.push("el " + x + " esta en su " + cite[2] +
-      " (fila " + (cite[0] + 1) + ", columna " + (cite[1] + 1) + ")");
-  }
-  el.textContent = "En " + donde + " solo puede ir el " + st.d +
-    ": " + partes.join("; ") + ".";
-  return citados;
-}
-
-function avanzar() {
-  if (indice >= traza.steps.length) { parar(); explicar(null);
-    pintar(null, {}); return; }
-  var st = traza.steps[indice];
-  indice++;
-  pintar(st, explicar(st));
-}
-function parar() { if (timer) { clearInterval(timer); timer = null; } }
-function cargar() {
-  parar();
-  puzzle = PUZZLES[Number(sel.value)];
-  traza = SudokuCore.solveTrace(puzzle);
-  indice = 0;
-  document.getElementById("porque").textContent =
-    "Pulsa Reproducir o Paso a paso.";
-  pintar(null, {});
-}
-document.getElementById("reproducir").onclick = function () {
-  parar();
-  var ms = 1100 - Number(document.getElementById("velocidad").value) * 100;
-  timer = setInterval(avanzar, ms);
-};
-document.getElementById("pausa").onclick = parar;
-document.getElementById("paso").onclick = function () { parar(); avanzar(); };
-document.getElementById("reiniciar").onclick = cargar;
-sel.onchange = cargar;
-cargar();
-</script>
-</body>
-</html>
+loop();
+</script></body></html>
