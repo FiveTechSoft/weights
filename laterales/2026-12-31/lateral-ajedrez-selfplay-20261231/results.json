@@ -1,0 +1,208 @@
+{
+  "veredicto": "POSITIVO",
+  "puerta": {
+    "1_vs_aleatorio>=70": true,
+    "2_vs_revuelto>=60": true,
+    "3_mejora_gen0>=15": true,
+    "4_legalidad_y_determinismo": true
+  },
+  "generaciones": [
+    {
+      "gen": 0,
+      "pesos": [
+        0.0823,
+        0.2749,
+        0.1709,
+        0.4063,
+        0.6564,
+        0.0703,
+        -0.0716,
+        -0.0431
+      ],
+      "resultados": {
+        "blancas": 76,
+        "tablas": 21,
+        "negras": 103,
+        "mate": 53
+      },
+      "plies_media": 69.945,
+      "posiciones_acumuladas": 7006
+    },
+    {
+      "gen": 1,
+      "pesos": [
+        0.0408,
+        0.2447,
+        0.1898,
+        0.3058,
+        0.5048,
+        0.4154,
+        -0.0555,
+        -0.0827
+      ],
+      "resultados": {
+        "blancas": 88,
+        "tablas": 20,
+        "negras": 92,
+        "mate": 77
+      },
+      "plies_media": 66.015,
+      "posiciones_acumuladas": 13627
+    },
+    {
+      "gen": 2,
+      "pesos": [
+        0.0284,
+        0.2356,
+        0.1867,
+        0.2812,
+        0.5041,
+        0.5577,
+        -0.0465,
+        -0.1122
+      ],
+      "resultados": {
+        "blancas": 92,
+        "tablas": 13,
+        "negras": 95,
+        "mate": 77
+      },
+      "plies_media": 66.87,
+      "posiciones_acumuladas": 20332
+    }
+  ],
+  "pesos_finales": [
+    0.0284,
+    0.2356,
+    0.1867,
+    0.2812,
+    0.5041,
+    0.5577,
+    -0.0465,
+    -0.1122
+  ],
+  "valores_pieza_aprendidos": {
+    "P": 0.0284,
+    "N": 0.2356,
+    "B": 0.1867,
+    "R": 0.2812,
+    "Q": 0.5041
+  },
+  "sellado": {
+    "aprendiz_vs_aleatorio": {
+      "puntuacion_pct": 100.0,
+      "detalle": {
+        "gana": 40,
+        "tablas": 0,
+        "pierde": 0,
+        "mate": 40
+      }
+    },
+    "aprendiz_vs_revuelto": {
+      "puntuacion_pct": 75.0,
+      "detalle": {
+        "gana": 29,
+        "tablas": 2,
+        "pierde": 9,
+        "mate": 16
+      }
+    },
+    "aprendiz_vs_base_material": {
+      "puntuacion_pct": 61.25,
+      "detalle": {
+        "gana": 22,
+        "tablas": 5,
+        "pierde": 13,
+        "mate": 9
+      }
+    },
+    "gen0_vs_aleatorio": {
+      "puntuacion_pct": 45.0,
+      "detalle": {
+        "gana": 15,
+        "tablas": 6,
+        "pierde": 19,
+        "mate": 4
+      }
+    },
+    "constante_vs_aleatorio": {
+      "puntuacion_pct": 65.0,
+      "detalle": {
+        "gana": 23,
+        "tablas": 6,
+        "pierde": 11,
+        "mate": 2
+      }
+    }
+  },
+  "bytes": 16,
+  "I": 1562.5,
+  "ilegales": 0,
+  "determinismo": true,
+  "ejemplo_partida_vs_base": [
+    "d2d4",
+    "f7f6",
+    "e2e3",
+    "a7a6",
+    "h2h4",
+    "d7d5",
+    "a2a4",
+    "b7b5",
+    "a4b5",
+    "a6b5",
+    "a1a8",
+    "b8d7",
+    "a8c8",
+    "d8c8",
+    "g2g4",
+    "c7c5",
+    "d4c5",
+    "d7c5",
+    "c2c4",
+    "b5c4",
+    "b2b4",
+    "c8g4",
+    "d1g4",
+    "e7e5",
+    "b4c5",
+    "f8c5",
+    "f2f4",
+    "e5f4",
+    "e3f4",
+    "c5g1",
+    "h1g1",
+    "g8e7",
+    "g4g7",
+    "c4c3",
+    "g7h8",
+    "e8d7",
+    "b1c3",
+    "d7d6",
+    "h8h7",
+    "e7c8",
+    "f4f5",
+    "c8a7",
+    "h7a7",
+    "d6e5",
+    "h4h5",
+    "e5f5",
+    "h5h6",
+    "f5e5",
+    "h6h7",
+    "e5f5",
+    "h7h8",
+    "f5e5",
+    "a7a3",
+    "d5d4",
+    "g1g3",
+    "d4c3",
+    "g3c3",
+    "e5d4",
+    "c3c2",
+    "d4e4",
+    "h8f6",
+    "e4d5",
+    "a3a8"
+  ],
+  "cpu_seconds": 166.41
+}
