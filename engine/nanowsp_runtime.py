@@ -313,9 +313,12 @@ class NanoWSP:
         eta: float = 4.0,
         ridge_lambda: float = 1e-4
     ) -> Dict[str, Any]:
-        """Imprint multiple associations simultaneously via Moore-Penrose pseudo-inverse.
-        Cancels out cross-talk between memories via (X^T X + lambda I)^-1.
-        Delta W = eta * Y @ (X^T X + lambda I)^-1 X^T
+        """Imprint multiple associations simultaneously via regularized
+        least squares (ridge), not the unregularized Moore-Penrose
+        pseudo-inverse. Dual form, same regularized solution:
+        Delta W = eta * Y @ X^T (X X^T + lambda I)^-1, computed in
+        float64 with a linear solve (no explicit inverse); the Gram
+        matrix is d_ff x d_ff instead of M x M.
         """
         keys = []
         values = []
@@ -339,13 +342,13 @@ class NanoWSP:
         cond = float(torch.linalg.cond(X).item())
 
         if ridge_lambda > 0.0:
-            M = X.shape[1]
-            XtX = torch.matmul(X.t(), X) + ridge_lambda * torch.eye(M)
-            X_pinv = torch.matmul(torch.linalg.inv(XtX), X.t())  # [M, d_ff]
+            Xd, Yd = X.double(), Y.double()
+            d = X.shape[0]
+            gram = Xd @ Xd.t() + ridge_lambda * torch.eye(d, dtype=torch.float64)
+            delta = (eta * Yd @ Xd.t() @ torch.linalg.solve(
+                gram, torch.eye(d, dtype=torch.float64))).float()
         else:
-            X_pinv = torch.pinverse(X)  # [M, d_ff]
-
-        delta = eta * torch.matmul(Y, X_pinv)  # [d_model, d_ff]
+            delta = eta * torch.matmul(Y, torch.pinverse(X))  # [d_model, d_ff]
 
         target_tensor_key = f"layers.{layer_idx}.mlp_out.weight"
         before_norm = float(torch.norm(self.weights[target_tensor_key]).item())

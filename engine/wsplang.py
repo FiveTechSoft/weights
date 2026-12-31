@@ -262,6 +262,49 @@ STEP_ARG_SCHEMAS = {
     "compile_engram": {"required": {"model", "spec", "out"}, "allowed": {
         "model", "spec", "out", "inject_layer", "steps", "lr", "gate_beta", "gate_tau",
         "seed", "include_placebo", "verify_cold_reload"}},
+    # Cierre 1.0 (2026-12-30): esquemas de las 39 ops implementadas que
+    # no tenian contrato; claves = las que lee cada handler (AST de
+    # named.get) mas usos reales en programas/tests. Sin esquema,
+    # validate_step_args devolvia [] y un arg inventado pasaba.
+    "architectural_drift": {"required": set(), "allowed": {'base', 'family', 'filter', 'model', 'top'}, "allow_positional": True},
+    "audit": {"required": set(), "allowed": {'bg_cov', 'control_vector', 'cov', 'covariance', 'expected_policy_sha256', 'file', 'key', 'lora', 'model', 'out', 'policy_sha256', 'tensor', 'top_cols', 'u_path', 'vector'}, "allow_positional": True},
+    "compare": {"required": set(), "allowed": {'bg_cov', 'control_vector', 'cov', 'covariance', 'file', 'key', 'lora', 'model', 'out', 'u_path', 'vector'}, "allow_positional": True},
+    "compile_synthetic": {"required": set(), "allowed": {'dataset', 'lambda_base', 'model', 'out'}},
+    "cov_imprint": {"required": set(), "allowed": {'file', 'lambda', 'model', 'out', 'pairs', 'prompt', 'reg', 'target', 'tensor'}, "allow_positional": True},
+    "decompile": {"required": {'arch', 'method', 'model', 'out'}, "allowed": {'arch', 'bias', 'block', 'block_size', 'd', 'd_ff', 'd_model', 'data', 'dropout', 'ff', 'format', 'heads', 'layers', 'limit_tokens', 'max_seq', 'method', 'model', 'order', 'out', 'seed', 'vocab'}},
+    "decoupled_delta": {"required": set(), "allowed": {'beta_erase', 'beta_write', 'erase_key', 'erase_vector', 'model', 'out', 'tensor', 'write_key', 'write_value'}, "allow_positional": True},
+    "delta_unlearn": {"required": set(), "allowed": {'alpha', 'eta', 'key', 'leverage_filter', 'model', 'out', 'selection', 'target', 'tensor', 'top_cols', 'top_rows', 'vector'}, "allow_positional": True},
+    "diff": {"required": set(), "allowed": {'base', 'k', 'model', 'out', 'tensor', 'top'}, "allow_positional": True},
+    "drift_profile": {"required": set(), "allowed": {'base', 'family', 'filter', 'model', 'top'}, "allow_positional": True},
+    "evaluate": {"required": set(), "allowed": {'bg_cov', 'control_vector', 'cov', 'covariance', 'file', 'key', 'lora', 'model', 'out', 'placebo', 'u_path', 'vector'}, "allow_positional": True},
+    "evaluate_benchmark": {"required": set(), "allowed": {'endpoint', 'gsm8k', 'math500', 'max_tokens', 'model', 'name', 'out', 'parallel', 'suite'}},
+    "export_control_vector": {"required": set(), "allowed": {'in', 'model', 'out', 'scale', 'vector'}, "allow_positional": True},
+    "fwp_overlay": {"required": set(), "allowed": {'alpha', 'key', 'model', 'out', 'tensor', 'vector'}, "allow_positional": True},
+    "imprint_association": {"required": set(), "allowed": {'eta', 'layer', 'model', 'out', 'prompt', 'target'}, "allow_positional": True},
+    "imprint_batch": {"required": set(), "allowed": {'eta', 'file', 'layer', 'model', 'out', 'pairs'}},
+    "init_architecture": {"required": set(), "allowed": {'arch', 'bias', 'block', 'block_size', 'd', 'd_ff', 'd_model', 'dropout', 'ff', 'format', 'heads', 'layers', 'max_seq', 'model', 'out', 'seed', 'vocab'}, "allow_positional": True},
+    "jepa_steer": {"required": set(), "allowed": {'activations', 'bg_cov', 'bg_weight', 'centered', 'cov', 'covariance', 'key', 'lambda', 'model', 'out', 'probe_activations', 'reg', 'target', 'target_latent', 'tensor', 'u_path', 'vector'}, "allow_positional": True},
+    "layer_envelope": {"required": set(), "allowed": {'alpha', 'bandwidth', 'envelope', 'key', 'layers', 'mode', 'model', 'n_layers', 'out', 'out_gguf', 'peak', 'vector'}, "allow_positional": True},
+    "leace_erase": {"required": set(), "allowed": {'activations', 'bg_cov', 'centered', 'chunk_rows', 'control_vector', 'cov', 'covariance', 'key', 'lora', 'model', 'out', 'probe_activations', 'state', 'tensor', 'u_path', 'vector'}, "allow_positional": True},
+    "memit_imprint": {"required": set(), "allowed": {'file', 'lambda', 'model', 'out', 'pairs', 'prompt', 'reg', 'target', 'tensor'}, "allow_positional": True},
+    "multi_layer_envelope": {"required": set(), "allowed": {'alpha', 'bandwidth', 'envelope', 'key', 'layers', 'mode', 'model', 'n_layers', 'out', 'out_gguf', 'peak', 'vector'}, "allow_positional": True},
+    "peek": {"required": set(), "allowed": {'col', 'k', 'model', 'row', 'tensor', 'top'}, "allow_positional": True},
+    "permute_align": {"required": set(), "allowed": {'mode', 'model', 'out', 'ref', 'target', 'target_reference', 'tensor'}, "allow_positional": True},
+    "project_in": {"required": set(), "allowed": {'alpha', 'leverage_filter', 'model', 'out', 'selection', 'tensor', 'top_cols', 'top_rows', 'u_path', 'vector'}, "allow_positional": True},
+    "project_out": {"required": set(), "allowed": {'alpha', 'leverage_filter', 'model', 'out', 'selection', 'tensor', 'top_cols', 'top_rows', 'u_path', 'vector'}, "allow_positional": True},
+    "require": {"required": set(), "allowed": {'file', 'model', 'out', 'why'}, "allow_positional": True},
+    "semantic-areas": {"required": set(), "allowed": {'col', 'k', 'model', 'row', 'tensor', 'top'}, "allow_positional": True},
+    "semantic-map": {"required": set(), "allowed": {'model', 'tensor', 'top'}},
+    "semantic_areas": {"required": set(), "allowed": {'col', 'k', 'model', 'row', 'tensor', 'top'}, "allow_positional": True},
+    "semantic_delta": {"required": set(), "allowed": {'base', 'model', 'out', 'tensor', 'top'}, "allow_positional": True},
+    "semantic_map": {"required": set(), "allowed": {'model', 'tensor', 'top'}},
+    "spectral_delta": {"required": set(), "allowed": {'base', 'k', 'model', 'out', 'save_vector', 'tensor'}, "allow_positional": True},
+    "ssm_dynamics_diff": {"required": set(), "allowed": {'base', 'layer', 'model', 'out'}, "allow_positional": True},
+    "surprise_fwp": {"required": set(), "allowed": {'metric', 'model', 'prompt', 'tau', 'text', 'threshold', 'tokens'}},
+    "synthesize": {"required": {'arch', 'method', 'out'}, "allowed": {'arch', 'bias', 'block', 'block_size', 'd', 'd_ff', 'd_model', 'data', 'dropout', 'ff', 'format', 'heads', 'layers', 'max_seq', 'method', 'model', 'order', 'out', 'seed', 'table', 'vocab'}},
+    "tie_weights": {"required": {'source', 'target'}, "allowed": {'model', 'out', 'source', 'target'}, "allow_positional": True},
+    "train": {"required": {'arch', 'data', 'out'}, "allowed": {'always_save_checkpoint', 'arch', 'batch_size', 'beta1', 'beta2', 'bias', 'block', 'block_size', 'd', 'd_ff', 'd_model', 'data', 'decay_lr', 'device', 'dropout', 'dtype', 'eval_interval', 'eval_iters', 'ff', 'format', 'grad_clip', 'gradient_accumulation_steps', 'heads', 'layers', 'learning_rate', 'log_interval', 'lr_decay_iters', 'max_iters', 'max_seq', 'min_lr', 'model', 'out', 'seed', 'vocab', 'warmup_iters', 'weight_decay'}},
+    "vicreg_preserve": {"required": set(), "allowed": {'max_cov_offdiag', 'model', 'out', 'tensor', 'var_floor'}, "allow_positional": True},
 }
 
 class WriteGuardError(ValueError):
@@ -384,9 +427,23 @@ def _model_path(arg) -> Path:
 
 
 def run_exit_code(results) -> int:
-    """0 when every step ran; 1 when any step failed, was rejected or failed an assertion."""
-    bad = {"error", "security_rejection", "assertion_failed", "guard_failed"}
-    return 1 if any(r.get("status") in bad for r in results) else 0
+    """0 only when every step really ran (cierre 1.0, 2026-12-30).
+
+    A step that failed, was rejected, failed an assertion, was skipped
+    (any ``skipped*`` status: it did not run) or returned a stub result
+    without explicit authorization (``allow_stubs``/``--allow-stubs``,
+    recorded as ``stub_authorized``) makes the run exit 1. Before this,
+    skipped/stub steps exited 0: a program could appear to succeed
+    while doing nothing."""
+    bad = {"error", "security_rejection", "assertion_failed", "guard_failed",
+           "unsupported_backend"}
+    for r in results:
+        status = str(r.get("status", ""))
+        if status in bad or status.startswith("skipped"):
+            return 1
+        if status == "stub_result" and not r.get("stub_authorized"):
+            return 1
+    return 0
 
 # ==============================================================================
 # AUDIT 2026-11-04: politicas de ejecucion real (falsable, no decorativa)
@@ -2793,7 +2850,7 @@ def execute_plan_v4(
             res["elapsed_seconds"] = 0.0
             executed_steps.append(res)
             continue
-        if op in STUB_OPS and budgets.get("forbid_stubs") and not budgets.get("allow_stubs"):
+        if op in STUB_OPS and budgets.get("forbid_stubs", True) and not budgets.get("allow_stubs"):
             res["status"] = "security_rejection"
             res["error"] = f"STUB op '{op}' blocked by budgets forbid_stubs=true"
             res["elapsed_seconds"] = 0.0
@@ -2835,7 +2892,7 @@ def execute_plan_v4(
     for r in executed_steps:
         if r.get("op") in STUB_OPS and r.get("status") not in ("security_rejection", "error", "assertion_failed", "skipped_after_failure", "skipped_by_guard"):
             r["status"] = "stub_result"
-            r["stub_authorized"] = bool(budgets.get("allow_stubs"))
+            r["stub_authorized"] = bool(budgets.get("allow_stubs")) or budgets.get("forbid_stubs") is False
 
     return executed_steps
 
@@ -2935,6 +2992,9 @@ def main():
     ap.add_argument("--model", default=None, help="Path to target model (SafeTensors directory or GGUF file)")
     ap.add_argument("--out", default=None, help="Path for output model directory")
     ap.add_argument("--gguf", default=None, help="Legacy alias for --model with GGUF")
+    ap.add_argument("--allow-stubs", action="store_true",
+                    help="Explicitly authorize STUB ops (stub_result, recorded as authorized); "
+                         "without it they are blocked by default")
     args = ap.parse_args()
 
     src = Path(args.program)
@@ -2944,10 +3004,24 @@ def main():
 
     text = src.read_text(encoding="utf-8")
     prog = parse_args_lines(text)
+    if args.allow_stubs:
+        prog.setdefault("budgets", []).append((4, "allow_stubs = true"))
+
     steps, errors = validate(prog)
     model_arg_early = args.model or args.gguf
     feas_errors, feas_warnings = check_feasibility(prog, steps, model_arg_early)
     errors = errors + feas_errors
+    if not args.allow_stubs and not any(
+            "=" in line and line.split("=", 1)[0].strip() in ("forbid_stubs", "allow_stubs")
+            for _, line in prog.get("budgets", [])):
+        # Cierre 1.0: la CLI prohibe stubs por defecto, como la API
+        # run_program_text, sin reescribir budgets del plan
+        # (planes/manifiestos historicos quedan como estaban).
+        for step in steps:
+            if step.get("op") in STUB_OPS:
+                errors.append(
+                    f"op '{step['op']}' es STUB bloqueado por defecto en CLI "
+                    "(usa allow_stubs=true o --allow-stubs solo para experimentos exploratorios)")
 
     experiment = None
     for ind, s in prog.get("__root__", []):
@@ -2974,8 +3048,15 @@ def main():
             sys.exit(0)
 
     if args.plan:
-        print(json.dumps(plan, ensure_ascii=False, indent=2))
-        sys.exit(0)
+        # Cierre 1.0: el plan lleva el veredicto; antes --plan salia 0
+        # con programa invalido o stub y el MCP lo certificaba.
+        plan_out = dict(plan)
+        plan_out["errors"] = errors
+        plan_out["warnings"] = feas_warnings
+        plan_out["validated"] = len(errors) == 0
+        plan_out["exit_code"] = 0 if not errors else 1
+        print(json.dumps(plan_out, ensure_ascii=False, indent=2))
+        sys.exit(plan_out["exit_code"])
 
     model_arg = args.model or args.gguf
     execution_results = None
@@ -3130,7 +3211,9 @@ def main():
             elif op == "imprint_batch":
                 if status == "ok":
                     print(f"  Batch Imprint:    {res.get('pairs_count')} pairs synthesized via Moore-Penrose")
-                    print(f"  Condition Number: {res.get('condition_number'):.2f}")
+                    cond = res.get('condition_number')
+                    print(f"  Condition Number: {cond:.2f}" if cond is not None
+                          else "  Condition Number: n/a")
             elif op == "audit":
                 if status == "ok":
                     print(f"  Tensor:         {res.get('tensor')} {res.get('shape')}")

@@ -291,15 +291,22 @@ class NanoWSP2:
         else:
             C0 = self.background_covariances[cov_key]
 
-        # Inversion with Tikhonov regularization
+        # Regularized least squares; dual form when C0 = I (default):
+        # (K^T K + lambda I)^-1 K^T = K^T (K K^T + lambda I)^-1, solved
+        # in float64 without explicit inverse, Gram d_ff x d_ff.
         KtK = torch.matmul(K.t(), K)
         unreg_cond = float(torch.linalg.cond(KtK).item())
-        inv_gram = torch.linalg.inv(KtK + reg_lambda * C0)
         reg_cond = float(torch.linalg.cond(KtK + reg_lambda * C0).item())
-
-        # Delta W = eta * (V - W0 @ K) @ inv_gram @ K^T
         residual = V - torch.matmul(W0, K)
-        delta = eta * torch.matmul(torch.matmul(residual, inv_gram), K.t())
+        if torch.equal(C0, torch.eye(M, dtype=C0.dtype)):
+            Kd, Rd = K.double(), residual.double()
+            d = K.shape[0]
+            gram = Kd @ Kd.t() + reg_lambda * torch.eye(d, dtype=torch.float64)
+            delta = (eta * Rd @ Kd.t() @ torch.linalg.solve(
+                gram, torch.eye(d, dtype=torch.float64))).float()
+        else:
+            delta = eta * residual @ torch.linalg.solve(
+                KtK + reg_lambda * C0, K.t())
 
         before_norm = float(torch.norm(self.weights[target_tensor_key]).item())
         self.weights[target_tensor_key] += delta
