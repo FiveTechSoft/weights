@@ -1,0 +1,58 @@
+{
+  "hash_nucleo": "a9ec6ec7ca0beecce9f5ea7c97a215161def332076f7ea81338e1d3368143768",
+  "hash_core_js": "a9ec6ec7ca0beecce9f5ea7c97a215161def332076f7ea81338e1d3368143768",
+  "nucleo_identico": true,
+  "aprendiz": {
+    "r2": 0.9901914129152711,
+    "mae": 0.014233217648247417
+  },
+  "revuelto": {
+    "r2": -0.6655786621182649,
+    "mae": 0.17934759904663847
+  },
+  "constante": {
+    "r2": -7.70872933597942,
+    "mae": 0.46913194329858143
+  },
+  "base": {
+    "r2": -0.014068996635433484,
+    "mae": 0.14047795955089123
+  },
+  "distancia_lotes": 0.019781905242303915,
+  "bytes": 14,
+  "I": 118.26929107382401,
+  "determinismo": true,
+  "pagina_bytes": 23861,
+  "sin_red": true,
+  "es_3d": true,
+  "frase": true,
+  "slogan": true,
+  "calidad_marcas": 22,
+  "calidad_lista": [
+    "cielo",
+    "nubes",
+    "mar-olas",
+    "reflejos",
+    "barco",
+    "puente",
+    "gruas-sts",
+    "spreader-mueve",
+    "contenedores-corrugado",
+    "camiones",
+    "ruedas",
+    "reach-stacker",
+    "farolas",
+    "faro-haz",
+    "gaviotas",
+    "viento",
+    "noche-focos",
+    "cola-barcos",
+    "sombras",
+    "niebla",
+    "muelle",
+    "demo-en-marcha"
+  ],
+  "demo_en_marcha": true,
+  "frames_render": 150,
+  "errores_render": []
+}
