@@ -1,0 +1,46 @@
+{
+  "difusion": {
+    "mse_sellado": {
+      "base": 12.400572008214539,
+      "alineado": 0.009501626755352502,
+      "global": 12.23311460762398,
+      "revuelto": 12.575689277496865,
+      "placebo": 24.641560896579993,
+      "constante": 24.94880053168484
+    },
+    "reduccion_pct": {
+      "base": 0.0,
+      "alineado": 99.92337751235138,
+      "global": 1.3504006144202774,
+      "revuelto": -1.4121708995869175,
+      "placebo": -98.71309872041894,
+      "constante": -101.1907234211289
+    },
+    "bloques": 6,
+    "bytes_fp16_editados": 2304,
+    "placebo_norma_igual": true
+  },
+  "escala": {
+    "parametros": 67108864,
+    "filas_editadas": 512,
+    "fuera_rebanada_identico": true,
+    "rebanada_igual_memoria": true,
+    "rss_extra_kib": 0,
+    "segundos": 0.315,
+    "sha_cambio": true
+  },
+  "vivo": {
+    "peticiones": 240,
+    "mezclas": 0,
+    "rollback_byte_exacto": true,
+    "p95_ms": 0.002
+  },
+  "puerta": {
+    "difusion_50": true,
+    "difusion_controles_20": true,
+    "escala_memoria": true,
+    "escala_bytes": true,
+    "vivo_sin_mezcla": true
+  },
+  "veredicto": "POSITIVO"
+}
