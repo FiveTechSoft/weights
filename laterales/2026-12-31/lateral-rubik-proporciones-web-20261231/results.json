@@ -1,0 +1,49 @@
+{
+  "canvas": [
+    960,
+    516
+  ],
+  "canvasRatio": 1.860465,
+  "heroRatio": 1.860465,
+  "ratioErrorPct": 0,
+  "stretchBefore": 1.5116,
+  "stretchAfter": 1,
+  "scale": 148,
+  "baseHalf": 0.312,
+  "stickerHalf": 0.285,
+  "pitch": 0.64,
+  "stickerPctOfPitch": 89.06,
+  "gap": 0.07,
+  "outerMargin": 0.03,
+  "worstMarginPx": 9.8,
+  "worstBbox": [
+    429,
+    484
+  ],
+  "initialBbox": [
+    417,
+    450
+  ],
+  "initialHeightPct": 87.2,
+  "frontStickerAspect": 1,
+  "pageContainsCore": true,
+  "coreHash": "f6953f181977887b",
+  "pageBytes": 14554,
+  "pageNoNetwork": true,
+  "pageSyntaxOk": true,
+  "sealedSolved": "20/20",
+  "mae": {
+    "learned": 1.5178,
+    "zero": 5.5,
+    "shuffled": 1.8059,
+    "constant": 1.7074
+  },
+  "gate": {
+    "distorsion": true,
+    "encuadre": true,
+    "pegatina": true,
+    "nucleo": true,
+    "sellado": true
+  },
+  "positive": true
+}
