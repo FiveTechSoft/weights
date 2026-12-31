@@ -74,7 +74,36 @@ footer{border-top:1px solid var(--line);margin-top:5rem;padding:2.2rem 1.25rem;c
 .fwrap{max-width:1220px;margin:auto;display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:space-between}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.charts{grid-template-columns:1fr}nav{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style></head><body>
+</style><style id="movil">@media(max-width:640px){
+html,body{overflow-x:hidden}
+.hwrap{padding:.6rem .9rem;gap:.6rem}
+nav{display:flex;order:3;flex-basis:100%;margin-left:0;gap:1rem;overflow-x:auto;white-space:nowrap;padding-bottom:.3rem;-webkit-overflow-scrolling:touch}
+nav a{font-size:.88rem;padding:.35rem 0}
+.theme{padding:.35rem .7rem;font-size:.85rem;margin-left:auto}
+main{padding:0 .9rem 3rem}
+.hero{padding:1.6rem 0 1.2rem;gap:1rem}
+.hero::before{inset:-40px 0 auto}
+.eyebrow{font-size:.78rem}
+h1{font-size:clamp(1.9rem,9.5vw,2.6rem);margin:.7rem 0}
+.lead{font-size:1.02rem}
+.cta{gap:.6rem}.btn{padding:.75rem 1.1rem;font-size:.95rem}
+.stage{padding:.6rem;border-radius:16px}
+.stage>div{position:relative}
+#hero-ejemplo,#hero-movilidad{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;border-radius:12px}
+#hero-prev,#hero-next{position:absolute!important;top:50%;transform:translateY(-50%);z-index:5;width:36px!important;height:36px!important;font-size:1.4rem!important;background:rgba(20,24,48,.72)!important;backdrop-filter:blur(6px)}
+#hero-prev{left:.35rem}#hero-next{right:.35rem}
+.kpis{grid-template-columns:1fr 1fr;gap:.7rem}
+.kpi{padding:.85rem}.kpi b{font-size:1.35rem}.kpi span{font-size:.82rem}
+section{margin-top:2.6rem}
+h2{font-size:1.55rem}
+.panel{padding:1rem;border-radius:16px}
+table{font-size:.84rem}th,td{padding:.55rem .5rem}
+.toolbar{gap:.5rem}.search{min-width:0;flex-basis:100%}
+.chip{padding:.55rem .9rem;font-size:.9rem}
+.grid{grid-template-columns:1fr}
+pre{font-size:.78rem;padding:.9rem}
+footer{padding:1.6rem .9rem}
+}</style></head><body>
 <header><div class="hwrap"><span class="logo">🕯️ <b>WSPLang</b></span>
 <nav><a href="#libro">Explícamelo</a><a href="#evidencia">Evidencia</a><a href="#pilotos">Pilotos</a><a href="#juegos">Juegos 3D</a><a href="#paridad">Paridad</a><a href="#probar">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav>
 <button class="theme" onclick="document.body.classList.toggle('light')" aria-label="Cambiar tema">◐ Tema</button></div></header>
