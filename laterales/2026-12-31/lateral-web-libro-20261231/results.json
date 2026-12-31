@@ -1,0 +1,53 @@
+{
+  "generate": [
+    0,
+    "Generadas 73 paginas en docs/libro/"
+  ],
+  "check_ok": [
+    0,
+    "OK sincronizado: 73 paginas"
+  ],
+  "pages": 73,
+  "determinism_identical": true,
+  "broken_internal_links": 0,
+  "nav_pages_pct": 97.3,
+  "coverage_pct": 98.5,
+  "unclassified": [],
+  "excluded_declared": {
+    "AGENTS.md": "instrucciones internas de agentes, no libro"
+  },
+  "check_after_mutation": [
+    1,
+    "DESINCRONIZADO: 1 paginas difieren, 0 sobran. Regenera el libro."
+  ],
+  "check_after_regen": [
+    0,
+    "OK sincronizado: 73 paginas"
+  ],
+  "check_reversed_manifest": [
+    1,
+    "DESINCRONIZADO: 16 paginas difieren, 0 sobran. Regenera el libro."
+  ],
+  "gen_seconds": 1.07,
+  "patch_bytes": 12021,
+  "examples_online": {
+    "total": 94,
+    "A": 6,
+    "B": 40,
+    "C": 48,
+    "canonical_create_tiers": {
+      "programs/canonical/00_offline_smoke.wspl": "B",
+      "programs/canonical/01_control_vector_compile.wspl": "C",
+      "programs/canonical/02_knowledge_compile_and_uncompile.wspl": "B",
+      "programs/canonical/03_sealed_evaluation_and_rollback.wspl": "B",
+      "programs/create_nanowsp.wspl": "A"
+    },
+    "ejemplos_page": true,
+    "browser_claims": 1
+  },
+  "current_web": {
+    "docs_md": 55,
+    "docs_html": 10,
+    "index_bytes": 98446
+  }
+}
