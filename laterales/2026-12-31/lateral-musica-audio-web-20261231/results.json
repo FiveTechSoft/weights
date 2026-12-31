@@ -1,0 +1,133 @@
+{
+  "verdict": "POSITIVO",
+  "checks": {
+    "gate_acc": true,
+    "gate_revuelto": true,
+    "gate_constante": true,
+    "gate_growth": true,
+    "gate_stages": true,
+    "gate_emo": true,
+    "gate_sealed": true,
+    "determinism": true,
+    "core_verbatim": true,
+    "no_network": true,
+    "solo_titulo": true,
+    "frames220": true,
+    "info": true,
+    "audio_running": true,
+    "confirm_notes": true,
+    "two_osc_per_note": true,
+    "volume": true,
+    "compressor": true,
+    "melody_continues": true,
+    "touch_activation": true,
+    "pause_works": true,
+    "button_state": true
+  },
+  "sealedSteps": 4160,
+  "acc": 0.7947115384615384,
+  "acc20": 0.5338942307692308,
+  "growth": 0.2608173076923076,
+  "revuelto": 0.22403846153846155,
+  "zero": 0.5338942307692308,
+  "constante": 0.5338942307692308,
+  "stage": 4,
+  "stages": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "history": [
+    {
+      "phrases": 20,
+      "val": 0.5427083333333333
+    },
+    {
+      "phrases": 40,
+      "val": 0.5427083333333333
+    },
+    {
+      "phrases": 60,
+      "val": 0.6833333333333333
+    },
+    {
+      "phrases": 80,
+      "val": 0.7135416666666666
+    },
+    {
+      "phrases": 100,
+      "val": 0.725
+    },
+    {
+      "phrases": 120,
+      "val": 0.7572916666666667
+    },
+    {
+      "phrases": 140,
+      "val": 0.7645833333333333
+    },
+    {
+      "phrases": 160,
+      "val": 0.7802083333333333
+    },
+    {
+      "phrases": 180,
+      "val": 0.784375
+    },
+    {
+      "phrases": 200,
+      "val": 0.7916666666666666
+    },
+    {
+      "phrases": 220,
+      "val": 0.7947916666666667
+    },
+    {
+      "phrases": 240,
+      "val": 0.796875
+    }
+  ],
+  "emoStats": [
+    {
+      "name": "alegre",
+      "tempo": 138,
+      "mode": "mayor",
+      "meanStep": 0,
+      "meanVel": 0.8163628659643721
+    },
+    {
+      "name": "triste",
+      "tempo": 72,
+      "mode": "menor",
+      "meanStep": -0.0625,
+      "meanVel": 0.4495734850272213
+    },
+    {
+      "name": "calmo",
+      "tempo": 84,
+      "mode": "mayor",
+      "meanStep": 0,
+      "meanVel": 0.5389461493449866
+    },
+    {
+      "name": "tenso",
+      "tempo": 152,
+      "mode": "menor",
+      "meanStep": 0,
+      "meanVel": 0.899757274557185
+    }
+  ],
+  "emoOk": 4,
+  "weights": 63,
+  "bytes": 252,
+  "pageBytes": 14393,
+  "frames": 220,
+  "confirmNotes": 4,
+  "confirmOsc": 8,
+  "notesAfterFrames": 26,
+  "maxPeak": 0.5683999999999999,
+  "stateAfterClick": "running",
+  "buttonAfterClick": "🔊 Sonando · Pausar"
+}
