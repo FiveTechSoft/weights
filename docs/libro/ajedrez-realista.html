@@ -2,7 +2,7 @@
 <html lang="es">
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ajedrez realista jugando consigo mismo — WSP-Lang</title><style>
+<title>Ajedrez realista jugando consigo mismo — WSPLang</title><style>
 body{font-family:system-ui,sans-serif;background:#14101f;color:#f2ecff;
 margin:1.5rem auto;max-width:920px;padding:0 1rem}
 h1{color:#ffb4d2;margin-bottom:.2rem}.sub{color:#cbb8e8}
@@ -19,12 +19,6 @@ align-items:center;margin:.22rem 0;font-size:.9rem}
 .frase{font-size:1.15rem;color:#ffd7ea;font-weight:700}
 </style></head>
 <body>
-<h1>Ajedrez realista jugando consigo mismo</h1>
-<p class="frase">Un modelo estático de IA está muerto. Los modelos de IA nuestros están vivos.</p>
-<p class="sub">Piezas Staunton torneadas en 3D — peón, torre almenada,
-caballo, alfil, dama y rey — que aprenden de sus propias partidas
-reescribiendo sus 8 pesos, sin maestro ni entrenamiento costoso.
-Tecnología para mejorar la vida de todos.</p>
 <canvas id="cv" width="860" height="560"></canvas>
 <p><button id="play">Pausa</button>
 <label>Velocidad <select id="speed"><option>0.5</option>
@@ -178,7 +172,7 @@ if(typeof module!=="undefined")module.exports={makeLearner,selfPlayGame,
 // el caballo) es un perfil de revolucion torneado; el caballo es
 // un perfil extruido con hocico, crin, oreja y ojo. Luz
 // direccional, marfil/ebano, sombras, tablero de madera.
-let yaw=-0.65,pitch=0.92,SCALE=52,CX=430,CY=340;
+let yaw=-0.5,pitch=0.95,SCALE=48,CX=430,CY=300;
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 function proj(x,y,z){const cy=Math.cos(yaw),sy=Math.sin(yaw);
  const cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -271,7 +265,7 @@ function piece(cx,cy,v){
  // sombra
  const sp=proj(cx+0.10,cy+0.12,0);
  ctx.beginPath();ctx.ellipse(sp[0],sp[1],0.34*SCALE,0.15*SCALE,0,0,7);
- ctx.fillStyle="rgba(30,16,8,.38)";ctx.fill();
+ ctx.fillStyle="rgba(30,16,8,.22)";ctx.fill();
  if(t===2){knight(cx,cy,white,dir);flush();return;}
  lathe(cx,cy,PROFILE[t],white);
  if(t===4){ // almenas de la torre
@@ -296,17 +290,36 @@ function piece(cx,cy,v){
   box3(cx,cy,1.16,0.13,0.045,0.05,white,0);}
  flush();
  if(t===3)ball(cx,cy,1.02,0.05,white);}
+const SQ_LIGHT="#f7ead0",SQ_DARK="#8a5a33"; // 32 claras, 32 oscuras
+const SQ_FRAME="#4a2c17"; // marco distinto de la casilla oscura
+function line3(a,b,color,w){const p=proj(a[0],a[1],a[2]),
+ q=proj(b[0],b[1],b[2]);ctx.beginPath();ctx.moveTo(p[0],p[1]);
+ ctx.lineTo(q[0],q[1]);ctx.strokeStyle=color;ctx.lineWidth=w||1.4;
+ ctx.stroke();}
 function board(){
- // marco de madera
+ // Tablero completo: marco de madera y las 64 casillas enteras,
+ // claras y oscuras con contraste fuerte, rejilla y coordenadas.
  const F=4.55;
- face([[-F,-F,0],[F,-F,0],[F,F,0],[-F,F,0]],"#5d3a22");
- face([[-F,F,0],[F,F,0],[F,F,-0.32],[-F,F,-0.32]],"#3f2716");
- face([[F,-F,0],[F,F,0],[F,F,-0.32],[F,-F,-0.32]],"#4c2f1b");
+ face([[-F,-F,0],[F,-F,0],[F,F,0],[-F,F,0]],SQ_FRAME);
+ face([[-F,F,0],[F,F,0],[F,F,-0.32],[-F,F,-0.32]],"#33200f");
+ face([[F,-F,0],[F,F,0],[F,F,-0.32],[F,-F,-0.32]],"#3d2513");
+ flush(); // capa del marco: nunca tapa las casillas
  for(let r=0;r<8;r++)for(let f=0;f<8;f++){
-  const x=f-4,y=r-4,light=(r+f)%2===0;
+  const x=f-4,y=r-4,light=(r+f)%2===1; // a1 oscura, h1 clara
   face([[x,y,0.001],[x+1,y,0.001],[x+1,y+1,0.001],[x,y+1,0.001]],
-       light?"#ecd7ae":"#9a6544");}
- flush();}
+       light?SQ_LIGHT:SQ_DARK);}
+ flush();
+ // rejilla entre casillas y borde interior del area de juego
+ for(let i=0;i<=8;i++){
+  line3([i-4,-4,0.002],[i-4,4,0.002],"rgba(43,24,10,.72)",i%8?1.2:2.6);
+  line3([-4,i-4,0.002],[4,i-4,0.002],"rgba(43,24,10,.72)",i%8?1.2:2.6);}
+ // coordenadas a-h y 1-8 sobre el marco
+ ctx.fillStyle=SQ_LIGHT;ctx.font="bold 13px system-ui";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ for(let f=0;f<8;f++){const p=proj(f-3.5,4.28,0);
+  ctx.fillText("abcdefgh"[f],p[0],p[1]);}
+ for(let r=0;r<8;r++){const p=proj(-4.28,r-3.5,0);
+  ctx.fillText(String(r+1),p[0],p[1]);}}
 let dragging=false,lx=0,ly=0;
 cv.addEventListener("pointerdown",e=>{dragging=true;lx=e.clientX;ly=e.clientY;});
 addEventListener("pointerup",()=>dragging=false);
