@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "frames": 150,
+  "episodes": 12,
+  "metrics": {
+    "base": 2.2555487137279924,
+    "edit": 0.0017282417207618774,
+    "placebo": 2.825611863247407,
+    "shuffled": 3.360803475361212,
+    "constant": 2.384848003542364
+  },
+  "core_sha256": "6afbacf64127be8b8dcfc6175f281c5772168ae85c8d03b892ffb340ed8b1677",
+  "page_bytes": 8128
+}

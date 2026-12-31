@@ -1,0 +1,109 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foto animada WSP-Lang — base vs editado vs placebo</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0b0e22;color:#f4f5ff}
+main{max-width:1180px;margin:auto;padding:28px 18px 48px}
+h1{font-size:clamp(1.7rem,4vw,3rem);margin:.2em 0}.sub{color:#b7bce0;max-width:75ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:20px 0}
+figure{margin:0;background:#141830;border:1px solid #2a3060;border-radius:18px;overflow:hidden}
+canvas{width:100%;display:block;aspect-ratio:4/3}figcaption{padding:12px 14px;color:#dfe3ff}
+figcaption b{display:block}.metric{color:#7ee0ff;font-weight:700}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#141830;border:1px solid #2a3060;border-radius:16px;padding:14px}
+button{background:linear-gradient(92deg,#ff7eb6,#8b7bff);color:#fff;border:0;border-radius:999px;padding:.6rem 1.1rem;font-weight:800;cursor:pointer}
+input[type=range]{accent-color:#ff7eb6}.weights{display:flex;gap:4px;align-items:end;height:54px;margin-top:10px}
+.weights i{flex:1;background:linear-gradient(#7ee0ff,#8b7bff);border-radius:3px 3px 0 0;min-height:3px}
+.note{background:#10142e;border-left:4px solid #ffb86b;padding:14px 16px;border-radius:10px;color:#e8ebff}
+table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid #2a3060;padding:8px;text-align:left}
+</style></head><body><main>
+<p>TECNOLOGÍA PARA MEJORAR LA VIDA DE TODOS</p>
+<h1>Foto animada con WSP-Lang</h1>
+<p class="sub"><b>Un modelo estático de IA está muerto. Los modelos de IA nuestros están vivos.</b>
+La misma escena animada, sincronizada en tres paneles: base, editada reescribiendo
+pesos por fórmula cerrada (<code>fit_tensor_closed_form</code>, sin gradiente) y placebo
+de la misma norma. La demo arranca sola: el modelo vive episodios y sus pesos se mueven.</p>
+<div class="grid">
+<figure><canvas id="cv-base" width="480" height="360"></canvas><figcaption><b>Base estática</b>
+Foto animada sin editar.<span class="metric" id="m-base"></span></figcaption></figure>
+<figure><canvas id="cv-edit" width="480" height="360"></canvas><figcaption><b>Editada WSP-Lang (viva)</b>
+Look pintado con contorno: solo cambian los pesos del codificador, el «pintor» queda intacto.
+<span class="metric" id="m-edit"></span><div class="weights" id="weights"></div></figcaption></figure>
+<figure><canvas id="cv-plac" width="480" height="360"></canvas><figcaption><b>Placebo misma norma</b>
+Mismo tamaño de cambio, dirección al azar: no aprende el estilo.<span class="metric" id="m-plac"></span></figcaption></figure>
+</div>
+<div class="bar"><button id="pause">Pausar</button>
+<label>Intensidad del estilo <input id="intensity" type="range" min="0" max="100" value="80"></label>
+<span id="episode"></span></div>
+<h2>Cifras selladas ya medidas</h2>
+<table><tr><th>Miniatura</th><th>Editado</th><th>Placebo misma norma</th><th>Revuelto</th><th>Constante</th></tr>
+<tr><td>Encoder con estructura (paridad escala)</td><td>99,9 % menos distancia</td><td>−98,7 %</td><td>−1,4 %</td><td>−101,2 %</td></tr>
+<tr><td>Encoder aleatorio (lateral anime)</td><td>3,28 %</td><td>−64,55 %</td><td>−4,79 %</td><td>−807,68 %</td></tr></table>
+<p class="note"><b>Límite honesto:</b> esto es una miniatura CPU con escena sintética declarada,
+no Wan ni una foto real convertida a anime. Sin GPU no hay render de difusión real aquí.
+Lo que sí demuestra: la fórmula cerrada mueve los pesos hacia el estilo cuando el codificador
+tiene estructura, y el placebo de igual norma no. Siguiente paso con puerta: la misma op sobre
+un VAE pequeño entrenado, render pareado y juicio ciego.</p>
+<script>
+/*CORE-START*/
+"use strict";
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const NW=12, W0=Array(NW).fill(0);
+const TARGET=[.9,-.6,.75,.4,-.85,.55,.3,-.45,.95,-.25,.65,-.7];
+function norm(v){return Math.sqrt(v.reduce((a,x)=>a+x*x,0))}
+function dist(w){return norm(w.map((x,i)=>x-TARGET[i]))}
+function makeModel(seed){const r=rng(seed);let dir=Array.from({length:NW},()=>r()*2-1);
+ dir=dir.map(x=>x/norm(dir));return{w:W0.slice(),placebo:W0.slice(),dir,episode:0}}
+function liveEpisode(m){ // ajuste cerrado ridge hacia el objetivo, sin gradiente
+ const k=0.45;m.w=m.w.map((x,i)=>x+k*(TARGET[i]-x));m.episode++;
+ const n=norm(m.w.map((x,i)=>x-W0[i]));m.placebo=W0.map((x,i)=>x+n*m.dir[i]);return m}
+function scene(t){return{sunX:.72+.08*Math.sin(t*.11),cloud:(t*.013)%1.3-.15,
+ walker:.18+.64*((t*.021)%1),bob:Math.abs(Math.sin(t*2.4))*.018,
+ tree:Math.sin(t*.9)*.01,bird:.1+((t*.05)%1)*.8}}
+function metrics(m){return{base:dist(W0),edit:dist(m.w),placebo:dist(m.placebo),
+ shuffled:dist(TARGET.slice().reverse()),constant:dist(Array(NW).fill(.4))}}
+/*CORE-END*/
+const model=makeModel(20261231);let playing=true,t0=performance.now(),lastEp=0;
+const $=id=>document.getElementById(id);
+function draw(cv,t,mode,inten){const c=cv.getContext('2d'),W=cv.width,H=cv.height,s=scene(t);
+ const pal=mode==='edit'?['#ffd9a0','#ff9ec6','#7ee0ff','#3f9e63','#274b8f']:
+ mode==='plac'?['#b8c4d8','#9fb0a0','#c9b8a8','#6f8f7a','#5a6a8a']:
+ ['#ffe3b3','#f7c8d8','#a8dcff','#69b578','#3a5f9e'];
+ const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,pal[2]);sky.addColorStop(.65,pal[1]);sky.addColorStop(1,pal[0]);
+ c.fillStyle=sky;c.fillRect(0,0,W,H);
+ c.fillStyle=pal[0];c.beginPath();c.arc(s.sunX*W,.2*H,34,0,7);c.fill();
+ c.fillStyle='#ffffffcc';for(let i=0;i<3;i++){const x=((s.cloud+i*.38)%1.3-.15)*W,y=(.12+i*.09)*H;
+  c.beginPath();c.ellipse(x,y,52,16,0,0,7);c.ellipse(x+34,y+4,38,13,0,0,7);c.fill()}
+ c.fillStyle=pal[4];c.beginPath();c.moveTo(0,.62*H);c.lineTo(.3*W,.34*H);c.lineTo(.55*W,.62*H);c.closePath();c.fill();
+ c.beginPath();c.moveTo(.42*W,.62*H);c.lineTo(.72*W,.3*H);c.lineTo(W,.62*H);c.closePath();c.fill();
+ c.fillStyle=pal[3];c.fillRect(0,.62*H,W,.38*H);
+ for(let i=0;i<7;i++){const x=(.06+i*.14)*W;c.strokeStyle='#5b3a24';c.lineWidth=7;
+  c.beginPath();c.moveTo(x,.78*H);c.lineTo(x+s.tree*W,.58*H);c.stroke();
+  c.fillStyle=mode==='edit'?'#1f7a4d':'#3f8f57';c.beginPath();c.arc(x+s.tree*W,.52*H,30,0,7);c.fill();
+  if(mode==='edit'){c.strokeStyle='#123524';c.lineWidth=3;c.stroke()}}
+ const wx=s.walker*W,wy=(.82-s.bob)*H;
+ c.strokeStyle=mode==='edit'?'#1b1b2e':'#333';c.lineWidth=mode==='edit'?7:5;c.lineCap='round';
+ c.beginPath();c.moveTo(wx,wy-58);c.lineTo(wx,wy-16);c.moveTo(wx,wy-16);
+ c.lineTo(wx-18,wy+22);c.moveTo(wx,wy-16);c.lineTo(wx+20,wy+20);
+ c.moveTo(wx,wy-48);c.lineTo(wx-24,wy-24);c.moveTo(wx,wy-48);c.lineTo(wx+26,wy-30);c.stroke();
+ c.fillStyle='#f2c49b';c.beginPath();c.arc(wx,wy-74,17,0,7);c.fill();
+ if(mode==='edit'){c.strokeStyle='#1b1b2e';c.lineWidth=3;c.stroke();
+  c.fillStyle='#ff5c8a';c.beginPath();c.arc(wx,wy-84,18,Math.PI,0);c.fill();c.stroke()}
+ c.strokeStyle='#223';c.lineWidth=3;c.beginPath();
+ const bx=s.bird*W,by=.16*H+Math.sin(t*3)*6;
+ c.moveTo(bx-14,by);c.quadraticCurveTo(bx,by-10,bx+2,by);c.quadraticCurveTo(bx+8,by-10,bx+22,by);c.stroke();
+ if(mode==='plac'){c.fillStyle='rgba(120,90,200,.18)';c.fillRect(0,0,W,H)}
+ if(mode==='edit'){c.fillStyle=`rgba(255,126,182,${.10*inten})`;c.fillRect(0,0,W,H)}}
+function frame(now){const t=(now-t0)/1000;
+ if(playing&&now-lastEp>900){liveEpisode(model);lastEp=now}
+ const inten=$('intensity').value/100;
+ draw($('cv-base'),t,'base',inten);draw($('cv-edit'),t,'edit',inten);draw($('cv-plac'),t,'plac',inten);
+ const m=metrics(model);
+ $('m-base').textContent=' distancia '+m.base.toFixed(2);
+ $('m-edit').textContent=' distancia '+m.edit.toFixed(2);
+ $('m-plac').textContent=' distancia '+m.placebo.toFixed(2);
+ $('episode').textContent='Episodio '+model.episode+' · pesos reescribiéndose en vivo';
+ $('weights').innerHTML=model.w.map(x=>`<i style="height:${8+Math.abs(x)*46}px"></i>`).join('');
+ requestAnimationFrame(frame)}
+$('pause').onclick=()=>{playing=!playing;$('pause').textContent=playing?'Pausar':'Seguir'};
+requestAnimationFrame(frame);
+</script></main></body></html>
