@@ -1,0 +1,22 @@
+{
+  "antes": {
+    "bloque": 1,
+    "probar_pilotos": 1,
+    "explicamelo": 1,
+    "slogan_total": 3,
+    "bytes": 470180,
+    "sha256": "0ae1fc5271b50478539bba0a10d6c0f5a884077f2b1da590c62b9e95b3b6010a",
+    "paginas": 12,
+    "paginas_sha256": "5bab24833e369e41df5c61fc214eba88103d06c5b0e55bc7e8ad2a46969c5401"
+  },
+  "despues": {
+    "bloque": 0,
+    "probar_pilotos": 0,
+    "explicamelo": 0,
+    "slogan_total": 2,
+    "bytes": 469972,
+    "sha256": "eea3b4f67bb818b523479f0904cb2a6c476f4dea592945322933a415f8da482c",
+    "paginas": 12,
+    "paginas_sha256": "5bab24833e369e41df5c61fc214eba88103d06c5b0e55bc7e8ad2a46969c5401"
+  }
+}
