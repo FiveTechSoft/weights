@@ -1,0 +1,92 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weights-wsp"
+version = "0.9.0"
+description = "Weight-Space Programming (WSP-Lang): inspect, edit, version and compare LLM weights without gradient steps"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+keywords = ["weight-space-programming", "wsplang", "llm", "model-editing",
+            "gguf", "safetensors", "lora", "mcp"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Instalacion ligera por defecto: CLI agente, VCS de pesos y demos
+# funcionan solo con numpy+safetensors. Lo pesado va en extras:
+#   pip install weights-wsp          # ligero
+#   pip install "weights-wsp[mcp]"   # + servidor MCP
+#   pip install "weights-wsp[full]"  # + torch/gguf/transformers
+dependencies = [
+    "numpy>=1.24.0",
+    "safetensors>=0.4.0",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.0,<2"]
+full = [
+    "torch>=2.0.0",
+    "gguf>=0.10.0",
+    "tokenizers>=0.15.0",
+    "transformers>=5.0",
+    "mcp>=1.0,<2",
+]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+wsplang = "engine.cli:wsplang_main"
+wsp = "engine.cli:wsp_main"
+wsplang-mcp = "engine.cli:mcp_main"
+wsp-vcs = "engine.cli:vcs_main"
+
+[project.urls]
+Homepage = "https://fivetechsoft.github.io/weights/"
+Repository = "https://github.com/FiveTechSoft/weights"
+
+[tool.setuptools]
+py-modules = ["wsp"]
+packages = ["engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "skip: tests that need local models/GPU (auto-skipped via skipUnless)",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+exclude = [
+    "lab",
+    "blog_prompts",
+    "dist",
+    "hf_cache",
+    ".venv-mcp",
+]
+
+[tool.ruff.lint]
+# Conservative gate: correctness-critical rules only (syntax/imports/unused).
+# Legacy style rules (E741 ambiguous names, E702 semicolons) are excluded on
+# purpose -- they are pervasive in engine/wsp.py/ws_runner.py and mass-fixing
+# them would churn the codebase without behavior gain.
+select = ["E4", "E9", "F"]
+ignore = [
+    "E741",
+    "E702",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# sys.path bootstrap before imports (unittest/script pattern)
+"tests/*" = ["E402"]
+"rig/*" = ["E402"]
+"scripts/*" = ["E402"]
+"challenges/*" = ["E402"]
+"benchmarks/*" = ["E402"]
+"exp8_control/*" = ["E402"]
+"data/*" = ["E402"]
+"engine/*" = ["E402"]
+"wsp.py" = ["E402"]

@@ -1,0 +1,45 @@
+{
+ "veredicto": "POSITIVO",
+ "mcp_validate_plan": "17/17",
+ "wheel": "weights_wsp-0.9.0-py3-none-any.whl 77172 bytes, instala en venv limpio --no-deps (+numpy/safetensors declaradas)",
+ "entry_points": [
+  "wsplang",
+  "wsp",
+  "wsplang-mcp",
+  "wsp-vcs"
+ ],
+ "tests_nuevos": "8 passed",
+ "ruff": "limpio en ficheros nuevos",
+ "demo_sellada": {
+  "base_estatica": {
+   "r2": -0.1085,
+   "mae": 1.6275
+  },
+  "editado_vivo": {
+   "r2": 0.9942,
+   "mae": 0.1183
+  },
+  "placebo_misma_norma": {
+   "r2": -0.1986,
+   "mae": 1.7054
+  },
+  "revuelto": {
+   "r2": -1.2879,
+   "mae": 2.4302
+  },
+  "constante_misma_norma": {
+   "r2": -1.1128,
+   "mae": 2.2015
+  }
+ },
+ "ui_bytes": 17100,
+ "demo_data_bytes": 9437,
+ "determinista": true,
+ "limites": [
+  "sin serving vLLM en vivo ni 1T",
+  "sin difusion GPU (falta fit_tensor_closed_form)",
+  "demo datos simulados declarados",
+  "parche sin aplicar hasta cierre 187, web publica sigue antigua",
+  "version 0.9.0: no se declara 1.0 antes de su puerta"
+ ]
+}
