@@ -216,14 +216,16 @@ class TestWSPLangOp(unittest.TestCase):
         self.assertIn("vocab", res["error"])
 
     def test_unknown_argument_is_an_error(self):
-        res = run_step(self.base + " max_iterz=3")
-        self.assertEqual(res["status"], "error")
-        self.assertIn("max_iterz", res["error"])
+        # Cierre 1.0 (2026-12-30): train tiene esquema; el arg
+        # inventado se rechaza en validate, antes de ejecutar.
+        from engine.wsplang import validate_step_args
+        errs = validate_step_args("train", self.base + " max_iterz=3")
+        self.assertTrue(any("max_iterz" in e for e in errs), errs)
 
     def test_missing_arch_is_an_error(self):
-        res = run_step(f"data=x.txt out={self.out.as_posix()}")
-        self.assertEqual(res["status"], "error")
-        self.assertIn("arch", res["error"])
+        from engine.wsplang import validate_step_args
+        errs = validate_step_args("train", f"data=x.txt out={self.out.as_posix()}")
+        self.assertTrue(any("arch" in e for e in errs), errs)
 
     @unittest.skipIf(torch.cuda.is_available(), "needs a machine without CUDA")
     def test_requesting_missing_cuda_fails_instead_of_falling_back(self):

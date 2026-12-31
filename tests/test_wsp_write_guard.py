@@ -261,7 +261,10 @@ class TestExportControlVector(unittest.TestCase):
 
 class TestFailedStepsExitNonZero(unittest.TestCase):
     def test_exit_code_of_results(self):
-        self.assertEqual(wsplang.run_exit_code([{"status": "ok"}, {"status": "stub_result"}]), 0)
+        # Cierre 1.0 (2026-12-30): stub sin autorizar ya no es exito.
+        self.assertEqual(wsplang.run_exit_code([{"status": "ok"}, {"status": "stub_result"}]), 1)
+        self.assertEqual(wsplang.run_exit_code(
+            [{"status": "ok"}, {"status": "stub_result", "stub_authorized": True}]), 0)
         for bad in ("error", "security_rejection", "assertion_failed"):
             self.assertEqual(wsplang.run_exit_code([{"status": "ok"}, {"status": bad}]), 1, bad)
 

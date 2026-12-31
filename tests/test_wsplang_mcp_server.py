@@ -252,7 +252,8 @@ class TestRoundWork(unittest.TestCase):
                 "Dosis contada en latidos. "
                 "Puerta vieja entera como no-regresion; "
                 "demo de 7080 pruebas. Variantes solo en "
-                "evaluacion; candidato entero en el humo.")
+                "evaluacion; candidato entero en el humo. "
+                "Fichero ajeno que no se toca.")
         res = server.validate_plan(plan)
         self.assertTrue(res["valid"], res)
         self.assertEqual(res["missing"], [])
@@ -308,7 +309,8 @@ class TestRoundWork(unittest.TestCase):
                           "head_empezar_cerrar",
                           "no_regresion", "demo_7080",
                           "variantes_evaluacion",
-                          "candidato_entero"})
+                          "candidato_entero",
+                          "no_tocar_ajeno"})
         self.assertFalse(server.validate_plan("  ")["valid"])
         # Ronda 156: mencionar «spec» o «ruff» a secas ya no da
         # por declaradas la nota, la entrada ni la suite.
@@ -566,6 +568,14 @@ class TestRoundWork(unittest.TestCase):
         self.assertEqual(
             {m["check"] for m in no_var["missing"]},
             {"variantes_evaluacion", "candidato_entero"})
+        # Ronda 187: el fichero ajeno que no se toca
+        # tambien se exige cuando hay un PR pendiente.
+        no_ajeno = server.validate_plan(plan.replace(
+            " Fichero ajeno que no se toca.", ""))
+        self.assertFalse(no_ajeno["valid"])
+        self.assertEqual(
+            {m["check"] for m in no_ajeno["missing"]},
+            {"no_tocar_ajeno"})
         # Ronda 167: el umbral nivel 5 ≥ 90 y «sin bytes
         # nuevos» por separado tambien se exigen.
         no_level5 = server.validate_plan(plan.replace(
