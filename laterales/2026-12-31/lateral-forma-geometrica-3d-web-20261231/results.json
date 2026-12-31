@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "exp": 0,
+      "r2": -0.0075,
+      "acc": 0.155,
+      "harm": 0,
+      "relief": 0,
+      "org": 0.155
+    },
+    {
+      "exp": 5,
+      "r2": -12.6187,
+      "acc": 0.04,
+      "harm": 17,
+      "relief": 1.448,
+      "org": 0.04
+    },
+    {
+      "exp": 20,
+      "r2": 0.3598,
+      "acc": 0.325,
+      "harm": 19,
+      "relief": 1.152,
+      "org": 0.325
+    },
+    {
+      "exp": 40,
+      "r2": 0.8321,
+      "acc": 0.72,
+      "harm": 14,
+      "relief": 0.927,
+      "org": 0.72
+    },
+    {
+      "exp": 80,
+      "r2": 0.9946,
+      "acc": 1,
+      "harm": 6,
+      "relief": 0.839,
+      "org": 1
+    },
+    {
+      "exp": 160,
+      "r2": 0.9977,
+      "acc": 1,
+      "harm": 5,
+      "relief": 0.823,
+      "org": 1
+    }
+  ],
+  "revuelto_r2": -10.5443,
+  "cero_r2": -26.5493,
+  "base_r2": -0.0075,
+  "bytes_pesos": 100,
+  "verts_150_frames": 316350,
+  "gate": {
+    "r2_160_ge_095": true,
+    "revuelto_le_02": true,
+    "cero_peor": true,
+    "org_final_ge_09": true,
+    "org_crece": true,
+    "harm_final_cerca_ley": true,
+    "determinismo": true,
+    "frames150": true,
+    "sin_red": true
+  },
+  "pagina_bytes": 11734,
+  "pagina_sha256": "778d76b6351c7590d3cec56a17d3c1ea859009cd4bc255b3b4b0e4e1fb67d129"
+}
