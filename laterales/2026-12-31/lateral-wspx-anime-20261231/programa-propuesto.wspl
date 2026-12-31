@@ -1,0 +1,13 @@
+# PROPUESTA, no ejecutable hoy: op fit_tensor_closed_form no existe.
+# Expresa el experimento wspx-anime en WSP-Lang si se implementa la op.
+experiment wan_anime_encoder_fit:
+    model: Wan2.2-I2V-A14B-Diffusers
+    objective: style_transfer_by_encoder_weight_edit_without_gradient
+
+    budgets:
+        max_modified_weights = 6750000
+        target_parameter_fraction = 0.0002
+        allow_write = true
+
+    steps:
+        step fit_tensor_closed_form model=vae/diffusion_pytorch_model.safetensors tensors=encoder.down_blocks.7.conv2.weight,encoder.down_blocks.9.conv2.weight,encoder.down_blocks.10.conv2.weight,encoder.mid_block.resnets.0.conv2.weight,encoder.mid_block.resnets.1.conv2.weight,encoder.conv_out.weight slice=current_time source=photo.png target=drawing.png lambda=0.001 placebo_seed=42 out=lab/wan_anime_patch

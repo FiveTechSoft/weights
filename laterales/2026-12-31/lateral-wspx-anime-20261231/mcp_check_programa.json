@@ -1,0 +1,39 @@
+{
+  "initialize": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": {
+        "experimental": {},
+        "prompts": {
+          "listChanged": false
+        },
+        "resources": {
+          "subscribe": false,
+          "listChanged": false
+        },
+        "tools": {
+          "listChanged": false
+        }
+      },
+      "serverInfo": {
+        "name": "wsplang",
+        "version": "1.30.0"
+      }
+    }
+  },
+  "check_program": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"ok\": false,\n  \"returncode\": 1,\n  \"output\": \"=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: wan_anime_encoder_fit ===\\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\\n[FAIL] 1 validation error(s) found:\\n  * operacion de paso no permitida: fit_tensor_closed_form\\n\",\n  \"output_bytes\": 273,\n  \"truncated\": false,\n  \"raw\": \"=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: wan_anime_encoder_fit ===\\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\\n[FAIL] 1 validation error(s) found:\\n  * operacion de paso no permitida: fit_tensor_closed_form\\n\",\n  \"error\": \"* operacion de paso no permitida: fit_tensor_closed_form\",\n  \"valid\": false\n}"
+        }
+      ],
+      "isError": false
+    }
+  }
+}
