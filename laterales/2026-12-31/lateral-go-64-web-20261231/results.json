@@ -1,0 +1,93 @@
+{
+  "fecha": "2026-12-31",
+  "tablero": "64x64",
+  "intersecciones": 4096,
+  "plies_episodio": 900,
+  "pesos": 6,
+  "bytes": 24,
+  "aprendizaje": [
+    {
+      "seed": 1000,
+      "res": 0,
+      "score": 0,
+      "plies": 900,
+      "captures": 2,
+      "stones": 898,
+      "illegal": 0
+    },
+    {
+      "seed": 1001,
+      "res": 1,
+      "score": 1,
+      "plies": 900,
+      "captures": 1,
+      "stones": 899,
+      "illegal": 0
+    },
+    {
+      "seed": 1002,
+      "res": 1,
+      "score": 27,
+      "plies": 900,
+      "captures": 71,
+      "stones": 829,
+      "illegal": 0
+    }
+  ],
+  "pesos_finales": [
+    0.08233152007450968,
+    -0.017602479282360566,
+    0.059093878363948964,
+    0.015741626046778708,
+    0.02391896104370877,
+    -0.008422411853880915
+  ],
+  "distancia_pesos": 0.10710399359595324,
+  "sellado_retenido_ood": {
+    "aprendiz": {
+      "episodios": 4,
+      "score": -36,
+      "captures": 1324,
+      "illegal": 0,
+      "stones": 2276,
+      "plies": 3600
+    },
+    "constante": {
+      "episodios": 4,
+      "score": 1,
+      "captures": 3,
+      "illegal": 0,
+      "stones": 3597,
+      "plies": 3600
+    },
+    "control_revuelto": {
+      "episodios": 4,
+      "score": -2,
+      "captures": 16,
+      "illegal": 0,
+      "stones": 3584,
+      "plies": 3600
+    }
+  },
+  "I_score_por_kb": -354.1666666666667,
+  "nota_I": "I con margen sellado aprendiz menos revuelto; negativo honesto: no supera controles en margen, lo positivo es tablero/pagina/aprendizaje visible",
+  "determinismo_2de2": true,
+  "episodio_ms_max": 770,
+  "pagina_bytes": 15395,
+  "checks": {
+    "pagina_sin_red": true,
+    "canvas_yaw_pitch": true,
+    "controles": true,
+    "gn64_4096": true,
+    "nucleo_identico": true,
+    "aprendizaje_3_episodios": true,
+    "capturas_totales_pos": true,
+    "pesos_cambian": true,
+    "pesos_en_pagina": true,
+    "sellado_0_ilegales": true,
+    "determinismo_2de2": true,
+    "pagina_menor_60kb": true,
+    "episodio_node_menor_5s": true
+  },
+  "veredicto": "POSITIVO"
+}
