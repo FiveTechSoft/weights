@@ -1,0 +1,196 @@
+{
+  "verdict": "POSITIVO",
+  "gate": {
+    "1_sellado_19_20": true,
+    "2_porque_95": true,
+    "3_controles": true,
+    "4_pagina": true
+  },
+  "sellado_exactos": 20,
+  "de": 20,
+  "pistas": [
+    33,
+    35,
+    31,
+    34,
+    34,
+    31,
+    34,
+    31,
+    32,
+    35,
+    35,
+    31,
+    32,
+    36,
+    30,
+    33,
+    33,
+    32,
+    34,
+    36
+  ],
+  "pasos_deduce": 942,
+  "pasos_deduce_ok": 942,
+  "porque_pct": 100.0,
+  "pasos_busqueda": 16,
+  "revuelto_exactos": 0,
+  "constante_exactos": 0,
+  "determinismo_identico": true,
+  "bytes_que_viajan": 8,
+  "I": 12500.0,
+  "pagina": {
+    "sin_red": true,
+    "controles": true,
+    "core_inline_identico": true,
+    "core_sha256": "afadd309556d17015c38ff703c138c4a8ef7fe262782c56cef8fcbb4fe59ddae",
+    "bytes_html": 14094
+  },
+  "cpu_seconds": 3.221,
+  "ejemplo_traza_0": [
+    {
+      "r": 3,
+      "c": 0,
+      "d": 4,
+      "kind": "deduce",
+      "why": {
+        "1": [
+          3,
+          1,
+          "fila"
+        ],
+        "2": [
+          3,
+          2,
+          "fila"
+        ],
+        "3": [
+          4,
+          2,
+          "caja"
+        ],
+        "5": [
+          6,
+          0,
+          "columna"
+        ],
+        "6": [
+          4,
+          1,
+          "caja"
+        ],
+        "7": [
+          4,
+          0,
+          "columna"
+        ],
+        "8": [
+          5,
+          1,
+          "caja"
+        ],
+        "9": [
+          5,
+          0,
+          "columna"
+        ]
+      }
+    },
+    {
+      "r": 5,
+      "c": 2,
+      "d": 5,
+      "kind": "deduce",
+      "why": {
+        "1": [
+          3,
+          1,
+          "caja"
+        ],
+        "2": [
+          3,
+          2,
+          "columna"
+        ],
+        "3": [
+          5,
+          7,
+          "fila"
+        ],
+        "4": [
+          3,
+          0,
+          "caja"
+        ],
+        "6": [
+          4,
+          1,
+          "caja"
+        ],
+        "7": [
+          4,
+          0,
+          "caja"
+        ],
+        "8": [
+          6,
+          2,
+          "columna"
+        ],
+        "9": [
+          5,
+          0,
+          "fila"
+        ]
+      }
+    },
+    {
+      "r": 7,
+      "c": 0,
+      "d": 3,
+      "kind": "deduce",
+      "why": {
+        "1": [
+          8,
+          2,
+          "caja"
+        ],
+        "2": [
+          7,
+          6,
+          "fila"
+        ],
+        "4": [
+          3,
+          0,
+          "columna"
+        ],
+        "5": [
+          6,
+          0,
+          "columna"
+        ],
+        "6": [
+          2,
+          0,
+          "columna"
+        ],
+        "7": [
+          4,
+          0,
+          "columna"
+        ],
+        "8": [
+          6,
+          2,
+          "caja"
+        ],
+        "9": [
+          5,
+          0,
+          "columna"
+        ]
+      }
+    }
+  ]
+}

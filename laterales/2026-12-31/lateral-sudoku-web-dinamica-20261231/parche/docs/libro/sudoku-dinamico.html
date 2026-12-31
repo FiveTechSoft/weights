@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku dinamico paso a paso — Libro WSP-Lang</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:2rem auto;max-width:44rem;
+      padding:0 1rem;line-height:1.5;color:#1a1a2e;background:#faf7fb}
+ h1{color:#8e2a5c} table{border-collapse:collapse;margin:1rem 0}
+ td{width:2.4rem;height:2.4rem;text-align:center;font-size:1.3rem;
+    border:1px solid #b9a8c9;background:#fff}
+ td.pista{font-weight:700;background:#f3e8f5}
+ td.actual{background:#ffd9ec;outline:3px solid #e754a8}
+ td.citado{background:#e3f2fd}
+ .grueso-r{border-right:3px solid #8e2a5c}
+ .grueso-b{border-bottom:3px solid #8e2a5c}
+ button{font-size:1rem;padding:.45rem 1rem;margin:.2rem;cursor:pointer;
+        border-radius:.5rem;border:1px solid #8e2a5c;background:#fff}
+ button:hover{background:#f3e8f5}
+ #porque{min-height:3.5rem;background:#fff;border:1px solid #b9a8c9;
+         border-radius:.5rem;padding:.8rem 1rem}
+</style>
+</head>
+<body>
+<h1>Sudoku dinamico, paso a paso</h1>
+<p>El modelo deduce cada digito con su regla de pares
+(fila, columna y caja: 8 bytes heredados) y dice el por que:
+que celda descarta cada digito imposible. Cuando ninguna
+celda tiene un solo candidato, la busqueda MRV —arnes
+declarado, no pesos— prueba y sigue deduciendo.</p>
+<label>Puzle sellado:
+ <select id="puzle"></select></label>
+<table id="tablero" aria-label="Tablero sudoku"></table>
+<div>
+ <button id="reproducir">▶ Reproducir</button>
+ <button id="pausa">⏸ Pausa</button>
+ <button id="paso">Paso a paso →</button>
+ <button id="reiniciar">↺ Reiniciar</button>
+ <label>Velocidad <input id="velocidad" type="range"
+   min="1" max="10" value="4"></label>
+</div>
+<p id="estado"></p>
+<div id="porque">Pulsa Reproducir o Paso a paso.</div>
+<script>
+// Nucleo sudoku del libro web WSP-Lang: deduccion por pares
+// (fila/columna/caja, la regla heredada de 8 bytes) con el
+// por que de cada paso, y busqueda MRV declarada como arnes
+// cuando ninguna celda tiene un solo candidato.
+// Sin dependencias: corre igual en el navegador y en node,
+// para que lo que se ve en la web sea lo que se verifica.
+(function (global) {
+  "use strict";
+
+  function peersOf(r, c) {
+    var peers = [], seen = {};
+    function add(rr, cc, via) {
+      if (rr === r && cc === c) return;
+      var k = rr * 9 + cc;
+      if (!seen[k]) { seen[k] = via; peers.push([rr, cc, via]); }
+    }
+    for (var i = 0; i < 9; i++) { add(r, i, "fila"); add(i, c, "columna"); }
+    var br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+    for (var dr = 0; dr < 3; dr++)
+      for (var dc = 0; dc < 3; dc++) add(br + dr, bc + dc, "caja");
+    return peers;
+  }
+
+  var PEERS = [];
+  for (var r0 = 0; r0 < 9; r0++)
+    for (var c0 = 0; c0 < 9; c0++) PEERS.push(peersOf(r0, c0));
+
+  function candidates(board, r, c, peerMap) {
+    var used = {};
+    var peers = peerMap ? peerMap[r * 9 + c] : PEERS[r * 9 + c];
+    for (var i = 0; i < peers.length; i++) {
+      var v = board[peers[i][0]][peers[i][1]];
+      if (v) used[v] = peers[i];
+    }
+    var cand = [];
+    for (var d = 1; d <= 9; d++) if (!used[d]) cand.push(d);
+    return { cand: cand, used: used };
+  }
+
+  // Traza paso a paso: [{r,c,d,kind,why}] kind='deduce' lleva
+  // why: {digitoDescartado: [fila, columna, via]} cubriendo los
+  // otros 8 digitos; kind='busqueda' es el arnes MRV declarado.
+  function solveTrace(puzzle, peerMap) {
+    var board = puzzle.map(function (row) { return row.slice(); });
+    var steps = [];
+
+    function propagate() {
+      var progressed = true;
+      while (progressed) {
+        progressed = false;
+        for (var r = 0; r < 9; r++) {
+          for (var c = 0; c < 9; c++) {
+            if (board[r][c]) continue;
+            var info = candidates(board, r, c, peerMap);
+            if (info.cand.length === 0) return false;
+            if (info.cand.length === 1) {
+              var d = info.cand[0], why = {};
+              for (var x = 1; x <= 9; x++)
+                if (x !== d) why[x] = info.used[x];
+              board[r][c] = d;
+              steps.push({ r: r, c: c, d: d, kind: "deduce",
+                           why: why });
+              progressed = true;
+            }
+          }
+        }
+      }
+      return true;
+    }
+
+    function search() {
+      var savedBoard = board.map(function (row) { return row.slice(); });
+      var savedSteps = steps.length;
+      if (!propagate()) { restore(savedBoard, savedSteps); return false; }
+      // Celda vacia con menos candidatos (MRV, arnes declarado)
+      var best = null;
+      for (var r = 0; r < 9; r++)
+        for (var c = 0; c < 9; c++) {
+          if (board[r][c]) continue;
+          var cand = candidates(board, r, c, peerMap).cand;
+          if (!best || cand.length < best.cand.length)
+            best = { r: r, c: c, cand: cand };
+        }
+      if (!best) return true; // tablero completo
+      for (var i = 0; i < best.cand.length; i++) {
+        var b2 = board.map(function (row) { return row.slice(); });
+        var s2 = steps.length;
+        board[best.r][best.c] = best.cand[i];
+        steps.push({ r: best.r, c: best.c, d: best.cand[i],
+                     kind: "busqueda", why: null });
+        if (search()) return true;
+        restore(b2, s2);
+      }
+      restore(savedBoard, savedSteps);
+      return false;
+    }
+    function restore(b, s) {
+      board = b.map(function (row) { return row.slice(); });
+      steps.length = s;
+    }
+
+    var ok = search();
+    return { ok: ok, solution: board, steps: steps };
+  }
+
+  var api = { peersOf: peersOf, candidates: candidates,
+              solveTrace: solveTrace };
+  if (typeof module !== "undefined" && module.exports)
+    module.exports = api;
+  global.SudokuCore = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+var PUZZLES = [[[8, 0, 0, 0, 9, 1, 0, 0, 0], [0, 5, 0, 0, 0, 0, 0, 7, 0], [6, 0, 0, 3, 0, 0, 0, 0, 0], [0, 1, 2, 6, 3, 0, 0, 0, 0], [7, 6, 3, 0, 5, 0, 4, 0, 0], [9, 8, 0, 1, 0, 4, 0, 3, 0], [5, 0, 8, 0, 1, 0, 0, 0, 4], [0, 4, 0, 7, 0, 5, 2, 0, 0], [0, 0, 1, 4, 6, 0, 0, 0, 7]], [[2, 7, 1, 4, 0, 0, 0, 5, 0], [8, 0, 6, 0, 0, 0, 1, 2, 0], [0, 0, 9, 7, 1, 0, 6, 0, 0], [0, 0, 2, 0, 0, 3, 5, 0, 1], [0, 1, 0, 0, 0, 0, 8, 0, 9], [0, 0, 8, 0, 0, 0, 0, 4, 0], [1, 0, 0, 0, 7, 6, 0, 9, 0], [0, 2, 0, 0, 4, 0, 3, 1, 0], [0, 8, 4, 0, 3, 1, 0, 0, 2]], [[0, 0, 0, 0, 5, 1, 8, 0, 9], [7, 0, 0, 2, 0, 0, 0, 3, 0], [2, 0, 9, 0, 0, 0, 5, 0, 1], [0, 0, 0, 8, 0, 0, 6, 4, 2], [0, 0, 0, 5, 0, 0, 0, 0, 0], [0, 0, 0, 0, 6, 2, 1, 0, 3], [1, 3, 0, 0, 0, 0, 2, 0, 8], [0, 2, 0, 0, 0, 4, 0, 0, 0], [0, 7, 5, 6, 0, 8, 3, 0, 0]], [[1, 0, 7, 4, 2, 0, 0, 0, 0], [2, 8, 0, 0, 9, 6, 5, 1, 0], [9, 0, 0, 0, 5, 7, 0, 2, 0], [8, 4, 2, 0, 0, 3, 0, 0, 0], [0, 3, 9, 5, 0, 1, 4, 0, 0], [0, 7, 0, 0, 0, 0, 0, 9, 0], [3, 0, 0, 0, 1, 0, 0, 4, 0], [0, 0, 0, 6, 0, 0, 1, 0, 0], [0, 1, 0, 0, 0, 2, 3, 0, 9]], [[0, 4, 0, 0, 0, 3, 6, 0, 2], [5, 6, 0, 0, 0, 9, 0, 0, 3], [0, 7, 0, 0, 0, 0, 0, 0, 9], [0, 0, 4, 3, 0, 0, 0, 0, 0], [0, 5, 6, 0, 0, 0, 0, 0, 0], [3, 8, 7, 0, 6, 0, 0, 0, 0], [0, 0, 5, 1, 9, 0, 3, 7, 0], [0, 1, 0, 0, 3, 8, 2, 6, 0], [0, 3, 8, 0, 5, 6, 0, 1, 4]], [[7, 0, 0, 2, 9, 0, 6, 5, 0], [0, 0, 5, 0, 1, 0, 0, 2, 9], [0, 0, 0, 0, 8, 0, 7, 0, 0], [0, 0, 7, 3, 0, 0, 0, 6, 0], [8, 0, 0, 0, 4, 0, 0, 0, 2], [1, 4, 0, 7, 2, 9, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 8, 6], [4, 0, 0, 0, 7, 0, 0, 9, 0], [5, 0, 9, 0, 0, 4, 0, 0, 7]], [[0, 9, 0, 7, 5, 0, 0, 0, 2], [0, 7, 0, 0, 0, 0, 3, 1, 9], [0, 0, 4, 0, 0, 0, 0, 0, 7], [0, 4, 5, 0, 0, 0, 9, 0, 6], [2, 1, 0, 0, 0, 0, 7, 5, 0], [0, 0, 3, 0, 0, 0, 0, 8, 1], [0, 5, 9, 0, 0, 7, 1, 2, 0], [1, 0, 2, 5, 0, 0, 0, 0, 0], [0, 0, 7, 3, 0, 0, 6, 9, 5]], [[0, 8, 0, 3, 0, 0, 6, 1, 0], [0, 0, 0, 0, 0, 4, 0, 9, 0], [2, 3, 9, 6, 0, 7, 8, 0, 0], [0, 0, 0, 1, 7, 3, 5, 4, 6], [0, 0, 0, 0, 0, 0, 0, 2, 0], [0, 0, 0, 9, 0, 8, 0, 0, 0], [9, 0, 3, 4, 0, 0, 0, 8, 0], [1, 0, 0, 0, 0, 5, 0, 0, 0], [5, 2, 0, 0, 3, 0, 0, 0, 1]], [[0, 8, 0, 0, 0, 5, 0, 3, 0], [1, 0, 0, 0, 0, 4, 0, 9, 7], [0, 0, 0, 8, 0, 9, 1, 0, 6], [3, 4, 0, 9, 8, 0, 0, 0, 1], [0, 1, 0, 0, 2, 0, 0, 0, 0], [0, 9, 8, 0, 0, 0, 3, 0, 0], [0, 0, 9, 6, 0, 1, 0, 4, 0], [6, 0, 0, 0, 4, 0, 7, 0, 0], [2, 0, 0, 7, 0, 8, 6, 0, 0]], [[3, 1, 0, 7, 6, 8, 0, 0, 9], [9, 0, 0, 1, 0, 0, 0, 6, 8], [0, 7, 6, 0, 4, 0, 1, 0, 3], [0, 0, 2, 0, 0, 0, 0, 0, 6], [6, 0, 7, 8, 0, 0, 9, 1, 0], [0, 0, 1, 0, 0, 0, 8, 0, 4], [7, 0, 3, 0, 8, 0, 4, 0, 0], [0, 6, 0, 4, 0, 1, 5, 3, 0], [0, 0, 0, 0, 3, 0, 0, 0, 0]], [[0, 0, 0, 4, 2, 0, 0, 0, 5], [0, 0, 4, 0, 0, 0, 0, 0, 0], [0, 9, 3, 0, 7, 6, 0, 4, 0], [0, 0, 0, 0, 0, 4, 8, 0, 3], [0, 6, 7, 2, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 7, 4], [0, 0, 0, 0, 4, 2, 3, 8, 0], [2, 4, 6, 8, 3, 9, 1, 0, 7], [9, 0, 8, 5, 1, 7, 0, 6, 0]], [[5, 0, 7, 0, 0, 0, 0, 0, 6], [0, 0, 0, 0, 7, 0, 0, 4, 0], [3, 4, 0, 2, 0, 6, 5, 0, 0], [4, 0, 3, 9, 0, 2, 8, 0, 0], [2, 0, 6, 0, 0, 0, 0, 0, 0], [8, 0, 0, 0, 0, 3, 0, 9, 0], [0, 0, 8, 0, 3, 4, 2, 6, 0], [9, 0, 2, 0, 8, 7, 0, 0, 1], [0, 0, 0, 0, 0, 0, 0, 8, 0]], [[0, 1, 6, 9, 5, 8, 0, 0, 0], [4, 2, 7, 0, 0, 0, 5, 0, 8], [0, 5, 9, 0, 7, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 3, 0, 6], [0, 0, 0, 0, 3, 0, 0, 0, 5], [0, 0, 0, 0, 0, 0, 7, 4, 0], [6, 0, 0, 0, 8, 0, 4, 0, 7], [7, 4, 0, 6, 1, 0, 0, 0, 9], [0, 0, 5, 7, 2, 0, 0, 0, 3]], [[0, 0, 0, 7, 2, 0, 0, 5, 0], [0, 0, 0, 8, 0, 5, 0, 0, 9], [0, 0, 0, 6, 0, 0, 7, 4, 0], [0, 9, 0, 5, 0, 2, 0, 1, 8], [0, 2, 5, 3, 0, 1, 0, 0, 0], [8, 0, 0, 4, 6, 0, 0, 0, 7], [0, 7, 1, 9, 0, 8, 2, 0, 4], [0, 6, 0, 0, 5, 7, 9, 0, 0], [3, 0, 0, 2, 0, 6, 0, 0, 5]], [[0, 0, 4, 0, 9, 0, 0, 0, 7], [0, 0, 9, 0, 6, 0, 0, 0, 4], [0, 0, 0, 4, 0, 0, 1, 0, 0], [9, 0, 1, 0, 0, 0, 0, 4, 0], [4, 0, 2, 9, 1, 0, 0, 0, 0], [6, 7, 0, 0, 8, 0, 0, 0, 0], [1, 9, 0, 0, 7, 6, 0, 0, 8], [0, 0, 0, 0, 0, 0, 0, 6, 0], [0, 6, 7, 8, 0, 2, 9, 0, 3]], [[0, 0, 8, 0, 7, 0, 0, 9, 4], [0, 0, 3, 0, 0, 0, 8, 5, 0], [9, 0, 0, 0, 0, 0, 0, 0, 7], [4, 1, 0, 0, 0, 0, 5, 0, 0], [0, 0, 0, 0, 3, 7, 0, 0, 1], [0, 0, 5, 2, 0, 0, 0, 6, 8], [0, 0, 6, 7, 2, 0, 0, 0, 9], [0, 2, 0, 4, 9, 8, 6, 3, 0], [0, 0, 4, 6, 0, 0, 0, 1, 2]], [[0, 0, 0, 3, 0, 0, 0, 0, 9], [8, 7, 0, 0, 6, 2, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 7], [0, 0, 0, 6, 2, 0, 1, 0, 0], [5, 0, 4, 0, 8, 3, 0, 2, 0], [2, 0, 9, 1, 0, 0, 7, 0, 8], [0, 0, 1, 0, 3, 0, 0, 0, 0], [0, 2, 6, 0, 4, 0, 8, 7, 0], [7, 0, 0, 2, 9, 6, 5, 1, 0]], [[7, 0, 4, 0, 0, 0, 3, 6, 8], [3, 0, 6, 0, 0, 7, 0, 0, 9], [0, 0, 2, 0, 8, 0, 0, 4, 0], [0, 0, 0, 0, 4, 0, 0, 3, 0], [0, 0, 0, 7, 0, 0, 9, 0, 0], [9, 4, 0, 0, 2, 0, 5, 0, 0], [0, 0, 0, 0, 1, 0, 0, 0, 0], [6, 0, 0, 0, 0, 4, 2, 8, 1], [2, 1, 8, 0, 3, 6, 0, 9, 0]], [[4, 6, 0, 9, 5, 0, 0, 0, 0], [8, 0, 0, 0, 6, 4, 0, 0, 0], [0, 0, 9, 0, 0, 0, 0, 3, 0], [0, 0, 0, 7, 0, 0, 0, 8, 6], [0, 9, 7, 8, 0, 6, 0, 0, 0], [0, 1, 0, 0, 3, 0, 9, 7, 2], [0, 0, 0, 6, 8, 0, 4, 0, 0], [9, 4, 0, 2, 0, 1, 0, 6, 0], [3, 0, 6, 0, 0, 9, 7, 0, 1]], [[0, 0, 0, 0, 0, 5, 0, 8, 1], [0, 0, 1, 4, 3, 7, 0, 0, 0], [0, 0, 5, 0, 0, 1, 4, 0, 0], [4, 0, 0, 9, 0, 0, 0, 1, 0], [0, 8, 0, 0, 7, 0, 0, 9, 0], [5, 9, 0, 0, 1, 0, 3, 7, 4], [6, 0, 0, 0, 4, 3, 0, 0, 2], [3, 0, 7, 0, 0, 9, 1, 6, 8], [2, 0, 9, 0, 6, 0, 0, 0, 3]]];
+var sel = document.getElementById("puzle");
+PUZZLES.forEach(function (_, i) {
+  var o = document.createElement("option");
+  o.value = i; o.textContent = "Sellado " + (i + 1);
+  sel.appendChild(o);
+});
+var puzzle, traza, indice, timer = null;
+
+function pintar(actual, citados) {
+  var t = document.getElementById("tablero");
+  t.innerHTML = "";
+  var board = puzzle.map(function (row) { return row.slice(); });
+  for (var i = 0; i < indice; i++)
+    board[traza.steps[i].r][traza.steps[i].c] = traza.steps[i].d;
+  for (var r = 0; r < 9; r++) {
+    var tr = document.createElement("tr");
+    for (var c = 0; c < 9; c++) {
+      var td = document.createElement("td");
+      td.textContent = board[r][c] || "";
+      if (puzzle[r][c]) td.className = "pista";
+      if (c === 2 || c === 5) td.className += " grueso-r";
+      if (r === 2 || r === 5) td.className += " grueso-b";
+      if (actual && actual.r === r && actual.c === c)
+        td.className += " actual";
+      if (citados && citados[r * 9 + c]) td.className += " citado";
+      tr.appendChild(td);
+    }
+    t.appendChild(tr);
+  }
+  document.getElementById("estado").textContent =
+    "Paso " + indice + " de " + traza.steps.length;
+}
+
+function explicar(st) {
+  var el = document.getElementById("porque");
+  if (!st) { el.textContent = "Resuelto: " +
+    traza.steps.length + " pasos."; return {}; }
+  var donde = "fila " + (st.r + 1) + ", columna " + (st.c + 1);
+  if (st.kind === "busqueda") {
+    el.textContent = "Busqueda (arnes MRV): pruebo el " + st.d +
+      " en " + donde + " y sigo deduciendo.";
+    return {};
+  }
+  var citados = {}, partes = [];
+  for (var x = 1; x <= 9; x++) {
+    if (x === st.d) continue;
+    var cite = st.why[x];
+    citados[cite[0] * 9 + cite[1]] = true;
+    partes.push("el " + x + " esta en su " + cite[2] +
+      " (fila " + (cite[0] + 1) + ", columna " + (cite[1] + 1) + ")");
+  }
+  el.textContent = "En " + donde + " solo puede ir el " + st.d +
+    ": " + partes.join("; ") + ".";
+  return citados;
+}
+
+function avanzar() {
+  if (indice >= traza.steps.length) { parar(); explicar(null);
+    pintar(null, {}); return; }
+  var st = traza.steps[indice];
+  indice++;
+  pintar(st, explicar(st));
+}
+function parar() { if (timer) { clearInterval(timer); timer = null; } }
+function cargar() {
+  parar();
+  puzzle = PUZZLES[Number(sel.value)];
+  traza = SudokuCore.solveTrace(puzzle);
+  indice = 0;
+  document.getElementById("porque").textContent =
+    "Pulsa Reproducir o Paso a paso.";
+  pintar(null, {});
+}
+document.getElementById("reproducir").onclick = function () {
+  parar();
+  var ms = 1100 - Number(document.getElementById("velocidad").value) * 100;
+  timer = setInterval(avanzar, ms);
+};
+document.getElementById("pausa").onclick = parar;
+document.getElementById("paso").onclick = function () { parar(); avanzar(); };
+document.getElementById("reiniciar").onclick = cargar;
+sel.onchange = cargar;
+cargar();
+</script>
+</body>
+</html>
