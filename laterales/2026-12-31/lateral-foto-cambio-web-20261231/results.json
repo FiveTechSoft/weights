@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "frames": 180,
+  "draw_frames": 150,
+  "draw_calls": 1269850,
+  "diff_runs": 50,
+  "chips": 5,
+  "badges": 5,
+  "episodes": 12,
+  "detail_traits": 33,
+  "metrics": {
+    "base": 2.2555487137279924,
+    "edit": 0.0017282417207618774,
+    "placebo": 2.825611863247407,
+    "shuffled": 3.360803475361212,
+    "constant": 2.384848003542364
+  },
+  "diff_synthetic": {
+    "same": {
+      "changed": 0,
+      "mean": 0,
+      "max": 0,
+      "pixels": 2
+    },
+    "d2": {
+      "changed": 0.5,
+      "mean": 50,
+      "max": 100,
+      "pixels": 2
+    }
+  },
+  "core_sha256": "1cbeeeb3b9c3f08601909f40a6bbd7edb2afd5e2e83ff773209d94882fbdb0cf",
+  "page_bytes": 26988
+}
