@@ -1,0 +1,21 @@
+<!-- Portada: flechas fuera del recuadro (2026-12-31)
+     En docs/index.html, en el bloque .stage de la portada,
+     las flechas #hero-prev/#hero-next dejan de estar
+     superpuestas sobre la animacion (position:absolute con
+     left:14px/right:14px dentro del contenedor relativo del
+     iframe). El bloque pasa a una fila flex:
+       <div style="display:flex;align-items:center;gap:.8rem">
+         <button id="hero-prev" ... style="flex:0 0 auto;
+           width:clamp(40px,6vw,52px);height:clamp(40px,6vw,52px);
+           border-radius:50%;border:1px solid var(--line);
+           background:var(--card2);color:var(--ink);font-size:2rem;
+           line-height:1;cursor:pointer;
+           box-shadow:0 6px 24px rgba(0,0,0,.25)">‹</button>
+         <div style="position:relative;flex:1 1 auto;min-width:0">
+           <iframe id="hero-ejemplo" ...></iframe></div>
+         <button id="hero-next" ... (mismo estilo)>›</button>
+       </div>
+     Asi cada flecha vive en su carril lateral, fuera del
+     recuadro de animacion, sin solaparlo. Ids, aria-labels,
+     JS de ejemplos, titulo, descripcion y contador intactos.
+-->

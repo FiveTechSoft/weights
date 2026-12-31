@@ -1,0 +1,30 @@
+{
+  "antes": {
+    "bloque_viejo": 1,
+    "bloque_nuevo": 0,
+    "hero_prev": 1,
+    "hero_next": 1,
+    "hero_ejemplo": 1,
+    "bytes": 474994,
+    "sha256": "d4fae039f072b84a9cb5997f0b175ed1b940292783f0a2e33045b6c93b995210",
+    "paginas": 12,
+    "paginas_sha256": "5bab24833e369e41df5c61fc214eba88103d06c5b0e55bc7e8ad2a46969c5401"
+  },
+  "despues": {
+    "bloque_viejo": 0,
+    "bloque_nuevo": 1,
+    "hero_prev": 1,
+    "hero_next": 1,
+    "hero_ejemplo": 1,
+    "bytes": 474954,
+    "sha256": "afa675837598fcb22e889c3105a0b2d9deac10fbe0052ec9040c905cb134da0b",
+    "paginas": 12,
+    "paginas_sha256": "5bab24833e369e41df5c61fc214eba88103d06c5b0e55bc7e8ad2a46969c5401"
+  },
+  "orden_dom": [
+    10002,
+    10394,
+    10627
+  ],
+  "solapes": 0
+}
