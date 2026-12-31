@@ -1,0 +1,440 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/wsplang_specification.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="wsp-lang-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-7-spec-md.html">siguiente →</a></nav><p class='src'>2. El lenguaje · fuente <code>docs/wsplang_specification.md</code> · sha256 5d3ef7a506e0493c049080e78e51cac74a3e3f5f8b9021c5d36ed46bab2ed58f</p><h1>WSP-Lang: Declarative Language Specification for Weight-Space Programming</h1>
+<p><strong>Version:</strong> 1.0.0 (= <code>engine/wsplang.py</code> <code>__version__</code>; this file is the base text, the per-version additions are in <code>docs/wsplang_0.2_spec.md</code> ... <code>docs/wsplang_0.9_spec.md</code>, and §5.0 lists every op the runtime accepts, classified by tier in <code>OP_REGISTRY</code>: <code>core</code>, <code>experimental</code>, <code>stub</code>)  
+<strong>Status:</strong> Living Specification  
+<strong>Authors:</strong> FiveTechSoft Engineering &amp; Research Team  
+<strong>Repository:</strong> <a href="https://github.com/FiveTechSoft/weights">github.com/FiveTechSoft/weights</a>  
+<strong>License:</strong> MIT License</p>
+<p>---</p>
+<h2>1. Executive Summary &amp; Philosophy</h2>
+<p><strong>Weight-Space Programming (WSP)</strong> reads, compares and edits the weights of LLMs directly, as an alternative or a complement to changing them by gradient descent. Its working hypothesis, tested case by case and not assumed, is that parts of what a network does can be located in, read from and written into its weight matrices. What has and has not held up is in the README&#x27;s status table and <code>results.md</code>.</p>
+<p><strong>WSP-Lang</strong> is the domain-specific declarative programming language designed to query, decompile, steer, and edit neural network weights in quantized formats (such as GGUF <code>Q6_K</code> and <code>BF16</code>) with:
+1. <strong>No forward pass</strong> for reading weights; every claim about behaviour still needs one (a benchmark run).
+2. <strong>Deterministic, falsifiable hypothesis definitions</strong> (every program declares its hypothesis, budget, and validation threshold).
+3. <strong>Hardware safety &amp; physical barriers</strong> (<code>FORBIDDEN_TENSORS</code> and pre-execution validation gates).
+4. <strong>Machine-agent interoperability</strong> via native Model Context Protocol (FastMCP) bindings.</p>
+<p>---</p>
+<h2>2. System Architecture</h2>
+<p>The WSP-Lang execution pipeline guarantees that no weights on disk can be modified unless a program passes syntactic validation, semantic constraint checks, and safety budget verification:</p>
+<pre><code>flowchart TD
+    A[&quot;WSP-Lang Source (.wspl or inline code)&quot;] --&gt; B[&quot;Parser &amp; Lexer (parse_args_lines)&quot;]
+    B --&gt; C[&quot;AST Generation&quot;]
+    C --&gt; D{&quot;Strict Validation Gate&quot;}
+    D -- &quot;Errors &gt; 0&quot; --&gt; E[&quot;Execution Halted (status: aborted)&quot;]
+    D -- &quot;Valid (Errors == 0)&quot; --&gt; F[&quot;Plan Generator (plan_run)&quot;]
+    F --&gt; G[&quot;Safety Sandbox (Budget &amp; FORBIDDEN_TENSORS check)&quot;]
+    G -- &quot;Violates Policy&quot; --&gt; H[&quot;Security Rejection (no disk writes)&quot;]
+    G -- &quot;Compliant&quot; --&gt; I[&quot;Execution Engine (execute_plan)&quot;]
+    I --&gt; J[&quot;GGUFReader / Requant Engine (Q6_K block requant)&quot;]
+    J --&gt; K[&quot;Manifest Generation (*.manifest.json)&quot;]
+    J --&gt; L[&quot;Output Artifact / Candidate GGUF&quot;]
+</code></pre>
+<p>---</p>
+<h2>3. Formal Syntax &amp; EBNF Grammar</h2>
+<p>A WSP-Lang source file (<code>.wspl</code>) is organized into structured blocks using clean, Pythonic indentation:</p>
+<pre><code>Program         ::= ExperimentHeader Block*
+ExperimentHeader::= &quot;experiment&quot; Identifier &quot;:&quot;
+Block           ::= MetadataBlock | BudgetBlock | SemanticBlock | StepsBlock | HoldoutBlock
+
+MetadataBlock   ::= &quot;model:&quot; String
+                  | &quot;objective:&quot; String
+                  | &quot;hypothesis:&quot; String
+
+BudgetBlock     ::= &quot;budgets:&quot; Newline (Indent Key &quot;=&quot; Value)+
+
+SemanticBlock   ::= &quot;semantic_areas:&quot; Newline (Indent Key &quot;=&quot; Value)+
+
+StepsBlock      ::= &quot;steps:&quot; Newline (Indent StepStatement)+
+StepStatement   ::= &quot;step&quot; Operation Arguments*
+
+HoldoutBlock    ::= &quot;holdout:&quot; Newline (Indent Key &quot;=&quot; Value)+
+</code></pre>
+<h3>Lexical Conventions</h3>
+<p>---</p>
+<h2>4. Program Structure &amp; Sections</h2>
+<h3>4.1. Header &amp; Experiment Declaration</h3>
+<pre><code>experiment inspect_attention_logic:
+    model: MiMo-V2.6-Distill-Qwen-9B
+    objective: map_semantic_geometry
+    hypothesis: &quot;Layer 19 Attention Head 0 projects into the Math &amp; Logic residual stream&quot;
+</code></pre>
+<h3>4.2. Safety Budgets (<code>budgets:</code>)</h3>
+<pre><code>budgets:
+    max_norm_delta = 0.05
+    max_modified_weights = 16384
+    allow_write = false
+</code></pre>
+<h3>4.3. Semantic Taxonomy (<code>semantic_areas:</code>)</h3>
+<pre><code>semantic_areas:
+    mode = differential
+    target = math_logic
+    contrast = centered
+</code></pre>
+<h3>4.4. Execution Steps (<code>steps:</code>)</h3>
+<p>---</p>
+<h2>5. Instruction Set Architecture (Primitives)</h2>
+<p>WSP-Lang 0.1 implements five core operations designed for mechanistic interpretability and surgical intervention:</p>
+<h3>5.0. Ops the runtime accepts (checked by <code>tests/test_wsplang_spec.py</code>)</h3>
+<p>&lt;!-- ops:begin --&gt;
+| op | kind | documented in |
+|---|---|---|
+| <code>activation_covariance</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>surprisal_probe</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>generate_probe</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>nullspace_project</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>compose_deltas</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>retention_gate</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>moe_topk_calibrate</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>activation_map</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>delta_gate</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>paired_eval</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>gated_delta_eval</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>apply_patch</code> | writes weights | <code>wsplang_0.8_spec.md</code>, <code>wsplang_0.9_spec.md</code> |
+| <code>arch_diff</code> | read / report | <code>engine/arch_diff.py</code> |
+| <code>architectural_drift</code> | read / report | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>assert_behavioral_drift</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>assert_davis_kahan</code> | read / report | <code>wsplang_0.4_spec.md</code> |
+| <code>assert_orthogonal_preservation</code> | writes weights | <code>wsplang_0.3_spec.md</code> |
+| <code>assert_weyl</code> | read / report | <code>wsplang_0.4_spec.md</code> |
+| <code>audit</code> | writes weights | <code>wsplang_0.2_spec.md</code> |
+| <code>bench_compare</code> | read / report | <code>wsplang_0.8_bench_addendum.md</code> |
+| <code>bench_run</code> | read / report | <code>wsplang_0.8_bench_addendum.md</code> |
+| <code>bench_table</code> | read / report | <code>wsplang_0.8_bench_addendum.md</code> |
+| <code>commit_manifest</code> | read / report | <code>wsplang_0.8_spec.md</code> |
+| <code>compose_patches</code> | read / report | <code>wsplang_0.9_spec.md</code> |
+| <code>compare</code> | read / report | <code>wsplang_0.2_spec.md</code> |
+| <code>compile_control_vector</code> | read / report | this file |
+| <code>compile_knowledge</code> | read / report | this file |
+| <code>compile_engram</code> | read / report | <code>engine/engram.py</code> (off-weight N-gram associative Engram table with data-dependent gate, cold-reload, and matched-norm placebo) |
+| <code>apply_knowledge_delta</code> | read / report | this file |
+| <code>uncompile_knowledge</code> | read / report | this file |
+| <code>materialize_knowledge</code> | writes weights | <a href="docs-knowledge-materialization-md.html">source-bound knowledge materialization</a> |
+| <code>link_knowledge</code> | candidate artifact writer | <a href="docs-knowledge-library-md.html">knowledge libraries</a> |
+| <code>compile_synthetic</code> | writes weights | <code>wsplang_0.7_spec.md</code> |
+| <code>contrast_vector</code> | read / report | this file |
+| <code>cov_imprint</code> | writes weights | <code>wsplang_0.5_spec.md</code> |
+| <code>cross_project</code> | writes weights | <code>wsplang_0.6_spec.md</code> |
+| <code>decompile</code> | read / report | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>decoupled_delta</code> | writes weights | <code>wsplang_0.5_spec.md</code> |
+| <code>delta_compare</code> | read / report | this file |
+| <code>delta_signature</code> | read / report | this file |
+| <code>delta_stats</code> | read / report | this file |
+| <code>delta_to_lora</code> | read / report | this file |
+| <code>delta_unlearn</code> | writes weights | this file, <code>wsplang_0.3_spec.md</code>, <code>wsplang_0.4_spec.md</code> |
+| <code>diff</code> | read / report | <code>wsplang_0.2_spec.md</code> |
+| <code>discrete_edit</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>drift_profile</code> | read / report | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>edit_column</code> | writes weights | <code>wsplang_0.8_spec.md</code> |
+| <code>edit_neurons</code> | writes weights | <code>wsplang_0.8_spec.md</code> |
+| <code>evaluate</code> | read / report | this file |
+| <code>evaluate_candidate</code> | read / report | <code>wsplang_0.9_spec.md</code> |
+| <code>evaluate_benchmark</code> | read / report | this file |
+| <code>export_control_vector</code> | writes weights | this file, <code>wsplang_0.2_spec.md</code> |
+| <code>fwp_overlay</code> | writes weights | <code>wsplang_0.3_spec.md</code> |
+| <code>freeze_evaluation</code> | read / report | <code>wsplang_0.9_spec.md</code> |
+| <code>imprint_association</code> | writes weights | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>imprint_batch</code> | writes weights | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>imprint_corpus</code> | writes weights | <code>wsplang_0.7_spec.md</code> |
+| <code>imprint_ternary</code> | writes weights | <code>wsplang_0.8_ternary_addendum.md</code> |
+| <code>init_architecture</code> | writes weights | <code>wsplang_0.7_spec.md</code> |
+| <code>jepa_steer</code> | writes weights | <code>wsplang_0.7_spec.md</code> |
+| <code>layer_envelope</code> | writes weights | <code>wsplang_multilayer_envelope_spec.md</code> |
+| <code>leace_erase</code> | stub | <code>wsplang_0.5_spec.md</code> |
+| <code>list_patches</code> | read / report | <code>wsplang_0.8_spec.md</code> |
+| <code>materialize_candidates</code> | writes weights | <code>wsplang_0.9_spec.md</code> |
+| <code>memit_imprint</code> | writes weights | <code>wsplang_0.5_spec.md</code> |
+| <code>model_report</code> | read / report | this file |
+| <code>adapter_report</code> | read / report | this file |
+| <code>quantize</code> | writes weights | this file |
+| <code>require</code> | read / report | <code>engine/wsplang_require.py</code> |
+| <code>route_inspect</code> | read / report | <code>engine/route_inspect.py</code> |
+| <code>multi_layer_envelope</code> | writes weights | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>peek</code> | read / report | this file, <code>wsplang_0.2_spec.md</code> |
+| <code>permute_align</code> | writes weights | <code>wsplang_0.7_spec.md</code> |
+| <code>probe_columns</code> | read / report | <code>wsplang_0.9_spec.md</code> |
+| <code>probe_neurons</code> | read / report | <code>wsplang_0.9_spec.md</code> |
+| <code>project_in</code> | writes weights | this file, <code>wsplang_0.2_spec.md</code>, <code>wsplang_0.3_spec.md</code> |
+| <code>project_out</code> | writes weights | this file, <code>wsplang_0.2_spec.md</code>, <code>wsplang_0.4_spec.md</code> |
+| <code>rank_candidates</code> | read / report | <code>wsplang_0.9_spec.md</code> |
+| <code>rollback_last</code> | read / report | <code>wsplang_0.8_spec.md</code>, <code>wsplang_0.9_spec.md</code> |
+| <code>rosetta_align</code> | writes weights | <code>wsplang_0.6_spec.md</code> |
+| <code>semantic-areas</code> | read / report | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>semantic-map</code> | read / report | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>semantic_areas</code> | read / report | <code>wsplang_0.2_spec.md</code> |
+| <code>semantic_delta</code> | read / report | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>semantic_map</code> | read / report | this file, <code>wsplang_0.2_spec.md</code> |
+| <code>spectral_audit</code> | read / report | <code>wsplang_0.4_spec.md</code> |
+| <code>spectral_decay</code> | writes weights | <code>wsplang_0.3_spec.md</code> |
+| <code>spectral_delta</code> | read / report | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>ssm_dynamics_diff</code> | read / report | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>subspace_transfer</code> | writes weights | this file |
+| <code>surprise_fwp</code> | stub | <code>wsplang_0.5_spec.md</code> |
+| <code>synthesize</code> | writes weights | <code>wsplang_0.7_spec.md</code> |
+| <code>ternarize</code> | writes weights | <code>wsplang_0.8_ternary_addendum.md</code> |
+| <code>ternary_survival</code> | read / report | <code>wsplang_0.8_spec.md</code> |
+| <code>tie_weights</code> | writes weights | <code>wsplang_0.7_spec.md</code> |
+| <code>train</code> | writes weights | not documented yet (see <code>engine/wsplang.py</code>) |
+| <code>vicreg_preserve</code> | read / report | <code>wsplang_0.7_spec.md</code> |
+| <code>repair_columns</code> | writes weights | <a href="docs-verified-edits-md.html">verified operations</a> |
+| <code>compose_verified</code> | writes weights | <a href="docs-verified-edits-md.html">verified operations</a> |
+| <code>compile_parity</code> | writes weights | <a href="docs-verified-edits-md.html">verified operations</a> |
+| <code>compile_affine_mod</code> | writes weights | <a href="docs-pretrained-edits-md.html">pretrained decoder edits</a> |
+| <code>balanced_steer</code> | read / report | <a href="docs-balanced-governance-md.html">balanced governance</a> |
+| <code>vessel_cap</code> | read / report | <a href="docs-balanced-governance-md.html">balanced governance</a> |
+| <code>world_scope</code> | read / report | <a href="docs-balanced-governance-md.html">balanced governance</a> |
+| <code>gate_matrix</code> | read / report | <a href="docs-balanced-governance-md.html">balanced governance</a> |
+| <code>pardes_audit</code> | read / report | <a href="docs-pardes-audit-md.html">Four-level evidence contract</a> |
+| <code>evaluate_memory</code> | read / report | <a href="docs-compiled-memory-md.html">compiled memory runtime</a> |
+| <code>state_bridge</code> | read / report | <code>engine/state_bridge.py</code> (pre-core depth×K sweep &amp; closed-form geometric state bridge with matched-norm placebo) |
+| <code>compile_memory</code> | candidate artifact writer | <a href="docs-compiled-memory-compile-md.html">compiled memory compiler</a> |
+&lt;!-- ops:end --&gt;</p>
+<h3>5.1. <code>step semantic_map</code></h3>
+<ul><li><strong>Syntax:</strong></li></ul>
+<pre><code>  step semantic_map [tensor=&lt;tensor_name&gt;] [top=&lt;k&gt;]
+  </code></pre>
+<ul><li><strong>Parameters:</strong></li><li><strong>Output:</strong> Ranked dictionary with dominant area, scores, and representative affine seeds.</li></ul>
+<p>---</p>
+<h3>5.2. <code>step peek</code></h3>
+<ul><li><strong>Syntax:</strong></li></ul>
+<pre><code>  step peek &lt;tensor&gt; [row=&lt;r&gt;] [col=&lt;c&gt;] [top=&lt;k&gt;]
+  </code></pre>
+<ul><li><strong>Parameters:</strong></li><li><strong>Architectural Decompilation:</strong></li></ul>
+<p>---</p>
+<h3>5.3-5.5. Single-weight edits are a CLI, not WSP-Lang steps</h3>
+<p>---</p>
+<h3>5.6. Studying improved models (added 2026-11-06)</h3>
+<pre><code>step delta_stats base=&lt;model&gt; model=&lt;model&gt; [tensors=&lt;glob&gt;] [out=&lt;report.json&gt;]
+step delta_signature base=&lt;model&gt; model=&lt;model&gt; out=&lt;sig.pt&gt; [k=16] [sketch=4096] [tensors=&lt;glob&gt;]
+step delta_compare a=&lt;sig.pt&gt; b=&lt;sig.pt&gt; [factor=3] [out=&lt;report.json&gt;]
+step evaluate_benchmark endpoint=&lt;port|URL&gt; name=&lt;label&gt; [gsm8k=100] [math500=50] [max_tokens=8192] [out=&lt;report.json&gt;]
+step subspace_transfer tensors=&lt;glob&gt; source=&lt;model&gt; basis=sig:&lt;sig.pt&gt;|shared:&lt;a.pt&gt;,&lt;b.pt&gt;|random k=16 alpha=1.0 [seed=0] out=&lt;dir&gt;
+step model_report model=&lt;dir|repo id&gt; [base=&lt;dir|repo id&gt;] [rows=128] [card=true] [nonweights=true] out=&lt;report.md&gt;
+step adapter_report adapter=&lt;dir|hf:owner/repo&gt; [base=&lt;dir|repo id&gt;] [rows=128] [workers=16] out=&lt;report.md&gt;
+step quantize model=&lt;gguf&gt; type=&lt;Q2_K|IQ2_XS|IQ2_XXS|Q3_K_S|...&gt; out=&lt;gguf&gt; [imatrix=auto|&lt;file&gt;] [calib=&lt;text&gt;] [tensor_type=&lt;name=type,...&gt;] [allow_requantize=true] [leave_output=true] [chunks=100]
+step delta_to_lora base=&lt;model&gt; model=&lt;model&gt; out=&lt;adapter dir&gt; [rank=16] [kinds=mlp,self_attn,linear_attn] [gguf=&lt;file.gguf&gt;]
+step require &lt;file&gt;.json:&lt;path&gt; &lt;cmp&gt; &lt;value&gt; [agg=all|any|min|max|mean] [why=&quot;&lt;text&gt;&quot;]
+</code></pre>
+<ul><li><code>delta_stats</code>: per tensor, ||ΔW||/||W||, cosine, changed fraction, spectrum of ΔW (top-1 energy, stable rank),</li><li><code>delta_signature</code>: per tensor, the top-k singular vectors of ΔW on its smaller side, its alignment with the base</li><li><code>delta_compare</code>: per tensor type, same-layer subspace overlap against the same type at other layers (structured</li><li><code>evaluate_benchmark</code>: GSM8K / MATH-500 with one fixed protocol (greedy, the model&#x27;s chat template, the boxed</li><li><code>delta_to_lora</code>: the change (model - base) of every linear decoder matrix as a PEFT LoRA adapter, by exact SVD</li><li><code>model_report</code>: how a model differs from its base and what is usable, in under a minute for a 9B model read from</li><li><code>require</code> (0.8.4): a guard on one JSON artefact (<code>engine/wsplang_require.py</code>), so a doomed program stops before</li><li><code>probe_columns</code> / <code>probe_neurons</code> (0.9.0): score 2-D unprotected SafeTensors columns by absolute cosine with a</li><li><code>freeze_evaluation</code> / <code>evaluate_candidate</code> / <code>rank_candidates</code> (0.9.0): preregistered paired dev ranking, sealed-use</li><li><code>quantize</code> (0.8.3): extreme quantisation through llama.cpp&#x27;s <code>llama-quantize</code>, with <code>imatrix=auto</code> running</li><li><code>adapter_report</code> (0.8.2): a PEFT LoRA repo read from the adapter alone, when no merged model exists (e.g.</li><li><code>subspace_transfer</code>: W&#x27; = W + α · P_S(W_source − W_base), the projection on the smaller side. Writes a complete</li></ul>
+<p>---</p>
+<h3>5.7. <code>step contrast_vector</code> (added 2026-11-09)</h3>
+<pre><code>step contrast_vector model=&lt;hf dir&gt; pos=&lt;pos.jsonl&gt; neg=&lt;neg.jsonl&gt; out=&lt;vector.gguf&gt; [placebo=&lt;seed&gt;] [max_resp=384]
+</code></pre>
+<h3>5.8. <code>step compile_control_vector</code> (added 2026-11-11)</h3>
+<pre><code>step compile_control_vector model=&lt;hf dir&gt; vector=&lt;cv.gguf&gt; calib=&lt;traces.jsonl&gt; out=&lt;new dir&gt; [placebo=&lt;cv.gguf&gt; | placebo_seed=2026] [base_gguf=&lt;Q6_K gguf&gt;] [lora=1] [lam=1e-3] [heldout=28] [seed=20261111] [max_len=4096] [template=think|plain] [device=cuda|cpu]
+</code></pre>
+<p>---</p>
+<h3>5.9. Benchmarks (added 2026-11-18; full text in <a href="docs-wsplang-0-8-bench-addendum-md.html"><code>wsplang_0.8_bench_addendum.md</code></a>)</h3>
+<p>The language carries its own standard benchmarks so that any model, the ones WSP-Lang produced included, is measured
+and compared the same way. A <strong>suite</strong> is a digest-verified JSON shipped in <code>engine/bench_suites/</code> (<code>dev-2048</code>,
+<code>dev-8192</code>, <code>sealed-1/2/3</code> as single-use wrappers over <code>data/sealed_confirm*.json</code>, <code>nanowsp-wspx</code> for the NanoWSP
+class); it fixes the items, the decoding, the model class (<code>llm-chat-think</code>, <code>llm-chat</code>, <code>nanowsp</code>), the graders and the
+preservation battery. <code>bench_run suite=&lt;name&gt; arm=&lt;label&gt; out=&lt;json&gt; port=&lt;n&gt; | model=&lt;ckpt&gt;</code> executes it and writes
+one JSON with the served model&#x27;s <strong>identity</strong> (path + sha256, declared extras such as a control vector or LoRA, the
+llama-server binary sha, the suite sha) or refuses (<code>unknown_model=true</code> records an unidentified server instead), and
+with the model&#x27;s <strong>provenance</strong> when given (<code>provenance=&lt;manifest&gt;</code>: a wsp.py GGUF manifest, a <code>compile_control_vector</code>
+report, an <code>edit_column</code> manifest or a <code>commit_manifest</code> bundle, verified against the served sha).
+<code>bench_compare base= arm= out= [placebo=] [base2=]</code> applies the fixed verdict rule to an edit against its base and
+reports paired statistics only for two unrelated models; <code>bench_table</code> renders the registry to
+<code>docs/wsplang_benchmarks.md</code>. <code>evaluate_benchmark</code> runs on the same path (its defaults are the <code>dev-2048</code> suite).</p>
+<h2>6. Security Model &amp; Runtime Guardrails</h2>
+<p>WSP-Lang enforces a multi-layer defense-in-depth model to prevent accidental model corruption:</p>
+<h3>6.1. The Protected Tensor Policy (<code>FORBIDDEN_TENSORS</code>)</h3>
+<p>Any write (a WSP-Lang write op, or <code>wsp.py poke</code> / <code>edit</code>) on a protected tensor is blocked with:</p>
+<pre><code>{
+  &quot;status&quot;: &quot;security_rejection&quot;,
+  &quot;error&quot;: &quot;SECURITY POLICY REJECTION: Tensor &#x27;output.weight&#x27; is protected from direct edit.&quot;
+}
+</code></pre>
+<h3>6.1b. Write guard (enforced since 2026-11-05)</h3>
+<h3>6.2. Strict Validation Gate</h3>
+<p>---</p>
+<h2>7. Model Context Protocol (FastMCP) Integration</h2>
+<p>WSP-Lang is natively integrated with FastMCP (<code>engine/wsp_mcp_server.py</code>), allowing autonomous agents to execute code without writing to disk:</p>
+<pre><code>sequenceDiagram
+    participant Agent as Autonomous AI Agent
+    participant MCP as WSP FastMCP Server
+    participant Gate as Strict Validation Gate
+    participant Engine as WSP-Lang Runtime
+    participant Model as GGUF Storage (NVMe)
+
+    Agent-&gt;&gt;MCP: execute_wsplang_code(code)
+    MCP-&gt;&gt;Gate: validate(prog)
+    alt Validation Errors Detected
+        Gate--&gt;&gt;MCP: errors: [...]
+        MCP--&gt;&gt;Agent: {&quot;valid&quot;: false, &quot;status&quot;: &quot;aborted&quot;}
+    else Validation Passed
+        Gate-&gt;&gt;Engine: execute_plan(plan)
+        Engine-&gt;&gt;Model: read/write blocks
+        Model--&gt;&gt;Engine: weights &amp; centroids
+        Engine--&gt;&gt;MCP: execution_results
+        MCP--&gt;&gt;Agent: {&quot;valid&quot;: true, &quot;status&quot;: &quot;ok&quot;, &quot;results&quot;: {...}}
+    end
+</code></pre>
+<h3>Exposed MCP Tools</h3>
+<p>---</p>
+<h2>8. Canonical Program Examples</h2>
+<h3>Example 1: Multi-Layer Semantic Inspection (<a href="https://github.com/FiveTechSoft/weights/blob/main/programs/example_semantic_areas.wspl"><code>example_semantic_areas.wspl</code></a>)</h3>
+<pre><code>experiment inspect_semantic_areas:
+    model: MiMo-V2.6-Distill-Qwen-9B
+    objective: map_semantic_geometry
+
+    semantic_areas:
+        mode = comprehensive
+        target = math_logic
+
+    steps:
+        # 1. Map top semantic areas
+        step semantic_map top=3
+
+        # 2. Inspect Attention Layer 19 (Row 100, Col 200)
+        step peek blk.19.attn_output.weight row=100 col=200 top=3
+
+        # 3. Inspect FFN Layer 19 (Row 100, Col 500)
+        step peek blk.19.ffn_down.weight row=100 col=500 top=3
+
+        # 4. Inspect Recurrent SSM Layer 0
+        step peek blk.0.ssm_out.weight row=100 col=200 top=3
+</code></pre>
+<p>---</p>
+<h3>Example 2: Move a fine-tune&#x27;s skill onto the base (<a href="https://github.com/FiveTechSoft/weights/blob/main/programs/transplant_jackrong_math.wspl"><code>transplant_jackrong_math.wspl</code></a>)</h3>
+<pre><code>experiment transplant_jackrong_math:
+steps:
+    step delta_to_lora base=hf_cache/qwen35-9b-hf model=hf_cache/dp_keep_dsv4_distill rank=16 out=hf_cache/close_lora/demo_jack_r16 gguf=hf_cache/close_lora/demo_jack_r16.gguf
+</code></pre>
+<h3>Example 3: Read-only inspection of layer-14 neurons (<a href="https://github.com/FiveTechSoft/weights/blob/main/programs/dreaming_covariance_steering.wspl"><code>dreaming_covariance_steering.wspl</code></a>)</h3>
+<pre><code>experiment dreaming_covariance_steering:
+    steps:
+        step semantic_map top=4
+        step peek blk.14.ffn_down.weight row=100 col=4258 top=3
+        step peek blk.19.attn_output.weight row=100 col=200 top=3
+</code></pre>
+<p>The earlier Example 2 (<code>blog_exp5_write_mlp.wspl</code>, MIT Exp 5 identity MLP by single-weight writes) does not pass the
+validator (its <code>poke</code> steps are rejected) and is no longer shown.</p>
+<p>---</p>
+<h2>9. Manifest &amp; Fingerprint Schema</h2>
+<p>Execution of any WSP-Lang program generates a JSON manifest stored in
+<code>challenges/wsplang/&lt;experiment_id&gt;.manifest.json</code>. The manifest is written
+only when <code>--run</code> executes; <code>--check</code>, <code>--plan</code> and <code>--dry-run</code> never write
+it (the <code>--run</code> manifest and the session-patches directory are gitignored;
+see <code>tests/test_wsplang_gitignore.py</code>).</p>
+<p>The manifest fields are (see <code>main()</code> in <code>engine/wsplang.py</code>):
+<code>wsplang_version</code>, <code>theoretical_framework</code>, <code>programa</code>, <code>archivo</code>,
+<code>steps_count</code>, <code>steps</code>, <code>plan</code>, <code>errors</code>, <code>validated</code>, <code>ts</code>, plus <code>ejecucion</code>
+and <code>compute_summary</code> once steps have executed. <code>steps</code> are the validated
+steps (<code>sec</code>, <code>expr</code>, <code>op</code>, <code>args</code>); <code>plan</code> is the <code>plan_run()</code> output below.
+There is no fingerprint/hash field in the manifest in 1.0.0.</p>
+<p>Verified <code>plan_run()</code> output for <code>programs/example_semantic_areas.wspl</code>
+(1.0.0, commit <code>c066e4d</code>;
+<code>python -m engine.wsplang programs/example_semantic_areas.wspl --plan</code>):</p>
+<pre><code>{
+  &quot;wsplang_version&quot;: &quot;1.0.0&quot;,
+  &quot;theoretical_framework&quot;: &quot;Matrix Perturbation Theory (Weyl, Davis-Kahan) &amp; Fast Weight Programming&quot;,
+  &quot;secciones&quot;: {
+    &quot;steps&quot;: 4
+  },
+  &quot;pasos&quot;: [
+    {
+      &quot;op&quot;: &quot;semantic_map&quot;,
+      &quot;args&quot;: &quot;top=3&quot;
+    },
+    {
+      &quot;op&quot;: &quot;peek&quot;,
+      &quot;args&quot;: &quot;blk.19.attn_output.weight row=100 col=200 top=3&quot;
+    },
+    {
+      &quot;op&quot;: &quot;peek&quot;,
+      &quot;args&quot;: &quot;blk.19.ffn_down.weight row=100 col=500 top=3&quot;
+    },
+    {
+      &quot;op&quot;: &quot;peek&quot;,
+      &quot;args&quot;: &quot;blk.0.ssm_out.weight row=100 col=200 top=3&quot;
+    }
+  ],
+  &quot;pasos_mapeo&quot;: {
+    &quot;semantic_map&quot;: &quot;wsp semantic-map (differential centroids)&quot;,
+    &quot;peek&quot;: &quot;wsp peek (tensor anatomy and concept projection)&quot;
+  },
+  &quot;budgets&quot;: {
+    &quot;max_modified_weights&quot;: null,
+    &quot;target_parameter_fraction&quot;: null,
+    &quot;max_delta_norm&quot;: null,
+    &quot;allow_write&quot;: false,
+    &quot;allow_training&quot;: false,
+    &quot;allow_stubs&quot;: false,
+    &quot;forbid_stubs&quot;: false,
+    &quot;unlock_tensors&quot;: []
+  },
+  &quot;failure_policy&quot;: &quot;stop&quot;,
+  &quot;mapeo&quot;: {}
+}
+</code></pre>
+<p>Notas (1.0.0):</p>
+<ul><li><code>plan</code> has no <code>ops</code> key: its keys are <code>wsplang_version</code>,</li><li><code>plan[&quot;secciones&quot;]</code> only counts the <code>steps</code> section. Since the <code>validate()</code></li><li><code>ejecucion</code> is not part of the plan: it only appears in the manifest after</li></ul>
+<h2>10. Summary &amp; Roadmap</h2>
+<p>Current priority (roadmap §4.0sexies, 2026-11-09): the transplant op (<code>delta_to_lora</code>: verdict from energy, adapter, automatic validation), tested on more donors. Standing rules:
+1. <strong>Freeze Core Syntax:</strong> No syntax expansion until the first verified empirical <code>keep</code> is established.
+2. <strong>Deterministic Evaluation First:</strong> All weight modifications must be gated by <code>agent_loop_probe</code> or sealed holdout benchmarks.
+3. <strong>Pure BF16 Pipeline:</strong> Transition high-precision experiments to uncompressed BF16 tensors, utilizing canonical <code>llama-quantize</code> for final GGUF compilation.</p><nav class='pager' aria-label='Capitulos'><a href="wsp-lang-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-7-spec-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

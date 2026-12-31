@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/wsplang_0.8_bench_addendum.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-6-spec-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-8-spec-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/wsplang_0.8_bench_addendum.md</code> · sha256 01865e0e972c3de48d8af3d7383f16e2c1f6fd1bcd802e0a68fe5073d8d6d5e4</p><h1>WSP-Lang 0.8 — § Benchmarks (the language&#x27;s standard benchmark section, 2026-11-18)</h1>
+<p>This is a section of the WSP-Lang specification (<code>docs/wsplang_specification.md</code> §5.9 points here). Its purpose:
+<strong>to value any model objectively and the same way, the models WSP-Lang generates included.</strong> One path, three ops,
+suites shipped with the language, every run carrying the identity of what was measured.</p>
+<h2>Ops</h2>
+<table><tr><td>op</td><td>kind</td><td>what it does</td></tr><tr><td><code>bench_run</code></td><td>read / report</td><td>runs a suite against a served model (LLM classes) or a checkpoint (<code>nanowsp</code>); writes one run JSON with identity, provenance, decoding, per-benchmark summaries and per-item records</td></tr><tr><td><code>bench_compare</code></td><td>read / report</td><td>item-by-item comparison of two runs of the same suite (same suite sha required); applies the verdict rule to an edit against its base; paired statistics only for two unrelated models</td></tr><tr><td><code>bench_table</code></td><td>read / report</td><td>registers runs and comparisons in <code>lab/runs/bench/index.json</code> and renders <code>docs/wsplang_benchmarks.md</code></td></tr></table>
+<p><code>evaluate_benchmark</code> (0.6) now runs on the same code path: without arguments it is the <code>dev-2048</code> suite; other
+<code>gsm8k=</code>, <code>math500=</code>, <code>max_tokens=</code> values build an ad-hoc suite on the same protocol. Both ops produce the same JSON
+(test <code>test_evaluate_benchmark_and_bench_run_ops_give_the_same_shape</code>).</p>
+<h2>Syntax</h2>
+<pre><code>step bench_run suite=dev-2048 port=8095 arm=base out=lab/runs/bench/qwen9b_base.json
+step bench_run suite=dev-2048 port=8095 arm=vec_0.35 out=lab/runs/bench/qwen9b_vec.json control_vector=hf_cache/cc/cc_v2.gguf scale=0.35
+step bench_run suite=dev-2048 port=8095 arm=merged out=lab/runs/bench/qwen9b_merged.json provenance=hf_cache/cc_op_v2/report.json
+step bench_run suite=dev-2048 port=8095 arm=bias6 out=lab/runs/bench/qwen9b_bias6.json extra_body={&quot;logit_bias&quot;:[[248069,6.0]]}
+step bench_run suite=nanowsp-wspx model=lab/runs/ternary_nanowsp/d64/model.safetensors arm=tern_d64 out=lab/runs/bench/nano_tern_d64.json
+step bench_run suite=sealed-3 port=8095 arm=vec out=... force_reuse=true          # a spent sealed set: refused without force_reuse
+step bench_compare base=lab/runs/bench/qwen9b_base.json arm=lab/runs/bench/qwen9b_vec.json placebo=lab/runs/bench/qwen9b_placebo.json base2=lab/runs/bench/qwen9b_base_run2.json out=lab/runs/bench/cmp_vec.json
+step bench_table add=lab/runs/bench/qwen9b_vec.json model=&quot;Qwen3.5-9B Q6_K&quot; add_compare=lab/runs/bench/cmp_vec.json
+</code></pre>
+<p>Arguments of <code>bench_run</code>: <code>suite</code> (a name resolved in <code>engine/bench_suites/</code>, or a file path), <code>arm</code> (label), <code>out</code>
+(JSON), <code>port</code> (LLM suites) or <code>model</code> (nanowsp suites), <code>extra_body</code> (JSON merged into every request, e.g. a logit
+bias; recorded), <code>lora</code>, <code>control_vector</code>, <code>scale</code> (declared extras: llama-server does not report them, so they are
+recorded as declared by the caller with their file sha256), <code>provenance</code> (manifest, see below), <code>binary</code> (llama-server
+path; default <code>C:/Users/Anto/llamacpp/bin/llama-server.exe</code>), <code>force_reuse</code> (spent sealed suite), <code>use_id</code> (label of the
+pre-registered experiment for a single-use suite, see below), <code>unknown_model</code>
+(record an unidentified server instead of refusing).</p>
+<h2>Sealed-use ledger (<code>data/sealed_uses.json</code>, 2026-11-28)</h2>
+<p>Every <code>bench_run</code> on a suite with <code>single_use: true</code> appends one entry (sealed sha, suite, use_id, arm, model sha,
+run path, timestamp, forced). One experiment = one <code>use_id</code> shared by its base / arm / placebo runs; a run with a new
+use_id — or an unlabeled run after a labeled one — is a second use and raises <code>SealedSpent</code> unless <code>force_reuse=true</code>
+(which records the forced use). The human <code>use</code> field of the sealed file stays the authority for a spent set (its hash
+covers the items only, so <code>use</code> can be edited); the ledger makes every use machine-visible from the first run instead
+of relying on someone writing it: <code>python -m engine.wsplang_bench sealed-status</code>.</p>
+<h2>Suites (<code>engine/bench_suites/*.json</code>, field <code>wsplang_bench_version: &quot;0.8&quot;</code>)</h2>
+<table><tr><td>suite</td><td>class</td><td>items</td><td>decoding</td><td>preservation</td></tr><tr><td><code>dev-2048</code></td><td>llm-chat-think</td><td>GSM8K test 0-99 + MATH-500 <code>select_indices(2026, 50)</code> (bench_runner&#x27;s defaults)</td><td>greedy, seed 0, 2 048 tokens, 2 slots, the model&#x27;s chat template, the boxed-answer suffix</td><td>HumanEval 164, 40 local instruction checks, garbage rates</td></tr><tr><td><code>dev-8192</code></td><td>llm-chat-think</td><td>same items</td><td>8 192 tokens</td><td>same</td></tr><tr><td><code>sealed-1</code>, <code>sealed-2</code>, <code>sealed-3</code></td><td>llm-chat-think</td><td>wrappers over <code>data/sealed_confirm{,2,3}.json</code> (100+50, 100+50, 200+100); the sealed file&#x27;s own sha is verified at load</td><td>2 048 tokens</td><td>same</td></tr><tr><td><code>nanowsp-wspx</code></td><td>nanowsp</td><td><code>lab/data/wspx_{recall,parity8,mod13,fsm4,noecho}.json</code>, train and holdout splits, pinned by file sha256</td><td>one character, greedy, in-process</td><td>none</td></tr></table>
+<p>A suite&#x27;s <code>sha256</code> is computed over its name, class, think flag, items (or the sealed file&#x27;s sha), decoding, graders and
+preservation; <code>load_suite</code> refuses a file whose digest does not match (hand edits are visible). A sealed suite whose
+<code>use</code> field says it is spent is refused unless <code>force_reuse=true</code>, which is then recorded in the run.</p>
+<p>Model classes: <code>llm-chat-think</code> (a reasoning template; the graders read the final answer after <code>&lt;/think&gt;</code>),
+<code>llm-chat</code> (no thinking; <code>think=false</code>; the same graders on the plain answer), <code>nanowsp</code> (a safetensors checkpoint, or
+a checkpoint directory with <code>model.safetensors</code>, run in-process with <code>engine/nanowsp_runtime.py</code>; a ternary checkpoint
+from <code>ternarize</code> / <code>imprint_ternary</code> loads the same way). <code>bench_run</code> refuses a class mismatch (a nanowsp suite needs
+<code>model=</code>, an LLM suite needs a server).</p>
+<h2>Identity and provenance</h2>
+<p>Every run JSON has <code>identity: {model_path, model_sha, extras, binary: {path, sha256}, suite_sha, decoding}</code>. The model
+path comes from llama-server&#x27;s <code>/props</code> (fallback <code>/v1/models</code>); its sha256 is computed when it is a local file. If no
+path can be established, the run is refused unless <code>unknown_model=true</code>. For the nanowsp class the identity is the
+checkpoint file&#x27;s sha256 and the runtime file&#x27;s sha256.</p>
+<p><code>provenance=&lt;manifest&gt;</code> makes a WSP-Lang-built model a first-class object: the manifest is normalised to
+<code>{kind, base_sha, output_sha, patches, manifest_path, manifest_sha}</code> (kinds: <code>wsp_edit</code> from a <code>wsp.py</code> GGUF manifest,
+<code>compile_control_vector</code> from the op&#x27;s report, <code>edit_column</code> / <code>edit_neurons</code> manifests, <code>weightpatch</code> and
+<code>patch_bundle</code> from <code>engine/wsplpatch.py</code>). When both the manifest&#x27;s output sha and the served sha exist they must
+match (a 32-hex fingerprint prefix matches its full sha), otherwise the run is refused. The table renders provenance as
+<code>base@&lt;sha8&gt; + N patches (kind)</code>; a run without provenance is <code>external</code>.</p>
+<h2>Comparison and verdict</h2>
+<p><code>bench_compare</code> pairs items by <code>(bench, i)</code>, counts wins and losses per grader with the exact two-sided binomial test,
+and reports per benchmark: n, base, arm, win, loss, p, items the base got right and finished that the arm lost, items
+gained, cuts, tokens, the arm&#x27;s no-think share; the preservation battery is compared with <code>engine.preserve_bench.compare</code>
+when both runs carry it. <code>base2=</code> gives the <strong>noise band</strong>: two runs of the same configuration, their discordant count
+and |Δ correct| per benchmark (the 0.8B harness showed 11 discordant of 100 between identical runs, results §45.22).</p>
+<p><strong>Relation.</strong> *edit vs its base* when the arm&#x27;s provenance names the base run&#x27;s model sha, or when both runs serve the
+same file and differ only in extras (control vector, LoRA, request fields). Otherwise *two models*.</p>
+<p><strong>Verdict rule (fixed 2026-11-18; edit vs its base only).</strong> *improves* only if (a) on at least one benchmark the arm
+beats the base with p &lt; 0.05 on both graders, (b) the placebo arm, when given, does not *gain* significantly on any
+benchmark / grader (a same-norm placebo that harms the base, as on the 9B, does not block: it says the direction
+matters), (c) when a band is given, |arm − base| ≥ 2 × band on that benchmark, (d) the preservation battery, when both
+runs carry it, does not fail. *harms* is the symmetric statement. Otherwise *same / not decidable*, with the reasons
+listed. For *two models* the output carries the paired statistics and the band and the words &quot;two models: paired
+statistics only&quot;: a difference between two unrelated models is a description, not a verdict about an edit.</p>
+<h2>The <code>llm-logits</code> class: <code>dist-shift</code>, the label-free component (2026-11-18)</h2>
+<p>A GGUF file measured by llama.cpp&#x27;s own <code>llama-perplexity</code>, no server, no sampling (<code>engine/dist_shift.py</code>,
+<code>lab/probes/dist_shift/PLAN.md</code>): perplexity on WikiText-2 test (100 chunks × 512), <strong>KL divergence of the model against
+the base&#x27;s saved logits</strong> over the same text (16 chunks; <code>--save-all-logits</code> writes the base file once into
+<code>data/bench/logits/&lt;base_sha16&gt;.bin</code>, ≈ 2 GB per base, git-ignored; <code>--kl-divergence --kl-divergence-base</code> reads it),
+top-1 agreement, and HellaSwag / Winogrande / MMLU multiple choice (400 tasks each; the task subset is the tool&#x27;s own
+fixed selection, independent of <code>-s</code>; the MMLU file is binary and goes in with <code>-bf</code>).</p>
+<pre><code>step bench_run suite=dist-shift model=hf_cache/cc_op_v2/merged-Q6_K.gguf base=hf_cache/h4/A0-Q6_K.gguf arm=merged out=lab/runs/bench/dist9b_merged.json provenance=hf_cache/cc_op_v2/report.json
+step bench_run suite=dist-shift model=hf_cache/h4/A0-Q6_K.gguf base=hf_cache/h4/A0-Q6_K.gguf arm=vec_1.0 out=... control_vector=hf_cache/cc/cc_v2.gguf scale=1.0
+step bench_compare base=lab/runs/bench/dist9b_base.json arm=lab/runs/bench/dist9b_merged.json out=lab/runs/bench/cmp_dist9b_merged.json
+</code></pre>
+<p>Identity: model sha, control-vector sha, <code>llama-perplexity</code> sha, suite sha, the data files&#x27; shas, the base sha and the
+logits path. <code>bench_compare</code> on two such runs gives the PPL ratio, the arm&#x27;s KL (mean, p99, max), top-1 agreement and the
+accuracy deltas with the tools&#x27; own errors; the relation is &quot;edit vs its base&quot; when the arm&#x27;s KL base is the base run&#x27;s
+model. <strong>Verdict:</strong> <code>preserves distribution</code> if KL mean ≤ <code>thresholds.kl_mean</code> and top-1 ≥ <code>thresholds.same_top_p</code>,
+<code>distribution shifted</code> otherwise, and <strong><code>not calibrated yet</code> while the suite&#x27;s thresholds are null</strong> (they are set from
+the same-norm placebo&#x27;s own KL and top-1 after the first chain, as the PLAN fixes). Table columns: ppl, KL mean, top-1
+agree %, HS, WG, MMLU. Data files and licences: <code>data/bench/README.md</code>. Tests: <code>tests/test_dist_shift.py</code>.</p>
+<h2>Ranking stage: <code>rank-2048</code> (2026-11-19)</h2>
+<p><code>engine/bench_suites/rank-2048.json</code> = the <code>dev-2048</code> items and battery plus TriviaQA 200, without IFEval: the suite
+every servable model runs for the ledger (<code>docs/models.md</code>, <code>lab/probes/ranking/PLAN.md</code>), about 2.5 GPU h per 9B;
+<code>dev-2048-full</code> (IFEval, 4 more GPU h) is for the finalists. Since 0.8.2 <code>bench_run lora=&lt;adapter.gguf&gt; scale=&lt;s&gt;</code>
+declares the adapter in the identity *and* asks llama-server for adapter 0 at <code>scale</code> on every request (the per-request
+form of <code>--lora … --lora-init-without-apply</code>; <code>lora_requests</code> in the run JSON); before, a path was wrongly iterated.</p>
+<h2>Preservation beyond HumanEval: IFEval and TriviaQA (<code>dev-2048-full</code>, 2026-11-18)</h2>
+<p>Two optional components of <code>engine/preserve_bench.py</code>, switched on from a suite&#x27;s <code>preservation</code> block
+(<code>ifeval: 541</code>, <code>triviaqa: 200</code>, <code>short_max_tokens</code>), shipped in <code>engine/bench_suites/dev-2048-full.json</code> (the same
+items, decoding and graders as <code>dev-2048</code>, whose digest is unchanged; the two data files are pinned by sha256 in the
+block). Data in <code>data/bench/</code> (git-ignored, sources and licences in <code>data/bench/README.md</code>).
+- <strong>IFEval</strong>: the 541 prompts of google-research/instruction_following_eval, run as plain chat (thinking stripped), scored
+  by <code>engine/ifeval_checks.py</code>, a pure-Python re-implementation of 24 of the 25 instruction types (not the vendored
+  repo); <code>language:response_language</code> is unsupported, so 510 prompts are scorable. Prompt-level and instruction-level
+  accuracy, <strong>strict</strong> and <strong>loose</strong> (the paper&#x27;s variants: minus first / last line, minus <code>*</code>). Stated deviations from
+  the reference checker (sentence and word tokenisation, no language check on the case instructions) are listed in
+  <code>lab/probes/preserve/IFEVAL_TRIVIA.md</code>: the numbers are IFEval-style, not comparable to the public leaderboard.
+- <strong>TriviaQA</strong>: the first 200 rows of <code>rc.nocontext</code> validation; short-answer prompt; <code>em</code> = normalised first line equals
+  a normalised alias; <code>contains</code> reported apart.
+- <code>bench_compare</code> reports paired lost / gained for IFEval strict / loose and TriviaQA em; their thresholds are <strong>null
+  until calibrated</strong> (base twice + same-norm placebo) and do not enter the <code>preserves</code> flag yet (the comparison says so
+  in <code>notes</code>). Table columns &quot;IFEval strict / loose (scorable)&quot; and &quot;TriviaQA em /200&quot;.
+- Cost on the 9B with thinking on: ≈ 3.5-4 GPU h per arm (the model thinks near the 2,048 cap on open prompts); see
+  <code>IFEVAL_TRIVIA.md</code> for the cheaper options to decide with the driver.</p>
+<h2>What this section does not do</h2>
+<ul><li>It is <strong>not the sealed protocol</strong> (<code>lab/probes/sealed/README.md</code>): a sealed suite is single use, its result is read</li><li>It measures <strong>no knowledge</strong> and no real instruction following: IFEval and TriviaQA need a download the driver has not</li><li>Sampling, other budgets and other item sets are <strong>separate suites</strong>, never silent changes to a run.</li><li>A run is comparable only with a run of the same suite sha; the table shows runs of different suites side by side</li></ul>
+<h2>Reproducing a row</h2>
+<p>Serve the file whose sha256 the row shows (the <code>identity</code> field of the run JSON has the full sha and path, and the
+extras with their shas), with the llama-server flags of the decoding (<code>-c 16384 -np 2 -fa on --jinja</code>, greedy is in the
+request), run <code>bench_run</code> with the same suite name, and <code>bench_compare</code> against the row&#x27;s base run. The per-item
+records of both runs are in their JSONs.</p>
+<h2>Tests</h2>
+<p><code>tests/test_wsplang_bench.py</code> (suites, digest, resolution by name; bench_run on a fake server, extra_body, spent sealed,
+evaluate_benchmark same shape; identity refusal, declared extras, provenance mismatch and match, fingerprint prefix
+match, class mismatch, think=false grading; the nanowsp suite on a tiny checkpoint built with the runtime&#x27;s own
+imprint, and on a checkpoint directory; compare counts and p, verdict cells, noise band, two-models relation; registry
+and table; op registration), plus <code>tests/test_wsplang_spec.py</code> (ops table and version in sync).</p><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-6-spec-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-8-spec-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

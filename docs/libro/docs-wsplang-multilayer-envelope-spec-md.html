@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/wsplang_multilayer_envelope_spec.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-benchmarks-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-programs-check-matrix-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/wsplang_multilayer_envelope_spec.md</code> · sha256 bc159fdd379f4b8801c08cfa616a17fa0ba970f0665923e286f949665d463080</p><h1>Especificación Técnica: Modulación Multicapa Coordinada y Envolventes Espectrales en WSP-Lang</h1>
+<p><strong>Versión:</strong> WSP-Lang 0.7.1  
+<strong>Autor:</strong> FiveTechSoft Research  
+<strong>Fecha:</strong> 4 de Noviembre de 2026  
+<strong>Estado:</strong> Activo, verificado e integrado en el motor  
+<strong>Licencia:</strong> MIT</p>
+<p>---</p>
+<h2>1. El Problema Científico: Saturación Monocapa vs Disipación Residual</h2>
+<p>En la experimentación de WSP-Lang 0.7 (<a href="https://github.com/FiveTechSoft/weights/blob/main/rig/exp_mimo_self_critique_v1.py"><code>rig/exp_mimo_self_critique_v1.py</code></a>), comprobamos empíricamente que aplicar una intervención de rango-1 sobre una <strong>única capa</strong> (por ejemplo, Capa 16 en $W_{down}$) activa el mecanismo de seguridad y genera un <strong>Rollback Automático</strong> (<code>status: ROLLED_BACK</code>):
+- Aunque la norma de Frobenius local fue microscópica ($0.0631\%$) y no hubo daños colaterales ($0\%$ regresión), el cambio sobre el conjunto *holdout* no superó al control aleatorio en inferencia no guiada.
+- <strong>Causa física en Transformers profundos:</strong> En un modelo de 32 capas (como MiMo-9B o Llama-3-8B), inyectar toda la energía de una dirección cognitiva compleja en una sola matriz genera un *desajuste de impedancia residual*. Las 16 capas subsiguientes atenúan y dispersan la proyección antes de que la cabeza LM (<code>output.weight</code>) alcance a decodificar el token de respuesta.</p>
+<p>Para lograr una modulación permanente, robusta y libre de alucinaciones, <strong>la intervención debe coordinarse a lo largo de la envolvente espectral causal del modelo (Capas 10 a 22)</strong>.</p>
+<p>---</p>
+<h2>2. Fundamentos Teóricos en la Literatura (arXiv)</h2>
+<p>La necesidad de distribuir las intervenciones a lo largo de múltiples capas continuas está sólidamente respaldada por la investigación fundamental en interpretabilidad mecanicista:</p>
+<h3>2.1 MEMIT: Mass-Editing Memory in a Transformer (Meng et al., ICLR 2023)</h3>
+<h3>2.2 Representation Engineering: A Top-Down Approach to AI Transparency (Zou et al., 2023)</h3>
+<h3>2.3 Steering Llama 2 via Contrastive Activation Addition (CAA) (Rimsky et al., 2023)</h3>
+<h3>2.4 Refusal in Language Models Is Mediated by a Single Direction (Arditi, Nanda et al., 2024)</h3>
+<p>---</p>
+<h2>3. Formulación Matemática de la Envolvente Suave en WSP-Lang</h2>
+<h3>3.1 Por qué una Envolvente Gaussiana es Superior a una Ventana Rectangular</h3>
+<p>Una <strong>envolvente Gaussiana $C^\infty$</strong> suaviza continuamente la incorporación del subespacio:
+$$w(l) = \exp\left( - \frac{(l - l_{\text{peak}})^2}{2\sigma^2} \right)$$
+Donde:
+- $l_{\text{peak}} = 16$ (punto de máxima resonancia cognitiva determinado empíricamente en MiMo-9B).
+- $\sigma = 2.5$ (ancho de banda espectral que abarca eficazmente de la capa 10 a la 22).</p>
+<h3>3.2 Distribución de Energía y Conservación de Norma de Frobenius</h3>
+<p>---</p>
+<h2>4. Implementación en WSP-Lang</h2>
+<p>A partir de WSP-Lang 0.7.1, la modulación multicapa se declara directamente mediante el nuevo operador <strong><code>layer_envelope</code></strong>:</p>
+<pre><code>experiment mimo_multilayer_reflection:
+    model: MiMo-V2.6-Distill-Qwen-9B
+    objective: boost_reasoning_reflection
+
+    steps:
+        # Envolvente multicapa coordinada Gaussiana entre Capas 10 y 22
+        step layer_envelope 10..22 peak=16 bandwidth=2.5 envelope=gaussian vector=data/u_critic_L16.npz out_gguf=data/u_critic_control_vector.gguf alpha=0.04
+</code></pre>
+<h3>Opciones de Envolventes Soportadas:</h3>
+<p>---</p>
+<h2>5. Salida del Motor y Verificación GGUF / SafeTensors</h2>
+<p>Al ejecutar el operador en <code>engine/wsplang.py</code>, el motor genera automáticamente:
+1. <strong>El perfil espectral capa por capa:</strong></p>
+<pre><code>   Layer 10: w = 0.0561
+   Layer 11: w = 0.1353
+   Layer 12: w = 0.2780
+   Layer 13: w = 0.4868
+   Layer 14: w = 0.7261
+   Layer 15: w = 0.9231
+   Layer 16: w = 1.0000 (PICO COGNITIVO)
+   Layer 17: w = 0.9231
+   Layer 18: w = 0.7261
+   Layer 19: w = 0.4868
+   Layer 20: w = 0.2780
+   Layer 21: w = 0.1353
+   Layer 22: w = 0.0561
+   </code></pre>
+<p>2. <strong>Artefacto Compilado GGUF (<code>data/u_critic_control_vector.gguf</code>):</strong>
+   - 32 tensores empaquetados (<code>direction.0</code> a <code>direction.31</code>).
+   - Peso total: <strong>525,792 bytes (513.5 KB)</strong>.
+   - Compatible nativamente con <code>--control-vector</code> y <code>--control-vector-scaled</code> en <code>llama.cpp</code> y <code>llama-server</code>.</p>
+<p>---</p>
+<h2>6. Integración en el Servidor MCP</h2>
+<p>El servidor FastMCP (<code>engine/wsp_mcp_server.py</code>) expone la herramienta correspondiente:</p>
+<pre><code>@mcp.tool()
+def run_layer_envelope(layers: str = &quot;10..22&quot;, peak: int = 16, bandwidth: float = 2.5,
+                       envelope: str = &quot;gaussian&quot;, vector: str = &quot;data/u_critic_L16.npz&quot;,
+                       out_gguf: str = &quot;data/u_critic_control_vector.gguf&quot;) -&gt; dict:
+    &quot;&quot;&quot;Calcula y exporta una envolvente multicapa coordinada (Gaussian/Cosine/Trapezoidal) para steering de LLMs.&quot;&quot;&quot;
+</code></pre>
+<p>Cualquier agente (Claude Desktop, Cursor, Antigravity) puede orquestar envolventes multicapa directamente en lenguaje natural.</p>
+<p>---</p>
+<h2>7. Referencias Bibliográficas</h2>
+<p>1. <strong>Meng, K., Sen Sharma, A., Andonian, A., Belinkov, Y., &amp; Bau, D.</strong> (2023). *Mass-Editing Memory in a Transformer*. International Conference on Learning Representations (ICLR 2023). arXiv: <a href="https://arxiv.org/abs/2210.07229">2210.07229</a>.
+2. <strong>Zou, A., Phan, L., Chen, S., Campbell, J., Guo, P., Ren, R., Pan, A., Yin, X., Mazeika, M., Dombrowski, A. K., Goel, S., Li, N., Byun, M. J., Wang, Z., Mallen, A., Basart, S., Koyejo, S., Song, D., Steinhardt, J., Kolter, J. Z., &amp; Hendrycks, D.</strong> (2023). *Representation Engineering: A Top-Down Approach to AI Transparency*. arXiv preprint arXiv: <a href="https://arxiv.org/abs/2310.01405">2310.01405</a>.
+3. <strong>Rimsky, N., Nickels, N., Turner, A., &amp; Steinhardt, J.</strong> (2023). *Steering Llama 2 via Contrastive Activation Addition*. arXiv preprint arXiv: <a href="https://arxiv.org/abs/2312.06681">2312.06681</a>.
+4. <strong>Arditi, A., Obeso, O., Syed, A., Paleka, D., Rimsky, N., Gurnee, W., &amp; Nanda, N.</strong> (2024). *Refusal in Language Models Is Mediated by a Single Direction*. arXiv preprint arXiv: <a href="https://arxiv.org/abs/2406.11717">2406.11717</a>.
+5. <strong>Irie, K., &amp; Schmidhuber, J.</strong> (2021). *Going Beyond Linear Transformers with Fast Weight Programmers*. International Conference on Machine Learning (ICML 2021).</p><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-benchmarks-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-programs-check-matrix-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

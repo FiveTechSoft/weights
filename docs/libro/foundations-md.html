@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>FOUNDATIONS.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="results-md.html">← anterior</a><a href='index.html'>indice</a><a href="protocol-md.html">siguiente →</a></nav><p class='src'>6. Fundamentos y protocolo · fuente <code>FOUNDATIONS.md</code> · sha256 7a36bec4c30cdc004cf2ad99302eee1eaffb27e0358d92bed171affc412a0799</p><h1>Foundations: what we hold, on what evidence, and what would refute it</h1>
+<p>This file consolidates the scientific basis of the repo. <code>results.md</code> is the lab notebook (chronological, every run);
+this file is organized by claim. Each claim has a status, our own evidence (<code>results.md</code> section), outside evidence,
+the observation that would refute it, and what in the code depends on it. Update it when a result changes a status;
+never cite here a number that is not in <code>results.md</code>.</p>
+<p>Status: <strong>established</strong> (pre-registered, placebo-controlled, confirmed on unseen items) · <strong>supported</strong> (measured with
+controls, small n or one model) · <strong>open</strong> (being tested) · <strong>refuted / retired</strong> (see the last section).</p>
+<p>Scope of everything below: Qwen3.5 family (0.8B, 9B), greedy decoding, llama.cpp Q6_K, GSM8K / MATH-500 subsets,
+as of 2026-11-14.</p>
+<p>---</p>
+<h2>T1. A fine-tune&#x27;s change can be moved onto the unchanged base as a small adapter, with no training — when it is low-rank</h2>
+<ul><li><strong>Claim.</strong> <code>delta_to_lora</code> (exact SVD of model − base per matrix, rank r) gives an adapter that reproduces the</li><li><strong>Our evidence.</strong></li><li><strong>Outside evidence.</strong> LoRA&#x27;s premise (low intrinsic rank of fine-tuning updates); task arithmetic.</li><li><strong>Would refute it.</strong> A donor with ≥ 0.5 kept whose adapter does not recover its gain, or &lt; 0.2 kept whose adapter</li><li><strong>Depends on it.</strong> <code>engine/lora_export.py</code>, op <code>delta_to_lora</code>, <code>transfer_verdict</code> in <code>engine/wsplang.py</code>.</li></ul>
+<h2>T2. Much of what looks like a reasoning &quot;improvement&quot; at a fixed budget is knowing when to stop, not knowing more</h2>
+<ul><li><strong>Claim.</strong> On MATH/GSM8K at 2k-8k tokens, the Qwen3.5-9B base already has most answers; it fails by not closing</li><li><strong>Our evidence.</strong></li><li><strong>Outside evidence.</strong> Concept Country (Qwen3.8-27B): a direction read from the model&#x27;s own pre-<code>&lt;/think&gt;</code> region cuts</li><li><strong>Would refute it.</strong> A transplant that raises accuracy at a budget where the base is never cut, or a forced-close</li><li><strong>Limit.</strong> Says nothing about tasks where the base lacks the knowledge; HumanEval base was at ceiling (20/20).</li></ul>
+<h2>T3. Behavioural edits are pushes along one direction, with a narrow useful window</h2>
+<ul><li><strong>Claim.</strong> Style/mood/stop-thinking behaviours are well described by adding a fixed vector to the residual stream.</li><li><strong>Our evidence.</strong> Happiness control vector (<code>contrast_vector</code>, §43.13): tone 2.83 → 3.90 (sign p = 3e-8), lexicon</li><li><strong>Outside evidence.</strong> Nathan Barry (LP re-derivation of MIT Exp 8): a constant steering push gives almost the same</li><li><strong>Outside evidence, 0.8B (added 2026-11-13, no placebo in either; T6).</strong> Beaker (Matt Winters, agent loop on</li><li><strong>Would refute it.</strong> A behaviour that a learned weight edit produces but no fixed vector at any scale approaches.</li><li><strong>Depends on it.</strong> <code>engine/contrast_vector.py</code> (per-layer increments for llama.cpp), the scale grids in plans.</li></ul>
+<h2>T4. Creating a capability without a donor, or with a one-shot gradient-free shortcut, fails at the sizes we tried</h2>
+<p><strong>What counts as a &quot;new capability&quot; here (operational).</strong> A task from a fixed bank where the base fails at any
+budget because the answer is direct (3-shot, no reasoning tokens): H6 <code>mul3x3</code> (base 28-30 %) and the H7 tasks that
+pass G1/G2 (§41.1). On reasoning benchmarks a gain is *not* a new capability unless the base also fails with a large
+budget (T2: at 32k tokens the base already solves MATH). The bank is arithmetic only; a second, non-arithmetic family
+is missing and is needed before &quot;supported&quot; means more than &quot;supported for arithmetic on 0.8B&quot;.</p>
+<h3>T4a. Without a donor</h3>
+<h3>T4b. Without gradients, in one shot</h3>
+<h3>The exception (§43.17-43.18)</h3>
+<h2>T5. Moving a behaviour does not make the behaviour good</h2>
+<ul><li><strong>Our evidence.</strong> OSS-Distilled&#x27;s shorter reasoning moved onto MiMo (MATH cut 13 → 3, tokens 3,077 → 965; placebo</li><li><strong>Consequence.</strong> A transfer verdict (T1) answers &quot;will it move?&quot;, never &quot;is it worth moving?&quot;. Every transplant</li></ul>
+<h2>T6. Without a same-norm placebo there is no finding</h2>
+<ul><li><strong>Claim.</strong> Any perturbation of a large model moves some outputs; an edit is evidence only against a random edit of</li><li><strong>Our evidence.</strong> Loop fix on nanoGPT: 111 → 26 loops, but one of three random edits also gave 26 (§36). H4&#x27;s</li><li><strong>Outside evidence.</strong> Concept Country makes the same argument and runs the control; the MIT post does not publish</li><li><strong>Depends on it.</strong> <code>placebo_lora.py</code>, <code>contrast_vector.placebo</code>, <code>PROTOCOL.md</code>, exact McNemar in every verdict.</li></ul>
+<h2>T7. What weights alone can and cannot tell</h2>
+<ul><li>Algebraic facts about matrices (a LEACE projection zeroes uᵀW; Weyl / Davis-Kahan bounds on singular values and</li><li>Spectral energy (T1) is the exception that earned its place: it is a *prediction* about behaviour, checked 4/4.</li><li>Self-certifying checks are void: our own retraction of &quot;bit-exact parity&quot; and &quot;certified LLM&quot; claims (§26).</li><li>Blind forensics from weights only (§43.20, Qwen3.8-27B TURBO): where a Heretic ablation starts (layer 26, exact) and</li><li><strong>Outside evidence (Fan et al., arXiv 2611.21885, 16 Nov 2026; HTML read):</strong> Qwen3.5-27B, handed its own weights and</li><li>**Our own number (§45.26, 2026-11-18; 78 arms with a weight artefact and a paired benchmark, 14 real edits vs 17</li><li><strong>Outside evidence (Goworek, Hickey, Nanni &amp; O&#x27;Reilly, arXiv 2611.21449, 16 Nov 2026; abstract only):</strong> a three-day</li><li>**Outside evidence (Kocabay, *Weight-Space Reading*, 13 Nov 2026, reading list; code released):** the direct test of</li><li><strong>Outside evidence (Chaudhuri, X thread, 14 Nov 2026, reading list; no code yet):</strong> the *gradient route itself* is</li></ul>
+<p>---</p>
+<h2>T8. Open questions (being tested or next)</h2>
+<h2>Refuted / retired (do not retry without a new reason)</h2>
+<h2>Reading list</h2><nav class='pager' aria-label='Capitulos'><a href="results-md.html">← anterior</a><a href='index.html'>indice</a><a href="protocol-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

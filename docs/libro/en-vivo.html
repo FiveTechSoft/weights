@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Ejemplos en vivo · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html">Libro</a><a href="en-vivo.html" aria-current="page">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido' class=wide><section class='hero'><h1>Ejemplos en vivo</h1><p>Todo esto corre en tu navegador, sin servidor. Cada ejemplo aprende o deduce delante de ti y muestra sus pesos cambiando.</p></section><div class='cards'><a class='card' href='ajedrez-dinamico.html'><span class='badge'>En vivo · aprende</span><h3>Ajedrez contra si mismo</h3><p>Juega contra si mismo y reescribe sus pesos tras cada partida, en tu navegador.</p></a><a class='card' href='go-dinamico.html'><span class='badge'>En vivo · aprende</span><h3>Go contra si mismo</h3><p>Aprende jugando contra si mismo; mira como cambian sus pesos por generacion.</p></a><a class='card' href='rubik-dinamico.html'><span class='badge'>En vivo · resuelve</span><h3>Cubo de Rubik</h3><p>Aprende el cubo viviendo giros y lo resuelve paso a paso ante tus ojos.</p></a><a class='card' href='sudoku-dinamico.html'><span class='badge'>En vivo · deduce</span><h3>Sudoku paso a paso</h3><p>Deduce cada digito y cita las celdas que descartan los demas. Sin trampas.</p></a><a class='card' href='mundo3d-dinamico.html'><span class='badge'>En vivo · interactua</span><h3>Mundo 3D que aprende</h3><p>Ciudad voxel jugable: interactua y el agente actualiza sus pesos al aprender.</p></a><a class='card' href='calidad-mundo3d.html'><span class='badge'>En vivo · calidad</span><h3>Calidad del mundo 3D</h3><p>La calidad visual y de comportamiento mejora por escalones medidos, sin humo.</p></a><a class='card' href='piloto-movilidad.html'><span class='badge'>Piloto · aprende</span><h3>Piloto Movilidad</h3><p>El corredor que aprende: vive episodios y reescribe sus pesos.</p></a><a class='card' href='piloto-logistica.html'><span class='badge'>Piloto · aprende</span><h3>Piloto Logistica Portuaria</h3><p>El puerto que anticipa su cuello de botella turno a turno.</p></a><a class='card' href='piloto-agro.html'><span class='badge'>Piloto · aprende</span><h3>Piloto Agrotech</h3><p>El invernadero que aprende su clima y recomienda el riego.</p></a><a class='card' href='piloto-gaming.html'><span class='badge'>Piloto · aprende</span><h3>Piloto Gaming</h3><p>El NPC que se adapta al jugador reescribiendo sus pesos.</p></a><a class='card' href='geometria-viva.html'><span class='badge'>En vivo · aprende</span><h3>Geometria viva</h3><p>Una masa sin forma se organiza en geometria mientras reescribe sus pesos.</p></a><a class='card' href='musica-viva.html'><span class='badge'>En vivo · crea</span><h3>Musica viva</h3><p>Compone, aprende de sus frases y crece nota a nota delante de ti.</p></a><a class='card' href='ajedrez-3d.html'><span class='badge'>3D · aprende</span><h3>Ajedrez 3D contra si mismo</h3><p>Piezas con altura segun su valor; juega solo y aprende.</p></a><a class='card' href='go-3d.html'><span class='badge'>3D · aprende</span><h3>Go 3D contra si mismo</h3><p>Piedras esfericas y pesos que cambian por generacion.</p></a><a class='card' href='rubik-3d.html'><span class='badge'>3D · resuelve</span><h3>Rubik 3D</h3><p>El cubo real gira y se resuelve paso a paso.</p></a><a class='card' href='sudoku-3d.html'><span class='badge'>3D · deduce</span><h3>Sudoku 3D</h3><p>Las celdas se elevan al deducir cada digito.</p></a><a class='card' href='mundo3d-vistoso.html'><span class='badge'>3D · interactua</span><h3>Mundo 3D vistoso</h3><p>Ciudad voxel con edificios y trafico que aprende.</p></a><a class='card' href='ajedrez-realista.html'><span class='badge'>3D · aprende</span><h3>Ajedrez realista 3D</h3><p>Tablero y piezas realistas; juega solo y aprende.</p></a><a class='card' href='go-64-3d.html'><span class='badge'>3D · aprende</span><h3>Go 64 en 3D</h3><p>Go completo en 3D aprendiendo contra si mismo.</p></a><a class='card' href='piloto-movilidad-3d.html'><span class='badge'>Piloto 3D · aprende</span><h3>Piloto Movilidad 3D</h3><p>El corredor en 3D que aprende y se anticipa.</p></a></div><p>¿Prefieres el codigo? Cada ejemplo tiene su capitulo en el <a href='index.html'>libro</a> y su programa en el repo.</p></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

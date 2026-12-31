@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/wspngram.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-programs-check-matrix-md.html">← anterior</a><a href='index.html'>indice</a><span></span></nav><p class='src'>8. Referencia completa · fuente <code>docs/wspngram.md</code> · sha256 ec7d28857ed7af71e535872e0964dc83c862e766476963303203714e3c34ad8f</p><h1><code>.wspngram</code>: n-gram programs and the nanoGPT decompiler</h1>
+<p>A <code>.wspngram</code> file is a WSPLang program that <code>step synthesize method=ngram table=&lt;file&gt;</code> compiles into nanoGPT
+weights without gradients, and that <code>step decompile</code> produces from weights.</p>
+<pre><code># WSPLang n-gram program: compile with step synthesize method=ngram table=&lt;this file&gt;
+ngram vocab=65 order=4
+provenance distilled_from:gradient_descent
+chars &quot;\n !$&amp;&#x27;,-.3:;?ABC...xyz&quot;
+unit &quot;&quot; -4.1 -1.9 ...                 # top: &quot; &quot; +2.10, &quot;e&quot; +1.62, &quot;t&quot; +1.03
+unit &quot;th&quot; ...                          # top: &quot;e&quot; +2.83, &quot;a&quot; +1.40, &quot;i&quot; +0.95
+</code></pre>
+<ul><li><code>unit &quot;&lt;context&gt;&quot; &lt;vocab numbers&gt;</code>: log-probability correction added on top of the unit for the context one</li><li>Units are in priority order. When the architecture has fewer MLP units than the program, the first ones are kept.</li><li>The <code># top:</code> comment is for people; the parser ignores it.</li><li><code>provenance</code> says where the numbers came from: <code>closed_form</code> for tables from data, the source checkpoint&#x27;s</li></ul>
+<h2>Two decompilers</h2>
+<table><tr><td><code>method=</code></td><td>Input</td><td>Output</td><td>Exact?</td></tr><tr><td><code>structural</code></td><td>Weights written by <code>synthesize</code></td><td>The program that was compiled</td><td>Yes: recompiling with the same seed gives the same weights within 1e-6 (<code>tests/test_wsp_decompile.py</code>). No data is used.</td></tr><tr><td><code>behavior</code></td><td>Any nanoGPT, including gradient-trained ones</td><td>For each context of fewer than <code>order</code> characters, the model&#x27;s average prediction over its occurrences in train</td><td>No: anything the model computes from older context is lost</td></tr></table>
+<p><code>structural</code> refuses weights that do not follow the compiler&#x27;s layout, such as any trained model, with a
+<code>DecompileError</code> naming the first check that failed.</p>
+<h2>How much of a trained model survives</h2>
+<p>Shakespeare char, full val, unigram entropy 3.3373; retained = share of the teacher&#x27;s gain over unigram.
+<code>exact</code> is the 6L/384/1536 shape (10.7M parameters); <code>wide</code> holds every unit in one wide MLP.</p>
+<table><tr><td>Teacher (val)</td><td>order 4 exact</td><td>order 5 exact</td><td>order 5 wide</td><td>Gate</td></tr><tr><td>nanoGPT 10.7M (1.4573)</td><td>1.8064 (81%)</td><td>1.7810 (83%)</td><td>1.6347 (91%)</td><td>FAILS (L2 0/3)</td></tr><tr><td>AdamW 2L/d64, 0.1M (1.7153)</td><td>1.8178 (94%)</td><td>1.7936 (95%)</td><td>1.7149 (100%)</td><td>FAILS (L2 0/3)</td></tr><tr><td>Witten-Bell from data (control)</td><td>1.8005</td><td>1.7941</td><td>1.6776</td><td>FAILS</td></tr></table>
+<p>Reproduce with <code>python lab/verify_wsp_decompile.py</code> (results in <code>lab/runs/wsp_decompile_round_trip.json</code>).</p><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-programs-check-matrix-md.html">← anterior</a><a href='index.html'>indice</a><span></span></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

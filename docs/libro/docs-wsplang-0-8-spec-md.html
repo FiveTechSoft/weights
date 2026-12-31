@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>docs/wsplang_0.8_spec.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-8-bench-addendum-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-8-ternary-addendum-md.html">siguiente →</a></nav><p class='src'>8. Referencia completa · fuente <code>docs/wsplang_0.8_spec.md</code> · sha256 5ef185b05eb1ce81ba3a35afae7536f3fb4caadd7bda8f54dd849325e3c570c3</p><h1>WSP-Lang 0.8 — addendum: localisation, structural placebo, patches, ternary measurement (2026-11-18)</h1>
+<p>Base text: <code>docs/wsplang_specification.md</code> (§5.0 lists every op the runtime accepts). This file adds what 0.8 brings
+over 0.7. Nothing here changes the rules of 0.7: every write goes to a new file or directory beside the inputs, never
+over them; every op that writes also writes its manifest; a behaviour claim needs a placebo and a sealed set.</p>
+<h2>New ops</h2>
+<table><tr><td>op</td><td>kind</td><td>module</td><td>what it does</td></tr><tr><td><code>edit_column</code></td><td>writes weights (new dir)</td><td><code>engine/column_edit.py</code></td><td>one column of one matrix: <code>add</code>, <code>subtract</code>, <code>scale</code>, <code>replace</code>, <code>subtract_direction</code> (the Exp 8 closed form W − α·u·(uᵀW) on the column); structural same-norm placebo beside it; report; manifest; two <code>.weightpatch.json</code>; <code>ediciones</code> program + npz for <code>wsp.py add-cols-vectors</code> on the Q6_K GGUF</td></tr><tr><td><code>edit_neurons</code></td><td>writes weights (new dir)</td><td><code>engine/column_edit.py</code></td><td><code>edit_column</code> over a short list of columns (<code>neurons=c1,c2,...</code>); one α for all (per-neuron α not yet)</td></tr><tr><td><code>apply_patch</code></td><td>writes weights (new dir)</td><td><code>engine/wsplpatch.py</code></td><td>applies a <code>.weightpatch.json</code> to <code>target=</code> into <code>out=</code> after verifying <code>base_tensor_hash</code> and <code>delta_full_hash</code>; pushes onto the session stack</td></tr><tr><td><code>rollback_last</code></td><td>read / report</td><td><code>engine/wsplpatch.py</code></td><td>pops the stack (<code>&lt;session&gt;/stack.json</code>), returns the previous state dir; deletes nothing</td></tr><tr><td><code>list_patches</code></td><td>read / report</td><td><code>engine/wsplpatch.py</code></td><td>the session&#x27;s applied patches in order</td></tr><tr><td><code>commit_manifest</code></td><td>read / report</td><td><code>engine/wsplpatch.py</code></td><td>bundle: base hash, ordered patches, final tensor hashes (<code>name=</code>, <code>include_patches=</code>)</td></tr><tr><td><code>ternary_survival</code></td><td>read / report</td><td><code>engine/ternary.py</code></td><td>how much of an edit survives ternarisation (ggml TQ2_0 / BitNet absmean; requant / fixed; flips, cos, alpha, noise, k70); results §45.23</td></tr></table>
+<h2>Syntax</h2>
+<pre><code>step edit_column model=hf_cache/qwen35-08b-hf tensor=model.language_model.layers.15.mlp.down_proj.weight
+     column=507 direction=lab/runs/x/dir.npy alpha=1.0 mode=subtract placebo=true placebo_seed=42
+     budget_params=2000 normalize_direction=true out=lab/runs/x/col507
+step edit_neurons model=... tensor=... neurons=128,256,512 direction=... alpha=0.8 mode=scale out=...
+step apply_patch patch=lab/runs/x/col507/edit.weightpatch.json target=hf_cache/qwen35-08b-hf out=lab/runs/x/applied [session=lab/runs/session_patches]
+step rollback_last [session=...]
+step list_patches [session=...]
+step commit_manifest name=col507_sealed include_patches=true
+step ternary_survival base=hf_cache/qwen35-08b-hf delta=data/exp8_edit_recovered.npz layers=15,19 rule=tq2_0 mode=requant scales=1,2,5,10,20 out=lab/runs/ternary/exp8_tq2_0_requant.json
+</code></pre>
+<h2>Guards (runtime, not prompt)</h2>
+<ul><li><code>budget_params</code>: the op aborts before any write when <code>params_touched</code> (counted on the realised delta, so <code>scale</code> and</li><li><code>evaluate=true</code> without <code>placebo=true</code> is refused (<code>validate_request</code>): a behaviour claim needs the structural placebo.</li><li>Structural placebo: same columns, same per-column norm of the realised delta, same support (identical</li><li><code>apply_patch</code> refuses a stale base (<code>base_tensor_hash</code>), a tampered delta (<code>delta_full_hash</code>), <code>out == target</code>, and</li><li>The stack lives on disk: rollback works after a process restart; nothing in an input model is ever written.</li></ul>
+<h2>Report fields (<code>edit_column</code>)</h2>
+<p><code>op</code>, <code>tensor</code>, <code>column</code> (or <code>columns</code>), <code>params_touched</code>, <code>delta_norm</code>, <code>rel_delta_norm</code>, <code>cosine_with_direction</code>,
+<code>alpha</code>, <code>mode</code>, <code>placebo_seed</code>, <code>placebo_delta_norm</code>, <code>placebo_params_touched</code>, <code>budget_params_ok</code>, <code>col_norms</code>,
+tensor hashes before and after (manifest).</p>
+<h2><code>.weightpatch.json</code> v1.0</h2>
+<p><code>wsplang_patch_version</code>, <code>created</code>, <code>base_checkpoint_hash</code>, <code>base_tensor_hash</code>, <code>tensor_name</code>, <code>op</code>, <code>params</code>
+(<code>column</code>, <code>mode</code>, <code>alpha</code>, <code>direction_hash</code>, <code>normalize_direction</code>), <code>delta_compact</code> (<code>type</code> column_vector | neuron_set,
+columns, npz path), <code>delta_full_hash</code>, <code>experiment_id</code>, <code>parent_patches</code>, <code>notes</code>, <code>id</code> (sha256 prefix of the patch body).</p>
+<h2>What 0.8 does not claim</h2>
+<p>No behaviour result comes with these ops. The dry run (<code>lab/probes/column_edit/PLAN.md</code>) rebuilds the MIT Exp 8 edit
+through <code>edit_column</code> from <code>data/exp8_edit_recovered.npz</code> and, applied by <code>wsp.py</code>, reproduces
+<code>servidos/qwen35-08b__exp8-replica.gguf</code> byte for byte (whole-file sha256 identical): the op is exact, nothing more.
+Any claim about a column edit improving a model needs the dev / placebo / sealed protocol of results §43.17. Ternary
+weights: results §45.23 shows our edits do not fit in ternary codes at their working dose; <code>ternary_survival</code> measures,
+there is no ternary writer.</p>
+<h2>Tests</h2>
+<p><code>tests/test_column_edit.py</code> (11), <code>tests/test_wsplpatch.py</code> (4), <code>tests/test_ternary.py</code> (11), plus
+<code>tests/test_wsplang_spec.py</code> (every implemented op in the table with its kind, version in sync) and
+<code>tests/test_cc_compile.py</code> / <code>tests/test_mcp_server.py</code> (op lists). Run with <code>python -m unittest</code>.</p>
+<h2>History</h2>
+<ul><li>0.7 → 0.8 (2026-11-18): the seven ops above; results §45.22 (D4k pruning, noise-limited), §45.23 (ternary), §45.24</li></ul><nav class='pager' aria-label='Capitulos'><a href="docs-wsplang-0-8-bench-addendum-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-wsplang-0-8-ternary-addendum-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>
