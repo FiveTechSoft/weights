@@ -1,0 +1,18 @@
+{
+  "antes": {
+    "libro_menu": 1,
+    "explicamelo_menu": 0,
+    "bytes": 498573,
+    "sha256": "094316a51c1c2b8055a079cecb817a62761e03f36a98888f45943d1dfdbeba0a",
+    "paginas": 13,
+    "paginas_sha256": "102322941859ef1c1ef1309602b574e4eb78f34465bdf157f304f9f63d7110be"
+  },
+  "despues": {
+    "libro_menu": 0,
+    "explicamelo_menu": 1,
+    "bytes": 498580,
+    "sha256": "1baddc6e66260911071c4240ae3427baa65dece61c19d629f32f90ee7ac26be5",
+    "paginas": 13,
+    "paginas_sha256": "102322941859ef1c1ef1309602b574e4eb78f34465bdf157f304f9f63d7110be"
+  }
+}
