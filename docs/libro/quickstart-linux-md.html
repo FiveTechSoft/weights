@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>QUICKSTART_LINUX.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="readme-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-getting-started-md.html">siguiente →</a></nav><p class='src'>1. Empezar · fuente <code>QUICKSTART_LINUX.md</code> · sha256 110e428904e626b6004facf2f2d3e64124309d89e34bbbb68c9d5965760ef77b</p><h1>Quick Start Linux — WSP sobre MiMo</h1>
+<h2>Requisitos cumplidos ✅</h2>
+<p>1. <strong>Descargas completas</strong>:
+   - GGUF Q6_K: 7.3GB en <code>hf_cache/mimo-gguf/</code>
+   - HF checkpoint: 18GB en <code>hf_cache/mimo-distill-hf/</code></p>
+<p>2. <strong>Rutas corregidas</strong>:
+   - <code>engine/challenge.py</code>: rutas relativas a <code>__file__</code>
+   - <code>engine/wsp_mcp_server.py</code>: rutas relativas + sin creationflags Windows
+   - <code>opencode.json</code>: rutas relativas actualizadas</p>
+<p>3. <strong>Dependencias instaladas</strong>:
+   - <code>.venv/bin/pip</code>: mcp&lt;2, numpy, safetensors, weightspace
+   - gguf: instalar desde source o usar <code>python3 -m pip install git+https://github.com/ggml-org/gguf-py</code></p>
+<p>4. <strong>MCP server</strong>: importable OK (requiere reinicio de opencode para activarse)</p>
+<h2>Próximos pasos</h2>
+<h3>1. Servir MiMo</h3>
+<p><strong>Opción A: Ollama (recomendado si ya está instalado)</strong></p>
+<pre><code># Crear modelo desde GGUF
+ollama create mimo-wsp -f Modelfile
+ollama run mimo-wsp
+</code></pre>
+<p><strong>Opción B: llama.cpp (si compilas o tienes binario)</strong></p>
+<pre><code>/path/to/llama-server \
+  -m hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf \
+  -ngl 999 -c 16384 --jinja \
+  --port 8090
+</code></pre>
+<h3>2. Smoke test del rig</h3>
+<pre><code># Validar que el rig funciona
+python3 rig/math500.py --selftest
+
+# Test rápido (3 prompts, sin sellar)
+python3 rig/math500.py \
+  --endpoint http://127.0.0.1:8090/v1/chat/completions \
+  --model mimo \
+  --n 3 \
+  --seed 42 \
+  --temperature 0.3 \
+  --max-tokens 8192 \
+  --tag smoke
+</code></pre>
+<h3>3. R0 Baseline sellado (MATH-500)</h3>
+<pre><code># Baseline del modelo original (50 prompts, sellado)
+python3 rig/math500.py \
+  --endpoint http://127.0.0.1:8090/v1/chat/completions \
+  --model mimo \
+  --n 50 \
+  --seed 42 \
+  --sell \
+  --tag r0-orig-linux \
+  --out rig_runs/r0-math-orig-linux.json
+</code></pre>
+<h3>4. Challenge Engine</h3>
+<pre><code># Estado actual
+python3 engine/challenge.py estado
+
+# Siguiente reto
+python3 engine/challenge.py reto
+
+# Submit respuesta (cuando tengas un reto)
+python3 engine/challenge.py submit 10 respuestas.json
+</code></pre>
+<h3>5. ExperimentRecord</h3>
+<pre><code>from engine.record import ExperimentRecord, create_record_from_edit
+from pathlib import Path
+
+# Desde archivos existentes
+record = create_record_from_edit(
+    edit_file=Path(&quot;ediciones/e1.json&quot;),
+    manifest_file=Path(&quot;servidos/mimo-e1.gguf.manifest.json&quot;),
+    hypothesis=&quot;Subtract-direction en ffn_down 17/19&quot;,
+    evidence=&quot;Drift compartido entre capas&quot;,
+    baseline_result=0.60,
+    candidate_result=0.55,
+    placebo_result=0.60,
+    control_tensor=&quot;blk.8.ffn_down.weight&quot;
+)
+
+# Validar
+is_valid, errors = record.validate()
+print(f&quot;Valid: {is_valid}, Errors: {errors}&quot;)
+
+# Guardar
+record.save(Path(&quot;journal/e1-record.json&quot;))
+</code></pre>
+<h2>Estructura del repositorio (Linux)</h2>
+<pre><code>weights/
+├── engine/
+│   ├── challenge.py      # Challenge engine (rutas corregidas)
+│   ├── wsp_mcp_server.py # MCP server (rutas corregidas)
+│   ├── record.py         # ExperimentRecord v1 (NUEVO)
+│   └── ws_runner.py      # Adaptador weightspace
+├── rig/
+│   ├── math500.py        # Runner MATH-500
+│   └── sellados/         # Runs sellados
+├── hf_cache/
+│   ├── mimo-gguf/        # GGUF Q6_K (7.3GB)
+│   └── mimo-distill-hf/  # HF checkpoint (18GB)
+├── retos/
+│   ├── wsp40.json        # Catálogo WSP-40
+│   └── expedientes/      # 12 expedientes (01-09 + 41-43)
+├── ediciones/            # Programas de edición (e1-e6)
+├── journal/              # Journal de eventos
+└── opencode.json         # Config MCP (actualizado)
+</code></pre>
+<h2>Problemas conocidos</h2>
+<p>1. <strong>gguf no está en PyPI</strong>: Instalar desde source o usar wheels de GitHub
+2. <strong>GPU ocupadas</strong>: Verificar memoria con <code>nvidia-smi</code> antes de servir
+3. <strong>MCP requiere reinicio</strong>: Después de editar <code>opencode.json</code>, reiniciar opencode</p>
+<h2>Métricas actuales</h2>
+<ul><li><strong>Retos aprobados</strong>: 12/43 (01-09 lectura + 41-43 escritura toy)</li><li><strong>E1-E5</strong>: Cerrada sin keep (todas descartadas)</li><li><strong>Baseline GSM8K</strong>: 8/8 (100%)</li><li><strong>Baseline agentic loops</strong>: 6/10 (60%)</li><li><strong>MATH-500</strong>: Pendiente baseline sellado</li></ul>
+<h2>Referencias</h2>
+<ul><li>Paper: https://rikiyat.github.io/blog/weight-space-programming/</li><li>Repo: https://github.com/FiveTechSoft/weights</li><li>Roadmap: <code>roadmap.md</code></li><li>Protocolo: <code>PROTOCOL.md</code></li><li>Resultados: <code>results.md</code></li></ul><nav class='pager' aria-label='Capitulos'><a href="readme-md.html">← anterior</a><a href='index.html'>indice</a><a href="docs-getting-started-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WSP-MCP-SETUP.md · Libro WSP-Lang</title><style>
+:root{--bg:#f7f8fc;--surface:#fff;--ink:#14213d;--muted:#44506b;
+--accent:#b03a6b;--accent-ink:#fff;--line:#d9deea;--code-bg:#0b1120;
+--code-ink:#e2e8f0;--shadow:0 10px 30px rgba(20,33,61,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1220;--surface:#161e33;
+--ink:#eef1f8;--muted:#b8c2da;--accent:#e56aa0;--accent-ink:#1a0b13;
+--line:#2b3757;--shadow:0 10px 30px rgba(0,0,0,.45)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+background:var(--bg);color:var(--ink);margin:0;line-height:1.65}
+a{color:var(--accent);text-underline-offset:.15em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);
+outline-offset:2px;border-radius:.25rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);
+color:var(--accent-ink);padding:.6rem 1rem;z-index:20}
+.skip:focus{left:.5rem;top:.5rem}
+.topbar{position:sticky;top:0;z-index:10;background:var(--surface);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;
+display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;
+font-size:1.05rem;margin-right:auto}
+.brand .dot{color:var(--accent)}
+.menu{display:flex;flex-wrap:wrap;gap:.25rem}
+.menu a{color:var(--ink);text-decoration:none;padding:.4rem .75rem;
+border-radius:999px;font-weight:600}
+.menu a:hover{background:var(--bg)}
+.menu a[aria-current="page"]{background:var(--accent);
+color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+main.wide{max-width:1100px}
+.hero{padding:2.2rem 0 1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.2rem 0}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:42rem}
+.cta{display:inline-block;background:var(--accent);
+color:var(--accent-ink);font-weight:700;text-decoration:none;
+padding:.7rem 1.3rem;border-radius:999px;margin:.4rem .5rem 0 0}
+.cta.ghost{background:transparent;color:var(--accent);
+border:2px solid var(--accent)}
+.cards{display:grid;gap:1rem;margin:1.2rem 0;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);
+border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+text-decoration:none;color:var(--ink);display:block;
+transition:transform .15s ease,border-color .15s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{margin:.1rem 0 .4rem;font-size:1.15rem}
+.card p{color:var(--muted);margin:.2rem 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;
+letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+border:1px solid var(--accent);border-radius:999px;
+padding:.1rem .55rem;margin-bottom:.5rem}
+pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;
+overflow-x:auto;border-radius:.6rem}
+table{border-collapse:collapse;width:100%;background:var(--surface)}
+td,th{border:1px solid var(--line);padding:.45rem .65rem;text-align:left}
+.src{color:var(--muted);font-size:.85em}
+.pager{display:flex;justify-content:space-between;gap:1rem;
+margin:1.5rem 0;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);color:var(--muted);
+max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2.5rem;
+font-size:.92rem}
+@media (max-width:640px){.menu a{padding:.35rem .55rem}
+.hero{padding-top:1.2rem}}
+</style></head><body><a class='skip' href='#contenido'>Saltar al contenido</a><header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'>WSP-Lang<span class='dot'>.</span></a><nav class='menu' aria-label='Principal'><a href="index.html" aria-current="page">Libro</a><a href="en-vivo.html">Ejemplos en vivo</a><a href="ejemplos.html">Probar online</a><a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav></div></header><main id='contenido'><nav class='pager' aria-label='Capitulos'><a href="programs-canonical-03-sealed-evaluation-and-rollback-wspl.html">← anterior</a><a href='index.html'>indice</a><a href="docs-mcp-server-md.html">siguiente →</a></nav><p class='src'>4. MCP: la IA usa el libro · fuente <code>WSP-MCP-SETUP.md</code> · sha256 ea94d57a467a5941e4770e524663b7929508fec488184aaec8a2af55098b3ba5</p><h1>Configuración MCP para WSP-Lang</h1>
+<p>Actualizado 2026-12-21 (lateral MCP modelos: revisión de modelos reales por stdio; antes, 2026-12-20, dos vueltas de uso real + mejoras verificadas).
+Antes este documento prometía 5 herramientas de las que 2 no existían
+(<code>validate_syntax</code>, <code>get_manifest</code>) y describía un parser MVP ya superado.</p>
+<h2>Servidores</h2>
+<ul><li><strong>Activo: <code>wsplang</code></strong> — <code>engine/wsplang_mcp_server.py</code>, config en</li><li><strong>Desactivado: <code>wsp-challenge</code></strong> — <code>engine/wsp_mcp_server.py</code> (run_challenge,</li></ul>
+<h2>Contrato de respuesta</h2>
+<p>Toda herramienta devuelve un dict con <code>ok</code> (bool). Si el subproceso
+(<code>engine/wsplang.py</code> o <code>wsp.py</code>) emite JSON, sus claves se mezclan en el dict;
+si emite texto, va en <code>output</code> acotado a 8000 caracteres conservando cabeza y
+cola, con <code>output_bytes</code> y <code>truncated</code>. En fallo, <code>error</code> es una línea
+legible, con <code>returncode</code> y <code>stderr_tail</code> como detalle.</p>
+<p>Las rutas de entrada se comprueban antes de lanzar el subproceso: un fichero
+ausente devuelve error claro sin consumir presupuesto del journal (antes:
+traceback truncado y un <code>read</code> cobrado incluso al fallar). <code>budget_status</code>
+lee <code>journal/journal.jsonl</code> directamente: consultar ya no consume
+presupuesto (antes <code>wsp.py budget</code> se journalizaba a sí mismo como <code>read</code>).</p>
+<h2>Herramientas (27)</h2>
+<p>Inspección de pesos (vía <code>wsp.py</code>, consumen presupuesto <code>read</code>):
+<code>wsp_info</code>, <code>wsp_tensors</code>, <code>wsp_stats</code>, <code>wsp_rows</code>, <code>wsp_delta</code>, <code>wsp_diff</code>,
+<code>wsp_sha</code>. Sin <code>gguf</code>, usan
+<code>hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf</code>; si no está en la
+máquina, error claro pidiendo <code>gguf=</code> explícito.</p>
+<p>Revisión de modelos (en el servidor, sin presupuesto):
+- <code>model_summary(path)</code> — safetensors (fichero, directorio HF o índice
+  con shards) o GGUF: tensores, parámetros, dtypes, config, normas por
+  capa y componente, y patrones medidos (tensores idénticos byte a byte,
+  normas uniformes, crecimiento de norma con la profundidad, top maxabs).
+- <code>model_diff(a, b)</code> — dos safetensors tensor a tensor: cuáles cambian,
+  entradas cambiadas, norma relativa del delta y maxabs.</p>
+<p>Nacieron el 2026-12-21 porque los modelos reales de la máquina
+  (Qwen2.5-0.5B, su copia perturbada, nanowsp3) son safetensors y las
+  herramientas <code>wsp_*</code> solo leen GGUF: <code>wsp_info</code> sobre safetensors
+  devolvía el traceback de <code>wsp.py</code>. Ahora <code>wsp_*</code> comprueba el magic
+  GGUF antes de lanzar el subproceso y devuelve error limpio con la
+  pista hacia <code>model_summary</code>, sin consumir presupuesto.</p>
+<p>Presupuesto: <code>budget_status</code> (gratis, ver arriba).</p>
+<p>Programas <code>.wspl</code> (vía <code>engine/wsplang.py</code>):
+- <code>check_program(program_path, model=&quot;&quot;)</code> — valida sin ejecutar; <code>valid</code>.
+- <code>validate_syntax(text, model=&quot;&quot;)</code> — lo mismo desde texto, sin fichero;
+  devuelve <code>valid</code> y <code>errors</code> (lista).
+- <code>compile_program(program_path, model=&quot;&quot;, out=&quot;&quot;)</code> — plan JSON.
+- <code>dry_run(program_path, model=&quot;&quot;)</code>, <code>run_program(program_path, model=&quot;&quot;, out=&quot;&quot;)</code>.
+- <code>list_programs()</code> — 90 en <code>programs/</code>, 1 en <code>retos/wsplang/</code>, y
+  <code>_manifests</code> con los 26 de <code>challenges/wsplang/</code> (antes se buscaban en
+  <code>retos/wsplang/</code> y salían siempre 0).
+- <code>get_program_source(name)</code> — por nombre, confinado a los directorios de
+  programas (sin path traversal).
+- <code>get_manifest(program_name)</code> — manifiesto de <code>challenges/wsplang/</code>.
+- <code>get_spec(section=&quot;&quot;, full=False, doc=&quot;&quot;)</code> — sin argumentos devuelve
+  el índice de <code>WSP-LANG.md</code> (~206 KB) en ~0,8 KB y un resumen de la
+  spec 0.7; <code>section=&quot;2&quot;</code> busca en <code>WSP-LANG.md</code>, <code>section=&quot;9.114&quot;</code>
+  encuentra automáticamente la nota de ronda en
+  <code>docs/wsplang_0.7_spec.md</code> (antes no la encontraba: solo indexaba
+  <code>WSP-LANG.md</code>), <code>doc=&quot;0.7&quot;</code> fuerza la spec 0.7 y su índice de notas
+  §9.N, <code>doc=&quot;wsp-lang&quot;</code> fuerza el documento principal y <code>full=True</code>
+  devuelve entero el documento elegido. Si la sección no existe, el
+  error es acotado (total, últimas secciones y, para una nota
+  <code>9.N</code> aún no escrita, la última nota que sí existe), sin volcar
+  el índice entero; las pistas nombran la última nota existente,
+  no una fija.
+- <code>server_info()</code> — diagnóstico: raíz, directorios, GGUF por defecto, conteos.</p>
+<p>Trabajo de ronda (solo lectura, sin presupuesto):
+- <code>round_status()</code> — última nota §9.N de la spec 0.7, siguiente sección y
+  último test de ronda en <code>tests/</code>, ronda de la última nota,
+  siguiente ronda y si nota y test coinciden (<code>consistent</code>), para no
+  adivinar el número siguiente ni dejar una ronda a medias.
+- <code>validate_plan(text, kind=&quot;round&quot;|&quot;lateral&quot;, profile=&quot;&quot;, base_note=&quot;&quot;)</code> — comprueba que un PLAN
+  de ronda declara puerta,
+  controles, base que reproduce, veredicto honesto, uso del MCP,
+  sin commit ni push, exclusión de <code>nanowsp_key</code>, humo previo,
+  riesgos, suite completa, ruff limpio, nota fechada en spec 0.7,
+  entrada en <code>WSP-LANG.md</code>, HEAD remoto verificado al empezar y
+  al cerrar, tests nuevos, <code>git diff --check</code> limpio, brazo
+  fresh, presupuesto de bytes 4096, nivel 5, deriva larga,
+  invertido, puerta de la 77, herencia, nivel 4, clase x
+  lado, ley cambiante, dos veces, deriva vieja, bayas,
+  base107, ley que nace invertida, gradiente solo,
+  dosis contada, sin op nuevo y sin bytes nuevos,
+  clases anteriores intactas y los umbrales
+  numéricos de la puerta (supervivencia ≥ 90 %,
+  comidas ≥ 60, dolores ≤ 10), el protocolo
+  (60 semillas, 1000 latidos por mundo) y los
+  umbrales nivel 4 ≥ 100 y nivel 5 ≥ 90,
+  sin bytes nuevos por separado, el umbral
+  bytes ≤ 4096, el valor200 de la herencia y
+  sus guardas comidas200 y dolores200,
+  el epsilon del protocolo, el epsilon 0,02 de
+  heredero y fresh por separado, el entrenamiento
+  mixto, la aptitud del invertido
+  sobre el gradiente solo, la inversión en 500, la puerta sin mover,
+  declarada antes de medir, las atribuciones completas,
+  el checkpoint de la demo, el parametro apagado,
+  los bytes identicos, entrenando igual que la base,
+  los signos contados y el fresh en bayas,
+  la dosis contada en latidos, el HEAD remoto
+  al empezar y al cerrar, la puerta vieja entera
+  como no-regresion, la demo de 7080 pruebas,
+  las variantes solo en evaluacion, el
+  candidato entero del humo y el fichero ajeno
+  que no se toca, y en modo lateral
+  umbral numerico, brazos y retenido/OOD
+  (ronda 185: un plan hueco de solo palabras clave
+  ya no valida), y constante, checkpoint y
+  metrica secundaria (ronda 186: las laterales JEPA
+  los declaraban y no se comprobaban)
+  de la ley cambiante y los cambios 333 y 666
+  de la que cambia dos veces, y los rangos
+  350-650 y 400-600 de las derivas larga y vieja,
+  la secuencia de entrenamiento mixto
+  2/bayas/3/bayas/4/5 y el heredero de bytes,
+  nada encolado con la cadena eligiendo, el
+  humo previo de 20 semillas sin puerta medida,
+  el histórico preservado, sin clase inerte,
+  congelado no entra y nada nuevo viaja en los
+  bytes,
+  cada una por separado (ronda 156: decir «spec» o «ruff» a secas ya no
+  basta; ronda 157: ni «controles» o «base» a secas, los tres
+  controles y la reproducción cifra a cifra se exigen uno a uno;
+  ronda 158: HEAD remoto, tests nuevos y diff --check, que el
+  plan declaraba y no se comprobaban; ronda 159: fresh y bytes
+  4096, por la misma razón; ronda 160: nivel 5, deriva
+  larga, invertido y puerta de la 77, idem; ronda 161:
+  herencia, nivel 4, clase x lado, ley cambiante, dos
+  veces y deriva vieja, idem; ronda 162: bayas, base107
+  y ley que nace invertida, idem; ronda 163: gradiente
+  solo, dosis contada, sin op nuevo y clases anteriores
+  intactas, idem; ronda 164: los umbrales numéricos
+  supervivencia ≥ 90 %, comidas ≥ 60 y dolores ≤ 10,
+  que la puerta declara siempre y solo se comprobaba
+  que la puerta se declaraba, no con qué números;
+  ronda 165: el protocolo 60 semillas y 1000 latidos
+  por mundo y el umbral nivel 4 ≥ 100, idem;
+  ronda 167: nivel 5 ≥ 90 y sin bytes nuevos por
+  separado, idem; ronda 168: bytes ≤ 4096 y
+  valor200, que decir «4096» o «herencia» a
+  secas no declaraba; ronda 169: guardas
+  comidas200 y dolores200, idem; ronda 170:
+  epsilon del protocolo y aptitud del invertido
+  sobre el gradiente solo, idem; el blanco se
+  normaliza antes de buscar, para que una frase partida
+  entre dos líneas del plan siga contando); dice qué falta.
+  Con <code>kind=&quot;lateral&quot;</code> exige solo el núcleo común de un plan
+  lateral (puerta, controles con revuelto, presupuesto de
+  bytes, riesgos, parada declarada, veredicto, MCP, sin
+  commit ni push, nada encolado y sin tocar la cadena) y
+  no las cláusulas de la puerta de la cadena (ronda 166:
+  cinco laterales seguidas salían inválidas con decenas de
+  comprobaciones de cadena ausentes sobre planes laterales
+  completos).</p>
+<p>Edición y evaluación: <code>apply_edit(gguf, program, out=&quot;&quot;)</code>,
+<code>serve_model(gguf, port, ..., stop=False)</code>,
+<code>eval_alias(alias, port=8950, n=10, offset=0)</code> (consume <code>fwd</code> solo si
+evalúa: sin endpoint devuelve <code>ok: false</code> y no journaliza),
+<code>compare_runs(run_a, run_b)</code> (acepta stem, fichero o ruta <code>rig_runs/x.json</code>;
+los rig runs antiguos en dict sin <code>results</code> dan error legible, no KeyError),
+<code>list_rig_runs()</code>.</p>
+<h2>Uso manual</h2>
+<pre><code>python3 engine/wsplang_mcp_server.py   # stdio JSON-RPC; lo lanza opencode
+python -m pytest tests/test_wsplang_mcp_server.py -q
+</code></pre>
+<ul><li>Perfiles de lateral (cierre 1.0, propuesta 2026-12-26):</li></ul>
+<h2>Límites conocidos (medidos 2026-12-20)</h2>
+<p>Arreglados en la segunda vuelta del lateral MCP, reproducidos antes por
+stdio y fijados con test:</p>
+<ul><li><code>retos/wsplang/example.wspl</code> era sintaxis 0.1 y <code>check_program</code> lo</li><li><code>wsp.py stats</code> reventaba con <code>IndexError</code> sobre tensores 1D</li><li><code>wsp.py vs</code> reventaba con <code>KeyError: 0</code> comparando rig runs antiguos en</li><li><code>wsp.py eval</code> salía con código 0 aunque el endpoint rechazara la</li></ul><nav class='pager' aria-label='Capitulos'><a href="programs-canonical-03-sealed-evaluation-and-rollback-wspl.html">← anterior</a><a href='index.html'>indice</a><a href="docs-mcp-server-md.html">siguiente →</a></nav></main><footer>Libro generado desde las fuentes del repo por <code>scripts/build_book_site.py</code>; <code>--check</code> garantiza la sincronia. FiveTechSoft · weights</footer></body></html>
