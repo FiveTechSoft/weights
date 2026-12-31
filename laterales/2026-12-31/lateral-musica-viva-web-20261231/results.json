@@ -1,0 +1,289 @@
+{
+  "sealed_zero": {
+    "interval": 0.15515625,
+    "rest": 0.6021875,
+    "long": 0.553125,
+    "constant_interval": 0.111953125,
+    "steps": 12800
+  },
+  "sealed": {
+    "interval": 0.921171875,
+    "rest": 0.90078125,
+    "long": 0.9003125,
+    "constant_interval": 0.111953125,
+    "steps": 12800
+  },
+  "sealed_shuffled": {
+    "interval": 0.241953125,
+    "rest": 0.6040625,
+    "long": 0.9003125,
+    "constant_interval": 0.111953125,
+    "steps": 12800
+  },
+  "emotion_stats": {
+    "alegre": {
+      "mean_interval": 0.15625,
+      "rest_rate": 0.25,
+      "long_rate": 0.25,
+      "tempo": 132.02392697863513
+    },
+    "triste": {
+      "mean_interval": -0.21875,
+      "rest_rate": 0.5,
+      "long_rate": 0.75,
+      "tempo": 72.00167892099009
+    },
+    "calmo": {
+      "mean_interval": 0.0,
+      "rest_rate": 0.5,
+      "long_rate": 0.5,
+      "tempo": 83.99797044713516
+    },
+    "tenso": {
+      "mean_interval": 0.0,
+      "rest_rate": 0.25,
+      "long_rate": 0.25,
+      "tempo": 150.05860332163516
+    }
+  },
+  "emotion_checks": {
+    "alegre_interval_gt_triste": true,
+    "calmo_rest_gt_tenso": true,
+    "tenso_tempo_gt_calmo": true,
+    "triste_long_gt_alegre": true
+  },
+  "stages": [
+    {
+      "stage": 0,
+      "notes": 4,
+      "layers": [
+        "notas"
+      ]
+    },
+    {
+      "stage": 1,
+      "notes": 8,
+      "layers": [
+        "notas",
+        "pausas"
+      ]
+    },
+    {
+      "stage": 2,
+      "notes": 16,
+      "layers": [
+        "notas",
+        "pausas",
+        "duraciones",
+        "emocion"
+      ]
+    },
+    {
+      "stage": 3,
+      "notes": 32,
+      "layers": [
+        "notas",
+        "pausas",
+        "duraciones",
+        "emocion",
+        "segunda_voz"
+      ]
+    }
+  ],
+  "unlocked": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "history": [
+    {
+      "lived": 25,
+      "val_interval": 0.908125,
+      "stage": 0
+    },
+    {
+      "lived": 50,
+      "val_interval": 0.9125,
+      "stage": 1
+    },
+    {
+      "lived": 75,
+      "val_interval": 0.9125,
+      "stage": 2
+    },
+    {
+      "lived": 100,
+      "val_interval": 0.9125,
+      "stage": 3
+    },
+    {
+      "lived": 125,
+      "val_interval": 0.9125,
+      "stage": 3
+    },
+    {
+      "lived": 150,
+      "val_interval": 0.9125,
+      "stage": 3
+    },
+    {
+      "lived": 175,
+      "val_interval": 0.9125,
+      "stage": 3
+    },
+    {
+      "lived": 200,
+      "val_interval": 0.9125,
+      "stage": 3
+    }
+  ],
+  "adaptation": {
+    "target_rest": 0.45,
+    "target_tempo": 100.0,
+    "rate_before": 0.30223880597014924,
+    "rate_after": 0.4499915783959924,
+    "tempo_before": 132.02392697863513,
+    "tempo_after": 100.00003054039666,
+    "error_before": 0.4680004638162021,
+    "error_after": 8.727007974251855e-06,
+    "error_reduction": 0.9999813525655443,
+    "min_weight_change": 3.727767987102282e-05
+  },
+  "weights_count": 138,
+  "bytes_float16": 276,
+  "I": 246.09375,
+  "gate_python": {
+    "1_aprendizaje": true,
+    "2_pausas_duraciones": true,
+    "3_emocion": true,
+    "4_crecimiento": true,
+    "5_adaptacion": true
+  },
+  "cpu_seconds": 0.41182780265808105,
+  "example_phrase_alegre": [
+    {
+      "degree": 7,
+      "interval": 2,
+      "rest": 0,
+      "long": 0
+    },
+    {
+      "degree": 9,
+      "interval": 0,
+      "rest": 0,
+      "long": 0
+    },
+    {
+      "degree": 9,
+      "interval": 2,
+      "rest": 1,
+      "long": 1
+    },
+    {
+      "degree": 11,
+      "interval": 0,
+      "rest": 0,
+      "long": 0
+    },
+    {
+      "degree": 11,
+      "interval": 2,
+      "rest": 0,
+      "long": 0
+    },
+    {
+      "degree": 13,
+      "interval": 0,
+      "rest": 0,
+      "long": 0
+    },
+    {
+      "degree": 13,
+      "interval": -2,
+      "rest": 1,
+      "long": 1
+    },
+    {
+      "degree": 11,
+      "interval": 1,
+      "rest": 0,
+      "long": 0
+    },
+    {
+      "degree": 12,
+      "interval": 1,
+      "rest": 0,
+      "long": 0
+    },
+    {
+      "degree": 13,
+      "interval": -1,
+      "rest": 0,
+      "long": 0
+    },
+    {
+      "degree": 12,
+      "interval": 1,
+      "rest": 1,
+      "long": 1
+    },
+    {
+      "degree": 13,
+      "interval": -1,
+      "rest": 0,
+      "long": 0
+    },
+    {
+      "degree": 12,
+      "interval": 1,
+      "rest": 0,
+      "long": 0
+    },
+    {
+      "degree": 13,
+      "interval": -1,
+      "rest": 0,
+      "long": 0
+    },
+    {
+      "degree": 12,
+      "interval": 1,
+      "rest": 1,
+      "long": 1
+    },
+    {
+      "degree": 13,
+      "interval": -1,
+      "rest": 0,
+      "long": 0
+    }
+  ],
+  "page": {
+    "core_identico_en_pagina": true,
+    "sin_red": true,
+    "audio_webaudio": true,
+    "controles_emocion_pausa_tempo": true,
+    "regeneracion_byte_identica": true,
+    "js_determinista": true,
+    "js_sellado_cerca_python": true,
+    "pagina_bytes": 11788,
+    "clausula6": true
+  },
+  "js_sealed": {
+    "interval": 0.921171875,
+    "rest": 0.90078125,
+    "long": 0.9003125,
+    "steps": 12800
+  },
+  "gate": {
+    "1_aprendizaje": true,
+    "2_pausas_duraciones": true,
+    "3_emocion": true,
+    "4_crecimiento": true,
+    "5_adaptacion": true,
+    "6_pagina": true,
+    "7_I_bytes": true
+  },
+  "verdict": "POSITIVO"
+}
