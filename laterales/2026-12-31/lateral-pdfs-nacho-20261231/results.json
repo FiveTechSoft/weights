@@ -1,0 +1,317 @@
+{
+  "veredicto": "POSITIVO",
+  "checks_total": 47,
+  "checks_ok": 47,
+  "checks": [
+    {
+      "check": "gaming 10 paginas",
+      "ok": true,
+      "info": "10"
+    },
+    {
+      "check": "gaming WSP-Lang con guion = 0",
+      "ok": true,
+      "info": "0"
+    },
+    {
+      "check": "gaming WSPLang >= 5",
+      "ok": true,
+      "info": "15"
+    },
+    {
+      "check": "gaming Mejoran cuanto mas se usan >= 1",
+      "ok": true,
+      "info": "2"
+    },
+    {
+      "check": "gaming frases caducas = 0",
+      "ok": true,
+      "info": "(0, 0, 0)"
+    },
+    {
+      "check": "gaming URL piloto visible y clicable",
+      "ok": true,
+      "info": "(1, ['https://fivetechsoft.github.io/weights/libro/piloto-gaming.html'])"
+    },
+    {
+      "check": "gaming cifras selladas en texto",
+      "ok": true,
+      "info": "('0,981', '-0,115')"
+    },
+    {
+      "check": "gaming reduccion error >= 85%",
+      "ok": true,
+      "info": "85.4"
+    },
+    {
+      "check": "gaming sector/caso/plazo/pruebalo",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "gaming argumento dinamico no local generica",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "movilidad 10 paginas",
+      "ok": true,
+      "info": "10"
+    },
+    {
+      "check": "movilidad WSP-Lang con guion = 0",
+      "ok": true,
+      "info": "0"
+    },
+    {
+      "check": "movilidad WSPLang >= 5",
+      "ok": true,
+      "info": "15"
+    },
+    {
+      "check": "movilidad Mejoran cuanto mas se usan >= 1",
+      "ok": true,
+      "info": "2"
+    },
+    {
+      "check": "movilidad frases caducas = 0",
+      "ok": true,
+      "info": "(0, 0, 0)"
+    },
+    {
+      "check": "movilidad URL piloto visible y clicable",
+      "ok": true,
+      "info": "(1, ['https://fivetechsoft.github.io/weights/libro/piloto-movilidad.html'])"
+    },
+    {
+      "check": "movilidad cifras selladas en texto",
+      "ok": true,
+      "info": "('0,986', '0,538')"
+    },
+    {
+      "check": "movilidad reduccion error >= 85%",
+      "ok": true,
+      "info": "88.2"
+    },
+    {
+      "check": "movilidad sector/caso/plazo/pruebalo",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "movilidad argumento dinamico no local generica",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "logistica 10 paginas",
+      "ok": true,
+      "info": "10"
+    },
+    {
+      "check": "logistica WSP-Lang con guion = 0",
+      "ok": true,
+      "info": "0"
+    },
+    {
+      "check": "logistica WSPLang >= 5",
+      "ok": true,
+      "info": "15"
+    },
+    {
+      "check": "logistica Mejoran cuanto mas se usan >= 1",
+      "ok": true,
+      "info": "2"
+    },
+    {
+      "check": "logistica frases caducas = 0",
+      "ok": true,
+      "info": "(0, 0, 0)"
+    },
+    {
+      "check": "logistica URL piloto visible y clicable",
+      "ok": true,
+      "info": "(1, ['https://fivetechsoft.github.io/weights/libro/piloto-logistica.html'])"
+    },
+    {
+      "check": "logistica cifras selladas en texto",
+      "ok": true,
+      "info": "('0,990', '-0,666')"
+    },
+    {
+      "check": "logistica reduccion error >= 85%",
+      "ok": true,
+      "info": "89.9"
+    },
+    {
+      "check": "logistica sector/caso/plazo/pruebalo",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "logistica argumento dinamico no local generica",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "agro 10 paginas",
+      "ok": true,
+      "info": "10"
+    },
+    {
+      "check": "agro WSP-Lang con guion = 0",
+      "ok": true,
+      "info": "0"
+    },
+    {
+      "check": "agro WSPLang >= 5",
+      "ok": true,
+      "info": "15"
+    },
+    {
+      "check": "agro Mejoran cuanto mas se usan >= 1",
+      "ok": true,
+      "info": "2"
+    },
+    {
+      "check": "agro frases caducas = 0",
+      "ok": true,
+      "info": "(0, 0, 0)"
+    },
+    {
+      "check": "agro URL piloto visible y clicable",
+      "ok": true,
+      "info": "(1, ['https://fivetechsoft.github.io/weights/libro/piloto-agro.html'])"
+    },
+    {
+      "check": "agro cifras selladas en texto",
+      "ok": true,
+      "info": "('0,983', '-1,333')"
+    },
+    {
+      "check": "agro reduccion error >= 85%",
+      "ok": true,
+      "info": "85.6"
+    },
+    {
+      "check": "agro sector/caso/plazo/pruebalo",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "agro argumento dinamico no local generica",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "total 40 paginas",
+      "ok": true,
+      "info": "40"
+    },
+    {
+      "check": "correos 4 destinatarios exactos",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "correos 4 asuntos y 4 adjuntos",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "correos orden gaming/movilidad/logistica/agro",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "correos WSPLang sin guion y frase vigente",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "correos no enviados declarado",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "check": "render 40 paginas",
+      "ok": true,
+      "info": "40"
+    }
+  ],
+  "pdfs": {
+    "gaming": {
+      "bytes": 131353,
+      "pages": 10,
+      "sha256": "1ea427ccf1a5485e7d90af25543ca6139451d70ebd28ff512658399e3b10f2f7",
+      "wsplang_hyphen": 0,
+      "wsplang": 15,
+      "mejoran": 2,
+      "enlace_previsto": 0,
+      "web_anterior": 0,
+      "vista_previa": 0,
+      "url_visible": 1,
+      "links": [
+        "https://fivetechsoft.github.io/weights/libro/piloto-gaming.html"
+      ],
+      "r2": "0,981",
+      "revuelto": "-0,115",
+      "reduccion_error_pct": 85.4
+    },
+    "movilidad": {
+      "bytes": 117003,
+      "pages": 10,
+      "sha256": "3b799000073f4ff89f156136946c8711874154fb54cfffe29513630193382c7a",
+      "wsplang_hyphen": 0,
+      "wsplang": 15,
+      "mejoran": 2,
+      "enlace_previsto": 0,
+      "web_anterior": 0,
+      "vista_previa": 0,
+      "url_visible": 1,
+      "links": [
+        "https://fivetechsoft.github.io/weights/libro/piloto-movilidad.html"
+      ],
+      "r2": "0,986",
+      "revuelto": "0,538",
+      "reduccion_error_pct": 88.2
+    },
+    "logistica": {
+      "bytes": 111456,
+      "pages": 10,
+      "sha256": "da1f22fb79c96056879de65819a396758cff07bc9a8657d7b80ce96c20e89326",
+      "wsplang_hyphen": 0,
+      "wsplang": 15,
+      "mejoran": 2,
+      "enlace_previsto": 0,
+      "web_anterior": 0,
+      "vista_previa": 0,
+      "url_visible": 1,
+      "links": [
+        "https://fivetechsoft.github.io/weights/libro/piloto-logistica.html"
+      ],
+      "r2": "0,990",
+      "revuelto": "-0,666",
+      "reduccion_error_pct": 89.9
+    },
+    "agro": {
+      "bytes": 178712,
+      "pages": 10,
+      "sha256": "d13d887e9466feaf01d014a0bd367f05769e2d1df41243ad3900226c151cbd4d",
+      "wsplang_hyphen": 0,
+      "wsplang": 15,
+      "mejoran": 2,
+      "enlace_previsto": 0,
+      "web_anterior": 0,
+      "vista_previa": 0,
+      "url_visible": 1,
+      "links": [
+        "https://fivetechsoft.github.io/weights/libro/piloto-agro.html"
+      ],
+      "r2": "0,983",
+      "revuelto": "-1,333",
+      "reduccion_error_pct": 85.6
+    }
+  },
+  "correos_enviados": 0
+}
