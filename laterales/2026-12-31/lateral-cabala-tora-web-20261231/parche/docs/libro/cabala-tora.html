@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cábala de la Torá — el círculo de las 22 letras · WSPLang</title>
+<style>
+body{margin:0;background:#f7f3ea;color:#1c1a16;font-family:system-ui,sans-serif}
+h1{font-size:20px;margin:14px 18px 4px}
+.wrap{max-width:1180px;margin:0 auto;padding:8px 14px 22px}
+.stage{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+canvas{width:min(640px,100%);height:auto;background:#f7f3ea}
+.panel{flex:1;min-width:270px;background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px #0001}
+.word{font-size:54px;font-weight:800;line-height:1.1}
+.gem{font-size:20px;color:#a41623;font-weight:800}
+.row{margin:8px 0;font-size:15px;line-height:1.55}
+.tag{display:inline-block;border:1px solid #d8d0ba;border-radius:999px;padding:2px 10px;margin:2px;font-size:14px;background:#fbf8f0}
+button{border:1px solid #cbbf9f;background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;margin:3px}
+button:hover{background:#f3ead2}
+input{font-size:20px;padding:7px 12px;border:1px solid #cbbf9f;border-radius:10px;width:170px}
+.madre{color:#9a6b00;font-weight:800}.doble{color:#a41623;font-weight:800}.simple{color:#24506b;font-weight:800}
+.note{font-size:13px;color:#6b6455;line-height:1.5}
+</style></head><body>
+<h1>Cábala de la Torá — el círculo de las 22 letras</h1>
+<div class="wrap"><div class="stage">
+<canvas id="cv" width="720" height="600"></canvas>
+<div class="panel">
+<div class="word" id="word"></div>
+<div class="gem" id="gem"></div>
+<div class="row" id="breakdown"></div>
+<div class="row" id="geom"></div>
+<div class="row" id="conn"></div>
+<div class="row" id="weights"></div>
+<div class="row" id="presets"></div>
+<div class="row"><input id="inp" value="חמה" aria-label="Palabra en hebreo">
+<button id="go">Leer palabra</button><button id="live">Vivir palabra</button>
+<button id="spin">Girar</button></div>
+<p class="note">Séfer Yetzirá: <span class="madre">3 madres</span> (א מ ש),
+<span class="doble">7 dobles</span> (ב ג ד כ פ ר ת),
+<span class="simple">12 simples</span> · 231 puertas entre pares de letras.
+Geometría, guematría y estadística de letras: no afirmamos lectura
+cabalística alguna. Los pesos de trigramas viven Génesis 1 y se
+reescriben al vivir palabras, sin entrenamiento costoso.</p>
+</div></div></div>
+<script>
+// Núcleo cabala-tora: 22 letras, guematría, geometría y pesos vivos.
+// Sin red, determinista. Usado por la página y por verify.js (node).
+'use strict';
+const LETTERS = ['א','ב','ג','ד','ה','ו','ז','ח','ט','י','כ','ל','מ','נ','ס','ע','פ','צ','ק','ר','ש','ת'];
+const NAMES = ['álef','bet','guímel','dálet','he','vav','záin','jet','tet','yod','kaf','lámed','mem','nun','sámej','áin','pe','tsadi','kof','resh','shin','tav'];
+const VALUES = [1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100,200,300,400];
+// Formas finales -> letra base
+const FINAL = {'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+function normWord(w){ return [...String(w)].map(c=>FINAL[c]||c).filter(c=>LETTERS.includes(c)); }
+function gematria(w){ return normWord(w).reduce((s,c)=>s+VALUES[LETTERS.indexOf(c)],0); }
+// Ángulo de cada letra: álef arriba, sentido horario (como en la captura)
+function angle(i){ return -Math.PI/2 + i*2*Math.PI/22; }
+function point(i,r){ const a=angle(i); return [r*Math.cos(a), r*Math.sin(a)]; }
+function chordLen(i,j){ const d=Math.abs(angle(i)-angle(j)); return 2*Math.sin(Math.min(d,2*Math.PI-d)/2); }
+function wordGeometry(w){
+  const ls=normWord(w), idx=ls.map(c=>LETTERS.indexOf(c));
+  let per=0; const chords=[];
+  for(let k=0;k+1<idx.length;k++){ const L=chordLen(idx[k],idx[k+1]); chords.push(L); per+=L; }
+  let area=0; // área del polígono cerrado (shoelace, r=1)
+  for(let k=0;k<idx.length;k++){ const [x1,y1]=point(idx[k],1),[x2,y2]=point(idx[(k+1)%idx.length],1); area+=x1*y2-x2*y1; }
+  return {letters:ls, idx, gematria:gematria(w), chords, perimeter:per, area:Math.abs(area)/2};
+}
+// Corpus pequeño de palabras hebreas (vocabulario de la Torá), escrito a mano.
+const CORPUS = ('בראשית אלהים השמים הארץ אור חושך מים רוח יום לילה שמש ירח כוכבים '+
+ 'אדם חוה גן עדן עץ חיים טוב רע נחש אברהם יצחק יעקב ישראל משה אהרן '+
+ 'תורה מצוה שבת שלום אהבה חסד אמת צדק משפט חכמה בינה דעת לב נפש '+
+ 'מלך עם ארץ עיר בית מקדש כהן נביא דבר קול שם פנים יד עין פה '+
+ 'לחם יין שמן דבש חלב בשר דג עוף בהמה סוס כלב אריה זאב כבש '+
+ 'הר נהר ים מדבר שדה כרם גפן תאנה רימון חטה שעורה זהב כסף נחשת ברזל '+
+ 'חמה לבנה כוכב בקר ערב צהרים חצות שנה חדש שבוע מועד פסח סכות '+
+ 'ברכה קללה חטא עון כפרה תשובה תפלה שיר מזמור הללויה אמן סלה '+
+ 'משפחה אב אם בן בת אח אחות סבא סבתא ילד ילדה איש אשה חבר שכן אורח '+
+ 'גוף ראש עין אזן אף שן לשון צוואר כתף אצבע רגל ברך דם עצם עור שער '+
+ 'דלת חלון קיר גג חדר מטבח שלחן כסא מטה ספר מכתב דיו ניר מפתח מנורה '+
+ 'גבינה ביצה פרי ירק תפוח ענב זית תמר אגוז שקד בצל שום מלח סוכר קמח '+
+ 'שעה דקה רגע שבוע עולם דור עתיד עבר הוה מחר אתמול היום תמיד לפעמים '+
+ 'גשם שלג ענן ברק רעם קשת אש עשן אבן חול עפר עץ פרח עלה שורש זרע '+
+ 'הלך בא ישב עמד ראה שמע אמר אכל שתה ישן קם רץ נפל עלה ירד פתח '+
+ 'סגר נתן לקח אהב שנא ידע למד כתב קרא שר רקד צחק בכה חשב זכר שכח '+
+ 'גדול קטן חדש ישן טוב רע יפה מכוער חזק חלש מהיר אטי חם קר רחוק קרוב '+
+ 'צפון דרום מזרח מערב ימין שמאל מעלה מטה פנים אחור תוך חוץ בין על').split(' ');
+// Pesos vivos: matriz 22x22 de transición. Vivir una palabra reescribe
+// sus pesos en forma cerrada (conteo + suavizado), sin gradiente.
+function newWeights(){ return Array.from({length:22},()=>new Array(22).fill(0)); }
+function liveWord(W,w){ const idx=normWord(w).map(c=>LETTERS.indexOf(c));
+  for(let k=0;k+1<idx.length;k++) W[idx[k]][idx[k+1]]+=1; return idx.length-1; }
+function predict(W,i){ // conteo + respaldo a frecuencia general (suma por columnas)
+  const col=new Array(22).fill(0); let tot=0;
+  for(let a=0;a<22;a++) for(let b=0;b<22;b++){ col[b]+=W[a][b]; tot+=W[a][b]; }
+  let best=0,bv=-1;
+  for(let j=0;j<22;j++){ const v=W[i][j]+0.5*(tot?col[j]/tot:0)+0.001; if(v>bv){bv=v;best=j;} }
+  return best; }
+function accuracy(W,words){ let hit=0,tot=0;
+  for(const w of words){ const idx=normWord(w).map(c=>LETTERS.indexOf(c));
+    for(let k=0;k+1<idx.length;k++){ tot++; if(predict(W,idx[k])===idx[k+1]) hit++; } }
+  return {hit,tot,acc:tot?hit/tot:0}; }
+// Control revuelto: permutación determinista de filas y columnas.
+function shuffled(W){ const p=[...Array(22).keys()].map(i=>(i*7+3)%22);
+  return p.map(i=>p.map(j=>W[i][j])); }
+// Letra tapada: predecir la interior desde sus dos vecinas.
+function maskedAccuracy(W,words){ let hit=0,tot=0;
+  const col=new Array(22).fill(0); let T=0;
+  for(let a=0;a<22;a++) for(let b=0;b<22;b++){ col[b]+=W[a][b]; T+=W[a][b]; }
+  for(const w of words){ const idx=normWord(w).map(c=>LETTERS.indexOf(c));
+    for(let k=1;k+1<idx.length;k++){ tot++; let best=0,bv=-1;
+      for(let x=0;x<22;x++){ const v=W[idx[k-1]][x]+W[x][idx[k+1]]+0.5*(T?col[x]/T:0)+0.001;
+        if(v>bv){bv=v;best=x;} }
+      if(best===idx[k]) hit++; } }
+  return {hit,tot,acc:tot?hit/tot:0}; }
+// Palabra real frente a letras revueltas: suma de log-pesos.
+function wordScore(W,idx){ let s=0; // evidencia de transiciones vividas
+  for(let k=0;k+1<idx.length;k++) s+=Math.log(1+W[idx[k]][idx[k+1]]);
+  return s; }
+function realVsShuffled(W,words){ let hit=0,tot=0;
+  let seed=20261231; const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  for(const w of words){ const idx=normWord(w).map(c=>LETTERS.indexOf(c));
+    if(idx.length<3) continue;
+    let perm=[...idx];
+    for(let tries=0;tries<10;tries++){ perm=[...idx];
+      for(let i=perm.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [perm[i],perm[j]]=[perm[j],perm[i]]; }
+      if(perm.join()!==idx.join()) break; }
+    if(perm.join()===idx.join()) continue;
+    tot++; const d=wordScore(W,idx)-wordScore(W,perm);
+    hit+= d>0?1:(d===0?0.5:0); }
+  return {hit,tot,acc:tot?hit/tot:0}; }
+// Génesis 1 en hebreo consonántico (dominio público, de memoria).
+const GENESIS = ('בראשית ברא אלהים את השמים ואת הארץ והארץ היתה תהו ובהו וחשך על פני תהום ורוח אלהים מרחפת על פני המים '+
+ 'ויאמר אלהים יהי אור ויהי אור וירא אלהים את האור כי טוב ויבדל אלהים בין האור ובין החשך ויקרא אלהים לאור יום ולחשך קרא לילה ויהי ערב ויהי בקר יום אחד '+
+ 'ויאמר אלהים יהי רקיע בתוך המים ויהי מבדיל בין מים למים ויעש אלהים את הרקיע ויבדל בין המים אשר מתחת לרקיע ובין המים אשר מעל לרקיע ויהי כן ויקרא אלהים לרקיע שמים ויהי ערב ויהי בקר יום שני '+
+ 'ויאמר אלהים יקוו המים מתחת השמים אל מקום אחד ותראה היבשה ויהי כן ויקרא אלהים ליבשה ארץ ולמקוה המים קרא ימים וירא אלהים כי טוב '+
+ 'ויאמר אלהים תדשא הארץ דשא עשב מזריע זרע עץ פרי עשה פרי למינו אשר זרעו בו על הארץ ויהי כן ותוצא הארץ דשא עשב מזריע זרע למינהו ועץ עשה פרי אשר זרעו בו למינהו וירא אלהים כי טוב ויהי ערב ויהי בקר יום שלישי '+
+ 'ויאמר אלהים יהי מארת ברקיע השמים להבדיל בין היום ובין הלילה והיו לאתת ולמועדים ולימים ושנים והיו למאורת ברקיע השמים להאיר על הארץ ויהי כן '+
+ 'ויעש אלהים את שני המארת הגדלים את המאור הגדל לממשלת היום ואת המאור הקטן לממשלת הלילה ואת הכוכבים ויתן אתם אלהים ברקיע השמים להאיר על הארץ ולמשל ביום ובלילה ולהבדיל בין האור ובין החשך וירא אלהים כי טוב ויהי ערב ויהי בקר יום רביעי '+
+ 'ויאמר אלהים ישרצו המים שרץ נפש חיה ועוף יעופף על הארץ על פני רקיע השמים ויברא אלהים את התנינים הגדלים ואת כל נפש החיה הרמשת אשר שרצו המים למיניהם ואת כל עוף כנף למינהו וירא אלהים כי טוב '+
+ 'ויברך אתם אלהים לאמר פרו ורבו ומלאו את המים בימים והעוף ירב בארץ ויהי ערב ויהי בקר יום חמישי '+
+ 'ויאמר אלהים תוצא הארץ נפש חיה למינה בהמה ורמש וחיתו ארץ למינה ויהי כן ויעש אלהים את חית הארץ למינה ואת הבהמה למינה ואת כל רמש האדמה למינהו וירא אלהים כי טוב '+
+ 'ויאמר אלהים נעשה אדם בצלמנו כדמותנו וירדו בדגת הים ובעוף השמים ובבהמה ובכל הארץ ובכל הרמש הרמש על הארץ ויברא אלהים את האדם בצלמו בצלם אלהים ברא אתו זכר ונקבה ברא אתם '+
+ 'ויברך אתם אלהים ויאמר להם אלהים פרו ורבו ומלאו את הארץ וכבשה ורדו בדגת הים ובעוף השמים ובכל חיה הרמשת על הארץ '+
+ 'ויאמר אלהים הנה נתתי לכם את כל עשב זרע זרע אשר על פני כל הארץ ואת כל העץ אשר בו פרי עץ זרע זרע לכם יהיה לאכלה ולכל חית הארץ ולכל עוף השמים ולכל רומש על הארץ אשר בו נפש חיה את כל ירק עשב לאכלה ויהי כן '+
+ 'וירא אלהים את כל אשר עשה והנה טוב מאד ויהי ערב ויהי בקר יום הששי').split(' ');
+// Pesos de trigramas de letras: 22^3.
+function newTri(){ return new Float32Array(24*24*24); } // 22 letras + inicio + fin
+function padded(idx){ return [22,22,...idx,23,23]; }
+function liveTri(T,w){ const idx=padded(normWord(w).map(c=>LETTERS.indexOf(c)));
+  for(let k=0;k+2<idx.length;k++) T[(idx[k]*24+idx[k+1])*24+idx[k+2]]+=1; }
+function triScore(T,idx0){ let s=0; const idx=padded(idx0);
+  for(let k=0;k+2<idx.length;k++) s+=Math.log(1+T[(idx[k]*24+idx[k+1])*24+idx[k+2]]);
+  return s; }
+function shuffledTri(T){ const p=[...Array(22).keys()].map(i=>(i*7+3)%22); p.push(22,23);
+  const U=newTri();
+  for(let a=0;a<24;a++)for(let b=0;b<24;b++)for(let c=0;c<24;c++)
+    U[(p[a]*24+p[b])*24+p[c]]=T[(a*24+b)*24+c];
+  return U; }
+function realVsShuffledTri(T,words){ let hit=0,tot=0;
+  let seed=20261231; const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  for(const w of words){ const idx=normWord(w).map(c=>LETTERS.indexOf(c));
+    if(idx.length<3) continue;
+    let perm=[...idx];
+    for(let tries=0;tries<10;tries++){ perm=[...idx];
+      for(let i=perm.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [perm[i],perm[j]]=[perm[j],perm[i]]; }
+      if(perm.join()!==idx.join()) break; }
+    if(perm.join()===idx.join()) continue;
+    tot++; const d=triScore(T,idx)-triScore(T,perm);
+    hit+= d>0?1:(d===0?0.5:0); }
+  return {hit,tot,acc:tot?hit/tot:0}; }
+function sealedEval(){
+  const train=GENESIS, inTrain=new Set(train.map(w=>normWord(w).join('')));
+  const sealed=CORPUS.filter(w=>!inTrain.has(normWord(w).join('')));
+  const T=newTri(); train.forEach(w=>liveTri(T,w));
+  const a=realVsShuffledTri(T,sealed), s=realVsShuffledTri(shuffledTri(T),sealed);
+  const zero=realVsShuffledTri(newTri(),sealed);
+  return {trainWords:train.length, sealedWords:sealed.length,
+    aprendiz:a, revuelto:s, baseCero:zero, uniforme:0.5,
+    bytes:24*24*24*4};
+}
+if (typeof module!=='undefined') module.exports={LETTERS,NAMES,VALUES,normWord,gematria,angle,point,chordLen,wordGeometry,CORPUS,GENESIS,newWeights,liveWord,predict,accuracy,maskedAccuracy,wordScore,realVsShuffled,newTri,liveTri,triScore,shuffledTri,realVsShuffledTri,shuffled,sealedEval};
+// Séfer Yetzirá: 3 madres, 7 dobles, 12 simples; 231 puertas.
+const MOTHERS=['א','מ','ש'], DOUBLES=['ב','ג','ד','כ','פ','ר','ת'];
+const SIMPLES=LETTERS.filter(c=>!MOTHERS.includes(c)&&!DOUBLES.includes(c));
+function letterClass(c){ return MOTHERS.includes(c)?'madre':(DOUBLES.includes(c)?'doble':'simple'); }
+const GATES=22*21/2; // 231 pares de letras
+// Raíz: tres primeras consonantes tras quitar prefijos frecuentes.
+function rootOf(w){ let ls=normWord(w);
+  while(ls.length>4 && 'והבלמשכ'.includes(ls[0])) ls=ls.slice(1);
+  return ls.slice(0,3).join(''); }
+function connections(w){
+  const ls=normWord(w), g=gematria(w), root=rootOf(w);
+  const sameRoot=CORPUS.filter(x=>normWord(x).join('')!==ls.join('')&&rootOf(x)===root);
+  const shared=CORPUS.filter(x=>{ const xs=new Set(normWord(x));
+    return normWord(x).join('')!==ls.join('')&&ls.filter(c=>xs.has(c)).length>=2; }).slice(0,8);
+  const twins=CORPUS.filter(x=>normWord(x).join('')!==ls.join('')&&gematria(x)===g);
+  const pairs=[]; for(let i=0;i<ls.length;i++)for(let j=i+1;j<ls.length;j++)pairs.push(ls[i]+ls[j]);
+  return {root, sameRoot, shared, twins, pairs, gematria:g};
+}
+if (typeof module!=='undefined') Object.assign(module.exports,{MOTHERS,DOUBLES,SIMPLES,letterClass,GATES,rootOf,connections});
+
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let word='חמה', t0=performance.now(), spinning=false, rot=0;
+const T=newTri(); GENESIS.forEach(w=>liveTri(T,w));
+let lived=GENESIS.length, changed=0;
+const PRESETS=['חמה','בראשית','אור','שלום','תורה','חיים','אהבה','יצירה','אלהים','שבת'];
+const presets=document.getElementById('presets');
+PRESETS.forEach(w=>{ const b=document.createElement('button'); b.textContent=w;
+  b.onclick=()=>setWord(w); presets.appendChild(b); });
+function setWord(w){ const ls=normWord(w); if(!ls.length) return;
+  word=ls.join(''); t0=performance.now(); renderPanel(); }
+function classColor(c){ const k=letterClass(c);
+  return k==='madre'?'#9a6b00':(k==='doble'?'#a41623':'#24506b'); }
+function renderPanel(){
+  const g=wordGeometry(word), cn=connections(word);
+  document.getElementById('word').textContent=word;
+  document.getElementById('gem').textContent='Guematría '+g.gematria;
+  document.getElementById('breakdown').innerHTML=g.letters.map(c=>
+    '<span class="tag"><b style="font-size:19px">'+c+'</b> '+NAMES[LETTERS.indexOf(c)]+
+    ' · '+VALUES[LETTERS.indexOf(c)]+' · <span class="'+letterClass(c)+'">'+
+    letterClass(c)+'</span></span>').join('');
+  document.getElementById('geom').innerHTML='<b>Geometría:</b> perímetro de cuerdas '+
+    g.perimeter.toFixed(3)+' · área '+g.area.toFixed(3)+
+    ' (círculo unidad) · puertas de la palabra: '+cn.pairs.join(' ');
+  document.getElementById('conn').innerHTML='<b>Raíz aprox.:</b> '+cn.root+
+    (cn.sameRoot.length?' · misma raíz: '+cn.sameRoot.join(' '):'')+
+    '<br><b>Comparten letras:</b> '+(cn.shared.join(' ')||'—')+
+    '<br><b>Gemelas de guematría ('+g.gematria+'):</b> '+(cn.twins.join(' ')||'—');
+  const idx=g.idx, perm=[...idx].reverse();
+  document.getElementById('weights').innerHTML='<b>Pesos vivos:</b> '+lived+
+    ' palabras vividas · esta palabra puntúa '+triScore(T,idx).toFixed(2)+
+    ' frente a '+triScore(T,perm).toFixed(2)+' revuelta'+
+    (changed?' · pesos reescritos en esta sesión: '+changed:'');
+}
+document.getElementById('go').onclick=()=>setWord(document.getElementById('inp').value);
+document.getElementById('live').onclick=()=>{ const before=T.reduce((a,b)=>a+b,0);
+  liveTri(T,word); lived++; changed+=Math.round(T.reduce((a,b)=>a+b,0)-before);
+  renderPanel(); };
+document.getElementById('spin').onclick=e=>{ spinning=!spinning;
+  e.target.textContent=spinning?'Parar':'Girar'; };
+function draw(now){
+  const W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=225;
+  if(spinning) rot+=0.0022;
+  ctx.clearRect(0,0,W,H);
+  // disco negro con anillos rojos concéntricos, como en la captura
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.fillStyle='#111'; ctx.fill();
+  for(let i=0;i<9;i++){ ctx.beginPath(); ctx.arc(cx,cy,R-14-i*22,0,7);
+    ctx.strokeStyle=i%3===1?'rgba(200,30,45,.85)':'rgba(255,255,255,.28)';
+    ctx.lineWidth=i%3===1?7:1.4; ctx.stroke(); }
+  // red fina de puertas (231 pares, tenues)
+  ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.lineWidth=1;
+  for(let i=0;i<22;i++)for(let j=i+1;j<22;j++){
+    const [x1,y1]=point(i,R-16),[x2,y2]=point(j,R-16);
+    const ca=Math.cos(rot),sa=Math.sin(rot);
+    ctx.beginPath();
+    ctx.moveTo(cx+x1*ca-y1*sa,cy+x1*sa+y1*ca);
+    ctx.lineTo(cx+x2*ca-y2*sa,cy+x2*sa+y2*ca); ctx.stroke(); }
+  const ls=normWord(word), idx=ls.map(c=>LETTERS.indexOf(c));
+  const P=idx.map(i=>{ const [x,y]=point(i,R-16);
+    const ca=Math.cos(rot),sa=Math.sin(rot);
+    return [cx+x*ca-y*sa,cy+x*sa+y*ca]; });
+  // cuerdas de la palabra, dibujándose en secuencia y en bucle
+  const cycle=2600, ph=((now-t0)%cycle)/cycle;
+  const total=Math.max(1,P.length-1), upto=ph*total;
+  ctx.lineCap='round';
+  for(let k=0;k+1<P.length;k++){
+    const f=Math.min(1,Math.max(0,upto-k)); if(f<=0) continue;
+    ctx.beginPath(); ctx.moveTo(P[k][0],P[k][1]);
+    ctx.lineTo(P[k][0]+(P[k+1][0]-P[k][0])*f,P[k][1]+(P[k+1][1]-P[k][1])*f);
+    ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(P[k][0],P[k][1]);
+    ctx.lineTo(P[k][0]+(P[k+1][0]-P[k][0])*f,P[k][1]+(P[k+1][1]-P[k][1])*f);
+    ctx.strokeStyle='rgba(200,30,45,.55)'; ctx.lineWidth=1.4; ctx.stroke(); }
+  // pulso viajero
+  if(P.length>1){ const k=Math.min(P.length-2,Math.floor(upto)), f=upto-k;
+    const x=P[k][0]+(P[k+1][0]-P[k][0])*f, y=P[k][1]+(P[k+1][1]-P[k][1])*f;
+    ctx.beginPath(); ctx.arc(x,y,7,0,7); ctx.fillStyle='#ffd166'; ctx.fill(); }
+  // letras alrededor; las de la palabra en disco negro, como en la captura
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(let i=0;i<22;i++){ const [x,y]=point(i,R+34);
+    const ca=Math.cos(rot),sa=Math.sin(rot);
+    const X=cx+x*ca-y*sa, Y=cy+x*sa+y*ca, c=LETTERS[i], hot=idx.includes(i);
+    if(hot){ ctx.beginPath(); ctx.arc(X,Y,19,0,7); ctx.fillStyle='#111'; ctx.fill();
+      ctx.fillStyle='#fff'; }
+    else ctx.fillStyle=classColor(c);
+    ctx.font='700 24px system-ui'; ctx.fillText(c,X,Y); }
+  // nodos de la palabra sobre el anillo
+  P.forEach(([x,y],k)=>{ ctx.beginPath(); ctx.arc(x,y,9,0,7);
+    ctx.fillStyle='#a41623'; ctx.fill(); ctx.strokeStyle='#fff';
+    ctx.lineWidth=2.5; ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='700 11px system-ui';
+    ctx.fillText(String(k+1),x,y); });
+  requestAnimationFrame(draw);
+}
+renderPanel(); requestAnimationFrame(draw);
+</script></body></html>
