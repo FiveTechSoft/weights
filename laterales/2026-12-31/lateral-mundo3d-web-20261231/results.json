@@ -1,0 +1,80 @@
+{
+  "weights": [
+    3.4973,
+    -0.6269,
+    0.1511,
+    1.9674,
+    1.4336,
+    -0.3054
+  ],
+  "weight_names": [
+    "cerca_meta",
+    "choque",
+    "trafico",
+    "calle",
+    "revisita",
+    "borde"
+  ],
+  "history": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      2.747,
+      -0.9061,
+      0.6879,
+      1.3764,
+      0.924,
+      -0.6571
+    ],
+    [
+      3.238,
+      -0.6327,
+      -0.013,
+      1.8549,
+      1.2468,
+      -0.1274
+    ],
+    [
+      3.4973,
+      -0.6269,
+      0.1511,
+      1.9674,
+      1.4336,
+      -0.3054
+    ]
+  ],
+  "life_episodes": 300,
+  "sealed_learner": {
+    "success_pct": 65.0,
+    "mean_steps": 40.32,
+    "illegal": 0,
+    "n": 60
+  },
+  "sealed_zero": {
+    "success_pct": 1.67,
+    "mean_steps": 79.22,
+    "illegal": 0,
+    "n": 60
+  },
+  "sealed_shuffled": {
+    "success_pct": 1.67,
+    "mean_steps": 79.45,
+    "illegal": 0,
+    "n": 60
+  },
+  "sealed_hand": {
+    "success_pct": 100.0,
+    "mean_steps": 17.62,
+    "illegal": 0,
+    "n": 60
+  },
+  "bytes": 12,
+  "cpu_seconds": 0.5,
+  "I": 5277.5
+}
