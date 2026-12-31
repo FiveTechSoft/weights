@@ -1,0 +1,10 @@
+{
+  "gate": "POSITIVO",
+  "fails": [],
+  "hero_layout": "1 columna, iframe aspect-ratio 16/8.6 min-height 340px",
+  "movilidad_bytes": 61560,
+  "movilidad_sha256": "3e0f2f98436597786c9ea2666a88e2ac669e6e86916fc9a68db4d2df85db498c",
+  "parche_sha256": "b38ffdff2335079be0e1a78d86f498376368f7f5ceca9a449e607023345f4b08",
+  "preview_bytes": 447052,
+  "tarjetas": 11
+}

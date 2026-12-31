@@ -1,0 +1,10 @@
+<!-- Portada hero: recuadro movilidad grande, animación visible (2026-12-31)
+     Hero a una columna en docs/index.html:
+       .hero{grid-template-columns:1fr;gap:1.6rem}
+     Sustituye el bloque .stage de movilidad (iframe 420px) por este:
+     todo el ancho, aspect-ratio de la escena y, al cargar, estilo
+     hero-solo-animacion inyectado same-origin para ver solo la
+     animación por defecto, sin scroll. La demo va en marcha al abrir. -->
+<div class="stage" data-marker="portada:movilidad-en-vez-de-pesos portada:movilidad-recuadro-grande"><h3>Movilidad viva, aprendiendo ahora</h3>
+<iframe id="hero-movilidad" title="Piloto Movilidad 3D en vivo" src="libro/piloto-movilidad-3d.html" style="width:100%;height:auto;aspect-ratio:16/8.6;min-height:340px;border:0;border-radius:16px;background:#0a0d22;display:block" loading="eager" scrolling="no" onload="try{var d=this.contentDocument,s=d.createElement('style');s.id='hero-solo-animacion';s.textContent='html,body{overflow:hidden!important}body{margin:0}.wrap{max-width:none!important;padding:0!important}nav,.hero,.grid,footer{display:none!important}.stage{margin:0!important;border:0!important;border-radius:16px!important;box-shadow:none!important}canvas{width:100%!important;height:auto!important;aspect-ratio:16/8.6!important;display:block}';d.head.appendChild(s)}catch(e){}"></iframe>
+<p style="margin:.8rem 0 0;color:var(--mut);font-size:.92rem">Red de 7 calles en ángulo aéreo diagonal, en marcha al abrir: predice la congestión y reescribe sus pesos episodio a episodio. <strong style="color:var(--ink)">R² sellado 0,986 · 14 bytes</strong></p></div>
