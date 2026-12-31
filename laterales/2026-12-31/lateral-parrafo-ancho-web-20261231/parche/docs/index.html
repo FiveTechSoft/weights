@@ -1,0 +1,11 @@
+<!-- Portada: parrafo al ancho del encabezado (2026-12-31)
+     En docs/index.html, en el CSS de la portada, cambia la
+     regla del parrafo bajo el titular:
+       .lead{font-size:1.18rem;color:var(--mut);max-width:36rem}
+     por:
+       .lead{font-size:1.18rem;color:var(--mut);width:100%;max-width:none}
+     El h1 superior no tiene max-width y ambos viven en el
+     mismo contenedor hero, asi parrafo y encabezado comparten
+     exactamente el mismo ancho de caja en cualquier viewport.
+     Texto del parrafo, titular, recuadro y tarjetas intactos.
+-->

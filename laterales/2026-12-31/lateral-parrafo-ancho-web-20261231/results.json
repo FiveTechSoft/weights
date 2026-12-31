@@ -1,0 +1,22 @@
+{
+  "antes": {
+    "regla_vieja": 1,
+    "regla_nueva": 0,
+    "parrafo": 1,
+    "bytes": 474984,
+    "sha256": "897474b2a3b8b4e1bd8c0f7d09718a30a943b4b87a21c0fda8b4fd58ea2645a9",
+    "paginas": 12,
+    "paginas_sha256": "5bab24833e369e41df5c61fc214eba88103d06c5b0e55bc7e8ad2a46969c5401"
+  },
+  "despues": {
+    "regla_vieja": 0,
+    "regla_nueva": 1,
+    "parrafo": 1,
+    "bytes": 474994,
+    "sha256": "d4fae039f072b84a9cb5997f0b175ed1b940292783f0a2e33045b6c93b995210",
+    "paginas": 12,
+    "paginas_sha256": "5bab24833e369e41df5c61fc214eba88103d06c5b0e55bc7e8ad2a46969c5401"
+  },
+  "regla_h1": "h1{font-size:clamp(2.4rem,5.6vw,4.3rem);line-height:1.04;letter-spacing:-.03em;margin:1.1rem 0}",
+  "regla_lead_nueva": ".lead{font-size:1.18rem;color:var(--mut);width:100%;max-width:none}"
+}
