@@ -1,0 +1,110 @@
+{
+  "antes": {
+    "portada_old": 9,
+    "portada_new": 0,
+    "paginas": 11,
+    "emb_old": 26,
+    "emb_new": 0,
+    "por_pagina": {
+      "piloto-movilidad": {
+        "old": 3,
+        "new": 0
+      },
+      "piloto-logistica": {
+        "old": 3,
+        "new": 0
+      },
+      "piloto-agro": {
+        "old": 3,
+        "new": 0
+      },
+      "piloto-gaming": {
+        "old": 3,
+        "new": 0
+      },
+      "ajedrez-3d": {
+        "old": 1,
+        "new": 0
+      },
+      "go-3d": {
+        "old": 2,
+        "new": 0
+      },
+      "rubik-3d": {
+        "old": 1,
+        "new": 0
+      },
+      "sudoku-3d": {
+        "old": 1,
+        "new": 0
+      },
+      "mundo3d": {
+        "old": 1,
+        "new": 0
+      },
+      "paridad": {
+        "old": 4,
+        "new": 0
+      },
+      "foto-animada": {
+        "old": 4,
+        "new": 0
+      }
+    }
+  },
+  "despues": {
+    "portada_old": 0,
+    "portada_new": 9,
+    "paginas": 11,
+    "emb_old": 0,
+    "emb_new": 26,
+    "por_pagina": {
+      "piloto-movilidad": {
+        "old": 0,
+        "new": 3
+      },
+      "piloto-logistica": {
+        "old": 0,
+        "new": 3
+      },
+      "piloto-agro": {
+        "old": 0,
+        "new": 3
+      },
+      "piloto-gaming": {
+        "old": 0,
+        "new": 3
+      },
+      "ajedrez-3d": {
+        "old": 0,
+        "new": 1
+      },
+      "go-3d": {
+        "old": 0,
+        "new": 2
+      },
+      "rubik-3d": {
+        "old": 0,
+        "new": 1
+      },
+      "sudoku-3d": {
+        "old": 0,
+        "new": 1
+      },
+      "mundo3d": {
+        "old": 0,
+        "new": 1
+      },
+      "paridad": {
+        "old": 0,
+        "new": 4
+      },
+      "foto-animada": {
+        "old": 0,
+        "new": 4
+      }
+    }
+  },
+  "bytes": 446497,
+  "sha256": "d2d25b5344a294781e24afba89b73a57d195f220743d3c7499ffe95e241a75d8"
+}
