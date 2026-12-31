@@ -1,0 +1,135 @@
+{
+  "js": {
+    "gens": [
+      {
+        "gen": 0,
+        "pesos": [
+          0.1149,
+          0.2548,
+          0.0762,
+          0.3065,
+          0.312,
+          0.0569,
+          0.0228,
+          -0.1014
+        ],
+        "cambio": 0.5378
+      },
+      {
+        "gen": 1,
+        "pesos": [
+          0.0528,
+          0.28,
+          0.1189,
+          0.3067,
+          0.3324,
+          0.463,
+          -0.0664,
+          -0.1361
+        ],
+        "cambio": 0.4252
+      },
+      {
+        "gen": 2,
+        "pesos": [
+          0.0038,
+          0.2918,
+          0.2047,
+          0.2759,
+          0.2735,
+          0.7243,
+          -0.0651,
+          -0.0858
+        ],
+        "cambio": 0.2918
+      }
+    ],
+    "cambio_partida": 0.04255,
+    "sellado": 100,
+    "ilegales": 0,
+    "partidas": 91,
+    "posiciones": 3156
+  },
+  "python_quick": {
+    "pesos": [
+      0.0058,
+      0.2925,
+      0.1165,
+      0.183,
+      0.2384,
+      0.4084,
+      -0.0544,
+      0.0957
+    ],
+    "sellado": {
+      "aprendiz_vs_aleatorio": {
+        "puntuacion_pct": 100.0,
+        "detalle": {
+          "gana": 20,
+          "tablas": 0,
+          "pierde": 0,
+          "mate": 17
+        }
+      },
+      "aprendiz_vs_revuelto": {
+        "puntuacion_pct": 47.5,
+        "detalle": {
+          "gana": 7,
+          "tablas": 5,
+          "pierde": 8,
+          "mate": 4
+        }
+      },
+      "aprendiz_vs_base_material": {
+        "puntuacion_pct": 22.5,
+        "detalle": {
+          "gana": 4,
+          "tablas": 1,
+          "pierde": 15,
+          "mate": 5
+        }
+      },
+      "gen0_vs_aleatorio": {
+        "puntuacion_pct": 47.5,
+        "detalle": {
+          "gana": 7,
+          "tablas": 5,
+          "pierde": 8,
+          "mate": 1
+        }
+      },
+      "constante_vs_aleatorio": {
+        "puntuacion_pct": 70.0,
+        "detalle": {
+          "gana": 12,
+          "tablas": 4,
+          "pierde": 4,
+          "mate": 2
+        }
+      }
+    },
+    "determinismo": true
+  },
+  "libro": {
+    "paginas": 75,
+    "dinamica_presente": true,
+    "capitulo_presente": true,
+    "check_tras_generar": 0,
+    "check_tras_mutar": 1,
+    "check_tras_regenerar": 0,
+    "enlaces_rotos": 0,
+    "determinismo": true,
+    "salida": "Generadas 75 paginas en docs/libro/"
+  },
+  "veredicto": "POSITIVO",
+  "puerta": {
+    "1_js_pesos_dinamicos": true,
+    "2_sellado_js>=60": true,
+    "3_python_quick": true,
+    "4_libro": true,
+    "5_bytes_I_declarados": true
+  },
+  "bytes": 16,
+  "I_citado_lateral_hoy": 1562.5,
+  "cpu_seconds": 112.53
+}
