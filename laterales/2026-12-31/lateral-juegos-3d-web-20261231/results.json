@@ -1,0 +1,90 @@
+{
+  "ajedrez": {
+    "hash": "3bdf9ddc523e",
+    "bytes_pagina": 13114,
+    "partidas": 12,
+    "jugadas": 905,
+    "ilegales": 0,
+    "dist_pesos": 1.1625,
+    "sellado_vs_cero_pct": 87.5,
+    "artefacto_bytes": 16
+  },
+  "go": {
+    "hash": "b3b4a40415a4",
+    "bytes_pagina": 9989,
+    "partidas": 12,
+    "jugadas": 1524,
+    "ilegales": 0,
+    "dist_pesos": 0.1952,
+    "artefacto_bytes": 12
+  },
+  "rubik": {
+    "hash": "57624b90ac98",
+    "bytes_pagina": 9915,
+    "sellado": "20/20",
+    "dist_pesos": 0.9441,
+    "artefacto_bytes": 12
+  },
+  "sudoku": {
+    "hash": "710bf7669737",
+    "bytes_pagina": 9053,
+    "sellado": "20/20",
+    "pasos_deduccion": 940,
+    "pasos_busqueda": 11,
+    "dist_pesos": 1.7525,
+    "artefacto_bytes": 18
+  },
+  "mundo": {
+    "hash": "fef5bb48a114",
+    "bytes_pagina": 11605,
+    "sellado_pct": 63.33,
+    "revuelto_pct": 0,
+    "cero_pct": 3.33,
+    "ilegales": 0,
+    "dist_pesos": 6.4079,
+    "artefacto_bytes": 12,
+    "I": 5277.5
+  },
+  "paginas": {
+    "ajedrez-3d.html": {
+      "bytes": 13116,
+      "canvas": true,
+      "yaw_pitch": true,
+      "reproducir_pausa": true,
+      "sin_red": true,
+      "pesos_visibles": true
+    },
+    "go-3d.html": {
+      "bytes": 9991,
+      "canvas": true,
+      "yaw_pitch": true,
+      "reproducir_pausa": true,
+      "sin_red": true,
+      "pesos_visibles": true
+    },
+    "mundo3d-vistoso.html": {
+      "bytes": 11607,
+      "canvas": true,
+      "yaw_pitch": true,
+      "reproducir_pausa": true,
+      "sin_red": true,
+      "pesos_visibles": true
+    },
+    "rubik-3d.html": {
+      "bytes": 9917,
+      "canvas": true,
+      "yaw_pitch": true,
+      "reproducir_pausa": true,
+      "sin_red": true,
+      "pesos_visibles": true
+    },
+    "sudoku-3d.html": {
+      "bytes": 9055,
+      "canvas": true,
+      "yaw_pitch": true,
+      "reproducir_pausa": true,
+      "sin_red": true,
+      "pesos_visibles": true
+    }
+  }
+}
