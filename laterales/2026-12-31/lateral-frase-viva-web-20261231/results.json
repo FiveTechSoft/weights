@@ -1,0 +1,24 @@
+{
+  "antes": {
+    "h1_antiguo": 1,
+    "h1_nuevo": 0,
+    "esta_muerto": 1,
+    "estan_vivos": 1,
+    "h1_visible": "Un modelo estático de IA está muerto. Los modelos de IA nuestros están vivos.",
+    "bytes": 447051,
+    "sha256": "85f4204c433790c87465d39bead4909a39945e5a7f548e2864307b7ed33d77fe",
+    "paginas": 11,
+    "paginas_sha256": "a9deb6196292b8a60da7c3b7dca9d8786a93d394b31d48e0c7e3d05e8d2aacf8"
+  },
+  "despues": {
+    "h1_antiguo": 0,
+    "h1_nuevo": 1,
+    "esta_muerto": 0,
+    "estan_vivos": 0,
+    "h1_visible": "Un modelo de IA está vivo si cambia y mejora por su uso en tiempo real",
+    "bytes": 447042,
+    "sha256": "6f9694e502cf000523d4815df0354937673d7040a71f0bbfd84319d1025c807a",
+    "paginas": 11,
+    "paginas_sha256": "a9deb6196292b8a60da7c3b7dca9d8786a93d394b31d48e0c7e3d05e8d2aacf8"
+  }
+}
