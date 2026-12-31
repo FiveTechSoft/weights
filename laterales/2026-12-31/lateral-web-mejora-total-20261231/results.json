@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "bytes<=1048576": true,
+    "10_paginas": true,
+    "titulos_ok": true,
+    "slogan": true,
+    "aviso_privada_simulados": true,
+    "cifras_pilotos": true,
+    "cifra_paridad": true,
+    "graficas_svg": true,
+    "sin_externos_salvo_github": true,
+    "menu": true,
+    "buscador_filtro": true,
+    "tema": true,
+    "canvas_vivo": true,
+    "tabla_comparativa": true,
+    "sin_referencia_prohibida": true
+  },
+  "titles": {
+    "piloto-movilidad": "Piloto Movilidad — el corredor que aprende · WSP-Lang",
+    "piloto-logistica": "Piloto Logística — el puerto que anticipa · WSP-Lang",
+    "piloto-agro": "Piloto Agrotech — el invernadero que aprende su clima · WSP-Lang",
+    "piloto-gaming": "Piloto Gaming — el NPC que se adapta al jugador · WSP-Lang",
+    "ajedrez-3d": "Ajedrez 3D jugando consigo mismo — WSP-Lang",
+    "go-3d": "Go 3D jugando consigo mismo — WSP-Lang",
+    "rubik-3d": "Rubik 2x2 en 3D que aprende — WSP-Lang",
+    "sudoku-3d": "Sudoku 3D paso a paso — WSP-Lang",
+    "mundo3d": "Mundo 3D vistoso que aprende — WSP-Lang",
+    "paridad": "WSP-Lang — modelos vivos, lado a lado"
+  },
+  "bytes": 174953
+}
