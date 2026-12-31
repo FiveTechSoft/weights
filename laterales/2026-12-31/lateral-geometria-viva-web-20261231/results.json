@@ -1,0 +1,131 @@
+{
+ "principal": "NEGATIVO clausula 2 (relaciones mal definidas, base dada rel=0.167); ver PLAN-CORRECCION.md",
+ "correccion": "relaciones = repeticion periodo 6 de cuerdas",
+ "generations": [
+  {
+   "n": 0,
+   "acc": 0.0,
+   "rmse": 1.1014678577756905,
+   "sym": 0.0,
+   "rel": 0.0,
+   "harm": 0,
+   "arc": 0.0,
+   "org": 0.0,
+   "dist_prev": null
+  },
+  {
+   "n": 5,
+   "acc": 0.055,
+   "rmse": 0.9979423382770672,
+   "sym": 0.0,
+   "rel": 0.0,
+   "harm": 12,
+   "arc": 16.07903425942951,
+   "org": 0.0,
+   "dist_prev": 0.5869760939548844
+  },
+  {
+   "n": 10,
+   "acc": 0.075,
+   "rmse": 0.8707116469006728,
+   "sym": 0.0,
+   "rel": 0.0,
+   "harm": 12,
+   "arc": 22.05722174669679,
+   "org": 0.0,
+   "dist_prev": 0.8394071276487531
+  },
+  {
+   "n": 20,
+   "acc": 0.205,
+   "rmse": 0.5827897170681802,
+   "sym": 0.3125435356453887,
+   "rel": 0.0,
+   "harm": 10,
+   "arc": 24.469589086649723,
+   "org": 0.0,
+   "dist_prev": 0.8918993026119103
+  },
+  {
+   "n": 40,
+   "acc": 1.0,
+   "rmse": 0.01370099537764307,
+   "sym": 0.9828527405437228,
+   "rel": 0.625,
+   "harm": 3,
+   "arc": 17.36717778189856,
+   "org": 0.6142829628398268,
+   "dist_prev": 0.7704601572241763
+  },
+  {
+   "n": 80,
+   "acc": 1.0,
+   "rmse": 0.009790783787288846,
+   "sym": 0.9879990752289395,
+   "rel": 0.9583333333333334,
+   "harm": 3,
+   "arc": 17.428427787057807,
+   "org": 0.9468324470944004,
+   "dist_prev": 0.013559840434346963
+  },
+  {
+   "n": 160,
+   "acc": 1.0,
+   "rmse": 0.005853763471837484,
+   "sym": 0.9928788109858107,
+   "rel": 1.0,
+   "harm": 3,
+   "arc": 17.448767738494713,
+   "org": 0.9928788109858107,
+   "dist_prev": 0.011254431651471412
+  }
+ ],
+ "shuffled": {
+  "acc": 0.0,
+  "rmse": 1.6330707016097064,
+  "sym": 0.0,
+  "rel": 0.08333333333333333,
+  "harm": 5,
+  "arc": 57.56134907934203,
+  "org": 0.0
+ },
+ "constant": {
+  "acc": 0.0,
+  "rmse": 1.1014678577756905,
+  "sym": 0.0,
+  "rel": 0.0,
+  "harm": 0,
+  "arc": 0.0,
+  "org": 0.0
+ },
+ "base": {
+  "acc": 1.0,
+  "rmse": 3.661537348060421e-16,
+  "sym": 0.9999999999999991,
+  "rel": 1.0,
+  "harm": 3,
+  "arc": 17.4050590150226,
+  "org": 0.9999999999999991
+ },
+ "bytes": 96,
+ "I": 10.416666666666666,
+ "gate": {
+  "1_acc": true,
+  "2_org": true,
+  "3_controls": true,
+  "4_weights_complexity": true,
+  "secondary_rmse": true,
+  "5_js": true,
+  "6_page_python": true,
+  "7_I_bytes": true
+ },
+ "checks": {
+  "page_no_network": true,
+  "core_embedded_verbatim": true,
+  "page_bytes": 11282,
+  "page_regen_identical": true,
+  "python_deterministic_2of2": true,
+  "python_js_match": true
+ },
+ "verdict": "POSITIVO"
+}
