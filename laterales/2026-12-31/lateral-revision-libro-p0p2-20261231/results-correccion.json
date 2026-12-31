@@ -1,0 +1,179 @@
+{
+  "C0_dual64_parche": {
+    "sintetico": [
+      {
+        "M": 10,
+        "rel_dual64_vs_ref64": 1.1622620921247773e-10,
+        "t_dual64_s": 0.0005724680000298576
+      },
+      {
+        "M": 100,
+        "rel_dual64_vs_ref64": 1.7336243551824282e-11,
+        "t_dual64_s": 0.0006580959999951119
+      },
+      {
+        "M": 900,
+        "rel_dual64_vs_ref64": 1.4958111416163433e-09,
+        "t_dual64_s": 0.0013964529999839215
+      },
+      {
+        "M": 3000,
+        "rel_dual64_vs_ref64": 3.054465125273964e-09,
+        "t_dual64_s": 0.0026732559999800287
+      }
+    ],
+    "real_rel_vs_ref64": 4.0988379357287386e-10,
+    "acc_sellado_A": 100.0,
+    "margen_medio": 0.8213470077514649,
+    "predicciones_identicas_ref": 100,
+    "error_asociacion_medio": 1.3350708484649658,
+    "error_asociacion_max": 3.082746744155884,
+    "sensibilidad_ruido_rel": {
+      "0.001": 100.0,
+      "0.01": 100.0
+    },
+    "parcheado_nanowsp_acc_A": 100.0,
+    "parcheado_nanowsp_delta_rel_vs_ref": 5.465402797000252e-09,
+    "parcheado_nanowsp2_smoke50": "ok"
+  },
+  "C1_mixto": {
+    "familias": {
+      "A_digitos": {
+        "acc": 97.0,
+        "margen_medio": 0.6489784446358681,
+        "control_revuelto": 0.0,
+        "base": 0.0,
+        "solape_imprint_mixto": 0,
+        "determinismo_identico": true
+      },
+      "B_letras": {
+        "acc": 99.0,
+        "margen_medio": 0.7055588081479073,
+        "control_revuelto": 0.0,
+        "base": 0.0,
+        "solape_imprint_mixto": 0
+      },
+      "C_cardinalidad": {
+        "acc": 97.0,
+        "margen_medio": 0.7057281100749969,
+        "control_revuelto": 0.0,
+        "base": 0.0,
+        "solape_imprint_mixto": 17
+      },
+      "D_mayusculas_retenido": {
+        "acc": 0.0,
+        "margen_medio": -0.6272463542222977,
+        "control_revuelto": 0.0,
+        "base": 0.0,
+        "solape_imprint_mixto": 0
+      }
+    },
+    "media_ABC": 97.66666666666667,
+    "media_revuelto": 0.0,
+    "bytes_mixto": 35460,
+    "I": 2.754277119759353
+  },
+  "C3_composicion": {
+    "cadenas": 30,
+    "pares_impresos": 75,
+    "abuelo_sellado_acc": 0.0,
+    "margen_medio": -0.7579660137494405,
+    "control_revuelto": 6.666666666666667,
+    "base": 0.0,
+    "constante": 6.666666666666667,
+    "acierto_sobre_impreso": 100.0,
+    "ejemplos_sellados": [
+      {
+        "prompt": "eG=",
+        "target": "/"
+      },
+      {
+        "prompt": "*G=",
+        "target": "w"
+      },
+      {
+        "prompt": "?G=",
+        "target": "v"
+      }
+    ]
+  },
+  "C2_reensayo": {
+    "orden1_reensayo": [
+      {
+        "acumuladas": 100,
+        "primeras100": 100.0,
+        "muestra500": 100.0,
+        "delta_frobenius": 471.8688049316406
+      },
+      {
+        "acumuladas": 500,
+        "primeras100": 57.0,
+        "muestra500": 61.8,
+        "delta_frobenius": 155.3434600830078
+      },
+      {
+        "acumuladas": 1000,
+        "primeras100": 38.0,
+        "muestra500": 37.4,
+        "delta_frobenius": 97.70451354980469
+      },
+      {
+        "acumuladas": 2000,
+        "primeras100": 27.0,
+        "muestra500": 24.2,
+        "delta_frobenius": 66.35196685791016
+      },
+      {
+        "acumuladas": 5000,
+        "primeras100": 15.0,
+        "muestra500": 21.6,
+        "delta_frobenius": 40.121604919433594
+      },
+      {
+        "acumuladas": 10000,
+        "primeras100": 13.0,
+        "muestra500": 16.4,
+        "delta_frobenius": 28.355926513671875
+      }
+    ],
+    "orden2_reensayo": [
+      {
+        "acumuladas": 100,
+        "primeras100": 100.0,
+        "muestra500": 100.0,
+        "delta_frobenius": 407.8164367675781
+      },
+      {
+        "acumuladas": 500,
+        "primeras100": 54.0,
+        "muestra500": 59.0,
+        "delta_frobenius": 157.3648223876953
+      },
+      {
+        "acumuladas": 1000,
+        "primeras100": 33.0,
+        "muestra500": 39.4,
+        "delta_frobenius": 95.2546157836914
+      },
+      {
+        "acumuladas": 2000,
+        "primeras100": 19.0,
+        "muestra500": 25.8,
+        "delta_frobenius": 64.85556030273438
+      },
+      {
+        "acumuladas": 5000,
+        "primeras100": 16.0,
+        "muestra500": 20.2,
+        "delta_frobenius": 41.39796829223633
+      },
+      {
+        "acumuladas": 10000,
+        "primeras100": 14.0,
+        "muestra500": 17.0,
+        "delta_frobenius": 28.355926513671875
+      }
+    ]
+  },
+  "cpu_seconds": 43.480478516000005
+}

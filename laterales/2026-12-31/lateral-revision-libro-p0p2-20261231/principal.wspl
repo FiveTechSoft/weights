@@ -1,0 +1,12 @@
+# P1 principal revision libro 2026-12-31: NanoWSP + imprint_batch
+experiment revision_p1_principal:
+    model: NanoWSP
+    objective: program_sudoku_missing_digit_deduction_into_weights
+    budgets:
+        max_modified_weights = 200000
+        target_parameter_fraction = 1.0
+        max_delta_norm = 100.0
+        allow_write = true
+    steps:
+        step init_architecture model=NanoWSP layers=2 d_model=64 heads=2 d_ff=128 vocab=100 seed=42 out=/home/hatch/workspace/weights-improvement/lateral-revision-libro-p0p2-20261231/base.safetensors
+        step imprint_batch file=/home/hatch/workspace/weights-improvement/lateral-revision-libro-p0p2-20261231/pairs-principal.json layer=1 eta=5.0 out=/home/hatch/workspace/weights-improvement/lateral-revision-libro-p0p2-20261231/model-principal.safetensors
