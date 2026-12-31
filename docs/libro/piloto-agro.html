@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piloto Agrotech — el invernadero que aprende su clima · WSP-Lang</title><style>
+:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;
+margin:0 auto;max-width:980px;padding:1rem;line-height:1.5}
+nav a{margin-right:1rem}.hero{background:#15803d;color:#fff;
+border-radius:16px;padding:1.4rem}.grid{display:grid;
+grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:700px){
+.grid{grid-template-columns:1fr}}canvas{width:100%;border:1px solid
+#888;border-radius:12px}label{display:block;margin:.4rem 0}
+input[type=range]{width:60%}button{background:#15803d;color:#fff;
+border:0;border-radius:10px;padding:.6rem 1rem;font-size:1rem;
+cursor:pointer}.barra{height:14px;background:#ddd;border-radius:7px;
+margin:2px 0 8px}.barra i{display:block;height:100%;
+background:#15803d;border-radius:7px}table{border-collapse:collapse}
+td,th{border:1px solid #888;padding:.3rem .6rem}.nota{opacity:.85}
+</style></head><body>
+<nav><a href="index.html">Libro</a><a href="en-vivo.html">Ejemplos
+en vivo</a><a href="ejemplos.html">Probar online</a>
+<a href="https://github.com/FiveTechSoft/weights">GitHub</a></nav>
+<section class="hero"><h1>🌱 Piloto Agrotech — el invernadero que aprende su clima</h1><p>Un modelo nace para este invernadero, vive días simulados y recomienda el riego reescribiendo sus pesos.</p>
+<p><strong>Tecnología para mejorar la vida de todos</strong></p></section>
+<p class="nota"><strong>Piloto con datos simulados declarados</strong>
+(no son datos reales): la ley oculta y el ruido están en el código
+de esta página. Lo que se demuestra es el mecanismo: el modelo
+vive episodios, reescribe sus 7 pesos (14 bytes) con una fórmula
+cerrada —sin gradientes ni hardware costoso— y mejora en episodios
+sellados nunca vividos. El paso al mundo real es el piloto con
+Misión Andalucía, medido con la misma puerta.</p>
+<div class="grid"><div><canvas id="escena" width="460" height="300">
+</canvas><p id="pred" aria-live="polite"></p>
+<button id="vivir">Vivir 20 episodios y reescribir pesos</button>
+<button id="reiniciar">Reiniciar</button>
+<p id="estado"></p></div>
+<div><h2>Rasgos de hoy (muévelos)</h2><div id="rasgos"></div>
+<h2>Pesos del modelo (se mueven al aprender)</h2><div id="pesos">
+</div></div></div>
+<h2>Hechos: prueba sellada (120 episodios nunca vividos)</h2>
+<table><tr><th>Modelo</th><th>R² sellado</th><th>Error medio</th></tr>
+<tr><td>Aprendiz WSP-Lang (14 bytes)</td><td>0.983</td><td>0.015</td></tr>
+<tr><td>Pesos revueltos (mismos bytes)</td><td>-1.333</td><td>0.163</td></tr>
+<tr><td>Pesos cero</td><td>-9.110</td><td>0.398</td></tr>
+<tr><td>Predecir la media</td><td>-0.001</td><td>0.105</td></tr></table>
+<p>Reprodúcelo: <code>python3 examples/pilotos_categorias.py --quick</code>
+en el repo. Límites honestos: ley lineal construida, rasgos dados,
+datos simulados; no afirma resultados reales de calle, puerto,
+invernadero ni jugadores.</p>
+<footer>FiveTechSoft · WSP-Lang · Tecnología para mejorar la vida
+de todos</footer>
+<script>
+// Nucleo piloto WSP-Lang: identico en navegador, node y Python.
+// Datos simulados declarados: ley lineal oculta + ruido, RNG
+// mulberry32 con semilla fija. El modelo vive episodios y
+// reescribe sus 7 pesos (6 rasgos + sesgo) con ridge cerrado.
+"use strict";
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;
+  var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+  return((t^t>>>14)>>>0)/4294967296;};}
+var PILOTOS={
+ movilidad:{titulo:"Piloto Movilidad",salida:"Congestión del corredor",
+  rasgos:["Hora punta","Lluvia","Evento","Obras","Flujo previo","Bus retrasado"],
+  verdad:[0.34,0.16,0.14,0.18,0.22,0.08],sesgo:-0.10,semilla:1101,
+  escena:"corredor"},
+ logistica:{titulo:"Piloto Logística Portuaria",salida:"Cuello de botella del puerto",
+  rasgos:["Barcos en espera","Camiones","Grúas libres","Viento","Contenedores","Turno de noche"],
+  verdad:[0.30,0.24,-0.26,0.14,0.18,0.08],sesgo:0.12,semilla:2202,
+  escena:"puerto"},
+ agro:{titulo:"Piloto Agrotech",salida:"Necesidad de riego",
+  rasgos:["Temperatura","Humedad","Sol","Viento","Suelo seco","Días sin riego"],
+  verdad:[0.24,-0.22,0.20,0.10,0.28,0.16],sesgo:0.02,semilla:3303,
+  escena:"invernadero"},
+ gaming:{titulo:"Piloto Gaming",salida:"Presión del NPC adaptativo",
+  rasgos:["Agresividad","Exploración","Precisión","Velocidad","Recursos","Riesgo"],
+  verdad:[0.26,0.12,0.24,0.16,-0.14,0.18],sesgo:0.04,semilla:4404,
+  escena:"mundo"}};
+function clip(v){return Math.max(0,Math.min(1,v));}
+function episodio(cfg,rng){var x=[],i,y=cfg.sesgo;
+  for(i=0;i<6;i++){x.push(rng());y+=cfg.verdad[i]*x[i];}
+  y+=(rng()-0.5)*0.06;return{x:x,y:clip(y)};}
+function ridge(datos,lam){var n=7,A=[],b=[],i,j,k;
+  for(i=0;i<n;i++){A.push(new Array(n).fill(0));b.push(0);}
+  datos.forEach(function(d){var v=d.x.concat([1]);
+    for(i=0;i<n;i++){b[i]+=v[i]*d.y;
+      for(j=0;j<n;j++)A[i][j]+=v[i]*v[j];}});
+  for(i=0;i<n;i++)A[i][i]+=lam;
+  for(i=0;i<n;i++){var p=i;
+    for(k=i+1;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;
+    var t=A[i];A[i]=A[p];A[p]=t;t=b[i];b[i]=b[p];b[p]=t;
+    for(k=i+1;k<n;k++){var f=A[k][i]/A[i][i];
+      for(j=i;j<n;j++)A[k][j]-=f*A[i][j];b[k]-=f*b[i];}}
+  var w=new Array(n).fill(0);
+  for(i=n-1;i>=0;i--){var s=b[i];
+    for(j=i+1;j<n;j++)s-=A[i][j]*w[j];w[i]=s/A[i][i];}
+  return w;}
+function predecir(w,x){var s=w[6],i;for(i=0;i<6;i++)s+=w[i]*x[i];
+  return clip(s);}
+function metricas(w,datos){var media=0,ss=0,se=0,ae=0,i;
+  datos.forEach(function(d){media+=d.y;});media/=datos.length;
+  datos.forEach(function(d){var p=predecir(w,d.x);
+    ss+=(d.y-media)*(d.y-media);se+=(d.y-p)*(d.y-p);
+    ae+=Math.abs(d.y-p);});
+  return{r2:1-se/ss,mae:ae/datos.length};}
+function correr(clave){var cfg=PILOTOS[clave],rng=mulberry32(cfg.semilla),
+  vida=[],lotes=[],i,w=new Array(7).fill(0),prev=null,dist=0;
+  for(i=0;i<240;i++){vida.push(episodio(cfg,rng));
+    if((i+1)%20===0){w=ridge(vida,0.001);
+      if(prev){var d=0;for(var j=0;j<7;j++)d+=(w[j]-prev[j])*(w[j]-prev[j]);
+        dist=Math.max(dist,Math.sqrt(d));}
+      prev=w.slice();lotes.push(w.slice());}}
+  var rngS=mulberry32(cfg.semilla+100000),sellado=[];
+  for(i=0;i<120;i++)sellado.push(episodio(cfg,rngS));
+  var rev=w.slice(1,6).concat([w[0],w[6]]);
+  var cero=new Array(7).fill(0);
+  var media=0;vida.forEach(function(d){media+=d.y;});media/=vida.length;
+  var base=[0,0,0,0,0,0,media];
+  return{clave:clave,pesos:w,revuelto:rev,distancia_lotes:dist,
+    aprendiz:metricas(w,sellado),revuelto_m:metricas(rev,sellado),
+    constante:metricas(cero,sellado),base:metricas(base,sellado),
+    bytes:14};}
+if(typeof module!=="undefined")module.exports={PILOTOS:PILOTOS,
+  mulberry32:mulberry32,episodio:episodio,ridge:ridge,
+  predecir:predecir,metricas:metricas,correr:correr,clip:clip};
+
+var CLAVE="agro",cfg=PILOTOS[CLAVE],rng=mulberry32(cfg.semilla),
+vida=[],pesos=[0,0,0,0,0,0,0],x=[.5,.5,.5,.5,.5,.5];
+var rasgos=document.getElementById("rasgos");
+cfg.rasgos.forEach(function(nombre,i){var l=document.createElement("label");
+l.innerHTML=nombre+" ";var s=document.createElement("input");
+s.type="range";s.min=0;s.max=100;s.value=50;s.setAttribute("aria-label",nombre);
+s.oninput=function(){x[i]=s.value/100;dibuja();};l.appendChild(s);
+rasgos.appendChild(l);});
+function barras(){var d=document.getElementById("pesos");d.innerHTML="";
+cfg.rasgos.concat(["Sesgo"]).forEach(function(nombre,i){
+var p=document.createElement("div");p.textContent=nombre+": "+pesos[i].toFixed(3);
+var b=document.createElement("div");b.className="barra";
+var f=document.createElement("i");f.style.width=Math.min(100,Math.abs(pesos[i])*220)+"%";
+if(pesos[i]<0)f.style.background="#dc2626";b.appendChild(f);
+d.appendChild(p);d.appendChild(b);});}
+function dibuja(){var c=document.getElementById("escena"),g=c.getContext("2d"),
+p=predecir(pesos,x),i;
+g.fillStyle="#0f172a";g.fillRect(0,0,460,300);
+for(i=0;i<24;i++){var h=30+((i*37)%120)*(0.4+p);
+g.fillStyle="hsl("+((i*15+200)%360)+",60%,"+(35+p*30)+"%)";
+g.fillRect(10+i*19,300-h,15,h);}
+g.fillStyle="#fff";g.font="20px system-ui";
+g.fillText(cfg.salida,16,34);
+g.fillStyle=p>0.66?"#ef4444":p>0.4?"#f59e0b":"#22c55e";
+g.fillRect(16,48,428*p,22);g.strokeStyle="#fff";g.strokeRect(16,48,428,22);
+document.getElementById("pred").textContent=cfg.salida+": "+
+Math.round(p*100)+"% (episodios vividos: "+vida.length+")";barras();}
+document.getElementById("vivir").onclick=function(){
+for(var i=0;i<20;i++)vida.push(episodio(cfg,rng));
+pesos=ridge(vida,0.001);
+document.getElementById("estado").textContent="Pesos reescritos tras "+
+vida.length+" episodios, en tu navegador, sin servidor.";
+dibuja();};
+document.getElementById("reiniciar").onclick=function(){
+rng=mulberry32(cfg.semilla);vida=[];pesos=[0,0,0,0,0,0,0];dibuja();};
+dibuja();
+</script></body></html>

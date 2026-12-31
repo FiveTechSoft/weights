@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Go 64×64 3D — WSP-Lang</title>
+<style>
+:root{--bg:#080a18;--card:#141830;--card2:#1a1f42;--ink:#f4f5ff;--mut:#b7bce0;--line:#2a3060;--pink:#ff7eb6;--cyan:#7ee0ff;--vio:#8b7bff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 500px at 15% 0%,#ff7eb62b,transparent 60%),radial-gradient(900px 500px at 90% 10%,#7ee0ff24,transparent 60%),var(--bg);color:var(--ink);line-height:1.55}
+main{max-width:1180px;margin:auto;padding:2rem 1.25rem 4rem}
+.eyebrow{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.35rem .9rem;font-weight:700;color:var(--cyan);font-size:.88rem}
+h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.03em;line-height:1.05;margin:1rem 0 .5rem}
+h1 .grad{background:linear-gradient(92deg,var(--pink),var(--vio) 55%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);font-size:1.12rem;max-width:46rem}
+.stage{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 60px #0009;padding:1.1rem;margin-top:1.6rem}
+canvas{width:100%;height:auto;display:block;border-radius:16px;background:#0a0d22;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.controls{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
+button{background:linear-gradient(92deg,var(--pink),var(--vio));color:#fff;border:0;border-radius:999px;padding:.7rem 1.3rem;font-weight:800;cursor:pointer;font-size:.98rem}
+button.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.stats{display:flex;gap:1.4rem;flex-wrap:wrap;color:var(--mut);font-variant-numeric:tabular-nums;font-weight:700}
+.stats b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.2rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.3rem}
+.panel h2{margin:.1rem 0 .8rem;font-size:1.15rem}
+.wbar{display:grid;grid-template-columns:118px 1fr 58px;gap:.6rem;align-items:center;font-size:.86rem;color:var(--mut);font-variant-numeric:tabular-nums;margin:.45rem 0}
+.track{height:11px;background:#ffffff14;border-radius:99px;overflow:hidden;position:relative}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--cyan));transition:width .6s ease}
+.note{color:var(--mut);font-size:.95rem}.note b{color:var(--ink)}
+.slogan{font-weight:800;color:var(--cyan);margin-top:1.6rem}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style></head><body><main>
+<span class="eyebrow">● Juego en vivo · modelo dinámico WSP-Lang</span>
+<h1>Go en un tablero gigante <span class="grad">64×64</span></h1>
+<p class="lead">4096 intersecciones —mucho más que el 19×19 clásico— y el modelo juega solo en 3D, capturando de verdad por libertades. Tras cada episodio reescribe sus 6 pesos delante de ti: no es una IA estática, está vivo y aprende de su interacción, sin entrenamiento costoso.</p>
+<div class="stage">
+<canvas id="cv" width="1080" height="700" aria-label="Tablero de Go 64 por 64 en 3D, jugando solo"></canvas>
+<div class="controls">
+<button id="play">⏸ Pausa</button>
+<button id="next" class="ghost">Nuevo episodio</button>
+<button id="reset" class="ghost">Reiniciar pesos</button>
+<span class="stats"><span>Episodio <b id="ep">1</b></span><span>Jugada <b id="ply">0</b>/900</span><span>Piedras <b id="stones">0</b></span><span>Capturas <b id="caps">0</b></span><span>Marcador <b id="score">0</b></span></span>
+</div></div>
+<div class="grid">
+<section class="panel"><h2>Pesos vivos (6 pesos · 24 bytes)</h2><div id="wbars"></div>
+<p class="note">Se reescriben por mínimos cuadrados cerrados tras cada episodio, desde las jugadas vividas. Arrastra el tablero para girar la cámara 3D (yaw/pitch).</p></section>
+<section class="panel"><h2>Qué es verdad aquí</h2>
+<p class="note"><b>Exacto:</b> tablero 64×64, captura por libertades, suicidio prohibido y ko simple. <b>Declarado:</b> episodio de 900 jugadas (un 64×64 completo serían ~3000) y arnés de candidatos —mira cerca de las piedras más una muestra—, porque evaluar las 4096 casillas por jugada atascaría el navegador. La ley es real; el arnés solo limita dónde mira. Fuerza de patio: aprende a jugar, no es un profesional de Go.</p></section>
+</div>
+<p class="slogan">Tecnología para mejorar la vida de todos</p>
+</main>
+<script>
+// CORE-BEGIN
+"use strict";
+// Go 64x64 self-play: 4096 intersecciones, captura real por
+// libertades, suicidio prohibido, ko simple, voraz con 6 pesos,
+// reescritura ridge tras cada episodio de 900 jugadas.
+// Arnes declarado: candidatos = vacias a distancia <=2 de una
+// piedra + muestra determinista de vacias (tope 420); la ley y
+// la legalidad son exactas, el arnes solo limita donde mira.
+const GN=64,GPLIES=900,GCAP=420;
+function grng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const GSTAMP=new Int32Array(GN*GN);let gmark=0;
+function ggroup(b,start,cap){const col=b[start];gmark++;const mark=gmark;
+ const stack=[start],cells=[];let libs=0;GSTAMP[start]=mark;
+ while(stack.length){const s=stack.pop();cells.push(s);
+  const r=(s/GN)|0,f=s%GN;
+  if(r>0){const t=s-GN;if(b[t]===0){if(GSTAMP[t]!==mark){GSTAMP[t]=mark;libs++;}}else if(b[t]===col&&GSTAMP[t]!==mark){GSTAMP[t]=mark;stack.push(t);}}
+  if(r<GN-1){const t=s+GN;if(b[t]===0){if(GSTAMP[t]!==mark){GSTAMP[t]=mark;libs++;}}else if(b[t]===col&&GSTAMP[t]!==mark){GSTAMP[t]=mark;stack.push(t);}}
+  if(f>0){const t=s-1;if(b[t]===0){if(GSTAMP[t]!==mark){GSTAMP[t]=mark;libs++;}}else if(b[t]===col&&GSTAMP[t]!==mark){GSTAMP[t]=mark;stack.push(t);}}
+  if(f<GN-1){const t=s+1;if(b[t]===0){if(GSTAMP[t]!==mark){GSTAMP[t]=mark;libs++;}}else if(b[t]===col&&GSTAMP[t]!==mark){GSTAMP[t]=mark;stack.push(t);}}
+  if(libs>cap)return{cells,libs};}
+ return{cells,libs};}
+function ghash(b){let h=2166136261;for(let i=0;i<b.length;i++){h^=b[i]+1;h=Math.imul(h,16777619);}return h>>>0;}
+// Prueba en sitio y deshace: devuelve null si ilegal.
+function gtry(b,sq,col,prevHash){if(b[sq]!==0)return null;
+ b[sq]=col;const r=(sq/GN)|0,f=sq%GN;let captured=[];
+ const seenNb=[];
+ const nb=[];if(r>0)nb.push(sq-GN);if(r<GN-1)nb.push(sq+GN);
+ if(f>0)nb.push(sq-1);if(f<GN-1)nb.push(sq+1);
+ for(const t of nb){if(b[t]===-col&&!seenNb.includes(t)){
+  const g=ggroup(b,t,1);
+  if(g.libs===0){captured=captured.concat(g.cells);
+   for(const c of g.cells)seenNb.push(c);}}}
+ for(const c of captured)b[c]=0;
+ const own=ggroup(b,sq,4);
+ let ok=own.libs>0;
+ if(ok&&captured.length&&ghash(b)===prevHash)ok=false;
+ const out=ok?{captured:captured.length,cells:captured,ownLibs:own.libs}:null;
+ for(const c of captured)b[c]=-col;
+ b[sq]=0;return out;}
+function gfeatures(b,sq,col,res){const r=(sq/GN)|0,f=sq%GN;
+ let adjOwn=0,adjFoe=0;
+ if(r>0){if(b[sq-GN]===col)adjOwn++;else if(b[sq-GN]===-col)adjFoe++;}
+ if(r<GN-1){if(b[sq+GN]===col)adjOwn++;else if(b[sq+GN]===-col)adjFoe++;}
+ if(f>0){if(b[sq-1]===col)adjOwn++;else if(b[sq-1]===-col)adjFoe++;}
+ if(f<GN-1){if(b[sq+1]===col)adjOwn++;else if(b[sq+1]===-col)adjFoe++;}
+ const edge=(r===0||f===0||r===GN-1||f===GN-1)?1:0;
+ const center=1-(Math.abs(r-31.5)+Math.abs(f-31.5))/63;
+ return[Math.min(res.captured,8)/2,Math.min(res.ownLibs,4)/4,
+  adjFoe/4,adjOwn/4,center,edge?0:1];}
+function gcandidates(b,rng,stones){gmark++;const mark=gmark;const out=[];
+ if(stones<4){for(let i=0;i<160;i++){const r=12+((rng()*40)|0),
+   f=12+((rng()*40)|0),sq=r*GN+f;
+   if(b[sq]===0&&GSTAMP[sq]!==mark){GSTAMP[sq]=mark;out.push(sq);}}
+  return out;}
+ for(let s=0;s<GN*GN;s++){if(b[s]===0)continue;
+  const r=(s/GN)|0,f=s%GN;
+  for(let dr=-2;dr<=2;dr++){const rr=r+dr;if(rr<0||rr>=GN)continue;
+   for(let df=-2;df<=2;df++){const ff=f+df;if(ff<0||ff>=GN)continue;
+    const t=rr*GN+ff;
+    if(b[t]===0&&GSTAMP[t]!==mark){GSTAMP[t]=mark;out.push(t);}}}}
+ for(let i=0;i<40;i++){const sq=(rng()*GN*GN)|0;
+  if(b[sq]===0&&GSTAMP[sq]!==mark){GSTAMP[sq]=mark;out.push(sq);}}
+ if(out.length>GCAP){for(let i=out.length-1;i>0;i--){
+   const j=(rng()*(i+1))|0;[out[i],out[j]]=[out[j],out[i]];}
+  out.length=GCAP;}
+ return out;}
+function gscore(b){let s=0;for(const v of b)s+=v;return s;}
+function makeGoEpisode(w,seed){const rng=grng(seed);
+ const b=new Array(GN*GN).fill(0);
+ let prevHash=ghash(b),ply=0,passes=0,illegal=0,captures=0,stones=0;
+ const chosen={1:[],"-1":[]};let last=-1,done=false;
+ return{board:b,chosen,
+  get ply(){return ply;},get captures(){return captures;},
+  get stones(){return stones;},get illegal(){return illegal;},
+  get last(){return last;},get done(){return done;},
+  get score(){return gscore(b);},
+  get res(){const s=gscore(b);return s>0?1:s<0?-1:0;},
+  step(){if(done)return false;
+   if(ply>=GPLIES||passes>=2){done=true;return false;}
+   const col=ply%2===0?1:-1;let best=null;
+   for(const sq of gcandidates(b,rng,stones)){
+    const res=gtry(b,sq,col,prevHash);if(!res)continue;
+    const feat=gfeatures(b,sq,col,res);
+    const score=feat.reduce((a,x,i)=>a+w[i]*x,0)+rng()*1.0;
+    if(!best||score>best.score)best={sq,res,feat,score};}
+   ply++;
+   if(!best){passes++;last=-1;return true;}
+   if(b[best.sq]!==0)illegal++;
+   prevHash=ghash(b);b[best.sq]=col;stones++;
+   for(const c of best.res.cells){b[c]=0;stones--;}
+   captures+=best.res.captured;passes=0;last=best.sq;
+   chosen[col].push(best.feat);return true;}};}
+function gplay(w,seed){const ep=makeGoEpisode(w,seed);
+ while(ep.step()){}
+ return{res:ep.res,chosen:ep.chosen,illegal:ep.illegal,
+  score:ep.score,plies:ep.ply,captures:ep.captures,
+  stones:ep.stones};}
+function gridge(A,c,lam){const n=c.length,M=A.map((row,i)=>row.concat([c[i]]));
+ for(let i=0;i<n;i++)M[i][i]+=lam;
+ for(let col=0;col<n;col++){let piv=col;
+  for(let r=col+1;r<n;r++)if(Math.abs(M[r][col])>Math.abs(M[piv][col]))piv=r;
+  [M[col],M[piv]]=[M[piv],M[col]];
+  for(let r=0;r<n;r++){if(r===col)continue;const f=M[r][col]/M[col][col];
+   for(let k=col;k<=n;k++)M[r][k]-=f*M[col][k];}}
+ return M.map((row,i)=>row[n]/row[i]);}
+function makeGoLearner(){const A=Array.from({length:6},()=>new Array(6).fill(0));
+ const c=new Array(6).fill(0);let games=0;
+ return{w:new Array(6).fill(0),get games(){return games;},
+  learn(g){games++;
+   for(const col of[1,-1])for(const x of g.chosen[col]){
+    const y=g.res*col;for(let i=0;i<6;i++){c[i]+=x[i]*y;
+     for(let j=0;j<6;j++)A[i][j]+=x[i]*x[j];}}
+   this.w=gridge(A,c,120);return this.w;}};}
+if(typeof module!=="undefined")module.exports={GN,GPLIES,gplay,makeGoEpisode,makeGoLearner,grng};
+// CORE-END
+const NAMES=["captura","libertades","contacto rival","contacto propio","centro","no-borde"];
+let learner=makeGoLearner(),seed=1000,ep=null,playing=true;
+let yaw=0.6,pitch=0.92,zoom=1;
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+function sprite(dark){const c=document.createElement("canvas");c.width=c.height=48;
+ const g=c.getContext("2d"),gr=g.createRadialGradient(17,15,3,24,24,23);
+ if(dark){gr.addColorStop(0,"#8a90b8");gr.addColorStop(.45,"#2a2e4a");gr.addColorStop(1,"#07081a");}
+ else{gr.addColorStop(0,"#ffffff");gr.addColorStop(.55,"#e8eaf6");gr.addColorStop(1,"#9aa0c4");}
+ g.fillStyle=gr;g.beginPath();g.arc(24,24,22,0,7);g.fill();return c;}
+const SPR={1:sprite(true),"-1":sprite(false)};
+function project(u,v,z){const s=7.6*zoom;
+ const x1=u*Math.cos(yaw)-v*Math.sin(yaw),y1=u*Math.sin(yaw)+v*Math.cos(yaw);
+ return[cv.width/2+x1*s,cv.height/2+40+(y1*Math.cos(pitch)-z*Math.sin(pitch))*s,
+  y1*Math.sin(pitch)+z];}
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);
+ const H=GN/2+1.6,corners=[[-H,-H],[H,-H],[H,H],[-H,H]];
+ const top=corners.map(([u,v])=>project(u,v,0));
+ const bot=corners.map(([u,v])=>project(u,v,-2.2));
+ for(let i=0;i<4;i++){const a=top[i],b=top[(i+1)%4],c=bot[(i+1)%4],d=bot[i];
+  ctx.fillStyle=i%2?"#5a3d22":"#6e4a28";ctx.beginPath();
+  ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);
+  ctx.closePath();ctx.fill();}
+ const grad=ctx.createLinearGradient(0,60,0,cv.height);
+ grad.addColorStop(0,"#e9c07a");grad.addColorStop(1,"#c99347");
+ ctx.fillStyle=grad;ctx.beginPath();
+ top.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#7a5526aa";ctx.lineWidth=1;ctx.beginPath();
+ for(let i=0;i<GN;i++){const a=project(i-31.5,-31.5,0),b=project(i-31.5,31.5,0);
+  ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+  const c=project(-31.5,i-31.5,0),d=project(31.5,i-31.5,0);
+  ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);}
+ ctx.stroke();
+ ctx.fillStyle="#5a3d22";
+ for(const r of[15.5,31.5,47.5])for(const f of[15.5,31.5,47.5]){
+  const p=project(f-31.5,r-31.5,0);ctx.beginPath();ctx.arc(p[0],p[1],2.6,0,7);ctx.fill();}
+ if(!ep)return;
+ const stones=[];
+ for(let s=0;s<GN*GN;s++){const v=ep.board[s];if(!v)continue;
+  const p=project(s%GN-31.5,((s/GN)|0)-31.5,0.55);
+  stones.push({p,v,s});}
+ stones.sort((a,b)=>a.p[2]-b.p[2]);
+ const rad=4.1*zoom*(0.72+0.28*Math.cos(pitch));
+ for(const st of stones){
+  ctx.fillStyle="#00000038";ctx.beginPath();
+  ctx.ellipse(st.p[0]+rad*.35,st.p[1]+rad*.55,rad*.95,rad*.42,0,0,7);ctx.fill();
+  ctx.drawImage(SPR[st.v],st.p[0]-rad,st.p[1]-rad,rad*2,rad*2);
+  if(st.s===ep.last){ctx.strokeStyle="#ff7eb6";ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(st.p[0],st.p[1],rad+2.2,0,7);ctx.stroke();}}}
+function bars(){const w=learner.w,mx=Math.max(.12,...w.map(Math.abs));
+ document.getElementById("wbars").innerHTML=NAMES.map((n,i)=>
+  `<div class="wbar"><span>${n}</span><span class="track"><span class="fill" style="display:block;width:${Math.abs(w[i])/mx*100}%"></span></span><span>${w[i].toFixed(3).replace(".",",")}</span></div>`).join("");}
+function stats(){if(!ep)return;
+ document.getElementById("ply").textContent=ep.ply;
+ document.getElementById("stones").textContent=ep.stones;
+ document.getElementById("caps").textContent=ep.captures;
+ document.getElementById("score").textContent=ep.score;
+ document.getElementById("ep").textContent=learner.games+1;}
+function newEpisode(){ep=makeGoEpisode(learner.w,seed++);stats();draw();}
+function frame(){if(playing&&ep){for(let i=0;i<4;i++){
+   if(!ep.step()){learner.learn({res:ep.res,chosen:ep.chosen});
+    bars();newEpisode();break;}}
+  stats();draw();}
+ requestAnimationFrame(frame);}
+document.getElementById("play").onclick=e=>{playing=!playing;
+ e.target.textContent=playing?"⏸ Pausa":"▶ Reproducir";};
+document.getElementById("next").onclick=()=>newEpisode();
+document.getElementById("reset").onclick=()=>{learner=makeGoLearner();
+ seed=1000;bars();newEpisode();};
+let drag=null;
+cv.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",e=>{if(!drag)return;
+ yaw+=(e.clientX-drag[0])*.008;
+ pitch=Math.min(1.35,Math.max(.35,pitch+(e.clientY-drag[1])*.006));
+ drag=[e.clientX,e.clientY];draw();});
+cv.addEventListener("pointerup",()=>drag=null);
+cv.addEventListener("wheel",e=>{e.preventDefault();
+ zoom=Math.min(1.7,Math.max(.6,zoom*(e.deltaY<0?1.08:.93)));draw();},{passive:false});
+bars();newEpisode();requestAnimationFrame(frame);
+</script></body></html>
