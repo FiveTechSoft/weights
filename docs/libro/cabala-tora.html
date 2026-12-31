@@ -23,7 +23,16 @@ input{font-size:20px;padding:7px 12px;border:1px solid #cbbf9f;border-radius:10p
 .langrow{text-align:right}
 #pronounce{font-size:17px;padding:9px 20px;background:#a41623;color:#fff;border-color:#a41623}
 #pronounce:hover{background:#c11d2e}
-</style></head><body>
+</style><style id="movil">@media(max-width:640px){
+html,body{overflow-x:hidden}
+main,.wrap{padding-left:.7rem!important;padding-right:.7rem!important;padding-top:.8rem!important}
+h1{font-size:1.35rem!important;line-height:1.2}
+h2{font-size:1.1rem}
+canvas{max-width:100%!important}
+.grid{grid-template-columns:1fr!important}
+input,select,button{max-width:100%;font-size:16px}
+table{font-size:.84rem}
+}</style></head><body>
 <h1 id="title">Cábala de la Torá — el círculo de las 22 letras</h1>
 <div class="wrap"><div class="stage">
 <div><canvas id="cv" width="720" height="600"></canvas>

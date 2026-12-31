@@ -17,7 +17,16 @@ align-items:center;margin:.22rem 0;font-size:.9rem}
 .bar{position:absolute;top:0;height:15px;border-radius:4px;transition:all .5s}
 .note{color:#b7a6d9;font-size:.92rem} #status{color:#ffd7ea;font-weight:600}
 .frase{font-size:1.15rem;color:#ffd7ea;font-weight:700}
-</style></head>
+</style><style id="movil">@media(max-width:640px){
+html,body{overflow-x:hidden}
+main,.wrap{padding-left:.7rem!important;padding-right:.7rem!important;padding-top:.8rem!important}
+h1{font-size:1.35rem!important;line-height:1.2}
+h2{font-size:1.1rem}
+canvas{max-width:100%!important}
+.grid{grid-template-columns:1fr!important}
+input,select,button{max-width:100%;font-size:16px}
+table{font-size:.84rem}
+}</style></head>
 <body>
 <canvas id="cv" width="860" height="560"></canvas>
 <p><button id="play">Pausa</button>

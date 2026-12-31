@@ -25,7 +25,16 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
 table{width:100%;border-collapse:collapse;margin-top:.6rem}td,th{padding:.45rem .5rem;border-bottom:1px solid var(--line);text-align:left}
 .honest{color:var(--mut);font-size:.95rem}
 .slogan{font-weight:800;color:var(--pink)}
-</style></head><body><main>
+</style><style id="movil">@media(max-width:640px){
+html,body{overflow-x:hidden}
+main,.wrap{padding-left:.7rem!important;padding-right:.7rem!important;padding-top:.8rem!important}
+h1{font-size:1.35rem!important;line-height:1.2}
+h2{font-size:1.1rem}
+canvas{max-width:100%!important}
+.grid{grid-template-columns:1fr!important}
+input,select,button{max-width:100%;font-size:16px}
+table{font-size:.84rem}
+}</style></head><body><main>
 <h1>Rubik <span class="grad">3x3</span> vivo</h1>
 <div class="grid">
 <section class="panel">

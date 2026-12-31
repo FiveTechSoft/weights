@@ -18,7 +18,16 @@ button{background:#232b52;color:#e8ecf8;border:1px solid #3a4678;border-radius:1
 button:hover{background:#2c3768}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:700px){.grid{grid-template-columns:1fr}canvas{height:400px}}
 .metric{font-size:.95rem;color:#cdd6f4}.metric b{color:#fff}
-</style></head><body><div class="wrap">
+</style><style id="movil">@media(max-width:640px){
+html,body{overflow-x:hidden}
+main,.wrap{padding-left:.7rem!important;padding-right:.7rem!important;padding-top:.8rem!important}
+h1{font-size:1.35rem!important;line-height:1.2}
+h2{font-size:1.1rem}
+canvas{max-width:100%!important;height:340px!important}
+.grid{grid-template-columns:1fr!important}
+input,select,button{max-width:100%;font-size:16px}
+table{font-size:.84rem}
+}</style></head><body><div class="wrap">
 <h1>La forma que evoluciona y gana complejidad</h1>
 <div class="stage">
 <canvas id="cv"></canvas>

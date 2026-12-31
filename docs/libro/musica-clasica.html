@@ -13,7 +13,16 @@ button.on{background:#ff7eb6;color:#20102a;border-color:#ff7eb6;font-weight:700}
 #snd.on{background:#7ee0a3;border-color:#7ee0a3}
 .chip{background:#171d3d;border:1px solid #333d75;border-radius:12px;padding:8px 12px;font-size:14px}
 small{color:#aab3d9}
-</style></head><body>
+</style><style id="movil">@media(max-width:640px){
+html,body{overflow-x:hidden}
+main,.wrap{padding-left:.7rem!important;padding-right:.7rem!important;padding-top:.8rem!important}
+h1{font-size:1.35rem!important;line-height:1.2}
+h2{font-size:1.1rem}
+canvas{max-width:100%!important}
+.grid{grid-template-columns:1fr!important}
+input,select,button{max-width:100%;font-size:16px}
+table{font-size:.84rem}
+}</style></head><body>
 <h1>Música clásica que se vuelve más inteligente</h1>
 <div class="wrap">
 <canvas id="cv" width="1100" height="560"></canvas>

@@ -45,7 +45,16 @@ td:first-child,th:first-child{text-align:left}
 .note{color:var(--mut);font-size:.9rem}
 #fallback{display:none;background:#3a1414;border:1px solid #7a2b2b;
 border-radius:14px;padding:1rem}
-</style></head><body><div class="wrap">
+</style><style id="movil">@media(max-width:640px){
+html,body{overflow-x:hidden}
+main,.wrap{padding-left:.7rem!important;padding-right:.7rem!important;padding-top:.8rem!important}
+h1{font-size:1.35rem!important;line-height:1.2}
+h2{font-size:1.1rem}
+canvas{max-width:100%!important}
+.grid{grid-template-columns:1fr!important}
+input,select,button{max-width:100%;font-size:16px}
+table{font-size:.84rem}
+}</style></head><body><div class="wrap">
 <canvas id="escena" width="1120" height="602" aria-label="Puerto 3D en vivo"></canvas>
 <div id="fallback">Tu navegador no ofrece WebGL; el modelo sigue vivo en los paneles de abajo.</div>
 <div class="grid">
