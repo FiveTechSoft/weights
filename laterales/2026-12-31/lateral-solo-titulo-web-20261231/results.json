@@ -1,0 +1,120 @@
+{
+  "paginas": 12,
+  "cabecera_quitada_total": 33,
+  "preview_bytes_antes": 476747,
+  "preview_bytes_despues": 467663,
+  "preview_sha256": "3521b05a7699aaf1abdddc9987245b41a08fdeef8602c97406bf48cae281f0eb",
+  "portada_byte_identica": true,
+  "detalle": {
+    "piloto-movilidad": {
+      "titulo": "El corredor que aprende",
+      "cabecera_quitada": 6,
+      "bytes_antes": 66515,
+      "bytes_despues": 64911,
+      "script_sha256": "cff97772823d3266fdc7eccae9c3284c3a6a1f7e78df8255a21dbc8f75c26e93",
+      "canvas": 1
+    },
+    "piloto-logistica": {
+      "titulo": "Piloto Logística 3D — el puerto que anticipa",
+      "cabecera_quitada": 3,
+      "bytes_antes": 39674,
+      "bytes_despues": 39082,
+      "script_sha256": "9fda35b71b9de2a6ce9ab26d2ff0789fdd1e074ddbf2664e9f7bb9cc0d11051a",
+      "canvas": 1
+    },
+    "piloto-agro": {
+      "titulo": "El invernadero que aprende su clima",
+      "cabecera_quitada": 5,
+      "bytes_antes": 34273,
+      "bytes_despues": 33333,
+      "script_sha256": "bc2ddcdca916cbb82d93711f8ab8d3e8d90b2deea7e13b2dad5f47828f92497d",
+      "canvas": 1
+    },
+    "piloto-gaming": {
+      "titulo": "Piloto Gaming 3D — el NPC que se adapta al jugador",
+      "cabecera_quitada": 3,
+      "bytes_antes": 46378,
+      "bytes_despues": 45775,
+      "script_sha256": "0f138aaf6e546bf943857d7ed97bb176da96fa52af61a8ff5e74a0a58bf101b2",
+      "canvas": 1
+    },
+    "ajedrez-3d": {
+      "titulo": "Ajedrez realista jugando consigo mismo",
+      "cabecera_quitada": 2,
+      "bytes_antes": 18523,
+      "bytes_despues": 18114,
+      "script_sha256": "f8f6ee1cb94ead56de064db940790a4305c356e961241e0f728207cf0f3256d2",
+      "canvas": 1
+    },
+    "go-3d": {
+      "titulo": "Go en un tablero gigante 64×64",
+      "cabecera_quitada": 2,
+      "bytes_antes": 15393,
+      "bytes_despues": 15023,
+      "script_sha256": "5992ad042174813cbe757052b7de4d1b5a4e18c18ee94328ab7062bab221250e",
+      "canvas": 1
+    },
+    "rubik-3d": {
+      "titulo": "Rubik 3x3 vivo",
+      "cabecera_quitada": 2,
+      "bytes_antes": 14926,
+      "bytes_despues": 14554,
+      "script_sha256": "5864073bc16a1e4b5dd632a85af8d4a84b4cb6c9dc0e0768e0b8cb4fca15df7b",
+      "canvas": 1
+    },
+    "sudoku-3d": {
+      "titulo": "Sudoku 3D paso a paso",
+      "cabecera_quitada": 1,
+      "bytes_antes": 9054,
+      "bytes_despues": 8917,
+      "script_sha256": "473a18580245ecaa5d46c0f70b53b0d48d5efd5eb892a44289f10c1c9ee40a0c",
+      "canvas": 1
+    },
+    "mundo3d": {
+      "titulo": "🌆 Mundo 3D vivo: la ciudad que aprende a llegar",
+      "cabecera_quitada": 2,
+      "bytes_antes": 27081,
+      "bytes_despues": 26911,
+      "script_sha256": "72de273cae21c5841f90e783d5f92efd9a09fcf331d4fc64fc0d95b152e52947",
+      "canvas": 1
+    },
+    "paridad": {
+      "titulo": "Un modelo estático está muerto. El nuestro vive.",
+      "cabecera_quitada": 2,
+      "bytes_antes": 17096,
+      "bytes_despues": 16709,
+      "script_sha256": "e9bf80355dc66a2967ad5433a8a1589dcf83684656b99ae3a8e9076b6d445dfb",
+      "canvas": 3
+    },
+    "foto-animada": {
+      "titulo": "Foto animada con WSPLang",
+      "cabecera_quitada": 3,
+      "bytes_antes": 26984,
+      "bytes_despues": 26180,
+      "script_sha256": "b39b116c277b93d4efd9a1308e17516b2621f7f659a03afe1f95d10f9b0c9fe7",
+      "canvas": 5
+    },
+    "forma-geometrica": {
+      "titulo": "La forma que evoluciona y gana complejidad",
+      "cabecera_quitada": 2,
+      "bytes_antes": 11734,
+      "bytes_despues": 11308,
+      "script_sha256": "4ea22cca358d2e2d4084fcd6162f25703ae9a5745b498a5b493407ca14b943c1",
+      "canvas": 1
+    }
+  },
+  "parche": [
+    "ajedrez-realista.html",
+    "forma-geometrica-3d.html",
+    "foto-animada.html",
+    "go-64-3d.html",
+    "mundo3d-calidad.html",
+    "paridad.html",
+    "piloto-agrotech-3d.html",
+    "piloto-gaming-3d.html",
+    "piloto-logistica-3d.html",
+    "piloto-movilidad-3d.html",
+    "rubik-3d.html",
+    "sudoku-dinamico.html"
+  ]
+}

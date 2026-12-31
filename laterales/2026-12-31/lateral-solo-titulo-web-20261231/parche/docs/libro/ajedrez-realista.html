@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajedrez realista jugando consigo mismo — WSPLang</title><style>
+body{font-family:system-ui,sans-serif;background:#14101f;color:#f2ecff;
+margin:1.5rem auto;max-width:920px;padding:0 1rem}
+h1{color:#ffb4d2;margin-bottom:.2rem}.sub{color:#cbb8e8}
+canvas{border:1px solid #ff96c8;border-radius:14px;width:100%;
+max-width:860px;cursor:grab;touch-action:none}
+button{background:#2d2341;color:#fff;border:1px solid #ff96c8;border-radius:8px;
+padding:.45rem 1rem;cursor:pointer;margin:.25rem .25rem .25rem 0}
+button:hover{background:#ff5c8a}.cols{display:flex;gap:2rem;flex-wrap:wrap}
+.bar-row{display:grid;grid-template-columns:130px 200px 64px;gap:.5rem;
+align-items:center;margin:.22rem 0;font-size:.9rem}
+.bar-track{background:#33264d;height:15px;border-radius:4px;position:relative}
+.bar{position:absolute;top:0;height:15px;border-radius:4px;transition:all .5s}
+.note{color:#b7a6d9;font-size:.92rem} #status{color:#ffd7ea;font-weight:600}
+.frase{font-size:1.15rem;color:#ffd7ea;font-weight:700}
+</style></head>
+<body>
+<h1>Ajedrez realista jugando consigo mismo</h1>
+<canvas id="cv" width="860" height="560"></canvas>
+<p><button id="play">Pausa</button>
+<label>Velocidad <select id="speed"><option>0.5</option>
+<option selected>1</option><option>2</option><option>4</option></select></label>
+<span class="note">Arrastra para girar la cámara 3D.</span></p>
+<p id="status"></p>
+<div class="cols"><div><h2>Pesos conforme aprende</h2>
+<div id="weights"></div></div></div>
+<p class="note">Fuerza de patio, voraz a 1 jugada, sin enroque ni al paso.
+La partida se genera con el núcleo verificado y se reproduce en 3D;
+los pesos cambian tras cada partida. Vista previa: la web pública
+del repo aún no incluye esta página.</p>
+<script>
+//CORE-BEGIN
+
+"use strict";
+// Nucleo puro (sin DOM): mismo motor que examples/chess_selfplay.py
+const P=1,N=2,B=3,R=4,Q=5,K=6;
+const VAL={1:1,2:3,3:3,4:5,5:9,6:0};
+const CENTER=new Set([27,28,35,36]);
+const KNIGHT=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KINGD=[];for(let dr=-1;dr<=1;dr++)for(let df=-1;df<=1;df++)if(dr||df)KINGD.push([dr,df]);
+const ROOKD=[[1,0],[-1,0],[0,1],[0,-1]],BISHOPD=[[1,1],[1,-1],[-1,1],[-1,-1]];
+let ILLEGAL=0;
+function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function startBoard(){const b=new Array(64).fill(0);const back=[R,N,B,Q,K,B,N,R];
+ for(let f=0;f<8;f++){b[f]=back[f];b[8+f]=P;b[48+f]=-P;b[56+f]=-back[f];}return b;}
+function attacked(b,sq,byWhite){const r=(sq/8)|0,f=sq%8,s=byWhite?1:-1;
+ const pr=byWhite?r-1:r+1;
+ if(pr>=0&&pr<8)for(const df of[-1,1]){const pf=f+df;
+  if(pf>=0&&pf<8&&b[pr*8+pf]===s*P)return true;}
+ for(const[dr,df]of KNIGHT){const rr=r+dr,ff=f+df;
+  if(rr>=0&&rr<8&&ff>=0&&ff<8&&b[rr*8+ff]===s*N)return true;}
+ for(const[dr,df]of KINGD){const rr=r+dr,ff=f+df;
+  if(rr>=0&&rr<8&&ff>=0&&ff<8&&b[rr*8+ff]===s*K)return true;}
+ for(const[dirs,types]of[[ROOKD,[R,Q]],[BISHOPD,[B,Q]]])
+  for(const[dr,df]of dirs){let rr=r+dr,ff=f+df;
+   while(rr>=0&&rr<8&&ff>=0&&ff<8){const v=b[rr*8+ff];
+    if(v){if(v*s>0&&types.includes(Math.abs(v)))return true;break;}
+    rr+=dr;ff+=df;}}
+ return false;}
+function pseudo(b,white){const s=white?1:-1,moves=[];
+ for(let sq=0;sq<64;sq++){const v=b[sq];if(v*s<=0)continue;
+  const r=(sq/8)|0,f=sq%8,t=Math.abs(v);
+  if(t===P){const d=white?1:-1,home=white?1:6,last=white?7:0;
+   const one=(r+d)*8+f;
+   if(r+d>=0&&r+d<8&&b[one]===0){moves.push([sq,one,r+d===last]);
+    const two=(r+2*d)*8+f;
+    if(r===home&&b[two]===0)moves.push([sq,two,false]);}
+   for(const df of[-1,1]){const ff=f+df;
+    if(ff>=0&&ff<8&&r+d>=0&&r+d<8){const to=(r+d)*8+ff;
+     if(b[to]*s<0&&Math.abs(b[to])!==K)moves.push([sq,to,r+d===last]);}}}
+  else if(t===N||t===K){for(const[dr,df]of(t===N?KNIGHT:KINGD)){
+    const rr=r+dr,ff=f+df;
+    if(rr>=0&&rr<8&&ff>=0&&ff<8){const to=rr*8+ff;
+     if(b[to]*s<=0&&Math.abs(b[to])!==K)moves.push([sq,to,false]);}}}
+  else{const dirs=t===R?ROOKD:t===B?BISHOPD:ROOKD.concat(BISHOPD);
+   for(const[dr,df]of dirs){let rr=r+dr,ff=f+df;
+    while(rr>=0&&rr<8&&ff>=0&&ff<8){const to=rr*8+ff;
+     if(b[to]===0)moves.push([sq,to,false]);
+     else{if(b[to]*s<0&&Math.abs(b[to])!==K)moves.push([sq,to,false]);break;}
+     rr+=dr;ff+=df;}}}}
+ return moves;}
+function applyMove(b,m){const v=b[m[0]];b[m[0]]=0;
+ b[m[1]]=m[2]?(v>0?Q:-Q):v;return v;}
+function legal(b,white){const out=[],s=white?1:-1;
+ for(const m of pseudo(b,white)){const saved=b[m[1]],v=applyMove(b,m);
+  if(!attacked(b,b.indexOf(s*K),!white))out.push(m);
+  b[m[0]]=v;b[m[1]]=saved;}
+ return out;}
+function features(b){const feat=new Array(8).fill(0);
+ for(let sq=0;sq<64;sq++){const v=b[sq];if(!v)continue;
+  const s=v>0?1:-1,t=Math.abs(v),r=(sq/8)|0;
+  if(t!==K)feat[t-1]+=s;
+  if(t===P)feat[5]+=s*((v>0?r:7-r)/20);
+  if(CENTER.has(sq))feat[6]+=s;}
+ feat[7]=(attacked(b,b.indexOf(-K),true)?1:0)
+        -(attacked(b,b.indexOf(K),false)?1:0);
+ return feat;}
+function material(b){let m=0;for(const v of b)if(v)m+=v>0?VAL[Math.abs(v)]:-VAL[Math.abs(v)];return m;}
+function choose(b,white,moves,policy,rng,eps){
+ if(policy.kind==="random")return moves[(rng()*moves.length)|0];
+ if(policy.kind==="const")return moves[0];
+ if(eps&&rng()<eps)return moves[(rng()*moves.length)|0];
+ const w=policy.w,s=white?1:-1;let best=null,bestSc=-1e18;
+ const order=moves.slice();
+ for(let i=order.length-1;i>0;i--){const j=(rng()*(i+1))|0;[order[i],order[j]]=[order[j],order[i]];}
+ for(const m of order){const saved=b[m[1]],v=applyMove(b,m);
+  const opp=legal(b,!white);let sc;
+  if(!opp.length)sc=attacked(b,b.indexOf(-s*K),white)?1e9:0;
+  else{const feat=features(b);sc=s*feat.reduce((a,fi,i)=>a+w[i]*fi,0);}
+  b[m[0]]=v;b[m[1]]=saved;
+  if(sc>bestSc){bestSc=sc;best=m;}}
+ return best;}
+function play(pw,pb,rng,eps,record,onPly){
+ const b=startBoard();let white=true;const positions=[],uci=[];
+ for(let ply=0;ply<80;ply++){
+  const moves=legal(b,white);
+  if(!moves.length){const s=white?1:-1;
+   return{res:attacked(b,b.indexOf(s*K),!white)?(white?-1:1):0,
+          why:"mate_o_ahogado",positions,uci};}
+  const nonking=b.filter(v=>v&&Math.abs(v)!==K).map(v=>Math.abs(v));
+  if(!nonking.length||(nonking.length===1&&[N,B].includes(nonking[0])))
+   return{res:0,why:"material_insuficiente",positions,uci};
+  if(record&&ply%2===0)positions.push(features(b));
+  const m=ply<4?moves[(rng()*moves.length)|0]
+   :choose(b,white,moves,white?pw:pb,rng,eps);
+  if(!moves.some(x=>x[0]===m[0]&&x[1]===m[1]))ILLEGAL++;
+  uci.push("abcdefgh"[m[0]%8]+(((m[0]/8)|0)+1)+"abcdefgh"[m[1]%8]+(((m[1]/8)|0)+1));
+  applyMove(b,m);white=!white;
+  if(onPly)onPly(b.slice(),uci[uci.length-1]);}
+ const mat=material(b);
+ return{res:mat>=2?1:mat<=-2?-1:0,why:"tope_material",positions,uci};}
+// Aprendiz: acumula XTX/XTy de sus partidas y reescribe pesos
+// tras cada partida (ridge cerrado, lambda=10, sin gradientes).
+function makeLearner(){
+ const A=Array.from({length:8},()=>new Array(8).fill(0));
+ const c=new Array(8).fill(0);let games=0,positions=0;
+ return{w:new Array(8).fill(0),
+  get games(){return games;},get positions(){return positions;},
+  learnFrom(pos,res){games++;positions+=pos.length;
+   for(const x of pos)for(let i=0;i<8;i++){c[i]+=x[i]*res;
+    for(let j=0;j<8;j++)A[i][j]+=x[i]*x[j];}
+   this.w=solveRidge(A,c,10);return this.w;}};}
+function solveRidge(Ain,cin,lam){
+ const n=8,M=Ain.map((row,i)=>row.concat([cin[i]]));
+ for(let i=0;i<n;i++)M[i][i]+=lam;
+ for(let col=0;col<n;col++){let piv=col;
+  for(let r=col+1;r<n;r++)if(Math.abs(M[r][col])>Math.abs(M[piv][col]))piv=r;
+  [M[col],M[piv]]=[M[piv],M[col]];
+  for(let r=0;r<n;r++){if(r===col)continue;
+   const f=M[r][col]/M[col][col];
+   for(let k=col;k<=n;k++)M[r][k]-=f*M[col][k];}}
+ return M.map((row,i)=>row[n]/row[i]);}
+function selfPlayGame(learner,rng,onPly){
+ const pol={kind:"weights",w:learner.w};
+ const g=play(pol,pol,rng,0.15,true,onPly);
+ learner.learnFrom(g.positions,g.res);return g;}
+function matchScore(pa,pb,n,seed0){let score=0;
+ for(let i=0;i<n;i++){const rng=mulberry32(seed0+i),aw=i%2===0;
+  const g=play(aw?pa:pb,aw?pb:pa,rng,0,false,null);
+  const ar=aw?g.res:-g.res;score+=ar>0?1:ar===0?0.5:0;}
+ return 100*score/n;}
+if(typeof module!=="undefined")module.exports={makeLearner,selfPlayGame,
+ matchScore,mulberry32,play,legal,startBoard,features,
+ get illegal(){return ILLEGAL;}};
+
+//CORE-END
+
+// Render 3D propio: piezas Staunton realistas. Cada pieza (salvo
+// el caballo) es un perfil de revolucion torneado; el caballo es
+// un perfil extruido con hocico, crin, oreja y ojo. Luz
+// direccional, marfil/ebano, sombras, tablero de madera.
+let yaw=-0.5,pitch=0.95,SCALE=48,CX=430,CY=300;
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+function proj(x,y,z){const cy=Math.cos(yaw),sy=Math.sin(yaw);
+ const cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const X=x*cy-y*sy,Y=x*sy+y*cy;
+ return[CX+X*SCALE,CY+(Y*cp-z*sp)*SCALE,Y*sp+z*cp];}
+let POLYS=[];
+function face(pts,color){const p=pts.map(q=>proj(q[0],q[1],q[2]));
+ POLYS.push({p,depth:p.reduce((a,q)=>a+q[2],0)/p.length,color});}
+function flush(){POLYS.sort((a,b)=>a.depth-b.depth);
+ for(const f of POLYS){ctx.beginPath();
+  f.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
+  ctx.closePath();ctx.fillStyle=f.color;ctx.fill();}
+ POLYS=[];}
+const LIGHT=[-0.45,-0.55,0.71];
+function matColor(white,nx,ny,nz){
+ const d=Math.max(0,nx*LIGHT[0]+ny*LIGHT[1]+nz*LIGHT[2]);
+ const rim=Math.pow(1-Math.abs(nz),3)*0.25;
+ if(white){const r=196+62*d,g=178+66*d,b=140+86*d;
+  return `rgb(${Math.min(255,r)|0},${Math.min(255,g)|0},${Math.min(255,b)|0})`;}
+ const r=26+58*d+40*rim,g=20+46*d+30*rim,b=34+72*d+52*rim;
+ return `rgb(${r|0},${g|0},${b|0})`;}
+// Perfil Staunton por pieza: [radio, altura] de base a corona.
+const PROFILE={
+1:[[0,0],[.30,0],[.30,.05],[.24,.09],[.20,.14],[.15,.20],[.13,.30],
+   [.17,.34],[.17,.38],[.12,.41],[.10,.44],[.13,.50],[.14,.56],
+   [.10,.62],[.05,.66],[0,.68]],                       // peon
+4:[[0,0],[.34,0],[.34,.06],[.27,.10],[.23,.16],[.20,.24],[.19,.42],
+   [.23,.47],[.23,.52],[.26,.55],[.26,.72],[.20,.72],[.20,.64],
+   [0,.64]],                                          // torre
+3:[[0,0],[.33,0],[.33,.06],[.26,.11],[.21,.17],[.16,.26],[.15,.38],
+   [.20,.43],[.20,.48],[.14,.52],[.17,.60],[.18,.70],[.14,.82],
+   [.07,.92],[.05,.97],[0,1.0]],                      // alfil
+5:[[0,0],[.35,0],[.35,.06],[.28,.11],[.22,.18],[.17,.30],[.16,.48],
+   [.21,.54],[.21,.60],[.15,.65],[.19,.74],[.24,.84],[.26,.94],
+   [.22,1.0],[0,1.0]],                                // dama
+6:[[0,0],[.36,0],[.36,.06],[.29,.11],[.23,.18],[.18,.32],[.17,.52],
+   [.22,.58],[.22,.64],[.16,.70],[.20,.80],[.24,.90],[.23,1.0],
+   [.16,1.06],[0,1.08]]};                             // rey
+const SEG=28;
+function lathe(cx,cy,profile,white){
+ for(let i=0;i<profile.length-1;i++){
+  const[r1,z1]=profile[i],[r2,z2]=profile[i+1];
+  for(let s=0;s<SEG;s++){
+   const a1=s/SEG*6.2832,a2=(s+1)/SEG*6.2832,am=(a1+a2)/2;
+   const dz=z2-z1,dr=r2-r1,L=Math.hypot(dz,dr)||1;
+   const nx=Math.cos(am)*dz/L,ny=Math.sin(am)*dz/L,nz=-dr/L;
+   face([[cx+r1*Math.cos(a1),cy+r1*Math.sin(a1),z1],
+         [cx+r1*Math.cos(a2),cy+r1*Math.sin(a2),z1],
+         [cx+r2*Math.cos(a2),cy+r2*Math.sin(a2),z2],
+         [cx+r2*Math.cos(a1),cy+r2*Math.sin(a1),z2]],
+        matColor(white,nx,ny,nz));}}}
+// Caballo: perfil lateral extruido (hocico, crin, oreja).
+const KNIGHT_P=[[-.26,0],[.26,0],[.26,.06],[.18,.12],[.08,.22],
+ [.14,.36],[.26,.46],[.34,.54],[.33,.63],[.18,.66],[.08,.80],
+ [.12,.95],[.02,.90],[-.06,.97],[-.10,.82],[-.20,.66],[-.26,.48],
+ [-.25,.30],[-.22,.16],[-.26,.08]];
+function knight(cx,cy,white,dir){
+ const base=[[0,0],[.34,0],[.34,.06],[.27,.11],[.22,.16],[.20,.22],[0,.22]];
+ lathe(cx,cy,base,white);
+ const t=.17;
+ const P3=KNIGHT_P; // [adelante, altura]
+ function V(p,side){return[cx+side*t,cy+dir*p[0],0.16+p[1]*0.82];}
+ for(const side of[-1,1]){
+  const poly=P3.map(p=>V(p,side));
+  face(side*dir>0?poly:poly.slice().reverse(),
+       matColor(white,side*0.85,0,0.35));}
+ for(let i=0;i<P3.length;i++){
+  const a=P3[i],b=P3[(i+1)%P3.length];
+  face([V(a,-1),V(a,1),V(b,1),V(b,-1)],matColor(white,0,dir*0.6,0.5));}
+ // ojo
+ const eye=proj(cx+0.175,cy+dir*0.05,0.16+0.80*0.82);
+ ctx.fillStyle=white?"#3a2a18":"#e8dcc0";
+ ctx.beginPath();ctx.arc(eye[0],eye[1],2.4,0,7);ctx.fill();}
+function ball(cx,cy,z,r,white){
+ const p=proj(cx,cy,z),rr=r*SCALE;
+ const g=ctx.createRadialGradient(p[0]-rr*.4,p[1]-rr*.45,rr*.12,p[0],p[1],rr);
+ g.addColorStop(0,white?"#fffdf4":"#7a6a96");
+ g.addColorStop(1,white?"#c9b48c":"#17121f");
+ ctx.beginPath();ctx.arc(p[0],p[1],rr,0,7);ctx.fillStyle=g;ctx.fill();}
+function box3(cx,cy,z,w,d,h,white,ang){
+ const c=Math.cos(ang||0),s=Math.sin(ang||0);
+ const cor=[[-w,-d],[w,-d],[w,d],[-w,d]].map(q=>
+  [cx+q[0]*c-q[1]*s,cy+q[0]*s+q[1]*c]);
+ face(cor.map(q=>[q[0],q[1],z+h]),matColor(white,0,0,1));
+ for(let i=0;i<4;i++){const a=cor[i],b=cor[(i+1)%4];
+  face([[a[0],a[1],z],[b[0],b[1],z],[b[0],b[1],z+h],[a[0],a[1],z+h]],
+       matColor(white,(b[1]-a[1]),-(b[0]-a[0]),0.25));}}
+function piece(cx,cy,v){
+ const t=Math.abs(v),white=v>0,dir=white?1:-1;
+ // sombra
+ const sp=proj(cx+0.10,cy+0.12,0);
+ ctx.beginPath();ctx.ellipse(sp[0],sp[1],0.34*SCALE,0.15*SCALE,0,0,7);
+ ctx.fillStyle="rgba(30,16,8,.38)";ctx.fill();
+ if(t===2){knight(cx,cy,white,dir);flush();return;}
+ lathe(cx,cy,PROFILE[t],white);
+ if(t===4){ // almenas de la torre
+  for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;
+   box3(cx+0.185*Math.cos(a),cy+0.185*Math.sin(a),0.64,
+        0.085,0.085,0.13,white,a);}}
+ if(t===3){ // corte diagonal de la mitra
+  const a=dir>0?Math.PI/2:-Math.PI/2;
+  const fx=cx+0.145*Math.cos(a),fy=cy+0.145*Math.sin(a);
+  face([[fx-0.10,fy,0.66],[fx+0.10,fy,0.84],[fx+0.13,fy,0.80],
+        [fx-0.07,fy,0.62]],white?"#8a6f4d":"#0d0a14");}
+ if(t===5){ // corona de puntas con bolas
+  for(let i=0;i<8;i++){const a=i/8*6.2832;
+   box3(cx+0.20*Math.cos(a),cy+0.20*Math.sin(a),0.96,
+        0.035,0.035,0.12,white,a);}
+  flush();
+  for(let i=0;i<8;i++){const a=i/8*6.2832;
+   ball(cx+0.20*Math.cos(a),cy+0.20*Math.sin(a),1.12,0.045,white);}
+  ball(cx,cy,1.10,0.085,white);return;}
+ if(t===6){ // cruz del rey
+  box3(cx,cy,1.04,0.045,0.045,0.24,white,0);
+  box3(cx,cy,1.16,0.13,0.045,0.05,white,0);}
+ flush();
+ if(t===3)ball(cx,cy,1.02,0.05,white);}
+const SQ_LIGHT="#f6e3b4",SQ_DARK="#6e3b1e"; // 32 claras, 32 oscuras
+function line3(a,b,color,w){const p=proj(a[0],a[1],a[2]),
+ q=proj(b[0],b[1],b[2]);ctx.beginPath();ctx.moveTo(p[0],p[1]);
+ ctx.lineTo(q[0],q[1]);ctx.strokeStyle=color;ctx.lineWidth=w||1.4;
+ ctx.stroke();}
+function board(){
+ // Tablero completo: marco de madera y las 64 casillas enteras,
+ // claras y oscuras con contraste fuerte, rejilla y coordenadas.
+ const F=4.55;
+ face([[-F,-F,0],[F,-F,0],[F,F,0],[-F,F,0]],"#5d3a22");
+ face([[-F,F,0],[F,F,0],[F,F,-0.32],[-F,F,-0.32]],"#3f2716");
+ face([[F,-F,0],[F,F,0],[F,F,-0.32],[F,-F,-0.32]],"#4c2f1b");
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){
+  const x=f-4,y=r-4,light=(r+f)%2===0;
+  face([[x,y,0.001],[x+1,y,0.001],[x+1,y+1,0.001],[x,y+1,0.001]],
+       light?SQ_LIGHT:SQ_DARK);}
+ flush();
+ // rejilla entre casillas y borde interior del area de juego
+ for(let i=0;i<=8;i++){
+  line3([i-4,-4,0.002],[i-4,4,0.002],"rgba(43,24,10,.55)",i%8?1:2.4);
+  line3([-4,i-4,0.002],[4,i-4,0.002],"rgba(43,24,10,.55)",i%8?1:2.4);}
+ // coordenadas a-h y 1-8 sobre el marco
+ ctx.fillStyle="#f6e3b4";ctx.font="bold 13px system-ui";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ for(let f=0;f<8;f++){const p=proj(f-3.5,4.28,0);
+  ctx.fillText("abcdefgh"[f],p[0],p[1]);}
+ for(let r=0;r<8;r++){const p=proj(-4.28,r-3.5,0);
+  ctx.fillText(String(r+1),p[0],p[1]);}}
+let dragging=false,lx=0,ly=0;
+cv.addEventListener("pointerdown",e=>{dragging=true;lx=e.clientX;ly=e.clientY;});
+addEventListener("pointerup",()=>dragging=false);
+addEventListener("pointermove",e=>{if(!dragging)return;
+ yaw+=(e.clientX-lx)*0.01;pitch=Math.max(0.25,Math.min(1.35,pitch+(e.clientY-ly)*0.01));
+ lx=e.clientX;ly=e.clientY;draw();});
+let playing=true,speed=1,timer=null;
+function loop(){clearInterval(timer);
+ timer=setInterval(()=>{if(playing)step();},Math.max(60,650/speed));}
+document.getElementById("play").onclick=e=>{playing=!playing;
+ e.target.textContent=playing?"Pausa":"Reproducir";};
+document.getElementById("speed").onchange=e=>{speed=+e.target.value;loop();};
+function showWeights(names,w){const el=document.getElementById("weights");
+ const max=Math.max(0.2,...w.map(x=>Math.abs(x)));
+ el.innerHTML=names.map((n,i)=>{const v=w[i],pct=Math.abs(v)/max*50;
+  const left=v<0?50-pct:50;
+  return `<div class="bar-row"><span>${n}</span><div class="bar-track">`+
+   `<div class="bar" style="left:${left}%;width:${pct}%;background:${v<0?"#7ab8ff":"#ff5c8a"}"></div></div>`+
+   `<span>${v.toFixed(3)}</span></div>`;}).join("");}
+function setStatus(t){document.getElementById("status").textContent=t;}
+const WNAMES=["material","movilidad","centro","avance","captura","rey","torre","peon"];
+const learner=makeLearner();let seed=31000,frames=[],fi=0,games=0;
+function newGame(){frames=[];fi=0;
+ const g=selfPlayGame(learner,mulberry32(seed++),
+  b=>frames.push(b));games++;
+ showWeights(WNAMES,learner.w);
+ setStatus(`Partida ${games} contra si mismo: ${frames.length} jugadas, `+
+  `resultado ${g.res>0?"blancas":g.res<0?"negras":"tablas"}; pesos reescritos.`);}
+function draw(){const g=ctx.createLinearGradient(0,0,0,560);
+ g.addColorStop(0,"#2a1e42");g.addColorStop(1,"#150f24");
+ ctx.fillStyle=g;ctx.fillRect(0,0,860,560);
+ const b=frames[Math.min(fi,frames.length-1)]||startBoard();
+ board();
+ const order=[];for(let sq=0;sq<64;sq++)if(b[sq])order.push(sq);
+ order.sort((a,b2)=>proj(a%8,(a/8)|0,0)[2]-proj(b2%8,(b2/8)|0,0)[2]);
+ for(const sq of order){const r=(sq/8)|0,f=sq%8;
+  piece(f-3.5,r-3.5,b[sq]);}}
+function step(){if(fi<frames.length-1){fi++;draw();}
+ else newGame(),draw();}
+newGame();draw();
+loop();
+
+</script></body></html>
