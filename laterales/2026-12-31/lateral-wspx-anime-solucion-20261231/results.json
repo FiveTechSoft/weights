@@ -1,0 +1,100 @@
+{
+  "lambda_dev": 0.1,
+  "recon_draw_mse": 0.003475167788565159,
+  "arms": {
+    "aligned": {
+      "mse_draw": 0.019539985805749893,
+      "mse_base": 0.04110728204250336,
+      "reduction_pct": 52.465877492103964,
+      "centroid_px": 0.5466279778943122,
+      "changed_tensors": [
+        "enc2.weight",
+        "enc3.weight",
+        "mu.weight"
+      ],
+      "bytes_edited_fp16": 32256,
+      "delta_norms": {
+        "enc2": 101.65832073859367,
+        "enc3": 88.72425335832912,
+        "mu": 40.685673998799636
+      }
+    },
+    "global": {
+      "mse_draw": 0.06540565192699432,
+      "mse_base": 0.04110728204250336,
+      "reduction_pct": -59.10964840576758,
+      "centroid_px": 5.0857939941642325,
+      "changed_tensors": [
+        "enc2.weight",
+        "enc3.weight",
+        "mu.weight"
+      ],
+      "bytes_edited_fp16": 32256,
+      "delta_norms": {
+        "enc2": 13.411732031796776,
+        "enc3": 19.12191896920783,
+        "mu": 1.0481708553182028
+      }
+    },
+    "shuffled": {
+      "mse_draw": 0.06528447568416595,
+      "mse_base": 0.04110728204250336,
+      "reduction_pct": -58.814867926963174,
+      "centroid_px": 5.320504389738895,
+      "changed_tensors": [
+        "enc2.weight",
+        "enc3.weight",
+        "mu.weight"
+      ],
+      "bytes_edited_fp16": 32256,
+      "delta_norms": {
+        "enc2": 30.274187549101278,
+        "enc3": 90.03688677755892,
+        "mu": 33.067225309335704
+      }
+    },
+    "placebo": {
+      "mse_draw": 0.2701422870159149,
+      "mse_base": 0.04110728204250336,
+      "reduction_pct": -557.1640682461033,
+      "centroid_px": 4.752708649578793,
+      "changed_tensors": [
+        "enc2.weight",
+        "enc3.weight",
+        "mu.weight"
+      ],
+      "bytes_edited_fp16": 32256,
+      "delta_norms": {
+        "enc2": 101.65832073859367,
+        "enc3": 44.408267421823126,
+        "mu": 21.367099600731624
+      }
+    },
+    "constant": {
+      "mse_draw": 0.22601015865802765,
+      "mse_base": 0.04110728204250336,
+      "reduction_pct": -449.8056486058645,
+      "centroid_px": 4.746191076265301,
+      "changed_tensors": [
+        "enc2.weight",
+        "enc3.weight",
+        "mu.weight"
+      ],
+      "bytes_edited_fp16": 32256,
+      "delta_norms": {
+        "enc2": 101.65832073859367,
+        "enc3": 139.69587174145545,
+        "mu": 35.151321852029255
+      }
+    }
+  },
+  "gate": {
+    "reduction>=50": true,
+    "beat_controls>=20pp": true,
+    "centroid<=1.5px": true,
+    "only_encoder_conv_changed": true,
+    "decoder_byte_identical": true
+  },
+  "verdict": "POSITIVO",
+  "seconds": 112.6
+}
