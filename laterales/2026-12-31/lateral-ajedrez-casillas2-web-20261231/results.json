@@ -1,0 +1,75 @@
+{
+  "hash_nucleo": "3bdf9ddc523e",
+  "nucleo_identico": true,
+  "bytes_pagina": 18209,
+  "partidas": 12,
+  "jugadas": 905,
+  "ilegales": 0,
+  "dist_pesos": 1.1625,
+  "sellado_vs_cero_pct": 87.5,
+  "centros_ok_por_camara": [
+    "64/64",
+    "64/64",
+    "64/64",
+    "64/64",
+    "64/64"
+  ],
+  "camaras": [
+    {
+      "yaw": -0.5,
+      "pitch": 0.95,
+      "ok": 64,
+      "bad": [],
+      "board_fills": 67
+    },
+    {
+      "yaw": 0.6,
+      "pitch": 0.6,
+      "ok": 64,
+      "bad": [],
+      "board_fills": 67
+    },
+    {
+      "yaw": 2.2,
+      "pitch": 1.2,
+      "ok": 64,
+      "bad": [],
+      "board_fills": 67
+    },
+    {
+      "yaw": -2.4,
+      "pitch": 0.35,
+      "ok": 64,
+      "bad": [],
+      "board_fills": 67
+    },
+    {
+      "yaw": 3.1,
+      "pitch": 0.95,
+      "ok": 64,
+      "bad": [],
+      "board_fills": 67
+    }
+  ],
+  "casillas": 64,
+  "claras": 32,
+  "oscuras": 32,
+  "esquinas": {
+    "a1": "oscura",
+    "h1": "clara",
+    "a8": "clara",
+    "h8": "oscura"
+  },
+  "color_clara": "#f7ead0",
+  "color_oscura": "#8a5a33",
+  "color_marco": "#4a2c17",
+  "contraste": 4.91,
+  "contraste_oscura_marco": 2.16,
+  "margen_px": 75.1,
+  "solo_titulo": true,
+  "aviso_vista_previa": true,
+  "sin_red": true,
+  "preview_embebe_pagina": true,
+  "sintaxis_ok": true,
+  "ok": true
+}
