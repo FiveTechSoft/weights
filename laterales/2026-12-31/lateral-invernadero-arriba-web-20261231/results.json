@@ -1,0 +1,75 @@
+{
+  "clave": "agro",
+  "bytes": 14,
+  "I": 165.40200406661847,
+  "pitch_max_rad": 1.52,
+  "pitch_max_grados": 87.08958485988514,
+  "plano_cenital": {
+    "ancho": 636.4944130886079,
+    "alto": 497.17504157319274,
+    "min_x": 241.75279345569612,
+    "max_x": 878.2472065443039,
+    "min_y": 28.962396824616377,
+    "max_y": 526.1374383978091,
+    "esquinas": [
+      [
+        878,
+        29
+      ],
+      [
+        864,
+        526
+      ],
+      [
+        256,
+        526
+      ],
+      [
+        242,
+        29
+      ]
+    ]
+  },
+  "aprendiz": {
+    "r2": 0.9826186749286835,
+    "mae": 0.015171799385910635
+  },
+  "revuelto_m": {
+    "r2": -1.3330093820039752,
+    "mae": 0.16319539461006966
+  },
+  "constante": {
+    "r2": -9.110069087250478,
+    "mae": 0.3978123380097097
+  },
+  "base": {
+    "r2": -0.001177311798755687,
+    "mae": 0.1054365059166189
+  },
+  "pagina_bytes": 34273,
+  "frames": 160,
+  "ops_normal": 39520,
+  "ops_cenital": 39306,
+  "frame_error": null,
+  "core_sha256": "c37da11c7cc0fd257afdcc2272e8ad53b04385dfc1f65ef5fcc39aa1aee639ae",
+  "checks": {
+    "pitch_arrastre_152": true,
+    "boton_cenital": true,
+    "etiqueta_boton": true,
+    "plano_desplegado": true,
+    "plano_en_lienzo": true,
+    "fondo_cenital": true,
+    "frames_sin_errores": true,
+    "ops_cenital": true,
+    "nucleo_identico": true,
+    "r2_sellado": true,
+    "mae": true,
+    "revuelto_peor": true,
+    "constante_peor": true,
+    "determinismo": true,
+    "tamano": true,
+    "sin_red": true,
+    "demo_en_marcha": true
+  },
+  "veredicto": "POSITIVO"
+}
