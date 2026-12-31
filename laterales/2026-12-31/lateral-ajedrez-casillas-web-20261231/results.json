@@ -1,0 +1,32 @@
+{
+  "hash_nucleo": "3bdf9ddc523e",
+  "nucleo_identico": true,
+  "bytes_pagina": 18204,
+  "partidas": 12,
+  "jugadas": 905,
+  "ilegales": 0,
+  "dist_pesos": 1.1625,
+  "sellado_vs_cero_pct": 87.5,
+  "casillas": 64,
+  "claras": 32,
+  "oscuras": 32,
+  "esquinas": {
+    "a1": "oscura",
+    "h1": "clara",
+    "a8": "clara",
+    "h8": "oscura"
+  },
+  "color_clara": "#f7ead0",
+  "color_oscura": "#8a5a33",
+  "color_marco": "#4a2c17",
+  "contraste": 4.91,
+  "contraste_oscura_marco": 2.16,
+  "margen_px": 75.1,
+  "rejilla": true,
+  "coordenadas": true,
+  "solo_titulo": true,
+  "aviso_vista_previa": true,
+  "sin_red": true,
+  "sintaxis_ok": true,
+  "ok": true
+}
