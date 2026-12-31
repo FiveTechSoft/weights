@@ -1,0 +1,167 @@
+{
+  "weights": [
+    9.8155,
+    0.4866,
+    -0.0681,
+    0.1538,
+    -0.5916,
+    7.7374,
+    3.6662,
+    0.5054,
+    7.9888,
+    -0.1261
+  ],
+  "weight_names": [
+    "cerca_meta",
+    "progreso",
+    "choque",
+    "trafico",
+    "trafico_cerca",
+    "calle",
+    "revisita",
+    "borde",
+    "acera_parque",
+    "recto"
+  ],
+  "history": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      10.852,
+      0.6179,
+      0.5911,
+      0.0581,
+      -0.7542,
+      7.9968,
+      4.7499,
+      -0.7334,
+      8.1904,
+      -0.4775
+    ],
+    [
+      10.1583,
+      0.5378,
+      0.3309,
+      0.0639,
+      -0.5376,
+      7.897,
+      4.2982,
+      0.1179,
+      8.0776,
+      -0.2221
+    ],
+    [
+      9.8224,
+      0.5189,
+      0.0262,
+      0.1571,
+      -0.5201,
+      7.7436,
+      3.8875,
+      0.4401,
+      7.9019,
+      -0.1121
+    ],
+    [
+      9.8155,
+      0.4866,
+      -0.0681,
+      0.1538,
+      -0.5916,
+      7.7374,
+      3.6662,
+      0.5054,
+      7.9888,
+      -0.1261
+    ]
+  ],
+  "life_episodes": 600,
+  "stages": [
+    {
+      "faces": 192,
+      "buildings": 16,
+      "props": 0,
+      "index": 300.0,
+      "n": 12,
+      "max_h": 1,
+      "materials": 6,
+      "light": 1,
+      "prop_types": 0,
+      "agents": 5
+    },
+    {
+      "faces": 606,
+      "buildings": 36,
+      "props": 62,
+      "index": 1818.0,
+      "n": 16,
+      "max_h": 3,
+      "materials": 12,
+      "light": 2,
+      "prop_types": 1,
+      "agents": 10
+    },
+    {
+      "faces": 1317,
+      "buildings": 36,
+      "props": 225,
+      "index": 6722.2,
+      "n": 20,
+      "max_h": 5,
+      "materials": 18,
+      "light": 3,
+      "prop_types": 2,
+      "agents": 16
+    },
+    {
+      "faces": 2704,
+      "buildings": 64,
+      "props": 496,
+      "index": 21632.0,
+      "n": 24,
+      "max_h": 8,
+      "materials": 24,
+      "light": 4,
+      "prop_types": 3,
+      "agents": 24
+    }
+  ],
+  "visual_ratio": 72.11,
+  "sealed_learner": {
+    "success_pct": 100.0,
+    "mean_steps": 29.5,
+    "illegal": 0,
+    "n": 80
+  },
+  "sealed_zero": {
+    "success_pct": 0.0,
+    "mean_steps": 160.0,
+    "illegal": 0,
+    "n": 80
+  },
+  "sealed_shuffled": {
+    "success_pct": 1.25,
+    "mean_steps": 158.43,
+    "illegal": 0,
+    "n": 80
+  },
+  "sealed_hand": {
+    "success_pct": 100.0,
+    "mean_steps": 29.0,
+    "illegal": 0,
+    "n": 80
+  },
+  "bytes": 20,
+  "cpu_seconds": 3.223,
+  "I": 4937.5
+}

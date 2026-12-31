@@ -1,0 +1,82 @@
+{
+  "weights": [
+    9.2999,
+    0.5255,
+    -0.217,
+    -0.1172,
+    -0.528,
+    7.6506,
+    3.2107,
+    0.3359,
+    7.9469,
+    -0.1284
+  ],
+  "stages": [
+    {
+      "n": 12,
+      "max_h": 1,
+      "materials": 6,
+      "light": 1,
+      "prop_types": 0,
+      "agents": 5,
+      "faces": 192,
+      "props": 0,
+      "buildings": 16,
+      "index": 300
+    },
+    {
+      "n": 16,
+      "max_h": 3,
+      "materials": 12,
+      "light": 2,
+      "prop_types": 1,
+      "agents": 10,
+      "faces": 606,
+      "props": 62,
+      "buildings": 36,
+      "index": 1818
+    },
+    {
+      "n": 20,
+      "max_h": 5,
+      "materials": 18,
+      "light": 3,
+      "prop_types": 2,
+      "agents": 16,
+      "faces": 1317,
+      "props": 225,
+      "buildings": 36,
+      "index": 6722.2
+    },
+    {
+      "n": 24,
+      "max_h": 8,
+      "materials": 24,
+      "light": 4,
+      "prop_types": 3,
+      "agents": 24,
+      "faces": 2704,
+      "props": 496,
+      "buildings": 64,
+      "index": 21632
+    }
+  ],
+  "sealed_learner": {
+    "success_pct": 100,
+    "mean_steps": 30.03,
+    "illegal": 0,
+    "n": 80
+  },
+  "sealed_zero": {
+    "success_pct": 0,
+    "mean_steps": 160,
+    "illegal": 0,
+    "n": 80
+  },
+  "sealed_shuffled": {
+    "success_pct": 1.25,
+    "mean_steps": 158.54,
+    "illegal": 0,
+    "n": 80
+  }
+}
