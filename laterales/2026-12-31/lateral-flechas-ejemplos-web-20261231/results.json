@@ -1,0 +1,20 @@
+{
+  "antes": {
+    "hero_prev": 0,
+    "hero_next": 0,
+    "carrusel": 0,
+    "bytes": 469972,
+    "sha256": "eea3b4f67bb818b523479f0904cb2a6c476f4dea592945322933a415f8da482c",
+    "paginas": 12,
+    "paginas_sha256": "5bab24833e369e41df5c61fc214eba88103d06c5b0e55bc7e8ad2a46969c5401"
+  },
+  "despues": {
+    "hero_prev": 1,
+    "hero_next": 1,
+    "carrusel": 1,
+    "bytes": 474984,
+    "sha256": "897474b2a3b8b4e1bd8c0f7d09718a30a943b4b87a21c0fda8b4fd58ea2645a9",
+    "paginas": 12,
+    "paginas_sha256": "5bab24833e369e41df5c61fc214eba88103d06c5b0e55bc7e8ad2a46969c5401"
+  }
+}
