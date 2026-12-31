@@ -1,0 +1,44 @@
+{
+  "gen_exit": 0,
+  "gen_seconds": 0.18,
+  "pages_total": 81,
+  "pages_generated": 75,
+  "dynamic_pages": [
+    "ajedrez-dinamico.html",
+    "go-dinamico.html",
+    "rubik-dinamico.html",
+    "sudoku-dinamico.html",
+    "mundo3d-dinamico.html",
+    "calidad-mundo3d.html"
+  ],
+  "menu_coverage": "75/75",
+  "hub_links": "6/6",
+  "max_clicks": 2,
+  "broken_links": [],
+  "broken_count": 0,
+  "js_refs_from_templates": [],
+  "check_ok": 0,
+  "check_mutated": 1,
+  "check_regen": 0,
+  "revuelto_broken": 6,
+  "deterministic": true,
+  "contrasts": {
+    "claro_texto": 15.05,
+    "claro_muted": 8.06,
+    "claro_accent_btn": 5.73,
+    "oscuro_texto": 16.52,
+    "oscuro_muted": 9.28,
+    "oscuro_accent_btn": 6.27
+  },
+  "quality_counts": {
+    "name='viewport'": 75,
+    "lang='es'": 75,
+    "class='skip'": 75,
+    "aria-current": 75,
+    ":focus-visible": 75,
+    "prefers-color-scheme": 75,
+    "aria-label='Principal'": 75
+  },
+  "forbidden_word_hits_patch": 0,
+  "patch_bytes": 18878
+}
