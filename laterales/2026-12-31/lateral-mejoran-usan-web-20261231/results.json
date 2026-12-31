@@ -1,0 +1,26 @@
+{
+  "antes": {
+    "h1_anterior": 1,
+    "h1_nuevo": 0,
+    "frase_anterior": 0,
+    "esta_muerto": 0,
+    "estan_vivos": 0,
+    "h1_visible": "Un modelo de IA está vivo si cambia y mejora por su uso en tiempo real",
+    "bytes": 474954,
+    "sha256": "afa675837598fcb22e889c3105a0b2d9deac10fbe0052ec9040c905cb134da0b",
+    "paginas": 12,
+    "paginas_sha256": "5bab24833e369e41df5c61fc214eba88103d06c5b0e55bc7e8ad2a46969c5401"
+  },
+  "despues": {
+    "h1_anterior": 0,
+    "h1_nuevo": 1,
+    "frase_anterior": 0,
+    "esta_muerto": 0,
+    "estan_vivos": 0,
+    "h1_visible": "Mejoran cuanto más se usan",
+    "bytes": 474910,
+    "sha256": "adf109ad63ba796ebc57e89a13e6a4dd7d045ffb64838f6b15328396652121dd",
+    "paginas": 12,
+    "paginas_sha256": "5bab24833e369e41df5c61fc214eba88103d06c5b0e55bc7e8ad2a46969c5401"
+  }
+}
