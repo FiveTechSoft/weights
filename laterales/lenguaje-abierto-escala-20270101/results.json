@@ -1,0 +1,71 @@
+{
+  "escalas": {
+    "3": {
+      "verbos": 3,
+      "vividos": 24,
+      "sellados": 12,
+      "sellado": 0.0,
+      "revuelto": 0.0,
+      "sitio_aleatorio": 0.0,
+      "tabla_memorizada": 0.0,
+      "constante": 0.0,
+      "bytes_modelo": 478,
+      "bytes_tabla": 892
+    },
+    "6": {
+      "verbos": 6,
+      "vividos": 48,
+      "sellados": 24,
+      "sellado": 1.0,
+      "revuelto": 0.041666666666666664,
+      "sitio_aleatorio": 0.041666666666666664,
+      "tabla_memorizada": 0.0,
+      "constante": 0.08333333333333333,
+      "bytes_modelo": 721,
+      "bytes_tabla": 1855
+    },
+    "12": {
+      "verbos": 12,
+      "vividos": 96,
+      "sellados": 48,
+      "sellado": 1.0,
+      "revuelto": 0.041666666666666664,
+      "sitio_aleatorio": 0.041666666666666664,
+      "tabla_memorizada": 0.0,
+      "constante": 0.08333333333333333,
+      "bytes_modelo": 777,
+      "bytes_tabla": 3781
+    },
+    "24": {
+      "verbos": 24,
+      "vividos": 192,
+      "sellados": 96,
+      "sellado": 1.0,
+      "revuelto": 0.052083333333333336,
+      "sitio_aleatorio": 0.03125,
+      "tabla_memorizada": 0.0,
+      "constante": 0.08333333333333333,
+      "bytes_modelo": 906,
+      "bytes_tabla": 8041
+    }
+  },
+  "adjetivo": {
+    "vividos": 42,
+    "sellados": 22,
+    "sellado": 1.0,
+    "claves": 4
+  },
+  "retencion_verbal": 1.0,
+  "puerta": {
+    "sellado>=0.90": false,
+    "revuelto<=0.20": true,
+    "sitio<=0.20": true,
+    "constante<=0.20": true,
+    "tabla<0.90": true,
+    "adjetivo>=0.90": true,
+    "retencion>=0.90": true,
+    "bytes<50%tabla": true
+  },
+  "positivo": false,
+  "limites": "verbos regulares; estructura de claves dada y cargada en bytes; ley en miniatura, no LLM general"
+}
