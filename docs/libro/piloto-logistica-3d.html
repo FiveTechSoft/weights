@@ -677,17 +677,64 @@ function escena(t){
     0.05+noche*0.13);
   dest=save;
   halo(46,11.2,-7,3.4,C("#ffe9b0"),1.5,0.35+noche*0.5);
-  /* gaviotas con viento */
-  for(i=0;i<11;i++){
-    var ga=t*(0.24+viento*0.35)+i*1.7;
-    var gx2=Math.cos(ga)*(16+i*2.4),gz2=-12+Math.sin(ga)*(10+i*1.6);
-    var gy=17+Math.sin(t*1.3+i)*1.6+(i%3)*2;
-    var flap=Math.sin(t*9+i*2.1)*(0.5+viento*0.4);
-    caja(gx2,gy,gz2,1.35,0.42,0.55,C("#f2f5f8"),0,0.15,1,{y:ga});
-    caja(gx2-1.05,gy+flap*0.5,gz2,2.0,0.07,0.55,C("#dfe7ef"),0,0.1,1,
-      {z:flap*0.7});
-    caja(gx2+1.05,gy+flap*0.5,gz2,2.0,0.07,0.55,C("#dfe7ef"),0,0.1,1,
-      {z:-flap*0.7});}
+  /* gaviotas: cuerpo cabeza pico ojos manto ala-dos-tramos
+     puntas-negras cola rumbo-tangente balanceo aleteo planeo
+     deriva-viento orbitas */
+  for(i=0;i<14;i++){
+    var esc=0.85+(i%4)*0.16;
+    var ga=t*(0.20+viento*0.30)*(i%3===2?-1:1)+i*1.93;
+    var rx=15+(i%5)*5.2,rz=9+(i%4)*3.4;
+    var cx0=(i%3-1)*13+Math.sin(t*0.11+i)*4+viento*3;
+    var gx2=cx0+Math.cos(ga)*rx;
+    var gz2=-13+Math.sin(ga)*rz+(i%3)*5;
+    var gy=16.5+(i%4)*2.3+Math.sin(t*0.9+i*1.7)*1.5
+      +Math.sin(ga*2+i)*0.8;
+    /* rumbo tangente a la orbita */
+    var dir=i%3===2?-1:1;
+    var fx=-Math.sin(ga)*rx*dir,fz=Math.cos(ga)*rz*dir;
+    var fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;
+    var sx=-fz,sz=fx;
+    /* balanceo al girar + vaiven */
+    var bank=dir*(0.42+viento*0.25)+Math.sin(t*1.4+i)*0.10;
+    var cb=Math.cos(bank),sb=Math.sin(bank);
+    function P(adel,lat,alto){
+      return[gx2+(fx*adel+sx*lat*cb)*esc,
+             gy+(alto+lat*sb)*esc,
+             gz2+(fz*adel+sz*lat*cb)*esc];}
+    /* ciclos de aleteo y planeo por ave */
+    var cyc=(t*(0.16+(i%3)*0.045)+i*0.37)%1;
+    var planeo=cyc>0.62?1:0;
+    var amp=planeo?0.06:0.85;
+    var flap=Math.sin(t*(7.5+viento*3)+i*2.3)*amp;
+    var diedro=planeo?0.30:0.10;
+    var blanco=C("#f7f9fb"),gris=C("#b9c4cf"),oscuro=C("#2b3440");
+    /* cuerpo fusiforme y manto gris */
+    viga(P(-1.05,0,0),P(0.75,0,0.08),0.34*esc,blanco,0,0.12,1);
+    viga(P(-0.75,0,0.20),P(0.45,0,0.30),0.26*esc,gris,0,0.10,1);
+    /* cabeza, pico naranja y ojos */
+    var cab=P(1.02,0,0.28);
+    esfera(cab[0],cab[1],cab[2],0.34*esc,blanco,0,0.14,1,[1,0.92,1]);
+    viga(P(1.28,0,0.22),P(1.95,0,0.13),0.10*esc,C("#f39c2c"),0,0.25,1);
+    [-1,1].forEach(function(lado){
+      var ojo=P(1.16,lado*0.24,0.40);
+      caja(ojo[0],ojo[1],ojo[2],0.15*esc,0.15*esc,0.15*esc,oscuro,0,0.3,1);});
+    /* cola en abanico */
+    [-0.34,0,0.34].forEach(function(lat){
+      viga(P(-0.95,lat*0.4,0.05),P(-1.75,lat,0.16),
+        0.13*esc,blanco,0,0.10,1);});
+    /* alas articuladas: hombro-codo-punta, puntas negras */
+    [-1,1].forEach(function(lado){
+      var hombro=P(0.28,lado*0.30,0.28);
+      var codo=P(0.02,lado*1.85,0.28+diedro+flap*0.95);
+      var punta=P(-0.55,lado*3.55,
+        0.28+diedro*1.7+flap*1.85-(planeo?0:Math.abs(flap)*0.35));
+      viga(hombro,codo,0.20*esc,gris,0,0.10,1);
+      viga(P(0.10,lado*0.34,0.18),
+        P(-0.28,lado*1.80,0.16+diedro+flap*0.92),
+        0.15*esc,blanco,0,0.10,1);
+      viga(codo,punta,0.13*esc,gris,0,0.10,1);
+      var tip=P(-0.42,lado*2.95,0.28+diedro*1.5+flap*1.62);
+      viga(tip,punta,0.14*esc,oscuro,0,0.12,1);});}
   /* banderas segun viento */
   for(i=0;i<5;i++){
     var fx=-36+i*18;
