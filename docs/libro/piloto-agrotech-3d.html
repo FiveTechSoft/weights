@@ -171,7 +171,7 @@ var cfg=PILOTOS.agro, cv=document.getElementById("escena"), c=cv.getContext("2d"
 /* dpr-alta-resolucion: lienzo nitido en pantallas retina */
 var DPR=Math.min(2,(typeof devicePixelRatio!=="undefined"?devicePixelRatio:1)||1);
 cv.width=1120*DPR; cv.height=560*DPR; c.setTransform(DPR,0,0,DPR,0,0);
-var W=1120,H=560,yaw=-0.42,pitch=0.58,zoom=1/* perspectiva-ligeramente-desde-arriba: pitch 0.58 rad */,t0=performance.now(),userCam=false;
+var W=1120,H=560,yaw=-0.42,pitch=0.68,zoom=0.92/* vivero-angulo-superior: pitch 0.68 rad (39 grados), zoom 0.92 para encuadrar */,t0=performance.now(),userCam=false;
 var rasgos=[0.62,0.34,0.72,0.30,0.66,0.52], pesos=new Array(7).fill(0);
 var vida=[],episodios=0,rng=mulberry32(cfg.semilla),playing=true,lastLive=0;
 var nombres=cfg.rasgos.concat(["Sesgo"]);
@@ -199,7 +199,7 @@ function vivir(){
   for(var i=0;i<20;i++){vida.push(episodio(cfg,rng));episodios++;}
   pesos=ridge(vida,0.001);sync();}
 document.getElementById("vivir").onclick=vivir;
-document.getElementById("cenital").onclick=function(){userCam=true;if(pitch>1.4){pitch=0.58;yaw=-0.42;zoom=1;this.textContent="Vista desde arriba";}else{pitch=1.52;yaw=Math.PI/2;zoom=1;this.textContent="Vista normal";}};
+document.getElementById("cenital").onclick=function(){userCam=true;if(pitch>1.4){pitch=0.68;yaw=-0.42;zoom=0.92;this.textContent="Vista desde arriba";}else{pitch=1.52;yaw=Math.PI/2;zoom=1;this.textContent="Vista normal";}};
 document.getElementById("pausa").onclick=function(){playing=!playing;
   this.textContent=playing?"Pausar demo":"Seguir demo";};
 var drag=null;
@@ -215,7 +215,7 @@ function P(x,y,z){
   var cz=z-7,cx=x,cy=y-1.6;
   var x1=cx*Math.cos(yaw)-cz*Math.sin(yaw), z1=cx*Math.sin(yaw)+cz*Math.cos(yaw);
   var y2=cy*Math.cos(pitch)-z1*Math.sin(pitch), z2=cy*Math.sin(pitch)+z1*Math.cos(pitch);
-  var s=zoom*560/(16+z2),cen=Math.max(0,Math.min(1,(pitch-1.15)/0.37));return [W/2+x1*s,H*(0.62-0.12*cen)-y2*s,z2,s];}
+  var s=zoom*560/(16+z2),cen=Math.max(0,Math.min(1,(pitch-1.15)/0.37));return [W/2+x1*s,H*(0.68-0.18*cen)/* centro-bajado: encuadre con angulo superior, cenital en 0.50 */-y2*s,z2,s];}
 function poly(pts,fill,stroke,lw){c.beginPath();pts.forEach(function(p,i){
   i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);});c.closePath();
   if(fill){c.fillStyle=fill;c.fill();}
@@ -249,7 +249,7 @@ function draw(now){
   var t=(now-t0)/1000,p=pred(),temp=rasgos[0],hum=rasgos[1],sol=rasgos[2],
       viento=rasgos[3],seco=rasgos[4];
   /* deriva-camara suave hasta que el visitante arrastra */
-  if(!userCam){yaw=-0.42+Math.sin(t*0.07)*0.09;pitch=0.58+Math.sin(t*0.05)*0.03;}
+  if(!userCam){yaw=-0.42+Math.sin(t*0.07)*0.09;pitch=0.68+Math.sin(t*0.05)*0.03;}
   var cenital=pitch>1.15; /* fondo-cenital por umbral */
   if(!cenital){
   /* cielo-fisico: degradado segun sol, horizonte calido */
