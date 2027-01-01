@@ -1,0 +1,95 @@
+{
+  "direction_median": {
+    "cos_equi": 0.9858057634161097,
+    "cos_naive": 0.5218837730702376,
+    "cos_equi_gd": 0.8095937500502832,
+    "cos_merged_beta1e-6": 0.37035401268235024,
+    "cos_separate_beta1e-6": 0.9858057634161097
+  },
+  "direction_per_seed": [
+    {
+      "seed": 0,
+      "cos_equi": 0.9872763983910924,
+      "cos_naive": 0.543120392713647,
+      "cos_equi_gd": 0.8292139761405617,
+      "cos_merged_beta1e-6": 0.3638786104166974,
+      "cos_separate_beta1e-6": 0.9872763983910918
+    },
+    {
+      "seed": 1,
+      "cos_equi": 0.9858057634161097,
+      "cos_naive": 0.5155348621498792,
+      "cos_equi_gd": 0.7905914537623445,
+      "cos_merged_beta1e-6": 0.3362979261866583,
+      "cos_separate_beta1e-6": 0.9858057634161097
+    },
+    {
+      "seed": 2,
+      "cos_equi": 0.9883920151887567,
+      "cos_naive": 0.5054692921685019,
+      "cos_equi_gd": 0.7986420726375932,
+      "cos_merged_beta1e-6": 0.37876370722336544,
+      "cos_separate_beta1e-6": 0.988392015188757
+    },
+    {
+      "seed": 3,
+      "cos_equi": 0.9836610548686366,
+      "cos_naive": 0.5218837730702376,
+      "cos_equi_gd": 0.813014595450204,
+      "cos_merged_beta1e-6": 0.38663397235853647,
+      "cos_separate_beta1e-6": 0.9836610548686365
+    },
+    {
+      "seed": 4,
+      "cos_equi": 0.9833240679404698,
+      "cos_naive": 0.5480667706242773,
+      "cos_equi_gd": 0.8095937500502832,
+      "cos_merged_beta1e-6": 0.37035401268235024,
+      "cos_separate_beta1e-6": 0.9833240679404697
+    }
+  ],
+  "arms": {
+    "bp": {
+      "sealed_start": 0.5311249599849761,
+      "sealed_end": 0.04568757398904914,
+      "zero": 0.17667487897101544
+    },
+    "equi": {
+      "sealed_start": 0.5311249599849761,
+      "sealed_end": 0.060147027074055615,
+      "zero": 0.17667487897101544
+    },
+    "naive": {
+      "sealed_start": 0.5311249599849761,
+      "sealed_end": 0.07779867144982569,
+      "zero": 0.17667487897101544
+    },
+    "revuelto": {
+      "sealed_start": 0.5311249599849761,
+      "sealed_end": 0.17099730746874153,
+      "zero": 0.17667487897101544
+    },
+    "placebo": {
+      "sealed_start": 0.5311249599849761,
+      "sealed_end": 0.672318231480191,
+      "zero": 0.17667487897101544
+    },
+    "constante": {
+      "sealed_start": 0.5311249599849761,
+      "sealed_end": 0.5311249599849761,
+      "zero": 0.17667487897101544
+    }
+  },
+  "gate": {
+    "cos_equi>=0.95": true,
+    "cos_naive<=0.70": true,
+    "equi_baja>=30%": true,
+    "equi<=1.5x_bp": true,
+    "controles_no_bajan>5%": false
+  },
+  "gate_pass": false,
+  "bytes_weights_int8": 3264,
+  "bytes_structure_declared": 96,
+  "settle_steps_per_update": 60,
+  "train_steps": 150
+}

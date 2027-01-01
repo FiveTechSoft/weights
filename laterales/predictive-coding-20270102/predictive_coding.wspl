@@ -1,0 +1,13 @@
+# WSPLang declaration for the predictive-coding miniature (TanPC/DeltaPC).
+# Honest surface: this program declares the experiment and guards its
+# result (gate in results2.json, checked by miniatura2.py); it does not settle activities and writes no weights. The local
+# settling itself lives in miniatura.py (Python harness) until a
+# weight-space form exists. Checked with the MCP validate_syntax tool.
+experiment predictive_coding_tanpc:
+objective: local predictive-coding settling with equilibrated errors, heavy-ball and separate delta recovers the backprop direction and learns a hidden law on sealed cases
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
