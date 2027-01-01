@@ -1,0 +1,14 @@
+{
+  "sellado_dominio1": 1.0,
+  "revuelto": 0.07291666666666667,
+  "sitio_aleatorio": 0.0625,
+  "constante_sin_cambio": 0.07291666666666667,
+  "azar": 0.0625,
+  "vividos": 64,
+  "sellados": 192,
+  "bytes_por_dominio": 32,
+  "tabla_memorizada_sellado": 0.07291666666666667,
+  "sellado_dominio2": 1.0,
+  "retencion_dominio1": 1.0,
+  "puerta": true
+}
