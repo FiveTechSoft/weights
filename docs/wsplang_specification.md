@@ -114,121 +114,148 @@ The sequence of atomic declarative operations executed by the runtime.
 WSP-Lang 0.1 implements five core operations designed for mechanistic interpretability and surgical intervention:
 
 ### 5.0. Ops the runtime accepts (checked by `tests/test_wsplang_spec.py`)
-A step whose op is not in this table is rejected by the validator. *read / report* ops never write weights (reports, signatures, a new adapter directory); *writes weights* ops need the safetensors+torch backend and pass the write guard (§6.1b); *candidate artifact writer* ops create new tensor artifacts only, require the same safetensors backend and explicit write permission, never overwrite input weights, and do not certify behavior; *stub* ops return a placeholder and support no claim.
+A step whose op is not in this table is rejected by the validator. *read / report* ops never write weights (reports, signatures, a new adapter directory); *writes weights* ops need the safetensors+torch backend and pass the write guard (§6.1b); *candidate artifact writer* ops create new tensor artifacts only, require the same safetensors backend and explicit write permission, never overwrite input weights, and do not certify behavior; *stub* ops return a placeholder and support no claim. *writes new model* ops (`compile_knowledge`, `uncompile_knowledge`, `apply_knowledge_delta`, `compile_control_vector`) never write over an input, but their effect is a new model directory beside it, so they are not read/report (external review 2027-01-02). The *tier* column is the formal stability tier from the engine (`CORE_OPS` / `EXPERIMENTAL_OPS` / `STUB_OPS`, checked by the same test): experimental ops, including `train` and `synthesize`, are admitted by the runtime but are not consolidated functionality and support no promotion claim.
 
 <!-- ops:begin -->
-| op | kind | documented in |
-|---|---|---|
-| `activation_covariance` | read / report | `wsplang_0.7_spec.md` |
-| `surprisal_probe` | read / report | `wsplang_0.7_spec.md` |
-| `generate_probe` | read / report | `wsplang_0.7_spec.md` |
-| `nullspace_project` | read / report | `wsplang_0.7_spec.md` |
-| `compose_deltas` | read / report | `wsplang_0.7_spec.md` |
-| `retention_gate` | read / report | `wsplang_0.7_spec.md` |
-| `moe_topk_calibrate` | read / report | `wsplang_0.7_spec.md` |
-| `activation_map` | read / report | `wsplang_0.7_spec.md` |
-| `delta_gate` | read / report | `wsplang_0.7_spec.md` |
-| `paired_eval` | read / report | `wsplang_0.7_spec.md` |
-| `gated_delta_eval` | read / report | `wsplang_0.7_spec.md` |
-| `apply_patch` | writes weights | `wsplang_0.8_spec.md`, `wsplang_0.9_spec.md` |
-| `arch_diff` | read / report | `engine/arch_diff.py` |
-| `architectural_drift` | read / report | not documented yet (see `engine/wsplang.py`) |
-| `assert_behavioral_drift` | read / report | `wsplang_0.7_spec.md` |
-| `assert_davis_kahan` | read / report | `wsplang_0.4_spec.md` |
-| `assert_orthogonal_preservation` | writes weights | `wsplang_0.3_spec.md` |
-| `assert_weyl` | read / report | `wsplang_0.4_spec.md` |
-| `audit` | writes weights | `wsplang_0.2_spec.md` |
-| `bench_compare` | read / report | `wsplang_0.8_bench_addendum.md` |
-| `bench_run` | read / report | `wsplang_0.8_bench_addendum.md` |
-| `bench_table` | read / report | `wsplang_0.8_bench_addendum.md` |
-| `commit_manifest` | read / report | `wsplang_0.8_spec.md` |
-| `compose_patches` | read / report | `wsplang_0.9_spec.md` |
-| `compare` | read / report | `wsplang_0.2_spec.md` |
-| `compile_control_vector` | read / report | this file |
-| `compile_knowledge` | read / report | this file |
-| `compile_engram` | read / report | `engine/engram.py` (off-weight N-gram associative Engram table with data-dependent gate, cold-reload, and matched-norm placebo) |
-| `apply_knowledge_delta` | read / report | this file |
-| `uncompile_knowledge` | read / report | this file |
-| `materialize_knowledge` | writes weights | [source-bound knowledge materialization](knowledge_materialization.md) |
-| `link_knowledge` | candidate artifact writer | [knowledge libraries](knowledge_library.md) |
-| `compile_synthetic` | writes weights | `wsplang_0.7_spec.md` |
-| `contrast_vector` | read / report | this file |
-| `cov_imprint` | writes weights | `wsplang_0.5_spec.md` |
-| `cross_project` | writes weights | `wsplang_0.6_spec.md` |
-| `decompile` | read / report | not documented yet (see `engine/wsplang.py`) |
-| `decoupled_delta` | writes weights | `wsplang_0.5_spec.md` |
-| `delta_compare` | read / report | this file |
-| `delta_signature` | read / report | this file |
-| `delta_stats` | read / report | this file |
-| `delta_to_lora` | read / report | this file |
-| `delta_unlearn` | writes weights | this file, `wsplang_0.3_spec.md`, `wsplang_0.4_spec.md` |
-| `diff` | read / report | `wsplang_0.2_spec.md` |
-| `discrete_edit` | read / report | `wsplang_0.7_spec.md` |
-| `drift_profile` | read / report | not documented yet (see `engine/wsplang.py`) |
-| `edit_column` | writes weights | `wsplang_0.8_spec.md` |
-| `edit_neurons` | writes weights | `wsplang_0.8_spec.md` |
-| `evaluate` | read / report | this file |
-| `evaluate_candidate` | read / report | `wsplang_0.9_spec.md` |
-| `evaluate_benchmark` | read / report | this file |
-| `export_control_vector` | writes weights | this file, `wsplang_0.2_spec.md` |
-| `fwp_overlay` | writes weights | `wsplang_0.3_spec.md` |
-| `freeze_evaluation` | read / report | `wsplang_0.9_spec.md` |
-| `imprint_association` | writes weights | not documented yet (see `engine/wsplang.py`) |
-| `imprint_batch` | writes weights | not documented yet (see `engine/wsplang.py`) |
-| `imprint_corpus` | writes weights | `wsplang_0.7_spec.md` |
-| `imprint_ternary` | writes weights | `wsplang_0.8_ternary_addendum.md` |
-| `init_architecture` | writes weights | `wsplang_0.7_spec.md` |
-| `jepa_steer` | writes weights | `wsplang_0.7_spec.md` |
-| `layer_envelope` | writes weights | `wsplang_multilayer_envelope_spec.md` |
-| `leace_erase` | stub | `wsplang_0.5_spec.md` |
-| `list_patches` | read / report | `wsplang_0.8_spec.md` |
-| `materialize_candidates` | writes weights | `wsplang_0.9_spec.md` |
-| `memit_imprint` | writes weights | `wsplang_0.5_spec.md` |
-| `model_report` | read / report | this file |
-| `adapter_report` | read / report | this file |
-| `quantize` | writes weights | this file |
-| `require` | read / report | `engine/wsplang_require.py` |
-| `route_inspect` | read / report | `engine/route_inspect.py` |
-| `multi_layer_envelope` | writes weights | not documented yet (see `engine/wsplang.py`) |
-| `peek` | read / report | this file, `wsplang_0.2_spec.md` |
-| `permute_align` | writes weights | `wsplang_0.7_spec.md` |
-| `probe_columns` | read / report | `wsplang_0.9_spec.md` |
-| `probe_neurons` | read / report | `wsplang_0.9_spec.md` |
-| `project_in` | writes weights | this file, `wsplang_0.2_spec.md`, `wsplang_0.3_spec.md` |
-| `project_out` | writes weights | this file, `wsplang_0.2_spec.md`, `wsplang_0.4_spec.md` |
-| `rank_candidates` | read / report | `wsplang_0.9_spec.md` |
-| `rollback_last` | read / report | `wsplang_0.8_spec.md`, `wsplang_0.9_spec.md` |
-| `rosetta_align` | writes weights | `wsplang_0.6_spec.md` |
-| `semantic-areas` | read / report | not documented yet (see `engine/wsplang.py`) |
-| `semantic-map` | read / report | not documented yet (see `engine/wsplang.py`) |
-| `semantic_areas` | read / report | `wsplang_0.2_spec.md` |
-| `semantic_delta` | read / report | not documented yet (see `engine/wsplang.py`) |
-| `semantic_map` | read / report | this file, `wsplang_0.2_spec.md` |
-| `spectral_audit` | read / report | `wsplang_0.4_spec.md` |
-| `spectral_decay` | writes weights | `wsplang_0.3_spec.md` |
-| `spectral_delta` | read / report | not documented yet (see `engine/wsplang.py`) |
-| `ssm_dynamics_diff` | read / report | not documented yet (see `engine/wsplang.py`) |
-| `subspace_transfer` | writes weights | this file |
-| `surprise_fwp` | stub | `wsplang_0.5_spec.md` |
-| `synthesize` | writes weights | `wsplang_0.7_spec.md` |
-| `ternarize` | writes weights | `wsplang_0.8_ternary_addendum.md` |
-| `ternary_survival` | read / report | `wsplang_0.8_spec.md` |
-| `tie_weights` | writes weights | `wsplang_0.7_spec.md` |
-| `train` | writes weights | not documented yet (see `engine/wsplang.py`) |
-| `vicreg_preserve` | read / report | `wsplang_0.7_spec.md` |
-| `repair_columns` | writes weights | [verified operations](verified_edits.md) |
-| `compose_verified` | writes weights | [verified operations](verified_edits.md) |
-| `compile_parity` | writes weights | [verified operations](verified_edits.md) |
-| `compile_affine_mod` | writes weights | [pretrained decoder edits](pretrained_edits.md) |
-| `balanced_steer` | read / report | [balanced governance](balanced_governance.md) |
-| `vessel_cap` | read / report | [balanced governance](balanced_governance.md) |
-| `world_scope` | read / report | [balanced governance](balanced_governance.md) |
-| `gate_matrix` | read / report | [balanced governance](balanced_governance.md) |
-| `pardes_audit` | read / report | [Four-level evidence contract](pardes_audit.md) |
-| `evaluate_memory` | read / report | [compiled memory runtime](compiled_memory.md) |
-| `state_bridge` | read / report | `engine/state_bridge.py` (pre-core depth×K sweep & closed-form geometric state bridge with matched-norm placebo) |
-| `compile_memory` | candidate artifact writer | [compiled memory compiler](compiled_memory_compile.md) |
+| op | kind | tier | documented in |
+|---|---|---|---|
+| `activation_covariance` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `surprisal_probe` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `generate_probe` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `nullspace_project` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `compose_deltas` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `retention_gate` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `moe_topk_calibrate` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `activation_map` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `delta_gate` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `paired_eval` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `gated_delta_eval` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `apply_patch` | writes weights | core | `wsplang_0.8_spec.md`, `wsplang_0.9_spec.md` |
+| `arch_diff` | read / report | core | `engine/arch_diff.py` |
+| `architectural_drift` | read / report | experimental | §5.1 of this file |
+| `assert_behavioral_drift` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `assert_davis_kahan` | read / report | experimental | `wsplang_0.4_spec.md` |
+| `assert_orthogonal_preservation` | writes weights | experimental | `wsplang_0.3_spec.md` |
+| `assert_weyl` | read / report | experimental | `wsplang_0.4_spec.md` |
+| `audit` | writes weights | experimental | `wsplang_0.2_spec.md` |
+| `bench_compare` | read / report | core | `wsplang_0.8_bench_addendum.md` |
+| `bench_run` | read / report | core | `wsplang_0.8_bench_addendum.md` |
+| `bench_table` | read / report | core | `wsplang_0.8_bench_addendum.md` |
+| `commit_manifest` | read / report | core | `wsplang_0.8_spec.md` |
+| `compose_patches` | read / report | core | `wsplang_0.9_spec.md` |
+| `compare` | read / report | core | `wsplang_0.2_spec.md` |
+| `compile_control_vector` | writes new model | core | this file |
+| `compile_knowledge` | writes new model | core | this file |
+| `compile_engram` | read / report | core | `engine/engram.py` (off-weight N-gram associative Engram table with data-dependent gate, cold-reload, and matched-norm placebo) |
+| `apply_knowledge_delta` | writes new model | core | this file |
+| `uncompile_knowledge` | writes new model | core | this file |
+| `materialize_knowledge` | writes weights | experimental | [source-bound knowledge materialization](knowledge_materialization.md) |
+| `link_knowledge` | candidate artifact writer | experimental | [knowledge libraries](knowledge_library.md) |
+| `compile_synthetic` | writes weights | experimental | `wsplang_0.7_spec.md` |
+| `contrast_vector` | read / report | core | this file |
+| `cov_imprint` | writes weights | experimental | `wsplang_0.5_spec.md` |
+| `cross_project` | writes weights | experimental | `wsplang_0.6_spec.md` |
+| `decompile` | read / report | core | §5.1 of this file |
+| `decoupled_delta` | writes weights | experimental | `wsplang_0.5_spec.md` |
+| `delta_compare` | read / report | core | this file |
+| `delta_signature` | read / report | core | this file |
+| `delta_stats` | read / report | core | this file |
+| `delta_to_lora` | read / report | core | this file |
+| `delta_unlearn` | writes weights | experimental | this file, `wsplang_0.3_spec.md`, `wsplang_0.4_spec.md` |
+| `diff` | read / report | core | `wsplang_0.2_spec.md` |
+| `discrete_edit` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `drift_profile` | read / report | experimental | §5.1 of this file |
+| `edit_column` | writes weights | core | `wsplang_0.8_spec.md` |
+| `edit_neurons` | writes weights | core | `wsplang_0.8_spec.md` |
+| `evaluate` | read / report | experimental | this file |
+| `evaluate_candidate` | read / report | core | `wsplang_0.9_spec.md` |
+| `evaluate_benchmark` | read / report | experimental | this file |
+| `export_control_vector` | writes weights | experimental | this file, `wsplang_0.2_spec.md` |
+| `fwp_overlay` | writes weights | experimental | `wsplang_0.3_spec.md` |
+| `freeze_evaluation` | read / report | core | `wsplang_0.9_spec.md` |
+| `imprint_association` | writes weights | experimental | §5.1 of this file |
+| `imprint_batch` | writes weights | experimental | §5.1 of this file |
+| `imprint_corpus` | writes weights | experimental | `wsplang_0.7_spec.md` |
+| `imprint_ternary` | writes weights | experimental | `wsplang_0.8_ternary_addendum.md` |
+| `init_architecture` | writes weights | experimental | `wsplang_0.7_spec.md` |
+| `jepa_steer` | writes weights | experimental | `wsplang_0.7_spec.md` |
+| `layer_envelope` | writes weights | experimental | `wsplang_multilayer_envelope_spec.md` |
+| `leace_erase` | stub | stub | `wsplang_0.5_spec.md` |
+| `list_patches` | read / report | core | `wsplang_0.8_spec.md` |
+| `materialize_candidates` | writes weights | core | `wsplang_0.9_spec.md` |
+| `memit_imprint` | writes weights | experimental | `wsplang_0.5_spec.md` |
+| `model_report` | read / report | core | this file |
+| `adapter_report` | read / report | core | this file |
+| `quantize` | writes weights | core | this file |
+| `require` | read / report | core | `engine/wsplang_require.py` |
+| `route_inspect` | read / report | core | `engine/route_inspect.py` |
+| `multi_layer_envelope` | writes weights | experimental | §5.1 of this file |
+| `peek` | read / report | experimental | this file, `wsplang_0.2_spec.md` |
+| `permute_align` | writes weights | experimental | `wsplang_0.7_spec.md` |
+| `probe_columns` | read / report | core | `wsplang_0.9_spec.md` |
+| `probe_neurons` | read / report | core | `wsplang_0.9_spec.md` |
+| `project_in` | writes weights | experimental | this file, `wsplang_0.2_spec.md`, `wsplang_0.3_spec.md` |
+| `project_out` | writes weights | experimental | this file, `wsplang_0.2_spec.md`, `wsplang_0.4_spec.md` |
+| `rank_candidates` | read / report | core | `wsplang_0.9_spec.md` |
+| `rollback_last` | read / report | core | `wsplang_0.8_spec.md`, `wsplang_0.9_spec.md` |
+| `rosetta_align` | writes weights | experimental | `wsplang_0.6_spec.md` |
+| `semantic-areas` | read / report | experimental | §5.1 of this file |
+| `semantic-map` | read / report | experimental | §5.1 of this file |
+| `semantic_areas` | read / report | experimental | `wsplang_0.2_spec.md` |
+| `semantic_delta` | read / report | experimental | §5.1 of this file |
+| `semantic_map` | read / report | experimental | this file, `wsplang_0.2_spec.md` |
+| `spectral_audit` | read / report | experimental | `wsplang_0.4_spec.md` |
+| `spectral_decay` | writes weights | experimental | `wsplang_0.3_spec.md` |
+| `spectral_delta` | read / report | experimental | §5.1 of this file |
+| `ssm_dynamics_diff` | read / report | experimental | §5.1 of this file |
+| `subspace_transfer` | writes weights | experimental | this file |
+| `surprise_fwp` | stub | stub | `wsplang_0.5_spec.md` |
+| `synthesize` | writes weights | experimental | `wsplang_0.7_spec.md` |
+| `ternarize` | writes weights | experimental | `wsplang_0.8_ternary_addendum.md` |
+| `ternary_survival` | read / report | experimental | `wsplang_0.8_spec.md` |
+| `tie_weights` | writes weights | experimental | `wsplang_0.7_spec.md` |
+| `train` | writes weights | experimental | §5.1 of this file |
+| `vicreg_preserve` | read / report | experimental | `wsplang_0.7_spec.md` |
+| `repair_columns` | writes weights | experimental | [verified operations](verified_edits.md) |
+| `compose_verified` | writes weights | experimental | [verified operations](verified_edits.md) |
+| `compile_parity` | writes weights | experimental | [verified operations](verified_edits.md) |
+| `compile_affine_mod` | writes weights | experimental | [pretrained decoder edits](pretrained_edits.md) |
+| `balanced_steer` | read / report | experimental | [balanced governance](balanced_governance.md) |
+| `vessel_cap` | read / report | experimental | [balanced governance](balanced_governance.md) |
+| `world_scope` | read / report | experimental | [balanced governance](balanced_governance.md) |
+| `gate_matrix` | read / report | core | [balanced governance](balanced_governance.md) |
+| `pardes_audit` | read / report | experimental | [Four-level evidence contract](pardes_audit.md) |
+| `evaluate_memory` | read / report | experimental | [compiled memory runtime](compiled_memory.md) |
+| `state_bridge` | read / report | experimental | `engine/state_bridge.py` (pre-core depth×K sweep & closed-form geometric state bridge with matched-norm placebo) |
+| `compile_memory` | candidate artifact writer | experimental | [compiled memory compiler](compiled_memory_compile.md) |
 <!-- ops:end -->
+
+### 5.1a. Contracts of the ops documented here (external review 2027-01-02)
+
+These twelve ops were listed as "not documented yet" until this
+section. Argument contracts are the engine's `STEP_ARG_SCHEMAS`
+(required / allowed); unknown arguments are rejected by the validator.
+Effects follow the kind column of §5.0. Tier follows the tier column:
+all twelve are experimental except where the table says otherwise.
+
+| op | effect | required args | allowed args (beyond required) |
+|---|---|---|---|
+| `architectural_drift` | read / report: quantify architectural parameter drift between checkpoints | — | `base`, `family`, `filter`, `model`, `top` |
+| `decompile` | read / report: export a SafeTensors checkpoint into a `.wspngram` program listing; never writes weights | `arch`, `method`, `model`, `out` | architecture shape args (`d_model`, `layers`, `heads`, `d_ff`, `vocab`, `max_seq`, `block`, `block_size`, `bias`, `dropout`, `ff`, `format`, `order`, `seed`, `data`, `limit_tokens`, `d`) |
+| `drift_profile` | read / report: layer-by-layer drift norm and cosine profile | — | `base`, `family`, `filter`, `model`, `top` |
+| `imprint_association` | writes weights: declarative factual/behavioral memory imprinting via outer product, into a new model dir | — | `eta`, `layer`, `model`, `out`, `prompt`, `target` |
+| `imprint_batch` | writes weights: closed-form multi-associative imprint (regularized inverse, not exact Moore-Penrose) without backpropagation, into a new model dir | — | `eta`, `file`, `layer`, `model`, `out`, `pairs` |
+| `multi_layer_envelope` | writes weights: multi-layer coupled perturbation envelope circuit | — | `alpha`, `bandwidth`, `envelope`, `key`, `layers`, `mode`, `model`, `n_layers`, `out`, `out_gguf`, `peak`, `vector` |
+| `semantic-areas` | read / report: hyphenated alias of the semantic areas peek | — | `col`, `k`, `model`, `row`, `tensor`, `top` |
+| `semantic-map` | read / report: hyphenated alias of `semantic_map` | — | `model`, `tensor`, `top` |
+| `semantic_delta` | read / report: project weight deltas onto semantic centroid axes | — | `base`, `model`, `out`, `tensor`, `top` |
+| `spectral_delta` | read / report: compare top singular values and spectral entropy between checkpoints | — | `base`, `k`, `model`, `out`, `save_vector`, `tensor` |
+| `ssm_dynamics_diff` | read / report: compare recurrent / state-space projection weights | — | `base`, `layer`, `model`, `out` |
+| `train` | writes weights: NanoWSP supervised training run; experimental, requires `allow_training=true`, not consolidated synthetic training | `arch`, `data`, `out` | training hyperparameters (`learning_rate`, `max_iters`, `batch_size`, `warmup_iters`, `lr_decay_iters`, `min_lr`, `weight_decay`, `beta1`, `beta2`, `grad_clip`, `gradient_accumulation_steps`, `eval_interval`, `eval_iters`, `log_interval`, `always_save_checkpoint`, `device`, `dtype`, `decay_lr`) and architecture shape args as in `decompile` |
+
+`synthesize` (documented in `wsplang_0.7_spec.md`) is likewise
+experimental: it synthesizes structured NanoWSP weights from a
+specification written by the designer; it does not learn a rule.
 
 ### 5.1. `step semantic_map`
 Queries the model's global semantic taxonomy or calculates the functional projection of a specific tensor.

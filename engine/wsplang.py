@@ -529,6 +529,14 @@ CORE_OPS = {
 }
 EXPERIMENTAL_OPS = (IMPLEMENTED_OPS - CORE_OPS - STUB_OPS)
 
+# External review 2027-01-02 (P0 contract): these ops live in
+# READ_ONLY_OPS for backend purposes (they never write over an input),
+# but their effect is writing a NEW model directory beside the input.
+# Calling them "read / report" in the spec was misleading; the spec
+# kind for them is "writes new model" (tests/test_wsplang_spec.py).
+NEW_MODEL_OPS = {"compile_knowledge", "uncompile_knowledge",
+                 "apply_knowledge_delta", "compile_control_vector"}
+
 
 def op_tier(op: str) -> str:
     """Return formal stability tier for an operator: 'core', 'experimental', or 'stub'."""
@@ -558,6 +566,7 @@ OP_REGISTRY = {
     op: {"implemented": op in IMPLEMENTED_OPS,
          "read_only": op in READ_ONLY_OPS,
          "candidate_artifact": op in CANDIDATE_ARTIFACT_OPS,
+         "writes_new_model": op in NEW_MODEL_OPS,
          "stub": op in STUB_OPS,
          "tier": op_tier(op),
          "backend": "gguf" if op in GGUF_WRITE_OPS else "safetensors" if op in WRITE_BACKEND_OPS else "any",
