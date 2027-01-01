@@ -1,0 +1,14 @@
+# WSPLang declaration for barrio 2 (composition between neighbourhoods).
+# Honest surface: this program declares the experiment and guards its
+# result; it does not compose sentences and writes no weights. The
+# composition itself lives in miniatura.py (Python harness) until a
+# weight-space form exists. Checked with the MCP validate_syntax tool.
+experiment barrio2_composition:
+objective: chain person-city and city-country fact tables with the verbal law on sealed queries, abstaining outside the tables
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require laterales/barrio2-composicion-20270101/results.json:positive == true

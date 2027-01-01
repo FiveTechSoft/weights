@@ -1,0 +1,91 @@
+{
+  "piece": "barrio2 composition A(person->city/verb) then B(city->country) then barrio0 verbal law",
+  "scales": {
+    "24": {
+      "persons": 24,
+      "sealed_n": 24,
+      "sealed_sentence": 1.0,
+      "sealed_country_two_hop": 1.0,
+      "shuffled_a": 0.0,
+      "shuffled_b": 0.0,
+      "random_site": 0.0,
+      "constant_country": 0.16666666666666666,
+      "memorized_table": 0.0,
+      "abstention": 1.0,
+      "abstention_cases": 32,
+      "bytes_model": 1155,
+      "bytes_full_table": 2075,
+      "bytes_ratio": 0.5566265060240964,
+      "bytes_per_person": 48.125,
+      "examples_sealed": [
+        "Ana vive en Madrid (España) y cantó",
+        "Luis vive en Sevilla (España) y sube",
+        "María vive en Valencia (España) y cosió"
+      ]
+    },
+    "96": {
+      "persons": 96,
+      "sealed_n": 96,
+      "sealed_sentence": 1.0,
+      "sealed_country_two_hop": 1.0,
+      "shuffled_a": 0.0,
+      "shuffled_b": 0.0,
+      "random_site": 0.0,
+      "constant_country": 0.16666666666666666,
+      "memorized_table": 0.0,
+      "abstention": 1.0,
+      "abstention_cases": 56,
+      "bytes_model": 2325,
+      "bytes_full_table": 8441,
+      "bytes_ratio": 0.27544129842435733,
+      "bytes_per_person": 24.21875,
+      "examples_sealed": [
+        "Ana vive en Madrid (España) y cantó",
+        "Luis vive en Sevilla (España) y sube",
+        "María vive en Valencia (España) y cosió"
+      ]
+    },
+    "384": {
+      "persons": 384,
+      "sealed_n": 384,
+      "sealed_sentence": 1.0,
+      "sealed_country_two_hop": 1.0,
+      "shuffled_a": 0.0,
+      "shuffled_b": 0.0,
+      "random_site": 0.0,
+      "constant_country": 0.16666666666666666,
+      "memorized_table": 0.0,
+      "abstention": 1.0,
+      "abstention_cases": 152,
+      "bytes_model": 7149,
+      "bytes_full_table": 34193,
+      "bytes_ratio": 0.20907788143772116,
+      "bytes_per_person": 18.6171875,
+      "examples_sealed": [
+        "Ana vive en Madrid (España) y cantó",
+        "Luis vive en Sevilla (España) y sube",
+        "María vive en Valencia (España) y cosió"
+      ]
+    }
+  },
+  "retention_barrio0": 1.0,
+  "retention_barrio1": 1.0,
+  "gate": {
+    "sealed_sentence>=0.90_each_scale": true,
+    "sealed_country>=0.90_each_scale": true,
+    "abstention>=0.90_each_scale": true,
+    "shuffled_a<=0.20": true,
+    "shuffled_b<=0.20": true,
+    "random_site<=0.20": true,
+    "constant<=0.20": true,
+    "memorized<0.90": true,
+    "retention_barrio0>=0.90": true,
+    "retention_barrio1>=0.90": true,
+    "bytes<50%_full_table_384": true,
+    "bytes_ratio_decreasing": true
+  },
+  "positive": true,
+  "provenance": "keys/templates/worlds/chaining rule given and charged in bytes; endings discovered from episodes; facts A and B given tables",
+  "surface": "Python harness; no weights; barrio2.wspl is a checked declaration only, it does not compose",
+  "limits": "closed world of names/cities/countries; generated names at scale; typed lookup chaining is not open language and not a general LLM"
+}
