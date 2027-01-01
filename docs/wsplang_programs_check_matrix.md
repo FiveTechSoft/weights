@@ -1,52 +1,52 @@
-# WSP-Lang: matriz `--check` de todos los programas
+# WSPLang: `--check` matrix for all programs
 
-Matriz verificada el 2026-12-10 sobre el commit `d51b3ab`, en un checkout limpio
-(sin `hf_cache/`, sin `models/`, sin artefactos locales en `lab/runs/`), con el
-Python del sistema (3.12.3; `--check` no necesita torch). Comando por programa:
+Matrix verified on 2026-12-10 on commit `d51b3ab`, in a clean checkout
+(without `hf_cache/`, without `models/`, without local artifacts in `lab/runs/`),
+with the system Python (3.12.3; `--check` does not need torch). Command per program:
 `python -m engine.wsplang <programa> --check` (exit 0 = PASS, exit 1 = FAIL).
 
-Resumen: **94 programas (90 en `programs/*.wspl` + 4 en `programs/canonical/`)**:
+Summary: **94 programs (90 in `programs/*.wspl` + 4 in `programs/canonical/`)**:
 **58 PASS, 36 FAIL**.
 
-Motivo del FAIL (primer error; un programa puede acumular varios):
+Reason for the FAIL (first error; a program may accumulate several):
 
-| Motivo | Programas |
+| Reason | Programs |
 | --- | ---: |
-| Op no implementada (`poke`, retirado por diseño) | 1 |
-| Op de escritura sin `--model` safetensors explícito | 8 |
-| Modelo SafeTensors inexistente (`probe_columns`) | 1 |
-| Input de `bench_compare` inexistente | 1 |
-| Artefacto inexistente (guardarraíl de factibilidad) | 25 |
+| Unimplemented op (`poke`, retired by design) | 1 |
+| Write op without an explicit `--model` safetensors | 8 |
+| Nonexistent SafeTensors model (`probe_columns`) | 1 |
+| Nonexistent `bench_compare` input | 1 |
+| Nonexistent artifact (feasibility guardrail) | 25 |
 
-Un programa más lleva un error de `--model` safetensors como segundo error (`qwen35_08b_wsplang_094_e2e.wspl`): 9 programas en total chocan con esa regla.
+One more program carries a `--model` safetensors error as its second error (`qwen35_08b_wsplang_094_e2e.wspl`): 9 programs in total run into that rule.
 
-Un FAIL no significa un programa roto. 25 de los 36 son el guardarraíl de
-factibilidad funcionando: el programa referencia un artefacto local (modelo en
-`hf_cache/`, trazas o informes en `lab/runs/`)
-que no está en el repo y `--check` lo rechaza antes de ejecutar nada. Los de
-`--model` son programas de escritura que necesitan pasarse el modelo safetensors
-por CLI (ver la sección siguiente). El único FAIL por op no implementada es
-`blog_exp5_write_mlp.wspl` (`poke`, retirado por diseño: spec §5.3-5.5, ya
-documentado en la cabecera del programa). El canónico que
-falla, 01, lo hace por artefacto inexistente, como documenta WSP-LANG.md.
-La clasificación completa de los 25, artefacto por artefacto, está en la
-sección «Los 25 FAILs por artefacto inexistente».
+A FAIL does not mean a broken program. 25 of the 36 are the feasibility
+guardrail working: the program references a local artifact (a model in
+`hf_cache/`, traces or reports in `lab/runs/`)
+that is not in the repo and `--check` rejects it before executing anything. The
+`--model` ones are write programs that need the safetensors model to be passed
+via the CLI (see the next section). The only FAIL due to an unimplemented op is
+`blog_exp5_write_mlp.wspl` (`poke`, retired by design: spec §5.3-5.5, already
+documented in the program header). The canonical one that
+fails, 01, does so due to a nonexistent artifact, as WSP-LANG.md documents.
+The complete classification of the 25, artifact by artifact, is in the
+section “The 25 FAILs due to a nonexistent artifact”.
 
-## Programas que fallan por falta de `--model`: cómo ejecutarlos
+## Programs that fail for lack of `--model`: how to run them
 
-Sin `--model`, un programa de escritura falla así (verificado 2026-12-08 sobre
+Without `--model`, a write program fails like this (verified 2026-12-08 on
 `72686aa`):
 
 ```
 $ python -m engine.wsplang programs/blog_exp7_unlearn_sycophancy.wspl --check
 [FAIL] 3 validation error(s) found:
-  * op 'audit' de escritura requiere --model safetensors explicito (no GGUF).
+  * write op 'audit' requires an explicit --model safetensors (not GGUF).
 ```
 
-Con `--model <dir>` apuntando a un directorio SafeTensors, la puerta
-`--model` se abre y 5 de los 9 programas que chocan con ella pasan `--check`
-en un checkout limpio; el sexto, `nanowsp_architecture`, solo pasa donde la
-clave `data/nanowsp_key.npz` existe (ver abajo):
+With `--model <dir>` pointing to a SafeTensors directory, the `--model`
+gate opens and 5 of the 9 programs that run into it pass `--check`
+in a clean checkout; the sixth, `nanowsp_architecture`, only passes where the
+key `data/nanowsp_key.npz` exists (see below):
 
 ```
 $ mkdir -p /tmp/empty-model
@@ -55,108 +55,108 @@ $ python -m engine.wsplang programs/blog_exp7_unlearn_sycophancy.wspl --check --
   Steps: 3 | Budgets: {'max_modified_weights': 65536, ...}
 ```
 
-| Programa | Con `--model /tmp/empty-model` |
+| Program | With `--model /tmp/empty-model` |
 | --- | --- |
 | `programs/blog_exp7_unlearn_sycophancy.wspl` | PASS, steps=3 |
 | `programs/mimo_fwp_delta_unlearn_v3.wspl` | PASS, steps=4 |
 | `programs/mimo_multilayer_reflection_envelope.wspl` | PASS, steps=1 |
 | `programs/mimo_spectral_leverage_v4.wspl` | PASS, steps=4 |
 | `programs/mimo_surgical_safetensors_v2.wspl` | PASS, steps=3 |
-| `programs/transfer_mimo_to_tinyllama.wspl` | Sigue FAIL: artefacto `data/rosetta_mimo_to_tinyllama.npz` inexistente en checkout limpio, y no producible (ver abajo) |
-| `programs/nanowsp_architecture.wspl` | PASS, steps=5, solo con la clave presente (pendiente de versionar; en checkout limpio FAIL por `data/nanowsp_key.npz` inexistente) |
-| `programs/test_memit_experiment.wspl` | Sigue FAIL: artefacto `models/nanowsp/model_baseline.safetensors` inexistente en checkout limpio, pero producible (ver abajo) |
-| `programs/qwen35_08b_wsplang_094_e2e.wspl` | Sigue FAIL: el `model=` del paso prevalece sobre el `--model` de la CLI y apunta a `hf_cache/qwen35-08b-hf`, inexistente |
+| `programs/transfer_mimo_to_tinyllama.wspl` | Still FAIL: artifact `data/rosetta_mimo_to_tinyllama.npz` nonexistent in a clean checkout, and not producible (see below) |
+| `programs/nanowsp_architecture.wspl` | PASS, steps=5, only with the key present (pending versioning; in a clean checkout FAIL due to nonexistent `data/nanowsp_key.npz`) |
+| `programs/test_memit_experiment.wspl` | Still FAIL: artifact `models/nanowsp/model_baseline.safetensors` nonexistent in a clean checkout, but producible (see below) |
+| `programs/qwen35_08b_wsplang_094_e2e.wspl` | Still FAIL: the step's `model=` takes precedence over the CLI `--model` and points to `hf_cache/qwen35-08b-hf`, which does not exist |
 
-Dos avisos: un directorio vacío solo demuestra la puerta `--model`, no que el
-programa correría (`--check` no ejecuta nada; `--run` necesitaría los tensores
-reales). Y `--model` apuntando a una ruta inexistente no sirve: el error cambia
-a `backend detectado='unknown'`, no a PASS.
+Two warnings: an empty directory only demonstrates the `--model` gate, not that the
+program would run (`--check` does not execute anything; `--run` would need the real
+tensors). And `--model` pointing to a nonexistent path does not work: the error changes
+to `backend detected='unknown'`, not to PASS.
 
-La clave `data/nanowsp_key.npz` es la salida determinista de
-`scripts/make_nanowsp_key.py` (numpy, semilla 42; 512 bytes, SHA-256
-`a474b2a5…`), pero NO está versionada en el repo: la ronda 13 la generó en
-local y nunca llegó a `main` (el conector de GitHub rechaza ficheros binarios
-y la subida por la web quedó cerrada sin completarse; verificado 2026-12-08:
-`get_file_contents` en `main` no la encuentra y `git ls-files` no la lista).
-Hasta que aterrice desde el checkout del autor, `nanowsp_architecture` es el
-séptimo programa que pasaría `--check --model <dir>`, pero en un checkout
-limpio sigue FAIL por la clave inexistente (4 errores que la nombran: 2 por
-`vector=` y 2 por `key=`, comprobado también desde la ronda 21). Sin
-`--model` sigue FAIL en la matriz: la puerta `--model` es por diseño, no un
-artefacto ausente. El otro resto, `test_memit_experiment`, no se puede
-versionar: su `base=` es un `.safetensors` bajo `models/`, y el `.gitignore`
-del repo prohíbe versionar binarios de modelo (`*.safetensors`, `models/`).
-Pero su baseline SÍ es producible en un checkout limpio, de forma
-determinista (ronda 18, verificado en copia aislada): `--check` solo exige
-que el fichero exista, no lo parsea, y `programs/create_nanowsp.wspl --run`
-escribe `models/nanowsp/model.safetensors` (SHA-256 `0f1a2e57…`, el mismo en
-tres ejecuciones; ~40 s con torch CPU), así que basta copiarlo a
-`model_baseline.safetensors` para que `--check --model <dir>` dé PASS,
-Steps: 3. Nada corre ese productor antes de `--check`, así que la fila de la
-matriz sigue en FAIL; lo que cambia es que el bloqueo deja de ser "sin
-productor" y pasa a ser "sin ejecutar el productor".
+The key `data/nanowsp_key.npz` is the deterministic output of
+`scripts/make_nanowsp_key.py` (numpy, seed 42; 512 bytes, SHA-256
+`a474b2a5…`), but it is NOT versioned in the repo: round 13 generated it
+locally and it never reached `main` (the GitHub connector rejects binary files
+and the upload via the web was closed without being completed; verified 2026-12-08:
+`get_file_contents` on `main` does not find it and `git ls-files` does not list it).
+Until it lands from the author's checkout, `nanowsp_architecture` is the
+seventh program that would pass `--check --model <dir>`, but in a clean
+checkout it still FAILs due to the nonexistent key (4 errors naming it: 2 via
+`vector=` and 2 via `key=`, also checked since round 21). Without
+`--model` it still FAILs in the matrix: the `--model` gate is by design, not a
+missing artifact. The other remainder, `test_memit_experiment`, cannot be
+versioned: its `base=` is a `.safetensors` under `models/`, and the repo's
+`.gitignore` forbids versioning model binaries (`*.safetensors`, `models/`).
+But its baseline IS producible in a clean checkout, deterministically
+(round 18, verified in an isolated copy): `--check` only requires
+that the file exists, it does not parse it, and `programs/create_nanowsp.wspl --run`
+writes `models/nanowsp/model.safetensors` (SHA-256 `0f1a2e57…`, the same in
+three runs; ~40 s with torch CPU), so it is enough to copy it to
+`model_baseline.safetensors` for `--check --model <dir>` to give PASS,
+Steps: 3. Nothing runs that producer before `--check`, so the matrix row
+remains FAIL; what changes is that the blockage stops being “without a
+producer” and becomes “without running the producer”.
 
-La rosetta de `transfer_mimo_to_tinyllama` es la otra cara: el artefacto
-existe como productor pero no como fichero. La matriz es salida de
-`rig/cross_model_transfer.py` (Procrustes, T 2048x4096, 2000 anclas, cos
-medio 0.8246, informe versionado en
-`rig_runs/cross_model_transfer_report.json`), que necesita los dos modelos
-reales — TinyLlama en la caché HF del autor y `hf_cache/mimo-distill-hf` —
-así que no es producible en un checkout limpio, y además está gitignoreada
-(`data/rosetta_*.npz`). Hasta la ronda 20 el validador ni siquiera la
-comprobaba: `rosetta` no estaba en las claves de artefacto de
-`check_feasibility` (el `vector=` sí), así que `--check --model <dir>` daba
-PASS, Steps: 1, con la rosetta ausente, mientras el `--dry-run` fallaba con
-el paso en error (rc=1) y con una rosetta mínima pasaba a `simulated`
-(rc=0). La ronda 20 añade `rosetta` a esas claves — un bug concreto del
-validador, como el conteo de la ronda 3 — y ahora `--check --model <dir>`
-FAIL con exactamente 1 error que nombra
-`data/rosetta_mimo_to_tinyllama.npz`; con una rosetta presente vuelve a
-PASS, Steps: 1. El vector `data/u_loop_L14.npz` sí está versionado, la
-transferencia se ejecutó en el checkout del autor el 2026-11-04 (norma
-proyectada 0.6927) y su salida `data/u_loop_tinyllama_L10.npz` también está
-versionada. El manifiesto guardado
-`challenges/wsplang/transfer_mimo_to_tinyllama.manifest.json` sigue en
-0.6.0 con 5 pasos (contaba las líneas de `budgets`) y no se puede regenerar
-hasta que exista la rosetta: solo `--run` lo reescribe.
+The rosetta in `transfer_mimo_to_tinyllama` is the other side: the artifact
+exists as a producer but not as a file. The matrix is the output of
+`rig/cross_model_transfer.py` (Procrustes, T 2048x4096, 2000 anchors, mean cos
+0.8246, report versioned in
+`rig_runs/cross_model_transfer_report.json`), which needs both real
+models — TinyLlama in the author's HF cache and `hf_cache/mimo-distill-hf` —
+so it is not producible in a clean checkout, and it is also gitignored
+(`data/rosetta_*.npz`). Until round 20 the validator did not even
+check it: `rosetta` was not among the artifact keys of
+`check_feasibility` (`vector=` was), so `--check --model <dir>` gave
+PASS, Steps: 1, with the rosetta missing, while `--dry-run` failed with
+the step in error (rc=1) and with a minimal rosetta it went to `simulated`
+(rc=0). Round 20 adds `rosetta` to those keys — a concrete validator bug, like the
+round 3 count — and now `--check --model <dir>`
+FAILs with exactly 1 error naming
+`data/rosetta_mimo_to_tinyllama.npz`; with a rosetta present it returns to
+PASS, Steps: 1. The vector `data/u_loop_L14.npz` is versioned, the
+transfer was run in the author's checkout on 2026-11-04 (projected
+norm 0.6927) and its output `data/u_loop_tinyllama_L10.npz` is also
+versioned. The saved manifest
+`challenges/wsplang/transfer_mimo_to_tinyllama.manifest.json` remains at
+0.6.0 with 5 steps (it counted the `budgets` lines) and cannot be regenerated
+until the rosetta exists: only `--run` rewrites it.
 
-La ronda 21 cierra el mismo agujero en las demás claves de artefacto que
-`check_feasibility` no comprobaba. `rosetta_align` (`source=`/`target=`,
-los anclajes de la spec 0.6) no lo usa ningún programa del repo, pero un
-programa de prueba en copia aislada daba PASS con `--model` y los dos
-anclajes ausentes, mientras el `--dry-run` fallaba con el paso en error;
-ahora FAIL con 2 errores que los nombran, y con dos `.npz` mínimos vuelve
-a PASS, Steps: 1. Lo mismo para `key=` (alias de `vector=` en
-`delta_unlearn`, `fwp_overlay` y `assert_orthogonal_preservation`) y
-para `delta=` de `ternary_survival` (ver la sección de artefacto:
-`ternary_cc9b.wspl` pasa de PASS a FAIL y la matriz a 69/25). Las claves
-de modelo (`model=`, `base_gguf=`) siguen sin comprobarse por diseño: se
-resuelven en ejecución, no en `--check` (ronda 15); y `out=`/`gguf=` son
-salidas, no entradas, así que tampoco se comprueban. `control_vector=` y
-`lora=` de `bench_run` sí se comprueban desde la ronda 26 (ver la sección
-de artefacto): la razón de la ronda 15 no valía para `control_vector=` en
-la clase llm-logits — `run_dist_shift` lo pasa a llama-perplexity como
-`--control-vector-scaled` y el binario lo abre — y en la clase de servidor
-ambos nombran ficheros que el servidor tuvo que cargar al arrancar. El
-`lora=` de `compile_control_vector` sigue sin comprobarse, pero es un flag
-(`0`/`1`), no una ruta: el filtro de sufijos del bucle genérico lo deja
-fuera.
+Round 21 closes the same hole in the other artifact keys that
+`check_feasibility` did not check. `rosetta_align` (`source=`/`target=`,
+the anchors of spec 0.6) is not used by any program in the repo, but a
+test program in an isolated copy gave PASS with `--model` and both
+anchors missing, while `--dry-run` failed with the step in error;
+now it FAILs with 2 errors naming them, and with two minimal `.npz` files it returns
+to PASS, Steps: 1. The same for `key=` (alias of `vector=` in
+`delta_unlearn`, `fwp_overlay` and `assert_orthogonal_preservation`) and
+for `delta=` in `ternary_survival` (see the artifact section:
+`ternary_cc9b.wspl` goes from PASS to FAIL and the matrix to 69/25). The model
+keys (`model=`, `base_gguf=`) remain unchecked by design: they are
+resolved at runtime, not in `--check` (round 15); and `out=`/`gguf=` are
+outputs, not inputs, so they are not checked either. `control_vector=` and
+`lora=` in `bench_run` have been checked since round 26 (see the artifact
+section): the round 15 reasoning did not hold for `control_vector=` in
+the llm-logits class — `run_dist_shift` passes it to llama-perplexity as
+`--control-vector-scaled` and the binary opens it — and in the server class
+both name files that the server had to load at startup. The
+`lora=` in `compile_control_vector` remains unchecked, but it is a flag
+(`0`/`1`), not a path: the suffix filter of the generic loop leaves it
+out.
 
-## Los dos FAILs singulares `probe_columns` y `bench_compare`: artefactos ausentes, no ops rotas
+## The two singular FAILs `probe_columns` and `bench_compare`: missing artifacts, not broken ops
 
-Los dos motivos de FAIL con un solo programa cada uno no son ops renombradas,
-no implementadas ni mal documentadas: ambas ops están implementadas (en
-`IMPLEMENTED_OPS`, con dispatch en `engine/wsplang_ops.py` y tests propios) y
-lo que falta son artefactos locales que ningún programa del repo produce en un
-checkout limpio.
+The two FAIL reasons with a single program each are not renamed,
+unimplemented or poorly documented ops: both ops are implemented (in
+`IMPLEMENTED_OPS`, with dispatch in `engine/wsplang_ops.py` and their own tests) and
+what is missing are local artifacts that no program in the repo produces in a
+clean checkout.
 
-- `programs/quant_compare.wspl` (motivo `Input de bench_compare inexistente`):
-  programa agregador aguas abajo. Sus 5 entradas `arm=` son exactamente los
-  `out=` de los 5 programas hermanos `quant_rank_*`, que hay que correr
-  primero (necesitan el servidor llama en el puerto 8095 y los GGUF
-  cuantizados):
+- `programs/quant_compare.wspl` (reason `Nonexistent bench_compare input`):
+  a downstream aggregator program. Its 5 `arm=` inputs are exactly the
+  `out=` of the 5 sibling programs `quant_rank_*`, which must be run
+  first (they need the llama server on port 8095 and the quantized
+  GGUFs):
 
-  | Input ausente en `quant_compare` | Lo produce |
+  | Missing input in `quant_compare` | Produced by |
   | --- | --- |
   | `lab/runs/quant/rank_base_q2k.json` | `programs/quant_rank_base_q2k.wspl` |
   | `lab/runs/quant/rank_base_iq2xs.json` | `programs/quant_rank_base_iq2xs.wspl` |
@@ -164,130 +164,129 @@ checkout limpio.
   | `lab/runs/quant/rank_unsloth_ud_q2kxl.json` | `programs/quant_rank_unsloth_ud_q2kxl.wspl` |
   | `lab/runs/quant/rank_unsloth_ud_iq2xxs.json` | `programs/quant_rank_unsloth_ud_iq2xxs.wspl` |
 
-  Las bases `lab/runs/rank/qwen9b_base.json` y `lab/runs/rank/qwen9b_compiled.json`
-  sí están en el repo. El doble mensaje por fichero ausente (`input arm= does
-  not exist` + `artefacto inexistente ... (clausura de evidencia fallida)`) es
-  comportamiento del validador, no un bug.
+  The bases `lab/runs/rank/qwen9b_base.json` and `lab/runs/rank/qwen9b_compiled.json`
+  are in the repo. The double message per missing file (`input arm= does
+  not exist` + `nonexistent artifact ... (evidence closure failed)`) is
+  validator behaviour, not a bug.
 
-- `programs/qwen35_08b_wsplang_094_e2e.wspl` (motivo `Modelo SafeTensors
-  inexistente (probe_columns)`): experimento end-to-end que necesita el modelo
-  local `hf_cache/qwen35-08b-hf` y la base GGUF
-  `hf_cache/qwen35-08b-gguf/Qwen_Qwen3.5-0.8B-Q6_K.gguf`, ninguno versionado
-  y ningún programa los produce o descarga. El `direction=data/exp8_L15_u.npy`
-  sí está en el repo, el tensor no es protegido y los `top_k` / `alpha` /
-  `mode` pasan la validación. Tampoco lo salva `--model` de la CLI: el
-  `model=` del paso prevalece sobre ella.
+- `programs/qwen35_08b_wsplang_094_e2e.wspl` (reason `Nonexistent SafeTensors
+  model (probe_columns)`): an end-to-end experiment that needs the local model
+  `hf_cache/qwen35-08b-hf` and the GGUF base
+  `hf_cache/qwen35-08b-gguf/Qwen_Qwen3.5-0.8B-Q6_K.gguf`, neither versioned
+  and no program produces or downloads them. The `direction=data/exp8_L15_u.npy`
+  is in the repo, the tensor is not protected and the `top_k` / `alpha` /
+  `mode` pass validation. Nor does the CLI `--model` save it: the
+  step's `model=` takes precedence over it.
 
-El mismo patrón aparecía en `programs/bench_band9b_apply.wspl`: sus entradas
-`lab/runs/bench/imported/*.json` no las produce ningún programa WSP-Lang del
-repo; las escribe `lab/probes/wsplang_bench/backfill.py` (ver la sección
-siguiente, clase B). Desde la ronda 11 esas 5 entradas están versionadas en
-el repo: son la salida determinista del backfill desde los informes en
-`lab/runs/cc_v2/`, y re-correr el backfill en un checkout limpio las regenera
-byte a byte (verificado), así que el programa ya pasa `--check`.
-Sus bases sí las producen `bench_band9b_a/b.wspl` (PASS) como
+The same pattern appeared in `programs/bench_band9b_apply.wspl`: its inputs
+`lab/runs/bench/imported/*.json` are not produced by any WSPLang program in the
+repo; they are written by `lab/probes/wsplang_bench/backfill.py` (see the next
+section, class B). Since round 11 those 5 inputs are versioned in the
+repo: they are the deterministic output of the backfill from the reports in
+`lab/runs/cc_v2/`, and re-running the backfill in a clean checkout regenerates them
+byte for byte (verified), so the program now passes `--check`.
+Its bases are produced by `bench_band9b_a/b.wspl` (PASS) as
 `lab/runs/bench/qwen9b_base_a/b.json`.
 
-## Los 25 FAILs por artefacto inexistente: qué falta y de dónde saldría
+## The 25 FAILs due to a nonexistent artifact: what is missing and where it would come from
 
-Cada uno de los 25 programas que fallan con el motivo `Artefacto inexistente`
-referencia un artefacto local ausente en un checkout limpio. No es un error de
-ruta en el programa ni una op rota: es el guardarraíl de
-factibilidad. Clases:
+Each of the 25 programs that fail with the reason `Nonexistent artifact`
+references a local artifact missing in a clean checkout. It is not a path
+error in the program nor a broken op: it is the feasibility
+guardrail. Classes:
 
-- **A — `out=` de otro programa del repo.** El artefacto es la salida de un
-  programa WSP-Lang hermano, que a su vez necesita un modelo local para correr.
-- **B — `out=` de un script del repo.** Lo escribe un script en `lab/probes/`,
-  no un programa WSP-Lang; el script a su vez necesita trazas, un modelo o un
-  servidor.
-- **C — externo.** Modelo GGUF, imatrix o spec que solo existe en la máquina
-  del autor (o que produce una herramienta externa); ningún programa ni script
-  del repo lo genera.
+- **A — `out=` of another program in the repo.** The artifact is the output of a
+  sibling WSPLang program, which in turn needs a local model to run.
+- **B — `out=` of a script in the repo.** It is written by a script in `lab/probes/`,
+  not a WSPLang program; the script in turn needs traces, a model or a
+  server.
+- **C — external.** A GGUF model, imatrix or spec that only exists on the author's
+  machine (or that an external tool produces); no program or script
+  in the repo generates it.
 
-Había una cuarta clase, **D — ruta no portable** (ruta absoluta Windows
-`C:\Users\Anto\...` a un modelo local: en Linux fallaba aunque el modelo
-existiera), con dos programas. Desde la ronda 12 ya no existe: los dos
-programas usan el mecanismo de rutas por defecto del runtime y pasan
-`--check` (ver sus cabeceras): `compare_qwen_base_to_mimo.wspl` omite
-`base=` y el runtime usa `DEFAULT_QWEN_BASE_GGUF` (`WSP_BASE_GGUF`, o
+There was a fourth class, **D — non-portable path** (an absolute Windows path
+`C:\Users\Anto\...` to a local model: on Linux it failed even if the model
+existed), with two programs. Since round 12 it no longer exists: both
+programs use the runtime's default-path mechanism and pass
+`--check` (see their headers): `compare_qwen_base_to_mimo.wspl` omits
+`base=` and the runtime uses `DEFAULT_QWEN_BASE_GGUF` (`WSP_BASE_GGUF`, or
 `hf_cache/qwen35base/Qwen3.5_9B_Base.Q6_K.gguf`); `fix_mimo_tool_loops.wspl`
-omite `base=` en su `diff` y el runtime usa `DEFAULT_MIMO_GGUF`
-(`WSP_MODELO_GGUF`, o `hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf`).
-Si el modelo vive fuera de esas rutas, las variables de entorno apuntan a él;
-el modelo se resuelve en ejecución, no en `--check`.
+omits `base=` in its `diff` and the runtime uses `DEFAULT_MIMO_GGUF`
+(`WSP_MODELO_GGUF`, or `hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf`).
+If the model lives outside those paths, the environment variables point to it;
+the model is resolved at runtime, not in `--check`.
 
-| Programa | Artefacto ausente | Clase | De dónde saldría |
+| Program | Missing artifact | Class | Where it would come from |
 | --- | --- | --- | --- |
-| `programs/cc08_vector.wspl` | `lab/runs/cc08/pos.jsonl`, `neg.jsonl` | B | `lab/probes/cc/cc.py rows` desde las trazas (servidor llama + modelo 0.8B) |
+| `programs/cc08_vector.wspl` | `lab/runs/cc08/pos.jsonl`, `neg.jsonl` | B | `lab/probes/cc/cc.py rows` from the traces (llama server + 0.8B model) |
 | `programs/cc_compile_repro.wspl` | `hf_cache/cc/cc.gguf`; `lab/runs/cc/traces.jsonl` | A + B | `cc_vector.wspl` (`out=`); `lab/probes/cc/cc.py traces` |
 | `programs/cc_compile_v2.wspl` | `hf_cache/cc/cc_v2.gguf`; `lab/runs/cc/traces.jsonl` | A + B | `cc_vector_v2.wspl` (`out=`); `lab/probes/cc/cc.py traces` |
-| `programs/cc_llama_compile.wspl` | `hf_cache/cc_llama/cc_llama_scaled.gguf` | B | `lab/probes/cc_phi/scale_vector.py` desde `cc_llama.gguf` (`out=` de `cc_llama_vector.wspl`) |
-| `programs/cc_phi_compile.wspl` | `hf_cache/cc_phi/cc_phi_x0.5.gguf` | B | `lab/probes/cc_phi/scale_vector.py` desde `cc_phi.gguf` (`out=` de `cc_phi_vector.wspl`), escala 0.5 |
-| `programs/dist9b_arms.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | GGUF base A0 local, no versionado |
-| `programs/dist9b_base.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | GGUF base A0 local, no versionado |
-| `programs/dist9b_merged.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | GGUF base A0 local, no versionado |
-| `programs/quant_build.wspl` | `hf_cache/quant/qwen9b-IQ2_XS.imatrix.gguf`, `compiled-IQ2_XS.imatrix.gguf` | C | `llama-imatrix` (llama.cpp, GPU, WikiText-2 train) sobre A0 y el merged de `cc_compile_v2` |
-| `programs/quant_dist.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (primer error) | C + A | Base A0; además es agregador de `quant_build` y `dist9b_base` |
-| `programs/quant_unsloth.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (primer error) | C | Base A0; además GGUF Unsloth externos |
-| `programs/skill2_compile.wspl` | `hf_cache/skill2/skill2_scaled.gguf`; `lab/runs/skill2/calib.jsonl` | B | `lab/probes/cc_phi/scale_vector.py` desde `skill2.gguf` (`out=` de `skill2_vector.wspl`); `lab/probes/skill2/skill2.py calib` |
-| `programs/ternary_cc9b.wspl` | `hf_cache/cc_op_v2/vector/fit.pt` | B | `engine/cc_compile.py` (fit) desde el vector .gguf de `cc_op_v2`; necesita el modelo y las trazas. Hasta la ronda 21 el validador ni siquiera lo comprobaba: `delta=` no estaba en las claves de artefacto de `check_feasibility`, así que `--check` daba PASS, Steps: 4, con el fichero ausente incluso en el checkout principal, y el `--dry-run` simulaba los 4 pasos (solo `--run` lo leería) |
-| `programs/canonical/01_control_vector_compile.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); el vector es el ÚNICO bloqueo de `--check` (un fichero vacío en esa ruta ya da PASS, Steps: 1; `model=` y `base_gguf=` no se validan en `--check`, solo hacen falta en `--run`); sin fixture versionable (`*.gguf` y `hf_cache/` gitignoreados, y es el artefacto real del autor). Ver su cabecera |
-| `programs/dt_bias_minus.wspl` | `servidos/qwen35-9b__dt_minus05.gguf.manifest.json` | C | Manifiesto `wsp.py` de la edición dt (el modelo editado vive en `servidos/`, fuera del repo); `read_provenance` lo lee al final de `--run`. Desde la ronda 25 el validador lo comprueba: antes daba PASS vacío |
-| `programs/dt_bias_plus.wspl` | `servidos/qwen35-9b__dt_plus05.gguf.manifest.json` | C | Como el anterior, manifiesto `wsp.py` de la edición dt |
-| `programs/dt_bias_pm.wspl` | `servidos/qwen35-9b__dt_pm05_seed2026.gguf.manifest.json` | C | Como el anterior, manifiesto `wsp.py` de la edición dt |
-| `programs/quant_rank_base_iq2xs.wspl` | `hf_cache/quant/qwen9b-IQ2_XS.gguf.manifest.json` | A | `quant_build.wspl` (`--run`): el manifiesto se escribe junto al GGUF (`engine/quantize_op.py`, `<out>.manifest.json`) |
-| `programs/quant_rank_base_q2k.wspl` | `hf_cache/quant/qwen9b-Q2_K.gguf.manifest.json` | A | `quant_build.wspl` (primera ejecución; el paso ya no está en el programa, ver su cabecera: el manifiesto es el `<out>.manifest.json` de ese `quantize`) |
-| `programs/quant_rank_compiled_iq2xs.wspl` | `hf_cache/quant/compiled-IQ2_XS.gguf.manifest.json` | A | `quant_build.wspl` (`--run`), como el anterior |
-| `programs/rank_compiled.wspl` | `hf_cache/cc_op_v2/report.json` | A | `cc_compile_v2.wspl` (`out=hf_cache/cc_op_v2/report.json`); el informe lo escribe `engine/cc_compile.py` al compilar |
-| `programs/rank_jack05.wspl` | `hf_cache/close_lora/demo_jack_r16.gguf` | C | Adaptador LoRA local, no versionado; el servidor llama lo carga al arrancar con `--lora ... --lora-init-without-apply` y cada petición pide el adaptador 0. Desde la ronda 26 el validador lo comprueba: antes daba PASS vacío |
-| `programs/rank_jack05_vec10.wspl` | `hf_cache/close_lora/demo_jack_r16.gguf`; `hf_cache/cc/cc_v2.gguf` | C + A | Como el anterior (lora=) y como el canónico 01 (control_vector= `cc_vector_v2.wspl` (`out=`)) |
-| `programs/rank_vec05.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); en la clase de servidor el vector solo se registra en la identidad del run, pero el servidor tuvo que cargarlo al arrancar. Desde la ronda 26 el validador lo comprueba: antes daba PASS vacío |
-| `programs/rank_vec07.wspl` | `hf_cache/cc/cc_v2.gguf` | A | Como el anterior, escala 0.7 |
+| `programs/cc_llama_compile.wspl` | `hf_cache/cc_llama/cc_llama_scaled.gguf` | B | `lab/probes/cc_phi/scale_vector.py` from `cc_llama.gguf` (`out=` of `cc_llama_vector.wspl`) |
+| `programs/cc_phi_compile.wspl` | `hf_cache/cc_phi/cc_phi_x0.5.gguf` | B | `lab/probes/cc_phi/scale_vector.py` from `cc_phi.gguf` (`out=` of `cc_phi_vector.wspl`), scale 0.5 |
+| `programs/dist9b_arms.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | Local A0 base GGUF, not versioned |
+| `programs/dist9b_base.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | Local A0 base GGUF, not versioned |
+| `programs/dist9b_merged.wspl` | `hf_cache/h4/A0-Q6_K.gguf` | C | Local A0 base GGUF, not versioned |
+| `programs/quant_build.wspl` | `hf_cache/quant/qwen9b-IQ2_XS.imatrix.gguf`, `compiled-IQ2_XS.imatrix.gguf` | C | `llama-imatrix` (llama.cpp, GPU, WikiText-2 train) on A0 and the merged from `cc_compile_v2` |
+| `programs/quant_dist.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (first error) | C + A | A0 base; it is also an aggregator of `quant_build` and `dist9b_base` |
+| `programs/quant_unsloth.wspl` | `hf_cache/h4/A0-Q6_K.gguf` (first error) | C | A0 base; also external Unsloth GGUFs |
+| `programs/skill2_compile.wspl` | `hf_cache/skill2/skill2_scaled.gguf`; `lab/runs/skill2/calib.jsonl` | B | `lab/probes/cc_phi/scale_vector.py` from `skill2.gguf` (`out=` of `skill2_vector.wspl`); `lab/probes/skill2/skill2.py calib` |
+| `programs/ternary_cc9b.wspl` | `hf_cache/cc_op_v2/vector/fit.pt` | B | `engine/cc_compile.py` (fit) from the .gguf vector of `cc_op_v2`; it needs the model and the traces. Until round 21 the validator did not even check it: `delta=` was not among the artifact keys of `check_feasibility`, so `--check` gave PASS, Steps: 4, with the file missing even in the main checkout, and `--dry-run` simulated the 4 steps (only `--run` would read it) |
+| `programs/canonical/01_control_vector_compile.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); the vector is the ONLY `--check` blockage (an empty file at that path already gives PASS, Steps: 1; `model=` and `base_gguf=` are not validated in `--check`, they are only needed in `--run`); without a versionable fixture (`*.gguf` and `hf_cache/` gitignored, and it is the author's real artifact). See its header |
+| `programs/dt_bias_minus.wspl` | `servidos/qwen35-9b__dt_minus05.gguf.manifest.json` | C | `wsp.py` manifest of the dt edition (the edited model lives in `servidos/`, outside the repo); `read_provenance` reads it at the end of `--run`. Since round 25 the validator checks it: before it gave an empty PASS |
+| `programs/dt_bias_plus.wspl` | `servidos/qwen35-9b__dt_plus05.gguf.manifest.json` | C | As the previous one, `wsp.py` manifest of the dt edition |
+| `programs/dt_bias_pm.wspl` | `servidos/qwen35-9b__dt_pm05_seed2026.gguf.manifest.json` | C | As the previous one, `wsp.py` manifest of the dt edition |
+| `programs/quant_rank_base_iq2xs.wspl` | `hf_cache/quant/qwen9b-IQ2_XS.gguf.manifest.json` | A | `quant_build.wspl` (`--run`): the manifest is written next to the GGUF (`engine/quantize_op.py`, `<out>.manifest.json`) |
+| `programs/quant_rank_base_q2k.wspl` | `hf_cache/quant/qwen9b-Q2_K.gguf.manifest.json` | A | `quant_build.wspl` (first run; the step is no longer in the program, see its header: the manifest is the `<out>.manifest.json` of that `quantize`) |
+| `programs/quant_rank_compiled_iq2xs.wspl` | `hf_cache/quant/compiled-IQ2_XS.gguf.manifest.json` | A | `quant_build.wspl` (`--run`), as the previous one |
+| `programs/rank_compiled.wspl` | `hf_cache/cc_op_v2/report.json` | A | `cc_compile_v2.wspl` (`out=hf_cache/cc_op_v2/report.json`); the report is written by `engine/cc_compile.py` when compiling |
+| `programs/rank_jack05.wspl` | `hf_cache/close_lora/demo_jack_r16.gguf` | C | Local LoRA adapter, not versioned; the llama server loads it at startup with `--lora ... --lora-init-without-apply` and each request asks for adapter 0. Since round 26 the validator checks it: before it gave an empty PASS |
+| `programs/rank_jack05_vec10.wspl` | `hf_cache/close_lora/demo_jack_r16.gguf`; `hf_cache/cc/cc_v2.gguf` | C + A | As the previous one (lora=) and as canonical 01 (control_vector= `cc_vector_v2.wspl` (`out=`)) |
+| `programs/rank_vec05.wspl` | `hf_cache/cc/cc_v2.gguf` | A | `cc_vector_v2.wspl` (`out=`); in the server class the vector is only recorded in the run identity, but the server had to load it at startup. Since round 26 the validator checks it: before it gave an empty PASS |
+| `programs/rank_vec07.wspl` | `hf_cache/cc/cc_v2.gguf` | A | As the previous one, scale 0.7 |
 
-El único de los 17 que era producible en un checkout limpio sin servidor ni
-modelo externo era `bench_band9b_apply.wspl`: sus 5 entradas las escribe
-`backfill.py` (CPU, sin runs nuevos) desde los informes en `lab/runs/cc_v2/`,
-y desde la ronda 11 esas 5 salidas están versionadas en el repo (salida
-determinista del backfill; re-correrlo en un checkout limpio las regenera
-byte a byte), así que el programa ya pasa `--check`. Desde la ronda 18 el
-segundo es `test_memit_experiment`: su baseline lo produce
-`programs/create_nanowsp.wspl --run` (determinista, SHA-256 `0f1a2e57…`) con
-una copia a `model_baseline.safetensors`, pero como ese `.safetensors` no se
-puede versionar (`*.safetensors`, `models/`), su fila sigue en FAIL hasta que
-alguien corre el productor (ver la sección de `--model`). Desde la ronda 12 los
-dos programas de la antigua clase D también pasan `--check` (ver arriba),
-y la clave `data/nanowsp_key.npz` sigue pendiente de versionar desde la
-ronda 13 (ver la sección de `--model`): `nanowsp_architecture` pasaría
-`--check --model <dir>` cuando la clave esté en el repo, pero en checkout
-limpio sigue FAIL por la clave inexistente. Sin `--model` ese programa sigue
-FAIL en la matriz por la puerta, que es por diseño. Desde la ronda 14 la spec de
-ejemplo `lab/probes/nullspace_k2w/spec_example.json` también está versionada
-(2 hechos ficticios, schema en `engine/nullspace_write.py`), así que el
-canónico 02 pasa `--check` en checkout limpio y la matriz es
-69 PASS / 25 FAIL. El otro artefacto que sí es generable en local,
-`lab/runs/skill2/calib.jsonl` (`skill2.py calib`, determinista desde el
-`gens.jsonl` versionado, 27 filas), no se versiona: `skill2_compile`
-seguiría fallando por el vector escalado, que necesita el modelo.
-Los 25 restantes dependen en última
-instancia de un modelo local (`hf_cache/`, no versionado) o del servidor
-llama, así que en un checkout limpio siguen fallando; eso es lo esperado y
-no cambia su clasificación. Desde la ronda 21 el decimocuarto es
-`ternary_cc9b.wspl` (ver la tabla): su `delta=` es la salida de
-`engine/cc_compile.py` (fit) y el validador no lo comprobaba, así que
-daba un PASS vacío; ahora FAIL en vez de prometer 4 pasos que solo
-`--run` desmentiría. Desde la ronda 25 hay siete más (ver la tabla):
-los `provenance=` de `bench_run` — manifiestos que `read_provenance` lee
-al final de `--run` — tampoco los comprobaba el validador, así que siete
-programas que pasaban `--check` daban PASS vacío con el manifiesto
-ausente; ahora FAIL y la matriz es 62 PASS / 32 FAIL. Desde la ronda 26
-hay cuatro más (ver la tabla): los `control_vector=`/`lora=` de
-`bench_run` — el vector que `run_dist_shift` entrega a llama-perplexity
-en la clase llm-logits y los ficheros que el servidor tuvo que cargar al
-arrancar en la clase de servidor — tampoco los comprobaba el validador,
-así que cuatro programas que pasaban `--check` daban PASS vacío con el
-fichero ausente; ahora FAIL y la matriz es 58 PASS / 36 FAIL.
+The only one of the 17 that was producible in a clean checkout without a server or
+external model was `bench_band9b_apply.wspl`: its 5 inputs are written by
+`backfill.py` (CPU, without new runs) from the reports in `lab/runs/cc_v2/`,
+and since round 11 those 5 outputs are versioned in the repo (deterministic
+backfill output; re-running it in a clean checkout regenerates them
+byte for byte), so the program now passes `--check`. Since round 18 the
+second is `test_memit_experiment`: its baseline is produced by
+`programs/create_nanowsp.wspl --run` (deterministic, SHA-256 `0f1a2e57…`) with
+a copy to `model_baseline.safetensors`, but since that `.safetensors` cannot
+be versioned (`*.safetensors`, `models/`), its row remains FAIL until
+someone runs the producer (see the `--model` section). Since round 12 the
+two programs of the old class D also pass `--check` (see above),
+and the key `data/nanowsp_key.npz` has remained pending versioning since
+round 13 (see the `--model` section): `nanowsp_architecture` would pass
+`--check --model <dir>` when the key is in the repo, but in a clean checkout
+it still FAILs due to the nonexistent key. Without `--model` that program still
+FAILs in the matrix due to the gate, which is by design. Since round 14 the example
+spec `lab/probes/nullspace_k2w/spec_example.json` is also versioned
+(2 fictitious facts, schema in `engine/nullspace_write.py`), so
+canonical 02 passes `--check` in a clean checkout and the matrix is
+69 PASS / 25 FAIL. The other artifact that is generable locally,
+`lab/runs/skill2/calib.jsonl` (`skill2.py calib`, deterministic from the
+versioned `gens.jsonl`, 27 rows), is not versioned: `skill2_compile`
+would still fail due to the scaled vector, which needs the model.
+The remaining 25 ultimately depend on a local model (`hf_cache/`, not versioned) or on the
+llama server, so in a clean checkout they still fail; that is what is expected and
+it does not change their classification. Since round 21 the fourteenth is
+`ternary_cc9b.wspl` (see the table): its `delta=` is the output of
+`engine/cc_compile.py` (fit) and the validator did not check it, so it
+gave an empty PASS; now it FAILs instead of promising 4 steps that only
+`--run` would disprove. Since round 25 there are seven more (see the table):
+the `provenance=` in `bench_run` — manifests that `read_provenance` reads
+at the end of `--run` — were not checked by the validator either, so seven
+programs that passed `--check` gave an empty PASS with the manifest
+missing; now they FAIL and the matrix is 62 PASS / 32 FAIL. Since round 26
+there are four more (see the table): the `control_vector=`/`lora=` in
+`bench_run` — the vector that `run_dist_shift` hands to llama-perplexity
+in the llm-logits class and the files that the server had to load at
+startup in the server class — were not checked by the validator either,
+so four programs that passed `--check` gave an empty PASS with the
+file missing; now they FAIL and the matrix is 58 PASS / 36 FAIL.
 
-| Programa | Resultado | Pasos / primer error |
+| Program | Result | Steps / first error |
 | --- | --- | --- |
 | `programs/adapter_report_pi.wspl` | PASS | steps=1 |
 | `programs/bench_band9b_a.wspl` | PASS | steps=1 |
@@ -297,15 +296,15 @@ fichero ausente; ahora FAIL y la matriz es 58 PASS / 36 FAIL.
 | `programs/bench_full9b_base.wspl` | PASS | steps=2 |
 | `programs/blog_exp1_reading_weights.wspl` | PASS | steps=3 |
 | `programs/blog_exp3_language_and_domains.wspl` | PASS | steps=4 |
-| `programs/blog_exp5_write_mlp.wspl` | FAIL | RETIRADO por diseño (spec §5.3-5.5): las ediciones de un solo peso son CLI (`wsp.py poke`), no pasos WSP-Lang. op 'poke' NO implementada en el runtime (antes se ejecutaba como 'skipped' silencioso y no hacia nada). Reescribe el paso con una op de ['adapter_report', 'apply_knowledge_delta', 'apply_patch', 'arch_diff', 'architec… |
-| `programs/blog_exp7_unlearn_sycophancy.wspl` | FAIL | op 'audit' de escritura requiere --model safetensors explicito (no GGUF). |
+| `programs/blog_exp5_write_mlp.wspl` | FAIL | RETIRED by design (spec §5.3-5.5): single-weight edits are CLI (`wsp.py poke`), not WSPLang steps. op 'poke' NOT implemented in the runtime (before it ran as a silent 'skipped' and did nothing). Rewrite the step with an op from ['adapter_report', 'apply_knowledge_delta', 'apply_patch', 'arch_diff', 'architec… |
+| `programs/blog_exp7_unlearn_sycophancy.wspl` | FAIL | write op 'audit' requires an explicit --model safetensors (not GGUF). |
 | `programs/build_karpathy_nanogpt.wspl` | PASS | steps=3 |
-| `programs/cc08_vector.wspl` | FAIL | artefacto inexistente para op 'contrast_vector': lab/runs/cc08/pos.jsonl (clausura de evidencia fallida) |
-| `programs/cc_compile_repro.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc/cc.gguf (clausura de evidencia fallida) |
-| `programs/cc_compile_v2.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc/cc_v2.gguf (clausura de evidencia fallida) |
-| `programs/cc_llama_compile.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc_llama/cc_llama_scaled.gguf (clausura de evidencia fallida) |
+| `programs/cc08_vector.wspl` | FAIL | nonexistent artifact for op 'contrast_vector': lab/runs/cc08/pos.jsonl (evidence closure failed) |
+| `programs/cc_compile_repro.wspl` | FAIL | nonexistent artifact for op 'compile_control_vector': hf_cache/cc/cc.gguf (evidence closure failed) |
+| `programs/cc_compile_v2.wspl` | FAIL | nonexistent artifact for op 'compile_control_vector': hf_cache/cc/cc_v2.gguf (evidence closure failed) |
+| `programs/cc_llama_compile.wspl` | FAIL | nonexistent artifact for op 'compile_control_vector': hf_cache/cc_llama/cc_llama_scaled.gguf (evidence closure failed) |
 | `programs/cc_llama_vector.wspl` | PASS | steps=1 |
-| `programs/cc_phi_compile.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc_phi/cc_phi_x0.5.gguf (clausura de evidencia fallida) |
+| `programs/cc_phi_compile.wspl` | FAIL | nonexistent artifact for op 'compile_control_vector': hf_cache/cc_phi/cc_phi_x0.5.gguf (evidence closure failed) |
 | `programs/cc_phi_vector.wspl` | PASS | steps=1 |
 | `programs/cc_vector.wspl` | PASS | steps=1 |
 | `programs/cc_vector_v2.wspl` | PASS | steps=1 |
@@ -315,16 +314,16 @@ fichero ausente; ahora FAIL y la matriz es 58 PASS / 36 FAIL.
 | `programs/create_nanowsp2.wspl` | PASS | steps=13 |
 | `programs/create_nanowsp2_batch.wspl` | PASS | steps=2 |
 | `programs/decompile_roundtrip_nanogpt.wspl` | PASS | steps=2 |
-| `programs/dist9b_arms.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (clausura de evidencia fallida) |
-| `programs/dist9b_base.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/dist9b_arms.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (evidence closure failed) |
+| `programs/dist9b_base.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (evidence closure failed) |
 | `programs/dist9b_compare.wspl` | PASS | steps=9 |
 | `programs/dist9b_compare3.wspl` | PASS | steps=7 |
-| `programs/dist9b_merged.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/dist9b_merged.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (evidence closure failed) |
 | `programs/dreaming_covariance_steering.wspl` | PASS | steps=4 |
 | `programs/dt_bias_compare.wspl` | PASS | steps=6 |
-| `programs/dt_bias_minus.wspl` | FAIL | artefacto inexistente para op 'bench_run': servidos/qwen35-9b__dt_minus05.gguf.manifest.json (clausura de evidencia fallida) |
-| `programs/dt_bias_plus.wspl` | FAIL | artefacto inexistente para op 'bench_run': servidos/qwen35-9b__dt_plus05.gguf.manifest.json (clausura de evidencia fallida) |
-| `programs/dt_bias_pm.wspl` | FAIL | artefacto inexistente para op 'bench_run': servidos/qwen35-9b__dt_pm05_seed2026.gguf.manifest.json (clausura de evidencia fallida) |
+| `programs/dt_bias_minus.wspl` | FAIL | nonexistent artifact for op 'bench_run': servidos/qwen35-9b__dt_minus05.gguf.manifest.json (evidence closure failed) |
+| `programs/dt_bias_plus.wspl` | FAIL | nonexistent artifact for op 'bench_run': servidos/qwen35-9b__dt_plus05.gguf.manifest.json (evidence closure failed) |
+| `programs/dt_bias_pm.wspl` | FAIL | nonexistent artifact for op 'bench_run': servidos/qwen35-9b__dt_pm05_seed2026.gguf.manifest.json (evidence closure failed) |
 | `programs/e3_semantic_logic.wspl` | PASS | steps=4 |
 | `programs/example_semantic_areas.wspl` | PASS | steps=4 |
 | `programs/extract_huatuo.wspl` | PASS | steps=1 |
@@ -335,58 +334,58 @@ fichero ausente; ahora FAIL y la matriz es 58 PASS / 36 FAIL.
 | `programs/fix_mimo_tool_loops.wspl` | PASS | steps=3 |
 | `programs/happy_vector.wspl` | PASS | steps=1 |
 | `programs/happy_vector_v2.wspl` | PASS | steps=1 |
-| `programs/mimo_fwp_delta_unlearn_v3.wspl` | FAIL | op 'assert_orthogonal_preservation' de escritura requiere --model safetensors explicito (no GGUF). |
-| `programs/mimo_multilayer_reflection_envelope.wspl` | FAIL | op 'layer_envelope' de escritura requiere --model safetensors explicito (no GGUF). |
-| `programs/mimo_spectral_leverage_v4.wspl` | FAIL | op 'spectral_audit' de escritura requiere --model safetensors explicito (no GGUF). |
-| `programs/mimo_surgical_safetensors_v2.wspl` | FAIL | op 'audit' de escritura requiere --model safetensors explicito (no GGUF). |
-| `programs/nanowsp_architecture.wspl` | FAIL | op 'spectral_audit' de escritura requiere --model safetensors explicito (no GGUF). |
-| `programs/quant_build.wspl` | FAIL | artefacto inexistente para op 'quantize': hf_cache/quant/qwen9b-IQ2_XS.imatrix.gguf (clausura de evidencia fallida) |
+| `programs/mimo_fwp_delta_unlearn_v3.wspl` | FAIL | write op 'assert_orthogonal_preservation' requires an explicit --model safetensors (not GGUF). |
+| `programs/mimo_multilayer_reflection_envelope.wspl` | FAIL | write op 'layer_envelope' requires an explicit --model safetensors (not GGUF). |
+| `programs/mimo_spectral_leverage_v4.wspl` | FAIL | write op 'spectral_audit' requires an explicit --model safetensors (not GGUF). |
+| `programs/mimo_surgical_safetensors_v2.wspl` | FAIL | write op 'audit' requires an explicit --model safetensors (not GGUF). |
+| `programs/nanowsp_architecture.wspl` | FAIL | write op 'spectral_audit' requires an explicit --model safetensors (not GGUF). |
+| `programs/quant_build.wspl` | FAIL | nonexistent artifact for op 'quantize': hf_cache/quant/qwen9b-IQ2_XS.imatrix.gguf (evidence closure failed) |
 | `programs/quant_compare.wspl` | FAIL | op 'bench_compare' input arm= does not exist: lab/runs/quant/rank_base_q2k.json |
-| `programs/quant_dist.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (clausura de evidencia fallida) |
-| `programs/quant_rank_base_iq2xs.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/quant/qwen9b-IQ2_XS.gguf.manifest.json (clausura de evidencia fallida) |
-| `programs/quant_rank_base_q2k.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/quant/qwen9b-Q2_K.gguf.manifest.json (clausura de evidencia fallida) |
-| `programs/quant_rank_compiled_iq2xs.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/quant/compiled-IQ2_XS.gguf.manifest.json (clausura de evidencia fallida) |
+| `programs/quant_dist.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (evidence closure failed) |
+| `programs/quant_rank_base_iq2xs.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/quant/qwen9b-IQ2_XS.gguf.manifest.json (evidence closure failed) |
+| `programs/quant_rank_base_q2k.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/quant/qwen9b-Q2_K.gguf.manifest.json (evidence closure failed) |
+| `programs/quant_rank_compiled_iq2xs.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/quant/compiled-IQ2_XS.gguf.manifest.json (evidence closure failed) |
 | `programs/quant_rank_unsloth_ud_iq2xxs.wspl` | PASS | steps=1 |
 | `programs/quant_rank_unsloth_ud_q2kxl.wspl` | PASS | steps=1 |
-| `programs/quant_unsloth.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (clausura de evidencia fallida) |
+| `programs/quant_unsloth.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/h4/A0-Q6_K.gguf (evidence closure failed) |
 | `programs/qwen35_08b_wsplang_094_e2e.wspl` | FAIL | op 'probe_columns' requires an existing SafeTensors model directory: hf_cache/qwen35-08b-hf |
 | `programs/rank_base.wspl` | PASS | steps=1 |
 | `programs/rank_compare.wspl` | PASS | steps=11 |
 | `programs/rank_compare2.wspl` | PASS | steps=4 |
 | `programs/rank_compare_he.wspl` | PASS | steps=6 |
-| `programs/rank_compiled.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/cc_op_v2/report.json (clausura de evidencia fallida) |
-| `programs/rank_jack05.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/close_lora/demo_jack_r16.gguf (clausura de evidencia fallida) |
-| `programs/rank_jack05_vec10.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/close_lora/demo_jack_r16.gguf (clausura de evidencia fallida) |
+| `programs/rank_compiled.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/cc_op_v2/report.json (evidence closure failed) |
+| `programs/rank_jack05.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/close_lora/demo_jack_r16.gguf (evidence closure failed) |
+| `programs/rank_jack05_vec10.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/close_lora/demo_jack_r16.gguf (evidence closure failed) |
 | `programs/rank_jackfull.wspl` | PASS | steps=1 |
 | `programs/rank_llama.wspl` | PASS | steps=1 |
 | `programs/rank_mimo.wspl` | PASS | steps=1 |
 | `programs/rank_phi.wspl` | PASS | steps=1 |
 | `programs/rank_twil.wspl` | PASS | steps=1 |
-| `programs/rank_vec05.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/cc/cc_v2.gguf (clausura de evidencia fallida) |
-| `programs/rank_vec07.wspl` | FAIL | artefacto inexistente para op 'bench_run': hf_cache/cc/cc_v2.gguf (clausura de evidencia fallida) |
+| `programs/rank_vec05.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/cc/cc_v2.gguf (evidence closure failed) |
+| `programs/rank_vec07.wspl` | FAIL | nonexistent artifact for op 'bench_run': hf_cache/cc/cc_v2.gguf (evidence closure failed) |
 | `programs/sensenova_report.wspl` | PASS | steps=1 |
-| `programs/skill2_compile.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/skill2/skill2_scaled.gguf (clausura de evidencia fallida) |
+| `programs/skill2_compile.wspl` | FAIL | nonexistent artifact for op 'compile_control_vector': hf_cache/skill2/skill2_scaled.gguf (evidence closure failed) |
 | `programs/skill2_vector.wspl` | PASS | steps=1 |
 | `programs/synthesize_nanogpt_ngram.wspl` | PASS | steps=1 |
 | `programs/taskvec_mult.wspl` | PASS | steps=4 |
-| `programs/ternary_cc9b.wspl` | FAIL | artefacto inexistente para op 'ternary_survival': hf_cache/cc_op_v2/vector/fit.pt (clausura de evidencia fallida) |
+| `programs/ternary_cc9b.wspl` | FAIL | nonexistent artifact for op 'ternary_survival': hf_cache/cc_op_v2/vector/fit.pt (evidence closure failed) |
 | `programs/ternary_exp8.wspl` | PASS | steps=4 |
 | `programs/ternary_nanowsp_demo.wspl` | PASS | steps=2 |
-| `programs/test_memit_experiment.wspl` | FAIL | op 'memit_imprint' de escritura requiere --model safetensors explicito (no GGUF). |
+| `programs/test_memit_experiment.wspl` | FAIL | write op 'memit_imprint' requires an explicit --model safetensors (not GGUF). |
 | `programs/train_nanogpt_shakespeare_char.wspl` | PASS | steps=1 |
-| `programs/transfer_mimo_to_tinyllama.wspl` | FAIL | op 'cross_project' de escritura requiere --model safetensors explicito (no GGUF). |
+| `programs/transfer_mimo_to_tinyllama.wspl` | FAIL | write op 'cross_project' requires an explicit --model safetensors (not GGUF). |
 | `programs/transplant_jackrong_math.wspl` | PASS | steps=1 |
 | `programs/transplant_leo_math.wspl` | PASS | steps=1 |
 | `programs/turbo27b_report.wspl` | PASS | steps=1 |
 | `programs/verify_mit_loop_suppression.wspl` | PASS | steps=3 |
 | `programs/canonical/00_offline_smoke.wspl` | PASS | steps=3 |
-| `programs/canonical/01_control_vector_compile.wspl` | FAIL | artefacto inexistente para op 'compile_control_vector': hf_cache/cc/cc_v2.gguf (clausura de evidencia fallida) |
+| `programs/canonical/01_control_vector_compile.wspl` | FAIL | nonexistent artifact for op 'compile_control_vector': hf_cache/cc/cc_v2.gguf (evidence closure failed) |
 | `programs/canonical/02_knowledge_compile_and_uncompile.wspl` | PASS | steps=2 |
 | `programs/canonical/03_sealed_evaluation_and_rollback.wspl` | PASS | steps=2 |
 
-Para regenerar esta matriz, ejecuta `python scripts/regenerate_check_matrix.py`;
-`tests/test_wsplang_canonical.py` cubre el caso canónico (00, 02 y 03
-pasan, 01 falla por artefacto inexistente), `tests/test_wsplang_check_matrix.py`
-verifica que esta tabla lista todos los programas y que sus cuentas cuadran, y
-`tests/test_wsplang_regenerate_matrix.py` verifica que el script regenera una
-matriz coherente en copia temporal.
+To regenerate this matrix, run `python scripts/regenerate_check_matrix.py`;
+`tests/test_wsplang_canonical.py` covers the canonical case (00, 02 and 03
+pass, 01 fails due to a nonexistent artifact), `tests/test_wsplang_check_matrix.py`
+verifies that this table lists all programs and that its counts add up, and
+`tests/test_wsplang_regenerate_matrix.py` verifies that the script regenerates a
+coherent matrix in a temporary copy.
