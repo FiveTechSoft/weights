@@ -1,0 +1,68 @@
+{
+  "sentences_total": 8822,
+  "lived": 7536,
+  "sealed": 1286,
+  "dim_bytes_per_word": 4,
+  "scales": {
+    "500": {
+      "candidate": 23.05,
+      "shuffled": 13.15,
+      "frequency": 11.8,
+      "constant": 11.9,
+      "vocab": 500,
+      "questions": 200,
+      "chance": 12.5,
+      "model_bytes": 5386,
+      "table_bytes": 128589,
+      "ratio_pct": 4.19
+    },
+    "1000": {
+      "candidate": 25.05,
+      "shuffled": 12.35,
+      "frequency": 14.3,
+      "constant": 11.1,
+      "vocab": 1000,
+      "questions": 200,
+      "chance": 12.5,
+      "model_bytes": 11206,
+      "table_bytes": 218940,
+      "ratio_pct": 5.12
+    },
+    "2000": {
+      "candidate": 26.2,
+      "shuffled": 13.45,
+      "frequency": 13.8,
+      "constant": 12.65,
+      "vocab": 2000,
+      "questions": 200,
+      "chance": 12.5,
+      "model_bytes": 23156,
+      "table_bytes": 323427,
+      "ratio_pct": 7.16
+    },
+    "4000": {
+      "candidate": 18.3,
+      "shuffled": 12.55,
+      "frequency": 12.2,
+      "constant": 12.35,
+      "vocab": 4000,
+      "questions": 200,
+      "chance": 12.5,
+      "model_bytes": 48298,
+      "table_bytes": 421212,
+      "ratio_pct": 11.47
+    }
+  },
+  "abstention_pct": 100.0,
+  "determinism_identical": true,
+  "gate": {
+    "sealed_2000>=30": false,
+    "sealed_4000>=25": false,
+    "controls<=20": true,
+    "candidate>=2x_shuffled_2000": false,
+    "abstention_100": true,
+    "bytes_ratio_2000<25": true,
+    "determinism": true,
+    "POSITIVE": false
+  }
+}
