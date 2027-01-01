@@ -1234,7 +1234,7 @@ _PLAN_CHECKS = (
      "excluir data/nanowsp_key.npz del push"),
     ("humo", ("humo", "smoke"),
      "humo previo declarado, sin puerta medida"),
-    ("riesgos", ("riesgo",),
+    ("riesgos", ("riesgo", "risk"),
      "riesgos declarados antes de medir"),
     ("suite", ("suite",),
      "suite completa"),
@@ -1390,6 +1390,12 @@ _PLAN_CHECKS = (
 # «no toca la ronda 164», control «sin perturbar», «bytes contados»,
 # «Negativa si…» declaraban el núcleo y las agujas literales de la
 # ronda 166 no lo veían (3 ausencias sobre el plan xray completo).
+# 2027-01-01 (barrio 2 lateral): repo documentation is now written
+# in English, and a complete English lateral plan failed
+# validate_plan on six checks whose needles were Spanish-only
+# (bytes counted, risks, stop rule, nothing queued, chain
+# untouched, secondary metric). English equivalents added;
+# substance unchanged, Spanish plans validate as before.
 _LATERAL_PLAN_CHECKS = (
     ("puerta", ("puerta", "gate"),
      "puerta declarada antes de medir"),
@@ -1402,13 +1408,16 @@ _LATERAL_PLAN_CHECKS = (
      "control revuelto/apagado/sin memoria o equivalente que no debe cruzar"),
     ("bytes", ("4096", "presupuesto de bytes", "igual bytes",
                "igual presupuesto", "bytes leidos", "bytes contados",
-               "bytes transferidos", "menos bytes", "max-gb"),
+               "bytes transferidos", "menos bytes", "max-gb",
+               "bytes counted", "byte budget", "bytes read",
+               "equal bytes"),
      "presupuesto de bytes a igual coste (o bytes leídos/contados)"),
-    ("riesgos", ("riesgo",),
+    ("riesgos", ("riesgo", "risk"),
      "riesgos declarados antes de medir"),
     ("parada", ("parada", "se descarta", "descartado si",
                 "negativa si", "negativo si", "no cruza",
-                "si no cruza", "no se pasa"),
+                "si no cruza", "no se pasa", "stop rule",
+               "does not cross", "negative verdict"),
      "parada declarada si no cruza"),
     ("veredicto", ("veredicto", "negativ", "positiv", "parcial"),
      "veredicto honesto bajo la puerta"),
@@ -1418,12 +1427,14 @@ _LATERAL_PLAN_CHECKS = (
                   "sin commit"),
      "sin commit ni push por el agente lateral"),
     ("nada_encolado", ("nada encolado", "no encolado", "sin encolar",
-                       "nada se encola", "no se encola"),
+                       "nada se encola", "no se encola",
+                       "nothing queued", "not queued"),
      "nada encolado a la cadena; la cadena elige"),
     ("sin_tocar_cadena", ("sin tocar la ronda", "sin tocar la cadena",
                           "no tocar la cadena", "no toca la ronda",
                           "no toca la cadena", "fuera de la cadena",
-                          "sin tocar", "no tocar la ronda"),
+                          "sin tocar", "no tocar la ronda", "chain untouched",
+                          "untouched"),
      "sin tocar la ronda en curso ni la cadena"),
     # Ronda 185: un plan lateral hueco de solo palabras
     # clave validaba; sustancia, no solo terminos.
@@ -1443,14 +1454,16 @@ _LATERAL_PLAN_CHECKS = (
     # lateral no comprobaba control constante, checkpoint
     # ni umbral de metrica secundaria.
     ("constante",
-     ("constante", "sin-cambio", "sin cambio", "baseline"),
+     ("constante", "sin-cambio", "sin cambio", "baseline",
+               "constant"),
      "control constante o sin-cambio declarado"),
     ("checkpoint",
      ("checkpoint", "reanudar", "reanudable"),
      "checkpoint o reanudacion de la medida declarada"),
     ("metrica_secundaria",
      ("metrica secundaria", "métrica secundaria",
-      "correlacion", "correlación", "dolores ≤", "dolores <="),
+      "correlacion", "correlación", "dolores ≤", "dolores <=",
+      "secondary metric"),
      "umbral de metrica secundaria declarado"),
 )
 
@@ -1627,18 +1640,23 @@ _LATERAL_PROFILE_CHECKS = {
 _LATERAL_WARNING_CHECKS = (
     ("descripcion_viaja",
      ("descripcion que viaja", "descripción que viaja", "bits que viajan",
-      "bytes que viajan", "que viaja", "materializad"),
+      "bytes que viajan", "que viaja", "materializad",
+      "description that travels", "materialized"),
      "que cuenta como descripcion que viaja frente a artefacto materializado"),
     ("coste_reloj_experiencias",
-     ("reloj", "experiencias", "coste de computo", "coste computo"),
+     ("reloj", "experiencias", "coste de computo", "coste computo",
+      "clock", "episode cost"),
      "coste de reloj frente a coste en experiencias/vida"),
     ("estructura_dada_o_descubierta",
      ("dada o descubierta", "dado o descubierto", "estructura dada",
       "features dadas", "representacion contiene",
-      "representación contiene", "mecanismo dado"),
+      "representación contiene", "mecanismo dado",
+      "given or discovered", "given by the designer",
+      "discovered from"),
      "si la estructura/mecanismo es dado o descubierto"),
     ("suelo_referencia_no_trivial",
-     ("suelo", "aprenda de verdad", "generaliza de verdad", "no trivial"),
+     ("suelo", "aprenda de verdad", "generaliza de verdad", "no trivial",
+      "floor", "non-trivial", "not trivial"),
      "suelo del brazo de referencia: que la puerta no sea trivial"),
 )
 
