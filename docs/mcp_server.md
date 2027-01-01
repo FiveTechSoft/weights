@@ -1,12 +1,12 @@
 # WSP FastMCP Server Reference Guide
 
-> **Nota 2026-12-20:** este documento describe el servidor **viejo y
-> desactivado** `engine/wsp_mcp_server.py` (`wsp-challenge`, 13 herramientas),
-> que ya no está en `opencode.json`. El servidor activo es `wsplang`
-> (`engine/wsplang_mcp_server.py`, 23 herramientas); su referencia vigente es
-> [`WSP-MCP-SETUP.md`](../WSP-MCP-SETUP.md) y sus tests
-> `tests/test_wsplang_mcp_server.py`. Lo de abajo se conserva como histórico
-> del servidor viejo.
+> **Note 2026-12-20:** this document describes the **old and
+> disabled** server `engine/wsp_mcp_server.py` (`wsp-challenge`, 13 tools),
+> which is no longer in `opencode.json`. The active server is `wsplang`
+> (`engine/wsplang_mcp_server.py`, 23 tools); its current reference is
+> [`WSP-MCP-SETUP.md`](../WSP-MCP-SETUP.md) and its tests
+> `tests/test_wsplang_mcp_server.py`. What follows is kept as a historical
+> record of the old server.
 
 **Server Name:** `wsp-challenge`  
 **Transport:** Standard Input/Output (`stdio`)  
@@ -33,7 +33,7 @@ flowchart LR
     end
 
     subgraph Weight & Execution Engines
-        E["WSP-Lang Runtime (engine/wsplang.py)"]
+        E["WSPLang Runtime (engine/wsplang.py)"]
         F["Weight Edit Engine (wsp.py)"]
         G["Evaluation Rigs (agent_loop_probe, logic_probe)"]
     end
@@ -55,7 +55,7 @@ flowchart LR
 
 ### Key Capabilities
 1. **Introspection without a forward pass:** Read individual weights, their architectural role and their projection on semantic centroids (a lexical heuristic, not a measured function).
-2. **In-Memory Code Execution:** Execute arbitrary WSP-Lang (`.wspl`) blocks directly from agent context via `execute_wsplang_code`.
+2. **In-Memory Code Execution:** Execute arbitrary WSPLang (`.wspl`) blocks directly from agent context via `execute_wsplang_code`.
 3. **Hard Physical Guardrails:** Enforce kernel-level blocking of critical tensors (`token_embd.weight`, `output.weight`, `norm.weight`).
 4. **Autonomous Benchmarking:** Run tool-call loop probes with Wilson 95% confidence intervals and synthetic Horn-logic probes.
 
@@ -112,10 +112,10 @@ In Cursor Settings $\to$ **Features** $\to$ **MCP Servers** $\to$ **Add New MCP 
 
 ## 3. Comprehensive Tool Reference (13 Tools)
 
-### Group 1: Declarative WSP-Lang Execution & Semantics
+### Group 1: Declarative WSPLang Execution & Semantics
 
 #### 1. `execute_wsplang_code`
-Executes an in-memory block of WSP-Lang source code directly from the agent's context.
+Executes an in-memory block of WSPLang source code directly from the agent's context.
 * **Arguments:**
   * `code` *(string, required)*: Source code in `.wspl` format.
   * `gguf` *(string, optional)*: Path to target GGUF file. Defaults to `mimo-v2.6-distill-qwen-9b-Q6_K.gguf`.

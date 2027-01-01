@@ -1,22 +1,22 @@
-# Rubik 2x2 que aprende de sus giros
+# 2x2 Rubik's Cube That Learns from Its Turns
 
-Ejemplo dinámico del libro (nivel online D: corre en el
-navegador, sin backend): `scripts/rubik_dinamico.html`.
+Dynamic example from the book (online level D: it runs in the
+browser, without a backend): `scripts/rubik_dinamico.html`.
 
-El aprendiz no conoce la geometría del cubo. Gira al azar,
-vive transiciones de colores y tras cada lote de 100 giros
-reescribe sus pesos: las 3 permutaciones de giro (72 bytes)
-identificadas por consistencia y 25 pesos heurísticos por
-posición ajustados por ridge en fórmula cerrada sobre su
-propia exploración. Con ese modelo resuelve mezclas selladas
-de 8 giros nunca vividas: 40/40, frente a 0/40 sin vivir y
-0/40 con los mismos bytes revueltos.
+The learner does not know the geometry of the cube. It turns at random,
+lives through colour transitions and after each batch of 100 turns
+rewrites its weights: the 3 turn permutations (72 bytes)
+identified by consistency and 25 heuristic weights per
+position fitted by ridge in closed form on its
+own exploration. With that model it solves sealed (held-out) scrambles
+of 8 turns that it has never lived through: 40/40, versus 0/40 without living through them and
+0/40 with the same bytes as a shuffled control.
 
-Honesto: la búsqueda bidireccional que halla la secuencia es
-arnés declarado, no vive en los pesos; lo que vive en los
-pesos es el modelo del cubo. La heurística lineal sola no
-bastó para guiar la búsqueda (17,5-25% sellado en las piezas
-previas); el salto vino del modelo exacto + búsqueda exacta.
-2x2 no es 3x3.
+Honest: the bidirectional search that finds the sequence is a
+declared harness; it does not live in the weights; what lives in the
+weights is the model of the cube. The linear heuristic alone was not
+enough to guide the search (17,5-25% sealed in the previous
+pieces); the leap came from the exact model + exact search.
+2x2 is not 3x3.
 
-Probarlo: `python3 examples/rubik_selfplay.py --quick`.
+Try it: `python3 examples/rubik_selfplay.py --quick`.

@@ -1,6 +1,6 @@
 # [Research & Weight Surgery] Investigating Agentic Tool-Calling Loops via Subtractive Rank-1 Projection on Layer 14
 
-*🇬🇧 English version first | 🇪🇸 Versión en español a continuación*
+*🇬🇧 English version first | 🇪🇸 Spanish version below*
 
 **Target Model:** [`XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B`](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B)  
 **Research & Open-Source Artifacts:** [GitHub: FiveTechSoft/weights](https://github.com/FiveTechSoft/weights)  
@@ -23,7 +23,7 @@
 
 We have investigated the mechanistic root cause of recursive **agentic tool-calling loops** in `MiMo-V2.6-Distill-Qwen-9B` and formulated a surgical rank-1 projection framework deployable across three distinct environments:
 1. **Vanilla PyTorch / SafeTensors:** Standalone script, no specialized frameworks required.
-2. **Weights Space Programming (WSP-Lang):** Declarative weight engineering with formal safety budgets, leverage score filtering, and contract verification.
+2. **Weights Space Programming (WSPLang):** Declarative weight engineering with formal safety budgets, leverage score filtering, and contract verification.
 3. **Dynamic Inference Control Vector:** Runtime steering in `llama.cpp` with zero permanent file modifications.
 
 By studying localized rank-1 projection subtraction on Layer 14's MLP down-projection tensor (`model.language_model.layers.14.mlp.down_proj.weight`, $4096 \times 12288$), we analyze the dampening of loop attractor energy:
@@ -160,18 +160,18 @@ All vectors, unit tests, scripts, and logs are MIT-licensed on GitHub:
 ---
 ---
 
-## 🇪🇸 Versión en Español
+## 🇪🇸 Spanish Version
 
-### Resumen Ejecutivo
+### Executive Summary
 
-Hemos investigado la causa raíz mecanística de los **bucles repetitivos en llamadas a herramientas agentic** en `MiMo-V2.6-Distill-Qwen-9B` y formulado una intervención proyectiva de rango 1 analizable en tres modalidades:
-1. **PyTorch / SafeTensors estándar (Sin WSPLang):** Script standalone sin dependencias complejas.
-2. **Weights Space Programming (WSP-Lang):** Especificación declarativa con presupuestos formales y verificación de preservación ortogonal.
-3. **Vector de Control en Inferencia Dinámica:** Modificación en tiempo real del flujo residual en `llama.cpp` sin alterar archivos en disco.
+We have investigated the mechanistic root cause of the **repetitive agentic tool-calling loops** in `MiMo-V2.6-Distill-Qwen-9B` and formulated a rank-1 projective intervention analyzable in three modalities:
+1. **Standard PyTorch / SafeTensors (Without WSPLang):** Standalone script with no complex dependencies.
+2. **Weights Space Programming (WSPLang):** Declarative specification with formal budgets and orthogonal-preservation verification.
+3. **Dynamic Inference Control Vector:** Real-time modification of the residual stream in `llama.cpp` without altering files on disk.
 
 ---
 
-### 1. Análisis Mecanístico y Fe de Erratas Técnica
-- **Separación SNR:** La Capa 1 presenta una separación de 1.83x ($p=0.01$), mientras que la Capa 14 se sitúa en ratio 1.00 ($p=0.44$, ruido estadístico).
-- **Dimensiones Reales:** Matriz `down_proj` es de $4096 \times 12288$ en el shard `model-00001-of-00004.safetensors` ($u \in \mathbb{R}^{4096}$).
-- **Estado Experimental:** El 90% en GSM8K representa la línea base del modelo intacto. La resolución conductual del bucle permanece como hipótesis bajo protocolo de validación pareada ($N \ge 80$).
+### 1. Mechanistic Analysis and Technical Errata
+- **SNR Separation:** Layer 1 shows a separation of 1.83x ($p=0.01$), whereas Layer 14 sits at a ratio of 1.00 ($p=0.44$, statistical noise).
+- **Real Dimensions:** The `down_proj` matrix is $4096 \times 12288$ in the `model-00001-of-00004.safetensors` shard ($u \in \mathbb{R}^{4096}$).
+- **Experimental Status:** The 90% on GSM8K represents the unedited model's baseline. Behavioral resolution of the loop remains a hypothesis under a paired validation protocol ($N \ge 80$).

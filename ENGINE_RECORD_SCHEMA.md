@@ -1,8 +1,8 @@
-# ExperimentRecord v1 — Schema y validador para WSP
+# ExperimentRecord v1 — Schema and validator for WSP
 
-Schema JSON validado para cada experimento según PROTOCOL.md y roadmap.md §4.1bis.
+Validated JSON schema for each experiment according to PROTOCOL.md and roadmap.md §4.1bis.
 
-## Estructura
+## Structure
 
 ```json
 {
@@ -53,16 +53,16 @@ Schema JSON validado para cada experimento según PROTOCOL.md y roadmap.md §4.1
 }
 ```
 
-## Validación
+## Validation
 
-El validador verifica:
-1. Campos requeridos presentes
-2. Types correctos
-3. Conclusiones válidas
-4. Keep-if-better: si conclusion=SUPPORTED, candidate > baseline
-5. Placebo obligatorio si hay edición
+The validator checks:
+1. Required fields present
+2. Correct types
+3. Valid conclusions
+4. Keep-if-better: if conclusion=SUPPORTED, candidate > baseline
+5. Placebo required if there is an edit
 
-## Uso
+## Usage
 
 ```python
 from engine.record import ExperimentRecord, validate_record

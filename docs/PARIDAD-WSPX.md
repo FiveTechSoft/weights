@@ -1,34 +1,34 @@
-# Paridad wspx: interfaz sí, escala no (2026-12-31)
+# wspx parity: interface yes, scale no (2026-12-31)
 
-Tecnología para mejorar la vida de todos.
+Technology to improve everyone's life.
 
-Comparativa honesta frente a wspx y wsp-toolkit. Cerramos los
-cinco huecos de interfaz que nos separaban; no fingimos los de
-escala.
+An honest comparison against wspx and wsp-toolkit. We close the
+five interface gaps that separated us; we do not fake the scale
+ones.
 
-| Pieza | wspx | wsp-toolkit | WSP-Lang con este parche |
+| Piece | wspx | wsp-toolkit | WSPLang with this patch |
 |---|---|---|---|
-| pip | `pip install wspx` | pip | `pip install weights-wsp` ligero; extras `[mcp]`, `[full]` |
-| CLI agente | CLI + MCP | CLI 92,6 % en WeightBench | `wsplang agent grep/info/diff` JSON + MCP 27 herramientas |
-| UI | blog con vídeos lado a lado | UI web | `docs/paridad/index.html`: base/vivo/placebo sincronizados, sin red |
-| Versionado pesos | commit/rama/bisect/merge | — | `wsp-vcs`: almacén por contenido, dedup, merge con conflicto declarado, bisect |
-| Demos | clips base vs editado | WeightBench | demo sellada base/vivo/placebo/revuelto/constante, reproducible |
-| Serving en vivo | vLLM/vLLM-Omni hasta 1T | no | **no**: GGUF/safetensors local, sin vLLM |
-| Difusión GPU | Wan2.2 en H100 | no | **no**: falta op `fit_tensor_closed_form`, captura y GPU |
-| Veredicto previo + placebo sellado | evals pareadas | primitivas cerradas | sí: `delta_to_lora` likely/uncertain/unlikely, placebo misma norma, sellado |
+| pip | `pip install wspx` | pip | `pip install weights-wsp` lightweight; extras `[mcp]`, `[full]` |
+| Agent CLI | CLI + MCP | CLI 92,6 % on WeightBench | `wsplang agent grep/info/diff` JSON + MCP 27 tools |
+| UI | blog with side-by-side videos | web UI | `docs/paridad/index.html`: base/live/placebo synchronized, no network |
+| Weight versioning | commit/branch/bisect/merge | — | `wsp-vcs`: content-addressed store, dedup, merge with declared conflict, bisect |
+| Demos | base vs edited clips | WeightBench | sealed base/live/placebo/shuffled/constant demo, reproducible |
+| Live serving | vLLM/vLLM-Omni up to 1T | no | **no**: local GGUF/safetensors, no vLLM |
+| GPU diffusion | Wan2.2 on H100 | no | **no**: missing `fit_tensor_closed_form` op, capture and GPU |
+| Prior verdict + sealed placebo | paired evals | closed primitives | yes: `delta_to_lora` likely/uncertain/unlikely, same-norm placebo, sealed |
 
-La diferencia que defendemos: un modelo estático está muerto;
-los modelos dinámicos de WSP-Lang están vivos y aprenden de su
-interacción en tiempo real reescribiendo pesos por fórmula
-cerrada, sin entrenamiento con hardware costoso. Y cada
-afirmación lleva su control: placebo de la misma norma, revuelto
-y constante, medidos en sellado.
+The difference we defend: a static model is dead;
+WSPLang's dynamic models are alive and learn from their
+interaction in real time by rewriting weights by closed
+form, without training with expensive hardware. And every
+claim carries its control: same-norm placebo, shuffled
+and constant, measured sealed.
 
-Uso rápido:
+Quick use:
 
 ```bash
 pip install weights-wsp
 wsplang agent grep modelo.safetensors "*.down_proj.weight"
 wsp-vcs init && wsp-vcs commit modelo.safetensors -m base
-python scripts/demo_paridad.py   # regenera la demo sellada
+python scripts/demo_paridad.py   # regenerates the sealed demo
 ```

@@ -1,6 +1,6 @@
 # Getting Started with FiveTechSoft / weights
 
-Welcome to **weights**, an open-source toolkit for **Weight-Space Programming (WSP)**. This guide will walk you through setup, running your first weight introspection in under 60 seconds, and executing declarative WSP-Lang programs.
+Welcome to **weights**, an open-source toolkit for **Weight-Space Programming (WSP)**. This guide will walk you through setup, running your first weight introspection in under 60 seconds, and executing declarative WSPLang programs.
 
 ---
 
@@ -39,7 +39,7 @@ pip install mcp
 WSP works with any standard GGUF file. Our primary research benchmark is **MiMo-V2.6-Distill-Qwen-9B** quantized in `Q6_K`.
 
 You can use any GGUF model on your drive:
-- Default path used by WSP-Lang examples: `C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf`
+- Default path used by WSPLang examples: `C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf`
 - Or pass your custom path using the `--gguf` flag:
   ```bash
   python engine/wsplang.py programs/example_semantic_areas.wspl --gguf /path/to/your/model.gguf --run
@@ -60,33 +60,33 @@ python wsp.py peek <path-to-gguf> blk.19.attn_output.weight -r 100 -c 200
 
 **What you will see:**
 ```text
-=== ANATOMIA DEL TENSOR ===
+=== TENSOR ANATOMY ===
 Tensor: blk.19.attn_output.weight
-Forma: [4096, 4096], Tipo: Q6_K
-Dimension residual: 4096, Cabezas de atencion: 16 (dim_head=256)
-Elemento consultado [100, 200]:
-  Valor des-cuantizado: +0.021484
-  Rol arquitectonico: Proyeccion residual (fila 100) desde cabeza de atencion 0 (dim interna 200)
+Shape: [4096, 4096], Type: Q6_K
+Residual dimension: 4096, Attention heads: 16 (dim_head=256)
+Queried element [100, 200]:
+  Dequantized value: +0.021484
+  Architectural role: Residual projection (row 100) from attention head 0 (inner dim 200)
 
-AREA SEMANTICA DOMINANTE: Matematicas y logica (math_logic) [score=+0.0275]
-Top 3 areas mas importantes:
-  * Matematicas y logica         (math_logic     ) score=+0.0275
-  * Tiempo y secuencia           (time_sequence  ) score=+0.0149
-  * Social y autoridad           (social_power   ) score=+0.0098
-Semillas afines: learn:+0.034, shame:+0.031, theorem:+0.029
+DOMINANT SEMANTIC AREA: Mathematics and logic (math_logic) [score=+0.0275]
+Top 3 most important areas:
+  * Mathematics and logic        (math_logic     ) score=+0.0275
+  * Time and sequence            (time_sequence  ) score=+0.0149
+  * Social and authority         (social_power   ) score=+0.0098
+Related seeds: learn:+0.034, shame:+0.031, theorem:+0.029
 ```
 
 ---
 
-### B. Run Declarative WSP-Lang Programs (2 minutes)
+### B. Run Declarative WSPLang Programs (2 minutes)
 
-Rather than writing low-level scripts, WSP-Lang lets you express experimental hypotheses declaratively in `.wspl` files:
+Rather than writing low-level scripts, WSPLang lets you express experimental hypotheses declaratively in `.wspl` files:
 
 ```bash
 python engine/wsplang.py programs/example_semantic_areas.wspl --run
 ```
 
-**How a WSP-Lang program looks:**
+**How a WSPLang program looks:**
 ```wspl
 experiment inspect_semantic_areas:
     model: MiMo-V2.6-Distill-Qwen-9B
@@ -127,7 +127,7 @@ The MCP server exposes:
 - `peek_weight()`: Inspects tensor anatomy, architectural role, and semantic projection.
 - `poke_weight()`: Performs in-place edits with canonical Q6_K requantization (protected by `FORBIDDEN_TENSORS`).
 - `run_wsplang()`: Parses, validates, and runs declarative `.wspl` programs.
-- `execute_wsplang_code()`: Executes memory-resident WSP-Lang code directly from agent context with strict validation gate.
+- `execute_wsplang_code()`: Executes memory-resident WSPLang code directly from agent context with strict validation gate.
 - `run_agent_loop_probe()`: Evaluates agentic tool-call loops, continuous turn metrics, and Wilson 95% confidence intervals across standard terminal prompts.
 - `run_logic_probe()`: Evaluates deterministic synthetic Horn-logic forward chaining.
 - `run_challenge()`, `sell_holdout()`, `record_verdict()`: Curricular challenge and sealed holdout management.

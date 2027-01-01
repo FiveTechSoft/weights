@@ -1,34 +1,34 @@
-# Quick Start Linux — WSP sobre MiMo
+# Quick Start Linux — WSP on MiMo
 
-## Requisitos cumplidos ✅
+## Requirements met ✅
 
-1. **Descargas completas**:
-   - GGUF Q6_K: 7.3GB en `hf_cache/mimo-gguf/`
-   - HF checkpoint: 18GB en `hf_cache/mimo-distill-hf/`
+1. **Downloads complete**:
+   - GGUF Q6_K: 7.3GB in `hf_cache/mimo-gguf/`
+   - HF checkpoint: 18GB in `hf_cache/mimo-distill-hf/`
 
-2. **Rutas corregidas**:
-   - `engine/challenge.py`: rutas relativas a `__file__`
-   - `engine/wsp_mcp_server.py`: rutas relativas + sin creationflags Windows
-   - `opencode.json`: rutas relativas actualizadas
+2. **Paths fixed**:
+   - `engine/challenge.py`: paths relative to `__file__`
+   - `engine/wsp_mcp_server.py`: relative paths + no Windows creationflags
+   - `opencode.json`: updated relative paths
 
-3. **Dependencias instaladas**:
+3. **Dependencies installed**:
    - `.venv/bin/pip`: mcp<2, numpy, safetensors, weightspace
-   - gguf: instalar desde source o usar `python3 -m pip install git+https://github.com/ggml-org/gguf-py`
+   - gguf: install from source or use `python3 -m pip install git+https://github.com/ggml-org/gguf-py`
 
-4. **MCP server**: importable OK (requiere reinicio de opencode para activarse)
+4. **MCP server**: importable OK (requires restarting opencode to activate)
 
-## Próximos pasos
+## Next steps
 
-### 1. Servir MiMo
+### 1. Serve MiMo
 
-**Opción A: Ollama (recomendado si ya está instalado)**
+**Option A: Ollama (recommended if already installed)**
 ```bash
-# Crear modelo desde GGUF
+# Create model from GGUF
 ollama create mimo-wsp -f Modelfile
 ollama run mimo-wsp
 ```
 
-**Opción B: llama.cpp (si compilas o tienes binario)**
+**Option B: llama.cpp (if you compile it or have a binary)**
 ```bash
 /path/to/llama-server \
   -m hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf \
@@ -36,13 +36,13 @@ ollama run mimo-wsp
   --port 8090
 ```
 
-### 2. Smoke test del rig
+### 2. Rig smoke test
 
 ```bash
-# Validar que el rig funciona
+# Validate that the rig works
 python3 rig/math500.py --selftest
 
-# Test rápido (3 prompts, sin sellar)
+# Quick test (3 prompts, without sealing)
 python3 rig/math500.py \
   --endpoint http://127.0.0.1:8090/v1/chat/completions \
   --model mimo \
@@ -53,10 +53,10 @@ python3 rig/math500.py \
   --tag smoke
 ```
 
-### 3. R0 Baseline sellado (MATH-500)
+### 3. Sealed R0 Baseline (MATH-500)
 
 ```bash
-# Baseline del modelo original (50 prompts, sellado)
+# Original model baseline (50 prompts, sealed)
 python3 rig/math500.py \
   --endpoint http://127.0.0.1:8090/v1/chat/completions \
   --model mimo \
@@ -70,13 +70,13 @@ python3 rig/math500.py \
 ### 4. Challenge Engine
 
 ```bash
-# Estado actual
+# Current status
 python3 engine/challenge.py estado
 
-# Siguiente reto
+# Next challenge
 python3 engine/challenge.py reto
 
-# Submit respuesta (cuando tengas un reto)
+# Submit answer (when you have a challenge)
 python3 engine/challenge.py submit 10 respuestas.json
 ```
 
@@ -86,67 +86,68 @@ python3 engine/challenge.py submit 10 respuestas.json
 from engine.record import ExperimentRecord, create_record_from_edit
 from pathlib import Path
 
-# Desde archivos existentes
+# From existing files
 record = create_record_from_edit(
     edit_file=Path("ediciones/e1.json"),
     manifest_file=Path("servidos/mimo-e1.gguf.manifest.json"),
-    hypothesis="Subtract-direction en ffn_down 17/19",
-    evidence="Drift compartido entre capas",
+    hypothesis="Subtract-direction in ffn_down 17/19",
+    evidence="Shared drift across layers",
     baseline_result=0.60,
     candidate_result=0.55,
     placebo_result=0.60,
     control_tensor="blk.8.ffn_down.weight"
 )
 
-# Validar
+# Validate
 is_valid, errors = record.validate()
 print(f"Valid: {is_valid}, Errors: {errors}")
 
-# Guardar
+# Save
 record.save(Path("journal/e1-record.json"))
 ```
 
-## Estructura del repositorio (Linux)
+## Repository structure (Linux)
 
 ```
 weights/
 ├── engine/
-│   ├── challenge.py      # Challenge engine (rutas corregidas)
-│   ├── wsp_mcp_server.py # MCP server (rutas corregidas)
-│   ├── record.py         # ExperimentRecord v1 (NUEVO)
-│   └── ws_runner.py      # Adaptador weightspace
+│   ├── challenge.py      # Challenge engine (paths fixed)
+│   ├── wsp_mcp_server.py # MCP server (paths fixed)
+│   ├── record.py         # ExperimentRecord v1 (NEW)
+│   └── ws_runner.py      # weightspace adapter
 ├── rig/
-│   ├── math500.py        # Runner MATH-500
-│   └── sellados/         # Runs sellados
+│   ├── math500.py        # MATH-500 runner
+│   └── sellados/         # Sealed runs
 ├── hf_cache/
 │   ├── mimo-gguf/        # GGUF Q6_K (7.3GB)
 │   └── mimo-distill-hf/  # HF checkpoint (18GB)
 ├── retos/
-│   ├── wsp40.json        # Catálogo WSP-40
-│   └── expedientes/      # 12 expedientes (01-09 + 41-43)
-├── ediciones/            # Programas de edición (e1-e6)
-├── journal/              # Journal de eventos
-└── opencode.json         # Config MCP (actualizado)
+│   ├── wsp40.json        # WSP-40 catalogue
+│   └── expedientes/      # 12 case files (01-09 + 41-43)
+├── ediciones/            # Edit programs (e1-e6)
+├── journal/              # Event journal
+└── opencode.json         # MCP config (updated)
 ```
 
-## Problemas conocidos
+## Known issues
 
-1. **gguf no está en PyPI**: Instalar desde source o usar wheels de GitHub
-2. **GPU ocupadas**: Verificar memoria con `nvidia-smi` antes de servir
-3. **MCP requiere reinicio**: Después de editar `opencode.json`, reiniciar opencode
+1. **gguf is not on PyPI**: Install from source or use GitHub wheels
+2. **GPUs busy**: Check memory with `nvidia-smi` before serving
+3. **MCP requires a restart**: After editing `opencode.json`, restart opencode
 
-## Métricas actuales
+## Current metrics
 
-- **Retos aprobados**: 12/43 (01-09 lectura + 41-43 escritura toy)
-- **E1-E5**: Cerrada sin keep (todas descartadas)
-- **Baseline GSM8K**: 8/8 (100%)
-- **Baseline agentic loops**: 6/10 (60%)
-- **MATH-500**: Pendiente baseline sellado
+- **Challenges passed**: 12/43 (01-09 reading + 41-43 toy writing)
+- **E1-E5**: Closed without keep (all discarded)
+- **GSM8K baseline**: 8/8 (100%)
+- **Agentic loops baseline**: 6/10 (60%)
+- **MATH-500**: Sealed baseline pending
 
-## Referencias
+## References
 
 - Paper: https://rikiyat.github.io/blog/weight-space-programming/
 - Repo: https://github.com/FiveTechSoft/weights
 - Roadmap: `roadmap.md`
-- Protocolo: `PROTOCOL.md`
-- Resultados: `results.md`
+- Protocol: `PROTOCOL.md`
+- Results: `results.md`
+

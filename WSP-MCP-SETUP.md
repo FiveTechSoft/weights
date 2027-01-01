@@ -1,214 +1,215 @@
-# Configuración MCP para WSP-Lang
+# MCP setup for WSPLang
 
-Actualizado 2026-12-21 (lateral MCP modelos: revisión de modelos reales por stdio; antes, 2026-12-20, dos vueltas de uso real + mejoras verificadas).
-Antes este documento prometía 5 herramientas de las que 2 no existían
-(`validate_syntax`, `get_manifest`) y describía un parser MVP ya superado.
+Updated 2026-12-21 (MCP models side experiment: real-model review over stdio; before that, 2026-12-20, two rounds of real use + verified improvements).
+This document previously promised 5 tools of which 2 did not exist
+(`validate_syntax`, `get_manifest`) and described an MVP parser that has since been superseded.
 
-## Servidores
+## Servers
 
-- **Activo: `wsplang`** — `engine/wsplang_mcp_server.py`, config en
+- **Active: `wsplang`** — `engine/wsplang_mcp_server.py`, config in
   `opencode.json` (`./.venv/bin/python3 engine/wsplang_mcp_server.py`, stdio).
-  27 herramientas. Tests: `tests/test_wsplang_mcp_server.py`.
-- **Desactivado: `wsp-challenge`** — `engine/wsp_mcp_server.py` (run_challenge,
-  peek/poke_weight, probes...). No está en `opencode.json`; sus tests son
-  `tests/test_mcp_server.py` y su referencia `docs/mcp_server.md` describe
-  ese servidor viejo, no el activo.
+  27 tools. Tests: `tests/test_wsplang_mcp_server.py`.
+- **Disabled: `wsp-challenge`** — `engine/wsp_mcp_server.py` (run_challenge,
+  peek/poke_weight, probes...). It is not in `opencode.json`; its tests are
+  `tests/test_mcp_server.py` and its reference `docs/mcp_server.md` describes
+  that old server, not the active one.
 
-## Contrato de respuesta
+## Response contract
 
-Toda herramienta devuelve un dict con `ok` (bool). Si el subproceso
-(`engine/wsplang.py` o `wsp.py`) emite JSON, sus claves se mezclan en el dict;
-si emite texto, va en `output` acotado a 8000 caracteres conservando cabeza y
-cola, con `output_bytes` y `truncated`. En fallo, `error` es una línea
-legible, con `returncode` y `stderr_tail` como detalle.
+Every tool returns a dict with `ok` (bool). If the subprocess
+(`engine/wsplang.py` or `wsp.py`) emits JSON, its keys are merged into the dict;
+if it emits text, it goes in `output` bounded to 8000 characters keeping head and
+tail, with `output_bytes` and `truncated`. On failure, `error` is a readable
+line, with `returncode` and `stderr_tail` as detail.
 
-Las rutas de entrada se comprueban antes de lanzar el subproceso: un fichero
-ausente devuelve error claro sin consumir presupuesto del journal (antes:
-traceback truncado y un `read` cobrado incluso al fallar). `budget_status`
-lee `journal/journal.jsonl` directamente: consultar ya no consume
-presupuesto (antes `wsp.py budget` se journalizaba a sí mismo como `read`).
+Input paths are checked before launching the subprocess: a missing file
+returns a clear error without consuming journal budget (before:
+truncated traceback and a `read` charged even on failure). `budget_status`
+reads `journal/journal.jsonl` directly: querying no longer consumes
+budget (before, `wsp.py budget` journalised itself as a `read`).
 
-## Herramientas (27)
+## Tools (27)
 
-Inspección de pesos (vía `wsp.py`, consumen presupuesto `read`):
+Weight inspection (via `wsp.py`, consume `read` budget):
 `wsp_info`, `wsp_tensors`, `wsp_stats`, `wsp_rows`, `wsp_delta`, `wsp_diff`,
-`wsp_sha`. Sin `gguf`, usan
-`hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf`; si no está en la
-máquina, error claro pidiendo `gguf=` explícito.
+`wsp_sha`. Without `gguf`, they use
+`hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf`; if it is not on the
+machine, a clear error asking for an explicit `gguf=`.
 
-Revisión de modelos (en el servidor, sin presupuesto):
-- `model_summary(path)` — safetensors (fichero, directorio HF o índice
-  con shards) o GGUF: tensores, parámetros, dtypes, config, normas por
-  capa y componente, y patrones medidos (tensores idénticos byte a byte,
-  normas uniformes, crecimiento de norma con la profundidad, top maxabs).
-- `model_diff(a, b)` — dos safetensors tensor a tensor: cuáles cambian,
-  entradas cambiadas, norma relativa del delta y maxabs.
+Model review (in the server, no budget):
+- `model_summary(path)` — safetensors (file, HF directory or index
+  with shards) or GGUF: tensors, parameters, dtypes, config, norms by
+  layer and component, and measured patterns (byte-identical tensors,
+  uniform norms, norm growth with depth, top maxabs).
+- `model_diff(a, b)` — two safetensors tensor by tensor: which ones change,
+  changed entries, relative norm of the delta and maxabs.
 
-  Nacieron el 2026-12-21 porque los modelos reales de la máquina
-  (Qwen2.5-0.5B, su copia perturbada, nanowsp3) son safetensors y las
-  herramientas `wsp_*` solo leen GGUF: `wsp_info` sobre safetensors
-  devolvía el traceback de `wsp.py`. Ahora `wsp_*` comprueba el magic
-  GGUF antes de lanzar el subproceso y devuelve error limpio con la
-  pista hacia `model_summary`, sin consumir presupuesto.
+  They were born on 2026-12-21 because the real models on the machine
+  (Qwen2.5-0.5B, its perturbed copy, nanowsp3) are safetensors and the
+  `wsp_*` tools only read GGUF: `wsp_info` on safetensors
+  returned the `wsp.py` traceback. Now `wsp_*` checks the GGUF
+  magic before launching the subprocess and returns a clean error with the
+  hint toward `model_summary`, without consuming budget.
 
-Presupuesto: `budget_status` (gratis, ver arriba).
+Budget: `budget_status` (free, see above).
 
-Programas `.wspl` (vía `engine/wsplang.py`):
-- `check_program(program_path, model="")` — valida sin ejecutar; `valid`.
-- `validate_syntax(text, model="")` — lo mismo desde texto, sin fichero;
-  devuelve `valid` y `errors` (lista).
-- `compile_program(program_path, model="", out="")` — plan JSON.
+`.wspl` programs (via `engine/wsplang.py`):
+- `check_program(program_path, model="")` — validates without running; `valid`.
+- `validate_syntax(text, model="")` — the same from text, without a file;
+  returns `valid` and `errors` (list).
+- `compile_program(program_path, model="", out="")` — JSON plan.
 - `dry_run(program_path, model="")`, `run_program(program_path, model="", out="")`.
-- `list_programs()` — 90 en `programs/`, 1 en `retos/wsplang/`, y
-  `_manifests` con los 26 de `challenges/wsplang/` (antes se buscaban en
-  `retos/wsplang/` y salían siempre 0).
-- `get_program_source(name)` — por nombre, confinado a los directorios de
-  programas (sin path traversal).
-- `get_manifest(program_name)` — manifiesto de `challenges/wsplang/`.
-- `get_spec(section="", full=False, doc="")` — sin argumentos devuelve
-  el índice de `WSP-LANG.md` (~206 KB) en ~0,8 KB y un resumen de la
-  spec 0.7; `section="2"` busca en `WSP-LANG.md`, `section="9.114"`
-  encuentra automáticamente la nota de ronda en
-  `docs/wsplang_0.7_spec.md` (antes no la encontraba: solo indexaba
-  `WSP-LANG.md`), `doc="0.7"` fuerza la spec 0.7 y su índice de notas
-  §9.N, `doc="wsp-lang"` fuerza el documento principal y `full=True`
-  devuelve entero el documento elegido. Si la sección no existe, el
-  error es acotado (total, últimas secciones y, para una nota
-  `9.N` aún no escrita, la última nota que sí existe), sin volcar
-  el índice entero; las pistas nombran la última nota existente,
-  no una fija.
-- `server_info()` — diagnóstico: raíz, directorios, GGUF por defecto, conteos.
+- `list_programs()` — 90 in `programs/`, 1 in `retos/wsplang/`, and
+  `_manifests` with the 26 from `challenges/wsplang/` (before they were looked up in
+  `retos/wsplang/` and always came out 0).
+- `get_program_source(name)` — by name, confined to the program
+  directories (no path traversal).
+- `get_manifest(program_name)` — manifest from `challenges/wsplang/`.
+- `get_spec(section="", full=False, doc="")` — with no arguments it returns
+  the index of `WSP-LANG.md` (~206 KB) in ~0,8 KB and a summary of the
+  0.7 spec; `section="2"` searches in `WSP-LANG.md`, `section="9.114"`
+  automatically finds the round note in
+  `docs/wsplang_0.7_spec.md` (before it did not find it: it only indexed
+  `WSP-LANG.md`), `doc="0.7"` forces the 0.7 spec and its index of §9.N
+  notes, `doc="wsp-lang"` forces the main document and `full=True`
+  returns the chosen document in full. If the section does not exist, the
+  error is bounded (total, last sections and, for a `9.N` note
+  not yet written, the last note that does exist), without dumping
+  the whole index; the hints name the last existing note,
+  not a fixed one.
+- `server_info()` — diagnostics: root, directories, default GGUF, counts.
 
-Trabajo de ronda (solo lectura, sin presupuesto):
-- `round_status()` — última nota §9.N de la spec 0.7, siguiente sección y
-  último test de ronda en `tests/`, ronda de la última nota,
-  siguiente ronda y si nota y test coinciden (`consistent`), para no
-  adivinar el número siguiente ni dejar una ronda a medias.
-- `validate_plan(text, kind="round"|"lateral", profile="", base_note="")` — comprueba que un PLAN
-  de ronda declara puerta,
-  controles, base que reproduce, veredicto honesto, uso del MCP,
-  sin commit ni push, exclusión de `nanowsp_key`, humo previo,
-  riesgos, suite completa, ruff limpio, nota fechada en spec 0.7,
-  entrada en `WSP-LANG.md`, HEAD remoto verificado al empezar y
-  al cerrar, tests nuevos, `git diff --check` limpio, brazo
-  fresh, presupuesto de bytes 4096, nivel 5, deriva larga,
-  invertido, puerta de la 77, herencia, nivel 4, clase x
-  lado, ley cambiante, dos veces, deriva vieja, bayas,
-  base107, ley que nace invertida, gradiente solo,
-  dosis contada, sin op nuevo y sin bytes nuevos,
-  clases anteriores intactas y los umbrales
-  numéricos de la puerta (supervivencia ≥ 90 %,
-  comidas ≥ 60, dolores ≤ 10), el protocolo
-  (60 semillas, 1000 latidos por mundo) y los
-  umbrales nivel 4 ≥ 100 y nivel 5 ≥ 90,
-  sin bytes nuevos por separado, el umbral
-  bytes ≤ 4096, el valor200 de la herencia y
-  sus guardas comidas200 y dolores200,
-  el epsilon del protocolo, el epsilon 0,02 de
-  heredero y fresh por separado, el entrenamiento
-  mixto, la aptitud del invertido
-  sobre el gradiente solo, la inversión en 500, la puerta sin mover,
-  declarada antes de medir, las atribuciones completas,
-  el checkpoint de la demo, el parametro apagado,
-  los bytes identicos, entrenando igual que la base,
-  los signos contados y el fresh en bayas,
-  la dosis contada en latidos, el HEAD remoto
-  al empezar y al cerrar, la puerta vieja entera
-  como no-regresion, la demo de 7080 pruebas,
-  las variantes solo en evaluacion, el
-  candidato entero del humo y el fichero ajeno
-  que no se toca, y en modo lateral
-  umbral numerico, brazos y retenido/OOD
-  (ronda 185: un plan hueco de solo palabras clave
-  ya no valida), y constante, checkpoint y
-  metrica secundaria (ronda 186: las laterales JEPA
-  los declaraban y no se comprobaban)
-  de la ley cambiante y los cambios 333 y 666
-  de la que cambia dos veces, y los rangos
-  350-650 y 400-600 de las derivas larga y vieja,
-  la secuencia de entrenamiento mixto
-  2/bayas/3/bayas/4/5 y el heredero de bytes,
-  nada encolado con la cadena eligiendo, el
-  humo previo de 20 semillas sin puerta medida,
-  el histórico preservado, sin clase inerte,
-  congelado no entra y nada nuevo viaja en los
+Round work (read-only, no budget):
+- `round_status()` — last §9.N note of the 0.7 spec, next section and
+  last round test in `tests/`, round of the last note,
+  next round and whether note and test match (`consistent`), so as not to
+  guess the next number or leave a round half done.
+- `validate_plan(text, kind="round"|"lateral", profile="", base_note="")` — checks that a round
+  PLAN declares a gate,
+  controls, a base that reproduces, an honest verdict, MCP use,
+  no commit or push, exclusion of `nanowsp_key`, prior smoke test,
+  risks, full suite, clean ruff, dated note in the 0.7 spec,
+  entry in `WSP-LANG.md`, remote HEAD verified at the start and
+  at the close, new tests, clean `git diff --check`, fresh
+  arm, 4096 byte budget, level 5, long drift,
+  inverted, the gate of 77, inheritance, level 4, class x
+  side, changing law, twice, old drift, berries,
+  base107, law born inverted, gradient only,
+  counted dose, no new op and no new bytes,
+  previous classes intact and the numeric
+  gate thresholds (survival ≥ 90 %,
+  meals ≥ 60, hurts ≤ 10), the protocol
+  (60 seeds, 1000 heartbeats per world) and the
+  level 4 ≥ 100 and level 5 ≥ 90 thresholds,
+  no new bytes separately, the
+  bytes ≤ 4096 threshold, the valor200 of the inheritance and
+  its comidas200 and dolores200 guards,
+  the protocol epsilon, the 0,02 epsilon of
+  heir and fresh separately, mixed
+  training, the fitness of the inverted
+  over gradient only, inversion at 500, the gate unmoved,
+  declared before measuring, full attributions,
+  the demo checkpoint, the switched-off parameter,
+  identical bytes, training the same as the base,
+  counted signs and fresh in berries,
+  dose counted in heartbeats, remote HEAD
+  at the start and at the close, the whole old gate
+  as non-regression, the 7080-test demo,
+  variants only in evaluation, the
+  whole smoke candidate and the unrelated file
+  that is not touched, and in side-experiment mode
+  numeric threshold, arms and retained/OOD
+  (round 185: a hollow plan of keywords alone
+  no longer validates), and constant, checkpoint and
+  secondary metric (round 186: the JEPA side experiments
+  declared them and they were not checked)
+  of the changing law and changes 333 and 666
+  of the one that changes twice, and the
+  350-650 and 400-600 ranges of the long and old drifts,
+  the mixed training sequence
+  2/berries/3/berries/4/5 and the byte heir,
+  nothing queued with the chain choosing, the
+  prior smoke test of 20 seeds without a measured gate,
+  the preserved history, no inert class,
+  frozen does not enter and nothing new travels in the
   bytes,
-  cada una por separado (ronda 156: decir «spec» o «ruff» a secas ya no
-  basta; ronda 157: ni «controles» o «base» a secas, los tres
-  controles y la reproducción cifra a cifra se exigen uno a uno;
-  ronda 158: HEAD remoto, tests nuevos y diff --check, que el
-  plan declaraba y no se comprobaban; ronda 159: fresh y bytes
-  4096, por la misma razón; ronda 160: nivel 5, deriva
-  larga, invertido y puerta de la 77, idem; ronda 161:
-  herencia, nivel 4, clase x lado, ley cambiante, dos
-  veces y deriva vieja, idem; ronda 162: bayas, base107
-  y ley que nace invertida, idem; ronda 163: gradiente
-  solo, dosis contada, sin op nuevo y clases anteriores
-  intactas, idem; ronda 164: los umbrales numéricos
-  supervivencia ≥ 90 %, comidas ≥ 60 y dolores ≤ 10,
-  que la puerta declara siempre y solo se comprobaba
-  que la puerta se declaraba, no con qué números;
-  ronda 165: el protocolo 60 semillas y 1000 latidos
-  por mundo y el umbral nivel 4 ≥ 100, idem;
-  ronda 167: nivel 5 ≥ 90 y sin bytes nuevos por
-  separado, idem; ronda 168: bytes ≤ 4096 y
-  valor200, que decir «4096» o «herencia» a
-  secas no declaraba; ronda 169: guardas
-  comidas200 y dolores200, idem; ronda 170:
-  epsilon del protocolo y aptitud del invertido
-  sobre el gradiente solo, idem; el blanco se
-  normaliza antes de buscar, para que una frase partida
-  entre dos líneas del plan siga contando); dice qué falta.
-  Con `kind="lateral"` exige solo el núcleo común de un plan
-  lateral (puerta, controles con revuelto, presupuesto de
-  bytes, riesgos, parada declarada, veredicto, MCP, sin
-  commit ni push, nada encolado y sin tocar la cadena) y
-  no las cláusulas de la puerta de la cadena (ronda 166:
-  cinco laterales seguidas salían inválidas con decenas de
-  comprobaciones de cadena ausentes sobre planes laterales
-  completos).
+  each one separately (round 156: saying "spec" or "ruff" alone is no longer
+  enough; round 157: nor "controls" or "base" alone, the three
+  controls and the figure-by-figure reproduction are required one by one;
+  round 158: remote HEAD, new tests and diff --check, which the
+  plan declared and were not checked; round 159: fresh and 4096
+  bytes, for the same reason; round 160: level 5, long
+  drift, inverted and the gate of 77, ditto; round 161:
+  inheritance, level 4, class x side, changing law, twice
+  and old drift, ditto; round 162: berries, base107
+  and law born inverted, ditto; round 163: gradient
+  only, counted dose, no new op and previous classes
+  intact, ditto; round 164: the numeric thresholds
+  survival ≥ 90 %, meals ≥ 60 and hurts ≤ 10,
+  which the gate always declares and only whether
+  the gate was declared was checked, not with which numbers;
+  round 165: the 60-seed and 1000-heartbeats-per-world
+  protocol and the level 4 ≥ 100 threshold, ditto;
+  round 167: level 5 ≥ 90 and no new bytes
+  separately, ditto; round 168: bytes ≤ 4096 and
+  valor200, which saying "4096" or "inheritance"
+  alone did not declare; round 169: comidas200 and
+  dolores200 guards, ditto; round 170:
+  protocol epsilon and fitness of the inverted
+  over gradient only, ditto; the whitespace is
+  normalised before searching, so that a phrase split
+  across two lines of the plan still counts); it says what is missing.
+  With `kind="lateral"` it requires only the common core of a
+  side-experiment plan (gate, controls with shuffled control, byte
+  budget, risks, declared stop, verdict, MCP, no
+  commit or push, nothing queued and without touching the chain) and
+  not the chain gate clauses (round 166:
+  five side experiments in a row came out invalid with dozens of
+  missing chain checks on complete side-experiment
+  plans).
 
-Edición y evaluación: `apply_edit(gguf, program, out="")`,
+Editing and evaluation: `apply_edit(gguf, program, out="")`,
 `serve_model(gguf, port, ..., stop=False)`,
-`eval_alias(alias, port=8950, n=10, offset=0)` (consume `fwd` solo si
-evalúa: sin endpoint devuelve `ok: false` y no journaliza),
-`compare_runs(run_a, run_b)` (acepta stem, fichero o ruta `rig_runs/x.json`;
-los rig runs antiguos en dict sin `results` dan error legible, no KeyError),
+`eval_alias(alias, port=8950, n=10, offset=0)` (consumes `fwd` only if it
+evaluates: with no endpoint it returns `ok: false` and does not journalise),
+`compare_runs(run_a, run_b)` (accepts stem, file or `rig_runs/x.json` path;
+old rig runs in dict form without `results` give a readable error, not KeyError),
 `list_rig_runs()`.
 
-## Uso manual
+## Manual use
 
 ```bash
-python3 engine/wsplang_mcp_server.py   # stdio JSON-RPC; lo lanza opencode
+python3 engine/wsplang_mcp_server.py   # stdio JSON-RPC; opencode launches it
 python -m pytest tests/test_wsplang_mcp_server.py -q
 ```
 
-- Perfiles de lateral (cierre 1.0, propuesta 2026-12-26):
-  `profile` opt-in combinable por comas (`externo`, `formula`,
-  `entrenamiento`, `comparacion`, `edicion`) anade comprobaciones
-  obligatorias segun el tipo de lateral; perfil desconocido o con
-  `kind="round"` es error limpio. Sin perfil el veredicto lateral
-  es el de siempre (17/17) mas `warnings` universales que no
-  invalidan. `base_note="9.N"` avisa `base_note_stale` sin
-  invalidar si quedo atras de la ultima nota. `wsp_stats`/
-  `wsp_rows`/`wsp_delta` exigen nombre exacto: un glob (`*`,
-  `blk.*`) devuelve error limpio con pista sin lanzar subproceso
-  (`wsp_tensors` lista nombres, `wsp_diff` acepta `*`).
+- Side-experiment profiles (1.0 closure, proposal 2026-12-26):
+  `profile` opt-in combinable by commas (`externo`, `formula`,
+  `entrenamiento`, `comparacion`, `edicion`) adds mandatory checks
+  according to the type of side experiment; an unknown profile or one with
+  `kind="round"` is a clean error. Without a profile the side-experiment verdict
+  is the usual one (17/17) plus universal `warnings` that do not
+  invalidate. `base_note="9.N"` warns `base_note_stale` without
+  invalidating if it fell behind the last note. `wsp_stats`/
+  `wsp_rows`/`wsp_delta` require an exact name: a glob (`*`,
+  `blk.*`) returns a clean error with a hint without launching a subprocess
+  (`wsp_tensors` lists names, `wsp_diff` accepts `*`).
 
-## Límites conocidos (medidos 2026-12-20)
+## Known limits (measured 2026-12-20)
 
-Arreglados en la segunda vuelta del lateral MCP, reproducidos antes por
-stdio y fijados con test:
+Fixed in the second pass of the MCP side experiment, reproduced beforehand over
+stdio and pinned down with a test:
 
-- `retos/wsplang/example.wspl` era sintaxis 0.1 y `check_program` lo
-  rechazaba con 6 «linea ignorada». Ahora es un ejemplo mínimo 1.0.0:
-  `check_program` y `compile_program` devuelven ok. Ejecutarlo
-  (`--run`/`dry_run`) sigue necesitando el GGUF del modelo.
-- `wsp.py stats` reventaba con `IndexError` sobre tensores 1D
-  (`direction.0`); ahora imprime la forma entera y da las normas.
-- `wsp.py vs` reventaba con `KeyError: 0` comparando rig runs antiguos en
-  dict (`b0-orig-code-code`); ahora error legible de formato no comparable,
-  y el formato actual dict+`results` sí compara.
-- `wsp.py eval` salía con código 0 aunque el endpoint rechazara la
-  conexión; el probe sale no-cero si algún prompt da error y `eval` no
-  journaliza el `fwd` que no evaluó nada.
+- `retos/wsplang/example.wspl` was 0.1 syntax and `check_program`
+  rejected it with 6 "ignored line". Now it is a minimal 1.0.0 example:
+  `check_program` and `compile_program` return ok. Running it
+  (`--run`/`dry_run`) still needs the model GGUF.
+- `wsp.py stats` crashed with `IndexError` on 1D tensors
+  (`direction.0`); now it prints the whole shape and gives the norms.
+- `wsp.py vs` crashed with `KeyError: 0` comparing old rig runs in
+  dict form (`b0-orig-code-code`); now a readable non-comparable-format error,
+  and the current dict+`results` format does compare.
+- `wsp.py eval` exited with code 0 even if the endpoint rejected the
+  connection; the probe exits non-zero if any prompt errors and `eval` does not
+  journalise the `fwd` that evaluated nothing.
+

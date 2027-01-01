@@ -1,77 +1,77 @@
-# Informe Científico: Supresión de Bucles de Razonamiento y Descompilación de Políticas Atari
+# Scientific Report: Reasoning Loop Suppression and Atari Policy Decompilation
 
-**Autores:** FiveTechSoft Research Team  
-**Fecha:** Noviembre 2026  
-**Licencia:** MIT License  
-**Modelos Evaluados:** `Qwen3.5-0.8B` (BF16 y Q6_K), `MiMo-V2.6-Distill-Qwen-9B` (Q6_K GGUF)
+**Authors:** FiveTechSoft Research Team  
+**Date:** November 2026  
+**License:** MIT License  
+**Models Evaluated:** `Qwen3.5-0.8B` (BF16 and Q6_K), `MiMo-V2.6-Distill-Qwen-9B` (Q6_K GGUF)
 
 ---
 
-## 1. Qwen3.5-0.8B y el edit de Astra (Exp 8): qué muestran los datos
+## 1. Qwen3.5-0.8B and Astra's edit (Exp 8): what the data show
 
-> **Corrección de auditoría (2026-11-06).** Una versión anterior de esta sección afirmaba que, en GSM8K #2, el modelo editado "termina en menos de 100 tokens (`is_cut: false`)" y que la edición "extirpó el bucle". Es **falso**: en `exp8_control/results_eval_n5.json` las 10 respuestas (base y editado) se cortan en el límite de 512 tokens (`is_cut: true`, `cut_share = 1.0`). La conclusión de "90 % de los fallos" tampoco tenía medición detrás. La sección se ha reescrito con los datos guardados.
+> **Audit correction (2026-11-06).** An earlier version of this section claimed that, in GSM8K #2, the edited model "finishes in fewer than 100 tokens (`is_cut: false`)" and that the edit "excised the loop". It is **false**: in `exp8_control/results_eval_n5.json` the 10 answers (base and edited) are cut off at the 512-token limit (`is_cut: true`, `cut_share = 1.0`). The conclusion of "90 % of the failures" also had no measurement behind it. The section has been rewritten with the saved data.
 
-### 1.1. Lo que se difundió y lo que se puede afirmar
-En redes sociales se difundió que *"editar el 0.016% de los pesos inyectó capacidades avanzadas de matemáticas a Qwen3.5-0.8B, subiendo su puntuación de 7.9% a 48.1% en MATH-500"*.
+### 1.1. What was spread and what can be claimed
+On social media it was spread that *"editing 0.016% of the weights injected advanced mathematics capabilities into Qwen3.5-0.8B, raising its score from 7.9% to 48.1% on MATH-500"*.
 
-La hipótesis de **Jacob Lauritzen (@jacsebl)** es que la edición no enseña matemáticas nuevas, sino que reduce un patrón de duda recursiva que impide cerrar la respuesta. Nuestros datos son **compatibles** con esa hipótesis, pero **no la demuestran**: no medimos un mecanismo.
+The hypothesis of **Jacob Lauritzen (@jacsebl)** is that the edit does not teach new mathematics, but rather reduces a recursive doubt pattern that prevents closing the answer. Our data are **compatible** with that hypothesis, but **do not demonstrate it**: we did not measure a mechanism.
 
-### 1.2. La edición reproducida
-Los tensores editados son bit-idénticos a los de Astra (SHA-256 contra `exp8_control/p50c_edit/manifest.json`); difieren 130.188 entradas (0,016 %).
+### 1.2. The reproduced edit
+The edited tensors are bit-identical to Astra's (SHA-256 against `exp8_control/p50c_edit/manifest.json`); 130.188 entries differ (0,016 %).
 
-### 1.3. Smoke test GSM8K (n=5): no muestra la ruptura del bucle
-Arnés: `exp8_control/base` frente a `exp8_control/edited`, `max_new_tokens=512`, resultados en `exp8_control/results_eval_n5.json`.
+### 1.3. GSM8K smoke test (n=5): does not show the breaking of the loop
+Harness: `exp8_control/base` versus `exp8_control/edited`, `max_new_tokens=512`, results in `exp8_control/results_eval_n5.json`.
 
-* Base: 0/5. Editado: 1/5.
-* **Las 10 respuestas se cortan en el límite de 512 tokens** (`is_cut: true`, `cut_share = 1.0` en ambos modelos).
-* **Problema #2** (*"A robe takes 2 bolts of blue fiber and half that much white fiber..."*, gold = 3):
-  * Base: cortado sin predicción (`pred` vacío), FAIL. Su cola de generación sigue dudando entre interpretaciones de "half that much".
-  * Editado: `pred = 3`, correcto, **pero también cortado a 512 tokens** (`is_cut: true`). Su cola de generación llega a "Total = 3" y sigue con "*Self-Correction/Alternative Interpretation:*". No terminó antes; el extractor tomó el número del texto cortado.
+* Base: 0/5. Edited: 1/5.
+* **The 10 answers are cut off at the 512-token limit** (`is_cut: true`, `cut_share = 1.0` in both models).
+* **Problem #2** (*"A robe takes 2 bolts of blue fiber and half that much white fiber..."*, gold = 3):
+  * Base: cut off without prediction (empty `pred`), FAIL. Its generation tail keeps doubting between interpretations of "half that much".
+  * Edited: `pred = 3`, correct, **but also cut off at 512 tokens** (`is_cut: true`). Its generation tail reaches "Total = 3" and continues with "*Self-Correction/Alternative Interpretation:*". It did not finish earlier; the extractor took the number from the cut-off text.
 
-Con n=5 y todo cortado, este smoke test no permite decir que la edición rompa el bucle.
+With n=5 and everything cut off, this smoke test does not allow saying that the edit breaks the loop.
 
-### 1.4. La evidencia real: MATH-500 holdout
-MATH-500 holdout, Q6_K, n=20, seed 1337, temperatura 0.3, `max_tokens 2048` (`rig_runs/holdout-08b-{base,edit,placebo}-20.json`):
+### 1.4. The real evidence: MATH-500 holdout
+MATH-500 holdout, Q6_K, n=20, seed 1337, temperature 0.3, `max_tokens 2048` (`rig_runs/holdout-08b-{base,edit,placebo}-20.json`):
 
-| Variante | Aciertos |
+| Variant | Correct answers |
 | :--- | :--- |
 | Base | 1/20 |
 | Edit (Astra) | **14/20** |
 | Placebo | 0/20 |
 
-Fisher: p ≈ 3,9e-5 edit vs base; p ≈ 3,3e-6 edit vs placebo. Es un efecto real en este modelo y este arnés, con n=20.
+Fisher: p ≈ 3,9e-5 edit vs base; p ≈ 3,3e-6 edit vs placebo. It is a real effect in this model and this harness, with n=20.
 
-### 1.5. Límites
-* Replicar la misma idea en un nanoGPT entrenado (results.md §36) **no supera el criterio 4 preregistrado**: una de 3 ediciones aleatorias de la misma norma dio el mismo resultado.
-* El "loop fix" en MiMo-9B se **descartó**: holdout ciego n=40, bucles 17/40 con la edición frente a 20/40 con placebo, p = 0,654; GSM8K n=50, precisión 45 → 46.
+### 1.5. Limits
+* Replicating the same idea in a trained nanoGPT (results.md §36) **does not pass the preregistered criterion 4**: one of 3 random edits of the same norm gave the same result.
+* The "loop fix" in MiMo-9B was **discarded**: blind holdout n=40, loops 17/40 with the edit versus 20/40 with placebo, p = 0,654; GSM8K n=50, accuracy 45 → 46.
 
-## 2. Descompilación e Interpretación de Pesos de Juegos Atari (Simon Willison & MIT Exp 1)
+## 2. Decompilation and Interpretation of Atari Game Weights (Simon Willison & MIT Exp 1)
 
-### 2.1. Anatomía de los Prompts
-Descargamos los prompts originales utilizados en el estudio:
-* [`data/exp1_pong_prompt.txt`](../data/exp1_pong_prompt.txt) (115.269 caracteres).
-* [`data/exp1_breakout_prompt.txt`](../data/exp1_breakout_prompt.txt) (115.478 caracteres).
+### 2.1. Anatomy of the Prompts
+We downloaded the original prompts used in the study:
+* [`data/exp1_pong_prompt.txt`](../data/exp1_pong_prompt.txt) (115.269 characters).
+* [`data/exp1_breakout_prompt.txt`](../data/exp1_breakout_prompt.txt) (115.478 characters).
 
-Ambos archivos contienen una red neuronal MLP completa de **17.253 parámetros** entrenada con PPO en un grid de 10x10 con 5 canales:
-* Capa 1 ($W_1$): $500 \times 32$
-* Capa 2 ($W_2$): $32 \times 32$
-* Capa 3 ($W_3$): $32 \times 5$ (Acciones: `0: noop`, `1: up`, `2: down`, `3: left`, `4: right`)
+Both files contain a complete MLP neural network with **17.253 parameters** trained with PPO on a 10x10 grid with 5 channels:
+* Layer 1 ($W_1$): $500 \times 32$
+* Layer 2 ($W_2$): $32 \times 32$
+* Layer 3 ($W_3$): $32 \times 5$ (Actions: `0: noop`, `1: up`, `2: down`, `3: left`, `4: right`)
 
-### 2.2. Por qué el Prompt Ocupa 104.794 Tokens
-Debido a la tokenización BPE, cada número decimal como `0.054 -0.026` se fragmenta en 5–7 tokens. Los 17.253 números suman **104.794 tokens**.
-* **Simon Willison:** Utilizó Qwen 27B en un Mac de 64GB de RAM con ventana de 128k, tardando entre **45 y 64 minutos** por juego para evaluar el prompt en CPU/Metal.
-* **En hardware local estándar (GPU 12GB):** Un contexto de 104k en un servidor normal con ventana de 32k (`-c 32768`) arroja `HTTP 400 Context Exceeded`.
+### 2.2. Why the Prompt Occupies 104.794 Tokens
+Due to BPE tokenization, each decimal number such as `0.054 -0.026` is fragmented into 5–7 tokens. The 17.253 numbers add up to **104.794 tokens**.
+* **Simon Willison:** Used Qwen 27B on a Mac with 64GB of RAM with a 128k window, taking between **45 and 64 minutes** per game to evaluate the prompt on CPU/Metal.
+* **On standard local hardware (12GB GPU):** A 104k context on a normal server with a 32k window (`-c 32768`) throws `HTTP 400 Context Exceeded`.
 
-### 2.3. La Verificación Matemática de la Firma de Pesos
-Usando WSP y [`rig/verify_atari_interpretability.py`](../rig/verify_atari_interpretability.py), calculamos la distribución de varianza y peso máximo de la capa de salida ($W_3$) para ambos juegos:
+### 2.3. The Mathematical Verification of the Weight Signature
+Using WSP and [`rig/verify_atari_interpretability.py`](../rig/verify_atari_interpretability.py), we calculated the variance distribution and maximum weight of the output layer ($W_3$) for both games:
 
-| Juego | Varianza Acciones Verticales (Up / Down) | Varianza Acciones Horizontales (Left / Right) | Peso Máximo Absoluto | Firma Mecanística |
+| Game | Vertical Actions Variance (Up / Down) | Horizontal Actions Variance (Left / Right) | Maximum Absolute Weight | Mechanistic Signature |
 | :--- | :--- | :--- | :--- | :--- |
-| **Pong** | **$\text{std} = 0.896$ / $0.956$** (Poder: 1.852) | $\text{std} = 0.602$ / $0.601$ (Poder: 1.203) | Up: 1.95, Down: 1.90 | **Eje Vertical Domina (1.54x)**: la pala solo se mueve arriba/abajo. |
-| **Breakout** | $\text{std} = 1.128$ / $1.138$ (Poder: 2.266) | **$\text{std} = 1.930$ / $1.546$** (Poder: 3.476) | Left: 5.34, Right: 3.06 | **Eje Horizontal Domina (1.53x)**: la pala en el fondo solo se mueve izquierda/derecha. |
+| **Pong** | **$\text{std} = 0.896$ / $0.956$** (Power: 1.852) | $\text{std} = 0.602$ / $0.601$ (Power: 1.203) | Up: 1.95, Down: 1.90 | **Vertical Axis Dominates (1.54x)**: the paddle only moves up/down. |
+| **Breakout** | $\text{std} = 1.128$ / $1.138$ (Power: 2.266) | **$\text{std} = 1.930$ / $1.546$** (Power: 3.476) | Left: 5.34, Right: 3.06 | **Horizontal Axis Dominates (1.53x)**: the paddle at the bottom only moves left/right. |
 
-### 2.4. Una consulta a MiMo-9B (anécdota, n=1)
-Se hizo **una sola consulta** a MiMo-9B (puerto 8081). No recibió los pesos crudos, sino las **estadísticas de $W_3$ calculadas a mano** de la tabla anterior. Respondió "Pong" con una confianza del 90 % **autodeclarada por el propio modelo**, no medida. Es una anécdota: una consulta, un juego y la pista ya resumida en el prompt.
+### 2.4. One query to MiMo-9B (anecdote, n=1)
+**A single query** was made to MiMo-9B (port 8081). It did not receive the raw weights, but rather the **hand-calculated $W_3$ statistics** from the previous table. It answered "Pong" with a 90 % confidence **self-declared by the model itself**, not measured. It is an anecdote: one query, one game and the clue already summarized in the prompt.
 
 ```text
 Observations: Vertical action weights (up: max |w| = 1.95, down: max |w| = 1.898; std 0.896/0.956)
@@ -88,8 +88,9 @@ Confidence: 90%
 
 ---
 
-## 3. Resumen de Conclusiones para la Comunidad
+## 3. Summary of Conclusions for the Community
 
-1. **Qwen3.5-0.8B:** la edición de Astra, reproducida bit a bit, mejora MATH-500 holdout de 1/20 a 14/20 (placebo 0/20). El smoke test GSM8K n=5 no muestra una ruptura del bucle (todas las respuestas cortadas). La misma idea en un nanoGPT entrenado no supera el criterio preregistrado.
-2. **MiMo-9B:** el loop fix se descartó (17/40 vs 20/40 con placebo, p = 0,654). MiMo-9B sí tiene bucles (35/60 en la base, results.md).
-3. **Atari:** las estadísticas de $W_3$ separan los ejes (1,54× Pong, 1,53× Breakout). La identificación del juego por MiMo es una anécdota de una consulta con estadísticas ya calculadas.
+1. **Qwen3.5-0.8B:** Astra's edit, reproduced bit by bit, improves MATH-500 holdout from 1/20 to 14/20 (placebo 0/20). The GSM8K n=5 smoke test does not show a breaking of the loop (all answers cut off). The same idea in a trained nanoGPT does not pass the preregistered criterion.
+2. **MiMo-9B:** the loop fix was discarded (17/40 vs 20/40 with placebo, p = 0,654). MiMo-9B does have loops (35/60 in the base, results.md).
+3. **Atari:** the $W_3$ statistics separate the axes (1,54× Pong, 1,53× Breakout). The identification of the game by MiMo is an anecdote from one query with already-calculated statistics.
+

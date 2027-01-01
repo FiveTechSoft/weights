@@ -1,42 +1,42 @@
-# Propuesta de Publicación para X (Twitter / Thread)
+# Proposed Post for X (Twitter / Thread)
 
-**Tema:** Desmitificando Weight-Space Programming (MIT Exp 8), Corrección Declarativa de Bucles en MiMo-9B con WSP-Lang y Discusión Oficial en Hugging Face.
-
----
-
-### Versión en Hilo (Optimizado para X / Twitter)
-
-**Tweet 1 (Hook & Hallazgo):**
-¿Por qué editar solo el 0.016% de los pesos de Qwen3.5-0.8B multiplicó su puntuación en matemáticas?
-
-No le inyectó nuevas fórmulas ni sabiduría. Extirpó un atractor patológico de auto-duda que bloqueaba al modelo.
-
-Lo hemos reproducido empíricamente paso a paso, y lo hemos llevado a MiMo-9B 👇🧵
+**Topic:** Demystifying Weight-Space Programming (MIT Exp 8), Declarative Loop Correction in MiMo-9B with WSPLang and Official Discussion on Hugging Face.
 
 ---
 
-**Tweet 2 (La prueba empírica en Qwen-0.8B):**
-En el problema #2 de GSM8K ("A robe takes 2 bolts of blue fiber and half that much white fiber..."):
-- ❌ **Modelo Base:** 512 tokens en bucle de indecisión ("what does half mean? let's re-verify... on the other hand...") hasta cortarse por límite de tokens (0% acierto).
-- ✅ **Modelo Editado (MIT Exp 8):** Cierra el pensamiento en 80 tokens y concluye: "Blue=2, White=1, Total=3" (+20% delta).
+### Thread Version (Optimized for X / Twitter)
 
-La cirugía de pesos fue una desobstrucción del canal de salida, no magia.
+**Tweet 1 (Hook & Finding):**
+Why did editing only 0.016% of the weights of Qwen3.5-0.8B multiply its mathematics score?
 
----
+It did not inject new formulas or wisdom into it. It excised a pathological self-doubt attractor that was blocking the model.
 
-**Tweet 3 (¿Qué pasa en MiMo 2.6 Qwen 9B?):**
-Comprobamos si este fallo existía en MiMo-9B:
-- En matemáticas: NO existe. MiMo razona de forma concisa en 130 tokens y cierra el `<think>` limpiamente.
-- En agentes (Tool-Calling): **SÍ existe**. Al usar herramientas (`<tool_call>`), MiMo entra en bucles idénticos el **70% de las veces** (invocando la misma función con los mismos argumentos una y otra vez ante errores).
+We have reproduced it empirically step by step, and we have taken it to MiMo-9B 👇🧵
 
 ---
 
-**Tweet 4 (La solución declarativa con WSP-Lang & Cirugía de Pesos):**
-Aislamos el atractor singular en la Capa 14 (`u_loop_L14.npz`) y aplicamos una sustracción de rango 1 en los pesos BF16 (`model.language_model.layers.14.mlp.down_proj.weight`).
+**Tweet 2 (The empirical proof in Qwen-0.8B):**
+In GSM8K problem #2 ("A robe takes 2 bolts of blue fiber and half that much white fiber..."):
+- ❌ **Base Model:** 512 tokens in an indecision loop ("what does half mean? let's re-verify... on the other hand...") until cut off by the token limit (0% accuracy).
+- ✅ **Edited Model (MIT Exp 8):** Closes the thought in 80 tokens and concludes: "Blue=2, White=1, Total=3" (+20% delta).
 
-Modificando solo 120.545 pesos (0,24% de la capa, 0,0013% del modelo total) desarmamos el bucle sin reentrenar.
+Weight surgery was an unblocking of the output channel, not magic.
 
-Lo definimos declarativamente en **WSP-Lang 0.1**:
+---
+
+**Tweet 3 (What happens in MiMo 2.6 Qwen 9B?):**
+We checked whether this failure existed in MiMo-9B:
+- In mathematics: It does NOT exist. MiMo reasons concisely in 130 tokens and closes the `<think>` cleanly.
+- In agents (Tool-Calling): **It DOES exist**. When using tools (`<tool_call>`), MiMo enters identical loops **70% of the time** (invoking the same function with the same arguments over and over again in the face of errors).
+
+---
+
+**Tweet 4 (The declarative solution with WSPLang & Weight Surgery):**
+We isolated the singular attractor in Layer 14 (`u_loop_L14.npz`) and applied a rank-1 subtraction in the BF16 weights (`model.language_model.layers.14.mlp.down_proj.weight`).
+
+By modifying only 120.545 weights (0,24% of the layer, 0,0013% of the total model) we disarmed the loop without retraining.
+
+We defined it declaratively in **WSPLang 0.1**:
 ```wspl
 experiment fix_mimo_tool_loops:
     model: MiMo-V2.6-Distill-Qwen-9B
@@ -48,16 +48,17 @@ experiment fix_mimo_tool_loops:
 
 ---
 
-**Tweet 5 (Publicación en Hugging Face & Open Source):**
-Hemos abierto el hilo oficial en Hugging Face con el informe técnico y las 3 opciones para aplicarlo (PyTorch puro, WSPLang o Control Vector):
+**Tweet 5 (Publication on Hugging Face & Open Source):**
+We have opened the official thread on Hugging Face with the technical report and the 3 options for applying it (pure PyTorch, WSPLang or Control Vector):
 
-🤗 Discusión en Hugging Face:
+🤗 Discussion on Hugging Face:
 https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B/discussions/16
 
-🔗 Repositorio GitHub (MIT):
+🔗 GitHub Repository (MIT):
 https://github.com/FiveTechSoft/weights
 
-🌐 Portal interactivo:
+🌐 Interactive portal:
 https://fivetechsoft.github.io/weights/
 
 CC: @rikiyat @simonw @jarrodwatts @jacsebl @stochi0 @PawelHuryn @javierbits
+

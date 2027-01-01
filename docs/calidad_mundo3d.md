@@ -1,23 +1,23 @@
-# Escalera de calidad de un mundo 3D que aprende
+# Quality ladder of a 3D world that learns
 
-Ejemplo dinamico: `docs/libro/calidad-mundo3d.html`.
-Codigo: `examples/calidad_mundo3d.py` (`--quick`).
+Dynamic example: `docs/libro/calidad-mundo3d.html`.
+Code: `examples/calidad_mundo3d.py` (`--quick`).
 
-Cuatro peldanos de calidad visual medible (rejilla, alturas,
-materiales, pasos de luz/sombra, props y agentes dinamicos)
-y un agente que vive episodios en la ciudad del peldano
-mayor reescribiendo sus 10 pesos tras cada episodio con
-ridge en formula cerrada, sin gradientes ni maestro.
+Four rungs of measurable visual quality (grid, heights,
+materials, light/shadow steps, props and dynamic agents)
+and an agent that lives episodes in the city of the highest
+rung rewriting its 10 weights after each episode with
+ridge in closed form, without gradients or teacher.
 
-Indice de detalle (proxy de riqueza de escena, no
-fotorrealismo): peldano 0 = 300, peldano 3 = 21632
-(72,1x), monotono creciente. Sellado nunca vivido
-(80 episodios): aprendiz 100%, pesos cero 0%, revueltos
-1,25%, a mano 100%; pasos medios 29,5; 0 ilegales;
-20 bytes que viajan, I=4937,5.
+Detail index (proxy of scene richness, not
+photorealism): rung 0 = 300, rung 3 = 21632
+(72,1x), monotonically increasing. Sealed never-lived
+(80 episodes): learner 100%, zero weights 0%, shuffled
+1,25%, hand-made 100%; mean steps 29,5; 0 illegal;
+20 bytes that travel, I=4937,5.
 
-Limite honesto: ciudad de juguete, rasgos dados con valores
-descubiertos, voraz a 1 paso. Escalar el proxy visual no
-demuestra calidad artistica de gran produccion; demuestra
-que la riqueza de escena y el comportamiento aprendido
-pueden crecer juntos y medirse sin trampas.
+Honest limit: toy city, given features with discovered
+values, greedy at 1 step. Scaling the visual proxy does not
+prove artistic quality of a big production; it proves
+that scene richness and learned behavior
+can grow together and be measured without cheating.

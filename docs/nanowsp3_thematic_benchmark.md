@@ -1,49 +1,50 @@
-# NanoWSP-3: Tabla de Asociaciones Clave-Valor Almacenadas (Memoria Asociativa Lineal)
+# NanoWSP-3: Table of Stored Key-Value Associations (Linear Associative Memory)
 
-NanoWSP-3 es una arquitectura experimental de **6 capas y 3.280.128 parámetros** (12,51 MB SafeTensors) con pesos base ortogonales sintéticos, diseñada como banco de pruebas de memoria asociativa lineal mediante la fórmula de inversión de Gram / mínimos cuadrados regularizados.
+NanoWSP-3 is an experimental architecture with **6 layers and 3.280.128 parameters** (12,51 MB SafeTensors) with synthetic orthogonal base weights, designed as a testbed for linear associative memory through the Gram inversion formula / regularized least squares.
 
 > [!NOTE]
-> **Aclaración y Límites Científicos:** NanoWSP-3 no es un modelo de lenguaje generalizado (LLM) ni extrajo pesos o activaciones de MiMo-9B. Los 23 pares asociativos fueron definidos sintéticamente para validar que la inversión cerrada $(K^T K + \lambda I)^{-1} K^T$ en una capa MLP puede almacenar 23 asociaciones con 100% de recuperación sin interferencia destructiva. No generaliza a preguntas fuera de la muestra ni modela sintaxis de lenguaje natural.
+> **Clarification and Scientific Limits:** NanoWSP-3 is not a generalized language model (LLM) nor did it extract weights or activations from MiMo-9B. The 23 associative pairs were defined synthetically to validate that the closed inversion $(K^T K + \lambda I)^{-1} K^T$ in an MLP layer can store 23 associations with 100% retrieval without destructive interference. It does not generalize to questions outside the sample nor does it model natural language syntax.
 
-A continuación se detalla la batería de los **23 pares sintéticos programados**, organizados en 5 dominios temáticos, evaluados al 100% de acierto exacto con una confianza media del **98,4%** en **154 ms** de resolución algebraica en CPU.
+Below is the battery of the **23 programmed synthetic pairs**, organized into 5 thematic domains, evaluated at 100% exact accuracy with a mean confidence of **98,4%** in **154 ms** of algebraic solving on CPU.
 
 ---
 
-## Tabla Completa de Resultados por Temática
+## Complete Table of Results by Theme
 
-| # | Temática | Prompt de Entrada | Esperado | Predicción NanoWSP-3 | Confianza | Estado |
+| # | Theme | Input Prompt | Expected | NanoWSP-3 Prediction | Confidence | Status |
 |---|:---|:---|:---:|:---:|:---:|:---:|
-| 1 | **Química & Física** | `SCI: Z79=` | **A** *(Au / Oro)* | **A** | **98.8%** | ✅ PASS |
-| 2 | **Química & Física** | `SCI: Z47=` | **S** *(Ag / Plata)* | **S** | **98.4%** | ✅ PASS |
-| 3 | **Química & Física** | `SCI: Z26=` | **F** *(Fe / Hierro)* | **F** | **98.8%** | ✅ PASS |
-| 4 | **Química & Física** | `SCI: H2O=` | **W** *(Agua)* | **W** | **99.0%** | ✅ PASS |
-| 5 | **Química & Física** | `SCI: C=` | **L** *(Velocidad Luz)* | **L** | **99.7%** | ✅ PASS |
-| 6 | **Geografía Global** | `GEO: ESP=` | **M** *(Madrid)* | **M** | **98.4%** | ✅ PASS |
-| 7 | **Geografía Global** | `GEO: FRA=` | **P** *(París)* | **P** | **95.6%** | ✅ PASS |
-| 8 | **Geografía Global** | `GEO: JPN=` | **T** *(Tokio)* | **T** | **97.9%** | ✅ PASS |
-| 9 | **Geografía Global** | `GEO: BFA=` | **O** *(Uagadugú)* | **O** | **97.7%** | ✅ PASS |
-| 10 | **Geografía Global** | `GEO: KAZ=` | **A** *(Astaná)* | **A** | **98.4%** | ✅ PASS |
-| 11 | **Computación** | `CS: LNX=` | **T** *(Linus Torvalds)* | **T** | **98.7%** | ✅ PASS |
-| 12 | **Computación** | `CS: PYT=` | **R** *(Guido van Rossum)* | **R** | **97.4%** | ✅ PASS |
-| 13 | **Computación** | `CS: WWW=` | **B** *(Tim Berners-Lee)* | **B** | **99.2%** | ✅ PASS |
-| 14 | **Computación** | `CS: LAN=` | **C** *(Dennis Ritchie)* | **C** | **97.0%** | ✅ PASS |
-| 15 | **Computación** | `CS: ATT=` | **V** *(Ashish Vaswani)* | **V** | **99.0%** | ✅ PASS |
-| 16 | **Humanidades** | `LIT: HAM=` | **S** *(Shakespeare)* | **S** | **98.4%** | ✅ PASS |
-| 17 | **Humanidades** | `LIT: QUI=` | **C** *(Cervantes)* | **C** | **98.5%** | ✅ PASS |
-| 18 | **Humanidades** | `LIT: HOB=` | **T** *(Tolkien)* | **T** | **98.9%** | ✅ PASS |
-| 19 | **Humanidades** | `LIT: REP=` | **P** *(Platón)* | **P** | **98.4%** | ✅ PASS |
-| 20 | **Agéntica & Cálculo** | `ACT: 3+4=` | **7** | **7** | **98.9%** | ✅ PASS |
-| 21 | **Agéntica & Cálculo** | `ACT: 9-5=` | **4** | **4** | **98.8%** | ✅ PASS |
-| 22 | **Agéntica & Cálculo** | `ACT: 8/2=` | **4** | **4** | **98.6%** | ✅ PASS |
-| 23 | **Agéntica & Cálculo** | `ACT: 6+2=` | **8** | **8** | **98.2%** | ✅ PASS |
+| 1 | **Chemistry & Physics** | `SCI: Z79=` | **A** *(Au / Gold)* | **A** | **98.8%** | ✅ PASS |
+| 2 | **Chemistry & Physics** | `SCI: Z47=` | **S** *(Ag / Silver)* | **S** | **98.4%** | ✅ PASS |
+| 3 | **Chemistry & Physics** | `SCI: Z26=` | **F** *(Fe / Iron)* | **F** | **98.8%** | ✅ PASS |
+| 4 | **Chemistry & Physics** | `SCI: H2O=` | **W** *(Water)* | **W** | **99.0%** | ✅ PASS |
+| 5 | **Chemistry & Physics** | `SCI: C=` | **L** *(Speed of Light)* | **L** | **99.7%** | ✅ PASS |
+| 6 | **Global Geography** | `GEO: ESP=` | **M** *(Madrid)* | **M** | **98.4%** | ✅ PASS |
+| 7 | **Global Geography** | `GEO: FRA=` | **P** *(Paris)* | **P** | **95.6%** | ✅ PASS |
+| 8 | **Global Geography** | `GEO: JPN=` | **T** *(Tokyo)* | **T** | **97.9%** | ✅ PASS |
+| 9 | **Global Geography** | `GEO: BFA=` | **O** *(Ouagadougou)* | **O** | **97.7%** | ✅ PASS |
+| 10 | **Global Geography** | `GEO: KAZ=` | **A** *(Astana)* | **A** | **98.4%** | ✅ PASS |
+| 11 | **Computing** | `CS: LNX=` | **T** *(Linus Torvalds)* | **T** | **98.7%** | ✅ PASS |
+| 12 | **Computing** | `CS: PYT=` | **R** *(Guido van Rossum)* | **R** | **97.4%** | ✅ PASS |
+| 13 | **Computing** | `CS: WWW=` | **B** *(Tim Berners-Lee)* | **B** | **99.2%** | ✅ PASS |
+| 14 | **Computing** | `CS: LAN=` | **C** *(Dennis Ritchie)* | **C** | **97.0%** | ✅ PASS |
+| 15 | **Computing** | `CS: ATT=` | **V** *(Ashish Vaswani)* | **V** | **99.0%** | ✅ PASS |
+| 16 | **Humanities** | `LIT: HAM=` | **S** *(Shakespeare)* | **S** | **98.4%** | ✅ PASS |
+| 17 | **Humanities** | `LIT: QUI=` | **C** *(Cervantes)* | **C** | **98.5%** | ✅ PASS |
+| 18 | **Humanities** | `LIT: HOB=` | **T** *(Tolkien)* | **T** | **98.9%** | ✅ PASS |
+| 19 | **Humanities** | `LIT: REP=` | **P** *(Plato)* | **P** | **98.4%** | ✅ PASS |
+| 20 | **Agentic & Calculation** | `ACT: 3+4=` | **7** | **7** | **98.9%** | ✅ PASS |
+| 21 | **Agentic & Calculation** | `ACT: 9-5=` | **4** | **4** | **98.8%** | ✅ PASS |
+| 22 | **Agentic & Calculation** | `ACT: 8/2=` | **4** | **4** | **98.6%** | ✅ PASS |
+| 23 | **Agentic & Calculation** | `ACT: 6+2=` | **8** | **8** | **98.2%** | ✅ PASS |
 
 ---
 
-## Métricas Clave de la Síntesis
+## Key Synthesis Metrics
 
-* **Tasa de Acierto Global:** **23 / 23 (100.0%)**
-* **Interferencia Cruzada entre Temáticas:** **0.0%** (Cero distorsión destructiva)
-* **Tiempo de Síntesis en CPU:** **154.29 ms**
-* **Operador Matemático Empleado:** Inversión simultánea de la matriz de Gram $(K^T K + \lambda I)^{-1}$ en el espacio FFN de 512 dimensiones.
-* **Checkpoint SafeTensors:** [`data/nanowsp3_weights.safetensors`](../data/nanowsp3_weights.safetensors)
-* **Reporte Criptográfico:** [`rig_runs/nanowsp3_thematic_benchmark_report.json`](../rig_runs/nanowsp3_thematic_benchmark_report.json)
+* **Global Accuracy Rate:** **23 / 23 (100.0%)**
+* **Cross-Theme Interference:** **0.0%** (Zero destructive distortion)
+* **CPU Synthesis Time:** **154.29 ms**
+* **Mathematical Operator Used:** Simultaneous inversion of the Gram matrix $(K^T K + \lambda I)^{-1}$ in the 512-dimensional FFN space.
+* **SafeTensors Checkpoint:** [`data/nanowsp3_weights.safetensors`](../data/nanowsp3_weights.safetensors)
+* **Cryptographic Report:** [`rig_runs/nanowsp3_thematic_benchmark_report.json`](../rig_runs/nanowsp3_thematic_benchmark_report.json)
+

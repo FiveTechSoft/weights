@@ -1,35 +1,36 @@
-# Musica viva: el modelo compone y aprende
+# Living music: the model composes and learns
 
-Un modelo miniatura crea musica y aprende de frases vividas.
-Tras cada frase reescribe sus 138 pesos con ridge en formula
-cerrada, sin gradientes ni maestro: los pesos se mueven en
-vivo, y en la pagina dinamica se ven las barras cambiar.
+A miniature model creates music and learns from lived phrases.
+After each phrase it rewrites its 138 weights with ridge in closed
+form, without gradients or teacher: the weights move
+live, and on the dynamic page you can see the bars change.
 
-Conforme su acierto de validacion cruza el umbral declarado,
-la melodia crece por curriculo: 4 notas, 8 con pausas, 16 con
-duraciones y emocion, 32 con segunda voz. La complejidad crece
-por curriculo declarado, no se afirma emergencia espontanea.
+As its validation accuracy crosses the declared threshold,
+the melody grows by curriculum: 4 notes, 8 with rests, 16 with
+durations and emotion, 32 with a second voice. Complexity grows
+by declared curriculum; spontaneous emergence is not claimed.
 
-Puedes seleccionar la emocion (alegre, triste, calmo, tenso),
-la densidad de pausas objetivo y el tempo objetivo. Los sesgos
-de preferencia del modelo aprenden dinamicamente hacia tu
-eleccion tras cada frase.
+You can select the emotion (happy, sad, calm, tense),
+the target rest density and the target tempo. The model's
+preference biases learn dynamically toward your
+choice after each phrase.
 
-## Probarlo
+## Try it
 
-- Pagina dinamica con audio: `docs/libro/musica-viva.html`
-  (corre en el navegador, sin backend, nivel online D).
-- Ejemplo en Python, solo stdlib:
+- Dynamic page with audio: `docs/libro/musica-viva.html`
+  (runs in the browser, without backend, online level D).
+- Example in Python, stdlib only:
 
 ```bash
 python3 examples/musica_viva.py --quick
 ```
 
-## Limite honesto
+## Honest limit
 
-Miniatura diatonica: la ley musical y los rasgos son dados, los
-valores los descubre viviendo frases de un mundo simulado y
-declarado. La emocion es una condicion de la ley, no un
-sentimiento. No es un compositor general y no se mide gusto.
-Lo medido: acierto sellado de siguiente nota, pausa y duracion,
-crecimiento por etapas y adaptacion a pausa y tempo objetivo.
+Diatonic miniature: the musical law and the features are given, the
+values are discovered by living phrases from a simulated and
+declared world. Emotion is a condition of the law, not a
+feeling. It is not a general composer and taste is not measured.
+What is measured: sealed accuracy of next note, rest and duration,
+growth by stages and adaptation to target rest and tempo.
+

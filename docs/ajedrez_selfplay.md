@@ -1,46 +1,46 @@
-# Ajedrez contra sí mismo: aprender de las propias partidas
+# Chess against itself: learning from its own games
 
-¿Puede WSP-Lang jugar al ajedrez contra sí mismo y aprender
-de sus propias partidas? Sí, en miniatura verificada. Y sí:
-**puede modificar sus pesos de forma dinámica conforme
-aprende**. En la página dinámica de este libro
-(`ajedrez-dinamico.html`, nivel online D: corre en tu
-navegador) los 8 pesos se reescriben tras cada partida.
+Can WSPLang play chess against itself and learn
+from its own games? Yes, in verified miniature. And yes:
+**it can modify its weights dynamically as it
+learns**. On the dynamic page of this book
+(`ajedrez-dinamico.html`, online level D: it runs in your
+browser) the 8 weights are rewritten after each game.
 
-## Lo más simple
+## The simplest thing
 
-Un jugador con evaluación lineal de 8 rasgos dados (conteo de
-P, N, B, R, Q, avance de peones, centro, jaque) y pesos
-iniciales cero: al principio mueve al azar. Juega contra sí
-mismo, anota sus posiciones y el resultado final, y reescribe
-los pesos con ridge en fórmula cerrada (sin gradientes, sin
-maestro). Nadie le dice cuánto vale una dama: sale de sus
-resultados.
+A player with a linear evaluation of 8 given features (count of
+P, N, B, R, Q, pawn advance, center, check) and initial
+weights zero: at first it moves at random. It plays against
+itself, records its positions and the final result, and rewrites
+the weights with ridge in closed form (no gradients, no
+teacher). Nobody tells it how much a queen is worth: it comes out of its
+results.
 
-## Medido (lateral 2026-12-31, sellado)
+## Measured (side experiment 2026-12-31, sealed)
 
-Tras 600 partidas propias (3 generaciones × 200) descubrió
-solo el orden Q > R > N > B > P y que empujar peones gana.
-En 40 partidas selladas por cruce: 100% contra aleatorio,
-75% contra sus pesos revueltos (mismos 16 bytes), 61,25%
-contra la base material clásica dada. Artefacto: 16 bytes.
+After 600 of its own games (3 generations × 200) it discovered
+on its own the order Q > R > N > B > P and that pushing pawns wins.
+In 40 sealed games per matchup: 100% against random,
+75% against its shuffled weights (same 16 bytes), 61,25%
+against the given classical material baseline. Artifact: 16 bytes.
 
-## Probarlo
+## Try it
 
-- Online dinámico: abre `ajedrez-dinamico.html` en este libro
-  y pulsa «Jugar y aprender»: ves la partida y las barras de
-  pesos moverse tras cada partida.
-- En tu máquina: `python3 examples/chess_selfplay.py --quick`
-  (solo stdlib) o sin `--quick` para la medición completa.
+- Dynamic online: open `ajedrez-dinamico.html` in this book
+  and press "Play and learn": you see the game and the weight
+  bars move after each game.
+- On your machine: `python3 examples/chess_selfplay.py --quick`
+  (stdlib only) or without `--quick` for the full measurement.
 
-## Límite honesto
+## Honest limit
 
-Reglas simplificadas declaradas: sin enroque ni captura al
-paso, promoción a dama, tope 80 medias jugadas con
-adjudicación por material. Voraz a 1 jugada, forma de rasgos
-dada con valores descubiertos. Fuerza de patio, no de motor;
-contra un humano o un motor no está demostrado nada. Los
-pesos dinámicos son los de esta evaluación miniatura, no los
-de un LLM grande: la lección es el mecanismo —jugar, anotar,
-reescribir pesos en forma cerrada, verificar sellado— que es
-el mismo patrón de WSP-Lang.
+Declared simplified rules: no castling or en passant
+capture, promotion to queen, cap of 80 half-moves with
+adjudication by material. Greedy at 1 move, given feature
+form with discovered values. Playground strength, not engine
+strength; against a human or an engine nothing is proven. The
+dynamic weights are those of this miniature evaluation, not those
+of a large LLM: the lesson is the mechanism —play, record,
+rewrite weights in closed form, verify sealed— which is
+the same pattern as WSPLang.

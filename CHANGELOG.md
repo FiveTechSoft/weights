@@ -1,98 +1,98 @@
-# CHANGELOG — Registro de cambios en el modelo
+# CHANGELOG — Record of changes to the model
 
-> Formato para documentar **cada cambio** que se hace en los pesos de MiMo-V2.6-Distill-Qwen-9B.
-> Cada entrada responde a las tres preguntas obligatorias:
-> **QUÉ** se cambia · **PARA QUÉ** (hipótesis) · **QUÉ SE OBTIENE** (resultado medido).
+> Format for documenting **every change** made to the weights of MiMo-V2.6-Distill-Qwen-9B.
+> Each entry answers the three mandatory questions:
+> **WHAT** is changed · **WHAT FOR** (hypothesis) · **WHAT IS OBTAINED** (measured result).
 >
-> Una entrada sin las tres no se considera documentación válida.
+> An entry without all three is not considered valid documentation.
 
-## Convención de archivos
+## File convention
 
-| Archivo | Contenido |
+| File | Contents |
 |---|---|
-| `CHANGELOG.md` | Registro maestro de todos los cambios (maestro + fichas en línea, detalladas, para publicar) |
-| `ediciones/<ID>.json` | Programa de edición (datos, no prosa) |
-| `ediciones/<ID>.manifest.json` | Fingerprint / hash del modelo editado |
-| `rig_runs/<ID>.json` | Resultados de evaluación |
+| `CHANGELOG.md` | Master record of all changes (master + detailed inline cards, for publication) |
+| `ediciones/<ID>.json` | Edit program (data, not prose) |
+| `ediciones/<ID>.manifest.json` | Fingerprint / hash of the edited model |
+| `rig_runs/<ID>.json` | Evaluation results |
 
-## Formato de una entrada de CHANGELOG
-
-```markdown
-### <ID> — <Título>
-
-**QUÉ** — Descripción técnica del cambio (tensores, op, magnitud, capas).
-**PARA QUÉ** — Hipótesis / objetivo.
-**QUÉ SE OBTIENE** — Resultado medido (métricas, veredicto keep/discard).
-**Estado** — `draft` / `review` / `published`
-```
-
-## Cambios de infraestructura (herramientas, no ediciones del modelo)
-
-Los cambios al propio toolkit WSP (`wsp.py`, `engine/`) se registran aquí con el
-mismo formato, pero con los campos adaptados:
+## Format of a CHANGELOG entry
 
 ```markdown
-### <ID> — <Título>
+### <ID> — <Title>
 
-**QUÉ** — Qué se añadió/cambió en el código (funciones, archivos).
-**PARA QUÉ** — Qué problema resuelve / qué capacidad habilita.
-**QUÉ SE OBTIENE** — Comportamiento verificado (tests, byte-level, límites).
-**Estado** — `draft` / `review` / `published`
+**WHAT** — Technical description of the change (tensors, op, magnitude, layers).
+**WHAT FOR** — Hypothesis / objective.
+**WHAT IS OBTAINED** — Measured result (metrics, keep/discard verdict).
+**Status** — `draft` / `review` / `published`
 ```
 
-> Nota: este registro cubre el **toolkit** (el código). Las fichas de las ediciones
-> del modelo viven como entradas detalladas en este mismo archivo.
+## Infrastructure changes (tools, not model edits)
+
+Changes to the WSP toolkit itself (`wsp.py`, `engine/`) are recorded here in the
+same format, but with the fields adapted:
+
+```markdown
+### <ID> — <Title>
+
+**WHAT** — What was added/changed in the code (functions, files).
+**WHAT FOR** — What problem it solves / what capability it enables.
+**WHAT IS OBTAINED** — Verified behavior (tests, byte-level, limits).
+**Status** — `draft` / `review` / `published`
+```
+
+> Note: this record covers the **toolkit** (the code). The cards for model edits
+> live as detailed entries in this same file.
 
 ---
 
-### P0 — `peek()` / `poke()` sobre pesos individuales
+### P0 — `peek()` / `poke()` on individual weights
 
-**QUÉ** — Se añadió a `wsp.py` la capacidad de inspeccionar y modificar un único peso
-de `output.weight` (y cualquier tensor de la GGUF):
-- `peek(gguf_path, tensor_name, row=None, col=None, k=10)` — sin `row`/`col` devuelve la
-  anatomía del tensor (stats de `row_norm`/`col_norm`, top-k rows/cols, `nonzero`); con
-  `row`/`col` devuelve el valor, signo, `row_norm`, `col_norm`, `row_rank`, `col_rank`,
-  `frac_row`, `frac_col` y las fracciones.
-- `poke(gguf_path, tensor_name, row, col, value, out=None)` — dequantiza el tensor, escribe
-  el elemento, **requantiza SOLO el bloque** que contiene (row, col) y escribe de vuelta.
-- Soporte interno: `_row_norm`, `_col_norm`, `_rank_by_norm`, `_set_element`,
+**WHAT** — Added to `wsp.py` the ability to inspect and modify a single weight
+of `output.weight` (and any tensor in the GGUF):
+- `peek(gguf_path, tensor_name, row=None, col=None, k=10)` — without `row`/`col` it returns the
+  anatomy of the tensor (`row_norm`/`col_norm` stats, top-k rows/cols, `nonzero`); with
+  `row`/`col` it returns the value, sign, `row_norm`, `col_norm`, `row_rank`, `col_rank`,
+  `frac_row`, `frac_col`, and the fractions.
+- `poke(gguf_path, tensor_name, row, col, value, out=None)` — dequantizes the tensor, writes
+  the element, **requantizes ONLY the block** containing (row, col), and writes it back.
+- Internal support: `_row_norm`, `_col_norm`, `_rank_by_norm`, `_set_element`,
   `_requant_blocks_bytes`, `_poke_requant`.
 
-**PARA QUÉ** — Implementar WSP-Lang: un programa declarativo necesita poder **observar**
-qué controla un peso (`peek`) y **perturbarlo** (`poke`). Sin esto, WSP-Lang solo puede
-observar activations, no pesos.
+**WHAT FOR** — To implement WSPLang: a declarative program needs to be able to **observe**
+what a weight controls (`peek`) and **perturb it** (`poke`). Without this, WSPLang can only
+observe activations, not weights.
 
-**QUÉ SE OBTIENE** — Verificado end-to-end sobre `servidos/smoke_f32.gguf`
-(tensor `output.weight`, 248320×4096, Q6_K, 3 973 120 bloques de 210 bytes):
-- `peek` sin row/col: `row_norms` min 0.3787 / mediana 0.9781 / max 1.5413; `col_norms`
-  min 5.9812 / mediana 7.4128 / max 33.5925; `nonzero` 990 146 820.
+**WHAT IS OBTAINED** — Verified end-to-end on `servidos/smoke_f32.gguf`
+(tensor `output.weight`, 248320×4096, Q6_K, 3 973 120 blocks of 210 bytes):
+- `peek` without row/col: `row_norms` min 0.3787 / median 0.9781 / max 1.5413; `col_norms`
+  min 5.9812 / median 7.4128 / max 33.5925; `nonzero` 990 146 820.
 - `peek(p,'output.weight',row=5,col=12)`: `value 0.001147747`, `sign 1`, `row_norm 1.0833`,
   `col_norm 7.5824`, `row_rank 46133`, `col_rank 366`.
-- `poke` con `row=5, col=12, value=0.5`: el peso sale `0.49998474` (antes `0.001147747`);
-  shapes idénticos `(248320, 4096)`; **verificación byte-level**: solo **82 bytes** del archivo
-  cambian, todos contenidos en el único bloque afectado (bloque 80, offset 16800); el resto
-  del archivo es idéntico. Sin colateral en bloques vecinos.
-- `poke` escribe el archivo completo (7 793 710 624 bytes) parcheando solo los bytes del
-  tensor; el resto del archivo se copia tal cual.
-- **Límite conocido**: abrir la GGUF con `GGUFReader` tarda ~15.5 s (no el sort), así que
-  cualquier test/eval de `poke` debe presupuestar ese tiempo.
+- `poke` with `row=5, col=12, value=0.5`: the weight comes out as `0.49998474` (before `0.001147747`);
+  identical shapes `(248320, 4096)`; **byte-level verification**: only **82 bytes** of the file
+  change, all contained in the single affected block (block 80, offset 16800); the rest
+  of the file is identical. No collateral damage in neighboring blocks.
+- `poke` writes the whole file (7 793 710 624 bytes), patching only the tensor's bytes;
+  the rest of the file is copied as is.
+- **Known limit**: opening the GGUF with `GGUFReader` takes ~15.5 s (not the sort), so
+  any `poke` test/eval must budget that time.
 
-**Estado** — `review`
+**Status** — `review`
 
-### P1 — `plan_run()` mapea pasos `step <op>` a comandos del runtime
+### P1 — `plan_run()` maps `step <op>` steps to runtime commands
 
-**QUÉ** — Se corrigió `engine/wsplang.py`:
-- `validate()` ahora reconoce las líneas `step <op> ...` dentro de la sección `steps:`
-  (antes las ignoraba como asignaciones `key = value`).
-- `plan_run()` ahora extrae los pasos como `{"op": <op>, "args": <rest>}` y los mapea a
-  comandos vía `pasos_mapeo`; además mapea las secciones de op (`intervene`, `evaluate`, ...)
-  vía `ops`.
-- `mapeo` se cambió de lista a diccionario `{seccion: comando}`.
+**WHAT** — Fixed `engine/wsplang.py`:
+- `validate()` now recognizes `step <op> ...` lines inside the `steps:` section
+  (previously it ignored them as `key = value` assignments).
+- `plan_run()` now extracts the steps as `{"op": <op>, "args": <rest>}` and maps them to
+  commands via `pasos_mapeo`; it also maps the op sections (`intervene`, `evaluate`, ...)
+  via `ops`.
+- `mapeo` was changed from a list to a dictionary `{seccion: comando}`.
 
-**PARA QUÉ** — WSP-Lang necesita traducir un programa declarativo a comandos ejecutables
-del runtime (`wsp peek`, `wsp poke`, `wsp edit`, ...). Sin esto, los pasos se perderían.
+**WHAT FOR** — WSPLang needs to translate a declarative program into executable runtime
+commands (`wsp peek`, `wsp poke`, `wsp edit`, ...). Without this, the steps would be lost.
 
-**QUÉ SE OBTIENE** — Verificado end-to-end sobre un programa WSP-Lang:
+**WHAT IS OBTAINED** — Verified end-to-end on a WSPLang program:
 ```
 experiment E3_peek_poke
 model:
@@ -104,233 +104,229 @@ steps:
     step peek output.weight k=10
     step poke output.weight 5 12 0.5
 ```
-- `errores: []` (valida limpio).
+- `errores: []` (validates cleanly).
 - `pasos`: `peek` (args `output.weight k=10`), `poke` (args `output.weight 5 12 0.5`).
 - `pasos_mapeo`: `peek` → `wsp peek <tensor> [row=] [col=] [k=] ...`, `poke` →
   `wsp poke <tensor> <row> <col> <valor> ...`.
-- Secciones de metadata (`model`, `constraints`) se cuentan pero NO se mapean a comandos
-  (no son ops).
+- Metadata sections (`model`, `constraints`) are counted but NOT mapped to commands
+  (they are not ops).
 
-**Estado** — `review`
+**Status** — `review`
 
-## P2 — `wsplang.py`: parser de secciones indentadas (WSP-Lang)
+## P2 — `wsplang.py`: indented-section parser (WSPLang)
 
-**QUÉ** — Corrección en `engine/wsplang.py` del parser de secciones (`parse_args_lines`)
-y de su validación (`validate`). El bug: el parser solo reconocía secciones a indent 0
-(`model:` a raiz) y trataba cada línea como una asignación `nombre = valor`. Como el
-formato documentado usa secciones a indent 4 (`model:` a indent 4, con valores como
-cadenas planas, no asignaciones), un programa válido daba:
+**WHAT** — Fix in `engine/wsplang.py` to the section parser (`parse_args_lines`)
+and its validation (`validate`). The bug: the parser only recognized sections at indent 0
+(`model:` at root) and treated every line as a `nombre = valor` assignment. Since the
+documented format uses sections at indent 4 (`model:` at indent 4, with values as
+flat strings, not assignments), a valid program produced:
 `['falta experiment <nombre>', 'seccion desconocida: model', 'linea ignorada model:', ...]`.
-Cambios: (1) `parse_args_lines` reconoce secciones por su nombre a cualquier indent y
-registra el indent de anidación; (2) `validate` sabe distinguir pasos de asignaciones
-de valores de metadata; (3) `plan_run` ya mapea `peek`/`poke`/`poke-weight` al runtime.
+Changes: (1) `parse_args_lines` recognizes sections by name at any indent and
+records the nesting indent; (2) `validate` can distinguish steps from metadata-value
+assignments; (3) `plan_run` now maps `peek`/`poke`/`poke-weight` to the runtime.
 
-**PARA QUÉ** — que WSP-Lang sea usable con el formato documentado en `WSP-LANG.md`
-(`experiment <nombre>:` + secciones a indent 4), que es el contrato del lenguaje.
+**WHAT FOR** — So that WSPLang is usable with the format documented in `WSP-LANG.md`
+(`experiment <nombre>:` + sections at indent 4), which is the language contract.
 
-**QUÉ SE OBTIENE** — validación de programa de ejemplo completo (documentación v0.1)
-con `errores: []`: secciones `model`, `objective`, `constraints`, `discover`,
-`intervene`, `evaluate`, `accept_if`, `steps` todas reconocidas; pasos `step inspect
-output.weight` y `step poke output.weight 5 12 0.5` extraídos y mapeados a
-`wsp inspect` / `wsp poke ...`; `mapeo` de secciones correcto. El formato plano
-(`experiment <nombre>` + asignaciones a indent 4) también pasa sin errores.
+**WHAT IS OBTAINED** — Validation of a complete example program (documentation v0.1)
+with `errores: []`: sections `model`, `objective`, `constraints`, `discover`,
+`intervene`, `evaluate`, `accept_if`, `steps` all recognized; steps `step inspect
+output.weight` and `step poke output.weight 5 12 0.5` extracted and mapped to
+`wsp inspect` / `wsp poke ...`; section `mapeo` correct. The flat format
+(`experiment <nombre>` + assignments at indent 4) also passes without errors.
 
-**Estado** — `review`
+**Status** — `review`
 
-### P3 — Atribución de Áreas Semánticas y Roles Anatómicos en WSP-Lang (`peek` / `poke` / `semantic-map`)
+### P3 — Attribution of Semantic Areas and Anatomical Roles in WSPLang (`peek` / `poke` / `semantic-map`)
 
-**QUÉ** — Se amplió WSP-Lang (`wsp.py`) con un sistema completo de identificación semántica y anatómica de pesos y neuronas:
-- **10 Áreas Semánticas** (`SEMANTIC_AREAS`): `math_logic`, `agent_action`, `code_software`, `abstract_ideas`, `mind_cognition`, `time_sequence`, `emotion_pos`, `emotion_neg`, `physical_world`, `social_power`.
-- **Centroides Diferenciales**: resolución automática de semillas léxicas sobre el vocabulario BPE (incluyendo prefijo byte `Ġ` y espacio), extracción selectiva de embeddings de `token_embd.weight` sin cargar los 4 GB en memoria, y cálculo de centroides diferenciales con substracción del fondo medio isotrópico ($\mathbf{C}'_a = \mathbf{C}_a - \bar{\mathbf{C}}$) para eliminar la anisotropía del espacio latente.
-- **Caché persistente**: se serializan los centroides en `data/<stem>.semantic_centroids.npz` (1.4 MB) para consultas sub-segundo en posteriores ejecuciones de `peek`.
-- **Introspección Anatómica**: `describe_tensor_role()` detecta el tipo de capa (atención completa vs recurrencia SSM GatedDeltaNet según `recurrent_layers`), cabeza de atención (`col // key_length`), dimensión interna de cabeza (`col % key_length`), neurona intermedia de FFN (`ffn_down`, `ffn_up`), puertas de contexto SSM (`ssm_beta`, `ssm_alpha`, `ssm_out`) y decodificación de tokens para la cabeza de salida `output.weight`.
-- **Proyección Semántica en `peek()`**: proyección del vector residual (vector columna para matrices de salida, vector fila para detectores de entrada) contra los centroides para reportar:
-  - Área semántica dominante y su puntuación de similitud coseno.
-  - Ranking de áreas semánticas afines.
-  - Semillas léxicas individuales más alineadas.
-- **CLI Commands**: registrados `peek` (con flag `--json`), `poke`, y `semantic-map` en el CLI parser y en el dispatch de `CMD_FN`.
-- **Memoria en `poke()`**: eliminado el buffer de 8 GB en RAM; se utiliza clonación a nivel de sistema operativo (`shutil.copyfile`) y parcheo in-place de bloques afectados con `r+b` seek y write.
+**WHAT** — Extended WSPLang (`wsp.py`) with a complete system for semantic and anatomical identification of weights and neurons:
+- **10 Semantic Areas** (`SEMANTIC_AREAS`): `math_logic`, `agent_action`, `code_software`, `abstract_ideas`, `mind_cognition`, `time_sequence`, `emotion_pos`, `emotion_neg`, `physical_world`, `social_power`.
+- **Differential Centroids**: automatic resolution of lexical seeds over the BPE vocabulary (including the byte prefix `Ġ` and space), selective extraction of embeddings from `token_embd.weight` without loading the 4 GB into memory, and computation of differential centroids with subtraction of the mean isotropic background ($\mathbf{C}'_a = \mathbf{C}_a - \bar{\mathbf{C}}$) to eliminate the anisotropy of the latent space.
+- **Persistent cache**: the centroids are serialized in `data/<stem>.semantic_centroids.npz` (1.4 MB) for sub-second queries in later `peek` runs.
+- **Anatomical Introspection**: `describe_tensor_role()` detects the layer type (full attention vs. GatedDeltaNet SSM recurrence according to `recurrent_layers`), attention head (`col // key_length`), internal head dimension (`col % key_length`), FFN intermediate neuron (`ffn_down`, `ffn_up`), SSM context gates (`ssm_beta`, `ssm_alpha`, `ssm_out`), and token decoding for the `output.weight` output head.
+- **Semantic Projection in `peek()`**: projection of the residual vector (column vector for output matrices, row vector for input detectors) against the centroids to report:
+  - Dominant semantic area and its cosine-similarity score.
+  - Ranking of related semantic areas.
+  - Most aligned individual lexical seeds.
+- **CLI Commands**: registered `peek` (with `--json` flag), `poke`, and `semantic-map` in the CLI parser and in the `CMD_FN` dispatch.
+- **Memory in `poke()`**: removed the 8 GB RAM buffer; OS-level cloning is used (`shutil.copyfile`) with in-place patching of affected blocks via `r+b` seek and write.
 
-**PARA QUÉ** — Resolver la necesidad planteada por el usuario de saber "qué controla y para qué se usa un peso en un LLM" análogo a la computación de 8-bits: dotar a WSP-Lang de interpretabilidad semántica y mecánica directa para que los programas de edición no actúen a ciegas sobre coordenadas arbitrarias, sino sobre áreas funcionales concretas (como razonamiento lógico, bucles temporales o acciones de herramientas).
+**WHAT FOR** — To meet the need raised by the user to know "what a weight in an LLM controls and what it is used for", analogously to 8-bit computing: to give WSPLang direct semantic and mechanical interpretability so that edit programs do not act blindly on arbitrary coordinates, but on concrete functional areas (such as logical reasoning, temporal loops, or tool actions).
 
-**QUÉ SE OBTIENE** — Verificado en `MiMo-V2.6-Distill-Qwen-9B`:
-1. `wsp.py semantic-map`: 10 áreas semánticas calculadas y cacheadas con 100% de semillas resueltas.
+**WHAT IS OBTAINED** — Verified on `MiMo-V2.6-Distill-Qwen-9B`:
+1. `wsp.py semantic-map`: 10 semantic areas computed and cached with 100% of seeds resolved.
 2. `wsp.py peek blk.19.attn_output.weight -r 100 -c 200`:
-   - Rol: `Attention Layer 19: head #0 (dim 200) -> escribe en residual dim 100`
-   - Área dominante: `Matemáticas y lógica (math_logic)` (score `+0.0275`).
-   - Semillas léxicas afines: `learn`, `theorem`, `kind`.
+   - Role: `Attention Layer 19: head #0 (dim 200) -> writes to residual dim 100`
+   - Dominant area: `Math & Logic (math_logic)` (score `+0.0275`).
+   - Related lexical seeds: `learn`, `theorem`, `kind`.
 3. `wsp.py peek blk.19.ffn_down.weight -r 100 -c 500`:
-   - Rol: `Layer 19 FFN Down: neurona intermedia #500 -> escribe en residual dim 100`.
-   - Área dominante: `Mundo físico y materia (physical_world)` (score `+0.0211`).
+   - Role: `Layer 19 FFN Down: intermediate neuron #500 -> writes to residual dim 100`.
+   - Dominant area: `Physical World & Matter (physical_world)` (score `+0.0211`).
 4. `wsp.py peek blk.0.ssm_out.weight -r 100 -c 200`:
-   - Rol: `SSM Layer 0: canal 200 -> escribe en residual dim 100`.
+   - Role: `SSM Layer 0: channel 200 -> writes to residual dim 100`.
 5. `wsp.py peek output.weight -r 1500 -c 100`:
-   - Rol: `LM Head: proyección al logit del token #1500 ('Ġline')`.
-   - Área dominante: `Acciones de agente y terminal (agent_action)` (score `+0.0276`).
+   - Role: `LM Head: projection to the logit of token #1500 ('Ġline')`.
+   - Dominant area: `Agent & Terminal Actions (agent_action)` (score `+0.0276`).
 
-**Estado** — `published`
+**Status** — `published`
 
-### P4 — Áreas Semánticas en el Compilador y Runtime de WSP-Lang (`wsplang.py` + MCP)
+### P4 — Semantic Areas in the WSPLang Compiler and Runtime (`wsplang.py` + MCP)
 
-**QUÉ** — Se integraron las áreas semánticas y la introspección de pesos en el nivel declarativo de WSP-Lang y en su servidor MCP:
-- **Gramática y Tipos**: en `engine/wsplang.py`, se añadieron las operaciones `semantic_map` y `semantic_areas` a `OPS_ALLOWED`, los tipos `SemanticArea` y `SemanticCentroid` a `TYPES`, la operación `cov-steer` a `INT_OPS`, y las secciones `semantic_areas` y `semantic_target` a `METADATA`.
-- **Ejecución Interactiva**: se implementó `execute_plan()` y el flag `--run`/`--exec` en `wsplang.py` para ejecutar interactivamente pasos declarativos de un programa `.wspl` usando el runtime de `wsp.py` y generar manifiestos enriquecidos con áreas semánticas y afinidades.
-- **Servidor MCP**: en `engine/wsp_mcp_server.py`, se agregaron las herramientas `@mcp.tool() get_semantic_areas()` y `@mcp.tool() run_wsplang()`, y se corrigió el paso de argumentos de `_wsp()` para preservar retornos estructurados.
-- **Programa de prueba**: creado `programas/e3_semantic_logic.wspl` con objetivo declarativo, secciones de áreas semánticas e invocación de pasos `semantic_map` y `peek`.
+**WHAT** — Integrated semantic areas and weight introspection into the declarative level of WSPLang and its MCP server:
+- **Grammar and Types**: in `engine/wsplang.py`, added the `semantic_map` and `semantic_areas` operations to `OPS_ALLOWED`, the `SemanticArea` and `SemanticCentroid` types to `TYPES`, the `cov-steer` operation to `INT_OPS`, and the `semantic_areas` and `semantic_target` sections to `METADATA`.
+- **Interactive Execution**: implemented `execute_plan()` and the `--run`/`--exec` flag in `wsplang.py` to interactively execute declarative steps of a `.wspl` program using the `wsp.py` runtime and generate manifests enriched with semantic areas and affinities.
+- **MCP Server**: in `engine/wsp_mcp_server.py`, added the `@mcp.tool() get_semantic_areas()` and `@mcp.tool() run_wsplang()` tools, and fixed the argument passing of `_wsp()` to preserve structured returns.
+- **Test program**: created `programas/e3_semantic_logic.wspl` with a declarative objective, semantic-area sections, and invocation of `semantic_map` and `peek` steps.
 
-**PARA QUÉ** — Permitir que los programas formales de WSP-Lang (`.wspl`) puedan expresar hipótesis basadas en áreas semánticas (ej. apuntar a `math_logic` y evitar `loop_repetition`) y que cualquier agente a través de MCP o CLI pueda evaluar y recibir la distribución semántica directamente.
+**WHAT FOR** — To allow formal WSPLang programs (`.wspl`) to express hypotheses based on semantic areas (e.g., target `math_logic` and avoid `loop_repetition`) and any agent, via MCP or CLI, to evaluate and receive the semantic distribution directly.
 
-**QUÉ SE OBTIENE** — Verificado con `python engine/wsplang.py programas/e3_semantic_logic.wspl --run`:
-- Validación limpia: `validado: true`, `errores: []`.
-- Plan estructurado con mapeo a herramientas runtime.
-- Extracción e informe automático de áreas semánticas para los tensores inspeccionados (`math_logic` en atención L19, `physical_world` en FFN L19, `agent_action` en `output.weight`).
-- Manifiesto generado en `retos/wsplang/e3_semantic_logic.manifest.json`.
+**WHAT IS OBTAINED** — Verified with `python engine/wsplang.py programas/e3_semantic_logic.wspl --run`:
+- Clean validation: `validado: true`, `errores: []`.
+- Structured plan with mapping to runtime tools.
+- Automatic extraction and reporting of semantic areas for the inspected tensors (`math_logic` in L19 attention, `physical_world` in L19 FFN, `agent_action` in `output.weight`).
+- Manifest generated in `retos/wsplang/e3_semantic_logic.manifest.json`.
 
-**Estado** — `published`
+**Status** — `published`
 
-### P5 — Ejemplo declarativo de áreas semánticas (todas vs más importantes) en WSP-Lang
+### P5 — Declarative example of semantic areas (all vs. most important) in WSPLang
 
-**QUÉ** — Se amplió el runtime y compilador de WSP-Lang para soportar filtrado y reporte flexible de áreas semánticas:
-- **`attribute_semantic_area`**: devuelve concurrentemente `all_areas` (las 10 áreas con sus puntuaciones de similitud coseno) y `top_areas` (las $k$ más importantes).
-- **`semantic_profile` a nivel de tensor**: en inspecciones globales sin coordenadas, calcula la distribución porcentual de áreas que dominan las neuronas/cabezas principales.
-- **Soporte de argumentos `top=N`**: tanto `step semantic_map top=3` como `step peek <tensor> ... top=3` permiten seleccionar y destacar las áreas semánticas más importantes conservando la lista completa.
-- **Caché en memoria `_READER_CACHE`**: reutilización de la instancia de `GGUFReader` entre pasos sucesivos en `wsp.py`, reduciendo el tiempo de ejecución multi-paso.
-- **Programa de ejemplo**: creado `programas/ejemplo_areas_semanticas.wspl` que mapea el modelo completo y analiza atención lógica (L19), FFN down (L19) y memoria recurrente SSM (L0).
+**WHAT** — Extended the WSPLang runtime and compiler to support flexible filtering and reporting of semantic areas:
+- **`attribute_semantic_area`**: concurrently returns `all_areas` (the 10 areas with their cosine-similarity scores) and `top_areas` (the $k$ most important).
+- **Tensor-level `semantic_profile`**: in global inspections without coordinates, computes the percentage distribution of areas dominating the main neurons/heads.
+- **`top=N` argument support**: both `step semantic_map top=3` and `step peek <tensor> ... top=3` allow selecting and highlighting the most important semantic areas while keeping the full list.
+- **In-memory `_READER_CACHE` cache**: reuse of the `GGUFReader` instance across successive steps in `wsp.py`, reducing multi-step execution time.
+- **Example program**: created `programas/ejemplo_areas_semanticas.wspl`, which maps the whole model and analyzes logical attention (L19), FFN down (L19), and SSM recurrent memory (L0).
 
-**PARA QUÉ** — Cumplir la petición del usuario de contar con un programa WSP-Lang que obtenga **todas** las áreas semánticas y opcionalmente filtre/resalte **las más importantes**, proporcionando tanto visión panorámica como foco analítico para experimentos de lógica y bucles de herramientas.
+**WHAT FOR** — To fulfill the user's request for a WSPLang program that obtains **all** semantic areas and optionally filters/highlights **the most important ones**, providing both a panoramic view and an analytical focus for logic and tool-loop experiments.
 
-**QUÉ SE OBTIENE** — Ejecución exitosa con `python engine/wsplang.py programas/ejemplo_areas_semanticas.wspl --run`:
-1. `semantic_map top=3`: devuelve las 10 áreas activas del modelo y destaca las top 3 prioritarias (`math_logic`, `agent_action`, `code_software`).
-2. `peek blk.19.attn_output.weight top=3`: reporta área dominante (`math_logic`, score `+0.0275`), el top 3 más importante (`math_logic`, `time_sequence`, `social_power`), y las 10 áreas ordenadas con sus semillas afines.
-3. `peek blk.19.ffn_down.weight top=3`: reporta área dominante (`physical_world`, score `+0.0211`), top 3 (`physical_world`, `emotion_pos`, `code_software`), y desglose completo de 10 áreas.
-4. `peek blk.0.ssm_out.weight top=3`: reporta área dominante (`emotion_neg`, score `+0.0190`), top 3 (`emotion_neg`, `emotion_pos`, `math_logic`), y desglose completo de 10 áreas.
-5. Manifiesto estructurado generado en `retos/wsplang/inspeccion_areas_semanticas.manifest.json`.
+**WHAT IS OBTAINED** — Successful execution with `python engine/wsplang.py programas/ejemplo_areas_semanticas.wspl --run`:
+1. `semantic_map top=3`: returns the model's 10 active areas and highlights the priority top 3 (`math_logic`, `agent_action`, `code_software`).
+2. `peek blk.19.attn_output.weight top=3`: reports the dominant area (`math_logic`, score `+0.0275`), the most important top 3 (`math_logic`, `time_sequence`, `social_power`), and the 10 areas ordered with their related seeds.
+3. `peek blk.19.ffn_down.weight top=3`: reports the dominant area (`physical_world`, score `+0.0211`), top 3 (`physical_world`, `emotion_pos`, `code_software`), and a full breakdown of 10 areas.
+4. `peek blk.0.ssm_out.weight top=3`: reports the dominant area (`emotion_neg`, score `+0.0190`), top 3 (`emotion_neg`, `emotion_pos`, `math_logic`), and a full breakdown of 10 areas.
+5. Structured manifest generated in `retos/wsplang/inspeccion_areas_semanticas.manifest.json`.
 
-**Estado** — `published`
+**Status** — `published`
 
-### P6 — Infografía visual de arquitectura y publicación en X (Twitter) sobre WSP-Lang
+### P6 — Visual architecture infographic and publication on X (Twitter) about WSPLang
 
-**QUÉ** — Se generó el material gráfico de difusión técnica y los textos de publicación para X (Twitter) en inglés explicando el mecanismo y los resultados de WSP-Lang en `MiMo-V2.6-Distill-Qwen-9B`:
-- **Infografía de Alta Resolución (`docs/assets/wsplang_semantic_areas.png`)**: gráfico 16:9 (2400x1350 px, dark theme) que integra el código declarativo de WSP-Lang, el pipeline matemático de centroides diferenciales que soluciona el colapso del cono isotrópico de los embeddings, las mediciones empíricas de proyección en atención (L19), FFN (L19) y SSM (L0), y la taxonomía de las 10 áreas semánticas.
-- **Script generador (`scripts/generate_infographic.py`)**: script modular basado en Matplotlib y PIL para reproducir y actualizar el gráfico.
-- **Documento de publicación (`docs/post_x_semantic_areas.md`)**: post extenso (para formato Long-form de X) y un hilo de 5 tweets estructurado con ganchos técnicos, formulación matemática, resultados medidos, código WSP-Lang y enlace al repositorio de GitHub.
+**WHAT** — Generated the technical outreach graphic material and the publication texts for X (Twitter) in English explaining the mechanism and results of WSPLang on `MiMo-V2.6-Distill-Qwen-9B`:
+- **High-Resolution Infographic (`docs/assets/wsplang_semantic_areas.png`)**: 16:9 graphic (2400x1350 px, dark theme) integrating the declarative WSPLang code, the mathematical differential-centroid pipeline that solves the isotropic-cone collapse of the embeddings, the empirical projection measurements in attention (L19), FFN (L19), and SSM (L0), and the taxonomy of the 10 semantic areas.
+- **Generator script (`scripts/generate_infographic.py`)**: modular script based on Matplotlib and PIL to reproduce and update the graphic.
+- **Publication document (`docs/post_x_semantic_areas.md`)**: long post (for X's Long-form format) and a structured 5-tweet thread with technical hooks, mathematical formulation, measured results, WSPLang code, and a link to the GitHub repository.
 
-**PARA QUÉ** — Comunicar a la comunidad de investigación en IA e interpretabilidad mecanicista cómo deconstruir pesos individuales de un LLM de 9B en áreas semánticas sin pasadas hacia adelante ni sobrecarga de GPU.
+**WHAT FOR** — To communicate to the AI research and mechanistic-interpretability community how to deconstruct individual weights of a 9B LLM into semantic areas without forward passes or GPU overhead.
 
-**QUÉ SE OBTIENE** — 
-- Imagen generada y validada en `docs/assets/wsplang_semantic_areas.png` (2400x1350 px, RGBA).
-- Copia de previsualización en el directorio de artefactos de la sesión.
-- Guía completa de publicación en `docs/post_x_semantic_areas.md`.
+**WHAT IS OBTAINED** — 
+- Image generated and validated in `docs/assets/wsplang_semantic_areas.png` (2400x1350 px, RGBA).
+- Preview copy in the session artifacts directory.
+- Complete publication guide in `docs/post_x_semantic_areas.md`.
 
-**Estado** — `published`
+**Status** — `published`
 
-### P7 — Reestructuración integral de Onboarding (`README.md` + `docs/getting_started.md`)
+### P7 — Comprehensive Onboarding Restructuring (`README.md` + `docs/getting_started.md`)
 
-**QUÉ** — Rediseño completo de la experiencia de bienvenida y documentación de entrada del repositorio:
-- **`README.md` reescrito**: inclusión de badges de arquitectura, infografía insignia de áreas semánticas, sección **Quick Start en 5 minutos** (instalación mínima sin PyTorch/GPU, deconstrucción en 60s con `wsp.py peek`, y ejecución de programas declarativos con `engine/wsplang.py --run`), desglose visual de componentes, y principios de rigor científico (placebos, holdouts sellados, descartes honestos).
-- **`docs/getting_started.md`**: guía paso a paso completa con configuración de entorno virtual, uso de modelos GGUF personalizados, comandos de inspección anatómica de tensores, sintaxis declarativa de WSP-Lang, integración de FastMCP para agentes de IA (Claude Desktop, Cursor), y formulación matemática de los centroides diferenciales.
+**WHAT** — Complete redesign of the repository's welcome experience and entry documentation:
+- **`README.md` rewritten**: inclusion of architecture badges, the flagship semantic-areas infographic, a **Quick Start in 5 minutes** section (minimal installation without PyTorch/GPU, deconstruction in 60s with `wsp.py peek`, and execution of declarative programs with `engine/wsplang.py --run`), a visual breakdown of components, and principles of scientific rigor (placebos, sealed holdouts, honest discards).
+- **`docs/getting_started.md`**: complete step-by-step guide with virtual-environment setup, use of custom GGUF models, anatomical tensor-inspection commands, declarative WSPLang syntax, FastMCP integration for AI agents (Claude Desktop, Cursor), and the mathematical formulation of the differential centroids.
 
-**PARA QUÉ** — Responder a la auditoría del repositorio elevando la claridad y onboarding de 5.5 a nivel óptimo, asegurando que cualquier investigador o desarrollador comprenda el propósito de WSP y pueda ejecutar un ejemplo funcional en menos de 5 minutos.
+**WHAT FOR** — To respond to the repository audit by raising clarity and onboarding from 5.5 to an optimal level, ensuring that any researcher or developer understands the purpose of WSP and can run a functional example in under 5 minutes.
 
-**QUÉ SE OBTIENE** — 
-- Documento `README.md` con claridad divulgativa y rigor técnico.
-- Guía `docs/getting_started.md` autocontenida y verificada.
-- Eliminación del malentendido de que WSP-Lang era solo una especificación: demostración visible de que su compilador y ejecutor interactivo están 100% operativos.
+**WHAT IS OBTAINED** — 
+- `README.md` document with outreach clarity and technical rigor.
+- Self-contained, verified `docs/getting_started.md` guide.
+- Elimination of the misunderstanding that WSPLang was only a specification: visible demonstration that its compiler and interactive executor are 100% operational.
 
-**Estado** — `published`
+**Status** — `published`
 
-### P8 — Replicación y verificación de los experimentos canónicos del blog de MIT con WSP-Lang
+### P8 — Replication and verification of the canonical experiments from the MIT blog with WSPLang
 
-**QUÉ** — Se programaron y verificaron formalmente en WSP-Lang los experimentos de lectura y escritura de pesos del blog *Sparks of Weight-Space Programming* (MIT CSAIL):
-- **Experimento 1 (Lectura e inferencia funcional sin forward passes)**: implementado en programas/blog_exp1_reading_weights.wspl. Utiliza step semantic_map y step peek sobre las capas de atención y FFN de MiMo 2.6 para identificar qué calculan (especialización en math_logic en atención L19, memoria factual en FFN L19).
-- **Experimento 3 (Identificación de idioma y especialización de dominio)**: implementado en programas/blog_exp3_language_and_domains.wspl. Descompila la matriz de vocabulario (output.weight) identificando afinidad por código y acciones de terminal (gent_action score +0.0276).
-- **Experimento 5 (Escritura de pesos desde cero sin gradientes)**: implementado en programas/blog_exp5_write_mlp.wspl. Sintetiza los pesos de una MLP ReLU 2x2 para calcular exactamente (x) = 1.5 x_0 - 2.5 x_1 + 0.7$ mediante la identidad $	ext{ReLU}(u) - 	ext{ReLU}(-u) = u$.
-- **Harness de verificación mecánica (scripts/verify_blog_exp5.py)**: evalúa la red sintetizada contra 100 vectores de prueba en $[-10, +10]^2$, verificando error numérico exacto de .19 	imes 10^{-8}$.
+**WHAT** — Formally programmed and verified in WSPLang the weight reading and writing experiments from the blog *Sparks of Weight-Space Programming* (MIT CSAIL):
+- **Experiment 1 (Reading and functional inference without forward passes)**: implemented in programas/blog_exp1_reading_weights.wspl. It uses step semantic_map and step peek on the attention and FFN layers of MiMo 2.6 to identify what they compute (specialization in math_logic in L19 attention, factual memory in L19 FFN).
+- **Experiment 3 (Language identification and domain specialization)**: implemented in programas/blog_exp3_language_and_domains.wspl. It decompiles the vocabulary matrix (output.weight), identifying affinity for code and terminal actions (agent_action score +0.0276).
+- **Experiment 5 (Writing weights from scratch without gradients)**: implemented in programas/blog_exp5_write_mlp.wspl. It synthesizes the weights of a 2x2 ReLU MLP to compute exactly $f(x) = 1.5 x_0 - 2.5 x_1 + 0.7$ via the identity $\text{ReLU}(u) - \text{ReLU}(-u) = u$.
+- **Mechanical verification harness (scripts/verify_blog_exp5.py)**: evaluates the synthesized network against 100 test vectors in $[-10, +10]^2$, verifying an exact numerical error of .19 $\times 10^{-8}$.
 
-**PARA QUÉ** — Demostrar la expresividad universal de WSP-Lang: unificar en un único lenguaje declarativo tanto la decompilación de modelos gigantes de 9B como la síntesis exacta de redes desde cero.
+**WHAT FOR** — To demonstrate the universal expressiveness of WSPLang: unifying in a single declarative language both the decompilation of giant 9B models and the exact synthesis of networks from scratch.
 
-**QUÉ SE OBTIENE** — 
-- Verificación limpia de los 3 programas .wspl con manifiestos generados en 
-etos/wsplang/.
-- Verificación mecánica del Exp 5 con veredicto PASS y error absoluto máximo de .19 	imes 10^{-8}$.
+**WHAT IS OBTAINED** — 
+- Clean verification of the 3 .wspl programs with manifests generated in retos/wsplang/.
+- Mechanical verification of Exp 5 with a PASS verdict and a maximum absolute error of .19 $\times 10^{-8}$.
 
-**Estado** — published
+**Status** — published
 
-### P9 — Internacionalización integral del repositorio (nomenclatura estándar en inglés)
+### P9 — Comprehensive internationalization of the repository (standard English nomenclature)
 
-**QUÉ** — Refactorización exhaustiva de carpetas, código, herramientas y programas al inglés para alineación internacional:
-- **Carpetas migradas**: programas/ -> programs/, 
-etos/ -> challenges/, 
-etos/expedientes/ -> challenges/records/, 
-etos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/.
-- **Nomenclatura semántica en wsp.py**: etiquetas oficiales actualizadas a inglés (Math & Logic, Code & Software, Agent & Actions, Physical World, Time & Sequence, Abstract Ideas, Mind & Cognition, Social & Power, Positive Emotion, Negative Emotion). Salidas de terminal internacionalizadas (DOMINANT SEMANTIC AREA, TOP SEMANTIC AREAS, ALL SEMANTIC AREAS, Affine seeds).
-- **WSP-Lang (engine/wsplang.py)**: rutas por defecto actualizadas a challenges/wsplang/, mensajes de ejecución y claves de manifiesto (steps_count, alidated, errors) con retrocompatibilidad.
-- **Servidor MCP y Challenge (engine/challenge.py, wsp_mcp_server.py)**: resolución adaptativa a las nuevas rutas en inglés.
-- **Documentación e infografía**: regeneración de docs/assets/wsplang_semantic_areas.png y actualización de README.md, docs/getting_started.md y docs/post_x_semantic_areas.md.
+**WHAT** — Exhaustive refactoring of folders, code, tools, and programs into English for international alignment:
+- **Migrated folders**: programas/ -> programs/, retos/ -> challenges/, retos/expedientes/ -> challenges/records/, retos/sellados/ -> challenges/sealed/, ediciones/ -> edits/, servidos/ -> served/.
+- **Semantic nomenclature in wsp.py**: official labels updated to English (Math & Logic, Code & Software, Agent & Actions, Physical World, Time & Sequence, Abstract Ideas, Mind & Cognition, Social & Power, Positive Emotion, Negative Emotion). Terminal outputs internationalized (DOMINANT SEMANTIC AREA, TOP SEMANTIC AREAS, ALL SEMANTIC AREAS, Affine seeds).
+- **WSPLang (engine/wsplang.py)**: default paths updated to challenges/wsplang/, execution messages and manifest keys (steps_count, validated, errors) with backward compatibility.
+- **MCP Server and Challenge (engine/challenge.py, wsp_mcp_server.py)**: adaptive resolution to the new English paths.
+- **Documentation and infographic**: regeneration of docs/assets/wsplang_semantic_areas.png and updating of README.md, docs/getting_started.md, and docs/post_x_semantic_areas.md.
 
-**PARA QUÉ** — Cumplir la instrucción del usuario de hacer el repositorio visualmente internacional y accesible para la comunidad global de investigación en IA.
+**WHAT FOR** — To fulfill the user's instruction to make the repository visually international and accessible to the global AI research community.
 
-**QUÉ SE OBTIENE** — 
-- Estructura limpia y homogénea en inglés reconocida globalmente.
-- Ejecución impecable de WSP-Lang contra programs/example_semantic_areas.wspl generando manifiestos en challenges/wsplang/.
-- Infografía de alta resolución actualizada con las rutas y nomenclatura internacional.
+**WHAT IS OBTAINED** — 
+- Clean, homogeneous structure in English, recognized globally.
+- Flawless execution of WSPLang against programs/example_semantic_areas.wspl, generating manifests in challenges/wsplang/.
+- High-resolution infographic updated with the international paths and nomenclature.
 
-**Estado** — published
+**Status** — published
 
-### P10 — Integración de técnicas de cambio de comportamiento de Dreaming en WSP-Lang
+### P10 — Integration of Dreaming behavior-change techniques into WSPLang
 
-**QUÉ** — Se formalizó la integración de las técnicas de modificación de comportamiento de FiveTechSoft/dreaming (técnica 16 de Covariance-Aligned Steering y los 5 modos analítico/creativo/poético/código/residual) en programas declarativos de WSP-Lang:
-- **Descubrimiento de la lección de Dreaming**: el intento inicial de Dreaming en AGGRESSION_DIRECTION_SUMMARY.md de intervenir solo 	oken_embd.weight fracasó porque las 200 capas internas de atención y FFN diluyen la señal. Para modificar el comportamiento es imprescindible intervenir los tensores de proyección interna (FFN down y atención).
-- **Programa WSP-Lang de Covariance Steering**: creado programs/dreaming_covariance_steering.wspl, que ejecuta el mapeo semántico de centroides diferenciales y la introspección anatómica de la neurona de hostilidad descubierta (capa 14, neurona 4258, afinidad con nger de +0.045).
-- **Validación y Manifiesto**: ejecutado limpiamente con engine/wsplang.py --run, generando challenges/wsplang/dreaming_covariance_steering.manifest.json.
+**WHAT** — Formalized the integration of the behavior-modification techniques from FiveTechSoft/dreaming (technique 16 of Covariance-Aligned Steering and the 5 analytical/creative/poetic/code/residual modes) into declarative WSPLang programs:
+- **Discovery of the Dreaming lesson**: Dreaming's initial attempt in AGGRESSION_DIRECTION_SUMMARY.md to intervene only on token_embd.weight failed because the 200 internal attention and FFN layers dilute the signal. To modify behavior, it is essential to intervene on the internal projection tensors (FFN down and attention).
+- **Covariance Steering WSPLang program**: created programs/dreaming_covariance_steering.wspl, which executes the semantic mapping of differential centroids and the anatomical introspection of the discovered hostility neuron (layer 14, neuron 4258, affinity with anger of +0.045).
+- **Validation and Manifest**: executed cleanly with engine/wsplang.py --run, generating challenges/wsplang/dreaming_covariance_steering.manifest.json.
 
-**PARA QUÉ** — Resolver con el instrumental quirúrgico de WSP-Lang el cuello de botella identificado en Dreaming, permitiendo inducir cambios de comportamiento (perspectiva estoica, analítica o villana) fijados directamente en los pesos de los bloques FFN y atención en cuantización Q6_K.
+**WHAT FOR** — To solve, with WSPLang's surgical instrumentation, the bottleneck identified in Dreaming, allowing behavior changes (stoic, analytical, or villainous perspective) to be induced, fixed directly in the weights of the FFN and attention blocks in Q6_K quantization.
 
-**QUÉ SE OBTIENE** — 
-- Confirmación experimental de que la neurona 4258 de la capa 14 en MiMo-2.6-9B proyecta con score +0.0624 sobre Negative Emotion (semilla dominante: nger).
-- Demostración de que las 10 técnicas DMT y los 5 modos de Dreaming pueden programarse de forma estandarizada y reproducible en WSP-Lang.
+**WHAT IS OBTAINED** — 
+- Experimental confirmation that neuron 4258 of layer 14 in MiMo-2.6-9B projects with a score of +0.0624 onto Negative Emotion (dominant seed: anger).
+- Demonstration that the 10 DMT techniques and the 5 Dreaming modes can be programmed in a standardized, reproducible way in WSPLang.
 
-**Estado** — published
+**Status** — published
 
-### P11 — Modelo de personalidad villana (mimo-evil.gguf), portal web y GitHub Pages
+### P11 — Villain personality model (mimo-evil.gguf), web portal, and GitHub Pages
 
-**QUÉ** — Ejecución de la edición quirúrgica de comportamiento en MiMo-2.6-9B, publicación de documentación y despliegue del portal web para GitHub Pages:
-- **Edición quirúrgica (edits/evil_mimo.json)**: scaling de columnas en lk.14.ffn_down.weight para amplificar las neuronas de hostilidad (#4258 a 2.5x, #7714 a 2.0x) y atenuar la neurona de empatía (#10739 a 0.25x).
-- **Modelo generado (served/mimo-evil.gguf)**: archivo Q6_K de 7.79 GB generado en disco local, modificando solo 16,384 pesos de 9 mil millones (0.00018%), con requantización canónica Q6_K libre de ruido colateral.
-- **Documento técnico (docs/behavioral_steering_and_dreaming.md)**: análisis completo conectando los posts virales de X (Lyra, ChiefofAutism, Maggie), el descubrimiento de Dreaming sobre por qué los embeddings fallan y los FFN mandan, la derivación matemática y la localización automática de neuronas.
-- **Portal Web y GitHub Pages (docs/index.html, index.html, .github/workflows/pages.yml)**: landing page responsive en modo oscuro con gráficos incrustados, tablas interactivas, fórmulas y despliegue automático mediante GitHub Actions en https://fivetechsoft.github.io/weights/.
+**WHAT** — Execution of the surgical behavior edit on MiMo-2.6-9B, publication of documentation, and deployment of the web portal for GitHub Pages:
+- **Surgical edit (edits/evil_mimo.json)**: column scaling in blk.14.ffn_down.weight to amplify the hostility neurons (#4258 to 2.5x, #7714 to 2.0x) and attenuate the empathy neuron (#10739 to 0.25x).
+- **Generated model (served/mimo-evil.gguf)**: 7.79 GB Q6_K file generated on local disk, modifying only 16,384 weights out of 9 billion (0.00018%), with canonical Q6_K requantization free of collateral noise.
+- **Technical document (docs/behavioral_steering_and_dreaming.md)**: complete analysis connecting the viral X posts (Lyra, ChiefofAutism, Maggie), Dreaming's discovery of why embeddings fail and FFNs rule, the mathematical derivation, and the automatic localization of neurons.
+- **Web Portal and GitHub Pages (docs/index.html, index.html, .github/workflows/pages.yml)**: responsive dark-mode landing page with embedded graphics, interactive tables, formulas, and automatic deployment via GitHub Actions at https://fivetechsoft.github.io/weights/.
 
-**PARA QUÉ** — Cumplir el encargo del usuario de ejecutar la edición villana, documentar toda la teoría y activar el sitio web en GitHub Pages con gráficos y explicaciones exhaustivas.
+**WHAT FOR** — To fulfill the user's commission to execute the villain edit, document all the theory, and activate the website on GitHub Pages with graphics and exhaustive explanations.
 
-**QUÉ SE OBTIENE** — 
-- served/mimo-evil.gguf creado y validado en disco.
-- Workflow .github/workflows/pages.yml listo para desplegar en GitHub.
-- Documentación y portal web 100% operativos.
+**WHAT IS OBTAINED** — 
+- served/mimo-evil.gguf created and validated on disk.
+- .github/workflows/pages.yml workflow ready to deploy on GitHub.
+- Documentation and web portal 100% operational.
 
-**Estado** — published
+**Status** — published
 
-### P12 — Correccion de Ranking Semantico, Validacion Estricta MCP y Barreras de Seguridad WSP-Lang
+### P12 — Semantic Ranking Fix, Strict MCP Validation, and WSPLang Security Barriers
 
-**QUE** — Correccion de los dos fallos de runtime senalados en la auditoria estatica, endurecimiento de fronteras de seguridad y verificacion de probes:
-- **Correccion del Ranking en semantic_map (engine/wsplang.py)**: se elimino el truncamiento arbitrario de claves de diccionario [:top_k]. Ahora, si se especifica un tensor diana (tensor=...), se calcula la proyeccion y similitud coseno real (ranking_basis: tensor_projection); si se consulta el catalogo global sin tensor, se reporta el catalogo completo y se ordena transparentemente por densidad de semillas (ranking_basis: seed_density), explicitando que el ranking funcional requiere un vector de destino.
-- **Strict Validation Gate (engine/wsplang.py y engine/wsp_mcp_server.py)**: la ejecucion ya no prosigue si validate() detecta errores sintacticos o semanticos. Se aborta de inmediato con estado aborted y lista detallada de errores.
-- **Proteccion de Tensores Criticos (FORBIDDEN_TENSORS)**: execute_plan() intercepta cualquier paso poke o edit sobre capas protegidas (token_embd.weight, output.weight, output_norm.weight, *.norm) y rechaza la ejecucion con security_rejection.
-- **Nueva herramienta MCP execute_wsplang_code**: permite a agentes ejecutar codigo WSP-Lang en memoria (inline) con validacion y sandbox integrados sin escribir en disco.
-- **Verificacion de probe determinista en vivo**: validacion de rig/logic_probe.py contra MiMo-2.6-9B (puerto 8081) con 5/5 aciertos (100%% exactitud, 10.9s en rig_runs/logic-mimo-orig.json).
+**WHAT** — Fix of the two runtime faults flagged in the static audit, hardening of security boundaries, and probe verification:
+- **Ranking Fix in semantic_map (engine/wsplang.py)**: removed the arbitrary truncation of dictionary keys [:top_k]. Now, if a target tensor is specified (tensor=...), the real projection and cosine similarity are computed (ranking_basis: tensor_projection); if the global catalog is queried without a tensor, the full catalog is reported and transparently ordered by seed density (ranking_basis: seed_density), making explicit that functional ranking requires a target vector.
+- **Strict Validation Gate (engine/wsplang.py and engine/wsp_mcp_server.py)**: execution no longer proceeds if validate() detects syntactic or semantic errors. It aborts immediately with aborted status and a detailed list of errors.
+- **Critical Tensor Protection (FORBIDDEN_TENSORS)**: execute_plan() intercepts any poke or edit step on protected layers (token_embd.weight, output.weight, output_norm.weight, *.norm) and rejects execution with security_rejection.
+- **New MCP tool execute_wsplang_code**: allows agents to execute WSPLang code in memory (inline) with integrated validation and sandbox, without writing to disk.
+- **Live deterministic probe verification**: validation of rig/logic_probe.py against MiMo-2.6-9B (port 8081) with 5/5 correct (100%% accuracy, 10.9s in rig_runs/logic-mimo-orig.json).
 
-**PARA QUE** — Subsanar los riesgos de seguridad detectados, evitar rankings semanticos no fundamentados causalmente y dotar al servidor MCP de ejecucion segura inline antes de autorizar ediciones autonomas por agentes.
+**WHAT FOR** — To remedy the detected security risks, avoid semantically unfounded causal rankings, and give the MCP server secure inline execution before authorizing autonomous edits by agents.
 
-**QUE SE OBTIENE** — 
-- Test unitario tests/test_wsplang_security.py superado al 100%%.
-- Servidor FastMCP blindado con gate de validacion estricto.
-- Separacion rigurosa entre instrumentacion exploratoria y validacion funcional.
+**WHAT IS OBTAINED** — 
+- Unit test tests/test_wsplang_security.py passed at 100%%.
+- FastMCP server armored with a strict validation gate.
+- Rigorous separation between exploratory instrumentation and functional validation.
 
-**Estado** — published
+**Status** — published
 
-## Reglas
+## Rules
 
-1. Cada cambio = una entrada única con ID estable (`E1`, `E2`, ...).
-2. El veredicto (`keep`/`discard`/`inconclusive`) va siempre.
-3. Si el cambio es rechazado, **se documenta igual**: el conocimiento de por qué falló es valioso.
-4. Los holdouts (MATH-500, code, IF) NO alimentan el diseño: solo se evalúan al final.
-5. Cada ficha en este registro debe ser autocontenida para publicación.
+1. Each change = a single entry with a stable ID (`E1`, `E2`, ...).
+2. The verdict (`keep`/`discard`/`inconclusive`) always goes in.
+3. If the change is rejected, **it is documented anyway**: knowledge of why it failed is valuable.
+4. The holdouts (MATH-500, code, IF) do NOT feed the design: they are only evaluated at the end.
+5. Each card in this record must be self-contained for publication.
