@@ -1,0 +1,63 @@
+{
+  "escalas": {
+    "6": {
+      "personas": 6,
+      "sellado_n": 6,
+      "sellado": 1.0,
+      "revuelto": 0.16666666666666666,
+      "sitio_aleatorio": 0.16666666666666666,
+      "constante": 0.16666666666666666,
+      "tabla_memorizada": 0.0,
+      "abstencion_desconocidos": 1.0,
+      "bytes_modelo": 368,
+      "bytes_tabla": 389,
+      "bytes_modelo_v1": 320
+    },
+    "12": {
+      "personas": 12,
+      "sellado_n": 12,
+      "sellado": 1.0,
+      "revuelto": 0.0,
+      "sitio_aleatorio": 0.08333333333333333,
+      "constante": 0.08333333333333333,
+      "tabla_memorizada": 0.0,
+      "abstencion_desconocidos": 1.0,
+      "bytes_modelo": 570,
+      "bytes_tabla": 783,
+      "bytes_modelo_v1": 494
+    },
+    "24": {
+      "personas": 24,
+      "sellado_n": 24,
+      "sellado": 1.0,
+      "revuelto": 0.08333333333333333,
+      "sitio_aleatorio": 0.0,
+      "constante": 0.041666666666666664,
+      "tabla_memorizada": 0.0,
+      "abstencion_desconocidos": 1.0,
+      "bytes_modelo": 985,
+      "bytes_tabla": 1561,
+      "bytes_modelo_v1": 837
+    }
+  },
+  "ratios_bytes": [
+    0.9460154241645244,
+    0.7279693486590039,
+    0.6310057655349135
+  ],
+  "retencion_barrio0": 1.0,
+  "puerta_v2": {
+    "sellado>=0.90_cada_escala": true,
+    "abstencion=1.00": true,
+    "revuelto<=0.20": true,
+    "sitio<=0.20": true,
+    "constante<=0.20": true,
+    "tabla<0.90": true,
+    "retencion_barrio0>=0.90": true,
+    "bytes<50%tabla_24": false,
+    "ratio_decreciente": true
+  },
+  "positivo": false,
+  "v1": "negativa honesta: bytes 53,6% > puerta 50% (tabla no mínima)",
+  "limites": "mundo cerrado nombres/ciudades; hechos dados en tabla mínima declarada; terminaciones descubiertas; no lenguaje abierto"
+}

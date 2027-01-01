@@ -1,0 +1,73 @@
+{
+  "escalas": {
+    "6": {
+      "personas": 6,
+      "sellado_n": 6,
+      "sellado": 1.0,
+      "revuelto": 0.16666666666666666,
+      "sitio_aleatorio": 0.16666666666666666,
+      "constante": 0.16666666666666666,
+      "tabla_memorizada": 0.0,
+      "abstencion_desconocidos": 1.0,
+      "bytes_modelo": 365,
+      "bytes_tabla": 383
+    },
+    "24": {
+      "personas": 24,
+      "sellado_n": 24,
+      "sellado": 1.0,
+      "revuelto": 0.08333333333333333,
+      "sitio_aleatorio": 0.0,
+      "constante": 0.041666666666666664,
+      "tabla_memorizada": 0.0,
+      "abstencion_desconocidos": 1.0,
+      "bytes_modelo": 985,
+      "bytes_tabla": 1561
+    },
+    "48": {
+      "personas": 48,
+      "sellado_n": 48,
+      "sellado": 1.0,
+      "revuelto": 0.020833333333333332,
+      "sitio_aleatorio": 0.041666666666666664,
+      "constante": 0.041666666666666664,
+      "tabla_memorizada": 0.0,
+      "abstencion_desconocidos": 1.0,
+      "bytes_modelo": 1375,
+      "bytes_tabla": 3169
+    },
+    "96": {
+      "personas": 96,
+      "sellado_n": 96,
+      "sellado": 1.0,
+      "revuelto": 0.03125,
+      "sitio_aleatorio": 0.0625,
+      "constante": 0.041666666666666664,
+      "tabla_memorizada": 0.0,
+      "abstencion_desconocidos": 1.0,
+      "bytes_modelo": 2155,
+      "bytes_tabla": 6385
+    }
+  },
+  "ratios_bytes": [
+    0.9530026109660574,
+    0.6310057655349135,
+    0.4338908172925213,
+    0.3375097885669538
+  ],
+  "retencion_barrio0": 1.0,
+  "puerta_v3": {
+    "sellado>=0.90_cada_escala": true,
+    "abstencion=1.00": true,
+    "revuelto<=0.20": true,
+    "sitio<=0.20": true,
+    "constante<=0.20": true,
+    "tabla<0.90": true,
+    "retencion_barrio0>=0.90": true,
+    "bytes<50%tabla_96": true,
+    "ratio_decreciente": true
+  },
+  "positivo": true,
+  "v1_v2": "negativas honestas en bytes (53,6% y 63,1% a 24)",
+  "limites": "mundo cerrado; nombres generados al escalar; hechos en tabla mínima declarada; no lenguaje abierto"
+}
