@@ -1,0 +1,100 @@
+{
+  "experiment": "unwritten rule (external review 2027-01-02)",
+  "world": {
+    "symbols": 36,
+    "hidden_values": 9,
+    "noise": 0.05,
+    "train_frac": 0.7,
+    "seeds": 5
+  },
+  "seeds": [
+    {
+      "seed": 0,
+      "op_index": 0,
+      "codes_found": 15,
+      "true_codes": 9,
+      "sealed_pairs": 389,
+      "complete": 0.9126,
+      "concrete": 0.0,
+      "structure_given": 1.0,
+      "shuffled": 0.0,
+      "no_symbol": 0.928,
+      "constant": 0.0514,
+      "organism_bytes": 228,
+      "concrete_bytes": 2721,
+      "byte_ratio": 0.0838
+    },
+    {
+      "seed": 1,
+      "op_index": 1,
+      "codes_found": 10,
+      "true_codes": 9,
+      "sealed_pairs": 389,
+      "complete": 0.9923,
+      "concrete": 0.0,
+      "structure_given": 1.0,
+      "shuffled": 0.0,
+      "no_symbol": 0.9332,
+      "constant": 0.0951,
+      "organism_bytes": 118,
+      "concrete_bytes": 2721,
+      "byte_ratio": 0.0434
+    },
+    {
+      "seed": 2,
+      "op_index": 2,
+      "codes_found": 15,
+      "true_codes": 9,
+      "sealed_pairs": 389,
+      "complete": 0.9563,
+      "concrete": 0.0,
+      "structure_given": 1.0,
+      "shuffled": 0.0,
+      "no_symbol": 0.91,
+      "constant": 0.1105,
+      "organism_bytes": 233,
+      "concrete_bytes": 2721,
+      "byte_ratio": 0.0856
+    },
+    {
+      "seed": 3,
+      "op_index": 3,
+      "codes_found": 10,
+      "true_codes": 9,
+      "sealed_pairs": 389,
+      "complete": 0.9897,
+      "concrete": 0.0,
+      "structure_given": 1.0,
+      "shuffled": 0.0,
+      "no_symbol": 0.9383,
+      "constant": 0.0874,
+      "organism_bytes": 117,
+      "concrete_bytes": 2721,
+      "byte_ratio": 0.043
+    },
+    {
+      "seed": 4,
+      "op_index": 4,
+      "codes_found": 9,
+      "true_codes": 9,
+      "sealed_pairs": 389,
+      "complete": 1.0,
+      "concrete": 0.0,
+      "structure_given": 1.0,
+      "shuffled": 0.0,
+      "no_symbol": 0.9357,
+      "constant": 0.2674,
+      "organism_bytes": 99,
+      "concrete_bytes": 2721,
+      "byte_ratio": 0.0364
+    }
+  ],
+  "gate": {
+    "sealed_ge_90_every_seed": true,
+    "controls_le_20": true,
+    "beats_constant_60pp": true,
+    "intelligence_per_byte_5x": true,
+    "bytes_lt_25pct": true
+  },
+  "positive": true
+}

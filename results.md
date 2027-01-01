@@ -8,6 +8,13 @@
 > §1-§25 (3-4 nov) son el estudio inicial (MiMo, toolkit, nanoGPT); §26 retira lo que no se demostró; el resultado
 > vigente empieza en §43 (trasplante a Qwen3.5-9B, confirmación sellada §43.15). Última entrada: 2026-11-16.
 
+> **Provenance update (2027-01-02, external review):** this notebook
+> ends 2026-11-16 by design and is never rewritten. December/January
+> results live in `laterales/` (PLAN + results.json + INFORME per
+> lateral) and `roadmap.md` §28; the single index connecting
+> experiment -> program -> artifact -> test -> recorded result is
+> [`docs/provenance.md`](docs/provenance.md).
+
 Estudio inicial: Weight-Space Programming sobre MiMo-V2.6-Distill-Qwen-9B (GGUF Q6_K) + Challenge Engine WSP-40 + MCP propio.
 
 Cabecera original del 2026-11-03. Fuente primaria rig_runs/, journal/, sellados/.

@@ -1,0 +1,14 @@
+# WSPLang declaration for the external-review lateral (2027-01-02).
+# Honest surface: this program declares the experiment and guards its
+# result; it does not learn the rule and writes no weights. The organism
+# itself lives in miniatura.py (Python harness) until a weight-space
+# form exists. Checked with the MCP validate_syntax tool.
+experiment revision_externa_regla_no_escrita:
+objective: discover equivalences, elaborate symbols and infer an unwritten pair law on sealed combinations, beating concrete-table, shuffled and no-symbol controls
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require laterales/revision-externa-20270102/results.json:positive == true
