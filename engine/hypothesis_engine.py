@@ -59,3 +59,16 @@ class HypothesisEngine:
             total += 1
             wrong += h.value != expected
         return wrong, total
+
+    def decay(self, factor, key_prefix=None):
+        """Stage 3: stale votes fade when the world changes.
+
+        Multiplies vote counts by factor, optionally only for keys
+        starting with key_prefix (one context), so adaptation to a
+        changed context never erases an unchanged one.
+        """
+        for key, counter in self.votes.items():
+            if key_prefix is not None and key[:len(key_prefix)] != key_prefix:
+                continue
+            for value in list(counter):
+                counter[value] *= factor

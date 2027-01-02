@@ -18,18 +18,20 @@ from pathlib import Path
 try:
     from .compositional_reasoner import CompositionalReasoner
     from .knowledge_memory import KnowledgeMemory
-    from .rule_induction import RuleInducer
-    from .symbol_discovery import discover_codes
+    from .rule_induction import ContextRuleInducer, RuleInducer
+    from .symbol_discovery import discover_codes, discover_codes_by_context
     from .synthetic_compile import artifact_bytes, compile_artifact, experience_bytes
-    from .synthetic_world import N_CONCEPT, make_world, sealed_triples
+    from .synthetic_world import (N_CONCEPT, drift_episodes, hard_sealed_triples,
+                            make_hard_world, make_world, sealed_triples)
 except ImportError:  # direct script use
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from compositional_reasoner import CompositionalReasoner
     from knowledge_memory import KnowledgeMemory
-    from rule_induction import RuleInducer
-    from symbol_discovery import discover_codes
+    from rule_induction import ContextRuleInducer, RuleInducer
+    from symbol_discovery import discover_codes, discover_codes_by_context
     from synthetic_compile import artifact_bytes, compile_artifact, experience_bytes
-    from synthetic_world import N_CONCEPT, make_world, sealed_triples
+    from synthetic_world import (N_CONCEPT, drift_episodes, hard_sealed_triples,
+                             make_hard_world, make_world, sealed_triples)
 
 
 def _code_concept(world, code):
@@ -186,3 +188,197 @@ if __name__ == "__main__":
     print("E composition min",
           round(min(r["E_symbols_provided"]["composition"] for r in rows), 4))
     print("bytes", rows[0]["artifact_bytes"], rows[0]["experience_bytes"])
+
+
+# --- Stage 3: hard-world battery -----------------------------------------
+def _hard_code_concept(world, code_by_ctx):
+    """Canonical code -> majority true concept (evaluation only)."""
+    groups = defaultdict(Counter)
+    for (ctx, symbol), c in code_by_ctx.items():
+        if symbol not in world.homonyms:
+            groups[c][world.concept_of(ctx, symbol)] += 1
+    return {c: counter.most_common(1)[0][0]
+            for c, counter in groups.items()}
+
+
+def _hard_learn(episodes, code_by_ctx=None):
+    if code_by_ctx is None:
+        code_by_ctx, n_codes = discover_codes_by_context(episodes)
+    else:
+        n_codes = len(set(code_by_ctx.values()))
+    inducer = ContextRuleInducer(code_by_ctx).learn(episodes)
+    return inducer, code_by_ctx, n_codes
+
+
+def _hard_score(world, inducer, code_by_ctx, drifted=False):
+    mapping = _hard_code_concept(world, code_by_ctx)
+    clean = lambda s: s not in world.homonyms
+    per_ctx, abstain, judged = {}, 0, 0
+    poly_hits = poly_total = 0
+    homonym_honest = homonym_total = 0
+    for ctx in range(2):
+        hits = total = 0
+        for c, x, y in world.sealed:
+            if c != ctx:
+                continue
+            h = inducer.predict(ctx, x, y)
+            if not (clean(x) and clean(y)):
+                homonym_total += 1
+                homonym_honest += h.abstains or h.confidence < 0.8
+                continue
+            total += 1
+            abstain += h.abstains
+            ok = (not h.abstains and mapping.get(h.value)
+                  == world.result_concept(ctx, x, y, drifted))
+            hits += ok
+            if ctx == 1 and (x in world.polysemous
+                             or y in world.polysemous):
+                poly_total += 1
+                poly_hits += ok
+        per_ctx[ctx] = hits / total if total else 0.0
+        judged += total
+    triples = hard_sealed_triples(world)
+    comp_hits = comp_abstain = 0
+    for ctx1, x, y, ctx2, z in triples:
+        h = inducer.solve_composition(ctx1, x, y, ctx2, z)
+        comp_abstain += h.abstains
+        comp_hits += (not h.abstains and mapping.get(h.value)
+                      == world.compose_concept(ctx1, x, y, ctx2, z))
+    purity = {}
+    for ctx in range(2):
+        groups = defaultdict(Counter)
+        for s in range(64):
+            if clean(s):
+                groups[code_by_ctx[(ctx, s)]][world.concept_of(ctx, s)] += 1
+        majority = {c: counter.most_common(1)[0][0]
+                    for c, counter in groups.items()}
+        good = sum(1 for s in range(64) if clean(s)
+                   and majority[code_by_ctx[(ctx, s)]]
+                   == world.concept_of(ctx, s))
+        purity[ctx] = good / sum(1 for s in range(64) if clean(s))
+    return {
+        "sealed_ctx0": per_ctx[0], "sealed_ctx1": per_ctx[1],
+        "composition": comp_hits / len(triples),
+        "polysemy_sealed": poly_hits / poly_total if poly_total else 0.0,
+        "homonym_honest": (homonym_honest / homonym_total
+                           if homonym_total else 0.0),
+        "purity_ctx0": purity[0], "purity_ctx1": purity[1],
+        "abstentions": abstain + comp_abstain,
+    }
+
+
+def _hard_memorization(world):
+    memory = {}
+    for ctx, x, y, r, positive in world.episodes:
+        if positive:
+            memory.setdefault((ctx, x, y), Counter())[
+                world.concept_of(ctx, r)] += 1
+    sealed = [(ctx, x, y) for ctx, x, y in world.sealed
+              if x not in world.homonyms and y not in world.homonyms]
+    hits = sum(
+        (ctx, x, y) in memory
+        and memory[(ctx, x, y)].most_common(1)[0][0]
+        == world.result_concept(ctx, x, y)
+        for ctx, x, y in sealed)
+    return {"sealed": hits / len(sealed), "composition": 0.0}
+
+
+def run_hard_seed(seed):
+    world = make_hard_world(seed)
+    inducer_a, code_a, n_codes = _hard_learn(world.episodes)
+    score_a = _hard_score(world, inducer_a, code_a)
+    inducer_f, code_f, _ = _hard_learn(list(world.episodes))
+    score_f = _hard_score(world, inducer_f, code_f)
+    # Stage-2 ablation: one global code per symbol, no context codes.
+    global_code, _ = discover_codes(world.episodes)
+    code_global = {(ctx, s): global_code[s]
+                   for ctx in range(2) for s in range(64)}
+    inducer_g, _, _ = _hard_learn(world.episodes, code_by_ctx=code_global)
+    score_g = _hard_score(world, inducer_g, code_global)
+    # D shuffled, E dictionary given, B constant, C memorization.
+    rng = random.Random(seed + 777)
+    results = [r for _, _, _, r, _ in world.episodes]
+    rng.shuffle(results)
+    shuffled = [(ctx, x, y, results[i], pos)
+                for i, (ctx, x, y, _, pos) in enumerate(world.episodes)]
+    inducer_d, code_d, _ = _hard_learn(shuffled)
+    score_d = _hard_score(world, inducer_d, code_d)
+    true_code = {(ctx, s): world.concept_of(ctx, s)
+                 for ctx in range(2) for s in range(64)}
+    inducer_e, _, _ = _hard_learn(world.episodes, code_by_ctx=true_code)
+    score_e = _hard_score(world, inducer_e, true_code)
+    constant = 1.0 / N_CONCEPT
+    memo = _hard_memorization(world)
+    # Distribution change: silent ctx-1 law change, then phase B.
+    pre_drift = _hard_score(world, inducer_a, code_a, drifted=True)
+    phase_b = drift_episodes(world)
+    inducer_a.adapt(phase_b)
+    post_drift = _hard_score(world, inducer_a, code_a, drifted=True)
+    # Artifact bytes: per-context codes plus both tables, nibble-packed.
+    tables = inducer_a.tables(n_codes=max(16, n_codes))
+    artifact = {"format": "wsp-synthetic-learner/2",
+                "codes": [code_a[(ctx, s)] for ctx in range(2)
+                          for s in range(64)],
+                "tables": tables}
+    # False conclusions after adaptation, against the drifted law.
+    mapping = _hard_code_concept(world, code_a)
+    rep = {}
+    for s in range(64):
+        if s not in world.homonyms:
+            rep.setdefault(code_a[(0, s)], s)
+    wrong = cells = 0
+    for ctx in range(2):
+        for a in rep:
+            for b in rep:
+                h = inducer_a.predict_code(ctx, a, b)
+                if h.abstains:
+                    continue
+                cells += 1
+                # Table cells are in canonical codes; judge via a
+                # representative pair with those canonical meanings.
+                expected = world._law(ctx, mapping.get(a, -1),
+                                      mapping.get(b, -1), drifted=True)
+                wrong += mapping.get(h.value) != expected
+    return {
+        "seed": seed, "codes_discovered": n_codes,
+        "A_complete": score_a, "F_from_zero": score_f,
+        "G_global_code_ablation": score_g,
+        "B_no_learning": {"sealed": constant, "composition": constant},
+        "C_memorization": memo,
+        "D_shuffled": score_d, "E_symbols_provided": score_e,
+        "pre_drift_ctx1": pre_drift["sealed_ctx1"],
+        "post_drift_ctx1": post_drift["sealed_ctx1"],
+        "post_drift_ctx0": post_drift["sealed_ctx0"],
+        "drift_events": inducer_a.drift_events,
+        "unreliable_symbols": sorted(
+            [list(k) for k in inducer_a.unreliable]),
+        "false_conclusions": wrong, "cells_judged": cells,
+        "artifact_bytes": artifact_bytes(artifact),
+        "experience_bytes": experience_bytes(world.episodes + phase_b),
+        "episodes": len(world.episodes), "phase_b_episodes": len(phase_b),
+    }
+
+
+def run_hard(seeds=range(20)):
+    rows = [run_hard_seed(seed) for seed in seeds]
+    gate = all(
+        r["A_complete"]["sealed_ctx0"] >= 0.85
+        and r["A_complete"]["sealed_ctx1"] >= 0.85
+        and r["A_complete"]["composition"] >= 0.75
+        and r["A_complete"]["purity_ctx0"] >= 0.95
+        and r["A_complete"]["purity_ctx1"] >= 0.95
+        and r["A_complete"]["polysemy_sealed"] >= 0.80
+        and r["A_complete"]["polysemy_sealed"]
+            - r["G_global_code_ablation"]["polysemy_sealed"] >= 0.20
+        and r["A_complete"]["homonym_honest"] >= 0.50
+        and r["post_drift_ctx1"] >= 0.85
+        and r["post_drift_ctx0"] >= 0.90 * r["A_complete"]["sealed_ctx0"]
+        and r["B_no_learning"]["composition"] <= 0.20
+        and r["C_memorization"]["composition"] <= 0.20
+        and r["D_shuffled"]["composition"] <= 0.20
+        and r["A_complete"]["composition"]
+            - r["C_memorization"]["composition"] >= 0.60
+        and r["F_from_zero"]["composition"] == r["A_complete"]["composition"]
+        and r["artifact_bytes"] < 0.25 * r["experience_bytes"]
+        for r in rows)
+    return {"positive": gate, "stage": 3, "seeds": len(rows), "rows": rows}
