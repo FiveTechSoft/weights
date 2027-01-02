@@ -1,0 +1,230 @@
+{
+  "kinds": 53,
+  "templates": 53,
+  "weight_int8_bytes": 2915,
+  "rule_table_bytes": 1096,
+  "sealed": {
+    "s01_fib": {
+      "deterministic": true,
+      "dispatch_ok": 23,
+      "dispatch_total": 23,
+      "rust_bytes": 6503,
+      "rustc_ok": true,
+      "stdout_exact": true
+    },
+    "s02_strings": {
+      "deterministic": true,
+      "dispatch_ok": 39,
+      "dispatch_total": 39,
+      "rust_bytes": 6797,
+      "rustc_ok": true,
+      "stdout_exact": true
+    },
+    "s03_arrays": {
+      "deterministic": true,
+      "dispatch_ok": 42,
+      "dispatch_total": 42,
+      "rust_bytes": 7016,
+      "rustc_ok": true,
+      "stdout_exact": true
+    },
+    "s04_case": {
+      "deterministic": true,
+      "dispatch_ok": 32,
+      "dispatch_total": 32,
+      "rust_bytes": 6653,
+      "rustc_ok": true,
+      "stdout_exact": true
+    },
+    "s05_while": {
+      "deterministic": true,
+      "dispatch_ok": 19,
+      "dispatch_total": 19,
+      "rust_bytes": 6475,
+      "rustc_ok": true,
+      "stdout_exact": true
+    },
+    "s06_foreach": {
+      "deterministic": true,
+      "dispatch_ok": 19,
+      "dispatch_total": 19,
+      "rust_bytes": 6596,
+      "rustc_ok": true,
+      "stdout_exact": true
+    },
+    "s07_hash": {
+      "deterministic": true,
+      "dispatch_ok": 26,
+      "dispatch_total": 26,
+      "rust_bytes": 6571,
+      "rustc_ok": true,
+      "stdout_exact": true
+    },
+    "s08_str": {
+      "deterministic": true,
+      "dispatch_ok": 30,
+      "dispatch_total": 30,
+      "rust_bytes": 6576,
+      "rustc_ok": true,
+      "stdout_exact": true
+    },
+    "s09_logic": {
+      "deterministic": true,
+      "dispatch_ok": 33,
+      "dispatch_total": 33,
+      "rust_bytes": 6642,
+      "rustc_ok": true,
+      "stdout_exact": true
+    },
+    "s10_static": {
+      "deterministic": true,
+      "dispatch_ok": 13,
+      "dispatch_total": 13,
+      "rust_bytes": 6529,
+      "rustc_ok": true,
+      "stdout_exact": true
+    },
+    "s11_sort": {
+      "deterministic": true,
+      "dispatch_ok": 42,
+      "dispatch_total": 42,
+      "rust_bytes": 7044,
+      "rustc_ok": true,
+      "stdout_exact": true
+    },
+    "s12_erp": {
+      "deterministic": true,
+      "dispatch_ok": 64,
+      "dispatch_total": 64,
+      "rust_bytes": 7347,
+      "rustc_ok": true,
+      "stdout_exact": true
+    }
+  },
+  "controls": {
+    "dispatch_accuracy": 1.0,
+    "nodes": 385,
+    "shuffled_accuracy": 0.10649350649350649,
+    "constant_accuracy": 0.007792207792207792
+  },
+  "abstain": {
+    "class": true,
+    "dbf": true,
+    "macro": true,
+    "codeblock": true
+  },
+  "patch": {
+    "delta_nonzero": 14,
+    "patched_sha_differs": true,
+    "rollback_sha_exact": true,
+    "patched_dispatch_rejected": true
+  },
+  "gate": {
+    "sealed_12_of_12": true,
+    "dispatch_ge_99": true,
+    "shuffled_le_30": true,
+    "constant_le_30": true,
+    "abstain_100": true,
+    "patch_rollback": true,
+    "determinism": true,
+    "hybrid_12_of_12": true
+  },
+  "positive": true,
+  "llm": {
+    "s01_fib": {
+      "compiled": false,
+      "stdout_exact": false,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "note": "measured pre-restart, saved exec log"
+    },
+    "s02_strings": {
+      "compiled": false,
+      "stdout_exact": false,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "note": "measured pre-restart, saved exec log"
+    },
+    "s03_arrays": {
+      "compiled": false,
+      "stdout_exact": false,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "note": "measured pre-restart, saved exec log"
+    },
+    "s04_case": {
+      "compiled": false,
+      "stdout_exact": false,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "note": "measured pre-restart, saved exec log"
+    },
+    "s05_while": {
+      "compiled": false,
+      "stdout_exact": false,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "note": "measured pre-restart, saved exec log"
+    },
+    "s06_foreach": {
+      "compiled": true,
+      "stdout_exact": false,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "note": "measured pre-restart, saved exec log"
+    },
+    "s07_hash": {
+      "compiled": false,
+      "stdout_exact": false,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "note": "measured pre-restart, saved exec log"
+    },
+    "s08_str": {
+      "compiled": true,
+      "stdout_exact": false,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "note": "measured pre-restart, saved exec log"
+    },
+    "s09_logic": {
+      "compiled": false,
+      "stdout_exact": false,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "note": "measured pre-restart, saved exec log"
+    },
+    "s10_static": {
+      "compiled": true,
+      "stdout_exact": false,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "note": "measured pre-restart, saved exec log"
+    },
+    "s11_sort": {
+      "compiled": false,
+      "stdout_exact": false,
+      "seconds": 208.9,
+      "rust_bytes": 290,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "rustc_err_tail": "gen_llm/s11_sort.rs:10:51\n   |\n10 |     println!(\"{}\", min(3, 7), max(3, 7), abs(-9), round(2.567, 2));\n   |                                                   ^^^^^ not found in this scope\n\nerror: aborting due to 5 previous errors\n\nFor more information about this error, try `rustc --explain E0425`.\n"
+    },
+    "s12_erp": {
+      "compiled": false,
+      "stdout_exact": false,
+      "seconds": 58.3,
+      "rust_bytes": 337,
+      "hybrid_source": "weights",
+      "hybrid_exact": true,
+      "rustc_err_tail": " or an operator, found `\"TOTAL\"`\n  --> /home/hatch/workspace/weights-improvement/lateral-harbour-rust-wsplang-20270102/gen_llm/s12_erp.rs:13:7\n   |\n13 |     ? \"TOTAL\", Str(nTotal, 8, 2);\n   |       ^^^^^^^ expected one of `.`, `;`, `?`, `}`, or an operator\n\nerror: aborting due to 2 previous errors\n\n"
+    }
+  },
+  "llm_summary": {
+    "llm_compiled": 3,
+    "llm_exact": 0,
+    "hybrid_exact": 12,
+    "hybrid_from_llm": 0,
+    "of": 12
+  }
+}

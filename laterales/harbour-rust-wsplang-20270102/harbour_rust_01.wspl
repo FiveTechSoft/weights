@@ -1,0 +1,17 @@
+# WSPLang declaration for the Harbour to Rust transpiler (2027-01-02).
+# Honest surface: this program declares the experiment and guards its
+# result; it does not transpile and writes no weights. The transpiler
+# lives in engine/harbour_transpiler.py (Python+numpy): its construct
+# rules are learned in closed form from lived Harbour programs into a
+# weight matrix, every node of a new program is dispatched through
+# those weights, unknown constructs abstain, and the emitted Rust is
+# compiled with rustc and checked byte-exact on sealed programs.
+experiment harbour_rust_01:
+objective: transpile a declared Harbour subset to standalone Rust with construct rules learned in closed form into weights from lived programs, dispatch sealed programs through those weights, abstain on unknown constructs, and match hand-derived expected stdout byte-exact after rustc
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require laterales/harbour-rust-wsplang-20270102/results.json:positive == true
