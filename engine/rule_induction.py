@@ -58,16 +58,65 @@ class ContextRuleInducer:
         self.decay_factor = decay_factor
         self.unreliable = set()   # (ctx, symbol)
         self.drift_events = []
+        self.merged_codes = {}
 
     def code(self, ctx, symbol):
         return self.code_by_ctx[(ctx, symbol)]
 
     def learn(self, episodes):
+        if not self.engine.votes:
+            self._merge_result_codes(episodes)
         for ctx, x, y, r, positive in episodes:
             key = (ctx, self.code(ctx, x), self.code(ctx, y))
             self.engine.observe(key, self.code(ctx, r), positive)
         self._measure_reliability(episodes)
         return self
+
+    def _merge_result_codes(self, episodes):
+        """Stage 4: merge codes split across one concept.
+
+        A role-restricted alias can keep its own code, splitting one
+        concept across two codes; result votes then split and clean
+        symbols look unreliable. Two codes that co-occur as results
+        in the same table cells across many cells are equivalent -
+        generic evidence from experiences alone. Homonyms never
+        appear as results, so they cannot merge this way.
+        """
+        from collections import Counter, defaultdict
+        cells = defaultdict(Counter)
+        for ctx, x, y, r, positive in episodes:
+            if positive:
+                key = (ctx, self.code(ctx, x), self.code(ctx, y))
+                cells[key][self.code(ctx, r)] += 1
+        present = defaultdict(set)
+        for cell, counter in cells.items():
+            for code, count in counter.items():
+                if count >= 2:
+                    present[code].add(cell)
+        parent = {}
+
+        def find(a):
+            parent.setdefault(a, a)
+            while parent[a] != a:
+                parent[a] = parent[parent[a]]
+                a = parent[a]
+            return a
+
+        codes = sorted(present)
+        for i, u in enumerate(codes):
+            for v in codes[i + 1:]:
+                shared = len(present[u] & present[v])
+                if shared >= 8 and shared >= 0.5 * min(
+                        len(present[u]), len(present[v])):
+                    ru, rv = find(u), find(v)
+                    if ru != rv:
+                        parent[max(ru, rv)] = min(ru, rv)
+        if parent:
+            self.code_by_ctx = {
+                key: find(code) if code in parent else code
+                for key, code in self.code_by_ctx.items()}
+            self.merged_codes = {c: find(c) for c in parent
+                                 if find(c) != c}
 
     def _measure_reliability(self, episodes):
         agree, total = {}, {}
@@ -129,3 +178,45 @@ class ContextRuleInducer:
         return [[[self.predict_code(ctx, a, b).value
                   for b in range(n_codes)] for a in range(n_codes)]
                 for ctx in range(n_ctx)]
+
+
+class TableInducer:
+    """Stage 4: an inducer rebuilt from a consolidated artifact alone.
+
+    Recall must work from what memory stored (per-context codes,
+    tables, unreliable symbols), not from a live object kept in RAM:
+    retention across successive worlds is measured on this rebuild.
+    """
+
+    def __init__(self, artifact):
+        codes = artifact["codes"]
+        self.code_by_ctx = {(ctx, s): codes[ctx * 64 + s]
+                            for ctx in range(2) for s in range(64)}
+        self._tables = artifact["tables"]
+        self.unreliable = {tuple(k)
+                           for k in artifact.get("unreliable", [])}
+
+    def code(self, ctx, symbol):
+        return self.code_by_ctx[(ctx, symbol)]
+
+    def predict_code(self, ctx, code_x, code_y):
+        try:
+            value = self._tables[ctx][code_x][code_y]
+        except (IndexError, TypeError):
+            value = -1
+        if value is None or value < 0:
+            return Hypothesis(-1, 0.0, 0, 0, ())
+        return Hypothesis(value, 1.0, 1, 0, ())
+
+    def predict(self, ctx, x, y):
+        if (ctx, x) in self.unreliable or (ctx, y) in self.unreliable:
+            return Hypothesis(-1, 0.0, 0, 0, ())
+        return self.predict_code(ctx, self.code(ctx, x), self.code(ctx, y))
+
+    def solve_composition(self, ctx1, x, y, ctx2, z):
+        mid = self.predict(ctx1, x, y)
+        if mid.abstains:
+            return mid
+        if (ctx2, z) in self.unreliable:
+            return Hypothesis(-1, 0.0, 0, 0, ())
+        return self.predict_code(ctx2, mid.value, self.code(ctx2, z))

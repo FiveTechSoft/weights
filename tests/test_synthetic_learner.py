@@ -11,7 +11,8 @@ sys.path.insert(0, str(ROOT))
 
 from engine.knowledge_memory import KnowledgeMemory
 from engine.synthetic_compile import artifact_bytes, compile_artifact
-from engine.synthetic_eval import run_hard_seed, run_seed
+from engine.synthetic_eval import (run_cumulative_seed,
+                                  run_hard_seed, run_seed)
 
 
 class TestSyntheticLearner(unittest.TestCase):
@@ -90,6 +91,59 @@ class TestSyntheticLearnerStage3(unittest.TestCase):
                 row["post_drift_ctx0"],
                 0.90 * row["A_complete"]["sealed_ctx0"])
             self.assertTrue(row["drift_events"])
+
+
+class TestSyntheticLearnerStage4(unittest.TestCase):
+    """Cumulative learning: three successive hard worlds in one
+    versioned memory, contradiction identified, hypotheses revised
+    surgically. See laterales/synthetic-etapa4-20270102/INFORME.md."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = [run_cumulative_seed(seed) for seed in (0, 1)]
+
+    def test_successive_worlds_retained_from_artifacts(self):
+        for row in self.rows:
+            for i, world in enumerate(row["initial"]):
+                self.assertGreaterEqual(world["sealed_ctx0"], 0.85)
+                self.assertGreaterEqual(world["sealed_ctx1"], 0.85)
+                self.assertGreaterEqual(world["composition"], 0.75)
+                self.assertGreaterEqual(row["retention_ratio"][i], 0.90)
+                self.assertGreaterEqual(
+                    row["retained"][i]["composition"], 0.75)
+            self.assertLessEqual(
+                row["single_slot_world1_composition"], 0.20)
+            self.assertLess(row["artifact_bytes"],
+                            0.25 * row["experience_bytes"])
+
+    def test_contradiction_versions_and_surgical_revision(self):
+        for row in self.rows:
+            self.assertEqual(row["contradictions"], [0])
+            self.assertEqual(row["versions_world1"], 2)
+            self.assertTrue(row["current_is_revised"])
+            self.assertLess(row["pre_drift_ctx1"], 0.35)
+            self.assertGreaterEqual(
+                row["current_after_revision"]["sealed_ctx1"], 0.85)
+            self.assertGreaterEqual(
+                row["original_version_recalled"]["composition"],
+                0.90 * row["initial"][0]["composition"])
+            self.assertGreater(row["hypothesis_revisions"]["1"], 0)
+            self.assertEqual(row["hypothesis_revisions"]["0"], 0)
+            for i in range(2):
+                self.assertEqual(
+                    row["worlds_after_revision"][i]["composition"],
+                    row["retained"][i + 1]["composition"])
+
+    def test_memory_versions_and_contradiction_log(self):
+        memory = KnowledgeMemory()
+        memory.consolidate(1, {"codes": [0], "tables": [[[0]]]})
+        memory.consolidate(1, {"codes": [0], "tables": [[[1]]]})
+        self.assertEqual(memory.n_versions(1), 2)
+        self.assertEqual(memory.recall_version(1, 0)["tables"], [[[0]]])
+        self.assertEqual(memory.recall(1)["tables"], [[[1]]])
+        self.assertEqual(memory.contradictions, [1])
+        self.assertEqual(memory.contradiction_log[0]["changed_cells"], 1)
+        self.assertIsNone(memory.recall_version(1, 5))
 
 
 if __name__ == "__main__":

@@ -27,10 +27,20 @@ class HypothesisEngine:
         self.min_confidence = min_confidence
         self.min_support = min_support
         self.votes = {}
+        self._leaders = {}
+        self.revisions = {}     # stage 4: leader flips per key prefix
 
     def observe(self, key, value, positive=True):
         counter = self.votes.setdefault(key, Counter())
         counter[value] += 1 if positive else -1
+        ranked = [(v, c) for v, c in counter.most_common() if c > 0]
+        leader = ranked[0][0] if ranked else None
+        previous = self._leaders.get(key)
+        if previous is not None and leader is not None \
+                and leader != previous:
+            prefix = key[0] if isinstance(key, tuple) and key else key
+            self.revisions[prefix] = self.revisions.get(prefix, 0) + 1
+        self._leaders[key] = leader
 
     def hypothesize(self, key):
         counter = self.votes.get(key)
@@ -72,3 +82,5 @@ class HypothesisEngine:
                 continue
             for value in list(counter):
                 counter[value] *= factor
+            ranked = [(v, c) for v, c in counter.most_common() if c > 0]
+            self._leaders[key] = ranked[0][0] if ranked else None

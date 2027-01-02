@@ -20,7 +20,8 @@ def compile_artifact(code, tables):
 def artifact_bytes(artifact):
     """Packed cost: one nibble per code and per table cell, + header."""
     cells = sum(len(row) for ctx in artifact["tables"] for row in ctx)
-    return (len(artifact["codes"]) + cells) // 2 + 16
+    extra = len(artifact.get("unreliable", []))  # one byte each, packed
+    return (len(artifact["codes"]) + cells) // 2 + 16 + extra
 
 
 def experience_bytes(episodes):

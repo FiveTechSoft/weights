@@ -238,3 +238,15 @@ def hard_sealed_triples(world, n=2000):
     clean = [s for s in range(N_SYM) if s not in world.homonyms]
     return [(rng.randrange(N_CTX), rng.choice(clean), rng.choice(clean),
              rng.randrange(N_CTX), rng.choice(clean)) for _ in range(n)]
+
+
+# --- Stage 4: cumulative sequence ---------------------------------------
+def make_cumulative_sequence(seed, n_worlds=3):
+    """Successive hard worlds over the same 64-symbol surface.
+
+    Each world has its own hidden alias map, laws, polysemy, homonyms
+    and exceptions, so later worlds interfere with earlier ones if
+    knowledge is merged naively. World identity is given as a token
+    (declared); meanings and laws are discovered from experiences.
+    """
+    return [make_hard_world(seed + 1000 * i) for i in range(n_worlds)]

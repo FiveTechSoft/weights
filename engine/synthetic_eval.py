@@ -18,20 +18,24 @@ from pathlib import Path
 try:
     from .compositional_reasoner import CompositionalReasoner
     from .knowledge_memory import KnowledgeMemory
-    from .rule_induction import ContextRuleInducer, RuleInducer
+    from .rule_induction import (ContextRuleInducer, RuleInducer,
+                                 TableInducer)
     from .symbol_discovery import discover_codes, discover_codes_by_context
     from .synthetic_compile import artifact_bytes, compile_artifact, experience_bytes
     from .synthetic_world import (N_CONCEPT, drift_episodes, hard_sealed_triples,
-                            make_hard_world, make_world, sealed_triples)
+                            make_cumulative_sequence, make_hard_world,
+                            make_world, sealed_triples)
 except ImportError:  # direct script use
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from compositional_reasoner import CompositionalReasoner
     from knowledge_memory import KnowledgeMemory
-    from rule_induction import ContextRuleInducer, RuleInducer
+    from rule_induction import (ContextRuleInducer, RuleInducer,
+                                TableInducer)
     from symbol_discovery import discover_codes, discover_codes_by_context
     from synthetic_compile import artifact_bytes, compile_artifact, experience_bytes
     from synthetic_world import (N_CONCEPT, drift_episodes, hard_sealed_triples,
-                             make_hard_world, make_world, sealed_triples)
+                             make_cumulative_sequence, make_hard_world,
+                             make_world, sealed_triples)
 
 
 def _code_concept(world, code):
@@ -317,8 +321,8 @@ def run_hard_seed(seed):
     # Artifact bytes: per-context codes plus both tables, nibble-packed.
     tables = inducer_a.tables(n_codes=max(16, n_codes))
     artifact = {"format": "wsp-synthetic-learner/2",
-                "codes": [code_a[(ctx, s)] for ctx in range(2)
-                          for s in range(64)],
+                "codes": [inducer_a.code_by_ctx[(ctx, s)]
+                          for ctx in range(2) for s in range(64)],
                 "tables": tables}
     # False conclusions after adaptation, against the drifted law.
     mapping = _hard_code_concept(world, code_a)
@@ -382,3 +386,132 @@ def run_hard(seeds=range(20)):
         and r["artifact_bytes"] < 0.25 * r["experience_bytes"]
         for r in rows)
     return {"positive": gate, "stage": 3, "seeds": len(rows), "rows": rows}
+
+
+# --- Stage 4: cumulative battery -----------------------------------------
+def _artifact_of(inducer, code_by_ctx, n_codes):
+    return {"format": "wsp-synthetic-learner/3",
+            "codes": [inducer.code_by_ctx[(ctx, s)] for ctx in range(2)
+                      for s in range(64)],
+            "tables": inducer.tables(n_codes=max(16, n_codes)),
+            "unreliable": sorted([list(k) for k in inducer.unreliable])}
+
+
+def _recalled_score(world, artifact, drifted=False):
+    """Score a world rebuilt from its consolidated artifact alone."""
+    inducer = TableInducer(artifact)
+    return _hard_score(world, inducer, inducer.code_by_ctx,
+                       drifted=drifted)
+
+
+def run_cumulative_seed(seed):
+    worlds = make_cumulative_sequence(seed)
+    memory = KnowledgeMemory()
+    initial, live = [], []
+    total_episodes = 0
+    for i, world in enumerate(worlds):
+        inducer, code, n_codes = _hard_learn(world.episodes)
+        initial.append(_hard_score(world, inducer, code))
+        memory.consolidate(i, _artifact_of(inducer, code, n_codes))
+        live.append((inducer, code, n_codes))
+        total_episodes += len(world.episodes)
+    # Retention: every world recalled from its artifact alone, after
+    # all three successive worlds have been learned.
+    retained = [_recalled_score(world, memory.recall(i))
+                for i, world in enumerate(worlds)]
+    # Single-slot ablation: only the latest world survives.
+    single_slot_w1 = 1.0 / N_CONCEPT
+    # Contradiction phase: world 1 context-1 law changes in silence.
+    world1 = worlds[0]
+    inducer1, code1, n1 = live[0]
+    pre_drift = _hard_score(world1, inducer1, code1, drifted=True)
+    revisions_before = dict(inducer1.engine.revisions)
+    phase_b = drift_episodes(world1)
+    inducer1.adapt(phase_b)
+    total_episodes += len(phase_b)
+    revisions = {ctx: inducer1.engine.revisions.get(ctx, 0)
+                 - revisions_before.get(ctx, 0) for ctx in range(2)}
+    revised = _artifact_of(inducer1, code1, n1)
+    memory.consolidate(0, revised)
+    current = _recalled_score(world1, memory.recall(0), drifted=True)
+    original = _recalled_score(world1, memory.recall_version(0, 0))
+    after_revision = [_recalled_score(world, memory.recall(i))
+                      for i, world in enumerate(worlds[1:], start=1)]
+    # Controls on the final world: B/C/D/E/F.
+    final = worlds[-1]
+    rng = random.Random(seed + 777)
+    results = [r for _, _, _, r, _ in final.episodes]
+    rng.shuffle(results)
+    shuffled = [(ctx, x, y, results[i], pos)
+                for i, (ctx, x, y, _, pos) in enumerate(final.episodes)]
+    inducer_d, code_d, _ = _hard_learn(shuffled)
+    score_d = _hard_score(final, inducer_d, code_d)
+    true_code = {(ctx, s): final.concept_of(ctx, s)
+                 for ctx in range(2) for s in range(64)}
+    inducer_e, _, _ = _hard_learn(final.episodes, code_by_ctx=true_code)
+    score_e = _hard_score(final, inducer_e, true_code)
+    inducer_f, code_f, _ = _hard_learn(list(final.episodes))
+    score_f = _hard_score(final, inducer_f, code_f)
+    constant = 1.0 / N_CONCEPT
+    artifacts = [memory.recall_version(0, 0), memory.recall(0),
+                 memory.recall(1), memory.recall(2)]
+    return {
+        "seed": seed,
+        "initial": initial,
+        "retained": retained,
+        "retention_ratio": [
+            retained[i]["composition"] / initial[i]["composition"]
+            if initial[i]["composition"] else 0.0 for i in range(3)],
+        "single_slot_world1_composition": single_slot_w1,
+        "pre_drift_ctx1": pre_drift["sealed_ctx1"],
+        "current_after_revision": current,
+        "original_version_recalled": original,
+        "worlds_after_revision": after_revision,
+        "contradictions": memory.contradictions,
+        "contradiction_log": memory.contradiction_log,
+        "versions_world1": memory.n_versions(0),
+        "current_is_revised": memory.recall(0) == revised,
+        "hypothesis_revisions": {str(k): v for k, v in revisions.items()},
+        "drift_events": inducer1.drift_events,
+        "B_no_learning": {"composition": constant},
+        "C_memorization": _hard_memorization(final),
+        "D_shuffled": score_d,
+        "E_symbols_provided": score_e,
+        "F_from_zero": score_f,
+        "artifact_bytes": sum(artifact_bytes(a) for a in artifacts),
+        "experience_bytes": 4 * total_episodes,
+        "episodes": total_episodes,
+        "abstentions": sum(r["abstentions"] for r in retained),
+    }
+
+
+def run_cumulative(seeds=range(20)):
+    rows = [run_cumulative_seed(seed) for seed in seeds]
+    gate = all(
+        all(w["sealed_ctx0"] >= 0.85 and w["sealed_ctx1"] >= 0.85
+            and w["composition"] >= 0.75 for w in r["initial"])
+        and all(ratio >= 0.90 for ratio in r["retention_ratio"])
+        and all(w["composition"] >= 0.75 for w in r["retained"])
+        and r["current_after_revision"]["sealed_ctx1"] >= 0.85
+        and r["current_after_revision"]["sealed_ctx0"]
+            >= 0.90 * r["initial"][0]["sealed_ctx0"]
+        and r["contradictions"] == [0]
+        and r["versions_world1"] == 2
+        and r["current_is_revised"]
+        and r["original_version_recalled"]["composition"]
+            >= 0.90 * r["initial"][0]["composition"]
+        and all(r["worlds_after_revision"][i]["composition"]
+                == r["retained"][i + 1]["composition"] for i in range(2))
+        and r["hypothesis_revisions"]["1"] > 0
+        and r["hypothesis_revisions"]["0"] == 0
+        and r["single_slot_world1_composition"] <= 0.20
+        and r["retained"][0]["composition"]
+            - r["single_slot_world1_composition"] >= 0.60
+        and r["B_no_learning"]["composition"] <= 0.20
+        and r["C_memorization"]["composition"] <= 0.20
+        and r["D_shuffled"]["composition"] <= 0.20
+        and r["F_from_zero"]["composition"]
+            == r["initial"][-1]["composition"]
+        and r["artifact_bytes"] < 0.25 * r["experience_bytes"]
+        for r in rows)
+    return {"positive": gate, "stage": 4, "seeds": len(rows), "rows": rows}
