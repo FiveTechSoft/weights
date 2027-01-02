@@ -173,7 +173,7 @@ def md_to_html(md_text, title):
 </head>
 <body>
   <div class="nav">
-    <a href="index.html">← Back to WSP-Lang Overview</a>
+    <a href="index.html">← Back to WSPLang Overview</a>
     <a href="https://github.com/FiveTechSoft/weights" target="_blank">GitHub Repository ↗</a>
   </div>
   <div class="container">

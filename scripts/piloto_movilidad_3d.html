@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Piloto Movilidad realista 3D — el corredor que aprende · WSP-Lang</title>
+<title>Piloto Movilidad realista 3D — el corredor que aprende · WSPLang</title>
 <style>
 :root{color-scheme:dark;--bg:#070b16;--panel:#0e1628;--line:#22335c;
 --txt:#eef2ff;--mut:#9fb0d8;--acc:#ff7eb6;--acc2:#7c5cff;--ok:#2ee6a8}
@@ -98,7 +98,7 @@ demuestra es el mecanismo, medido abajo en sellado contra controles.</p>
 <p class="nota">120 episodios nunca vividos, a igual coste de bytes:</p>
 <table>
 <tr><th>Modelo</th><th>R² sellado</th><th>Error medio</th></tr>
-<tr><td class="win">Aprendiz WSP-Lang vivo</td><td class="win">0,986</td><td>0,015</td></tr>
+<tr><td class="win">Aprendiz WSPLang vivo</td><td class="win">0,986</td><td>0,015</td></tr>
 <tr><td>Pesos revueltos (mismos bytes)</td><td>0,538</td><td>0,079</td></tr>
 <tr><td>Predecir la media (estático)</td><td>−0,057</td><td>0,129</td></tr>
 <tr><td>Pesos cero</td><td>−8,609</td><td>0,438</td></tr>
@@ -112,7 +112,7 @@ con datos reales, medido con la misma puerta.</p>
 </div>
 <script>
 /*CORE-BEGIN*/
-// Nucleo piloto WSP-Lang: identico en navegador, node y Python.
+// Nucleo piloto WSPLang: identico en navegador, node y Python.
 // Datos simulados declarados: ley lineal oculta + ruido, RNG
 // mulberry32 con semilla fija. El modelo vive episodios y
 // reescribe sus 7 pesos (6 rasgos + sesgo) con ridge cerrado.

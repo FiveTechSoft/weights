@@ -1,5 +1,5 @@
 # ==============================================================================
-# WSP-Lang 0.7: Multi-Layer Reflection Envelope Synthesis (MiMo-V2.6-Distill-9B)
+# WSPLang 0.7: Multi-Layer Reflection Envelope Synthesis (MiMo-V2.6-Distill-9B)
 # Objective: Grounded representation steering across intermediate layers 10..22
 # Theoretical Foundation:
 #   - MEMIT (Meng et al., 2023): Residual distribution across mediating layers

@@ -41,7 +41,7 @@ update_file("wsp.py", wsp_replacements)
 # 2. engine/wsplang.py
 wsplang_replacements = [
     ('DIR_PL = ROOT / "retos" / "wsplang"', 'DIR_PL = ROOT / "challenges" / "wsplang"'),
-    ('RESULTADOS DE EJECUCIÓN WSP-Lang:', 'WSP-Lang EXECUTION RESULTS:'),
+    ('RESULTADOS DE EJECUCIÓN WSPLang:', 'WSPLang EXECUTION RESULTS:'),
     ('> Paso: {op}', '> Step: {op}'),
     ('ÁREA SEMÁNTICA DOMINANTE:', 'DOMINANT SEMANTIC AREA:'),
     ('ÁREAS MÁS IMPORTANTES (TOP', 'TOP SEMANTIC AREAS (TOP'),

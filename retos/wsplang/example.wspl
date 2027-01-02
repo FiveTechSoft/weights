@@ -1,4 +1,4 @@
-# WSP-Lang 1.0.0: ejemplo mínimo válido.
+# WSPLang 1.0.0: ejemplo mínimo válido.
 # Antes era sintaxis 0.1 y el motor 1.0.0 lo rechazaba en check
 # (6 «linea ignorada»); actualizado 2026-12-20 usando el MCP
 # (check_program y compile_program devuelven ok sobre este fichero).

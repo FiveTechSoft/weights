@@ -1,4 +1,4 @@
-"""exp_mimo_self_critique_v1.py — WSP-Lang 0.7 Causal Verification Experiment for MiMo-9B.
+"""exp_mimo_self_critique_v1.py — WSPLang 0.7 Causal Verification Experiment for MiMo-9B.
 
 Applies the formal 4-Way Paired Evaluation Protocol:
 1. Baseline: Unmodified weights
@@ -44,7 +44,7 @@ VECTOR_PATH = ROOT / "data" / "u_critic_L16.npz"
 def run_experiment():
     print("=" * 80)
     print("EXPERIMENT: mimo_self_critique_v1")
-    print("WSP-Lang 0.7 Contract-Driven Causal Verification Protocol")
+    print("WSPLang 0.7 Contract-Driven Causal Verification Protocol")
     print("Target: MiMo-v2.6-Distill-9B Layer 16 down_proj.weight")
     print("=" * 80)
 
@@ -163,7 +163,7 @@ def run_experiment():
             success = mag > 10.0 and not (torch.isnan(y).any() or torch.isinf(y).any())
             return {"success": success, "magnitude": round(mag, 4)}
 
-    # 5. Run WSP-Lang 0.7 4-Way Paired Protocol
+    # 5. Run WSPLang 0.7 4-Way Paired Protocol
     print("\n[3] Executing 4-Way Paired Protocol...")
     runner = CausalVerificationRunner(contract, model=None, tokenizer=None)
     manifest = runner.run_4way_paired_protocol(

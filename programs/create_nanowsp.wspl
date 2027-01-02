@@ -1,5 +1,5 @@
 # ==============================================================================
-# WSP-Lang 0.5: NanoWSP Full Model Creation & Weight Programming Program
+# WSPLang 0.5: NanoWSP Full Model Creation & Weight Programming Program
 # Model: NanoWSP-80k (Synthesized from Scratch)
 # Objective: Build an autoregressive Transformer completely in weight space
 # ==============================================================================

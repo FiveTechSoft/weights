@@ -1,6 +1,6 @@
 """
 generate_infographic.py
-Generates a publication-grade dark-mode infographic visualizing WSP-Lang
+Generates a publication-grade dark-mode infographic visualizing WSPLang
 and its semantic area decomposition on MiMo-V2.6-Distill-Qwen-9B.
 """
 
@@ -42,7 +42,7 @@ def create_graphic():
                    fontfamily=font_main, fontsize=8.2, weight="bold", ha="center", va="center")
     
     # Title & Subtitle
-    ax_canvas.text(0.6, 7.95, "WSP-Lang: Reverse Engineering LLM Semantics",
+    ax_canvas.text(0.6, 7.95, "WSPLang: Reverse Engineering LLM Semantics",
                    color="#F8FAFC", fontfamily=font_main, fontsize=21, weight="bold", va="bottom")
     ax_canvas.text(0.6, 7.62, "Direct Decompilation of 9B Quantized Weights into 10 Semantic Areas without Forward Passes",
                    color="#94A3B8", fontfamily=font_main, fontsize=11, va="bottom")
@@ -160,7 +160,7 @@ def create_graphic():
     
     ax_canvas.text(7.45, 7.12, "EMPIRICAL DECOMPILATION: MIMO-2.6-DISTILL-QWEN-9B",
                    color="#F8FAFC", fontfamily=font_main, fontsize=12, weight="bold", va="center")
-    ax_canvas.text(7.45, 6.84, "Actual measurements extracted with WSP-Lang step peek across distinct architectural layers",
+    ax_canvas.text(7.45, 6.84, "Actual measurements extracted with WSPLang step peek across distinct architectural layers",
                    color="#94A3B8", fontfamily=font_main, fontsize=9.0, va="center")
     
     charts_data = [

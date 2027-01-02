@@ -1,4 +1,4 @@
-"""Ejemplo Rubik 2x2 que aprende de sus giros (WSP-Lang).
+"""Ejemplo Rubik 2x2 que aprende de sus giros (WSPLang).
 Uso: python3 rubik_selfplay.py [--quick]
 Aprende permutaciones + pesos heuristicos por lote y resuelve
 40 mezclas selladas de 8 giros. Sin maestro, sin gradientes."""

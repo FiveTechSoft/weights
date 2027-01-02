@@ -1,4 +1,4 @@
-# WSP-Lang: Declarative Language Specification for Weight-Space Programming
+# WSPLang: Declarative Language Specification for Weight-Space Programming
 
 **Version:** 1.0.0 (= `engine/wsplang.py` `__version__`; this file is the base text, the per-version additions are in `docs/wsplang_0.2_spec.md` ... `docs/wsplang_0.9_spec.md`, and §5.0 lists every op the runtime accepts, classified by tier in `OP_REGISTRY`: `core`, `experimental`, `stub`)  
 **Status:** Living Specification  
@@ -12,7 +12,7 @@
 
 **Weight-Space Programming (WSP)** reads, compares and edits the weights of LLMs directly, as an alternative or a complement to changing them by gradient descent. Its working hypothesis, tested case by case and not assumed, is that parts of what a network does can be located in, read from and written into its weight matrices. What has and has not held up is in the README's status table and `results.md`.
 
-**WSP-Lang** is the domain-specific declarative programming language designed to query, decompile, steer, and edit neural network weights in quantized formats (such as GGUF `Q6_K` and `BF16`) with:
+**WSPLang** is the domain-specific declarative programming language designed to query, decompile, steer, and edit neural network weights in quantized formats (such as GGUF `Q6_K` and `BF16`) with:
 1. **No forward pass** for reading weights; every claim about behaviour still needs one (a benchmark run).
 2. **Deterministic, falsifiable hypothesis definitions** (every program declares its hypothesis, budget, and validation threshold).
 3. **Hardware safety & physical barriers** (`FORBIDDEN_TENSORS` and pre-execution validation gates).
@@ -22,11 +22,11 @@
 
 ## 2. System Architecture
 
-The WSP-Lang execution pipeline guarantees that no weights on disk can be modified unless a program passes syntactic validation, semantic constraint checks, and safety budget verification:
+The WSPLang execution pipeline guarantees that no weights on disk can be modified unless a program passes syntactic validation, semantic constraint checks, and safety budget verification:
 
 ```mermaid
 flowchart TD
-    A["WSP-Lang Source (.wspl or inline code)"] --> B["Parser & Lexer (parse_args_lines)"]
+    A["WSPLang Source (.wspl or inline code)"] --> B["Parser & Lexer (parse_args_lines)"]
     B --> C["AST Generation"]
     C --> D{"Strict Validation Gate"}
     D -- "Errors > 0" --> E["Execution Halted (status: aborted)"]
@@ -43,7 +43,7 @@ flowchart TD
 
 ## 3. Formal Syntax & EBNF Grammar
 
-A WSP-Lang source file (`.wspl`) is organized into structured blocks using clean, Pythonic indentation:
+A WSPLang source file (`.wspl`) is organized into structured blocks using clean, Pythonic indentation:
 
 ```ebnf
 Program         ::= ExperimentHeader Block*
@@ -111,7 +111,7 @@ The sequence of atomic declarative operations executed by the runtime.
 
 ## 5. Instruction Set Architecture (Primitives)
 
-WSP-Lang 0.1 implements five core operations designed for mechanistic interpretability and surgical intervention:
+WSPLang 0.1 implements five core operations designed for mechanistic interpretability and surgical intervention:
 
 ### 5.0. Ops the runtime accepts (checked by `tests/test_wsplang_spec.py`)
 A step whose op is not in this table is rejected by the validator. *read / report* ops never write weights (reports, signatures, a new adapter directory); *writes weights* ops need the safetensors+torch backend and pass the write guard (§6.1b); *candidate artifact writer* ops create new tensor artifacts only, require the same safetensors backend and explicit write permission, never overwrite input weights, and do not certify behavior; *stub* ops return a placeholder and support no claim. *writes new model* ops (`compile_knowledge`, `uncompile_knowledge`, `apply_knowledge_delta`, `compile_control_vector`) never write over an input, but their effect is a new model directory beside it, so they are not read/report (external review 2027-01-02). The *tier* column is the formal stability tier from the engine (`CORE_OPS` / `EXPERIMENTAL_OPS` / `STUB_OPS`, checked by the same test): experimental ops, including `train` and `synthesize`, are admitted by the runtime but are not consolidated functionality and support no promotion claim.
@@ -291,7 +291,7 @@ Performs surgical, read-only decompilation of a single weight, row, column, or t
 
 ---
 
-### 5.3-5.5. Single-weight edits are a CLI, not WSP-Lang steps
+### 5.3-5.5. Single-weight edits are a CLI, not WSPLang steps
 Earlier versions of this file listed `poke`, `scale` and `steer` as steps. The runtime never accepted them (the validator
 rejects them). What exists:
 * `python wsp.py poke <gguf> <tensor> -r <row> -c <col> -v <value> [-o <out>]`: one scalar of a Q6_K tensor, requantizing
@@ -416,7 +416,7 @@ step compile_control_vector model=<hf dir> vector=<cv.gguf> calib=<traces.jsonl>
 
 ### 5.9. Benchmarks (added 2026-11-18; full text in [`wsplang_0.8_bench_addendum.md`](wsplang_0.8_bench_addendum.md))
 
-The language carries its own standard benchmarks so that any model, the ones WSP-Lang produced included, is measured
+The language carries its own standard benchmarks so that any model, the ones WSPLang produced included, is measured
 and compared the same way. A **suite** is a digest-verified JSON shipped in `engine/bench_suites/` (`dev-2048`,
 `dev-8192`, `sealed-1/2/3` as single-use wrappers over `data/sealed_confirm*.json`, `nanowsp-wspx` for the NanoWSP
 class); it fixes the items, the decoding, the model class (`llm-chat-think`, `llm-chat`, `nanowsp`), the graders and the
@@ -431,16 +431,16 @@ reports paired statistics only for two unrelated models; `bench_table` renders t
 
 ## 6. Security Model & Runtime Guardrails
 
-WSP-Lang enforces a multi-layer defense-in-depth model to prevent accidental model corruption:
+WSPLang enforces a multi-layer defense-in-depth model to prevent accidental model corruption:
 
 ### 6.1. The Protected Tensor Policy (`FORBIDDEN_TENSORS`)
-Under no circumstances may a WSP-Lang program write to or mutate critical grounding tensors:
+Under no circumstances may a WSPLang program write to or mutate critical grounding tensors:
 * `token_embd.weight`: Token embedding matrix.
 * `output.weight`: Unembedding / language model head.
 * `output_norm.weight`: Final layer normalization.
 * `*.norm`, `*.attn_norm.weight`, `*.ffn_norm.weight`: Internal RMSNorm scales.
 
-Any write (a WSP-Lang write op, or `wsp.py poke` / `edit`) on a protected tensor is blocked with:
+Any write (a WSPLang write op, or `wsp.py poke` / `edit`) on a protected tensor is blocked with:
 ```json
 {
   "status": "security_rejection",
@@ -476,14 +476,14 @@ The runtime validates all AST nodes before passing the plan to the execution eng
 
 ## 7. Model Context Protocol (FastMCP) Integration
 
-WSP-Lang is natively integrated with FastMCP (`engine/wsp_mcp_server.py`), allowing autonomous agents to execute code without writing to disk:
+WSPLang is natively integrated with FastMCP (`engine/wsp_mcp_server.py`), allowing autonomous agents to execute code without writing to disk:
 
 ```mermaid
 sequenceDiagram
     participant Agent as Autonomous AI Agent
     participant MCP as WSP FastMCP Server
     participant Gate as Strict Validation Gate
-    participant Engine as WSP-Lang Runtime
+    participant Engine as WSPLang Runtime
     participant Model as GGUF Storage (NVMe)
 
     Agent->>MCP: execute_wsplang_code(code)
@@ -552,7 +552,7 @@ steps:
 
 ### Example 3: Read-only inspection of layer-14 neurons ([`dreaming_covariance_steering.wspl`](../programs/dreaming_covariance_steering.wspl))
 The program only reads (`semantic_map`, `peek`). An earlier version of this file showed scaling lines here; scaling is
-not a WSP-Lang step (§5.3-5.5), and the column-scaling edit was never evaluated (README, "Evil Qwen").
+not a WSPLang step (§5.3-5.5), and the column-scaling edit was never evaluated (README, "Evil Qwen").
 
 ```wspl
 experiment dreaming_covariance_steering:
@@ -569,7 +569,7 @@ validator (its `poke` steps are rejected) and is no longer shown.
 
 ## 9. Manifest & Fingerprint Schema
 
-Execution of any WSP-Lang program generates a JSON manifest stored in
+Execution of any WSPLang program generates a JSON manifest stored in
 `challenges/wsplang/<experiment_id>.manifest.json`. The manifest is written
 only when `--run` executes; `--check`, `--plan` and `--dry-run` never write
 it (the `--run` manifest and the session-patches directory are gitignored;

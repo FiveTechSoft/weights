@@ -1,5 +1,5 @@
 # ==============================================================================
-# WSP-Lang: compile a Witten-Bell order-5 n-gram over Shakespeare char into nanoGPT.
+# WSPLang: compile a Witten-Bell order-5 n-gram over Shakespeare char into nanoGPT.
 # Closed form, 0 backward passes. Fit on the 90% training split only.
 # The MLP is widened to hold one unit per context, so this is not upstream's 4*d shape.
 # ==============================================================================

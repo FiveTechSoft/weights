@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build_book_site.py — La web del repo ES el libro WSP-Lang.
+"""build_book_site.py — La web del repo ES el libro WSPLang.
 
 Genera docs/libro/*.html desde las fuentes del repo (README,
 WSPLang.md, docs/*.md, programs/canonical/*.wspl, roadmap...),
@@ -299,11 +299,11 @@ def shell(title, body, current, wide=False):
     return ("<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,"
             "initial-scale=1'>"
-            f"<title>{html.escape(title)} · Libro WSP-Lang</title>"
+            f"<title>{html.escape(title)} · Libro WSPLang</title>"
             f"<style>{CSS}</style></head><body>"
             "<a class='skip' href='#contenido'>Saltar al contenido</a>"
             "<header class='topbar'><div class='topbar-in'>"
-            "<a class='brand' href='index.html'>WSP-Lang"
+            "<a class='brand' href='index.html'>WSPLang"
             "<span class='dot'>.</span></a>"
             f"<nav class='menu' aria-label='Principal'>{links}</nav>"
             "</div></header>"
@@ -409,9 +409,9 @@ def render():
         f"<p>{html.escape(d)}</p></a>"
         for dest, _src, t, d, badge in DYNAMIC)
     pages["index.html"] = shell(
-        "Libro WSP-Lang",
+        "Libro WSPLang",
         "<section class='hero'><h1>Programar los pesos, "
-        "no entrenarlos.</h1><p>El libro de WSP-Lang: de lo "
+        "no entrenarlos.</h1><p>El libro de WSPLang: de lo "
         "mas simple a lo mas complejo, generado desde las "
         "fuentes del repo y siempre sincronizado "
         "(<code>--check</code>).</p>"

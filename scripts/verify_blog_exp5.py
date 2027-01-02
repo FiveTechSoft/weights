@@ -1,6 +1,6 @@
 """
 verify_blog_exp5.py
-Mechanically verifies that the WSP-Lang program `programas/blog_exp5_write_mlp.wspl`
+Mechanically verifies that the WSPLang program `programas/blog_exp5_write_mlp.wspl`
 correctly synthesizes an MLP from scratch implementing:
     y(x) = 1.5 * x0 - 2.5 * x1 + 0.7
 """
@@ -19,7 +19,7 @@ def test_blog_exp5():
     W2 = np.zeros((2, 1), dtype=np.float32)
     b2 = np.zeros(1, dtype=np.float32)
     
-    # Parse poke statements from WSP-Lang program
+    # Parse poke statements from WSPLang program
     pokes = re.findall(r"step\s+poke\s+([A-Za-z0-9_]+)\s+(\d+)\s+(\d+)\s+(-?[\d.]+)", text)
     print(f"Extracted {len(pokes)} poke operations from {wspl_path}:")
     for tensor, r, c, val in pokes:
@@ -60,7 +60,7 @@ def test_blog_exp5():
     print(f"Mean absolute error: {mean_err:.8e}")
     
     assert max_err < 1e-5, f"Error exceeded tolerance: {max_err}"
-    print("[PASS] Experiment 5 verified: WSP-Lang synthesized MLP achieves EXACT mathematical equivalence!")
+    print("[PASS] Experiment 5 verified: WSPLang synthesized MLP achieves EXACT mathematical equivalence!")
     return True
 
 if __name__ == "__main__":

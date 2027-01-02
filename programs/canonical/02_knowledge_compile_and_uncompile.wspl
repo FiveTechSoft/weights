@@ -1,4 +1,4 @@
-# WSP-Lang 1.0 Canonical Program 02: Bidirectional Multi-Token Knowledge Compilation & Selective Uncompile
+# WSPLang 1.0 Canonical Program 02: Bidirectional Multi-Token Knowledge Compilation & Selective Uncompile
 # Compiles multi-token facts with cumulative null-space P_null, exports compact signed low-rank deltas + Q6_K GGUF,
 # and demonstrates selective reversible uncompilation of batch b0.
 # REQUIRES A LOCAL MODEL AT RUN TIME (not in the repo): HuggingFaceTB/SmolLM2-1.7B

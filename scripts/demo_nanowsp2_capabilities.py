@@ -1,6 +1,6 @@
 """demo_nanowsp2_capabilities.py — Comprehensive Multi-Task Showcase of NanoWSP-2.
 
-Demonstrates the power of WSP-Lang 0.5 on a 4-Layer Micro-Transformer (599,168 parameters):
+Demonstrates the power of WSPLang 0.5 on a 4-Layer Micro-Transformer (599,168 parameters):
 1. Multi-Step Symbolic Arithmetic (CALC: 3+4=7, 9-5=4, 8/2=4, 9-7=2, 6+2=8) via MEMIT Covariance Regularization.
 2. Relational Knowledge Graph (REL: ESP:CAP -> MAD, FRA:CAP -> PAR, JPN:CAP -> TOK).
 3. Hierarchical Bracket Balancing & Syntax Closure (CODE: [{ -> }], (< -> >), {[ -> ]}).
@@ -26,7 +26,7 @@ from engine.nanowsp2_runtime import NanoWSP2
 def run_nanowsp2_demo():
     print("=" * 80)
     print("PROJECT NANOWSP-2: 4-LAYER MICRO-LLM (599,168 PARAMETERS)")
-    print("Zero-Backpropagation Weight Space Programming & WSP-Lang 0.5 Primitives")
+    print("Zero-Backpropagation Weight Space Programming & WSPLang 0.5 Primitives")
     print("=" * 80)
 
     t0 = time.time()

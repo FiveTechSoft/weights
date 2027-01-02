@@ -1,4 +1,4 @@
-# WSP-Lang 1.0 Canonical Program 00: Offline Smoke (no models, no hf_cache)
+# WSPLang 1.0 Canonical Program 00: Offline Smoke (no models, no hf_cache)
 # ---------------------------------------------------------------------------
 # Purpose: prove, in a clean checkout, that the parser, the budgets and the
 # feasibility check (`--check`) work without any local artefact.
@@ -23,7 +23,7 @@
 #   -> [PASS], exit 0.
 #   python -m engine.wsplang programs/canonical/00_offline_smoke.wspl --dry-run
 #   -> DRY RUN, exit 0 (torch required).
-# See tests/test_wsplang_canonical.py and WSP-Lang.md "Reproducibilidad canónica".
+# See tests/test_wsplang_canonical.py and WSPLang.md "Reproducibilidad canónica".
 experiment canonical_offline_smoke:
 objective: prove parser, budgets and feasibility check work in a clean checkout without local artefacts
 budgets:

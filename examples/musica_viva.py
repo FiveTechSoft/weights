@@ -1,4 +1,4 @@
-"""Musica viva WSP-Lang (miniatura): un modelo crea musica y aprende
+"""Musica viva WSPLang (miniatura): un modelo crea musica y aprende
 de frases vividas reescribiendo sus pesos tras cada frase con ridge
 en formula cerrada (sin gradientes ni maestro). La melodia crece por
 curriculo declarado (4 -> 8 -> 16 -> 32 notas, pausas, duraciones,

@@ -1,0 +1,1200 @@
+{
+ "base_main": "b523db118e3afdbc3c9a99b9f1b2ea1fb3f01f19",
+ "search_unique_files": 667,
+ "live_scope_files": 146,
+ "staged_live_files": 141,
+ "mentions_replaced": 301,
+ "existing_wsplang_in_live": 41,
+ "changed_lines": 299,
+ "zero_mention_live": [
+  "WSP-MCP-SETUP.md",
+  "WSPLang.md",
+  "docs/nanowsp_algebraic.html",
+  "docs/nanowsp_algebraic_research.md",
+  "tests/test_wsplang_mcp_server.py"
+ ],
+ "staging_files": 149,
+ "staging_bytes": 2388365,
+ "chunks": [
+  {
+   "n": 1,
+   "files": 25,
+   "bytes": 590685
+  },
+  {
+   "n": 2,
+   "files": 16,
+   "bytes": 590616
+  },
+  {
+   "n": 3,
+   "files": 47,
+   "bytes": 598582
+  },
+  {
+   "n": 4,
+   "files": 60,
+   "bytes": 547153
+  },
+  {
+   "n": 5,
+   "files": 1,
+   "bytes": 61329
+  }
+ ],
+ "rows": [
+  {
+   "path": ".devcontainer/devcontainer.json",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 208,
+   "staged": true
+  },
+  {
+   "path": "README.md",
+   "old": 14,
+   "existing_wsplang": 2,
+   "changed_lines": 14,
+   "bytes": 125878,
+   "staged": true
+  },
+  {
+   "path": "WSP-MCP-SETUP.md",
+   "old": 0,
+   "staged": false
+  },
+  {
+   "path": "WSPLang.md",
+   "old": 0,
+   "staged": false
+  },
+  {
+   "path": "data/bench/README.md",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 3238,
+   "staged": true
+  },
+  {
+   "path": "docs/behavioral_steering_and_dreaming.html",
+   "old": 7,
+   "existing_wsplang": 0,
+   "changed_lines": 7,
+   "bytes": 12549,
+   "staged": true
+  },
+  {
+   "path": "docs/behavioral_steering_and_dreaming.md",
+   "old": 6,
+   "existing_wsplang": 0,
+   "changed_lines": 6,
+   "bytes": 8440,
+   "staged": true
+  },
+  {
+   "path": "docs/getting_started.html",
+   "old": 6,
+   "existing_wsplang": 0,
+   "changed_lines": 6,
+   "bytes": 10029,
+   "staged": true
+  },
+  {
+   "path": "docs/mcp.html",
+   "old": 4,
+   "existing_wsplang": 0,
+   "changed_lines": 4,
+   "bytes": 12054,
+   "staged": true
+  },
+  {
+   "path": "docs/measured_vessel.md",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 2317,
+   "staged": true
+  },
+  {
+   "path": "docs/nanowsp.html",
+   "old": 1,
+   "existing_wsplang": 2,
+   "changed_lines": 1,
+   "bytes": 16215,
+   "staged": true
+  },
+  {
+   "path": "docs/nanowsp2.html",
+   "old": 6,
+   "existing_wsplang": 2,
+   "changed_lines": 6,
+   "bytes": 16648,
+   "staged": true
+  },
+  {
+   "path": "docs/nanowsp3.html",
+   "old": 3,
+   "existing_wsplang": 0,
+   "changed_lines": 3,
+   "bytes": 24401,
+   "staged": true
+  },
+  {
+   "path": "docs/nanowsp_algebraic.html",
+   "old": 0,
+   "staged": false
+  },
+  {
+   "path": "docs/nanowsp_algebraic_research.md",
+   "old": 0,
+   "staged": false
+  },
+  {
+   "path": "docs/pardes_audit.md",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 4849,
+   "staged": true
+  },
+  {
+   "path": "docs/post_x_semantic_areas.md",
+   "old": 12,
+   "existing_wsplang": 0,
+   "changed_lines": 12,
+   "bytes": 5478,
+   "staged": true
+  },
+  {
+   "path": "docs/post_x_wsp_loop_fix_en.md",
+   "old": 3,
+   "existing_wsplang": 1,
+   "changed_lines": 3,
+   "bytes": 2291,
+   "staged": true
+  },
+  {
+   "path": "docs/state_bridge.md",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 11225,
+   "staged": true
+  },
+  {
+   "path": "docs/tinyllama_upgrade.md",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 11427,
+   "staged": true
+  },
+  {
+   "path": "docs/wsplang.html",
+   "old": 9,
+   "existing_wsplang": 0,
+   "changed_lines": 9,
+   "bytes": 32887,
+   "staged": true
+  },
+  {
+   "path": "docs/wsplang_benchmarks.md",
+   "old": 3,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 15107,
+   "staged": true
+  },
+  {
+   "path": "docs/wsplang_specification.md",
+   "old": 15,
+   "existing_wsplang": 0,
+   "changed_lines": 15,
+   "bytes": 41918,
+   "staged": true
+  },
+  {
+   "path": "engine/activation_map.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 12107,
+   "staged": true
+  },
+  {
+   "path": "engine/arch_diff.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 12165,
+   "staged": true
+  },
+  {
+   "path": "engine/cc_compile.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 21279,
+   "staged": true
+  },
+  {
+   "path": "engine/column_edit.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 14358,
+   "staged": true
+  },
+  {
+   "path": "engine/comparative_drift.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 12907,
+   "staged": true
+  },
+  {
+   "path": "engine/contrast_vector.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 8216,
+   "staged": true
+  },
+  {
+   "path": "engine/delta_gate.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 11954,
+   "staged": true
+  },
+  {
+   "path": "engine/dist_shift.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 14749,
+   "staged": true
+  },
+  {
+   "path": "engine/engram.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 21630,
+   "staged": true
+  },
+  {
+   "path": "engine/ifeval_checks.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 9484,
+   "staged": true
+  },
+  {
+   "path": "engine/nanowsp2_runtime.py",
+   "old": 3,
+   "existing_wsplang": 0,
+   "changed_lines": 3,
+   "bytes": 21367,
+   "staged": true
+  },
+  {
+   "path": "engine/nullspace_write.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 57498,
+   "staged": true
+  },
+  {
+   "path": "engine/paired_eval.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 7333,
+   "staged": true
+  },
+  {
+   "path": "engine/quantize_op.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 7598,
+   "staged": true
+  },
+  {
+   "path": "engine/record.py",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 17104,
+   "staged": true
+  },
+  {
+   "path": "engine/safety.py",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 1332,
+   "staged": true
+  },
+  {
+   "path": "engine/state_bridge.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 21551,
+   "staged": true
+  },
+  {
+   "path": "engine/ternary.py",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 7531,
+   "staged": true
+  },
+  {
+   "path": "engine/ternary_write.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 11198,
+   "staged": true
+  },
+  {
+   "path": "engine/wsp_arch.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 26042,
+   "staged": true
+  },
+  {
+   "path": "engine/wsp_causal_contract.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 11195,
+   "staged": true
+  },
+  {
+   "path": "engine/wsp_mcp_server.py",
+   "old": 7,
+   "existing_wsplang": 0,
+   "changed_lines": 7,
+   "bytes": 16816,
+   "staged": true
+  },
+  {
+   "path": "engine/wsplang.py",
+   "old": 14,
+   "existing_wsplang": 1,
+   "changed_lines": 14,
+   "bytes": 186359,
+   "staged": true
+  },
+  {
+   "path": "engine/wsplang_bench.py",
+   "old": 7,
+   "existing_wsplang": 0,
+   "changed_lines": 7,
+   "bytes": 54646,
+   "staged": true
+  },
+  {
+   "path": "engine/wsplang_candidates.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 13922,
+   "staged": true
+  },
+  {
+   "path": "engine/wsplang_eval.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 39838,
+   "staged": true
+  },
+  {
+   "path": "engine/wsplang_mcp_server.py",
+   "old": 6,
+   "existing_wsplang": 8,
+   "changed_lines": 6,
+   "bytes": 85634,
+   "staged": true
+  },
+  {
+   "path": "engine/wsplang_ops.py",
+   "old": 3,
+   "existing_wsplang": 0,
+   "changed_lines": 3,
+   "bytes": 319651,
+   "staged": true
+  },
+  {
+   "path": "engine/wsplang_probe.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 14346,
+   "staged": true
+  },
+  {
+   "path": "engine/wsplang_require.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 9193,
+   "staged": true
+  },
+  {
+   "path": "engine/wsplang_servers.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 5969,
+   "staged": true
+  },
+  {
+   "path": "engine/wsplpatch.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 24289,
+   "staged": true
+  },
+  {
+   "path": "examples/chess_selfplay.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 10892,
+   "staged": true
+  },
+  {
+   "path": "examples/musica_viva.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 13926,
+   "staged": true
+  },
+  {
+   "path": "examples/rubik_selfplay.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 11943,
+   "staged": true
+  },
+  {
+   "path": "index.html",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 260,
+   "staged": true
+  },
+  {
+   "path": "notebooks/probar-wsplang.ipynb",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 938,
+   "staged": true
+  },
+  {
+   "path": "programs/blog_exp1_reading_weights.wspl",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 1008,
+   "staged": true
+  },
+  {
+   "path": "programs/blog_exp5_write_mlp.wspl",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 1505,
+   "staged": true
+  },
+  {
+   "path": "programs/build_karpathy_nanogpt.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 1345,
+   "staged": true
+  },
+  {
+   "path": "programs/canonical/00_offline_smoke.wspl",
+   "old": 2,
+   "existing_wsplang": 1,
+   "changed_lines": 2,
+   "bytes": 2133,
+   "staged": true
+  },
+  {
+   "path": "programs/canonical/01_control_vector_compile.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 1773,
+   "staged": true
+  },
+  {
+   "path": "programs/canonical/02_knowledge_compile_and_uncompile.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 1332,
+   "staged": true
+  },
+  {
+   "path": "programs/canonical/03_sealed_evaluation_and_rollback.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 547,
+   "staged": true
+  },
+  {
+   "path": "programs/create_nanowsp.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 2011,
+   "staged": true
+  },
+  {
+   "path": "programs/create_nanowsp2.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 2359,
+   "staged": true
+  },
+  {
+   "path": "programs/decompile_roundtrip_nanogpt.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 1350,
+   "staged": true
+  },
+  {
+   "path": "programs/mimo_multilayer_reflection_envelope.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 1436,
+   "staged": true
+  },
+  {
+   "path": "programs/synthesize_nanogpt_ngram.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 861,
+   "staged": true
+  },
+  {
+   "path": "programs/test_memit_experiment.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 1972,
+   "staged": true
+  },
+  {
+   "path": "programs/train_nanogpt_shakespeare_char.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 1481,
+   "staged": true
+  },
+  {
+   "path": "programs/transfer_mimo_to_tinyllama.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 2031,
+   "staged": true
+  },
+  {
+   "path": "retos/wsplang/example.wspl",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 582,
+   "staged": true
+  },
+  {
+   "path": "rig/exp_cross_model_loop_transfer_v1.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 7675,
+   "staged": true
+  },
+  {
+   "path": "rig/exp_mimo_self_critique_v1.py",
+   "old": 3,
+   "existing_wsplang": 0,
+   "changed_lines": 3,
+   "bytes": 10446,
+   "staged": true
+  },
+  {
+   "path": "scripts/ajedrez_3d.html",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 13115,
+   "staged": true
+  },
+  {
+   "path": "scripts/ajedrez_dinamico.html",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 10391,
+   "staged": true
+  },
+  {
+   "path": "scripts/ajedrez_realista.html",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 17531,
+   "staged": true
+  },
+  {
+   "path": "scripts/build_book_site.py",
+   "old": 5,
+   "existing_wsplang": 2,
+   "changed_lines": 5,
+   "bytes": 21243,
+   "staged": true
+  },
+  {
+   "path": "scripts/build_docs_site.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 6181,
+   "staged": true
+  },
+  {
+   "path": "scripts/demo_nanowsp2_capabilities.py",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 11173,
+   "staged": true
+  },
+  {
+   "path": "scripts/generate_infographic.py",
+   "old": 3,
+   "existing_wsplang": 0,
+   "changed_lines": 3,
+   "bytes": 15868,
+   "staged": true
+  },
+  {
+   "path": "scripts/geometria_viva.html",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 11281,
+   "staged": true
+  },
+  {
+   "path": "scripts/go_3d.html",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 9990,
+   "staged": true
+  },
+  {
+   "path": "scripts/go_64_3d.html",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 15393,
+   "staged": true
+  },
+  {
+   "path": "scripts/go_dinamico.html",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 8771,
+   "staged": true
+  },
+  {
+   "path": "scripts/mundo3d_dinamico.html",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 8988,
+   "staged": true
+  },
+  {
+   "path": "scripts/mundo3d_vistoso.html",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 11606,
+   "staged": true
+  },
+  {
+   "path": "scripts/musica_viva.html",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 11786,
+   "staged": true
+  },
+  {
+   "path": "scripts/piloto_agro.html",
+   "old": 4,
+   "existing_wsplang": 0,
+   "changed_lines": 4,
+   "bytes": 8901,
+   "staged": true
+  },
+  {
+   "path": "scripts/piloto_gaming.html",
+   "old": 4,
+   "existing_wsplang": 0,
+   "changed_lines": 4,
+   "bytes": 8896,
+   "staged": true
+  },
+  {
+   "path": "scripts/piloto_logistica.html",
+   "old": 4,
+   "existing_wsplang": 0,
+   "changed_lines": 4,
+   "bytes": 8889,
+   "staged": true
+  },
+  {
+   "path": "scripts/piloto_movilidad.html",
+   "old": 3,
+   "existing_wsplang": 0,
+   "changed_lines": 3,
+   "bytes": 34516,
+   "staged": true
+  },
+  {
+   "path": "scripts/piloto_movilidad_3d.html",
+   "old": 3,
+   "existing_wsplang": 0,
+   "changed_lines": 3,
+   "bytes": 34516,
+   "staged": true
+  },
+  {
+   "path": "scripts/regenerate_check_matrix.py",
+   "old": 5,
+   "existing_wsplang": 1,
+   "changed_lines": 5,
+   "bytes": 28913,
+   "staged": true
+  },
+  {
+   "path": "scripts/rubik_3d.html",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 14926,
+   "staged": true
+  },
+  {
+   "path": "scripts/rubik_dinamico.html",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 6667,
+   "staged": true
+  },
+  {
+   "path": "scripts/sudoku_3d.html",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 9054,
+   "staged": true
+  },
+  {
+   "path": "scripts/sudoku_dinamico.html",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 14092,
+   "staged": true
+  },
+  {
+   "path": "scripts/update_docs_and_web.py",
+   "old": 1,
+   "existing_wsplang": 12,
+   "changed_lines": 1,
+   "bytes": 18311,
+   "staged": true
+  },
+  {
+   "path": "scripts/update_wsp_labels.py",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 3336,
+   "staged": true
+  },
+  {
+   "path": "scripts/verify_blog_exp5.py",
+   "old": 3,
+   "existing_wsplang": 0,
+   "changed_lines": 3,
+   "bytes": 2260,
+   "staged": true
+  },
+  {
+   "path": "tests/test_arch_diff_and_mixed_gguf.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 6665,
+   "staged": true
+  },
+  {
+   "path": "tests/test_cc_compile.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 15146,
+   "staged": true
+  },
+  {
+   "path": "tests/test_column_edit.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 12034,
+   "staged": true
+  },
+  {
+   "path": "tests/test_contrast_vector.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 9729,
+   "staged": true
+  },
+  {
+   "path": "tests/test_dist_shift.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 17898,
+   "staged": true
+  },
+  {
+   "path": "tests/test_engram_and_gates.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 6205,
+   "staged": true
+  },
+  {
+   "path": "tests/test_layer_envelope.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 3409,
+   "staged": true
+  },
+  {
+   "path": "tests/test_mcp_server.py",
+   "old": 3,
+   "existing_wsplang": 0,
+   "changed_lines": 3,
+   "bytes": 6688,
+   "staged": true
+  },
+  {
+   "path": "tests/test_moe_hc_targeting_and_route_inspect.py",
+   "old": 2,
+   "existing_wsplang": 0,
+   "changed_lines": 2,
+   "bytes": 11394,
+   "staged": true
+  },
+  {
+   "path": "tests/test_nanowsp2.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 3648,
+   "staged": true
+  },
+  {
+   "path": "tests/test_quantize_op.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 8115,
+   "staged": true
+  },
+  {
+   "path": "tests/test_ternary.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 6825,
+   "staged": true
+  },
+  {
+   "path": "tests/test_ternary_write.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 6509,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_09.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 32805,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_091.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 12555,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_092.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 17212,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_093.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 7006,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_094.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 6677,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_095.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 8649,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_10.py",
+   "old": 3,
+   "existing_wsplang": 1,
+   "changed_lines": 3,
+   "bytes": 4266,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_artefact_fails.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 30980,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_bench.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 22929,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_cierre10.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 2779,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_gitignore.py",
+   "old": 1,
+   "existing_wsplang": 1,
+   "changed_lines": 1,
+   "bytes": 1836,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_hardening.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 9833,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_mcp_server.py",
+   "old": 0,
+   "staged": false
+  },
+  {
+   "path": "tests/test_wsplang_require.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 8772,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_round42_discrete_edit.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 14340,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_round52_moe_topk.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 14756,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_round53_activation_map.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 13157,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_round54_delta_gate.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 12288,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_security.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 2428,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_spec.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 2928,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_v2.py",
+   "old": 3,
+   "existing_wsplang": 1,
+   "changed_lines": 3,
+   "bytes": 6496,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_v3.py",
+   "old": 2,
+   "existing_wsplang": 1,
+   "changed_lines": 2,
+   "bytes": 6734,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_v4.py",
+   "old": 1,
+   "existing_wsplang": 1,
+   "changed_lines": 1,
+   "bytes": 6316,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_v5.py",
+   "old": 1,
+   "existing_wsplang": 1,
+   "changed_lines": 1,
+   "bytes": 6367,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_v6.py",
+   "old": 1,
+   "existing_wsplang": 1,
+   "changed_lines": 1,
+   "bytes": 4155,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_v7_comparative.py",
+   "old": 1,
+   "existing_wsplang": 1,
+   "changed_lines": 1,
+   "bytes": 4691,
+   "staged": true
+  },
+  {
+   "path": "tests/test_wsplang_v7_jepa_wsl.py",
+   "old": 1,
+   "existing_wsplang": 1,
+   "changed_lines": 1,
+   "bytes": 5268,
+   "staged": true
+  },
+  {
+   "path": "wsp.py",
+   "old": 1,
+   "existing_wsplang": 0,
+   "changed_lines": 1,
+   "bytes": 61329,
+   "staged": true
+  }
+ ]
+}

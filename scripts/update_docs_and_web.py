@@ -246,7 +246,7 @@ python lab/verify_karpathy_parity.py
     idx = readme_content.find(hook)
     if idx != -1:
         # Find next section or end of subsection
-        next_sec = readme_content.find("##  What is WSP-Lang?", idx)
+        next_sec = readme_content.find("##  What is WSPLang?", idx)
         if next_sec != -1:
             readme_content = readme_content[:next_sec] + readme_addition + "\n" + readme_content[next_sec:]
             readme_p.write_text(readme_content, encoding="utf-8")

@@ -1,5 +1,5 @@
 # ==============================================================================
-# WSP-Lang 0.6: Cross-Model Representation Transfer (MiMo-9B -> TinyLlama-1.1B)
+# WSPLang 0.6: Cross-Model Representation Transfer (MiMo-9B -> TinyLlama-1.1B)
 # Objective: Translate Layer 14 concept vector from MiMo (4096 dims) to TinyLlama (2048 dims)
 # --check exige --model <dir> SafeTensors: programa de escritura (ver docs/wsplang_programs_check_matrix.md).
 # --check --model también exige la matriz Rosetta data/rosetta_mimo_to_tinyllama.npz

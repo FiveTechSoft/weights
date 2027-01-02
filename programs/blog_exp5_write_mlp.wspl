@@ -1,6 +1,6 @@
-# RETIRADO (no soportado como programa WSP-Lang, no borrar): sus pasos `poke`
+# RETIRADO (no soportado como programa WSPLang, no borrar): sus pasos `poke`
 # no pasan el validador por diseño. La spec §5.3-5.5 documenta que las
-# ediciones de un solo peso son CLI, no pasos WSP-Lang: el equivalente es
+# ediciones de un solo peso son CLI, no pasos WSPLang: el equivalente es
 # `python wsp.py poke <gguf> <tensor> -r <row> -c <col> -v <value> [-o <out>]`
 # (también `poke_weight` en el servidor MCP). `poke` está en OPS_ALLOWED pero
 # no en IMPLEMENTED_OPS, y el validador lo rechaza en vez de saltarlo en

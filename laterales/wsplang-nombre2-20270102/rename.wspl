@@ -1,0 +1,7 @@
+# WSPLang 1.0.0: rename guard, syntax only.
+experiment rename_guard:
+    model: MiMo-V2.6-Distill-Qwen-9B
+    objective: rename_only
+
+    steps:
+        step semantic_map top=3

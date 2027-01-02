@@ -33,7 +33,7 @@ def compute_distinct_2(text: str) -> float:
 def run_experiment():
     print("=" * 80)
     print("EXPERIMENT: cross_model_loop_transfer_v1")
-    print("WSP-Lang 0.7 Causal Verification Protocol")
+    print("WSPLang 0.7 Causal Verification Protocol")
     print("=" * 80)
 
     # 1. Define Evaluation Suites

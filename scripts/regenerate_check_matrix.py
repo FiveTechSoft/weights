@@ -34,7 +34,7 @@ from pathlib import Path
 RETIRED = {
     "programs/blog_exp5_write_mlp.wspl": (
         "RETIRADO por diseño (spec §5.3-5.5): las ediciones de un solo peso "
-        "son CLI (`wsp.py poke`), no pasos WSP-Lang. "
+        "son CLI (`wsp.py poke`), no pasos WSPLang. "
     ),
 }
 
@@ -161,7 +161,7 @@ def render(rows, when, commit, root):
         table_lines.append(
             f"| `{r['program']}` | {'PASS' if r['passed'] else 'FAIL'} | {detail} |"
         )
-    return f"""# WSP-Lang: matriz `--check` de todos los programas
+    return f"""# WSPLang: matriz `--check` de todos los programas
 
 Matriz verificada el {when} sobre el commit `{commit}`, en un checkout limpio
 (sin `hf_cache/`, sin `models/`, sin artefactos locales en `lab/runs/`), con el
@@ -337,7 +337,7 @@ checkout limpio.
   `model=` del paso prevalece sobre ella.
 
 El mismo patrón aparecía en `programs/bench_band9b_apply.wspl`: sus entradas
-`lab/runs/bench/imported/*.json` no las produce ningún programa WSP-Lang del
+`lab/runs/bench/imported/*.json` no las produce ningún programa WSPLang del
 repo; las escribe `lab/probes/wsplang_bench/backfill.py` (ver la sección
 siguiente, clase B). Desde la ronda 11 esas 5 entradas están versionadas en
 el repo: son la salida determinista del backfill desde los informes en
@@ -354,9 +354,9 @@ ruta en el programa ni una op rota: es el guardarraíl de
 factibilidad. Clases:
 
 - **A — `out=` de otro programa del repo.** El artefacto es la salida de un
-  programa WSP-Lang hermano, que a su vez necesita un modelo local para correr.
+  programa WSPLang hermano, que a su vez necesita un modelo local para correr.
 - **B — `out=` de un script del repo.** Lo escribe un script en `lab/probes/`,
-  no un programa WSP-Lang; el script a su vez necesita trazas, un modelo o un
+  no un programa WSPLang; el script a su vez necesita trazas, un modelo o un
   servidor.
 - **C — externo.** Modelo GGUF, imatrix o spec que solo existe en la máquina
   del autor (o que produce una herramienta externa); ningún programa ni script

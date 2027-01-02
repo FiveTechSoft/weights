@@ -1,4 +1,4 @@
-"""Ejemplo WSP-Lang: ajedrez self-play, aprende solo de sus partidas.
+"""Ejemplo WSPLang: ajedrez self-play, aprende solo de sus partidas.
 Uso: python3 examples/chess_selfplay.py [--quick]
 Los 8 pesos se reescriben tras cada generacion (ridge cerrado
 sobre posiciones propias); la pagina dinamica del libro lo hace

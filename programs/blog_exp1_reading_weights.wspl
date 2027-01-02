@@ -17,9 +17,9 @@ experiment blog_exp1_reading_weights:
 
         # Step 2: Read raw quantized weights of Layer 19 Attention Head 0 (Output projection)
         # In MIT CSAIL Exp 1, the LLM infers the functional role solely from weight patterns.
-        # WSP-Lang reveals: Head 0 projects strongly into Math & Logic (+0.0275) and Time (+0.0149).
+        # WSPLang reveals: Head 0 projects strongly into Math & Logic (+0.0275) and Time (+0.0149).
         step peek blk.19.attn_output.weight row=100 col=200 top=3
 
         # Step 3: Read raw quantized weights of Layer 19 FFN Intermediate Neuron 500
-        # WSP-Lang reveals: Neuron 500 acts as concrete factual memory for Physical World (+0.0211).
+        # WSPLang reveals: Neuron 500 acts as concrete factual memory for Physical World (+0.0211).
         step peek blk.19.ffn_down.weight row=100 col=500 top=3
