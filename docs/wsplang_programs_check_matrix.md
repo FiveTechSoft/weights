@@ -28,7 +28,7 @@ that is not in the repo and `--check` rejects it before executing anything. The
 via the CLI (see the next section). The only FAIL due to an unimplemented op is
 `blog_exp5_write_mlp.wspl` (`poke`, retired by design: spec §5.3-5.5, already
 documented in the program header). The canonical one that
-fails, 01, does so due to a nonexistent artifact, as WSP-LANG.md documents.
+fails, 01, does so due to a nonexistent artifact, as WSPLang.md documents.
 The complete classification of the 25, artifact by artifact, is in the
 section “The 25 FAILs due to a nonexistent artifact”.
 

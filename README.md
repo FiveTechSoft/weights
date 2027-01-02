@@ -476,7 +476,7 @@ Spec: [`docs/wsplang_specification.md`](docs/wsplang_specification.md).
 
 Canonical programs live in [`programs/canonical/`](programs/canonical/): start offline with
 [`00_offline_smoke.wspl`](programs/canonical/00_offline_smoke.wspl), which passes `--check` and `--dry-run` in a clean
-checkout with no model or `hf_cache/` (`--dry-run` needs torch; see [`WSP-LANG.md`](WSP-LANG.md)).
+checkout with no model or `hf_cache/` (`--dry-run` needs torch; see [`WSPLang.md`](WSPLang.md)).
 
 ```wspl
 experiment compare_angry:

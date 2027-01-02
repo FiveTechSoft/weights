@@ -2,7 +2,7 @@
 """build_book_site.py — La web del repo ES el libro WSP-Lang.
 
 Genera docs/libro/*.html desde las fuentes del repo (README,
-WSP-LANG, docs/*.md, programs/canonical/*.wspl, roadmap...),
+WSPLang.md, docs/*.md, programs/canonical/*.wspl, roadmap...),
 organizado de lo simple a lo complejo segun el manifiesto de
 capitulos de abajo. Cada pagina lleva su fuente y el sha256
 de la fuente. Sin dependencias: solo stdlib.
@@ -32,7 +32,7 @@ OUT = ROOT / "docs" / "libro"
 CHAPTERS = [
     ("1. Empezar", ["README.md", "QUICKSTART_LINUX.md",
                     "docs/getting_started.md"]),
-    ("2. El lenguaje", ["WSP-LANG.md", "docs/wsplang_specification.md",
+    ("2. El lenguaje", ["WSPLang.md", "docs/wsplang_specification.md",
                         "docs/wsplang_0.7_spec.md"]),
     ("3. Programas canonicos", ["@canonical"]),
     ("4. MCP: la IA usa el libro", ["WSP-MCP-SETUP.md",

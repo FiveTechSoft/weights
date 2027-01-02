@@ -186,7 +186,7 @@ que no está en el repo y `--check` lo rechaza antes de ejecutar nada. Los de
 por CLI (ver la sección siguiente). El único FAIL por op no implementada es
 `blog_exp5_write_mlp.wspl` (`poke`, retirado por diseño: spec §5.3-5.5, ya
 documentado en la cabecera del programa). El canónico que
-falla, 01, lo hace por artefacto inexistente, como documenta WSP-LANG.md.
+falla, 01, lo hace por artefacto inexistente, como documenta WSPLang.md.
 La clasificación completa de los 25, artefacto por artefacto, está en la
 sección «Los 25 FAILs por artefacto inexistente».
 

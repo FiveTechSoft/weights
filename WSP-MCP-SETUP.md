@@ -66,11 +66,11 @@ Budget: `budget_status` (free, see above).
   directories (no path traversal).
 - `get_manifest(program_name)` — manifest from `challenges/wsplang/`.
 - `get_spec(section="", full=False, doc="")` — with no arguments it returns
-  the index of `WSP-LANG.md` (~206 KB) in ~0,8 KB and a summary of the
-  0.7 spec; `section="2"` searches in `WSP-LANG.md`, `section="9.114"`
+  the index of `WSPLang.md` (~206 KB) in ~0,8 KB and a summary of the
+  0.7 spec; `section="2"` searches in `WSPLang.md`, `section="9.114"`
   automatically finds the round note in
   `docs/wsplang_0.7_spec.md` (before it did not find it: it only indexed
-  `WSP-LANG.md`), `doc="0.7"` forces the 0.7 spec and its index of §9.N
+  `WSPLang.md`), `doc="0.7"` forces the 0.7 spec and its index of §9.N
   notes, `doc="wsp-lang"` forces the main document and `full=True`
   returns the chosen document in full. If the section does not exist, the
   error is bounded (total, last sections and, for a `9.N` note
@@ -89,7 +89,7 @@ Round work (read-only, no budget):
   controls, a base that reproduces, an honest verdict, MCP use,
   no commit or push, exclusion of `nanowsp_key`, prior smoke test,
   risks, full suite, clean ruff, dated note in the 0.7 spec,
-  entry in `WSP-LANG.md`, remote HEAD verified at the start and
+  entry in `WSPLang.md`, remote HEAD verified at the start and
   at the close, new tests, clean `git diff --check`, fresh
   arm, 4096 byte budget, level 5, long drift,
   inverted, the gate of 77, inheritance, level 4, class x

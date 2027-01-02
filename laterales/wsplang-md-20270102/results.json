@@ -1,0 +1,32 @@
+{
+  "new_get_spec": {
+    "ok": true,
+    "doc": "wsp-lang",
+    "path": "WSPLang.md",
+    "version": "1.0.0",
+    "bytes": 285738
+  },
+  "new_sections": 7,
+  "old_sections": 7,
+  "old_path": "WSP-LANG.md",
+  "validate_plan_valid": true,
+  "validate_missing": [],
+  "round_status": {
+    "ok": true,
+    "spec_notes_total": 150,
+    "last_spec_note": {
+      "section": "9.151",
+      "title": "Graded attenuation by repetition"
+    },
+    "next_spec_section": "9.152",
+    "round_tests_total": 0,
+    "last_round_test": null,
+    "last_note_round": null,
+    "next_round": 1,
+    "consistent": false
+  },
+  "negative_old_server_on_renamed": {
+    "ok": false,
+    "error": "WSP-LANG.md no encontrado"
+  }
+}
