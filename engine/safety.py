@@ -1,4 +1,4 @@
-"""Canonical forbidden-tensor policy shared by every WSP-Lang write path.
+"""Canonical forbidden-tensor policy shared by every WSPLang write path.
 
 This is the single source of truth for which tensor names may never be edited,
 shared by the CLI (wsp.py), the engine (engine/wsplang.py), the per-op handlers
@@ -32,7 +32,7 @@ FORBIDDEN_PATTERNS = (
 
 
 def is_protected_tensor(name, unlock=()):
-    """True when a write to ``name`` would break the WSP-Lang safety policy.
+    """True when a write to ``name`` would break the WSPLang safety policy.
 
     ``unlock`` holds tensor names a program explicitly listed in ``unlock_tensors``;
     those are the only protected tensors allowed through by name.

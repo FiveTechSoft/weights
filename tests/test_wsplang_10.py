@@ -1,4 +1,4 @@
-"""Falsifiable verification tests for WSP-Lang 1.0.0:
+"""Falsifiable verification tests for WSPLang 1.0.0:
 - Formal operator tier partition (CORE_OPS, EXPERIMENTAL_OPS, STUB_OPS) in OP_REGISTRY.
 - Version consistency (1.0.0).
 - All 4 canonical programs under programs/canonical/ use strictly 'core' ops, pass validate(),
@@ -21,9 +21,9 @@ class TestWSPLang10(unittest.TestCase):
         self.assertEqual(wsplang.__version__, "1.0.0")
 
     def test_docstring_states_current_version(self):
-        # The module docstring used to say "WSP-Lang 0.9" while __version__
+        # The module docstring used to say "WSPLang 0.9" while __version__
         # was already 1.0.0; keep the two in sync.
-        self.assertIn("WSP-Lang 1.0.0", wsplang.__doc__)
+        self.assertIn("WSPLang 1.0.0", wsplang.__doc__)
 
     def test_plan_secciones_counts_only_steps_section(self):
         # Since the round-3 validate() fix, plan["secciones"] counts only

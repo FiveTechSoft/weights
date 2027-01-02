@@ -1,4 +1,4 @@
-"""Compiler for WSP-Lang architecture files (.wsparch).
+"""Compiler for WSPLang architecture files (.wsparch).
 
 An architecture is plain data: a config, a graph of tensor primitives and explicit init passes.
 Compiling it needs no model class, so changing the text changes the network. Expressions are parsed

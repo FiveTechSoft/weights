@@ -1,4 +1,4 @@
-"""engine/dist_shift.py - the label-free part of WSP-Lang benchmarks (lab/probes/dist_shift/PLAN.md): llama.cpp's own
+"""engine/dist_shift.py - the label-free part of WSPLang benchmarks (lab/probes/dist_shift/PLAN.md): llama.cpp's own
 `llama-perplexity` as the measuring tool, so a model's general distribution is compared without any task labels.
 
 Components (all teacher-forced, no sampling, deterministic for a given GGUF, binary and file):

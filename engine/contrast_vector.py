@@ -1,4 +1,4 @@
-"""A llama.cpp control vector from two sets of texts (WSP-Lang op contrast_vector).
+"""A llama.cpp control vector from two sets of texts (WSPLang op contrast_vector).
 
 pos / neg: jsonl rows {"prompt": ..., "response": ...}, usually the same prompts answered in two styles. Each row is
 put through the model's chat template (user = prompt, assistant = response, no system prompt), and the residual stream

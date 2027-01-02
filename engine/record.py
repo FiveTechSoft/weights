@@ -1,4 +1,4 @@
-"""Registro de experimentos WSP-Lang.
+"""Registro de experimentos WSPLang.
 
 Cada experimento queda como un registro JSON validado contra un esquema
 compartido: objetivo, modelo, edicion, ejecucion, resultados y veredicto.
@@ -225,7 +225,7 @@ def _normalizar(data):
 
 
 class ExperimentRecord:
-    """Registro de un experimento WSP-Lang en disco."""
+    """Registro de un experimento WSPLang en disco."""
 
     def __init__(self, experiment_id, model_id, objective, baseline, edicion,
                  ejecucion, resultados, veredicto="sin_verificar", notas="",

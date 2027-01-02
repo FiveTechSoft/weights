@@ -1,4 +1,4 @@
-"""wsp_causal_contract.py — WSP-Lang 0.7: Contract-Driven Causal Verification Engine.
+"""wsp_causal_contract.py — WSPLang 0.7: Contract-Driven Causal Verification Engine.
 
 Transforms Weight-Space Programming from an algebraic editing tool into a
 rigorous causal experimentation framework.

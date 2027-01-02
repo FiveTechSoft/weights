@@ -1,4 +1,4 @@
-"""engine/quantize_op.py - extreme quantisation (2-bit and friends) as a WSP-Lang op.
+"""engine/quantize_op.py - extreme quantisation (2-bit and friends) as a WSPLang op.
 
 Wraps llama.cpp's llama-quantize (and llama-imatrix for the importance matrix the IQ2 / IQ1 types need). Writes the
 output to <out>.tmp and renames it only on success; writes <out>.manifest.json with the input and output sha256, the

@@ -3,7 +3,7 @@
 Architecture Specifications:
 - 4 Layers, d_model=128, 4 Attention Heads (d_head=32), d_ff=256, Vocab=256, ~386k parameters.
 - Built without backpropagation or autograd.
-- Native integration with WSP-Lang 0.5 primitives:
+- Native integration with WSPLang 0.5 primitives:
   1. MEMIT / EMMET Covariance-Regularized Mass Associative Memory Synthesis.
   2. LEACE Closed-Form Concept Erasure (Belrose et al., NeurIPS 2023).
   3. Gated DeltaNet-2 Decoupled Erase & Write Linear Attention Channels.
@@ -112,7 +112,7 @@ def rms_norm(x: torch.Tensor, weight: torch.Tensor, eps: float = 1e-5) -> torch.
 # ==============================================================================
 
 class NanoWSP2:
-    """Advanced 4-Layer Micro-Transformer LLM for WSP-Lang 0.5."""
+    """Advanced 4-Layer Micro-Transformer LLM for WSPLang 0.5."""
 
     def __init__(self, config: Optional[NanoWSP2Config] = None, seed: int = 1337):
         self.config = config or NanoWSP2Config()
@@ -248,7 +248,7 @@ class NanoWSP2:
         return logits, (traces if return_hidden else None)
 
     # ==========================================================================
-    # 4. WSP-Lang 0.5 Primitives: MEMIT, LEACE, DeltaNet-2, Titans
+    # 4. WSPLang 0.5 Primitives: MEMIT, LEACE, DeltaNet-2, Titans
     # ==========================================================================
 
     def memit_imprint_batch(

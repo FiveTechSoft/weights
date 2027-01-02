@@ -1,7 +1,7 @@
-"""Ternary weights for WSP-Lang (lab/probes/ternary/PLAN.md): ternarise a matrix under ggml's TQ2_0 rule or BitNet
+"""Ternary weights for WSPLang (lab/probes/ternary/PLAN.md): ternarise a matrix under ggml's TQ2_0 rule or BitNet
 b1.58's absmean rule, and measure how much of a small edit dW survives when the edited matrix is ternarised again
 (`requant`: own scales, "edit in float, then convert") or re-coded on the base's scales (`fixed`: "edit the ternary
-model in place"). Read-only: the WSP-Lang op `ternary_survival` writes one JSON report, never weights.
+model in place"). Read-only: the WSPLang op `ternary_survival` writes one JSON report, never weights.
 
 Rules
   tq2_0   ggml: blocks of 256 along the last axis, scale = absmax of the block (stored as fp16), code = round(w / absmax)

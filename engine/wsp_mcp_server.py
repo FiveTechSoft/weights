@@ -122,7 +122,7 @@ def poke_weight(gguf: str, tensor: str, row: int, col: int, value: float, out: s
 
 @mcp.tool()
 def get_semantic_areas(gguf: str, tensor: str = "", row: str = "", col: str = "") -> dict:
-    """Obtiene áreas semánticas y rol funcional anatómico en WSP-Lang.
+    """Obtiene áreas semánticas y rol funcional anatómico en WSPLang.
     gguf: ruta al modelo GGUF.
     tensor: nombre del tensor (opcional). Si no se proporciona, devuelve centroides generales."""
     if not tensor:
@@ -152,7 +152,7 @@ def _mcp_feasibility(mod, prog, steps, gguf: str = ""):
 
 @mcp.tool()
 def run_wsplang(program_path: str, execute: bool = True, gguf: str = "") -> dict:
-    """Ejecuta un programa declarativo WSP-Lang (.wspl) con Strict Validation Gate y sandbox de seguridad.
+    """Ejecuta un programa declarativo WSPLang (.wspl) con Strict Validation Gate y sandbox de seguridad.
     program_path: ruta al archivo .wspl.
     execute: si es True, ejecuta interactivamente los pasos."""
     import importlib.util
@@ -184,7 +184,7 @@ def run_wsplang(program_path: str, execute: bool = True, gguf: str = "") -> dict
 
 @mcp.tool()
 def execute_wsplang_code(code: str, gguf: str = "") -> dict:
-    """Ejecuta un bloque de código WSP-Lang en memoria (inline) con validación estricta y sandbox.
+    """Ejecuta un bloque de código WSPLang en memoria (inline) con validación estricta y sandbox.
     Soporta instrucciones v0.6/v0.7: ROSETTA_ALIGN, CROSS_PROJECT, MEMIT_IMPRINT, LEACE_ERASE, etc."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("wsplang", str(_ROOT / "engine" / "wsplang.py"))
@@ -260,7 +260,7 @@ def query_nanowsp3(prompt: str) -> dict:
 
 @mcp.tool()
 def run_cross_model_procrustes(source_model: str = "MiMo-9B", target_model: str = "TinyLlama-1.1B", num_anchors: int = 2000) -> dict:
-    """Obtiene o ejecuta el reporte de alineación Procrustes entre arquitecturas diferentes (WSP-Lang 0.6).
+    """Obtiene o ejecuta el reporte de alineación Procrustes entre arquitecturas diferentes (WSPLang 0.6).
     source_model: modelo origen (MiMo-9B, 4096d). target_model: modelo destino (TinyLlama-1.1B, 2048d)."""
     report_p = _ROOT / "rig_runs" / "cross_model_transfer_report.json"
     if report_p.exists():
@@ -277,7 +277,7 @@ def run_cross_model_procrustes(source_model: str = "MiMo-9B", target_model: str 
 
 @mcp.tool()
 def run_causal_contract(manifest_path: str = "") -> dict:
-    """Inspecciona o ejecuta el protocolo de verificación causal WSP-Lang 0.7 (evaluación pareada de 4 vías: Base, Candidato, Placebo, Control Aleatorio)."""
+    """Inspecciona o ejecuta el protocolo de verificación causal WSPLang 0.7 (evaluación pareada de 4 vías: Base, Candidato, Placebo, Control Aleatorio)."""
     p = Path(manifest_path) if manifest_path else _ROOT / "rig_runs" / "cross_model_loop_transfer_v1_manifest.json"
     if p.exists():
         try:
@@ -364,8 +364,8 @@ def run_wsplang_program(
     out_dir: str = "",
     forbid_stubs: bool = True,
 ) -> dict:
-    """Valida, planifica, simula (dry-run) o ejecuta un programa WSP-Lang (.wspl o texto inline) con compute_summary y bloqueo de STUBs por defecto.
-    program: ruta a archivo .wspl o código WSP-Lang inline.
+    """Valida, planifica, simula (dry-run) o ejecuta un programa WSPLang (.wspl o texto inline) con compute_summary y bloqueo de STUBs por defecto.
+    program: ruta a archivo .wspl o código WSPLang inline.
     mode: check | plan | dry-run | run."""
     from engine.wsplang import run_program_text
 

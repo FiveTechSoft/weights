@@ -1,5 +1,5 @@
 """engine/ifeval_checks.py - a pure-Python subset of IFEval's instruction checks (Zhou et al. 2023,
-google-research/instruction_following_eval), for the WSP-Lang preservation battery.
+google-research/instruction_following_eval), for the WSPLang preservation battery.
 
 Data: data/bench/ifeval_input_data.jsonl (541 prompts, Apache-2.0; see data/bench/README.md). Each prompt carries
 instruction_id_list and kwargs. This module re-implements 24 of the 25 instruction types after the reference

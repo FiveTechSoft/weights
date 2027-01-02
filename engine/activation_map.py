@@ -9,7 +9,7 @@ the recipient dump). Their fitted map had one direction at least
 states were >100x typical norms, carrying no transferred answers;
 capping that direction to the next direction's size improved answer
 transfer 23.3 -> 25.6/34 mean across seeds. Activation extraction and
-live patching in a serving harness do not exist in WSP-Lang yet, so
+live patching in a serving harness do not exist in WSPLang yet, so
 this module is the mapping maths over dump files (the
 activation_covariance .npy/.npz conventions), nothing more.
 

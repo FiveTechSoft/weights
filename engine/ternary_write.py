@@ -1,4 +1,4 @@
-"""Ternary checkpoints for NanoWSP-class models and the WSP-Lang ops `ternarize` / `imprint_ternary`
+"""Ternary checkpoints for NanoWSP-class models and the WSPLang ops `ternarize` / `imprint_ternary`
 (lab/probes/ternary_nanowsp/PLAN.md). Rules and readings come from engine/ternary.py; this module adds the exact
 per-row solve W_row ≈ s · T_row (T ∈ {−1, 0, +1}, one float scale per output row), a checkpoint format that keeps the
 existing runtime working (float materialisation beside the codes), and the closed-form associative write projected

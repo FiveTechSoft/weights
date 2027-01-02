@@ -1,4 +1,4 @@
-"""Null-space projected closed-form weight writer (AlphaEdit / MEMIT style) for WSP-Lang.
+"""Null-space projected closed-form weight writer (AlphaEdit / MEMIT style) for WSPLang.
 
 Algebraic formulation (exact in float64):
 Given preservation covariance C0 = (1/N) P P^T in R^{d_in x d_in}:

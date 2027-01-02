@@ -1,4 +1,4 @@
-"""Off-Weight N-Gram Associative Engram Table (WSP-Lang 1.1, Qwen4-inspired).
+"""Off-Weight N-Gram Associative Engram Table (WSPLang 1.1, Qwen4-inspired).
 
 Decouples static factual/associative memory from base model weights (``down_proj``):
 instead of writing into MLP matrices (which competes with null-space capacity and

@@ -1,4 +1,4 @@
-"""A llama.cpp control vector compiled into the weights (WSP-Lang op compile_control_vector; plan
+"""A llama.cpp control vector compiled into the weights (WSPLang op compile_control_vector; plan
 lab/probes/cc_weights/OP_PLAN.md; the run it reproduces: results §43.19, code lab/probes/cc_weights/compile.py).
 
 Per edited layer N with increment v_N (llama.cpp adds it at layer N's output): dW_N = v_N u_N^T in mlp.down_proj, whose

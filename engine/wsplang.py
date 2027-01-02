@@ -1,4 +1,4 @@
-"""WSP-Lang 1.0.0 parser, preflight validator, and runtime.
+"""WSPLang 1.0.0 parser, preflight validator, and runtime.
 
 The runtime composes inspection, weight-editing, patch, and benchmark operations. Operation
 policy and safety checks guard writes; a weight-space or spectral result alone is not evidence
@@ -82,7 +82,7 @@ OPS_ALLOWED = {
     "bench_run", "bench_compare", "bench_table", "rank_candidates", "freeze_evaluation", "evaluate_candidate",
     # standard benchmarks, frozen candidate preregistration, and gated confirmation
     "require",  # guard on a JSON artefact: refused at check or stops the run (engine/wsplang_require.py, 0.8.4)
-    # Architectural & Comparative Analysis (WSP-Lang 0.7: Base vs Distill Transformation)
+    # Architectural & Comparative Analysis (WSPLang 0.7: Base vs Distill Transformation)
     "architectural_drift", "drift_profile", "spectral_delta", "semantic_delta", "ssm_dynamics_diff",
     # Synthesis, perturbation bounds, and envelope operators
     "delta_unlearn", "fwp_overlay", "spectral_decay", "assert_orthogonal_preservation",
@@ -601,7 +601,7 @@ def _strip_inline_comment(line: str) -> str:
 
 
 def parse_args_lines(text: str) -> Dict[str, Any]:
-    """Parse WSP-Lang program blocks and key-value sections."""
+    """Parse WSPLang program blocks and key-value sections."""
     prog = {}
     current = None
     current_indent = None
@@ -2057,7 +2057,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "rollback": "rollback to original unmodified checkpoint",
         "record": "journal + experimental manifest logging",
         "select_candidate": "history candidate selection",
-        # WSP-Lang 0.2
+        # WSPLang 0.2
         "compile_memory": "compile new compact-memory candidate without gradients; never modify base weights",
         "materialize_knowledge": "rebuild native candidate from immutable source and canonical active batches",
         "link_knowledge": "link source-bound low-rank knowledge modules as a candidate artifact",
@@ -2072,16 +2072,16 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "export_control_vector": "export directional vector to llama.cpp GGUF control vector",
         "audit": "audit tensor energy, norm delta, and semantic alignment",
         "assert_budget": "enforce parameter change boundaries",
-        # WSP-Lang 0.3 Fast Weight Programming
+        # WSPLang 0.3 Fast Weight Programming
         "delta_unlearn": "Delta-Rule associative memory unlearning W <- W - eta*(u(u^T W) - v*)",
         "fwp_overlay": "generate transient in-memory Fast Weight overlay for inference",
         "spectral_decay": "dissipate runaway recurrent attractors via continuous decay W <- lambda * W",
         "assert_orthogonal_preservation": "verify zero distortion on orthogonal concept manifold",
-        # WSP-Lang 0.4 Matrix Perturbation Theory & Leverage Scores
+        # WSPLang 0.4 Matrix Perturbation Theory & Leverage Scores
         "spectral_audit": "randomized SVD spectral decomposition, eigengap delta, and column leverage scores",
         "assert_weyl": "verify Weyl operator norm perturbation bound |sigma_i' - sigma_i| <= ||Delta W||_2",
         "assert_davis_kahan": "verify Davis-Kahan invariant subspace stability bound sin Theta <= ||Delta W||_2 / delta",
-        # WSP-Lang 0.5 Architecture Synthesis & Programming
+        # WSPLang 0.5 Architecture Synthesis & Programming
         "init_architecture": "synthesize and initialize micro-transformer architecture from scratch in weight space",
         "imprint_association": "declarative factual/behavioral memory imprinting via outer product",
         "imprint_corpus": "NanoWSP-3 closed-form corpus imprint; optionally measures leave-one-fact-out interference on the other facts and probes",
@@ -2091,7 +2091,7 @@ def plan_run(prog: Dict[str, Any], steps: List[Dict[str, Any]]) -> Dict[str, Any
         "leace_erase": "LEACE closed-form least-squares concept erasure minimizing Frobenius distortion with exact zero target leakage",
         "decoupled_delta": "Gated DeltaNet-2 decoupled channel-wise erase and write linear attention update",
         "surprise_fwp": "Titans surprisal-driven test-time memory trigger for breaking runaway attractors",
-        # WSP-Lang 0.6 - 0.9
+        # WSPLang 0.6 - 0.9
         "subspace_transfer": "transfer weight updates within another model's verified subspace",
         "delta_stats": "per-tensor weight delta norm, cosine, changed fraction, and spectrum",
         "delta_signature": "compact low-rank functional signature of a model delta",
@@ -2763,7 +2763,7 @@ def execute_plan_v4(
     out_dir: Optional[str] = None,
     dry_run: bool = False
 ) -> List[Dict[str, Any]]:
-    """Execute plan with WSP-Lang 0.3 Fast Weight Programming engine.
+    """Execute plan with WSPLang 0.3 Fast Weight Programming engine.
 
     The dispatch bodies live in engine/wsplang_ops.py; this function only
     manages the prologue (target selection), the per-step loop and the epilogue.
@@ -2920,7 +2920,7 @@ def run_program_text(
     out_dir: Optional[str] = None,
     forbid_stubs: bool = True,
 ) -> Dict[str, Any]:
-    """Canonical programmatic entrypoint for validating, planning, simulating, or running WSP-Lang source.
+    """Canonical programmatic entrypoint for validating, planning, simulating, or running WSPLang source.
 
     Enforces ``forbid_stubs=True`` by default (unless the program sets ``allow_stubs = true``
     or the caller passes ``forbid_stubs=False``), and always attaches ``compute_summary``
@@ -2991,7 +2991,7 @@ def main():
     import argparse
     ap = argparse.ArgumentParser(
         prog="wsplang",
-        description=f"WSP-Lang {__version__} Parser, Compiler & Weight Space Surgery Engine"
+        description=f"WSPLang {__version__} Parser, Compiler & Weight Space Surgery Engine"
     )
     ap.add_argument("program", help="Path to .wspl program file")
     ap.add_argument("--check", action="store_true", help="Validate syntax, budgets, and security boundaries")
@@ -3042,7 +3042,7 @@ def main():
     plan = plan_run(prog, steps)
 
     if args.check:
-        print(f"=== WSP-Lang {__version__} SYNTAX & BUDGET & FEASIBILITY CHECK: {experiment} ===")
+        print(f"=== WSPLang {__version__} SYNTAX & BUDGET & FEASIBILITY CHECK: {experiment} ===")
         print(f"Theoretical Framework: {plan['theoretical_framework']}")
         for w in feas_warnings:
             print(f"  [STUB] {w}")
@@ -3072,7 +3072,7 @@ def main():
 
     if args.run or args.dry_run:
         if errors:
-            print(f"=== WSP-Lang VALIDATION FAILED: {len(errors)} error(s) ===")
+            print(f"=== WSPLang VALIDATION FAILED: {len(errors)} error(s) ===")
             for err in errors:
                 print(f"  [ERROR] {err}")
             sys.exit(1)
@@ -3108,7 +3108,7 @@ def main():
     # Display results
     if (args.run or args.dry_run) and execution_results:
         mode_str = "DRY RUN (IN-MEMORY SIMULATION)" if args.dry_run else "EXECUTION RESULTS"
-        print(f"=== WSP-Lang {__version__} {mode_str}: {experiment} ===")
+        print(f"=== WSPLang {__version__} {mode_str}: {experiment} ===")
         for step in execution_results:
             op = step["op"]
             status = step["status"]

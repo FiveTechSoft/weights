@@ -7,7 +7,7 @@ with same-size random-edit controls (1 of 36 random controls
 produced the target effect, on a single prompt) and an accuracy
 cost measured where the target behaviour is absent (median
 -10.4/-5.2/-7.3 pp on Qwen2.5-Instruct 1.5B/3B/7B; their figures,
-not claimed here). WSP-Lang had the paired half (retention_gate,
+not claimed here). WSPLang had the paired half (retention_gate,
 round 51: target vs retention surprisal deltas before/after) but
 no control distribution, so a delta could not be told apart from
 what any same-size random perturbation would have done.

@@ -285,7 +285,7 @@ def render_markdown(rep: dict[str, Any]) -> str:
     """Render concise Markdown summary of an arch_diff report."""
     ma, mb, sm = rep["model_a"], rep["model_b"], rep["summary"]
     lines = [
-        "# WSP-Lang Architecture Diff Report",
+        "# WSPLang Architecture Diff Report",
         "",
         f"- **Model A:** `{ma['shards'][0]}` (`{ma['format']}`, {ma['n_shards']} shard(s), {ma['n_tensors']} tensors, `{ma['total_params']/1e9:.2f}B` params)",
         f"- **Model B:** `{mb['shards'][0]}` (`{mb['format']}`, {mb['n_shards']} shard(s), {mb['n_tensors']} tensors, `{mb['total_params']/1e9:.2f}B` params)",

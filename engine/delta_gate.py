@@ -3,7 +3,7 @@
 ALTER / Learn Then Edit (Li et al., arXiv:2612.16706): keep a
 transplanted low-rank delta active on new-task inputs and suppress it
 on old-task inputs; in their continual-learning protocol that cuts
-forgetting 88-94%. WSP-Lang already had geometric preservation
+forgetting 88-94%. WSPLang already had geometric preservation
 (nullspace_project, round 48), composition (compose_deltas, 49) and
 retention measurement (retention_gate, 51), but nothing conditional:
 a delta either applies to every input or to none, and the round-54

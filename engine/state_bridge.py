@@ -1,4 +1,4 @@
-"""Pre-Core State Patching & Closed-Form Geometric State Bridge (WSP-Lang 0.9.5).
+"""Pre-Core State Patching & Closed-Form Geometric State Bridge (WSPLang 0.9.5).
 
 Implements two falsifiable, zero-gradient primitives motivated by PRH / pre-core
 representation alignment:

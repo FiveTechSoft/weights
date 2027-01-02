@@ -1,7 +1,7 @@
 """engine/comparative_drift.py — Comparative Weight-Space Analysis & Architectural Drift.
 
 Provides algebraic and spectral primitives for comparing a Base model to a
-Distilled or Fine-Tuned target model in WSP-Lang 0.7:
+Distilled or Fine-Tuned target model in WSPLang 0.7:
 - architectural_drift: Family & layer depth divergence breakdown
 - spectral_delta: Low-rank SVD decomposition of Delta W and subspace rank diagnosis
 - semantic_delta: Projection of Delta W onto canonical semantic centroids

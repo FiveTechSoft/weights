@@ -1,4 +1,4 @@
-"""WSP-Lang op edit_column / edit_neurons (lab/probes/column_edit/PLAN.md): one matrix, one or a few columns
+"""WSPLang op edit_column / edit_neurons (lab/probes/column_edit/PLAN.md): one matrix, one or a few columns
 (neurons; HF orientation W (out, in), columns index the in dimension), a dose, a direction, and always the structural
 same-norm placebo beside it. Modes:
   add       W[:, c] += alpha * dir          subtract  W[:, c] -= alpha * dir
