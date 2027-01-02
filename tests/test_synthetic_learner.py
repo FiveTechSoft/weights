@@ -245,3 +245,20 @@ class TestSyntheticLanguage(unittest.TestCase):
         self.assertEqual(memory.slot_sha256("plural"), sha)
         self.assertGreater(memory.model_bytes(), 0)
         self.assertTrue(np.all(np.isfinite(w)))
+
+    def test_blind_generation_abstains_and_judges(self):
+        import numpy as np
+        from engine.synthetic_language import (blind_judge,
+                                               generate_composed)
+        eye = np.eye(self.codes.dim)
+        self.assertIsNone(generate_composed(
+            self.codes, eye, eye, "xqzwkj"))
+        generated = generate_composed(self.codes, eye, eye, "casa")
+        self.assertIn(generated, self.codes.vocab)
+        self.assertNotEqual(generated, "casa")
+        scores = blind_judge(self.codes, {"casas"},
+                             [("casas", "casas"), ("libro", "casas")])
+        self.assertTrue(scores[0]["feminine_plural_shape"])
+        self.assertTrue(scores[0]["exact"])
+        self.assertTrue(scores[0]["sealed_attested"])
+        self.assertFalse(scores[1]["exact"])
