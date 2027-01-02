@@ -96,3 +96,44 @@ def test_emitted_rust_compiles_and_runs(tmp_path):
                    check=True, capture_output=True, timeout=120)
     out = subprocess.run([str(exe)], check=False, capture_output=True, timeout=30)
     assert out.stdout == b"55\n"
+
+
+def test_loop_inside_for_increments():
+    # Regression from the 50-program oracle run (2027-01-02): LOOP
+    # inside FOR must not skip the increment (it hung forever).
+    src = """FUNCTION Main()
+       LOCAL i, s := 0
+       FOR i := 1 TO 10
+          IF i % 2 == 0
+             LOOP
+          ENDIF
+          s += i
+       NEXT
+       ? s
+    RETURN NIL
+    """
+    rust, _ = transpile(src, W)
+    assert "step_v);\n            continue;" in rust
+
+
+def test_harbour_core_surface():
+    # Constructs found in harbour/core tests: star/NOTE comments,
+    # #include/#define, prefix ++, !, DO proc WITH, IF() alias,
+    # multi-dim index, line continuation.
+    src = """#include "hbclass.ch"
+    #define LIMIT 3
+    * star comment
+    NOTE old comment
+    PROCEDURE Main()
+       LOCAL x := 0, a := {{1, 2}, {3, 4}}
+       ++x
+       ? !.F., a[2, 1], IF(x == 1, "si", "no"), ;
+          LIMIT
+       DO Helper WITH x
+       RETURN
+    FUNCTION Helper(n)
+       ? n * 10
+    RETURN NIL
+    """
+    rust, _ = transpile(src, W)
+    assert "f_helper" in rust

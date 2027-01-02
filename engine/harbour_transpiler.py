@@ -37,7 +37,28 @@ TOKEN_RE = re.compile(r"""
 """, re.VERBOSE | re.IGNORECASE | re.DOTALL)
 
 
+def _preprocess(src):
+    src = re.sub(r";[ \t]*\n", " ", src)  # line continuation
+    defines, out = {}, []
+    for ln in src.split("\n"):
+        st = ln.strip()
+        if st.startswith("*") or re.match(r"(?i)NOTE\b", st):
+            out.append(""); continue
+        m = re.match(r"(?i)#\s*(include|pragma)\b", st)
+        if m:
+            out.append(""); continue
+        m = re.match(r"(?i)#\s*define\s+([A-Za-z_]\w*)(\([^)]*\))?\s*(.*)$", st)
+        if m and not m.group(2):
+            defines[m.group(1)] = m.group(3).strip(); out.append(""); continue
+        out.append(ln)
+    src = "\n".join(out)
+    for name, val in defines.items():
+        src = re.sub(r"\b" + re.escape(name) + r"\b", val, src)
+    return src
+
+
 def lex(src):
+    src = _preprocess(src)
     toks, line = [], 1
     for m in TOKEN_RE.finditer(src):
         kind = m.lastgroup
@@ -166,7 +187,7 @@ def parse_stmt(p):
                 p.next(); continue
             break
         return (f"decl:{kw.lower()}", decls)
-    if p.at_kw("IF"):
+    if p.at_kw("IF") and p.peek(1)[1] != "(":
         p.next(); cond = parse_expr(p); p.skip_nl()
         arms = [(cond, parse_block(p, STOP))]
         while p.at_kw("ELSEIF"):
@@ -196,7 +217,12 @@ def parse_stmt(p):
             if not p.eat_kw("ENDCASE"):
                 raise SyntaxError("DO CASE without ENDCASE")
             return ("case", arms, other)
-        raise SyntaxError("DO without WHILE/CASE")
+        name = p.expect_id(); args = []
+        if p.eat_kw("WITH"):
+            args.append(parse_expr(p))
+            while p.peek()[1] == ",":
+                p.next(); args.append(parse_expr(p))
+        return ("callstmt", ("call", name.upper(), args))
     if p.at_kw("FOR"):
         p.next()
         if p.eat_kw("EACH"):
@@ -302,9 +328,15 @@ def parse_mul(p):
 
 
 def parse_unary(p):
-    if p.peek()[1] == "-":
+    if p.peek()[0] == "OP" and p.peek()[1] == "++":
+        p.next(); return ("postinc", parse_unary(p))
+    if p.peek()[0] == "OP" and p.peek()[1] == "--":
+        p.next(); return ("postdec", parse_unary(p))
+    if p.peek()[0] == "OP" and p.peek()[1] == "!":
+        p.next(); return ("un:not", parse_unary(p))
+    if p.peek()[0] == "OP" and p.peek()[1] == "-":
         p.next(); return ("un:neg", parse_unary(p))
-    if p.peek()[1] == "+":
+    if p.peek()[0] == "OP" and p.peek()[1] == "+":
         p.next(); return parse_unary(p)
     return parse_postfix(p)
 
@@ -313,11 +345,13 @@ def parse_postfix(p):
     x = parse_atom(p)
     while True:
         if p.peek()[1] == "[":
-            p.next(); idx = parse_expr(p); p.expect_op("]")
-            x = ("index", x, idx)
-        elif p.peek()[1] == "++":
+            p.next(); idx = parse_expr(p); x = ("index", x, idx)
+            while p.peek()[1] == ",":
+                p.next(); x = ("index", x, parse_expr(p))
+            p.expect_op("]")
+        elif p.peek()[0] == "OP" and p.peek()[1] == "++":
             p.next(); x = ("postinc", x)
-        elif p.peek()[1] == "--":
+        elif p.peek()[0] == "OP" and p.peek()[1] == "--":
             p.next(); x = ("postdec", x)
         else:
             return x
@@ -361,11 +395,14 @@ def parse_atom(p):
         if p.peek()[1] == "(":
             p.next(); args = []
             if p.peek()[1] != ")":
-                args.append(parse_expr(p))
+                args.append(parse_expr(p) if p.peek()[1] not in (",", ")")
+                            else ("lit:nil",))
                 while p.peek()[1] == ",":
-                    p.next(); args.append(parse_expr(p))
+                    p.next()
+                    args.append(parse_expr(p) if p.peek()[1] not in (",", ")")
+                                else ("lit:nil",))
             p.expect_op(")")
-            return ("call", up, args)
+            return ("call", "IIF" if up == "IF" else up, args)
         return ("var", t[1])
     raise SyntaxError(f"line {t[2]}: unexpected {t[1]}")
 
@@ -710,7 +747,7 @@ class Codegen:
                  f"as_num(&{self.gen_expr(hi, ctx)}) }};"),
                 f"{pad}    if done {{ break; }}",
             ]
-            lines += self.gen_block(body, ind + 1, ctx + ("in_loop",))
+            lines += self.gen_block(body, ind + 1, ctx + ("in_loop", ("for_inc", var.lower())))
             lines.append(
                 f"{pad}    v_{var.lower()} = num(as_num(&v_{var.lower()})"
                 f" + step_v);")
@@ -733,6 +770,10 @@ class Codegen:
         if kind == "exit":
             return [f"{pad}break;"]
         if kind == "loop":
+            for c in reversed(ctx):
+                if isinstance(c, tuple) and c[0] == "for_inc":
+                    return [f"{pad}v_{c[1]} = num(as_num(&v_{c[1]}) + step_v);",
+                            f"{pad}continue;"]
             return [f"{pad}continue;"]
         if kind.startswith("qout:"):
             args = ", ".join(self.gen_expr(a, ctx) for a in st[1])
