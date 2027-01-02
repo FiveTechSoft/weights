@@ -1,0 +1,14 @@
+# WSPLang declaration for WSP Synthetic Learner 1.0, stage 4 (2027-01-02).
+# Honest surface: this program declares the experiment and guards its
+# result; it does not learn the rules and writes no weights. The
+# organism lives in engine/synthetic_*.py (Python modules) until a
+# weight-space form exists (stage 5). Checked with MCP validate_syntax.
+experiment synthetic_learner_03:
+objective: learn three hard synthetic worlds successively into one versioned memory, retain every earlier world when recalled from its artifact alone, identify a contradiction when the first world silently changes its law, revise hypotheses surgically, and keep both versions - across twenty seeds
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require laterales/synthetic-etapa4-20270102/results.json:positive == true

@@ -1,0 +1,3587 @@
+{
+  "positive": true,
+  "stage": 4,
+  "seeds": 20,
+  "rows": [
+    {
+      "seed": 0,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9909967845659164,
+          "sealed_ctx1": 0.9943074003795066,
+          "composition": 0.9925,
+          "polysemy_sealed": 0.9880952380952381,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 38
+        },
+        {
+          "sealed_ctx0": 0.9948387096774194,
+          "sealed_ctx1": 1.0,
+          "composition": 0.998,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        },
+        {
+          "sealed_ctx0": 0.9923664122137404,
+          "sealed_ctx1": 1.0,
+          "composition": 0.99,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 32
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9909967845659164,
+          "sealed_ctx1": 0.9943074003795066,
+          "composition": 0.9925,
+          "polysemy_sealed": 0.9880952380952381,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 38
+        },
+        {
+          "sealed_ctx0": 0.9948387096774194,
+          "sealed_ctx1": 1.0,
+          "composition": 0.998,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        },
+        {
+          "sealed_ctx0": 0.9923664122137404,
+          "sealed_ctx1": 1.0,
+          "composition": 0.99,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 32
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.11321948134092347,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9909967845659164,
+        "sealed_ctx1": 0.9943074003795066,
+        "composition": 0.3275,
+        "polysemy_sealed": 0.9880952380952381,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 39
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9909967845659164,
+        "sealed_ctx1": 0.9943074003795066,
+        "composition": 0.9925,
+        "polysemy_sealed": 0.9880952380952381,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 38
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9948387096774194,
+          "sealed_ctx1": 1.0,
+          "composition": 0.998,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        },
+        {
+          "sealed_ctx0": 0.9923664122137404,
+          "sealed_ctx1": 1.0,
+          "composition": 0.99,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 32
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 313
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 412
+      },
+      "drift_events": [
+        [
+          1,
+          0.8967
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5147
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9917302798982188,
+        "sealed_ctx1": 1.0,
+        "composition": 0.991,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 31
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 0.9923664122137404,
+        "sealed_ctx1": 1.0,
+        "composition": 0.99,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 32
+      },
+      "artifact_bytes": 2159,
+      "experience_bytes": 157988,
+      "episodes": 39497,
+      "abstentions": 82
+    },
+    {
+      "seed": 1,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9942528735632183,
+          "sealed_ctx1": 0.9923615531508593,
+          "composition": 0.923,
+          "polysemy_sealed": 0.9903846153846154,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 140
+        },
+        {
+          "sealed_ctx0": 0.99617102744097,
+          "sealed_ctx1": 1.0,
+          "composition": 0.997,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9541484716157205,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9942528735632183,
+          "sealed_ctx1": 0.9923615531508593,
+          "composition": 0.923,
+          "polysemy_sealed": 0.9903846153846154,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 140
+        },
+        {
+          "sealed_ctx0": 0.99617102744097,
+          "sealed_ctx1": 1.0,
+          "composition": 0.997,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9104803493449781,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.0916613621896881,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9942528735632183,
+        "sealed_ctx1": 0.982176957352005,
+        "composition": 0.2785,
+        "polysemy_sealed": 0.9855769230769231,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 186
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9942528735632183,
+        "sealed_ctx1": 0.9923615531508593,
+        "composition": 0.923,
+        "polysemy_sealed": 0.9903846153846154,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 140
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.99617102744097,
+          "sealed_ctx1": 1.0,
+          "composition": 0.997,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9104803493449781,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 317
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 446
+      },
+      "drift_events": [
+        [
+          1,
+          0.9237
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5114
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9935856318152662,
+        "composition": 0.9945,
+        "polysemy_sealed": 0.98989898989899,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 21
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 0
+      },
+      "artifact_bytes": 2332,
+      "experience_bytes": 158688,
+      "episodes": 39672,
+      "abstentions": 152
+    },
+    {
+      "seed": 2,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9936265137029955,
+          "sealed_ctx1": 0.9884984025559106,
+          "composition": 0.9845,
+          "polysemy_sealed": 0.9954022988505747,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 59
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9883268482490273,
+          "composition": 0.9915,
+          "polysemy_sealed": 0.9777777777777777,
+          "homonym_honest": 0.9458874458874459,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 35
+        },
+        {
+          "sealed_ctx0": 0.9911392405063291,
+          "sealed_ctx1": 0.9968112244897959,
+          "composition": 0.9945,
+          "polysemy_sealed": 0.9976190476190476,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 22
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9936265137029955,
+          "sealed_ctx1": 0.9884984025559106,
+          "composition": 0.9845,
+          "polysemy_sealed": 0.9954022988505747,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 59
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9883268482490273,
+          "composition": 0.9915,
+          "polysemy_sealed": 0.9777777777777777,
+          "homonym_honest": 0.9264069264069265,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 35
+        },
+        {
+          "sealed_ctx0": 0.9911392405063291,
+          "sealed_ctx1": 0.9968112244897959,
+          "composition": 0.9945,
+          "polysemy_sealed": 0.9976190476190476,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 22
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.044089456869009586,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9936265137029955,
+        "sealed_ctx1": 0.9910543130990416,
+        "composition": 0.3105,
+        "polysemy_sealed": 0.9954022988505747,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 52
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9936265137029955,
+        "sealed_ctx1": 0.9884984025559106,
+        "composition": 0.9845,
+        "polysemy_sealed": 0.9954022988505747,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 59
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9883268482490273,
+          "composition": 0.9915,
+          "polysemy_sealed": 0.9777777777777777,
+          "homonym_honest": 0.9264069264069265,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 35
+        },
+        {
+          "sealed_ctx0": 0.9911392405063291,
+          "sealed_ctx1": 0.9968112244897959,
+          "composition": 0.9945,
+          "polysemy_sealed": 0.9976190476190476,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 22
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 324
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 414
+      },
+      "drift_events": [
+        [
+          1,
+          0.945
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5147
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9886075949367089,
+        "sealed_ctx1": 0.9968112244897959,
+        "composition": 0.9885,
+        "polysemy_sealed": 0.9976190476190476,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 37
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 0.9911392405063291,
+        "sealed_ctx1": 0.9968112244897959,
+        "composition": 0.9945,
+        "polysemy_sealed": 0.9976190476190476,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 22
+      },
+      "artifact_bytes": 2076,
+      "experience_bytes": 157872,
+      "episodes": 39468,
+      "abstentions": 116
+    },
+    {
+      "seed": 3,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9948486799742434,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9965,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 15
+        },
+        {
+          "sealed_ctx0": 0.9949335022165928,
+          "sealed_ctx1": 0.9859424920127795,
+          "composition": 0.9865,
+          "polysemy_sealed": 0.9856459330143541,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 57
+        },
+        {
+          "sealed_ctx0": 0.9968213604577241,
+          "sealed_ctx1": 0.9884615384615385,
+          "composition": 0.9885,
+          "polysemy_sealed": 0.9904534606205251,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 35
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9948486799742434,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9965,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 15
+        },
+        {
+          "sealed_ctx0": 0.9949335022165928,
+          "sealed_ctx1": 0.9859424920127795,
+          "composition": 0.9865,
+          "polysemy_sealed": 0.9856459330143541,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 57
+        },
+        {
+          "sealed_ctx0": 0.9968213604577241,
+          "sealed_ctx1": 0.9884615384615385,
+          "composition": 0.9885,
+          "polysemy_sealed": 0.9904534606205251,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 35
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.05064102564102564,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9948486799742434,
+        "sealed_ctx1": 0.9948717948717949,
+        "composition": 0.2965,
+        "polysemy_sealed": 0.9930232558139535,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 25
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9948486799742434,
+        "sealed_ctx1": 1.0,
+        "composition": 0.9965,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 15
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9949335022165928,
+          "sealed_ctx1": 0.9859424920127795,
+          "composition": 0.9865,
+          "polysemy_sealed": 0.9856459330143541,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 57
+        },
+        {
+          "sealed_ctx0": 0.9968213604577241,
+          "sealed_ctx1": 0.9884615384615385,
+          "composition": 0.9885,
+          "polysemy_sealed": 0.9904534606205251,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 35
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 344
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 484
+      },
+      "drift_events": [
+        [
+          1,
+          0.9325
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5133
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9834710743801653,
+        "sealed_ctx1": 0.9717948717948718,
+        "composition": 0.9645,
+        "polysemy_sealed": 0.9665871121718377,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 96
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 0.9968213604577241,
+        "sealed_ctx1": 0.9884615384615385,
+        "composition": 0.9885,
+        "polysemy_sealed": 0.9904534606205251,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 35
+      },
+      "artifact_bytes": 2251,
+      "experience_bytes": 159764,
+      "episodes": 39941,
+      "abstentions": 107
+    },
+    {
+      "seed": 4,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9974587039390089,
+          "sealed_ctx1": 0.9923664122137404,
+          "composition": 0.991,
+          "polysemy_sealed": 0.9904988123515439,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 34
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9917721518987341,
+          "composition": 0.997,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 19
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9867088607594937,
+          "composition": 0.9605,
+          "polysemy_sealed": 0.9903147699757869,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 100
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9974587039390089,
+          "sealed_ctx1": 0.9923664122137404,
+          "composition": 0.991,
+          "polysemy_sealed": 0.9904988123515439,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 34
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9917721518987341,
+          "composition": 0.997,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 19
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9867088607594937,
+          "composition": 0.9605,
+          "polysemy_sealed": 0.9903147699757869,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 100
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.04643765903307888,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9974587039390089,
+        "sealed_ctx1": 0.9923664122137404,
+        "composition": 0.318,
+        "polysemy_sealed": 0.9904988123515439,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 32
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9974587039390089,
+        "sealed_ctx1": 0.9923664122137404,
+        "composition": 0.991,
+        "polysemy_sealed": 0.9904988123515439,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 34
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9917721518987341,
+          "composition": 0.997,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 19
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9867088607594937,
+          "composition": 0.9605,
+          "polysemy_sealed": 0.9903147699757869,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 100
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 321
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 444
+      },
+      "drift_events": [
+        [
+          1,
+          0.9452
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5151
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9968354430379747,
+        "composition": 0.998,
+        "polysemy_sealed": 0.9951573849878934,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 9
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9867088607594937,
+        "composition": 0.9605,
+        "polysemy_sealed": 0.9903147699757869,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 100
+      },
+      "artifact_bytes": 2210,
+      "experience_bytes": 157960,
+      "episodes": 39490,
+      "abstentions": 153
+    },
+    {
+      "seed": 5,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9955357142857143,
+          "sealed_ctx1": 0.9943001899936669,
+          "composition": 0.9935,
+          "polysemy_sealed": 0.9928400954653938,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 29
+        },
+        {
+          "sealed_ctx0": 0.9936061381074168,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9975,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 15
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9936061381074168,
+          "composition": 0.9965,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 17
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9955357142857143,
+          "sealed_ctx1": 0.9943001899936669,
+          "composition": 0.9935,
+          "polysemy_sealed": 0.9928400954653938,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 29
+        },
+        {
+          "sealed_ctx0": 0.9936061381074168,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9975,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 15
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9936061381074168,
+          "composition": 0.9965,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 17
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.046865104496516784,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9955357142857143,
+        "sealed_ctx1": 0.9943001899936669,
+        "composition": 0.274,
+        "polysemy_sealed": 0.9928400954653938,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 25
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9955357142857143,
+        "sealed_ctx1": 0.9943001899936669,
+        "composition": 0.9935,
+        "polysemy_sealed": 0.9928400954653938,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 29
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9936061381074168,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9975,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 15
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9936061381074168,
+          "composition": 0.9965,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 17
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 356
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 502
+      },
+      "drift_events": [
+        [
+          1,
+          0.9486
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5135
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9923273657289002,
+        "composition": 0.9935,
+        "polysemy_sealed": 0.9975124378109452,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 25
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9936061381074168,
+        "composition": 0.9965,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 17
+      },
+      "artifact_bytes": 2247,
+      "experience_bytes": 159432,
+      "episodes": 39858,
+      "abstentions": 61
+    },
+    {
+      "seed": 6,
+      "initial": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9993710691823899,
+          "sealed_ctx1": 0.9961685823754789,
+          "composition": 0.986,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 28
+        },
+        {
+          "sealed_ctx0": 0.9955070603337612,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9975,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9993710691823899,
+          "sealed_ctx1": 0.9961685823754789,
+          "composition": 0.986,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 28
+        },
+        {
+          "sealed_ctx0": 0.9955070603337612,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9975,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.05012853470437018,
+      "current_after_revision": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9967866323907455,
+        "composition": 0.307,
+        "polysemy_sealed": 0.9975490196078431,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 11
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 0
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9993710691823899,
+          "sealed_ctx1": 0.9961685823754789,
+          "composition": 0.986,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 28
+        },
+        {
+          "sealed_ctx0": 0.9955070603337612,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9975,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 355
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 451
+      },
+      "drift_events": [
+        [
+          1,
+          0.9568
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5113
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9910141206675225,
+        "sealed_ctx1": 1.0,
+        "composition": 0.995,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 12
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 0.9955070603337612,
+        "sealed_ctx1": 1.0,
+        "composition": 0.9975,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 12
+      },
+      "artifact_bytes": 2034,
+      "experience_bytes": 159060,
+      "episodes": 39765,
+      "abstentions": 40
+    },
+    {
+      "seed": 7,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9923273657289002,
+          "sealed_ctx1": 0.9942270686337396,
+          "composition": 0.9855,
+          "polysemy_sealed": 0.9847328244274809,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 50
+        },
+        {
+          "sealed_ctx0": 0.9961439588688946,
+          "sealed_ctx1": 1.0,
+          "composition": 0.995,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.8893617021276595,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 16
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9980769230769231,
+          "composition": 0.9985,
+          "polysemy_sealed": 0.9928057553956835,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 6
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9923273657289002,
+          "sealed_ctx1": 0.9942270686337396,
+          "composition": 0.9855,
+          "polysemy_sealed": 0.9847328244274809,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 50
+        },
+        {
+          "sealed_ctx0": 0.9961439588688946,
+          "sealed_ctx1": 1.0,
+          "composition": 0.995,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.8319148936170213,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 16
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9980769230769231,
+          "composition": 0.9985,
+          "polysemy_sealed": 0.9928057553956835,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 6
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.10968569595894805,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9923273657289002,
+        "sealed_ctx1": 0.9935856318152662,
+        "composition": 0.3095,
+        "polysemy_sealed": 0.9821882951653944,
+        "homonym_honest": 0.9492600422832981,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 57
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9923273657289002,
+        "sealed_ctx1": 0.9942270686337396,
+        "composition": 0.9855,
+        "polysemy_sealed": 0.9847328244274809,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 50
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9961439588688946,
+          "sealed_ctx1": 1.0,
+          "composition": 0.995,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.8319148936170213,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 16
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9980769230769231,
+          "composition": 0.9985,
+          "polysemy_sealed": 0.9928057553956835,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 6
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 333
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 426
+      },
+      "drift_events": [
+        [
+          1,
+          0.8926
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5118
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9955128205128205,
+        "composition": 1.0,
+        "polysemy_sealed": 0.9904076738609112,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 7
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9980769230769231,
+        "composition": 0.9985,
+        "polysemy_sealed": 0.9928057553956835,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 6
+      },
+      "artifact_bytes": 2391,
+      "experience_bytes": 158344,
+      "episodes": 39586,
+      "abstentions": 72
+    },
+    {
+      "seed": 8,
+      "initial": [
+        {
+          "sealed_ctx0": 0.997427652733119,
+          "sealed_ctx1": 0.9968193384223919,
+          "composition": 0.9935,
+          "polysemy_sealed": 0.9903846153846154,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 22
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9891095451633568,
+          "sealed_ctx1": 0.9961661341853035,
+          "composition": 0.992,
+          "polysemy_sealed": 0.9953379953379954,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 39
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.997427652733119,
+          "sealed_ctx1": 0.9968193384223919,
+          "composition": 0.9935,
+          "polysemy_sealed": 0.9903846153846154,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 22
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9891095451633568,
+          "sealed_ctx1": 0.9961661341853035,
+          "composition": 0.992,
+          "polysemy_sealed": 0.9953379953379954,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 39
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.1005089058524173,
+      "current_after_revision": {
+        "sealed_ctx0": 0.997427652733119,
+        "sealed_ctx1": 0.9968193384223919,
+        "composition": 0.3045,
+        "polysemy_sealed": 0.9903846153846154,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 24
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.997427652733119,
+        "sealed_ctx1": 0.9968193384223919,
+        "composition": 0.9935,
+        "polysemy_sealed": 0.9903846153846154,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 22
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9891095451633568,
+          "sealed_ctx1": 0.9961661341853035,
+          "composition": 0.992,
+          "polysemy_sealed": 0.9953379953379954,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 39
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 333
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 455
+      },
+      "drift_events": [
+        [
+          1,
+          0.9009
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5126
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9788597053171044,
+        "sealed_ctx1": 0.9904153354632588,
+        "composition": 0.975,
+        "polysemy_sealed": 0.986013986013986,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 90
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 0.9891095451633568,
+        "sealed_ctx1": 0.9961661341853035,
+        "composition": 0.992,
+        "polysemy_sealed": 0.9953379953379954,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 39
+      },
+      "artifact_bytes": 2423,
+      "experience_bytes": 158388,
+      "episodes": 39597,
+      "abstentions": 61
+    },
+    {
+      "seed": 9,
+      "initial": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9980903882877148,
+          "sealed_ctx1": 0.996790757381258,
+          "composition": 0.984,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 40
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9980903882877148,
+          "sealed_ctx1": 0.996790757381258,
+          "composition": 0.984,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 40
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.09370988446726572,
+      "current_after_revision": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9980744544287549,
+        "composition": 0.326,
+        "polysemy_sealed": 0.9925,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 6
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 0
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9980903882877148,
+          "sealed_ctx1": 0.996790757381258,
+          "composition": 0.984,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 40
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 289
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 356
+      },
+      "drift_events": [
+        [
+          1,
+          0.9234
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5108
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9987121699935608,
+        "sealed_ctx1": 1.0,
+        "composition": 0.999,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 4
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 0
+      },
+      "artifact_bytes": 2075,
+      "experience_bytes": 158764,
+      "episodes": 39691,
+      "abstentions": 40
+    },
+    {
+      "seed": 10,
+      "initial": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9653061224489796,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9916613213598461,
+          "sealed_ctx1": 1.0,
+          "composition": 0.993,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 27
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9420600858369099,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9387755102040817,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9916613213598461,
+          "sealed_ctx1": 1.0,
+          "composition": 0.993,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 27
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9034334763948498,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.055341055341055344,
+      "current_after_revision": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9858429858429858,
+        "composition": 0.306,
+        "polysemy_sealed": 0.9812206572769953,
+        "homonym_honest": 0.9387755102040817,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 53
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 0.9387755102040817,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 0
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9916613213598461,
+          "sealed_ctx1": 1.0,
+          "composition": 0.993,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 27
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9034334763948498,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 326
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 429
+      },
+      "drift_events": [
+        [
+          1,
+          0.948
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5134
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9980903882877148,
+        "composition": 0.9975,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 8
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 0.9420600858369099,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 0
+      },
+      "artifact_bytes": 2072,
+      "experience_bytes": 158188,
+      "episodes": 39547,
+      "abstentions": 27
+    },
+    {
+      "seed": 11,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9961636828644501,
+          "sealed_ctx1": 0.9890534449452673,
+          "composition": 0.9865,
+          "polysemy_sealed": 0.9775561097256857,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 50
+        },
+        {
+          "sealed_ctx0": 0.9890534449452673,
+          "sealed_ctx1": 0.9930291508238276,
+          "composition": 0.9915,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 45
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9961636828644501,
+          "sealed_ctx1": 0.9890534449452673,
+          "composition": 0.9865,
+          "polysemy_sealed": 0.9775561097256857,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 50
+        },
+        {
+          "sealed_ctx0": 0.9890534449452673,
+          "sealed_ctx1": 0.9930291508238276,
+          "composition": 0.9915,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 45
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.049581455247907275,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9961636828644501,
+        "sealed_ctx1": 0.9929169349645847,
+        "composition": 0.275,
+        "polysemy_sealed": 0.9900249376558603,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 45
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9961636828644501,
+        "sealed_ctx1": 0.9890534449452673,
+        "composition": 0.9865,
+        "polysemy_sealed": 0.9775561097256857,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 50
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9890534449452673,
+          "sealed_ctx1": 0.9930291508238276,
+          "composition": 0.9915,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 45
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 296
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 404
+      },
+      "drift_events": [
+        [
+          1,
+          0.948
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5129
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9968193384223919,
+        "sealed_ctx1": 0.9942196531791907,
+        "composition": 0.9945,
+        "polysemy_sealed": 0.9950738916256158,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 16
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 0
+      },
+      "artifact_bytes": 1997,
+      "experience_bytes": 159244,
+      "episodes": 39811,
+      "abstentions": 95
+    },
+    {
+      "seed": 12,
+      "initial": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9917302798982188,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9945,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 24
+        },
+        {
+          "sealed_ctx0": 0.9910998092816274,
+          "sealed_ctx1": 1.0,
+          "composition": 0.996,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 22
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9917302798982188,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9945,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 24
+        },
+        {
+          "sealed_ctx0": 0.9910998092816274,
+          "sealed_ctx1": 1.0,
+          "composition": 0.996,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 22
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.05781448538754765,
+      "current_after_revision": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 0.3185,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 0
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 0
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9917302798982188,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9945,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 24
+        },
+        {
+          "sealed_ctx0": 0.9910998092816274,
+          "sealed_ctx1": 1.0,
+          "composition": 0.996,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 22
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 334
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 440
+      },
+      "drift_events": [
+        [
+          1,
+          0.9572
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5146
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9853782581055308,
+        "sealed_ctx1": 0.989192625556262,
+        "composition": 0.9785,
+        "polysemy_sealed": 0.9805352798053528,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 83
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 0.9910998092816274,
+        "sealed_ctx1": 1.0,
+        "composition": 0.996,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 22
+      },
+      "artifact_bytes": 2159,
+      "experience_bytes": 158004,
+      "episodes": 39501,
+      "abstentions": 46
+    },
+    {
+      "seed": 13,
+      "initial": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9974342527261065,
+          "composition": 0.998,
+          "polysemy_sealed": 0.9953271028037384,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 8
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9880578252671276,
+          "sealed_ctx1": 0.9974570883661793,
+          "composition": 0.986,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 51
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9974342527261065,
+          "composition": 0.998,
+          "polysemy_sealed": 0.9953271028037384,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 8
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9880578252671276,
+          "sealed_ctx1": 0.9974570883661793,
+          "composition": 0.986,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 51
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.05388069275176395,
+      "current_after_revision": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9942270686337396,
+        "composition": 0.271,
+        "polysemy_sealed": 0.9929906542056075,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 25
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9974342527261065,
+        "composition": 0.998,
+        "polysemy_sealed": 0.9953271028037384,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 8
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 0.9880578252671276,
+          "sealed_ctx1": 0.9974570883661793,
+          "composition": 0.986,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 51
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 327
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 437
+      },
+      "drift_events": [
+        [
+          1,
+          0.9459
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5164
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.983029541169076,
+        "sealed_ctx1": 0.9949141767323586,
+        "composition": 0.9785,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 43
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 0.9880578252671276,
+        "sealed_ctx1": 0.9974570883661793,
+        "composition": 0.986,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 51
+      },
+      "artifact_bytes": 2249,
+      "experience_bytes": 157312,
+      "episodes": 39328,
+      "abstentions": 59
+    },
+    {
+      "seed": 14,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9941520467836257,
+          "sealed_ctx1": 1.0,
+          "composition": 0.997,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 15
+        },
+        {
+          "sealed_ctx0": 0.9930511686670878,
+          "sealed_ctx1": 0.9974358974358974,
+          "composition": 0.9925,
+          "polysemy_sealed": 0.992822966507177,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 30
+        },
+        {
+          "sealed_ctx0": 0.9911336288790373,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9905,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 33
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9941520467836257,
+          "sealed_ctx1": 1.0,
+          "composition": 0.997,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 15
+        },
+        {
+          "sealed_ctx0": 0.9930511686670878,
+          "sealed_ctx1": 0.9974358974358974,
+          "composition": 0.9925,
+          "polysemy_sealed": 0.992822966507177,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 30
+        },
+        {
+          "sealed_ctx0": 0.9911336288790373,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9905,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 33
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.046556122448979595,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9941520467836257,
+        "sealed_ctx1": 1.0,
+        "composition": 0.305,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 14
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9941520467836257,
+        "sealed_ctx1": 1.0,
+        "composition": 0.997,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 15
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9930511686670878,
+          "sealed_ctx1": 0.9974358974358974,
+          "composition": 0.9925,
+          "polysemy_sealed": 0.992822966507177,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 30
+        },
+        {
+          "sealed_ctx0": 0.9911336288790373,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9905,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 33
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 329
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 425
+      },
+      "drift_events": [
+        [
+          1,
+          0.9442
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5134
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9917669411019633,
+        "sealed_ctx1": 1.0,
+        "composition": 0.989,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 22
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 0.9911336288790373,
+        "sealed_ctx1": 1.0,
+        "composition": 0.9905,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 33
+      },
+      "artifact_bytes": 2212,
+      "experience_bytes": 158580,
+      "episodes": 39645,
+      "abstentions": 78
+    },
+    {
+      "seed": 15,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9943037974683544,
+          "sealed_ctx1": 0.9949206349206349,
+          "composition": 0.985,
+          "polysemy_sealed": 0.9902676399026764,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 47
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9942381562099872,
+          "composition": 0.993,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9576271186440678,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 23
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9943037974683544,
+          "sealed_ctx1": 0.9949206349206349,
+          "composition": 0.985,
+          "polysemy_sealed": 0.9902676399026764,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 47
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9942381562099872,
+          "composition": 0.993,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9216101694915254,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 23
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.11873015873015873,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9943037974683544,
+        "sealed_ctx1": 0.9949206349206349,
+        "composition": 0.314,
+        "polysemy_sealed": 0.9902676399026764,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 52
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9943037974683544,
+        "sealed_ctx1": 0.9949206349206349,
+        "composition": 0.985,
+        "polysemy_sealed": 0.9902676399026764,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 47
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9942381562099872,
+          "composition": 0.993,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9216101694915254,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 23
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 307
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 408
+      },
+      "drift_events": [
+        [
+          1,
+          0.8859
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5124
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9942381562099872,
+        "composition": 0.993,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 23
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9942381562099872,
+        "composition": 0.993,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 0.9576271186440678,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 23
+      },
+      "artifact_bytes": 2244,
+      "experience_bytes": 159196,
+      "episodes": 39799,
+      "abstentions": 70
+    },
+    {
+      "seed": 16,
+      "initial": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.997427652733119,
+          "composition": 0.9975,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 9
+        },
+        {
+          "sealed_ctx0": 0.9961661341853035,
+          "sealed_ctx1": 0.9961685823754789,
+          "composition": 0.992,
+          "polysemy_sealed": 0.9905437352245863,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 28
+        },
+        {
+          "sealed_ctx0": 0.9930114358322745,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9915,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9361233480176211,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 28
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.997427652733119,
+          "composition": 0.9975,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 9
+        },
+        {
+          "sealed_ctx0": 0.9961661341853035,
+          "sealed_ctx1": 0.9961685823754789,
+          "composition": 0.992,
+          "polysemy_sealed": 0.9905437352245863,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 28
+        },
+        {
+          "sealed_ctx0": 0.9930114358322745,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9915,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9074889867841409,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 28
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.09196141479099679,
+      "current_after_revision": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.997427652733119,
+        "composition": 0.334,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 9
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.997427652733119,
+        "composition": 0.9975,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 9
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9961661341853035,
+          "sealed_ctx1": 0.9961685823754789,
+          "composition": 0.992,
+          "polysemy_sealed": 0.9905437352245863,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 28
+        },
+        {
+          "sealed_ctx0": 0.9930114358322745,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9915,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9074889867841409,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 28
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 304
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 419
+      },
+      "drift_events": [
+        [
+          1,
+          0.9015
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5144
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9923761118170267,
+        "sealed_ctx1": 0.9853689567430025,
+        "composition": 0.977,
+        "polysemy_sealed": 0.9845758354755784,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 64
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 0.9930114358322745,
+        "sealed_ctx1": 1.0,
+        "composition": 0.9915,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 0.9361233480176211,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 28
+      },
+      "artifact_bytes": 2121,
+      "experience_bytes": 158916,
+      "episodes": 39729,
+      "abstentions": 65
+    },
+    {
+      "seed": 17,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9954721862871928,
+          "sealed_ctx1": 0.9898154042011458,
+          "composition": 0.99,
+          "polysemy_sealed": 0.9902676399026764,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 13
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9898412698412699,
+          "composition": 0.9905,
+          "polysemy_sealed": 0.9903381642512077,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 35
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9954721862871928,
+          "sealed_ctx1": 0.9898154042011458,
+          "composition": 0.99,
+          "polysemy_sealed": 0.9902676399026764,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 13
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9898412698412699,
+          "composition": 0.9905,
+          "polysemy_sealed": 0.9903381642512077,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 35
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.08084022915340547,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9954721862871928,
+        "sealed_ctx1": 0.9949077021005729,
+        "composition": 0.307,
+        "polysemy_sealed": 0.9951338199513382,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 37
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9954721862871928,
+        "sealed_ctx1": 0.9898154042011458,
+        "composition": 0.99,
+        "polysemy_sealed": 0.9902676399026764,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 13
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 1.0,
+          "composition": 1.0,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 0
+        },
+        {
+          "sealed_ctx0": 1.0,
+          "sealed_ctx1": 0.9898412698412699,
+          "composition": 0.9905,
+          "polysemy_sealed": 0.9903381642512077,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 35
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 261
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 342
+      },
+      "drift_events": [
+        [
+          1,
+          0.925
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5149
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9949174078780177,
+        "sealed_ctx1": 1.0,
+        "composition": 0.9975,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 13
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9898412698412699,
+        "composition": 0.9905,
+        "polysemy_sealed": 0.9903381642512077,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 35
+      },
+      "artifact_bytes": 2202,
+      "experience_bytes": 158648,
+      "episodes": 39662,
+      "abstentions": 48
+    },
+    {
+      "seed": 18,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9834289356277884,
+          "sealed_ctx1": 0.9910600255427842,
+          "composition": 0.97,
+          "polysemy_sealed": 0.9709443099273608,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 80
+        },
+        {
+          "sealed_ctx0": 0.9974424552429667,
+          "sealed_ctx1": 1.0,
+          "composition": 0.997,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9322799097065463,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 10
+        },
+        {
+          "sealed_ctx0": 0.9974522292993631,
+          "sealed_ctx1": 0.9961439588688946,
+          "composition": 0.9945,
+          "polysemy_sealed": 0.995,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 21
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9834289356277884,
+          "sealed_ctx1": 0.9910600255427842,
+          "composition": 0.97,
+          "polysemy_sealed": 0.9709443099273608,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 80
+        },
+        {
+          "sealed_ctx0": 0.9974424552429667,
+          "sealed_ctx1": 1.0,
+          "composition": 0.997,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.8848758465011287,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 10
+        },
+        {
+          "sealed_ctx0": 0.9974522292993631,
+          "sealed_ctx1": 0.9961439588688946,
+          "composition": 0.9945,
+          "polysemy_sealed": 0.995,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 21
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.05300127713920817,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9834289356277884,
+        "sealed_ctx1": 0.98786717752235,
+        "composition": 0.2815,
+        "polysemy_sealed": 0.9709443099273608,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 94
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9834289356277884,
+        "sealed_ctx1": 0.9910600255427842,
+        "composition": 0.97,
+        "polysemy_sealed": 0.9709443099273608,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 80
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9974424552429667,
+          "sealed_ctx1": 1.0,
+          "composition": 0.997,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.8848758465011287,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 10
+        },
+        {
+          "sealed_ctx0": 0.9974522292993631,
+          "sealed_ctx1": 0.9961439588688946,
+          "composition": 0.9945,
+          "polysemy_sealed": 0.995,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 21
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 324
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 428
+      },
+      "drift_events": [
+        [
+          1,
+          0.9414
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5125
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9821656050955414,
+        "sealed_ctx1": 0.9942159383033419,
+        "composition": 0.976,
+        "polysemy_sealed": 0.99,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 55
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 0.9974522292993631,
+        "sealed_ctx1": 0.9961439588688946,
+        "composition": 0.9945,
+        "polysemy_sealed": 0.995,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 21
+      },
+      "artifact_bytes": 2160,
+      "experience_bytes": 159076,
+      "episodes": 39769,
+      "abstentions": 111
+    },
+    {
+      "seed": 19,
+      "initial": [
+        {
+          "sealed_ctx0": 0.9884169884169884,
+          "sealed_ctx1": 0.9955385595920969,
+          "composition": 0.98,
+          "polysemy_sealed": 0.9975490196078431,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 52
+        },
+        {
+          "sealed_ctx0": 0.9961439588688946,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9975,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9642857142857143,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 11
+        },
+        {
+          "sealed_ctx0": 0.994888178913738,
+          "sealed_ctx1": 1.0,
+          "composition": 0.998,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        }
+      ],
+      "retained": [
+        {
+          "sealed_ctx0": 0.9884169884169884,
+          "sealed_ctx1": 0.9955385595920969,
+          "composition": 0.98,
+          "polysemy_sealed": 0.9975490196078431,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 52
+        },
+        {
+          "sealed_ctx0": 0.9961439588688946,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9975,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9327731092436975,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 11
+        },
+        {
+          "sealed_ctx0": 0.994888178913738,
+          "sealed_ctx1": 1.0,
+          "composition": 0.998,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        }
+      ],
+      "retention_ratio": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "single_slot_world1_composition": 0.0625,
+      "pre_drift_ctx1": 0.045889101338432124,
+      "current_after_revision": {
+        "sealed_ctx0": 0.9884169884169884,
+        "sealed_ctx1": 0.9917144678138942,
+        "composition": 0.271,
+        "polysemy_sealed": 0.9926470588235294,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 77
+      },
+      "original_version_recalled": {
+        "sealed_ctx0": 0.9884169884169884,
+        "sealed_ctx1": 0.9955385595920969,
+        "composition": 0.98,
+        "polysemy_sealed": 0.9975490196078431,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 52
+      },
+      "worlds_after_revision": [
+        {
+          "sealed_ctx0": 0.9961439588688946,
+          "sealed_ctx1": 1.0,
+          "composition": 0.9975,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 0.9327731092436975,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 11
+        },
+        {
+          "sealed_ctx0": 0.994888178913738,
+          "sealed_ctx1": 1.0,
+          "composition": 0.998,
+          "polysemy_sealed": 1.0,
+          "homonym_honest": 1.0,
+          "purity_ctx0": 1.0,
+          "purity_ctx1": 1.0,
+          "abstentions": 12
+        }
+      ],
+      "contradictions": [
+        0
+      ],
+      "contradiction_log": [
+        {
+          "world_id": 0,
+          "version": 1,
+          "changed_cells": 323
+        }
+      ],
+      "versions_world1": 2,
+      "current_is_revised": true,
+      "hypothesis_revisions": {
+        "0": 0,
+        "1": 400
+      },
+      "drift_events": [
+        [
+          1,
+          0.9498
+        ]
+      ],
+      "B_no_learning": {
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "polysemy_sealed": 0.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 5121
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 0.9827476038338658,
+        "sealed_ctx1": 0.9916452442159382,
+        "composition": 0.9825,
+        "polysemy_sealed": 0.9928909952606635,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 75
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 0.994888178913738,
+        "sealed_ctx1": 1.0,
+        "composition": 0.998,
+        "polysemy_sealed": 1.0,
+        "homonym_honest": 1.0,
+        "purity_ctx0": 1.0,
+        "purity_ctx1": 1.0,
+        "abstentions": 12
+      },
+      "artifact_bytes": 2076,
+      "experience_bytes": 159152,
+      "episodes": 39788,
+      "abstentions": 75
+    }
+  ]
+}

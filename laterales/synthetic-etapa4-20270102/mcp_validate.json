@@ -1,0 +1,80 @@
+{
+  "server": "/home/hatch/workspace/weights-improvement/lateral-synthetic-learner-20270102/scratch/engine/wsplang_mcp_server.py",
+  "initialize": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": {
+        "experimental": {},
+        "prompts": {
+          "listChanged": false
+        },
+        "resources": {
+          "subscribe": false,
+          "listChanged": false
+        },
+        "tools": {
+          "listChanged": false
+        }
+      },
+      "serverInfo": {
+        "name": "wsplang",
+        "version": "1.30.0"
+      }
+    }
+  },
+  "validate_plan": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"ok\": true,\n  \"valid\": true,\n  \"kind\": \"lateral\",\n  \"profile\": [],\n  \"present\": [\n    \"puerta\",\n    \"controles\",\n    \"control_revuelto\",\n    \"bytes\",\n    \"riesgos\",\n    \"parada\",\n    \"veredicto\",\n    \"mcp\",\n    \"sin_push\",\n    \"nada_encolado\",\n    \"sin_tocar_cadena\",\n    \"umbral_numerico\",\n    \"brazos\",\n    \"retenido_ood\",\n    \"constante\",\n    \"checkpoint\",\n    \"metrica_secundaria\"\n  ],\n  \"missing\": [],\n  \"warnings\": [],\n  \"chars\": 8034\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "server_info": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"ok\": true,\n  \"server\": \"wsplang\",\n  \"root\": \"/home/hatch/workspace/weights-improvement/lateral-synthetic-learner-20270102/scratch\",\n  \"python\": \"/home/hatch/workspace/weights-improvement/venv/bin/python\",\n  \"default_gguf\": \"/home/hatch/workspace/weights-improvement/lateral-synthetic-learner-20270102/scratch/hf_cache/mimo-gguf/MiMo-V2.6-Distill-Qwen-9B-Q6_K.gguf\",\n  \"default_gguf_exists\": false,\n  \"programs_total\": 3,\n  \"manifests_total\": 0,\n  \"rig_runs_total\": 0,\n  \"dirs\": {\n    \"programs\": true,\n    \"retos/wsplang\": false,\n    \"challenges\": true,\n    \"challenges/wsplang\": true,\n    \"rig_runs\": false,\n    \"journal\": false\n  }\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "round_status": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"ok\": true,\n  \"spec_notes_total\": 150,\n  \"last_spec_note\": {\n    \"section\": \"9.151\",\n    \"title\": \"Graded attenuation by repetition\"\n  },\n  \"next_spec_section\": \"9.152\",\n  \"round_tests_total\": 0,\n  \"last_round_test\": null,\n  \"last_note_round\": null,\n  \"next_round\": 1,\n  \"consistent\": false\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "validate_syntax": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"ok\": true,\n  \"valid\": true,\n  \"errors\": [],\n  \"output\": \"=== WSP-Lang 1.0.0 SYNTAX & BUDGET & FEASIBILITY CHECK: synthetic_learner_03 ===\\nTheoretical Framework: Matrix Perturbation Theory (Weyl, Davis-Kahan) & Fast Weight Programming\\n[PASS] Syntax, budgets, and security boundaries valid.\\n  Steps: 3 | Budgets: {'max_modified_weights': None, 'target_parameter_fraction': None, 'max_delta_norm': None, 'allow_write': False, 'allow_training': False, 'allow_stubs': False, 'forbid_stubs': True, 'unlock_tensors': []}\\n\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "stderr_tail": "             \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n                    INFO     Processing request of type            server.py:733\n                             CallToolRequest                                    \n"
+}
