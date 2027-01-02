@@ -1,0 +1,15 @@
+# WSPLang declaration for the WSRL miniature (Weight Space RL).
+# Honest surface: this program declares the experiment and guards its
+# result (gate in results.json, checked by miniatura.py); it does not
+# interpret rollouts and writes no weights. The rollout interpretation
+# and the direct closed-form weight edit live in miniatura.py (Python
+# harness, structured editor, no LLM) until a weight-space form exists.
+# Checked with the MCP validate_syntax tool.
+experiment wsrl_rollout_edit:
+objective: interpreting 16 rollouts and editing policy weights directly in closed form beats 32 episodes of gradient RL on sealed starts across 40 miniature control environments
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
