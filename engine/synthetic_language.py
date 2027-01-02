@@ -173,3 +173,44 @@ def predict_composed(word_codes, w_first, w_second, word, candidates):
     if code is None:
         return None
     return choose(word_codes, code @ w_first @ w_second, candidates)
+
+
+def generate_composed(word_codes, w_first, w_second, word, exclude=()):
+    """Generate in open vocabulary: compose two laws softly and decode
+    the nearest lived word (no candidate list given). Abstains (None)
+    on a stem never lived."""
+    code = word_codes.code(word)
+    if code is None:
+        return None
+    vec = code @ w_first @ w_second
+    if not np.any(vec):
+        return None
+    pn = vec / (np.linalg.norm(vec) + 1e-12)
+    sims = word_codes.unit @ pn
+    for w in (word,) + tuple(exclude):
+        if w in word_codes.idx:
+            sims[word_codes.idx[w]] = -9.0
+    return word_codes.vocab[int(np.argmax(sims))]
+
+
+def blind_judge(judge_codes, sealed_vocab, items):
+    """Score anonymized generated forms without arm labels.
+
+    items: list of (generated, true_form). The judge codes were
+    discovered only from sealed sentences the learner never lived.
+    Returns one dict per item, in the order received."""
+    out = []
+    for generated, true_form in items:
+        semantic = None
+        if generated in judge_codes.idx and true_form in judge_codes.idx:
+            semantic = float(
+                judge_codes.unit[judge_codes.idx[generated]]
+                @ judge_codes.unit[judge_codes.idx[true_form]])
+        out.append({
+            "feminine_plural_shape": bool(
+                generated.endswith("as") or generated.endswith("es")),
+            "exact": generated == true_form,
+            "sealed_attested": generated in sealed_vocab,
+            "semantic": semantic,
+        })
+    return out

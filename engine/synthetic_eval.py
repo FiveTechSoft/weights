@@ -21,8 +21,9 @@ try:
     from .rule_induction import (ContextRuleInducer, RuleInducer,
                                  TableInducer)
     from .symbol_discovery import discover_codes, discover_codes_by_context
-    from .synthetic_language import (RelationMemory, build_codes,
-                                     choose, induce_relation,
+    from .synthetic_language import (RelationMemory, blind_judge,
+                                     build_codes, choose,
+                                     generate_composed, induce_relation,
                                      predict_composed, predict_relation,
                                      relation_pairs, split_sentences)
     from .synthetic_compile import artifact_bytes, compile_artifact, experience_bytes
@@ -39,7 +40,8 @@ except ImportError:  # direct script use
     from rule_induction import (ContextRuleInducer, RuleInducer,
                                 TableInducer)
     from symbol_discovery import discover_codes, discover_codes_by_context
-    from synthetic_language import (RelationMemory, build_codes,
+    from synthetic_language import (RelationMemory, blind_judge,
+                                     build_codes, generate_composed,
                                     choose, induce_relation,
                                     predict_composed, predict_relation,
                                     relation_pairs, split_sentences)
@@ -853,5 +855,118 @@ def run_language(sentences, seeds=range(20)):
         "neighbours": {w: word_codes.neighbours(w)
                        for w in ("pesos", "sellado", "web")
                        if w in word_codes},
+        "rows": rows,
+    }
+
+
+def run_generation(sentences, seeds=range(20)):
+    """Blind-judged open generation: compose gender->plural laws and
+    decode in open vocabulary on stems sealed from both laws. Arms
+    are anonymized and shuffled before the sealed-only judge scores
+    them; labels are restored only after scoring."""
+    import numpy as np
+    lived, sealed = split_sentences(sentences)
+    word_codes, table_bytes = build_codes(lived, dim=64)
+    judge_codes, _ = build_codes(sealed, dim=32)
+    sealed_vocab = {w for s in sealed for w in s}
+    pairs = relation_pairs(word_codes)
+    triples = []
+    for a, b in pairs["gender"]:
+        for suf in ("s", "es"):
+            if b + suf in word_codes.idx:
+                triples.append((a, b, b + suf))
+                break
+    dim = word_codes.dim
+    rows = []
+    examples = []
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        order = rng.permutation(len(triples))
+        n_test = max(5, len(triples) // 3)
+        test = [triples[i] for i in order[:n_test]]
+        test_roots = {t[0] for t in test}
+        test_mids = {t[1] for t in test}
+        gender_train = [p for p in pairs["gender"]
+                        if p[0] not in test_roots]
+        plural_train = [p for p in pairs["plural"]
+                        if p[0] not in test_mids]
+        memory = RelationMemory()
+        memory.learn("gender", induce_relation(word_codes, gender_train))
+        sha_before = memory.slot_sha256("gender")
+        memory.learn("plural", induce_relation(word_codes, plural_train))
+        retention = memory.slot_sha256("gender") == sha_before
+        w_g = memory.slots["gender"]["map"]
+        w_p = memory.slots["plural"]["map"]
+
+        def shuffled(pairs_):
+            ys = [b for _, b in pairs_]
+            rng.shuffle(ys)
+            return induce_relation(
+                word_codes, [(a, b) for (a, _), b in zip(pairs_, ys)])
+
+        freq_word = max(word_codes.freq, key=word_codes.freq.get)
+        arms = {
+            "learner": lambda a, b: generate_composed(
+                word_codes, w_g, w_p, a, exclude=(b,)),
+            "identity": lambda a, b: generate_composed(
+                word_codes, np.eye(dim), np.eye(dim), a, exclude=(b,)),
+            "shuffled": lambda a, b: generate_composed(
+                word_codes, shuffled(gender_train),
+                shuffled(plural_train), a, exclude=(b,)),
+            "frequency": lambda a, b: freq_word,
+        }
+        # anonymize: judge sees only (generated, true), shuffled
+        sealed_items = []
+        for arm, fn in arms.items():
+            for a, b, c in test:
+                sealed_items.append((arm, fn(a, b), c))
+        perm = rng.permutation(len(sealed_items))
+        blind_items = [(sealed_items[i][1], sealed_items[i][2])
+                       for i in perm]
+        scores = blind_judge(judge_codes, sealed_vocab, blind_items)
+        row = {"seed": int(seed), "n": len(test),
+               "retention_byte_identical": bool(retention)}
+        for arm in arms:
+            got = [scores[k] for k, i in enumerate(perm)
+                   if sealed_items[i][0] == arm]
+            row[arm + "_shape"] = float(np.mean(
+                [g["feminine_plural_shape"] for g in got]))
+            row[arm + "_exact"] = float(np.mean(
+                [g["exact"] for g in got]))
+            row[arm + "_attested"] = float(np.mean(
+                [g["sealed_attested"] for g in got]))
+            sem = [g["semantic"] for g in got if g["semantic"] is not None]
+            row[arm + "_semantic"] = float(np.mean(sem)) if sem else 0.0
+        rows.append(row)
+        if seed == 0:
+            examples = [(a, arms["learner"](a, b), c) for a, b, c in test]
+
+    def mean(key):
+        return sum(r[key] for r in rows) / len(rows)
+
+    oov = ["xqzwkj", "blorple", "zzqqxx", "qwzxplk"]
+    abstention = all(
+        generate_composed(word_codes, np.eye(dim), np.eye(dim), w) is None
+        for w in oov if w not in word_codes)
+    model_bytes = word_codes.model_bytes() + 2 * dim * dim
+    gate = (
+        mean("learner_shape") >= 0.65
+        and mean("learner_shape") >= mean("identity_shape") + 0.40
+        and mean("learner_shape") >= mean("shuffled_shape") + 0.25
+        and mean("learner_semantic") >= mean("shuffled_semantic") + 0.05
+        and abstention
+        and all(r["retention_byte_identical"] for r in rows))
+    keys = [k for k in rows[0] if k not in ("seed", "n",
+                                            "retention_byte_identical")]
+    return {
+        "positive": bool(gate), "stage": "generation-blind",
+        "seeds": len(rows), "sentences": len(sentences),
+        "lived": len(lived), "sealed_sentences": len(sealed),
+        "vocab": len(word_codes.vocab), "dim": dim,
+        "triples": len(triples),
+        "means": {k: mean(k) for k in keys},
+        "abstention_oov": bool(abstention),
+        "model_bytes": model_bytes, "table_bytes": table_bytes,
+        "examples_seed0": examples,
         "rows": rows,
     }
