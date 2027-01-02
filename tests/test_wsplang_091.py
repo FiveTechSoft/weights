@@ -1,4 +1,4 @@
-"""Scientific verification tests for WSP-Lang 0.9.1:
+"""Scientific verification tests for WSPLang 0.9.1:
 - Paired assert_behavioral_drift (real ppl_after / ppl_before ratio vs max_ppl_increase).
 - End-to-end declarative pipeline: probe_columns -> materialize_candidates -> freeze_evaluation
   against real SafeTensors + real GGUF files (checking exact weight deltas & SHA-256 provenance).

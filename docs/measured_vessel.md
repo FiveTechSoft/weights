@@ -1,6 +1,6 @@
 # Measured dose calibration
 
-WSP-Lang 0.9.2 already contains balanced_steer, world_scope and vessel_cap with GGUF/config/NPZ interfaces in balanced_governance.py. Those public contracts are unchanged. This branch ports only the additional measurement API from PR34. The main branch's LoRA-native gate_matrix is retained unchanged.
+WSPLang 0.9.2 already contains balanced_steer, world_scope and vessel_cap with GGUF/config/NPZ interfaces in balanced_governance.py. Those public contracts are unchanged. This branch ports only the additional measurement API from PR34. The main branch's LoRA-native gate_matrix is retained unchanged.
 
 ## Actual measured Qwen result
 

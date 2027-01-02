@@ -1,4 +1,4 @@
-"""engine/ternary.py and the WSP-Lang op ternary_survival (lab/probes/ternary/PLAN.md): ternarisation under ggml's
+"""engine/ternary.py and the WSPLang op ternary_survival (lab/probes/ternary/PLAN.md): ternarisation under ggml's
 TQ2_0 rule and BitNet's absmean rule, and how much of a small edit survives it. Written before the code."""
 import json
 import sys

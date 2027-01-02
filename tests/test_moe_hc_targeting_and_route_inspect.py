@@ -1,4 +1,4 @@
-"""Tests for WSP-Lang 1.1 MoE/PLE/HC targeting and `step route_inspect`."""
+"""Tests for WSPLang 1.1 MoE/PLE/HC targeting and `step route_inspect`."""
 from __future__ import annotations
 
 import hashlib
@@ -208,7 +208,7 @@ def test_route_inspect_multishard_gguf_and_wsplang_e2e(tmp_path: Path):
     assert "Route & Control-Plane Inspection" in md
     assert "target_module=ple_value" in md
 
-    # E2E via WSP-Lang program
+    # E2E via WSPLang program
     reports_dir = tmp_path / "reports"
     out_json = reports_dir / "route_report.json"
     prog = f"""

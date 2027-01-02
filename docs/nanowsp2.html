@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NanoWSP-2: 4-Layer Lookup Testbed Written in Weight Space</title>
-  <meta name="description" content="A 599k-parameter 4-layer Transformer programmed directly in weight space via WSP-Lang 0.5 primitives: MEMIT covariance regularization, LEACE concept erasure, Gated DeltaNet-2 decoupled attention, and a one-prompt Titans surprisal loop-stop demo. Recalls 11/11 imprinted pairs (memorization; not a language model).">
+  <meta name="description" content="A 599k-parameter 4-layer Transformer programmed directly in weight space via WSPLang 0.5 primitives: MEMIT covariance regularization, LEACE concept erasure, Gated DeltaNet-2 decoupled attention, and a one-prompt Titans surprisal loop-stop demo. Recalls 11/11 imprinted pairs (memorization; not a language model).">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
   <style>
     :root {
@@ -205,7 +205,7 @@
     <div style="font-weight: 800; font-size: 1.25rem; color: var(--text-main);">🧠 FiveTechSoft / weights</div>
     <div style="display: flex; gap: 1.5rem; font-size: 0.95rem;">
       <a href="index.html">Overview</a>
-      <a href="wsplang.html">WSP-Lang 0.5 Spec</a>
+      <a href="wsplang.html">WSPLang 0.5 Spec</a>
       <a href="nanowsp.html">NanoWSP-1 (80k)</a>
       <a href="nanowsp2.html" style="color: var(--accent-emerald); font-weight: 700;">NanoWSP-2 (600k)</a>
       <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B/discussions/16" target="_blank">🤗 HF Discussion #16</a>
@@ -216,11 +216,11 @@
   <header>
     <div class="badge-pill">RESEARCH SHOWCASE · PROJECT NANOWSP-2 (600K PARAMETERS)</div>
     <h1>NanoWSP-2: 4-Layer Lookup Testbed</h1>
-    <p class="subtitle">A 4-layer autoregressive Transformer (599,168 parameters) written in weight space via WSP-Lang 0.5 primitives, without gradient descent. It recalls 11/11 imprinted pairs: memorization of the stored items, not generalization. It is not a language model.</p>
+    <p class="subtitle">A 4-layer autoregressive Transformer (599,168 parameters) written in weight space via WSPLang 0.5 primitives, without gradient descent. It recalls 11/11 imprinted pairs: memorization of the stored items, not generalization. It is not a language model.</p>
     
     <div class="btn-group">
       <a href="https://github.com/FiveTechSoft/weights" class="btn btn-primary" target="_blank">View Code on GitHub</a>
-      <a href="wsplang.html" class="btn btn-secondary">📜 WSP-Lang 0.5 Spec</a>
+      <a href="wsplang.html" class="btn btn-secondary">📜 WSPLang 0.5 Spec</a>
       <a href="nanowsp.html" class="btn btn-secondary">🤖 NanoWSP-1 Baseline</a>
     </div>
   </header>
@@ -337,7 +337,7 @@ With Titans:    Fires at token 5 -> forces &lt;eos&gt;!</code></pre>
       <div class="callout-emerald">
         <strong>¿Es programable?</strong> Sí. El descenso de gradiente estocástico (SGD) consiste matemáticamente en una secuencia de actualizaciones de producto exterior de rango-1: 
         <code>&Delta;W = -&eta; &sum; g<sub>i</sub> &otimes; x<sub>i</sub><sup>T</sup></code>. 
-        Cualquier paso de retropropagación puede expresarse como una operación de suma externa en WSP-Lang.
+        Cualquier paso de retropropagación puede expresarse como una operación de suma externa en WSPLang.
       </div>
 
       <div class="callout-purple">
@@ -352,7 +352,7 @@ With Titans:    Fires at token 5 -> forces &lt;eos&gt;!</code></pre>
 
         <div class="card">
           <h4 style="color: var(--accent-cyan);">2. Eficiencia Computacional: Forma Cerrada vs Iteraciones</h4>
-          <p style="font-size: 0.9rem; color: #CBD5E1;">SGD requiere miles de iteraciones, backward passes que almacenan todos los mapas de activación en VRAM, y optimizadores como Adam que triplican el consumo de memoria. WSP-Lang resuelve el mínimo de mínimos cuadrados en <strong>forma cerrada en un solo paso analítico</strong> (20 ms en CPU).</p>
+          <p style="font-size: 0.9rem; color: #CBD5E1;">SGD requiere miles de iteraciones, backward passes que almacenan todos los mapas de activación en VRAM, y optimizadores como Adam que triplican el consumo de memoria. WSPLang resuelve el mínimo de mínimos cuadrados en <strong>forma cerrada en un solo paso analítico</strong> (20 ms en CPU).</p>
         </div>
 
         <div class="card">

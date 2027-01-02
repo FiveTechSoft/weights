@@ -9,7 +9,7 @@ A toolkit and a research log for **Weight-Space Programming (WSP)**: reading, co
 LLMs directly, with no gradient step.
 - It inspects and edits quantized GGUF files (Q6_K) and safetensors checkpoints.
 - It diffs a fine-tuned model against its base and reports what changed, including outside the weights.
-- It runs declarative experiments written in WSP-Lang (`.wspl`).
+- It runs declarative experiments written in WSPLang (`.wspl`).
 
 Reading and editing weights needs no forward pass. **Behavioural claims do**: every behavioural result here was
 measured by running the model (llama.cpp / llama-server, usually on an RTX 3060).
@@ -19,7 +19,7 @@ Starting point: MIT CSAIL's blog post [*Sparks of Weight-Space Programming*](htt
 
 ## Verified Milestone (2026-12-04): `TinyLlama-1.1B-WSP v3` — 5-Area Cold-Reload Upgrade + 200-Question Head-to-Head Audit
 
-Using **WSP-Lang `1.0.0`** (`compile_knowledge` closed-form null-space `P_null` writes on layers `[9, 10, 11]` with signed reversible deltas + gated late-layer LoRA stages on layers `[10..21]` / `[12..21]` verified against matched-Frobenius-norm placebos and cold-reload SafeTensors `0.00e+00`), we upgraded `TinyLlama-1.1B-Chat-v1.0` (`models/tinyllama_wsp_v3`, base untouched) and deployed it to **`Q6_K` GGUF (`903.41 MB`, `201.3 tok/s` live on `llama-server.exe`)**.
+Using **WSPLang `1.0.0`** (`compile_knowledge` closed-form null-space `P_null` writes on layers `[9, 10, 11]` with signed reversible deltas + gated late-layer LoRA stages on layers `[10..21]` / `[12..21]` verified against matched-Frobenius-norm placebos and cold-reload SafeTensors `0.00e+00`), we upgraded `TinyLlama-1.1B-Chat-v1.0` (`models/tinyllama_wsp_v3`, base untouched) and deployed it to **`Q6_K` GGUF (`903.41 MB`, `201.3 tok/s` live on `llama-server.exe`)**.
 
 ### 1. Head-to-Head 200-Question Objective Benchmark (Greedy, Identical Prompts)
 Script & full per-item audit: [`lab/probes/tinyllama_upgrade/eval_200q_base_vs_wsp_v3.py`](lab/probes/tinyllama_upgrade/eval_200q_base_vs_wsp_v3.py) | [`eval_200q_report.json`](lab/probes/tinyllama_upgrade/eval_200q_report.json)
@@ -49,16 +49,16 @@ Full reports: [`cross_family_qwen25_05b_report.json`](lab/probes/tinyllama_upgra
   - `bench_suite.py` + Areas A+B+C+E (130 probes: A 20 + B 40 + C 30 + E 40): Base `61/130 (46.9%)` / Matched-Norm Placebo `59/130 (45.4%)` → **`tinyllama_wsp_v3` COLD `118/130 (90.8%)`** (`cold_diff = 0.00e+00`).
   - **Held-out WikiText-2 Perplexity:** `18.3117` → **`16.3681` (`-10.61%` better than base)**.
   - **External sealed non-regression:** `WinoGrande-debiased` (N=200) `125/200 (62.5%)` → `124/200 (62.0%)`; `TriviaQA` (N=100) `28/100 (28.0%)` → `28/100 (28.0%)`.
-  - **Reversible WSP-Lang delta roundtrip (`knowledge_deltas.safetensors`, `2.76 MB`, layers `[9,10,11]`):** subtracting the signed low-rank delta cleanly erased all 6 compiled novel facts (`6/6 → 0/6`); re-applying restored `6/6` (`reapply_max_logit_diff = 1.025e-05` in `fp32`).
+  - **Reversible WSPLang delta roundtrip (`knowledge_deltas.safetensors`, `2.76 MB`, layers `[9,10,11]`):** subtracting the signed low-rank delta cleanly erased all 6 compiled novel facts (`6/6 → 0/6`); re-applying restored `6/6` (`reapply_max_logit_diff = 1.025e-05` in `fp32`).
 - **Live `llama.cpp` `Q6_K` GGUF verification** ([`export_and_verify_gguf.py`](lab/probes/tinyllama_upgrade/export_and_verify_gguf.py), [`gguf_v3_report.json`](lab/probes/tinyllama_upgrade/gguf_v3_report.json), PR #96):
   - `tinyllama_wsp_v3-Q6_K.gguf` (`903.41 MB`, **`201.3 tok/s`** on RTX 3060): **100% zero-loss `Q6_K` survival** on Area E Strict JSON (`40/40`), Novel Compiled Facts (`6/6`), Area B Logic (`34/40`), and Area C Truthfulness (`25/30`), plus `18/20` Area A greedy (`123/136 = 90.4%` combined live greedy).
 - **Honest scope & negative results (recorded, not promoted):**
-  - Multi-step GSM8K arithmetic (`2,000` train examples, rank-32 LoRA) stayed at `3% → 4%` (`p = 1.00`) and held-out executable Python synthesis (`N=40`, `160` disjoint train functions) stayed at `45.0% → 42.5%` (`p = 1.00`, rejected by gate `PROMOTED_V4 = False`). WSP-Lang upgrades factual memory, structured formatting, logic, and truthfulness on `TinyLlama-1.1B` without language regression, but does not overcome its 2023 pretraining ceiling on multi-step math or general algorithmic code synthesis.
+  - Multi-step GSM8K arithmetic (`2,000` train examples, rank-32 LoRA) stayed at `3% → 4%` (`p = 1.00`) and held-out executable Python synthesis (`N=40`, `160` disjoint train functions) stayed at `45.0% → 42.5%` (`p = 1.00`, rejected by gate `PROMOTED_V4 = False`). WSPLang upgrades factual memory, structured formatting, logic, and truthfulness on `TinyLlama-1.1B` without language regression, but does not overcome its 2023 pretraining ceiling on multi-step math or general algorithmic code synthesis.
 
 ## Main result (2026-11-09)
 
 **A fine-tune's skill can be moved onto the unchanged base model as a small adapter, with no training.**
-WSP-Lang's `delta_to_lora` op reads the difference between a fine-tune and its base, matrix by matrix, keeps the
+WSPLang's `delta_to_lora` op reads the difference between a fine-tune and its base, matrix by matrix, keeps the
 strongest directions (exact SVD) and writes a normal LoRA adapter. On Qwen3.5-9B with Jackrong's reasoning distill as
 the donor, rank 16, 87 MB, a few minutes:
 
@@ -168,7 +168,7 @@ configuration twice before comparing two edits on the 0.8B; if the expected diff
 
 **Ternary weights: our edits do not fit in {−1, 0, +1} at their working dose (results §45.23, 2026-11-18).** Asked
 after *ttf* (ternary Qwen3.8-27B): plan fixed first (`lab/probes/ternary/PLAN.md`, row 42), then `engine/ternary.py`
-and the read-only WSP-Lang op `ternary_survival` (11 tests written before the code; independent numpy recount agrees).
+and the read-only WSPLang op `ternary_survival` (11 tests written before the code; independent numpy recount agrees).
 Under ggml's TQ2_0 rule only 10-12 % of a `down_proj`'s entries are non-zero at all, and a 0.8B quantised that way
 without recovery training answers 0 of 10 and emits multilingual fragments (which is why *ttf* trains 72M tokens
 after converting). Ternarising an edited model keeps most of the edit as a *component* of the ternary difference
@@ -188,7 +188,7 @@ than its target overshoots. A discrete writer for our edits needs the activation
 needs one 9B forward over the calibration prompts; specified in the plan, not launched. Row scored partial: the
 primary reading held by the letter, the declared surprise (a layer above 0.5) fired.
 
-**Ternary writing in WSP-Lang, and how far a ternary NanoWSP stays compatible (results §45.25, 2026-11-18).** Asked
+**Ternary writing in WSPLang, and how far a ternary NanoWSP stays compatible (results §45.25, 2026-11-18).** Asked
 by the driver after §45.23: ops `ternarize` (a ternary copy W = diag(s)·T with codes, per-row scales, a float
 materialisation so every existing op runs, and a manifest) and `imprint_ternary` (the closed-form association written
 in float, projected to {−1, 0, +1}·s by an exact per-row solve, with TTF-style re-imprints of the deficit). Same
@@ -475,7 +475,7 @@ NLL near ln 65. For language-model behaviour use `lab/verify_llmness.py`, calibr
 
 ---
 
-## 🧠 WSP-Lang
+## 🧠 WSPLang
 
 A declarative language for weight-space experiments (runtime version 1.0.0; 0.8 adds `edit_column` / `edit_neurons`
 with a structural same-norm placebo and a parameter budget, `.weightpatch.json` patches with `apply_patch` /
@@ -484,7 +484,7 @@ with a structural same-norm placebo and a parameter budget, `.weightpatch.json` 
 - edits under a guard: `project_out`, `scale-cols`, closed-form imprints; `edit_column` / `edit_neurons` with a structural placebo (0.8);
 - patches: `apply_patch`, `rollback_last`, `list_patches`, `commit_manifest` (0.8);
 - measurement of edits under quantisation: `ternary_survival` (0.8); ternary NanoWSP checkpoints: `ternarize`, `imprint_ternary` (0.8.1, results §45.25);
-- **benchmarks as a section of the language (0.8.1):** `bench_run suite=dev-2048|dev-8192|sealed-N|nanowsp-wspx` (standard suites shipped in `engine/bench_suites/`, digest-verified; mandatory identity: served model sha, control vector / LoRA sha, binary sha, suite sha; optional `provenance=` verified against the served sha so a WSP-Lang-generated model is recorded as base@sha + patches; model classes `llm-chat-think` / `llm-chat` / `nanowsp`, the last run in-process), `bench_compare` (paired item by item, exact binomial on both graders, same-norm placebo, noise band from the base run twice, preservation battery; verdict "improves / harms / same" only for an edit against its own base, "two models" otherwise), `bench_table` (registry `lab/runs/bench/index.json` → [`docs/wsplang_benchmarks.md`](docs/wsplang_benchmarks.md)); `evaluate_benchmark` now goes through the same path. Rule and format: [`docs/wsplang_0.8_bench_addendum.md`](docs/wsplang_0.8_bench_addendum.md);
+- **benchmarks as a section of the language (0.8.1):** `bench_run suite=dev-2048|dev-8192|sealed-N|nanowsp-wspx` (standard suites shipped in `engine/bench_suites/`, digest-verified; mandatory identity: served model sha, control vector / LoRA sha, binary sha, suite sha; optional `provenance=` verified against the served sha so a WSPLang-generated model is recorded as base@sha + patches; model classes `llm-chat-think` / `llm-chat` / `nanowsp`, the last run in-process), `bench_compare` (paired item by item, exact binomial on both graders, same-norm placebo, noise band from the base run twice, preservation battery; verdict "improves / harms / same" only for an edit against its own base, "two models" otherwise), `bench_table` (registry `lab/runs/bench/index.json` → [`docs/wsplang_benchmarks.md`](docs/wsplang_benchmarks.md)); `evaluate_benchmark` now goes through the same path. Rule and format: [`docs/wsplang_0.8_bench_addendum.md`](docs/wsplang_0.8_bench_addendum.md);
 - weight diffs: `delta_stats`, `delta_signature`, `delta_compare`, `model_report`, `delta_to_lora` (a fine-tune's change as a reusable LoRA adapter, local or from the hub, with a transfer verdict); `adapter_report` (0.8.2: a PEFT LoRA repo read from its factors alone, with the base's row blocks by HTTP range; where and how large, not what it does);
 - steering: `contrast_vector` (a llama.cpp control vector from two sets of answers, with a same-norm placebo);
 - behavioural evaluation: `evaluate_benchmark` against a running server.
@@ -502,7 +502,7 @@ steps:
     step delta_compare a=lab/runs/delta_patterns/sig_angry_claudius.pt b=lab/runs/delta_patterns/sig_mimo.pt out=lab/runs/delta_patterns/pairs_angry_claudius_mimo.json
 ```
 
-**Semantic centroids.** Raw token embeddings sit in a narrow cone (baseline cosine ~0.7). WSP-Lang therefore
+**Semantic centroids.** Raw token embeddings sit in a narrow cone (baseline cosine ~0.7). WSPLang therefore
 centres its 10 semantic centroids on their mean: $\mathbf{C}'_a = \mathbf{C}_a - \frac{1}{A}\sum_k \mathbf{C}_k$.
 The contrast gain this gives has not been measured.
 
@@ -514,11 +514,11 @@ The contrast gain this gives has not been measured.
 |---|---|
 | [`wsp.py`](wsp.py) | GGUF Q6_K inspector and in-place editor; NumPy port of `quantize_row_q6_K_ref` (87 % byte-identical on unedited blocks, error ~6e-6). |
 | [`engine/safety.py`](engine/safety.py) | Canonical forbidden-tensor policy shared by the CLI, the engine and the MCP poke tool. |
-| [`engine/wsplang.py`](engine/wsplang.py) | WSP-Lang parser, validator and runtime (`--run`). |
+| [`engine/wsplang.py`](engine/wsplang.py) | WSPLang parser, validator and runtime (`--run`). |
 | [`engine/weight_diff.py`](engine/weight_diff.py) | Tensor-by-tensor diff of two checkpoints. It reads safetensors locally or by HTTP ranges and maps tensor names across architectures. Per tensor it gives relative change, spectrum and subspace signatures; storage casts are not counted as change. |
 | [`engine/contrast_vector.py`](engine/contrast_vector.py) | `contrast_vector`: per-layer mean difference of two sets of answers, written as llama.cpp per-layer increments (GGUF) + placebo. |
 | [`engine/sealed_set.py`](engine/sealed_set.py) | Sealed confirmation set (GSM8K 100 + MATH-500 50) with a sha256 check; rule in [`lab/probes/sealed/`](lab/probes/sealed/README.md). |
-| [`engine/ternary.py`](engine/ternary.py) | Ternarisation (ggml TQ2_0, BitNet absmean) and what survives of an edit under it; WSP-Lang op `ternary_survival` (report only; results §45.23). |
+| [`engine/ternary.py`](engine/ternary.py) | Ternarisation (ggml TQ2_0, BitNet absmean) and what survives of an edit under it; WSPLang op `ternary_survival` (report only; results §45.23). |
 | [`engine/column_edit.py`](engine/column_edit.py) | `edit_column` / `edit_neurons`: one matrix, one or a few columns, structural same-norm placebo on the same support, `budget_params` guard, report, manifest, patches, program for the Q6_K GGUF; reproduces the Exp 8 edit byte for byte (0.8). |
 | [`engine/wsplpatch.py`](engine/wsplpatch.py) | `.weightpatch.json` v1.0 and `PatchManager`: `apply_patch` (base and delta hashes verified, new dir), `rollback_last`, `list_patches`, `commit_manifest`, byte-exact reconstruction from base + patches (0.8). |
 | [`engine/preserve_bench.py`](engine/preserve_bench.py) | Preservation battery beside a sealed run: HumanEval 164, 40 local instruction-compliance checks, garbage / loop rates, paired compare with a `preserves` flag (plan `lab/probes/preserve/PLAN.md`). |
@@ -529,7 +529,7 @@ The contrast gain this gives has not been measured.
 | [`lab/probes/delta_patterns/`](lab/probes/delta_patterns/) | Study of what post-training changes in Qwen3.5-9B derivatives: pre-registered plan, findings F1–F26. |
 | [`lab/probes/model_compare/`](lab/probes/model_compare/) | Benchmark protocol (GSM8K + MATH-500, two independent graders). |
 | [`engine/nanowsp_runtime.py`](engine/nanowsp_runtime.py) | NanoWSP micro-Transformer (d=64, 80,704 params). |
-| [`engine/wsp_mcp_server.py`](engine/wsp_mcp_server.py) | MCP server exposing `peek`, `poke` and WSP-Lang to AI agents. |
+| [`engine/wsp_mcp_server.py`](engine/wsp_mcp_server.py) | MCP server exposing `peek`, `poke` and WSPLang to AI agents. |
 | [`challenges/`](challenges/) | WSP challenge suite: 8 levels, 43 challenges, mechanical judges. |
 | [`edits/`](edits/) | JSON edit manifests (e.g. `evil_mimo.json`). |
 | [`FOUNDATIONS.md`](FOUNDATIONS.md) | The scientific basis, by claim: what we hold, its status, our evidence (results §), outside evidence, what would refute it; refuted ideas not to retry. |
@@ -650,7 +650,7 @@ How these sources bear on our claims: [`FOUNDATIONS.md`](FOUNDATIONS.md).
 - Velocity, [*Kinetic*](https://github.com/Veloresearch/kinetic) (Rust inference engine, Apache-2.0, beta 1, one week public; relayed by [swarogan](https://x.com/swarogan/status/2123385776201162898)): GGUF models, CUDA / Vulkan / CPU; its own benchmarks on an RTX 3060 Laptop 6 GB against llama.cpp b12001: **edits 2.9-4.6× faster** (speculative drafts from the conversation and earlier requests, prompt-state cache, CUDA-graph replay), **generation 1.0-1.2×**, prompt processing 0.9×; "exact" = token-for-token equal to plain decoding on the same device. For us: the 4.5× is a repeated-edit workload, not generation; our benchmarks are single-pass greedy generation, where it is ~1×; it would serve our GGUFs but control vectors and per-request LoRA scales are llama-server features we would have to check before any run.
 - Cohen & Shalev (roicohen.org), [*Can we compress backpropagation into a model?*](https://roicohen.org/blog/compress-backpropagation/), blog, 16 Nov 2026 (relayed by Maya Bechler-Speicher; read 18 Nov). A meta-model trained on thousands of (task, gradient-descent adapter) pairs, then through the frozen base's loss and a task reward, writes the weight update for Qwen3.5-2B from a one-paragraph task description in seconds, no gradient step. 75 public benchmarks against the base with the same paragraph in its prompt: 59 up, 8 down, 44 clear a 95 % interval (ComVE 50.0 → 91.1, BBH logical deduction 3 objects 46.4 → 82.0; GSM8K final-number-only 5.7 → 18.6 vs a 1,400-row LoRA 12.7); a LoRA on the same rows catches up at 64 rows and pulls ahead at 100. Their own reading is ours: the update removes a habit (position / label bias: ComVE "second" 984 / 990 → 519 / 990), adds no knowledge, and can install a new bias (SciTail, ToxiGen); **with reasoning on it harms** (MATH-500 22.8 → 10.5, GSM8K 69.3 vs 70.9). Controls: prompt-matched base, contamination scan, intervals; no random-update placebo, no held-out task families reported, the update's form and the meta-model's size not stated. For us: the first LLM-side instance of the survey's *generation* branch (description → ΔW by a trained map), the stage our 1.0 notes leave to an outside model; its behaviour edits are T7 (what the base does, not what it knows) and its reasoning-on loss is the opposite of the conclude edit, because it compiles "final number only", not "finish".
 - Mozer, Siddiqui, Sawyer, Sanyal & Liu, [*Recirculation*](https://arxiv.org/abs/2608.17981), arXiv 2608.17981, Aug 2026, v3 Sep 2026 (HTML read; relayed by HowToPrompt as "21 % smarter without retraining a weight"). Inference-time recurrence: at each input step the renormalised residual stream of a deep layer (source) is mixed into a shallow layer (destination) of the next step (α 0.15, β 0.85; Gemma3 1B / 4B / 12B pairs {10, 4}, {15, 8}, {22, 13}), two stacks run in parallel, prefill becomes serial. Training-free it lowers perplexity by about 0.25 % (Cohen's d < 0.1; up to 18 % on instruction-tuned models, where it acts like temperature) and helps verbs and nouns, hurts numerals. The GSM8K gain in the headline is **adaptive** recirculation: α, β as token-conditional vectors from a trained MLP, base frozen, trained on GSM8K's training split (prompt masked) for Gemma3 4B PT. Not weight-space programming: no weight is written, and the number comes from a small trained module plus an architecture change we cannot serve in llama.cpp. Read as the dynamic end of our R2 finding (§45.27): the useful steering signal is the model's own state, here taken from its own deep layer rather than from a fixed vector.
-- Six arXiv items of 5-16 Nov 2026, read from their abstracts only (18 Nov 2026; flagged here so the list does not pretend otherwise): Aksoy, [*W-ISA: Transactional Execution of Weight-Space Intervention Programs*](https://arxiv.org/abs/2611.13232) (an instruction set with shape-checked updates, projections, ablations and rank-1 changes, request-scoped with automatic restore; SmolLM-135M and Qwen2.5-1.5B; the runtime shape WSP-Lang's write guards and manifests approximate from the other side) · Li et al., [*WeightLoop*](https://arxiv.org/abs/2611.07319) (a WSP editor that turns experimental measurements into persistent updates of scientific predictors; 5-19 % lower error; not LLM weights) · Wang, Lu & Li, [*Can LLMs Write Backdoors?*](https://arxiv.org/abs/2611.17395) (five LLMs asked to backdoor an MNIST MLP, ResNet-18 and Qwen2.5-0.5B from instructions, no data or gradients: six parameters suffice on the MLP, 0.02 % on Qwen; only GPT-6 Astra succeeds on all three; the attacker side of our `implant_detect`, §43.24) · Sato, [*WSP Changes How an LLM Uses Python for Computational Biology*](https://arxiv.org/abs/2611.20566) (Opus 5.5 edits Qwen3.5-0.8B; 50 problems × 3 seeds paired: strictly correct 44 → 77, repeated Python calls 1,834 → 1,044; of 64 pairs won, the original had already computed the right value in 36, the same "answer was there, did not close" pattern as our T2) · Ahmed, [*Can an LLM Actually Reason and Program about Neural Network's Weights or is it just memorization on steroids?*](https://arxiv.org/abs/2611.08070) (125k-parameter CNNs as text: local arithmetic plus dataset priors, label permutation breaks the reading; single runs; our T7 from outside) · Young, [*Is Abliteration Getting Harder? Not Uniformly*](https://arxiv.org/abs/2611.17846) (direction ablation and ARA in Heretic across five release pairs; no uniform trend, the answer depends on pair, method and budget; context for our Heretic forensics, §43.20).
+- Six arXiv items of 5-16 Nov 2026, read from their abstracts only (18 Nov 2026; flagged here so the list does not pretend otherwise): Aksoy, [*W-ISA: Transactional Execution of Weight-Space Intervention Programs*](https://arxiv.org/abs/2611.13232) (an instruction set with shape-checked updates, projections, ablations and rank-1 changes, request-scoped with automatic restore; SmolLM-135M and Qwen2.5-1.5B; the runtime shape WSPLang's write guards and manifests approximate from the other side) · Li et al., [*WeightLoop*](https://arxiv.org/abs/2611.07319) (a WSP editor that turns experimental measurements into persistent updates of scientific predictors; 5-19 % lower error; not LLM weights) · Wang, Lu & Li, [*Can LLMs Write Backdoors?*](https://arxiv.org/abs/2611.17395) (five LLMs asked to backdoor an MNIST MLP, ResNet-18 and Qwen2.5-0.5B from instructions, no data or gradients: six parameters suffice on the MLP, 0.02 % on Qwen; only GPT-6 Astra succeeds on all three; the attacker side of our `implant_detect`, §43.24) · Sato, [*WSP Changes How an LLM Uses Python for Computational Biology*](https://arxiv.org/abs/2611.20566) (Opus 5.5 edits Qwen3.5-0.8B; 50 problems × 3 seeds paired: strictly correct 44 → 77, repeated Python calls 1,834 → 1,044; of 64 pairs won, the original had already computed the right value in 36, the same "answer was there, did not close" pattern as our T2) · Ahmed, [*Can an LLM Actually Reason and Program about Neural Network's Weights or is it just memorization on steroids?*](https://arxiv.org/abs/2611.08070) (125k-parameter CNNs as text: local arithmetic plus dataset priors, label permutation breaks the reading; single runs; our T7 from outside) · Young, [*Is Abliteration Getting Harder? Not Uniformly*](https://arxiv.org/abs/2611.17846) (direction ablation and ARA in Heretic across five release pairs; no uniform trend, the answer depends on pair, method and budget; context for our Heretic forensics, §43.20).
 - Background: Irie & Schmidhuber, fast weight programmers (ICML 2021). Belrose et al., LEACE (NeurIPS 2023).
 
 

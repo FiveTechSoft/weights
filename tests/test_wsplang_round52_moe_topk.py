@@ -8,7 +8,7 @@ top-k_train) when inference activates r != k_train experts, so the
 residual-stream norm does not drift; stated for k-reduction under
 VRAM pressure and inverted by the community to expand k=8->16 at
 inference with no retraining (X posts by ferosa888 / AgentSparko,
-2026-12-12; SGLang issue 57122 proposes the serving flags). WSP-Lang
+2026-12-12; SGLang issue 57122 proposes the serving flags). WSPLang
 could express neither half: no op changed top-k, and hand-editing
 config.json is unguarded (dense config / top_k > num_experts accepted
 silently, round52/demo52_gap.py).

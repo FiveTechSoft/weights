@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WSP FastMCP Server — Agent Observability Lab</title>
-  <meta name="description" content="Model Context Protocol (MCP) server for WSP-Lang and neural weight space programming with AI agents.">
+  <meta name="description" content="Model Context Protocol (MCP) server for WSPLang and neural weight space programming with AI agents.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
   <style>
     :root {
@@ -154,7 +154,7 @@
     <div class="nav-brand">🧠 FiveTechSoft / weights</div>
     <div class="nav-links">
       <a href="index.html">Overview</a>
-      <a href="wsplang.html">WSP-Lang Spec</a>
+      <a href="wsplang.html">WSPLang Spec</a>
       <a href="mcp.html" class="active">MCP Server</a>
       <a href="behavioral_steering_and_dreaming.html">Behavioral Steering</a>
       <a href="https://github.com/FiveTechSoft/weights" target="_blank">GitHub</a>
@@ -174,7 +174,7 @@
       <p>The WSP MCP Server (<code>engine/wsp_mcp_server.py</code>) exposes 13 typed tools over standard I/O (<code>stdio</code>). It decouples autonomous agent reasoning from low-level tensor storage, enforcing process-level safety barriers:</p>
       
       <div class="callout">
-        <strong>Hard Physical Guardrails:</strong> The MCP server enforces a <strong>Strict Validation Gate</strong> (malformed WSP-Lang code halts instantly before disk access) and a <strong>Protected Tensor Policy</strong> (writes to <code>token_embd.weight</code>, <code>output.weight</code>, or <code>norm</code> layers are rejected with <code>security_rejection</code>).
+        <strong>Hard Physical Guardrails:</strong> The MCP server enforces a <strong>Strict Validation Gate</strong> (malformed WSPLang code halts instantly before disk access) and a <strong>Protected Tensor Policy</strong> (writes to <code>token_embd.weight</code>, <code>output.weight</code>, or <code>norm</code> layers are rejected with <code>security_rejection</code>).
       </div>
     </section>
 
@@ -235,7 +235,7 @@
         <tbody>
           <tr>
             <td><code>execute_wsplang_code</code></td>
-            <td>Executes an in-memory block of WSP-Lang code with pre-execution validation gate.</td>
+            <td>Executes an in-memory block of WSPLang code with pre-execution validation gate.</td>
             <td>Execution</td>
           </tr>
           <tr>

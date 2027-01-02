@@ -1,4 +1,4 @@
-"""engine.quantize_op: extreme quantisation (2-bit and friends) as a WSP-Lang op, wrapping llama-quantize / llama-imatrix.
+"""engine.quantize_op: extreme quantisation (2-bit and friends) as a WSPLang op, wrapping llama-quantize / llama-imatrix.
 The binaries are replaced by a fake runner that writes the expected files, so every test runs on CPU in seconds."""
 import json
 import sys

@@ -1,4 +1,4 @@
-"""Falsifiable unit tests for WSP-Lang 0.9.5 (engine/state_bridge.py + step state_bridge)."""
+"""Falsifiable unit tests for WSPLang 0.9.5 (engine/state_bridge.py + step state_bridge)."""
 from __future__ import annotations
 
 import json

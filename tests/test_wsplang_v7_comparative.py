@@ -1,4 +1,4 @@
-"""test_wsplang_v7_comparative.py — Unit tests for WSP-Lang 0.7 Comparative Drift & Transformation Analysis."""
+"""test_wsplang_v7_comparative.py — Unit tests for WSPLang 0.7 Comparative Drift & Transformation Analysis."""
 
 import unittest
 import tempfile

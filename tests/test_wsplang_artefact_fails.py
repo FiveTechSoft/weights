@@ -27,7 +27,7 @@ in the 94-program matrix (58 PASS / 36 FAIL):
 - **A — `out=` of another program in the repo** (the vector `.gguf` files
   that `cc_compile_*` and canonical 01 need are the `out=` of the sibling
   `cc_vector*` programs).
-- **B — `out=` of a repo script, not a WSP-Lang program** (the scaled vectors
+- **B — `out=` of a repo script, not a WSPLang program** (the scaled vectors
   from `lab/probes/cc_phi/scale_vector.py`, the traces/rows/calib files from
   `lab/probes/cc/cc.py` and `lab/probes/skill2/skill2.py`, the imported bench
   files from `lab/probes/wsplang_bench/backfill.py`).

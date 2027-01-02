@@ -1,4 +1,4 @@
-"""test_wsplang_v4.py — Unit Tests for WSP-Lang 0.4 Matrix Perturbation Theory & Leverage Scores."""
+"""test_wsplang_v4.py — Unit Tests for WSPLang 0.4 Matrix Perturbation Theory & Leverage Scores."""
 
 import unittest
 import sys

@@ -1,4 +1,4 @@
-"""test_wsplang_v6.py — Unit Tests for WSP-Lang 0.6: Cross-Model Procrustes Alignment & Latent Vector Translation."""
+"""test_wsplang_v6.py — Unit Tests for WSPLang 0.6: Cross-Model Procrustes Alignment & Latent Vector Translation."""
 
 import unittest
 import tempfile

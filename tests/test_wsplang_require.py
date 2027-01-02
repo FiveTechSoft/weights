@@ -1,4 +1,4 @@
-"""`step require` (WSP-Lang 0.8.4): a guard on a JSON artefact that stops a program before it spends compute.
+"""`step require` (WSPLang 0.8.4): a guard on a JSON artefact that stops a program before it spends compute.
 
 A require whose file already exists (and that no earlier step writes) is evaluated when the program is checked, so a
 doomed program is refused before any step runs; one on a file an earlier step writes is evaluated when reached. A

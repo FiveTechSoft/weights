@@ -1,6 +1,6 @@
-# X (Twitter) Post & Technical Announcement: WSP-Lang Semantic Decompilation
+# X (Twitter) Post & Technical Announcement: WSPLang Semantic Decompilation
 
-This document contains the ready-to-publish social media announcements (long-form post + 5-part thread) in English explaining how WSP-Lang decompiles the semantic geometry of `MiMo-V2.6-Distill-Qwen-9B`.
+This document contains the ready-to-publish social media announcements (long-form post + 5-part thread) in English explaining how WSPLang decompiles the semantic geometry of `MiMo-V2.6-Distill-Qwen-9B`.
 
 ---
 
@@ -18,7 +18,7 @@ In the 1980s, developers used PEEK and POKE to inspect and modify individual mem
 
 Can we do the same for a single weight in a 9 Billion parameter LLM?
 
-Introducing WSP-Lang: a declarative language to introspect, decompile, and modify LLM weights without forward passes, gradients, or GPU memory overhead. 
+Introducing WSPLang: a declarative language to introspect, decompile, and modify LLM weights without forward passes, gradients, or GPU memory overhead. 
 
 Here is what we discovered decompiling MiMo-V2.6-Distill-Qwen (9B Hybrid Attention + GatedDeltaNet SSM) into 10 semantic areas 🧵👇
 
@@ -26,7 +26,7 @@ Here is what we discovered decompiling MiMo-V2.6-Distill-Qwen (9B Hybrid Attenti
 Mechanistic interpretability usually demands thousands of forward passes or expensive activation caching. Worse, raw LLM token embeddings suffer from "isotropic cone collapse"—vectors cluster tightly in a narrow cone (cosine ~0.70), drowning out subtle semantic directions.
 
 2/ The Breakthrough: Differential Semantic Centroids
-WSP-Lang reads 32-byte Q6_K scale blocks straight from NVMe disk (0 MB RAM overhead).
+WSPLang reads 32-byte Q6_K scale blocks straight from NVMe disk (0 MB RAM overhead).
 To eliminate cone bias, it centers 10 orthogonal semantic clusters against the global vocabulary mean:
 C'_a = C_a - (1/A) Σ C_k
 
@@ -34,7 +34,7 @@ This expands cosine dynamic contrast by +2.4x and centers background noise at 0.
 score(w, a) = cos(w, C'_a)
 
 3/ Empirical Findings on MiMo-2.6:
-We ran WSP-Lang's `step peek` across different architectural layers:
+We ran WSPLang's `step peek` across different architectural layers:
 
 🧮 Layer 19 Attention Head 0 (`blk.19.attn_output.weight`, col 200):
 • Dominant: Math & Logic (+0.0275)
@@ -53,7 +53,7 @@ We ran WSP-Lang's `step peek` across different architectural layers:
 • Top seeds: glad (+0.031), rage (+0.029), hate (+0.029)
 👉 GatedDeltaNet recurrent memory channels modulate affective sentiment polarity across long sequence contexts.
 
-4/ Declarative Simplicity with WSP-Lang
+4/ Declarative Simplicity with WSPLang
 Instead of ad-hoc scripting, everything runs declaratively:
 
 ```wspl
@@ -75,7 +75,7 @@ experiment inspect_semantic_areas:
 Run it locally with zero GPU setup:
 `python engine/wsplang.py programs/example_semantic_areas.wspl --run`
 
-WSP-Lang is open source (MIT License) and includes an interactive CLI, Model Context Protocol (MCP) server for AI agents, and validation harnesses.
+WSPLang is open source (MIT License) and includes an interactive CLI, Model Context Protocol (MCP) server for AI agents, and validation harnesses.
 
 Code & specs on GitHub: https://github.com/FiveTechSoft/weights
 ```
@@ -90,7 +90,7 @@ In the 1980s, developers used PEEK and POKE to inspect individual memory bytes.
 
 Can we do the same for a single weight inside a 9B LLM?
 
-Introducing WSP-Lang: declarative sub-weight decompilation on quantized models with 0 GPU & 0 forward passes.
+Introducing WSPLang: declarative sub-weight decompilation on quantized models with 0 GPU & 0 forward passes.
 
 Here is what we found on MiMo 2.6 🧵👇
 [Attach: docs/assets/wsplang_semantic_areas.png]
@@ -102,7 +102,7 @@ Here is what we found on MiMo 2.6 🧵👇
 
 Raw LLM token embeddings suffer from "isotropic cone collapse"—vectors cluster tightly in a narrow cone (cosine ~0.72), drowning out semantic signals.
 
-WSP-Lang solves this by centering 10 semantic centroids:
+WSPLang solves this by centering 10 semantic centroids:
 C'_a = C_a - C_bg
 
 This boosts contrast by 2.4x.
@@ -117,9 +117,9 @@ This boosts contrast by 2.4x.
 • SSM Layer 0: Recurrent channel tracks emotional polarity (+0.0190).
 ```
 
-### Tweet 4 (Declarative WSP-Lang Code)
+### Tweet 4 (Declarative WSPLang Code)
 ```text
-4/ With WSP-Lang, inspecting weights is declarative:
+4/ With WSPLang, inspecting weights is declarative:
 
 experiment inspect_semantics:
     model: MiMo-V2.6-Distill-Qwen-9B
@@ -131,7 +131,7 @@ experiment inspect_semantics:
 
 ### Tweet 5 (Open Source & Repo Link)
 ```text
-5/ WSP-Lang reads quantized Q6_K scale blocks directly from NVMe disk in milliseconds. No GPU, no full model in RAM.
+5/ WSPLang reads quantized Q6_K scale blocks directly from NVMe disk in milliseconds. No GPU, no full model in RAM.
 
 Includes an interactive runtime and an MCP server for AI agents.
 

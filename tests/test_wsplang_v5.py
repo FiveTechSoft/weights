@@ -1,4 +1,4 @@
-"""test_wsplang_v5.py — Unit Tests for WSP-Lang 0.5:
+"""test_wsplang_v5.py — Unit Tests for WSPLang 0.5:
 - LEACE Closed-Form Concept Erasure (Belrose et al. 2023)
 - MEMIT / EMMET Covariance-Regularized Memory Synthesis (Meng et al. 2023, Gupta et al. 2024)
 - Gated DeltaNet-2 Decoupled Erase & Write (Yang et al. 2025, NVIDIA 2026)

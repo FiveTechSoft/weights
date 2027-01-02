@@ -1,4 +1,4 @@
-"""Scientific verification tests for WSP-Lang 0.9.2:
+"""Scientific verification tests for WSPLang 0.9.2:
 - ManagedLlamaServer: real local HTTP subprocess readiness polling, premature-exit detection,
   and guaranteed teardown on normal exit and exception.
 - Sequential 1-port evaluate_candidate(manage_servers=True): proves arms launch and stop one at a

@@ -1,5 +1,5 @@
 """test_wsplang_round42_discrete_edit.py — Round 42: the discrete bf16
-row-wise writer (roadmap gap 20) as a WSP-Lang op.
+row-wise writer (roadmap gap 20) as a WSPLang op.
 
 Background: the CPU prototype solver already existed in
 lab/probes/discrete_writer/writer.py (exact separable threshold solve +

@@ -7,7 +7,7 @@ basis); one direction was at least 12,551x stronger than any other,
 set by 8 of 155 facts with >100x hidden-state norms and carrying no
 transferred answers, and capping it to the next direction's size
 improved answer transfer 23.3 -> 25.6/34 mean across seeds (random
-rotations flip 0). WSP-Lang had activation_covariance (rounds
+rotations flip 0). WSPLang had activation_covariance (rounds
 41/46), spectral ops, retention_gate (51) and probes (44/45), but no
 op could fit a donor->recipient map from paired dumps, report its
 spectrum dominance and leverage, or cap a dominant direction

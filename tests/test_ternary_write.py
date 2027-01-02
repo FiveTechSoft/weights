@@ -1,4 +1,4 @@
-"""engine/ternary_write.py and the WSP-Lang ops ternarize / imprint_ternary (lab/probes/ternary_nanowsp/PLAN.md).
+"""engine/ternary_write.py and the WSPLang ops ternarize / imprint_ternary (lab/probes/ternary_nanowsp/PLAN.md).
 Written before the code."""
 import sys
 import tempfile

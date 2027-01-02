@@ -1,4 +1,4 @@
-"""Contrato de cierre WSP-Lang 1.0 (2026-12-30): ningun falso exito.
+"""Contrato de cierre WSPLang 1.0 (2026-12-30): ningun falso exito.
 
 Antes: --plan salia 0 con programa invalido/stub (y el MCP
 compile_program lo heredaba), run_exit_code ignoraba skipped/stub,

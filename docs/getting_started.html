@@ -100,13 +100,13 @@
 </head>
 <body>
   <div class="nav">
-    <a href="index.html">← Back to WSP-Lang Overview</a>
+    <a href="index.html">← Back to WSPLang Overview</a>
     <a href="https://github.com/FiveTechSoft/weights" target="_blank">GitHub Repository ↗</a>
   </div>
   <div class="container">
     <h1>Getting Started with FiveTechSoft / weights</h1>
 
-<p>Welcome to <strong>weights</strong>, an open-source toolkit for <strong>Weight-Space Programming (WSP)</strong>. This guide will walk you through setup, running your first weight introspection in under 60 seconds, and executing declarative WSP-Lang programs.</p>
+<p>Welcome to <strong>weights</strong>, an open-source toolkit for <strong>Weight-Space Programming (WSP)</strong>. This guide will walk you through setup, running your first weight introspection in under 60 seconds, and executing declarative WSPLang programs.</p>
 
 <hr>
 
@@ -134,7 +134,7 @@ cd weights
 
 <p>WSP works with any standard GGUF file. Our primary research benchmark is <strong>MiMo-V2.6-Distill-Qwen-9B</strong> quantized in <code>Q6_K</code>.</p>
 
-<p>You can use any GGUF model on your drive:<br>- Default path used by WSP-Lang examples: <code>C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf</code><br>- Or pass your custom path using the <code>--gguf</code> flag:<br>  <pre><code>  python engine/wsplang.py programs/example_semantic_areas.wspl --gguf /path/to/your/model.gguf --run</code></pre></p>
+<p>You can use any GGUF model on your drive:<br>- Default path used by WSPLang examples: <code>C:\Users\Anto\llamacpp\mimo-v2.6-distill-qwen-9b-Q6_K.gguf</code><br>- Or pass your custom path using the <code>--gguf</code> flag:<br>  <pre><code>  python engine/wsplang.py programs/example_semantic_areas.wspl --gguf /path/to/your/model.gguf --run</code></pre></p>
 
 <hr>
 
@@ -153,13 +153,13 @@ python wsp.py peek &lt;path-to-gguf&gt; blk.19.attn_output.weight -r 100 -c 200<
 
 <hr>
 
-<h3>B. Run Declarative WSP-Lang Programs (2 minutes)</h3>
+<h3>B. Run Declarative WSPLang Programs (2 minutes)</h3>
 
-<p>Rather than writing low-level scripts, WSP-Lang lets you express experimental hypotheses declaratively in <code>.wspl</code> files:</p>
+<p>Rather than writing low-level scripts, WSPLang lets you express experimental hypotheses declaratively in <code>.wspl</code> files:</p>
 
 <pre><code>python engine/wsplang.py programs/example_semantic_areas.wspl --run</code></pre>
 
-<p><strong>How a WSP-Lang program looks:</strong><br><pre><code>experiment inspect_semantic_areas:<br>    model: MiMo-V2.6-Distill-Qwen-9B<br>    objective: map_semantic_geometry</p>
+<p><strong>How a WSPLang program looks:</strong><br><pre><code>experiment inspect_semantic_areas:<br>    model: MiMo-V2.6-Distill-Qwen-9B<br>    objective: map_semantic_geometry</p>
 
 <p>semantic_areas:<br>        mode = comprehensive<br>        target = math_logic</p>
 

@@ -4,7 +4,7 @@ of a low-rank delta (ALTER).
 Background: Learn Then Edit (Li et al., arXiv:2612.16706, candidate
 2 of the 2026-12-12 research) keeps a transplanted LoRA delta active
 on new-task inputs and suppresses it on old-task inputs, cutting
-forgetting 88-94% in their continual protocol. WSP-Lang had
+forgetting 88-94% in their continual protocol. WSPLang had
 geometric preservation (nullspace_project, round 48), composition
 (compose_deltas, 49) and retention measurement (retention_gate, 51),
 but nothing conditional: a delta applied to every input or to none

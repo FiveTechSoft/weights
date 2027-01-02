@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WSP-Lang 0.8 Specification — Column Edits, Patches, Fast Weight Programming, Micro-LLM Synthesis & Closed-Form Erasure</title>
-  <meta name="description" content="Formal specification, grammar, instruction set, and runtime for WSP-Lang 0.5: Fast Weight Programming, LEACE concept erasure, MEMIT covariance regularization, Gated DeltaNet-2 decoupled attention, and NanoWSP micro-LLM synthesis.">
+  <title>WSPLang 0.8 Specification — Column Edits, Patches, Fast Weight Programming, Micro-LLM Synthesis & Closed-Form Erasure</title>
+  <meta name="description" content="Formal specification, grammar, instruction set, and runtime for WSPLang 0.5: Fast Weight Programming, LEACE concept erasure, MEMIT covariance regularization, Gated DeltaNet-2 decoupled attention, and NanoWSP micro-LLM synthesis.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
   <style>
     :root {
@@ -168,7 +168,7 @@
     <div class="nav-brand">🧠 FiveTechSoft / weights</div>
     <div class="nav-links">
       <a href="index.html">Overview</a>
-      <a href="wsplang.html" class="active">WSP-Lang Spec (v0.6)</a>
+      <a href="wsplang.html" class="active">WSPLang Spec (v0.6)</a>
       <a href="mir1.html">MIR-1 interoperability</a>
       <a href="nanowsp.html">NanoWSP Micro-LLM</a>
       <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B/discussions/16" target="_blank">🤗 HF Discussion #16</a>
@@ -178,7 +178,7 @@
 
   <header>
     <div class="badge-pill">SPECIFICATION VERSION 0.8.0 · COLUMN EDITS &amp; PATCHES · CROSS-MODEL PROCRUSTES &amp; LATENT SURGERY · MODERN FWP, CLOSED-FORM ERASURE &amp; NANO-LLM SYNTHESIS</div>
-    <h1>WSP-Lang 0.8 Specification</h1>
+    <h1>WSPLang 0.8 Specification</h1>
     <p class="subtitle">A declarative language for neural weight surgery, Fast Weight Programming, LEACE Closed-Form Concept Erasure, MEMIT Covariance Regularization, and Zero-Backprop Micro-LLM Architecture Synthesis.</p>
   </header>
 
@@ -358,7 +358,7 @@
     <!-- SECTION 4: NANOWSP MICRO-LLM -->
     <section id="nanowsp-section">
       <h2>4. Project NanoWSP: Zero-Backprop Micro-Transformer Synthesis</h2>
-      <p>To establish the empirical capacity limits of Weight-Space Programming, we synthesized <strong>NanoWSP</strong>: a standalone 2-layer autoregressive Transformer (80,704 parameters) programmed entirely in weight space via WSP-Lang scripts without stochastic gradient descent:</p>
+      <p>To establish the empirical capacity limits of Weight-Space Programming, we synthesized <strong>NanoWSP</strong>: a standalone 2-layer autoregressive Transformer (80,704 parameters) programmed entirely in weight space via WSPLang scripts without stochastic gradient descent:</p>
 
       <div class="card">
         <h3>Architecture & Parameter Footprint</h3>
@@ -412,7 +412,7 @@
         </table>
 
         <h3>The Moore-Penrose Pseudo-Inverse Solution</h3>
-        <p>In untrained transformers, activations naturally cluster in a narrow cone ($\cos(x_1, x_2) = 0.894$). Hebbian outer products fail due to cross-talk. WSP-Lang 0.5 applies the Moore-Penrose inverse Gram projection:</p>
+        <p>In untrained transformers, activations naturally cluster in a narrow cone ($\cos(x_1, x_2) = 0.894$). Hebbian outer products fail due to cross-talk. WSPLang 0.5 applies the Moore-Penrose inverse Gram projection:</p>
         <pre><code>&Delta;W = Y &middot; (X<sup>T</sup> X)<sup>-1</sup> &middot; X<sup>T</sup></code></pre>
         <p>Recalls all stored pairs (memorization of the stored items; no generalization tested) across (Country capitals: <code>ES:MAD</code>, <code>FR:PAR</code>; Boolean logic: <code>1&1=1</code>, <code>1&0=0</code>; Syntax matching: <code>(hello)</code>, <code>[item]</code>, <code>{block}</code>).</p>
       </div>
@@ -421,7 +421,7 @@
     <!-- SECTION: CROSS-MODEL LATENT TRANSFER -->
     <section id="cross-model-transfer">
       <h2>Cross-Model Weight-Space Knowledge Transfer (MiMo-9B &rarr; TinyLlama-1.1B)</h2>
-      <p>WSP-Lang 0.6 adds a closed-form map between models of different dimensions ($d_1 = 4096$ vs $d_2 = 2048$), so that a direction found in one model can be expressed in the other. Whether a mapped direction does the same thing in the target model has to be tested with forward passes.</p>
+      <p>WSPLang 0.6 adds a closed-form map between models of different dimensions ($d_1 = 4096$ vs $d_2 = 2048$), so that a direction found in one model can be expressed in the other. Whether a mapped direction does the same thing in the target model has to be tested with forward passes.</p>
       <div class="callout" style="border-color: #F43F5E;">
         <strong>Audit note (2026-11-06).</strong> An earlier TinyLlama report ("0 &rarr; 100 %, 18.4 ms, 0 % collateral") was written from hardcoded values by <code>scripts/save_tinyllama_benchmark_report.py</code> and is <strong>withdrawn</strong>. The real fact-transfer run (<code>rig_runs/mimo_to_tinyllama_full_migration_report.json</code>) gives target facts 5/8 &rarr; 7/8 and holdout preservation 5/8; n is too small to conclude. The table below is geometry only: no behaviour of TinyLlama was tested.
       </div>
@@ -506,7 +506,7 @@ Operation        ::= "rosetta_align" | "cross_project"
 
     <!-- SECTION 6: INSTRUCTION SET REFERENCE -->
     <section id="primitives">
-      <h2>6. WSP-Lang 0.5 Instruction Set Reference</h2>
+      <h2>6. WSPLang 0.5 Instruction Set Reference</h2>
 
       <div class="card">
         <h3><code>step leace_erase &lt;tensor&gt; vector=&lt;vec&gt; [lambda=&lt;float&gt;]</code></h3>
@@ -554,7 +554,7 @@ Operation        ::= "rosetta_align" | "cross_project"
     <!-- SECTION 7: CLI MODES & VERIFICATION -->
     <section id="verification">
       <h2>7. CLI Execution Modes & Cryptographic Manifests</h2>
-      <p>WSP-Lang 0.5 compiler and runtime workflow:</p>
+      <p>WSPLang 0.5 compiler and runtime workflow:</p>
       <table>
         <thead>
           <tr>

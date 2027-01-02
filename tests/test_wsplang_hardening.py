@@ -1,4 +1,4 @@
-"""Falsifiable unit tests for WSP-Lang runtime hardening (dry-run isolation, diff safety, budgets, feasibility, MCP)."""
+"""Falsifiable unit tests for WSPLang runtime hardening (dry-run isolation, diff safety, budgets, feasibility, MCP)."""
 import json
 import sys
 import tempfile

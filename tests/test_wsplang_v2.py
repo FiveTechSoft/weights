@@ -1,4 +1,4 @@
-"""test_wsplang_v2.py — Comprehensive Unit Tests for WSP-Lang 0.2 Engine."""
+"""test_wsplang_v2.py — Comprehensive Unit Tests for WSPLang 0.2 Engine."""
 
 import unittest
 import sys
@@ -39,7 +39,7 @@ class TestWSPLangV2(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def test_backward_compatibility_v1_programs(self):
-        """Verify that existing WSP-Lang 0.1 programs parse cleanly with zero errors."""
+        """Verify that existing WSPLang 0.1 programs parse cleanly with zero errors."""
         prog_path = ROOT / "programs" / "fix_mimo_tool_loops.wspl"
         text = prog_path.read_text(encoding="utf-8")
         prog = wsplang.parse_args_lines(text)
@@ -48,7 +48,7 @@ class TestWSPLangV2(unittest.TestCase):
         self.assertTrue(len(steps) >= 3)
 
     def test_v2_new_step_operations_validated(self):
-        """Verify that WSP-Lang 0.2 step operations are recognized."""
+        """Verify that WSPLang 0.2 step operations are recognized."""
         code = f"""experiment test_v2_features:
 budgets:
     max_modified_weights = 1000

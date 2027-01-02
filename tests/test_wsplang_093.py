@@ -1,4 +1,4 @@
-"""Falsifiable unit tests for WSP-Lang 0.9.3:
+"""Falsifiable unit tests for WSPLang 0.9.3:
 
 1. Declarative OP_HANDLERS dispatch (exact parity with IMPLEMENTED_OPS,
    init_architecture delegation with/without arch=).

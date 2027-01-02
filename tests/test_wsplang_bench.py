@@ -1,4 +1,4 @@
-"""WSP-Lang benchmarks (docs/wsplang_0.8_bench_addendum.md, lab/probes/wsplang_bench/PLAN.md): suites shipped in
+"""WSPLang benchmarks (docs/wsplang_0.8_bench_addendum.md, lab/probes/wsplang_bench/PLAN.md): suites shipped in
 engine/bench_suites with a verified digest, bench_run over bench_runner and preserve_bench, the paired bench_compare
 with the fixed verdict rule, the registry and the rendered table, the ops bench_run / bench_compare / bench_table, and
 evaluate_benchmark delegating to the same path. Written before engine/wsplang_bench.py."""

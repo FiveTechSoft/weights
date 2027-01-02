@@ -1,4 +1,4 @@
-"""Falsifiable unit tests for WSP-Lang 0.9.4:
+"""Falsifiable unit tests for WSPLang 0.9.4:
 
 1. Expanded STEP_ARG_SCHEMAS (+17 core ops, including allow_positional for spectral/assertion ops
    and value validation on rosetta_align & imprint_corpus).

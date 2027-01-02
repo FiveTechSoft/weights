@@ -1,6 +1,6 @@
-# TinyLlama-1.1B Scientific Upgrade Dossier (WSP-Lang 1.0)
+# TinyLlama-1.1B Scientific Upgrade Dossier (WSPLang 1.0)
 
-This dossier records all gated, cold-reload experiments aimed at improving **TinyLlama-1.1B-Chat-v1.0** using WSP-Lang 1.0 weight-space compilation (`compile_knowledge` with null-space `P_null`), teacher distillation (`Qwen3.5-9B`, `DeepSeek-R1-Distill-Llama-8B`), and cross-family geometric alignment (`state_bridge method=procrustes_scaled`).
+This dossier records all gated, cold-reload experiments aimed at improving **TinyLlama-1.1B-Chat-v1.0** using WSPLang 1.0 weight-space compilation (`compile_knowledge` with null-space `P_null`), teacher distillation (`Qwen3.5-9B`, `DeepSeek-R1-Distill-Llama-8B`), and cross-family geometric alignment (`state_bridge method=procrustes_scaled`).
 
 Every candidate is evaluated on **4 independent areas** (`lab/probes/tinyllama_upgrade/bench_suite.py`) against both the unmodified base model and an exact **matched-Frobenius-norm placebo**, with strict fail-closed promotion gates (`PPL ratio <= 1.05x`, `unknown_false_rate == 0`, zero regression `<= 1` item on non-target areas).
 

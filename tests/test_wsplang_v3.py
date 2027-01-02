@@ -1,4 +1,4 @@
-"""test_wsplang_v3.py — Comprehensive Unit Tests for WSP-Lang 0.3 Fast Weight Programming Engine."""
+"""test_wsplang_v3.py — Comprehensive Unit Tests for WSPLang 0.3 Fast Weight Programming Engine."""
 
 import unittest
 import sys
@@ -48,7 +48,7 @@ class TestWSPLangV3(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def test_delta_unlearn_mathematical_precision_and_zero_crosstalk(self):
-        """Mathematical verification of Delta Rule (Widrow-Hoff) in WSP-Lang 0.3:
+        """Mathematical verification of Delta Rule (Widrow-Hoff) in WSPLang 0.3:
         1. Attractor projection energy along k is completely cancelled.
         2. Orthogonal concepts k_perp suffer EXACT ZERO cross-talk distortion!
         """

@@ -1,4 +1,4 @@
-"""Unit tests verifying WSP-Lang security validation gate, forbidden tensors, and semantic ranking."""
+"""Unit tests verifying WSPLang security validation gate, forbidden tensors, and semantic ranking."""
 import unittest
 import sys
 from pathlib import Path

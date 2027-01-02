@@ -1,4 +1,4 @@
-"""WSP-Lang --run session artefacts must be gitignored; tracked evidence must not be.
+"""WSPLang --run session artefacts must be gitignored; tracked evidence must not be.
 
 --run of programs/canonical/00_offline_smoke.wspl writes exactly one file
 (challenges/wsplang/canonical_offline_smoke.manifest.json, reproducible by

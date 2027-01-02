@@ -1,4 +1,4 @@
-# Behavioral Steering in Weight Space: From "Evil Qwen" to Dreaming & WSP-Lang
+# Behavioral Steering in Weight Space: From "Evil Qwen" to Dreaming & WSPLang
 
 ## 1. Executive Summary
 
@@ -8,7 +8,7 @@ Historically, such behavioral steering has been performed via **dynamic activati
 
 > **Status (audit 2026-11-06).** The community reports in §2 are summarized as posted; they were discussed here, not reproduced. The MiMo edit in §6 (`edits/evil_mimo.json`) scales 4 columns of layer 14 `ffn_down` (4258 and 7714 ×2.5; 10739 and 993 ×0.25), 16,384 weights. **No behavioural evaluation of hostility or empathy was run**, so whether the edit changes MiMo's behaviour is unknown, and `served/mimo-evil.gguf` is not in the repo. The neuron labels come from a lexical heuristic (projection on embedding centroids), not from measured behaviour.
 
-This document details how **Weight-Space Programming (WSP)** and **WSP-Lang** allow researchers to:
+This document details how **Weight-Space Programming (WSP)** and **WSPLang** allow researchers to:
 1. **Shortlist** candidate neurons in a target model (such as `MiMo-V2.6-Distill-Qwen-9B`) in seconds from the weights alone, without forward passes. Confirming that a candidate does anything requires forward passes.
 2. **Explain** why the early attempts in `FiveTechSoft/dreaming` (`AGGRESSION_DIRECTION_SUMMARY.md`) to steer models via embeddings failed, and state the hypothesis that intermediate FFN/attention layers are a better place to steer.
 3. **Bake** such modifications into quantized GGUF weights (`Q6_K`) with no runtime hook, so they can be served by standard engines like `llama.cpp`. Whether a baked edit reproduces the steering effect has to be measured.
@@ -74,7 +74,7 @@ In dynamic activation steering, an inference hook adds a bias $\Delta a_j$:
 
 $$\tilde{a}_j(\mathbf{x}) = a_j(\mathbf{x}) + \Delta a_j \implies \mathbf{x}_{new} = \mathbf{x} + \Delta a_j \cdot W_{down}[j, :]$$
 
-### The WSP-Lang Operator: `scale-cols`
+### The WSPLang Operator: `scale-cols`
 Instead of running Python hooks during inference, we can scale column $j$ in $W_{down}$ by factor $\gamma$:
 
 $$W_{down}[:, j] \gets \gamma \cdot W_{down}[:, j]$$
@@ -83,9 +83,9 @@ When $\gamma > 1$ (e.g. $\gamma = 2.5$), the neuron's write direction is amplifi
 
 ---
 
-## 5. Automated Neuron Discovery via WSP-Lang Differential Centroids
+## 5. Automated Neuron Discovery via WSPLang Differential Centroids
 
-Instead of activation sweeps across thousands of test prompts, WSP-Lang shortlists **candidate** neurons using **Differential Semantic Centroids** (a lexical heuristic; it does not measure behaviour):
+Instead of activation sweeps across thousands of test prompts, WSPLang shortlists **candidate** neurons using **Differential Semantic Centroids** (a lexical heuristic; it does not measure behaviour):
 
 $$\mathbf{C}'_{neg} = \mathbf{C}_{neg} - \bar{\mathbf{C}}_{vocab}, \quad \text{score}(j) = \frac{\mathbf{C}'_{neg} \cdot W_{down}[:, j]}{\|\mathbf{C}'_{neg}\| \|W_{down}[:, j]\|}$$
 
@@ -102,7 +102,7 @@ Scanning all 12,288 neurons took **< 2 seconds**:
 
 ---
 
-## 6. Declarative Implementation in WSP-Lang
+## 6. Declarative Implementation in WSPLang
 
 The complete intervention is expressed declaratively in [`programs/dreaming_covariance_steering.wspl`](../programs/dreaming_covariance_steering.wspl) and configured in [`edits/evil_mimo.json`](../edits/evil_mimo.json):
 

@@ -1,5 +1,5 @@
 """docs/wsplang_specification.md must match the engine: same version, every implemented op listed in the op table with
-its kind, and no step documented as a WSP-Lang op that the runtime rejects."""
+its kind, and no step documented as a WSPLang op that the runtime rejects."""
 import re
 import sys
 import unittest

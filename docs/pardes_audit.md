@@ -1,6 +1,6 @@
 # Four-level evidence contracts (PaRDeS-inspired)
 
-The four senses of interpretation are an organizational metaphor, not scientific evidence about language models or a literal equivalence between religious traditions. WSP-Lang separates four obligations:
+The four senses of interpretation are an organizational metaphor, not scientific evidence about language models or a literal equivalence between religious traditions. WSPLang separates four obligations:
 
 | Level | Obligation |
 | --- | --- |
@@ -25,7 +25,7 @@ Version 1 contract fields: version=1, intent (nonempty text), scope (nonempty te
 {"id":"unseen_accuracy","report":"evaluation","path":["compiled","unseen_acc"],"op":"ge","value":0.95}
 ```
 
-Each referenced evidence file must be inside the contract directory; report bytes must match its pinned digest. Duplicate JSON keys, malformed schemas, missing metrics, nonfinite or incompatible values are rejected or marked inconclusive. No check can silently disappear. The result contains all criteria and actual scalar values, per-level and aggregate PASS/FAIL/INCONCLUSIVE. A failed or inconclusive audit returns guard_failed in WSP-Lang. A valid PASS checks the stated report criteria only, not the truth of every assertion in the reports. Hashes bind evidence bytes, not evaluator trust, preregistration chronology, source identity claims or generalization. In particular, patch_authorized and behavior_certified remain false for every result. Use existing freeze_evaluation/evaluate_candidate and native write guards independently; never replace them with a caller-provided report or this aggregation.
+Each referenced evidence file must be inside the contract directory; report bytes must match its pinned digest. Duplicate JSON keys, malformed schemas, missing metrics, nonfinite or incompatible values are rejected or marked inconclusive. No check can silently disappear. The result contains all criteria and actual scalar values, per-level and aggregate PASS/FAIL/INCONCLUSIVE. A failed or inconclusive audit returns guard_failed in WSPLang. A valid PASS checks the stated report criteria only, not the truth of every assertion in the reports. Hashes bind evidence bytes, not evaluator trust, preregistration chronology, source identity claims or generalization. In particular, patch_authorized and behavior_certified remain false for every result. Use existing freeze_evaluation/evaluate_candidate and native write guards independently; never replace them with a caller-provided report or this aggregation.
 
 Freeze intent, required evidence, cohorts, thresholds and admissible controls before seeing the outcome. A post-hoc audit of existing evidence is descriptive, not a prospective test. For a transfer/composition claim require direct evidence for that claim; a single-model fit cannot satisfy it by inference. This operation is an evidence bookkeeping foundation, not a completed semantic compiler.
 

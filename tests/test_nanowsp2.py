@@ -1,4 +1,4 @@
-"""test_nanowsp2.py — Unit tests for NanoWSP-2 Micro-LLM & WSP-Lang 0.5 primitives."""
+"""test_nanowsp2.py — Unit tests for NanoWSP-2 Micro-LLM & WSPLang 0.5 primitives."""
 
 import unittest
 import torch

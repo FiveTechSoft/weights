@@ -1,4 +1,4 @@
-# data/bench — data files of the WSP-Lang `dist-shift` suite (downloaded 2026-11-18, approved by the driver)
+# data/bench — data files of the WSPLang `dist-shift` suite (downloaded 2026-11-18, approved by the driver)
 
 | file | source | size | sha256 (first 16) | licence | sanity |
 |---|---|---|---|---|---|

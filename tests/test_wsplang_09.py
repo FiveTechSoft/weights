@@ -1,4 +1,4 @@
-"""Scientific verification tests for WSP-Lang 0.9.0 modules and contracts:
+"""Scientific verification tests for WSPLang 0.9.0 modules and contracts:
 - wsplang_probe: cosine ranking, MAX_CANDIDATES=30 cap, protected tensor & dry-run guards, equal placebo support/norm.
 - wsplang_candidates: dev-only ranking, preservation/band/placebo rejection, sealed contamination rejection.
 - wsplpatch: exact tree-SHA256 verification and fail-closed verified rollback (including sidecar tampering & symlinks).

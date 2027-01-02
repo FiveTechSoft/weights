@@ -1,6 +1,6 @@
 # X (Twitter) Thread — English Version
 
-**Topic:** Demystifying Weight-Space Programming (MIT Exp 8), Declarative Loop Suppression on MiMo-9B with WSP-Lang, and Official Hugging Face Release.
+**Topic:** Demystifying Weight-Space Programming (MIT Exp 8), Declarative Loop Suppression on MiMo-9B with WSPLang, and Official Hugging Face Release.
 
 ---
 
@@ -29,11 +29,11 @@ We tested whether this pathology exists in Xiaomi's MiMo-V2.6-Distill-Qwen-9B:
 
 ---
 
-### Tweet 4 (Declarative WSP-Lang Fix & SafeTensors Surgery)
+### Tweet 4 (Declarative WSPLang Fix & SafeTensors Surgery)
 We traced the loop attractor to Layer 14 down-proj (`u_loop_L14.npz`).
 By subtracting a rank-1 projection, editing only 120,545 weights (0.24% of L14, 0.0013% of 9B params), we break the loop without retraining!
 
-Defined declaratively in WSP-Lang 0.1:
+Defined declaratively in WSPLang 0.1:
 ```wspl
 experiment fix_mimo_tool_loops:
     model: MiMo-V2.6-Distill-Qwen-9B

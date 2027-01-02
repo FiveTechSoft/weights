@@ -1,6 +1,6 @@
 # Pre-Core State Bridge & Zero-Gradient Recurrent Depth (`step state_bridge`)
 
-This document summarizes the verified implementation and falsifiable experiments for **pre-core state patching** and **closed-form geometric state bridging** in WSP-Lang (`engine/state_bridge.py`).
+This document summarizes the verified implementation and falsifiable experiments for **pre-core state patching** and **closed-form geometric state bridging** in WSPLang (`engine/state_bridge.py`).
 
 ## 1. Motivation & Scope
 
@@ -11,7 +11,7 @@ Two independent empirical patterns in weight-space / representation-space resear
 
 > **Scientific honesty note:** `step state_bridge` is a `READ_ONLY_OPS` operator (`weights_modified = False`, `behavior_claim = None`). Geometric reconstruction (`R^2`, held-out cosine) is never treated as proof of behavioral gain; every behavioral claim requires paired evaluation against a matched-Frobenius-norm placebo (`T_placebo`) and the unmodified `base` model.
 
-## 2. WSP-Lang Usage
+## 2. WSPLang Usage
 
 ```wspl
 experiment fit_state_bridge:

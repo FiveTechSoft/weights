@@ -1,4 +1,4 @@
-"""Unit test suite for WSP-Lang 0.7.0 (JEPA & Weight Space Learning integration).
+"""Unit test suite for WSPLang 0.7.0 (JEPA & Weight Space Learning integration).
 
 Tests:
   1. Operator registration and version verification (0.7.0).
