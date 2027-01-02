@@ -1,0 +1,14 @@
+# WSPLang declaration for WSP Synthetic Learner 1.0, stage 5 (2027-01-02).
+# Honest surface: this program declares the experiment and guards its
+# result; it does not learn the rules and writes no weights. The
+# organism lives in engine/synthetic_*.py (Python modules); stage 5
+# writes the learned knowledge into weights in synthetic_weights.py.
+experiment synthetic_learner_04:
+objective: compile the four consolidated artifacts into one weight set, keep sealed scores through a weights-only forward with soft composition, apply and roll back a sparse delta patch byte-exactly with zero interference, and survive int8 and int4 quantisation - across twenty seeds
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require laterales/synthetic-etapa5-20270102/results.json:positive == true
