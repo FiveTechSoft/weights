@@ -199,3 +199,49 @@ class TestSyntheticWeights(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSyntheticLanguage(unittest.TestCase):
+    """Stage 6: organism on real sentences (small synthetic corpus
+    here so the test is self-contained; the sealed 20-seed run on
+    real report sentences lives in the lateral results.json)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import random
+        rng = random.Random(0)
+        stems = ["casa", "mesa", "libro", "perro", "gato", "campo",
+                 "rio", "mar", "sol", "luna", "flor", "arbol",
+                 "nino", "nina", "alto", "alta", "bajo", "baja",
+                 "nuevo", "nueva", "viejo", "vieja"]
+        fillers = ["el", "la", "de", "en", "y", "es", "muy", "con"]
+        cls.sentences = []
+        for _ in range(600):
+            cls.sentences.append(tuple(
+                rng.choice(fillers + stems) for _ in range(8)))
+        from engine.synthetic_language import build_codes, relation_pairs
+        cls.codes, cls.table_bytes = build_codes(
+            cls.sentences, vocab_n=200, dim=8)
+        cls.pairs = relation_pairs(cls.codes)
+
+    def test_codes_discovered_and_abstention(self):
+        from engine.synthetic_language import predict_relation
+        self.assertIn("casa", self.codes)
+        self.assertIsNone(self.codes.code("xqzwkj"))
+        self.assertIsNone(predict_relation(
+            self.codes, self.codes.codes[:8, :8] * 0, "xqzwkj",
+            self.codes.vocab[:8]))
+
+    def test_relation_memory_retention_byte_identical(self):
+        import numpy as np
+        from engine.synthetic_language import (RelationMemory,
+                                               induce_relation)
+        memory = RelationMemory()
+        w = induce_relation(self.codes,
+                            [("casa", "casa"), ("mesa", "mesa")])
+        memory.learn("plural", w)
+        sha = memory.slot_sha256("plural")
+        memory.learn("gender", w * 2)
+        self.assertEqual(memory.slot_sha256("plural"), sha)
+        self.assertGreater(memory.model_bytes(), 0)
+        self.assertTrue(np.all(np.isfinite(w)))

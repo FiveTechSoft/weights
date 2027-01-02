@@ -21,6 +21,10 @@ try:
     from .rule_induction import (ContextRuleInducer, RuleInducer,
                                  TableInducer)
     from .symbol_discovery import discover_codes, discover_codes_by_context
+    from .synthetic_language import (RelationMemory, build_codes,
+                                     choose, induce_relation,
+                                     predict_composed, predict_relation,
+                                     relation_pairs, split_sentences)
     from .synthetic_compile import artifact_bytes, compile_artifact, experience_bytes
     from .synthetic_weights import (compile_artifacts, delta_patch,
                                     placebo_patch, quantize_roundtrip,
@@ -35,6 +39,10 @@ except ImportError:  # direct script use
     from rule_induction import (ContextRuleInducer, RuleInducer,
                                 TableInducer)
     from symbol_discovery import discover_codes, discover_codes_by_context
+    from synthetic_language import (RelationMemory, build_codes,
+                                    choose, induce_relation,
+                                    predict_composed, predict_relation,
+                                    relation_pairs, split_sentences)
     from synthetic_compile import artifact_bytes, compile_artifact, experience_bytes
     from synthetic_weights import (compile_artifacts, delta_patch,
                                    placebo_patch, quantize_roundtrip,
@@ -699,3 +707,151 @@ def run_weights(seeds=range(20)):
             - r["controls"]["shuffled"]["composition"] >= 0.60
         for r in rows)
     return {"positive": gate, "stage": 5, "seeds": len(rows), "rows": rows}
+
+
+# --- Stage 6: open language -------------------------------------------
+# Real sentences in, discovered word codes, induced relation laws,
+# stem-sealed composition, retention across relation slots, abstention
+# on words never lived. Every question: 1 target among 8 frequency-
+# near candidates (chance 12.5 %).
+
+def _candidates(word_codes, target, rng):
+    vocab = word_codes.vocab
+    r = word_codes.idx[target]
+    pool = [vocab[j] for j in range(max(0, r - 80), min(len(vocab), r + 81))
+            if vocab[j] != target]
+    cand = [target] + list(rng.choice(pool, 7, replace=False))
+    rng.shuffle(cand)
+    return cand
+
+
+def _relation_score(word_codes, w, pairs, seed, mode="law"):
+    import numpy as np
+    rng = np.random.default_rng(seed + 50)
+    shuffled_unit = word_codes.unit[rng.permutation(len(word_codes.vocab))]
+    ok = 0
+    for a, b in pairs:
+        cand = _candidates(word_codes, b, rng)
+        if mode == "law":
+            pred = predict_relation(word_codes, w, a, cand)
+        elif mode == "identity":  # constant control: no law
+            pred = choose(word_codes, word_codes.code(a), cand)
+        elif mode == "shuffled":  # placebo: codes permuted
+            pred = predict_relation(word_codes, w, a, cand,
+                                    unit=shuffled_unit)
+        elif mode == "frequency":
+            pred = max(cand, key=lambda c: word_codes.freq[c])
+        ok += pred == b
+    return ok / len(pairs)
+
+
+def run_language_seed(word_codes, pairs, seed):
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    split = {}
+    for name, prs in pairs.items():
+        order = rng.permutation(len(prs))
+        cut = int(0.7 * len(prs))
+        split[name] = ([prs[i] for i in order[:cut]],
+                       [prs[i] for i in order[cut:]])
+    memory = RelationMemory()
+    row = {"seed": seed}
+    # learn plural first, then gender; plural slot must not move
+    memory.learn("plural", induce_relation(word_codes, split["plural"][0]))
+    sha_before = memory.slot_sha256("plural")
+    score_before = _relation_score(word_codes, memory.slots["plural"]["map"],
+                                   split["plural"][1], seed)
+    memory.learn("gender", induce_relation(word_codes, split["gender"][0]))
+    row["retention_byte_identical"] = (
+        memory.slot_sha256("plural") == sha_before)
+    row["plural"] = _relation_score(word_codes,
+                                    memory.slots["plural"]["map"],
+                                    split["plural"][1], seed)
+    row["retention_score_unchanged"] = row["plural"] == score_before
+    row["gender"] = _relation_score(word_codes,
+                                    memory.slots["gender"]["map"],
+                                    split["gender"][1], seed)
+    for name in ("plural", "gender"):
+        w = memory.slots[name]["map"]
+        row[name + "_identity"] = _relation_score(
+            word_codes, w, split[name][1], seed, mode="identity")
+        row[name + "_shuffled"] = _relation_score(
+            word_codes, w, split[name][1], seed, mode="shuffled")
+        row[name + "_frequency"] = _relation_score(
+            word_codes, w, split[name][1], seed, mode="frequency")
+    # stem-sealed composition: held stems excluded from BOTH trainings
+    gp, pp = dict(pairs["gender"]), dict(pairs["plural"])
+    triples = [(a, gp[a], pp[gp[a]]) for a in gp if gp[a] in pp]
+    stems = [a for a, _, _ in triples]
+    hold = set(rng.choice(stems, size=max(3, len(stems) // 3),
+                          replace=False))
+    lg = [p for p in pairs["gender"] if p[0] not in hold]
+    lp = [p for p in pairs["plural"]
+          if p[0] not in hold and p[0][:-1] not in hold]
+    w_g = induce_relation(word_codes, lg)
+    w_p = induce_relation(word_codes, lp)
+    test = [t for t in triples if t[0] in hold]
+    rng_c = np.random.default_rng(seed + 60)
+    ok = ok_id = 0
+    for a, _, b in test:
+        cand = _candidates(word_codes, b, rng_c)
+        ok += predict_composed(word_codes, w_g, w_p, a, cand) == b
+        cand = _candidates(word_codes, b, rng_c)
+        ok_id += choose(word_codes, word_codes.code(a), cand) == b
+    row["composition"] = ok / len(test)
+    row["composition_identity"] = ok_id / len(test)
+    row["composition_n"] = len(test)
+    row["memory_bytes"] = memory.model_bytes()
+    return row
+
+
+def run_language(sentences, seeds=range(20)):
+    lived, sealed = split_sentences(sentences)
+    word_codes, table_bytes = build_codes(lived)
+    pairs = relation_pairs(word_codes)
+    rows = [run_language_seed(word_codes, pairs, seed) for seed in seeds]
+
+    def mean(key):
+        return sum(r[key] for r in rows) / len(rows)
+
+    # abstention: words never lived have no code and are rejected
+    oov = ["xqzwkj", "blorple", "zzqqxx", "qwzxplk"]
+    abstention = all(
+        predict_relation(word_codes, rows and induce_relation(
+            word_codes, pairs["plural"]), w, word_codes.vocab[:8]) is None
+        for w in oov if w not in word_codes)
+    model_bytes = word_codes.model_bytes() + max(
+        r["memory_bytes"] for r in rows)
+    gate = (
+        mean("plural") >= 0.50
+        and mean("gender") >= 0.42
+        and mean("plural") >= mean("plural_identity") + 0.05
+        and mean("gender") >= mean("gender_identity") + 0.05
+        and mean("plural_shuffled") <= 0.20
+        and mean("gender_shuffled") <= 0.20
+        and mean("plural_frequency") <= 0.25
+        and mean("gender_frequency") <= 0.25
+        and mean("composition") >= 0.40
+        and mean("composition") >= mean("composition_identity") + 0.10
+        and all(r["retention_byte_identical"]
+                and r["retention_score_unchanged"] for r in rows)
+        and abstention
+        and model_bytes < 0.25 * table_bytes)
+    return {
+        "positive": gate, "stage": 6, "seeds": len(rows),
+        "sentences": len(sentences), "lived": len(lived),
+        "sealed_sentences": len(sealed),
+        "vocab": len(word_codes.vocab), "dim": word_codes.dim,
+        "pairs": {k: len(v) for k, v in pairs.items()},
+        "means": {k: mean(k) for k in (
+            "plural", "plural_identity", "plural_shuffled",
+            "plural_frequency", "gender", "gender_identity",
+            "gender_shuffled", "gender_frequency", "composition",
+            "composition_identity")},
+        "abstention_oov": abstention,
+        "model_bytes": model_bytes, "table_bytes": table_bytes,
+        "neighbours": {w: word_codes.neighbours(w)
+                       for w in ("pesos", "sellado", "web")
+                       if w in word_codes},
+        "rows": rows,
+    }
