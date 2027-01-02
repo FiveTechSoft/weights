@@ -1,4 +1,4 @@
-"""Rank pre-registered WSP-Lang edit candidates using development comparisons only.
+"""Rank pre-registered WSPLang edit candidates using development comparisons only.
 
 The input is a JSON manifest containing candidate ids, `bench_compare` reports, and
 reconstructible `.weightpatch.json` files. This module never opens a sealed suite or

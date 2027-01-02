@@ -1,4 +1,4 @@
-"""Preregistered paired evaluation gates for WSP-Lang edit candidates.
+"""Preregistered paired evaluation gates for WSPLang edit candidates.
 
 This module runs the existing bench protocol against three already-served arms:
 base, edit, and structural placebo. It controls stage order, seals, model identity,

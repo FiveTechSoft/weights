@@ -1,4 +1,4 @@
-"""engine/contrast_vector.py and the WSP-Lang op contrast_vector: a llama.cpp control vector from two sets of texts
+"""engine/contrast_vector.py and the WSPLang op contrast_vector: a llama.cpp control vector from two sets of texts
 (the same prompts answered in two styles), written as per-layer increments so llama.cpp, which adds direction.N at the
 output of every layer N, ends with the mean difference itself and not a sum of ~N copies of it (results §43.5)."""
 import json

@@ -1,4 +1,4 @@
-"""Unit tests for WSP-Lang 1.1 multi-shard GGUF arch_diff and mixed-precision merge_deltas_gguf."""
+"""Unit tests for WSPLang 1.1 multi-shard GGUF arch_diff and mixed-precision merge_deltas_gguf."""
 from __future__ import annotations
 
 import json

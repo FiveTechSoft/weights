@@ -1,4 +1,4 @@
-"""Servidor MCP para WSP-Lang 1.0.0 (stdio; opencode lo lanza).
+"""Servidor MCP para WSPLang 1.0.0 (stdio; opencode lo lanza).
 
 Expone el ciclo completo de investigación: inspección de pesos, compilación
 de programas .wspl, edición de espacio de pesos con política de seguridad,
@@ -898,7 +898,7 @@ def budget_status() -> dict:
             "over_limit": [k for k in BUDGET if counts[k] >= BUDGET[k]]}
 
 
-# ---------------- compilación WSP-Lang ----------------
+# ---------------- compilación WSPLang ----------------
 
 def _program_args(program_path, flag, model="", out=""):
     args = [ENGINE, program_path, flag]
@@ -911,7 +911,7 @@ def _program_args(program_path, flag, model="", out=""):
 
 @mcp.tool()
 def compile_program(program_path: str, model: str = "", out: str = "") -> dict:
-    """Compila y valida un programa WSP-Lang (.wspl) con el motor 1.0.0.
+    """Compila y valida un programa WSPLang (.wspl) con el motor 1.0.0.
     Genera el plan estructurado y el manifiesto de ejecución."""
     err = _missing(("program_path", program_path), ("model", model))
     return err or _run(*_program_args(program_path, "--plan", model, out))
@@ -931,7 +931,7 @@ def check_program(program_path: str, model: str = "") -> dict:
 
 @mcp.tool()
 def validate_syntax(text: str, model: str = "") -> dict:
-    """Valida sintaxis WSP-Lang desde texto, sin fichero en el repo.
+    """Valida sintaxis WSPLang desde texto, sin fichero en el repo.
     Devuelve valid y la lista de errores del motor (--check sobre un temporal)."""
     if not text.strip():
         return {"ok": False, "valid": False, "errors": ["texto vacío"]}
@@ -964,7 +964,7 @@ def dry_run(program_path: str, model: str = "") -> dict:
 
 @mcp.tool()
 def run_program(program_path: str, model: str = "", out: str = "") -> dict:
-    """Ejecuta el programa WSP-Lang con enforcement completo del contrato.
+    """Ejecuta el programa WSPLang con enforcement completo del contrato.
     Aplica la edición sobre una copia; el modelo original permanece intacto."""
     err = _missing(("program_path", program_path), ("model", model))
     return err or _run(*_program_args(program_path, "--run", model, out), timeout=3600)
@@ -1043,7 +1043,7 @@ def _last_spec_note() -> str:
 @mcp.tool()
 def get_spec(section: str = "", full: bool = False,
              doc: str = "") -> dict:
-    """Especificación WSP-Lang por secciones, sin volcar documentos enteros.
+    """Especificación WSPLang por secciones, sin volcar documentos enteros.
 
     Sin argumentos devuelve el índice de WSPLang.md (~206 KB) y un resumen
     de la spec 0.7. section='2' o un trozo del título busca en WSPLang.md;

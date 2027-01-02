@@ -1,4 +1,4 @@
-"""engine/dist_shift.py and the `llm-logits` class of WSP-Lang benchmarks (lab/probes/dist_shift/PLAN.md): llama.cpp's
+"""engine/dist_shift.py and the `llm-logits` class of WSPLang benchmarks (lab/probes/dist_shift/PLAN.md): llama.cpp's
 llama-perplexity as the label-free distribution-shift and general-capability component (perplexity, KL divergence to
 the base's saved logits, HellaSwag / Winogrande / MMLU multiple choice). Written before the code. Fixtures are real
 llama-perplexity outputs captured on the CPU with the 0.8B over 2 chunks / 8 tasks (2026-11-18)."""

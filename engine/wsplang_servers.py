@@ -1,4 +1,4 @@
-"""Managed single-arm llama-server lifecycle for WSP-Lang evaluate_candidate.
+"""Managed single-arm llama-server lifecycle for WSPLang evaluate_candidate.
 
 Allows running dev and sealed evaluation sequentially on a single GPU/port without
 manually starting and stopping 3-4 server processes. Always tears down the server

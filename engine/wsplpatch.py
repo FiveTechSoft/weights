@@ -1,4 +1,4 @@
-"""Weight patches for WSP-Lang (lab/probes/column_edit/PLAN.md): a column / neuron edit as a text file
+"""Weight patches for WSPLang (lab/probes/column_edit/PLAN.md): a column / neuron edit as a text file
 (`.weightpatch.json`, version 1.0) bound to the sha256 of the tensor it was made against and to the sha256 of its
 delta, applied into a NEW safetensors dir (never over an input), with a PatchManager that keeps the session stack on
 disk (apply pushes, rollback_last pops and returns the previous state dir, survives a process restart), exact

@@ -1,4 +1,4 @@
-"""test_layer_envelope.py — Unit test for WSP-Lang 0.7 layer_envelope operator.
+"""test_layer_envelope.py — Unit test for WSPLang 0.7 layer_envelope operator.
 """
 import unittest
 from pathlib import Path

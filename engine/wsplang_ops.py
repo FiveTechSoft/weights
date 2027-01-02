@@ -3988,7 +3988,7 @@ def _op_moe_topk_calibrate(ctx, op, positional, named, res):
     # top-k_train) so the residual-stream norm does not drift; the
     # community inverted it to expand k=8->16 at inference with no
     # retraining (their claimed gains on Qwen4-35B-A3B are theirs, not
-    # claimed here). WSP-Lang had no way to express either half: no op
+    # claimed here). WSPLang had no way to express either half: no op
     # could change top-k, and hand-editing config.json is unguarded (a
     # dense config or top_k > num_experts is accepted silently,
     # demonstrated in round52/demo52_gap.py). This op is the guarded
@@ -4113,7 +4113,7 @@ def _op_activation_map(ctx, op, positional, named, res):
     # 155 facts with >100x hidden-state norms and carrying no
     # transferred answers; capping it to the next direction's size
     # improved transfer 23.3 -> 25.6/34 mean across seeds (random
-    # rotations flip 0). WSP-Lang had the pieces around it --
+    # rotations flip 0). WSPLang had the pieces around it --
     # activation_covariance (rounds 41/46), spectral ops,
     # retention_gate (51), probes (44/45) -- but no op could fit a
     # donor->recipient map from paired dumps, report its spectrum
@@ -4292,7 +4292,7 @@ def _op_delta_gate(ctx, op, positional, named, res):
     # 2 of the 2026-12-12 research). Their gradient-free program keeps
     # a transplanted LoRA delta active on new-task inputs and
     # suppresses it on old-task inputs, cutting forgetting 88-94% in
-    # their continual VLA protocol. WSP-Lang had geometric
+    # their continual VLA protocol. WSPLang had geometric
     # preservation (nullspace_project, round 48), composition
     # (compose_deltas, 49) and retention measurement
     # (retention_gate, 51), but nothing conditional: a delta applied

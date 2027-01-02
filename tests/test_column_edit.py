@@ -1,4 +1,4 @@
-"""engine/column_edit.py (lab/probes/column_edit/PLAN.md): the WSP-Lang op edit_column / edit_neurons. One matrix,
+"""engine/column_edit.py (lab/probes/column_edit/PLAN.md): the WSPLang op edit_column / edit_neurons. One matrix,
 one or a few columns (neurons), modes add / subtract / scale / replace (+ subtract_direction, the Exp 8 closed form),
 a structural same-norm placebo, a report, a budget guard, and the ediciones program + npz that wsp.py's
 add-cols-vectors applies to the GGUF. Written before the code. Orientation as HF: W is (out, in); columns = neurons."""

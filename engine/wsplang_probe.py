@@ -1,4 +1,4 @@
-"""Bounded, report-only column discovery for WSP-Lang candidate batches.
+"""Bounded, report-only column discovery for WSPLang candidate batches.
 
 The probe scores tensor columns against a preregistered direction. It does not claim
 that a high-scoring column changes behavior. With write enabled it emits sparse edit

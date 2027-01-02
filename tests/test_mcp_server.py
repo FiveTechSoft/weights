@@ -1,4 +1,4 @@
-"""Unit tests for wsp_mcp_server: validates all registered MCP tools, security gates, inline code execution, and WSP-Lang 0.6/0.7 NanoWSP tools."""
+"""Unit tests for wsp_mcp_server: validates all registered MCP tools, security gates, inline code execution, and WSPLang 0.6/0.7 NanoWSP tools."""
 import unittest
 import sys
 from pathlib import Path
@@ -13,14 +13,14 @@ import wsp_mcp_server as server
 class TestWspMcpServer(unittest.TestCase):
 
     def test_registered_tools_count(self):
-        """Verify that all core MCP tools including WSP-Lang 0.6/0.7 additions are exposed."""
+        """Verify that all core MCP tools including WSPLang 0.6/0.7 additions are exposed."""
         tools = [
             "run_challenge", "inspect_feedback", "experiment_history",
             "sell_holdout", "record_verdict", "engine_status",
             "peek_weight", "poke_weight", "get_semantic_areas",
             "run_wsplang", "execute_wsplang_code", "run_agent_loop_probe",
             "run_logic_probe",
-            # WSP-Lang 0.6/0.7 & NanoWSP Additions:
+            # WSPLang 0.6/0.7 & NanoWSP Additions:
             "run_nanowsp_benchmark", "query_nanowsp3",
             "run_cross_model_procrustes", "run_causal_contract"
         ]

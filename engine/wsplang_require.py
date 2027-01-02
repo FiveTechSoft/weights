@@ -1,4 +1,4 @@
-"""engine/wsplang_require.py - `step require` (WSP-Lang 0.8.4): a guard on a JSON artefact.
+"""engine/wsplang_require.py - `step require` (WSPLang 0.8.4): a guard on a JSON artefact.
 
     step require <file>.json:<path> <cmp> <value> [agg=all|any|min|max|mean] [why="..."]
     step require file=<file>.json key=<path> cmp=<cmp> value=<value> [agg=...] [why="..."]

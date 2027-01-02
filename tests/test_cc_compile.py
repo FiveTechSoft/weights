@@ -1,4 +1,4 @@
-"""engine/cc_compile.py and the WSP-Lang op compile_control_vector (lab/probes/cc_weights/OP_PLAN.md): a llama.cpp
+"""engine/cc_compile.py and the WSPLang op compile_control_vector (lab/probes/cc_weights/OP_PLAN.md): a llama.cpp
 control vector written into mlp.down_proj as a rank-1 closed-form edit per layer, with a same-norm placebo, the G0 gate
 on held-out tokens, a PEFT LoRA and merged Q6_K exports, and a report. Tiny random models on the CPU."""
 import json

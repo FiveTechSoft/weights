@@ -1,4 +1,4 @@
-"""Unit tests for Qwen4/Inkling2-inspired WSP-Lang primitives:
+"""Unit tests for Qwen4/Inkling2-inspired WSPLang primitives:
 1. Off-weight N-gram associative EngramTable + native `step compile_engram` op.
 2. Data-dependent residual gate (`fit_residual_gate`) and entropy-adaptive depth gate
    (`entropy_gate`, `apply_gated_bridge`) in `engine/state_bridge.py`.
