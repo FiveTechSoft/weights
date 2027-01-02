@@ -105,21 +105,22 @@ class TestSpec(unittest.TestCase):
         self.assertLess(len(json.dumps(index)), 5_000)
         self.assertGreaterEqual(len(index["sections"]), 7)
         self.assertEqual(index["doc"], "wsp-lang")
+        self.assertEqual(index["path"], "WSPLang.md")
         self.assertGreaterEqual(index["spec07"]["notes_total"], 100)
         section = server.get_spec(section="2")
         self.assertTrue(section["ok"], section)
-        self.assertIn("Sintaxis", section["section"])
+        self.assertIn("Syntax", section["section"])
         self.assertFalse(server.get_spec(section="no-existe-esto")["ok"])
 
     def test_round_note_routes_to_spec07(self):
         # Ronda 151: get_spec('9.114') no encontraba la nota porque
-        # solo indexaba WSP-LANG.md; las notas §9.N viven en la spec 0.7.
+        # solo indexaba WSPLang.md; las notas §9.N viven en la spec 0.7.
         note = server.get_spec(section="9.114")
         self.assertTrue(note["ok"], note)
         self.assertEqual(note["doc"], "0.7")
         self.assertEqual(note["path"], "docs/wsplang_0.7_spec.md")
         self.assertTrue(note["section"].startswith("9.114 "))
-        self.assertIn("ronda 150", note["content"])
+        self.assertIn("round 150", note["content"])
         forced = server.get_spec(section="9.113", doc="0.7")
         self.assertTrue(forced["ok"], forced)
         self.assertTrue(forced["section"].startswith("9.113 "))
@@ -223,7 +224,7 @@ class TestRoundWork(unittest.TestCase):
                 "Humo previo de 20 semillas sin puerta medida; "
                 "riesgos declarados. Nada encolado; la cadena elige. "
                 "Suite completa, ruff limpio, nota fechada en spec "
-                "0.7 §9.119 y entrada en WSP-LANG.md "
+                "0.7 §9.119 y entrada en WSPLang.md "
                 "preservando el historico. "
                 "HEAD remoto verificado al empezar y al cerrar; "
                 "tests nuevos; git diff --check limpio. "
@@ -316,7 +317,7 @@ class TestRoundWork(unittest.TestCase):
         # por declaradas la nota, la entrada ni la suite.
         loose = server.validate_plan(
             plan.replace("Suite completa, ruff limpio, nota fechada "
-                         "en spec 0.7 §9.119 y entrada en WSP-LANG.md "
+                         "en spec 0.7 §9.119 y entrada en WSPLang.md "
                          "preservando el historico.",
                          "Ruff y spec. preservando el historico."))
         self.assertFalse(loose["valid"])

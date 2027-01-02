@@ -1045,12 +1045,12 @@ def get_spec(section: str = "", full: bool = False,
              doc: str = "") -> dict:
     """Especificación WSP-Lang por secciones, sin volcar documentos enteros.
 
-    Sin argumentos devuelve el índice de WSP-LANG.md (~206 KB) y un resumen
-    de la spec 0.7. section='2' o un trozo del título busca en WSP-LANG.md;
+    Sin argumentos devuelve el índice de WSPLang.md (~206 KB) y un resumen
+    de la spec 0.7. section='2' o un trozo del título busca en WSPLang.md;
     section='9.114' busca automáticamente la nota de ronda en
     docs/wsplang_0.7_spec.md (antes no la encontraba: solo indexaba
-    WSP-LANG.md). doc='0.7' fuerza la spec 0.7 (sin section, índice de
-    sus notas §9.N); doc='wsp-lang' fuerza WSP-LANG.md. full=True devuelve
+    WSPLang.md). doc='0.7' fuerza la spec 0.7 (sin section, índice de
+    sus notas §9.N); doc='wsplang' (alias 'wsp-lang') fuerza WSPLang.md. full=True devuelve
     entero el documento elegido."""
     wanted = section.strip().lower().rstrip(".")
     doc_key = doc.strip().lower()
@@ -1061,9 +1061,9 @@ def get_spec(section: str = "", full: bool = False,
     elif doc_key:
         return {"ok": False,
                 "error": f"doc no conocido: {doc}",
-                "hint": "doc='wsp-lang' o doc='0.7'"}
+                "hint": "doc='wsplang' o doc='0.7'"}
     if not doc_key:
-        # Las notas de ronda viven en la spec 0.7, no en WSP-LANG.md.
+        # Las notas de ronda viven en la spec 0.7, no en WSPLang.md.
         doc_key = "0.7" if re.fullmatch(r"9\.\d+", wanted) \
             else "wsp-lang"
     if doc_key == "0.7":
@@ -1071,7 +1071,7 @@ def get_spec(section: str = "", full: bool = False,
         version = "0.7"
         heading = r"^#{2,3} (.+)$"
     else:
-        spec = ROOT / "WSP-LANG.md"
+        spec = ROOT / "WSPLang.md"
         version = "1.0.0"
         heading = r"^## (.+)$"
     if not spec.exists():
@@ -1242,8 +1242,8 @@ _PLAN_CHECKS = (
      "ruff limpio"),
     ("nota_spec", ("9.", "spec 0.7"),
      "nota fechada en spec 0.7 (§9.N)"),
-    ("nota_wsp", ("wsp-lang.md",),
-     "entrada en WSP-LANG.md preservando el histórico"),
+    ("nota_wsp", ("wsplang.md", "wsp-lang.md"),
+     "entrada en WSPLang.md preservando el histórico"),
     ("head_remoto", ("head remoto", "ls-remote"),
      "HEAD remoto verificado al empezar y al cerrar"),
     ("tests_nuevos", ("tests nuevos",),
@@ -1668,7 +1668,7 @@ def validate_plan(text: str, kind: str = "round", profile: str = "",
     de medir: puerta, controles, base que reproduce, veredicto honesto,
     uso del MCP, sin commit ni push, exclusión de nanowsp_key, humo
     previo, riesgos, suite completa, ruff limpio, nota fechada en
-    spec 0.7, entrada en WSP-LANG.md, HEAD remoto verificado al
+    spec 0.7, entrada en WSPLang.md, HEAD remoto verificado al
     empezar y al cerrar, tests nuevos, git diff --check limpio,
     brazo fresh, presupuesto de bytes 4096, nivel 5,
     deriva larga, invertido, puerta de la 77, herencia,
