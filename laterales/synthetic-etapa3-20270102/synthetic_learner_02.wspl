@@ -1,0 +1,14 @@
+# WSPLang declaration for WSP Synthetic Learner 1.0, stage 3 (2027-01-02).
+# Honest surface: this program declares the experiment and guards its
+# result; it does not learn the rules and writes no weights. The
+# organism lives in engine/synthetic_*.py (Python modules) until a
+# weight-space form exists (stage 5). Checked with MCP validate_syntax.
+experiment synthetic_learner_02:
+objective: learn a hard synthetic world from experiences alone - partial aliases, polysemy across contexts, homonym ambiguity with honest abstention, law exceptions, and a silent distribution change adapted to without forgetting - and generalize to sealed pairs and compositions across twenty seeds
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require laterales/synthetic-etapa3-20270102/results.json:positive == true
