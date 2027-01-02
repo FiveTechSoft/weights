@@ -94,6 +94,54 @@ def build_codes(lived, vocab_n=4000, dim=16, window=4):
     return WordCodes(vocab, codes_int8, scale, freq), table_bytes
 
 
+def build_form_codes(vocab, dim=32, n=2):
+    """Discovered spelling codes: character n-grams of lived words
+    (IDF-weighted, SVD, closed form). The form channel carries stem
+    identity, which semantic codes alone do not: finer semantic
+    codes left exact generation at ~1 % (probe, 2027-01-02)."""
+    grams_per_word = []
+    df = collections.Counter()
+    for w in vocab:
+        s = "^" + w + "$"
+        grams = [s[i:i + n] for i in range(len(s) - n + 1)]
+        grams_per_word.append(grams)
+        df.update(set(grams))
+    gram_vocab = [g for g, c in df.items() if c >= 2]
+    gi = {g: i for i, g in enumerate(gram_vocab)}
+    data, rows, cols = [], [], []
+    for i, grams in enumerate(grams_per_word):
+        for g, cnt in collections.Counter(grams).items():
+            if g in gi:
+                data.append(cnt)
+                rows.append(i)
+                cols.append(gi[g])
+    mat = sparse.csr_matrix(
+        (data, (rows, cols)), shape=(len(vocab), len(gram_vocab)),
+        dtype=np.float64)
+    doc_freq = np.asarray((mat > 0).sum(axis=0)).ravel()
+    idf = np.log((len(vocab) + 1) / (doc_freq + 1)) + 1.0
+    mat = mat.multiply(idf)
+    u, svals, _ = svds(mat.asfptype(), k=dim, random_state=0)
+    order = np.argsort(-svals)
+    return u[:, order] * np.sqrt(svals[order])
+
+
+def build_joint_codes(lived, vocab_n=4000, sem_dim=32, form_dim=32,
+                      form_weight=4.0):
+    """Joint semantic+form codes, int8, sem_dim+form_dim bytes per
+    word. Returns (WordCodes, cooccurrence_table_bytes)."""
+    semantic, table_bytes = build_codes(lived, vocab_n=vocab_n,
+                                        dim=sem_dim)
+    form = build_form_codes(semantic.vocab, dim=form_dim)
+    form_unit = form / (np.linalg.norm(form, axis=1, keepdims=True)
+                        + 1e-12)
+    joint = np.hstack([semantic.unit, form_weight * form_unit])
+    scale = float(np.abs(joint).max() / 127.0)
+    codes_int8 = np.round(joint / scale).astype(np.int8)
+    return (WordCodes(semantic.vocab, codes_int8, scale,
+                      semantic.freq), table_bytes)
+
+
 def _clean(word_codes, a, b):
     return len(a) >= 3 and word_codes.freq[a] >= 5 and word_codes.freq[b] >= 5
 
