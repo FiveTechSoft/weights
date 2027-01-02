@@ -1,0 +1,15 @@
+# WSPLang declaration for WSP Synthetic Learner 1.0, stage 6 (2027-01-02).
+# Honest surface: this program declares the experiment and guards its
+# result; it does not learn the rules and writes no weights. The
+# organism lives in engine/synthetic_*.py (Python modules); stage 6
+# discovers word codes from real sentences and induces relation laws
+# in engine/synthetic_language.py.
+experiment synthetic_learner_05:
+objective: discover word codes from lived real Spanish sentences, induce plural and gender relation laws in code space, compose both laws softly on stems never lived in either relation, retain the first law byte-identically while learning the second, and abstain on words never lived - across twenty seeds
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require laterales/synthetic-etapa6-20270102/results.json:positive == true
