@@ -1,0 +1,1887 @@
+{
+ "total": 270,
+ "census": {
+  "abstain": 214,
+  "mismatch": 14,
+  "ok_tokens": 24,
+  "ok_rustc": 15,
+  "rustc_fail": 3
+ },
+ "files": {
+  "contrib/hbtest/core.prg": {
+   "rel": "contrib/hbtest/core.prg",
+   "bytes": 7980,
+   "stage": "abstain",
+   "err": "SyntaxError: line 54: unexpected =>"
+  },
+  "contrib/hbtest/tests/test.prg": {
+   "rel": "contrib/hbtest/tests/test.prg",
+   "bytes": 1832,
+   "stage": "abstain",
+   "err": "AbstainError: DBCREATE not supported"
+  },
+  "tests/achoice.prg": {
+   "rel": "tests/achoice.prg",
+   "bytes": 7086,
+   "stage": "abstain",
+   "err": "SyntaxError: line 67: unexpected @"
+  },
+  "tests/achoice2.prg": {
+   "rel": "tests/achoice2.prg",
+   "bytes": 3178,
+   "stage": "abstain",
+   "err": "SyntaxError: line 43: unexpected @"
+  },
+  "tests/achoice3.prg": {
+   "rel": "tests/achoice3.prg",
+   "bytes": 1782,
+   "stage": "abstain",
+   "err": "SyntaxError: line 27: unexpected @"
+  },
+  "tests/achoice5.prg": {
+   "rel": "tests/achoice5.prg",
+   "bytes": 477,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function DISPBOX"
+  },
+  "tests/achoice6.prg": {
+   "rel": "tests/achoice6.prg",
+   "bytes": 513,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_KEYPUT"
+  },
+  "tests/adir.prg": {
+   "rel": "tests/adir.prg",
+   "bytes": 1243,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_OSFILEMASK"
+  },
+  "tests/ains.prg": {
+   "rel": "tests/ains.prg",
+   "bytes": 1747,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function AFILL"
+  },
+  "tests/alias.prg": {
+   "rel": "tests/alias.prg",
+   "bytes": 3851,
+   "stage": "abstain",
+   "err": "AbstainError: FIELD not supported"
+  },
+  "tests/aliaslck.prg": {
+   "rel": "tests/aliaslck.prg",
+   "bytes": 2056,
+   "stage": "abstain",
+   "err": "AbstainError: DBCREATE not supported"
+  },
+  "tests/aliasrt.prg": {
+   "rel": "tests/aliasrt.prg",
+   "bytes": 2234,
+   "stage": "abstain",
+   "err": "AbstainError: USE not supported"
+  },
+  "tests/altd.prg": {
+   "rel": "tests/altd.prg",
+   "bytes": 337,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function ALERT"
+  },
+  "tests/and_or.prg": {
+   "rel": "tests/and_or.prg",
+   "bytes": 701,
+   "deterministic": true,
+   "dispatch_ok": 56,
+   "dispatch_total": 56,
+   "stage": "mismatch",
+   "hb_stdout": "\nTesting logical shortcuts\nTesting .T. .T.\nThey are both true\nAt least one of them is true\nTesting .T. .F.\nThey are not both true\nAt least one of them is true\nTesting .F. .F.\nThey are not both true\nNone of them are true\nTesting errors...",
+   "rs_stdout": "Testing logical shortcuts\nTesting .T. .T.\nThey are both true\nAt least one of them is true\nTesting .T. .F.\nThey are not both true\nAt least one of them is true\nTesting .F. .F.\nThey are not both true\nNone of them are true\nTesting errors...\nThey are both true\nAt least one of them is true\n",
+   "tokens_equal": false
+  },
+  "tests/array.prg": {
+   "rel": "tests/array.prg",
+   "bytes": 157,
+   "deterministic": true,
+   "dispatch_ok": 17,
+   "dispatch_total": 17,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nThe array will try to be released now...",
+   "rs_stdout": "The array will try to be released now...\n",
+   "tokens_equal": true
+  },
+  "tests/array16.prg": {
+   "rel": "tests/array16.prg",
+   "bytes": 1053,
+   "deterministic": true,
+   "dispatch_ok": 230,
+   "dispatch_total": 230,
+   "stage": "mismatch",
+   "hb_stdout": "\nA\nA\n         4\n       100\n       200\nThird\nnew element\nnew element\nwork\nHarbour power!\nA\n      8832\nHarbour\nHarbour\n       200\n        10\n        11\n        11\n        11\n         4\n         5\n         3\n         3",
+   "rs_stdout": "A\nA\n4\n100\n200\nThird\nnew element\nnew element\nwork\nHarbour power!\nA\n8832\nHarbour\nHarbour\n200\n10\n11\n10\n11\n4\n5\n2\n3\n",
+   "tokens_equal": false
+  },
+  "tests/arrayidx.prg": {
+   "rel": "tests/arrayidx.prg",
+   "bytes": 400,
+   "stage": "abstain",
+   "err": "SyntaxError: line 13: unexpected +="
+  },
+  "tests/arrays.prg": {
+   "rel": "tests/arrays.prg",
+   "bytes": 1068,
+   "deterministic": true,
+   "dispatch_ok": 227,
+   "dispatch_total": 227,
+   "stage": "mismatch",
+   "hb_stdout": "\nA\nA\n         4\n       100\n       200\nThird\nnew element\nnew element\nwork\nHarbour power!\nA\n     10000\nHarbour\n      2000\n        10\n        11\n        11\n        11\n         4\n         5\n         3\n         3",
+   "rs_stdout": "A\nA\n4\n100\n200\nThird\nnew element\nnew element\nwork\nHarbour power!\nA\n10000\nHarbour\n2000\n10\n11\n10\n11\n4\n5\n2\n3\n",
+   "tokens_equal": false
+  },
+  "tests/arreval.prg": {
+   "rel": "tests/arreval.prg",
+   "bytes": 122,
+   "deterministic": true,
+   "dispatch_ok": 14,
+   "dispatch_total": 14,
+   "stage": "ok_tokens",
+   "hb_stdout": "\n       100          1\n       200          2\n       300          3",
+   "rs_stdout": "100 1\n200 2\n300 3\n",
+   "tokens_equal": true
+  },
+  "tests/arrindex.prg": {
+   "rel": "tests/arrindex.prg",
+   "bytes": 149,
+   "deterministic": true,
+   "dispatch_ok": 32,
+   "dispatch_total": 32,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nHello",
+   "rs_stdout": "Hello\n",
+   "tokens_equal": true
+  },
+  "tests/asort.prg": {
+   "rel": "tests/asort.prg",
+   "bytes": 1462,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function ERRORNEW"
+  },
+  "tests/base2.prg": {
+   "rel": "tests/base2.prg",
+   "bytes": 887,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/base64.prg": {
+   "rel": "tests/base64.prg",
+   "bytes": 1035,
+   "stage": "abstain",
+   "err": "SyntaxError: line 13: expected ), got :"
+  },
+  "tests/begin.prg": {
+   "rel": "tests/begin.prg",
+   "bytes": 2484,
+   "stage": "abstain",
+   "err": "AbstainError: BEGIN not supported"
+  },
+  "tests/big5_gen.prg": {
+   "rel": "tests/big5_gen.prg",
+   "bytes": 9611,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/box.prg": {
+   "rel": "tests/box.prg",
+   "bytes": 261,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function DISPBOX"
+  },
+  "tests/box2.prg": {
+   "rel": "tests/box2.prg",
+   "bytes": 1899,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function DISPBOX"
+  },
+  "tests/box3.prg": {
+   "rel": "tests/box3.prg",
+   "bytes": 540,
+   "stage": "abstain",
+   "err": "SyntaxError: line 5: unexpected @"
+  },
+  "tests/browse.prg": {
+   "rel": "tests/browse.prg",
+   "bytes": 300,
+   "stage": "abstain",
+   "err": "AbstainError: USE not supported"
+  },
+  "tests/brwpos.prg": {
+   "rel": "tests/brwpos.prg",
+   "bytes": 1795,
+   "stage": "abstain",
+   "err": "SyntaxError: line 14: unexpected @"
+  },
+  "tests/byref.prg": {
+   "rel": "tests/byref.prg",
+   "bytes": 834,
+   "stage": "abstain",
+   "err": "SyntaxError: line 11: unexpected @"
+  },
+  "tests/calling.prg": {
+   "rel": "tests/calling.prg",
+   "bytes": 418,
+   "deterministic": true,
+   "dispatch_ok": 26,
+   "dispatch_total": 26,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nOk, this is from Second() function call\nOk, this is from Third() function call\nfrom Fourth() function\nOk, back to Main()",
+   "rs_stdout": "Ok, this is from Second() function call\nOk, this is from Third() function call\nfrom Fourth() function\nOk, back to Main()\n",
+   "tokens_equal": true
+  },
+  "tests/cdow.prg": {
+   "rel": "tests/cdow.prg",
+   "bytes": 184,
+   "deterministic": true,
+   "dispatch_ok": 30,
+   "dispatch_total": 30,
+   "stage": "mismatch",
+   "hb_stdout": "\nJanuary\nFebruary\nMarch\n\nSaturday\nFriday\nSaturday\n",
+   "rs_stdout": "\n\n\n\n\n\n\n\n",
+   "tokens_equal": false
+  },
+  "tests/cdx.prg": {
+   "rel": "tests/cdx.prg",
+   "bytes": 1415,
+   "stage": "abstain",
+   "err": "AbstainError: DBCREATE not supported"
+  },
+  "tests/cgi.prg": {
+   "rel": "tests/cgi.prg",
+   "bytes": 10697,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/checkbox.prg": {
+   "rel": "tests/checkbox.prg",
+   "bytes": 848,
+   "stage": "abstain",
+   "err": "SyntaxError: line 18: unexpected @"
+  },
+  "tests/clasinh.prg": {
+   "rel": "tests/clasinh.prg",
+   "bytes": 489,
+   "stage": "abstain",
+   "err": "SyntaxError: line 7: unexpected :"
+  },
+  "tests/clasinit.prg": {
+   "rel": "tests/clasinit.prg",
+   "bytes": 1386,
+   "stage": "abstain",
+   "err": "SyntaxError: line 5: unexpected :"
+  },
+  "tests/clasname.prg": {
+   "rel": "tests/clasname.prg",
+   "bytes": 1276,
+   "stage": "abstain",
+   "err": "SyntaxError: line 13: expected ), got :"
+  },
+  "tests/classch.prg": {
+   "rel": "tests/classch.prg",
+   "bytes": 569,
+   "stage": "abstain",
+   "err": "SyntaxError: line 7: unexpected :"
+  },
+  "tests/classes.prg": {
+   "rel": "tests/classes.prg",
+   "bytes": 1021,
+   "stage": "abstain",
+   "err": "SyntaxError: line 5: unexpected :"
+  },
+  "tests/cls.prg": {
+   "rel": "tests/cls.prg",
+   "bytes": 645,
+   "stage": "abstain",
+   "err": "SyntaxError: line 15: unexpected :"
+  },
+  "tests/clsccast.prg": {
+   "rel": "tests/clsccast.prg",
+   "bytes": 15437,
+   "stage": "abstain",
+   "err": "SyntaxError: line 16: unexpected :"
+  },
+  "tests/clsdata.prg": {
+   "rel": "tests/clsdata.prg",
+   "bytes": 1995,
+   "stage": "abstain",
+   "err": "SyntaxError: line 3: unexpected :"
+  },
+  "tests/clsicast.prg": {
+   "rel": "tests/clsicast.prg",
+   "bytes": 5074,
+   "stage": "abstain",
+   "err": "SyntaxError: line 15: unexpected :"
+  },
+  "tests/clsnv.prg": {
+   "rel": "tests/clsnv.prg",
+   "bytes": 5637,
+   "stage": "abstain",
+   "err": "SyntaxError: line 15: unexpected :"
+  },
+  "tests/clsscast.prg": {
+   "rel": "tests/clsscast.prg",
+   "bytes": 17644,
+   "stage": "abstain",
+   "err": "SyntaxError: line 15: unexpected :"
+  },
+  "tests/clsscope.prg": {
+   "rel": "tests/clsscope.prg",
+   "bytes": 35099,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/cmphello.prg": {
+   "rel": "tests/cmphello.prg",
+   "bytes": 309,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_RUN"
+  },
+  "tests/codebl.prg": {
+   "rel": "tests/codebl.prg",
+   "bytes": 3624,
+   "stage": "abstain",
+   "err": "SyntaxError: line 20: unexpected @"
+  },
+  "tests/codebl2.prg": {
+   "rel": "tests/codebl2.prg",
+   "bytes": 767,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/codebloc.prg": {
+   "rel": "tests/codebloc.prg",
+   "bytes": 2743,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function MYEVAL"
+  },
+  "tests/color.prg": {
+   "rel": "tests/color.prg",
+   "bytes": 1132,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function COLORSELECT"
+  },
+  "tests/com.prg": {
+   "rel": "tests/com.prg",
+   "bytes": 1547,
+   "stage": "abstain",
+   "err": "SyntaxError: line 31: unexpected @"
+  },
+  "tests/comments.prg": {
+   "rel": "tests/comments.prg",
+   "bytes": 211,
+   "deterministic": true,
+   "dispatch_ok": 5,
+   "dispatch_total": 5,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nOk!",
+   "rs_stdout": "Ok!\n",
+   "tokens_equal": true
+  },
+  "tests/commouse.prg": {
+   "rel": "tests/commouse.prg",
+   "bytes": 3803,
+   "stage": "abstain",
+   "err": "SyntaxError: line 38: unexpected @"
+  },
+  "tests/cpinfo.prg": {
+   "rel": "tests/cpinfo.prg",
+   "bytes": 14272,
+   "stage": "abstain",
+   "err": "AbstainError: SET ALTERNATE not supported"
+  },
+  "tests/curdirt.prg": {
+   "rel": "tests/curdirt.prg",
+   "bytes": 121,
+   "deterministic": true,
+   "dispatch_ok": 16,
+   "dispatch_total": 16,
+   "stage": "ok_tokens",
+   "hb_stdout": "\ntmp/transpilador-core-run\ntmp/transpilador-core-run\ntmp/transpilador-core-run\ntmp/transpilador-core-run\ntmp/transpilador-core-run",
+   "rs_stdout": "tmp/transpilador-core-run\ntmp/transpilador-core-run\ntmp/transpilador-core-run\ntmp/transpilador-core-run\ntmp/transpilador-core-run\n",
+   "tokens_equal": true
+  },
+  "tests/cursor.prg": {
+   "rel": "tests/cursor.prg",
+   "bytes": 651,
+   "deterministic": true,
+   "dispatch_ok": 57,
+   "dispatch_total": 57,
+   "stage": "ok_rustc",
+   "oracle": "run_timeout"
+  },
+  "tests/dates.prg": {
+   "rel": "tests/dates.prg",
+   "bytes": 1785,
+   "deterministic": true,
+   "dispatch_ok": 208,
+   "dispatch_total": 208,
+   "stage": "mismatch",
+   "hb_stdout": "\nTesting Harbour dates management on 01/02/27\n\n.F..T..F..F..T..T.\n\ndDate := CToD( '02/04/1999' ) => 02/04/1999\nValType( dDate ) = D\nDay( dDate ) =   4\nMonth( dDate ) =   2\nYear( dDate ) =  1999\n\ndDate + 5 = 02/09/1999\ndDate - 5 = 01/30/1999\n\ndDate2 - dDate =          5\n\n02/04/1999 19990204\n19990429 04/29/1999\n\n02/04/49 dd/mm/yyyy 02/04/2049 20490402 02/04/2049\n\n02/04/49 mm/dd/yyyy 02/04/2049 20490204 02/04/2049\n\n02/04/49 yyyy/mm/dd     /  /                /  /\n\n49/02/04 yyyy/mm/dd 2049/02/04\n\n.T..T..F..F..T..T.\n\n02/04/49 yyyy/dd/mm     /  /                /  /\n\n49/02/04 yyyy/dd/mm 2049/02/04\n\n02/04/49 ddd/mmm/yy 002/004/49 20490402 002/004/49",
+   "rs_stdout": "Testing Harbour dates management on \n\n.F.\n.F..F..F..F..F.\ndDate := CToD( '02/04/1999' ) => 02/04/1999\nValType( dDate ) = C\nDay( dDate ) = 0\nMonth( dDate ) = 0\nYear( dDate ) = 0\n\ndDate + 5 = 5\ndDate - 5 = -5\n\ndDate2 - dDate = 5\n\n02/04/1999 02/04/1999\n19990429 19990429\n\n02/04/49 dd/mm/yyyy 02/04/49 02/04/49 02/04/49\n\n02/04/49 mm/dd/yyyy 02/04/49 02/04/49 02/04/49\n\n02/04/49 yyyy/mm/dd 02/04/49 02/04/49 02/04/49\n\n49/02/04 yyyy/mm/dd 49/02/04\n\n.F.\n.F..F..F..F..F.\n02/04/49 yyyy/dd/mm 02/04/49 02/04/49 02/04/49\n\n49/02/04 yyyy/dd/mm 49/02/04\n\n02/04/49 ddd/mmm/yy 02/04/49 02/04/49 02/04/49\n",
+   "tokens_equal": false
+  },
+  "tests/dates2.prg": {
+   "rel": "tests/dates2.prg",
+   "bytes": 1073,
+   "deterministic": true,
+   "dispatch_ok": 119,
+   "dispatch_total": 119,
+   "stage": "mismatch",
+   "hb_stdout": "\nmm/dd/yy 04/30/99\nyyy/mm/ddd 999/04/330\nYYYY/MM/DDD 1999/04/30\nYY/MM/DDD 99/04/330\nyyy/m/d/yyy 999/4/0/YY\nYYYY/M/D/YYY 1999/4/0/Y\nYY/M/D/YYY 99/4/0/YYY\nm/d/y/m/d 4/0/9/M/D\nM/D/YYYY/M/D 4/0/1999/M\nM/D/YY/M/D 4/0/99/M/D\nmmmm/ddddd 0004/0DDDD\nYYYYMMMM/DDDDD 19990004/0\nYYMMMM/DDDDD 990004/330\nmmmmm/dd 4MMMM/30\nYYYYMMMMM/DD 19994MMMM/\nYYMMMMM/DD 994MMMM/30",
+   "rs_stdout": "NIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\nNIL 19990430\n",
+   "tokens_equal": false
+  },
+  "tests/dates3.prg": {
+   "rel": "tests/dates3.prg",
+   "bytes": 717,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function LASTMONDAY"
+  },
+  "tests/datetime.prg": {
+   "rel": "tests/datetime.prg",
+   "bytes": 1777,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_DATETIME"
+  },
+  "tests/db_brows.prg": {
+   "rel": "tests/db_brows.prg",
+   "bytes": 23636,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/dbeval.prg": {
+   "rel": "tests/dbeval.prg",
+   "bytes": 175,
+   "stage": "abstain",
+   "err": "AbstainError: USE not supported"
+  },
+  "tests/dbf.prg": {
+   "rel": "tests/dbf.prg",
+   "bytes": 5538,
+   "stage": "abstain",
+   "err": "AbstainError: DBCREATE not supported"
+  },
+  "tests/dbgcls.prg": {
+   "rel": "tests/dbgcls.prg",
+   "bytes": 248,
+   "stage": "abstain",
+   "err": "SyntaxError: line 7: unexpected :"
+  },
+  "tests/dbi.prg": {
+   "rel": "tests/dbi.prg",
+   "bytes": 1615,
+   "stage": "abstain",
+   "err": "AbstainError: USE not supported"
+  },
+  "tests/ddate.prg": {
+   "rel": "tests/ddate.prg",
+   "bytes": 650,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/debug.prg": {
+   "rel": "tests/debug.prg",
+   "bytes": 6192,
+   "stage": "abstain",
+   "err": "SyntaxError: line 11: unexpected :"
+  },
+  "tests/declare.prg": {
+   "rel": "tests/declare.prg",
+   "bytes": 1319,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/define.prg": {
+   "rel": "tests/define.prg",
+   "bytes": 787,
+   "deterministic": true,
+   "dispatch_ok": 14,
+   "dispatch_total": 14,
+   "stage": "mismatch",
+   "hb_stdout": "\ntesting Harbour /d compiler flag\nPlease use /dTEST compiler flag\nOr run 'set HB_USER_PRGFLAGS=/dTEST' if you are using the GNU Make System\nFIRST is defined\nFIRST and SECOND are defined\nFIRST, SECOND and THIRD are defined",
+   "rs_stdout": "testing Harbour /d compiler flag\nPlease use /dTEST compiler flag\nOr run 'set HB_USER_PRGFLAGS=/dTEST' if you are using the GNU Make System\n is defined\n and  are defined\n,  and  are defined\n",
+   "tokens_equal": false
+  },
+  "tests/delim.prg": {
+   "rel": "tests/delim.prg",
+   "bytes": 1164,
+   "stage": "abstain",
+   "err": "AbstainError: USE not supported"
+  },
+  "tests/destruct.prg": {
+   "rel": "tests/destruct.prg",
+   "bytes": 2559,
+   "stage": "abstain",
+   "err": "SyntaxError: line 48: unexpected :"
+  },
+  "tests/dev.prg": {
+   "rel": "tests/dev.prg",
+   "bytes": 982,
+   "stage": "abstain",
+   "err": "AbstainError: SET PRINTER not supported"
+  },
+  "tests/directry.prg": {
+   "rel": "tests/directry.prg",
+   "bytes": 724,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function DIRECTORY"
+  },
+  "tests/diskspac.prg": {
+   "rel": "tests/diskspac.prg",
+   "bytes": 1089,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_DIRBASE"
+  },
+  "tests/disp.prg": {
+   "rel": "tests/disp.prg",
+   "bytes": 1630,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function SETPOS"
+  },
+  "tests/docase.prg": {
+   "rel": "tests/docase.prg",
+   "bytes": 380,
+   "deterministic": true,
+   "dispatch_ok": 34,
+   "dispatch_total": 34,
+   "stage": "ok_tokens",
+   "hb_stdout": "\ntesting Harbour DO CASE\nn is 2\nsecond case\nOk!",
+   "rs_stdout": "testing Harbour DO CASE\nn is 2\nsecond case\nOk!\n",
+   "tokens_equal": true
+  },
+  "tests/dupvars.prg": {
+   "rel": "tests/dupvars.prg",
+   "bytes": 124,
+   "deterministic": true,
+   "dispatch_ok": 5,
+   "dispatch_total": 5,
+   "stage": "ok_rustc",
+   "oracle": "hbc_fail",
+   "hbc_err": "error: line 7: duplicate local `a`\n"
+  },
+  "tests/dyn.prg": {
+   "rel": "tests/dyn.prg",
+   "bytes": 3281,
+   "stage": "abstain",
+   "err": "SyntaxError: line 25: unexpected ;"
+  },
+  "tests/dynobj.prg": {
+   "rel": "tests/dynobj.prg",
+   "bytes": 3234,
+   "stage": "abstain",
+   "err": "SyntaxError: line 13: unexpected :"
+  },
+  "tests/dynsym.prg": {
+   "rel": "tests/dynsym.prg",
+   "bytes": 361,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function __DYNSCOUNT"
+  },
+  "tests/dynwin.prg": {
+   "rel": "tests/dynwin.prg",
+   "bytes": 4268,
+   "deterministic": true,
+   "dispatch_ok": 2,
+   "dispatch_total": 2,
+   "stage": "ok_rustc",
+   "oracle": "hbc_fail",
+   "hbc_err": "error: line 8: cannot find include simpleio.ch\n"
+  },
+  "tests/errsys.prg": {
+   "rel": "tests/errsys.prg",
+   "bytes": 243,
+   "deterministic": true,
+   "dispatch_ok": 9,
+   "dispatch_total": 9,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nWe are running and now an error will raise",
+   "rs_stdout": "We are running and now an error will raise\n",
+   "tokens_equal": true
+  },
+  "tests/exit.prg": {
+   "rel": "tests/exit.prg",
+   "bytes": 326,
+   "deterministic": true,
+   "dispatch_ok": 39,
+   "dispatch_total": 39,
+   "stage": "ok_tokens",
+   "hb_stdout": "\ndo exit test passed\nfor exit test passed",
+   "rs_stdout": "do exit test passed\nfor exit test passed\n",
+   "tokens_equal": true
+  },
+  "tests/extend1.prg": {
+   "rel": "tests/extend1.prg",
+   "bytes": 6595,
+   "stage": "abstain",
+   "err": "SyntaxError: line 50: unexpected @"
+  },
+  "tests/fib.prg": {
+   "rel": "tests/fib.prg",
+   "bytes": 562,
+   "deterministic": true,
+   "dispatch_ok": 68,
+   "dispatch_total": 68,
+   "stage": "ok_tokens",
+   "hb_stdout": "\n         1\n         1\n         1\n         1\n         2\n         2\n         3\n         3\n         5\n         5\n         8\n         8\n        13\n        13\n        21\n        21\n        34\n        34\n        55\n        55\n        89\n        89\n       144\n       144\n       233\n       233\n       377\n       377\n       610\n       610\n       987\n       987\n      1597\n      1597\n      2584\n      2584\n      4181\n      4181\n      6765\n      6765",
+   "rs_stdout": "1\n1\n1\n1\n2\n2\n3\n3\n5\n5\n8\n8\n13\n13\n21\n21\n34\n34\n55\n55\n89\n89\n144\n144\n233\n233\n377\n377\n610\n610\n987\n987\n1597\n1597\n2584\n2584\n4181\n4181\n6765\n6765\n",
+   "tokens_equal": true
+  },
+  "tests/fileio.prg": {
+   "rel": "tests/fileio.prg",
+   "bytes": 469,
+   "stage": "abstain",
+   "err": "SyntaxError: line 21: unexpected @"
+  },
+  "tests/fileio2.prg": {
+   "rel": "tests/fileio2.prg",
+   "bytes": 454,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function FCREATE"
+  },
+  "tests/files.prg": {
+   "rel": "tests/files.prg",
+   "bytes": 1444,
+   "stage": "abstain",
+   "err": "SyntaxError: line 40: unexpected @"
+  },
+  "tests/flink.prg": {
+   "rel": "tests/flink.prg",
+   "bytes": 758,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_MEMOWRIT"
+  },
+  "tests/flock.prg": {
+   "rel": "tests/flock.prg",
+   "bytes": 3559,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_MEMOWRIT"
+  },
+  "tests/for.prg": {
+   "rel": "tests/for.prg",
+   "bytes": 1067,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function VALSTEP"
+  },
+  "tests/for2.prg": {
+   "rel": "tests/for2.prg",
+   "bytes": 202,
+   "deterministic": true,
+   "dispatch_ok": 28,
+   "dispatch_total": 28,
+   "stage": "ok_rustc",
+   "oracle": "run_timeout"
+  },
+  "tests/foreach.prg": {
+   "rel": "tests/foreach.prg",
+   "bytes": 4861,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/foreach2.prg": {
+   "rel": "tests/foreach2.prg",
+   "bytes": 2859,
+   "stage": "abstain",
+   "err": "SyntaxError: line 17: unexpected :"
+  },
+  "tests/fornext.prg": {
+   "rel": "tests/fornext.prg",
+   "bytes": 462,
+   "deterministic": true,
+   "dispatch_ok": 42,
+   "dispatch_total": 42,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nTesting Harbour For Next loops. Going up quick\n         1\n         5\n         9\nGoing down\n        10\n         9\n         8\n         7\n         6\n         5\n         4\n         3\n         2\n         1\nNo step\n         1\n         2\n         3\n         4\n         5\n         6\n         7\n         8\n         9\n        10\nNo production\nOk!",
+   "rs_stdout": "Testing Harbour For Next loops. Going up quick\n1\n5\n9\nGoing down\n10\n9\n8\n7\n6\n5\n4\n3\n2\n1\nNo step\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\nNo production\nOk!\n",
+   "tokens_equal": true
+  },
+  "tests/funcarr.prg": {
+   "rel": "tests/funcarr.prg",
+   "bytes": 1182,
+   "stage": "abstain",
+   "err": "SyntaxError: line 41: unexpected ="
+  },
+  "tests/fwdref.prg": {
+   "rel": "tests/fwdref.prg",
+   "bytes": 152,
+   "deterministic": true,
+   "dispatch_ok": 9,
+   "dispatch_total": 9,
+   "stage": "ok_tokens",
+   "hb_stdout": "",
+   "rs_stdout": "",
+   "tokens_equal": true
+  },
+  "tests/get.prg": {
+   "rel": "tests/get.prg",
+   "bytes": 1018,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/getblock.prg": {
+   "rel": "tests/getblock.prg",
+   "bytes": 1020,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/gfx.prg": {
+   "rel": "tests/gfx.prg",
+   "bytes": 3237,
+   "stage": "abstain",
+   "err": "SyntaxError: line 35: unexpected @"
+  },
+  "tests/gfx2.prg": {
+   "rel": "tests/gfx2.prg",
+   "bytes": 2064,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_GFXMAKECOLOR"
+  },
+  "tests/gtchars.prg": {
+   "rel": "tests/gtchars.prg",
+   "bytes": 2865,
+   "stage": "abstain",
+   "err": "SyntaxError: line 64: unexpected ;"
+  },
+  "tests/gtcolors.prg": {
+   "rel": "tests/gtcolors.prg",
+   "bytes": 532,
+   "stage": "abstain",
+   "err": "SyntaxError: line 22: unexpected @"
+  },
+  "tests/gtkeys.prg": {
+   "rel": "tests/gtkeys.prg",
+   "bytes": 21519,
+   "stage": "abstain",
+   "err": "SyntaxError: WHILE without ENDDO"
+  },
+  "tests/gtstd.prg": {
+   "rel": "tests/gtstd.prg",
+   "bytes": 1112,
+   "stage": "abstain",
+   "err": "SyntaxError: line 19: unexpected @"
+  },
+  "tests/gtwin.prg": {
+   "rel": "tests/gtwin.prg",
+   "bytes": 1572,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_GTCREATE"
+  },
+  "tests/gtxfnt.prg": {
+   "rel": "tests/gtxfnt.prg",
+   "bytes": 1331,
+   "stage": "abstain",
+   "err": "SyntaxError: line 50: unexpected @"
+  },
+  "tests/guestbk.prg": {
+   "rel": "tests/guestbk.prg",
+   "bytes": 5980,
+   "stage": "abstain",
+   "err": "SyntaxError: line 67: unexpected :"
+  },
+  "tests/hbdoc.prg": {
+   "rel": "tests/hbdoc.prg",
+   "bytes": 2136,
+   "stage": "abstain",
+   "err": "SyntaxError: line 84: unexpected @"
+  },
+  "tests/hbinline.prg": {
+   "rel": "tests/hbinline.prg",
+   "bytes": 375,
+   "stage": "abstain",
+   "err": "SyntaxError: line 11: expected }, got ;"
+  },
+  "tests/hbpp/_pp_test.prg": {
+   "rel": "tests/hbpp/_pp_test.prg",
+   "bytes": 19589,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/hbpp/hbpptest.prg": {
+   "rel": "tests/hbpp/hbpptest.prg",
+   "bytes": 47625,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/hello.prg": {
+   "rel": "tests/hello.prg",
+   "bytes": 78,
+   "deterministic": true,
+   "dispatch_ok": 4,
+   "dispatch_total": 4,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nHello, world!",
+   "rs_stdout": "Hello, world!\n",
+   "tokens_equal": true
+  },
+  "tests/hrb.prg": {
+   "rel": "tests/hrb.prg",
+   "bytes": 1426,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/hrbext.prg": {
+   "rel": "tests/hrbext.prg",
+   "bytes": 186,
+   "deterministic": true,
+   "dispatch_ok": 12,
+   "dispatch_total": 12,
+   "stage": "rustc_fail",
+   "err": "          ^^^^ help: if this is intentional, prefix it with an underscore: `_args`\n\nwarning: unused variable: `args`\n   --> /home/hatch/workspace/weights-improvement/lateral-transpilador-core-20270102/gen/tests_hrbext_prg.rs:229:14\n    |\n229 | fn f_msginit(args: Vec<V>) -> V {\n    |              ^^^^ help: if this is intentional, prefix it with an underscore: `_args`\n\nerror: aborting due to 1 previous error; 7 warnings emitted\n\nFor more information about this error, try `rustc --explain E0425`.\n"
+  },
+  "tests/hsx.prg": {
+   "rel": "tests/hsx.prg",
+   "bytes": 954,
+   "stage": "abstain",
+   "err": "AbstainError: FIELD not supported"
+  },
+  "tests/html.prg": {
+   "rel": "tests/html.prg",
+   "bytes": 3404,
+   "stage": "abstain",
+   "err": "SyntaxError: line 15: unexpected :"
+  },
+  "tests/idle.prg": {
+   "rel": "tests/idle.prg",
+   "bytes": 624,
+   "deterministic": true,
+   "dispatch_ok": 50,
+   "dispatch_total": 50,
+   "stage": "ok_rustc",
+   "oracle": "hbc_fail",
+   "hbc_err": "error: line 5: unknown function `set` (only literal epoch5 or checked standard dateformat4 on ordinary Linux is measured in this increment)\n"
+  },
+  "tests/ifelse.prg": {
+   "rel": "tests/ifelse.prg",
+   "bytes": 413,
+   "deterministic": true,
+   "dispatch_ok": 39,
+   "dispatch_total": 39,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nTesting Harbour IF ELSEIF ELSE ENDIF\nx is 1\nOk!\nx is 2\nOk!\nx is 3\nOk!\nx is 4\nOk!\nx is not 1 or 2 or 3 or 4\nOk!",
+   "rs_stdout": "Testing Harbour IF ELSEIF ELSE ENDIF\nx is 1\nOk!\nx is 2\nOk!\nx is 3\nOk!\nx is 4\nOk!\nx is not 1 or 2 or 3 or 4\nOk!\n",
+   "tokens_equal": true
+  },
+  "tests/ifinline.prg": {
+   "rel": "tests/ifinline.prg",
+   "bytes": 338,
+   "deterministic": true,
+   "dispatch_ok": 50,
+   "dispatch_total": 50,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nTesting Harbour If inline\n         1\nnot NIL\nNow changing n to 2\n         2\nnot NIL\nok!",
+   "rs_stdout": "Testing Harbour If inline\n1\nnot NIL\nNow changing n to 2\n2\nnot NIL\nok!\n",
+   "tokens_equal": true
+  },
+  "tests/inherit.prg": {
+   "rel": "tests/inherit.prg",
+   "bytes": 7449,
+   "stage": "abstain",
+   "err": "SyntaxError: line 19: unexpected :"
+  },
+  "tests/inhprob.prg": {
+   "rel": "tests/inhprob.prg",
+   "bytes": 429,
+   "stage": "abstain",
+   "err": "SyntaxError: line 5: unexpected :"
+  },
+  "tests/inifile.prg": {
+   "rel": "tests/inifile.prg",
+   "bytes": 10592,
+   "stage": "abstain",
+   "err": "AbstainError: CREATE not supported"
+  },
+  "tests/inifiles.prg": {
+   "rel": "tests/inifiles.prg",
+   "bytes": 11149,
+   "stage": "abstain",
+   "err": "SyntaxError: line 53: unexpected @"
+  },
+  "tests/initexit.prg": {
+   "rel": "tests/initexit.prg",
+   "bytes": 1438,
+   "deterministic": true,
+   "dispatch_ok": 69,
+   "dispatch_total": 69,
+   "stage": "ok_rustc",
+   "oracle": "hbc_fail",
+   "hbc_err": "error: line 9: local STATIC strings/arrays/floats/logicals require ordinary Linux without threads/macros\n"
+  },
+  "tests/initproc.prg": {
+   "rel": "tests/initproc.prg",
+   "bytes": 119,
+   "deterministic": true,
+   "dispatch_ok": 8,
+   "dispatch_total": 8,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nIn Init\nShould NEVER see this message!!!",
+   "rs_stdout": "In Init\nShould NEVER see this message!!!\n",
+   "tokens_equal": true
+  },
+  "tests/inkey.prg": {
+   "rel": "tests/inkey.prg",
+   "bytes": 5654,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function NEXTKEY"
+  },
+  "tests/inline.prg": {
+   "rel": "tests/inline.prg",
+   "bytes": 989,
+   "stage": "abstain",
+   "err": "SyntaxError: line 7: unexpected :"
+  },
+  "tests/inline_c.prg": {
+   "rel": "tests/inline_c.prg",
+   "bytes": 234,
+   "stage": "abstain",
+   "err": "SyntaxError: line 14: unexpected \n"
+  },
+  "tests/iotcp.prg": {
+   "rel": "tests/iotcp.prg",
+   "bytes": 8102,
+   "stage": "abstain",
+   "err": "SyntaxError: line 99: unexpected ENDIF"
+  },
+  "tests/ipclnt.prg": {
+   "rel": "tests/ipclnt.prg",
+   "bytes": 717,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_SOCKETOPEN"
+  },
+  "tests/ipsvr.prg": {
+   "rel": "tests/ipsvr.prg",
+   "bytes": 2213,
+   "stage": "abstain",
+   "err": "SyntaxError: line 31: expected ), got \n"
+  },
+  "tests/keywords.prg": {
+   "rel": "tests/keywords.prg",
+   "bytes": 17497,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/langapi.prg": {
+   "rel": "tests/langapi.prg",
+   "bytes": 687,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_LANGNAME"
+  },
+  "tests/langmsg.prg": {
+   "rel": "tests/langmsg.prg",
+   "bytes": 7039,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function GET_DAYS"
+  },
+  "tests/largefil.prg": {
+   "rel": "tests/largefil.prg",
+   "bytes": 1236,
+   "stage": "abstain",
+   "err": "AbstainError: DBCREATE not supported"
+  },
+  "tests/lbl.prg": {
+   "rel": "tests/lbl.prg",
+   "bytes": 73,
+   "stage": "abstain",
+   "err": "AbstainError: USE not supported"
+  },
+  "tests/libname.prg": {
+   "rel": "tests/libname.prg",
+   "bytes": 551,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_LIBNAME"
+  },
+  "tests/linecont.prg": {
+   "rel": "tests/linecont.prg",
+   "bytes": 959,
+   "stage": "abstain",
+   "err": "SyntaxError: line 6: unexpected ;"
+  },
+  "tests/lnlenli1.prg": {
+   "rel": "tests/lnlenli1.prg",
+   "bytes": 11850,
+   "stage": "abstain",
+   "err": "SyntaxError: line 14: expected }, got \n"
+  },
+  "tests/lnlenli2.prg": {
+   "rel": "tests/lnlenli2.prg",
+   "bytes": 8441,
+   "deterministic": true,
+   "dispatch_ok": 264,
+   "dispatch_total": 264,
+   "stage": "ok_tokens",
+   "hb_stdout": "",
+   "rs_stdout": "",
+   "tokens_equal": true
+  },
+  "tests/longdev.prg": {
+   "rel": "tests/longdev.prg",
+   "bytes": 1207,
+   "stage": "abstain",
+   "err": "AbstainError: SET PRINTER not supported"
+  },
+  "tests/longstr.prg": {
+   "rel": "tests/longstr.prg",
+   "bytes": 739,
+   "deterministic": true,
+   "dispatch_ok": 30,
+   "dispatch_total": 30,
+   "stage": "ok_rustc",
+   "oracle": "hbc_fail",
+   "hbc_err": "error: line 5: cannot find include simpleio.ch\n"
+  },
+  "tests/longstr2.prg": {
+   "rel": "tests/longstr2.prg",
+   "bytes": 696,
+   "deterministic": true,
+   "dispatch_ok": 79,
+   "dispatch_total": 79,
+   "stage": "ok_tokens",
+   "hb_stdout": "\n        10      40960    1310720\n        10      40960    1310720\n\n1234567890\n\n1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890",
+   "rs_stdout": "10 40960 1310720\n\n10 40960 1310720\n\n1234567890\n\n123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012",
+   "tokens_equal": true
+  },
+  "tests/macro.prg": {
+   "rel": "tests/macro.prg",
+   "bytes": 3903,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/math.prg": {
+   "rel": "tests/math.prg",
+   "bytes": 2757,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_MATHERMODE"
+  },
+  "tests/mem.prg": {
+   "rel": "tests/mem.prg",
+   "bytes": 148,
+   "deterministic": true,
+   "dispatch_ok": 15,
+   "dispatch_total": 15,
+   "stage": "ok_tokens",
+   "hb_stdout": "",
+   "rs_stdout": "",
+   "tokens_equal": true
+  },
+  "tests/memfile.prg": {
+   "rel": "tests/memfile.prg",
+   "bytes": 1562,
+   "stage": "abstain",
+   "err": "AbstainError: FROM not supported"
+  },
+  "tests/memmgr.prg": {
+   "rel": "tests/memmgr.prg",
+   "bytes": 2137,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/memory.prg": {
+   "rel": "tests/memory.prg",
+   "bytes": 890,
+   "deterministic": true,
+   "dispatch_ok": 58,
+   "dispatch_total": 58,
+   "stage": "ok_rustc",
+   "oracle": "hbc_fail",
+   "hbc_err": "error: line 4: cannot find include hbmemory.ch\n"
+  },
+  "tests/memvar.prg": {
+   "rel": "tests/memvar.prg",
+   "bytes": 6736,
+   "stage": "abstain",
+   "err": "SyntaxError: line 221: unexpected @"
+  },
+  "tests/menuto.prg": {
+   "rel": "tests/menuto.prg",
+   "bytes": 1694,
+   "stage": "abstain",
+   "err": "AbstainError: SET KEY not supported"
+  },
+  "tests/money.prg": {
+   "rel": "tests/money.prg",
+   "bytes": 4122,
+   "stage": "abstain",
+   "err": "SyntaxError: line 12: unexpected :"
+  },
+  "tests/mouse.prg": {
+   "rel": "tests/mouse.prg",
+   "bytes": 5606,
+   "stage": "abstain",
+   "err": "SyntaxError: line 20: unexpected @"
+  },
+  "tests/mt/mttest01.prg": {
+   "rel": "tests/mt/mttest01.prg",
+   "bytes": 716,
+   "stage": "abstain",
+   "err": "SyntaxError: line 19: unexpected @"
+  },
+  "tests/mt/mttest02.prg": {
+   "rel": "tests/mt/mttest02.prg",
+   "bytes": 1293,
+   "stage": "abstain",
+   "err": "SyntaxError: line 20: unexpected @"
+  },
+  "tests/mt/mttest03.prg": {
+   "rel": "tests/mt/mttest03.prg",
+   "bytes": 1260,
+   "stage": "abstain",
+   "err": "SyntaxError: line 20: unexpected @"
+  },
+  "tests/mt/mttest04.prg": {
+   "rel": "tests/mt/mttest04.prg",
+   "bytes": 1734,
+   "stage": "abstain",
+   "err": "SyntaxError: line 35: unexpected @"
+  },
+  "tests/mt/mttest05.prg": {
+   "rel": "tests/mt/mttest05.prg",
+   "bytes": 846,
+   "stage": "abstain",
+   "err": "SyntaxError: line 20: unexpected @"
+  },
+  "tests/mt/mttest06.prg": {
+   "rel": "tests/mt/mttest06.prg",
+   "bytes": 938,
+   "stage": "abstain",
+   "err": "SyntaxError: line 21: unexpected @"
+  },
+  "tests/mt/mttest07.prg": {
+   "rel": "tests/mt/mttest07.prg",
+   "bytes": 1958,
+   "stage": "abstain",
+   "err": "SyntaxError: line 32: unexpected @"
+  },
+  "tests/mt/mttest08.prg": {
+   "rel": "tests/mt/mttest08.prg",
+   "bytes": 2811,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/mt/mttest09.prg": {
+   "rel": "tests/mt/mttest09.prg",
+   "bytes": 1614,
+   "stage": "abstain",
+   "err": "AbstainError: FIELD not supported"
+  },
+  "tests/mt/mttest10.prg": {
+   "rel": "tests/mt/mttest10.prg",
+   "bytes": 1289,
+   "stage": "abstain",
+   "err": "SyntaxError: line 39: unexpected @"
+  },
+  "tests/mt/mttest11.prg": {
+   "rel": "tests/mt/mttest11.prg",
+   "bytes": 1179,
+   "stage": "abstain",
+   "err": "SyntaxError: line 19: unexpected @"
+  },
+  "tests/mt/mttest12.prg": {
+   "rel": "tests/mt/mttest12.prg",
+   "bytes": 928,
+   "stage": "abstain",
+   "err": "SyntaxError: line 20: unexpected @"
+  },
+  "tests/multiarg.prg": {
+   "rel": "tests/multiarg.prg",
+   "bytes": 688,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_PVALUE"
+  },
+  "tests/multifnc/t0.prg": {
+   "rel": "tests/multifnc/t0.prg",
+   "bytes": 1238,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/multifnc/t1.prg": {
+   "rel": "tests/multifnc/t1.prg",
+   "bytes": 1123,
+   "stage": "abstain",
+   "err": "SyntaxError: line 2: unexpected @"
+  },
+  "tests/multifnc/t2.prg": {
+   "rel": "tests/multifnc/t2.prg",
+   "bytes": 1006,
+   "stage": "abstain",
+   "err": "SyntaxError: line 2: unexpected @"
+  },
+  "tests/newrdd.prg": {
+   "rel": "tests/newrdd.prg",
+   "bytes": 11420,
+   "stage": "abstain",
+   "err": "AbstainError: SET EXCLUSIVE not supported"
+  },
+  "tests/ntx.prg": {
+   "rel": "tests/ntx.prg",
+   "bytes": 1117,
+   "stage": "abstain",
+   "err": "AbstainError: FIELD not supported"
+  },
+  "tests/nums.prg": {
+   "rel": "tests/nums.prg",
+   "bytes": 502,
+   "deterministic": true,
+   "dispatch_ok": 28,
+   "dispatch_total": 28,
+   "stage": "mismatch",
+   "hb_stdout": "\n         0\n       123\n     50000\n     12000.123\n     43947\n         0.12",
+   "rs_stdout": "0\n123\n50000\n12000.123\n0\n0.12\n",
+   "tokens_equal": false
+  },
+  "tests/objarr.prg": {
+   "rel": "tests/objarr.prg",
+   "bytes": 1788,
+   "stage": "abstain",
+   "err": "SyntaxError: line 11: unexpected :"
+  },
+  "tests/objasign.prg": {
+   "rel": "tests/objasign.prg",
+   "bytes": 1193,
+   "stage": "abstain",
+   "err": "SyntaxError: line 11: unexpected :"
+  },
+  "tests/objects.prg": {
+   "rel": "tests/objects.prg",
+   "bytes": 1635,
+   "stage": "abstain",
+   "err": "SyntaxError: line 8: unexpected :"
+  },
+  "tests/omacro.prg": {
+   "rel": "tests/omacro.prg",
+   "bytes": 1009,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/onidle.prg": {
+   "rel": "tests/onidle.prg",
+   "bytes": 2015,
+   "stage": "abstain",
+   "err": "SyntaxError: line 7: expected name, got ,"
+  },
+  "tests/op.prg": {
+   "rel": "tests/op.prg",
+   "bytes": 3029,
+   "stage": "abstain",
+   "err": "SyntaxError: line 58: unexpected :"
+  },
+  "tests/os.prg": {
+   "rel": "tests/os.prg",
+   "bytes": 67,
+   "deterministic": true,
+   "dispatch_ok": 4,
+   "dispatch_total": 4,
+   "stage": "mismatch",
+   "hb_stdout": "\nLinux 7.0.0-58-generic x86_64",
+   "rs_stdout": "Linux\n",
+   "tokens_equal": false
+  },
+  "tests/osshell.prg": {
+   "rel": "tests/osshell.prg",
+   "bytes": 418,
+   "deterministic": true,
+   "dispatch_ok": 14,
+   "dispatch_total": 14,
+   "stage": "ok_rustc",
+   "oracle": "hbc_fail",
+   "hbc_err": "error: line 18: statement not in the subset (LogNot)\n"
+  },
+  "tests/output.prg": {
+   "rel": "tests/output.prg",
+   "bytes": 976,
+   "stage": "abstain",
+   "err": "AbstainError: SET ALTERNATE not supported"
+  },
+  "tests/overload.prg": {
+   "rel": "tests/overload.prg",
+   "bytes": 1731,
+   "stage": "abstain",
+   "err": "SyntaxError: line 13: unexpected :"
+  },
+  "tests/parexpr.prg": {
+   "rel": "tests/parexpr.prg",
+   "bytes": 1832,
+   "stage": "abstain",
+   "err": "SyntaxError: line 22: expected ), got ,"
+  },
+  "tests/parseini.prg": {
+   "rel": "tests/parseini.prg",
+   "bytes": 3848,
+   "stage": "abstain",
+   "err": "SyntaxError: line 16: unexpected @"
+  },
+  "tests/passref.prg": {
+   "rel": "tests/passref.prg",
+   "bytes": 428,
+   "stage": "abstain",
+   "err": "SyntaxError: line 11: unexpected @"
+  },
+  "tests/persist.prg": {
+   "rel": "tests/persist.prg",
+   "bytes": 787,
+   "stage": "abstain",
+   "err": "SyntaxError: line 7: unexpected :"
+  },
+  "tests/pipes.prg": {
+   "rel": "tests/pipes.prg",
+   "bytes": 5445,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/pp.prg": {
+   "rel": "tests/pp.prg",
+   "bytes": 1778,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/ppapi.prg": {
+   "rel": "tests/ppapi.prg",
+   "bytes": 1506,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function __PP_INIT"
+  },
+  "tests/pragma.prg": {
+   "rel": "tests/pragma.prg",
+   "bytes": 784,
+   "deterministic": true,
+   "dispatch_ok": 14,
+   "dispatch_total": 14,
+   "stage": "ok_rustc",
+   "oracle": "hbc_fail",
+   "hbc_err": "error: line 7: #pragma `BadPragma=off` is not in this PoC (accepted inert pragmas: -es<N>, -b-, linenumber=on, -w0..-w3, -v-, -a-, -z-, DYNAMICMEMVAR/DEBUGINFO/TRACEPRAGMAS/PREPROCESSING=on|off, EXITSEVERITY/TEXTHIDDEN=0..10, RECURSELEVEL=1..1000, WARNINGLEVEL=0..3, ESCAPEDSTRINGS=off)\n"
+  },
+  "tests/procline.prg": {
+   "rel": "tests/procline.prg",
+   "bytes": 165,
+   "deterministic": true,
+   "dispatch_ok": 17,
+   "dispatch_total": 17,
+   "stage": "mismatch",
+   "hb_stdout": "\nhello 1          3 Expected:           8\nhello 2          5 Expected:          10\nhello 3          7 Expected:          12",
+   "rs_stdout": "hello 1 0 Expected:  8\nhello 2 0 Expected:  10\nhello 3 0 Expected:  12\n",
+   "tokens_equal": false
+  },
+  "tests/procname.prg": {
+   "rel": "tests/procname.prg",
+   "bytes": 374,
+   "deterministic": true,
+   "dispatch_ok": 36,
+   "dispatch_total": 36,
+   "stage": "ok_rustc",
+   "oracle": "run_timeout"
+  },
+  "tests/profiler.prg": {
+   "rel": "tests/profiler.prg",
+   "bytes": 2491,
+   "stage": "abstain",
+   "err": "SyntaxError: line 7: unexpected :"
+  },
+  "tests/rdd.prg": {
+   "rel": "tests/rdd.prg",
+   "bytes": 1047,
+   "stage": "abstain",
+   "err": "AbstainError: SET EXCLUSIVE not supported"
+  },
+  "tests/rdd2.prg": {
+   "rel": "tests/rdd2.prg",
+   "bytes": 9716,
+   "stage": "abstain",
+   "err": "AbstainError: FIELD not supported"
+  },
+  "tests/rddtest/adscl52.prg": {
+   "rel": "tests/rddtest/adscl52.prg",
+   "bytes": 20632,
+   "stage": "abstain",
+   "err": "SyntaxError: line 15: unexpected ,"
+  },
+  "tests/rddtest/adscl53.prg": {
+   "rel": "tests/rddtest/adscl53.prg",
+   "bytes": 29967,
+   "stage": "abstain",
+   "err": "SyntaxError: line 15: unexpected ,"
+  },
+  "tests/rddtest/cdxcl52.prg": {
+   "rel": "tests/rddtest/cdxcl52.prg",
+   "bytes": 20613,
+   "stage": "abstain",
+   "err": "SyntaxError: line 14: unexpected ,"
+  },
+  "tests/rddtest/cdxcl53.prg": {
+   "rel": "tests/rddtest/cdxcl53.prg",
+   "bytes": 32079,
+   "stage": "abstain",
+   "err": "SyntaxError: line 14: unexpected ,"
+  },
+  "tests/rddtest/ntxcl52.prg": {
+   "rel": "tests/rddtest/ntxcl52.prg",
+   "bytes": 20513,
+   "stage": "abstain",
+   "err": "SyntaxError: line 14: unexpected ,"
+  },
+  "tests/rddtest/ntxcl53.prg": {
+   "rel": "tests/rddtest/ntxcl53.prg",
+   "bytes": 20483,
+   "stage": "abstain",
+   "err": "SyntaxError: line 14: unexpected ,"
+  },
+  "tests/rddtest/rddmktst.prg": {
+   "rel": "tests/rddtest/rddmktst.prg",
+   "bytes": 18460,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/rddtest/rddtst.prg": {
+   "rel": "tests/rddtest/rddtst.prg",
+   "bytes": 5966,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/read.prg": {
+   "rel": "tests/read.prg",
+   "bytes": 855,
+   "stage": "abstain",
+   "err": "AbstainError: SET KEY not supported"
+  },
+  "tests/readhrb.prg": {
+   "rel": "tests/readhrb.prg",
+   "bytes": 5470,
+   "stage": "abstain",
+   "err": "SyntaxError: line 29: expected ), got x0001"
+  },
+  "tests/recursiv.prg": {
+   "rel": "tests/recursiv.prg",
+   "bytes": 212,
+   "deterministic": true,
+   "dispatch_ok": 41,
+   "dispatch_total": 41,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nTesting recursive calls\n\n   3628800\n   3628800",
+   "rs_stdout": "Testing recursive calls\n\n3628800\n3628800\n",
+   "tokens_equal": true
+  },
+  "tests/regex.prg": {
+   "rel": "tests/regex.prg",
+   "bytes": 2743,
+   "stage": "abstain",
+   "err": "SyntaxError: line 13: unexpected @"
+  },
+  "tests/regex2.prg": {
+   "rel": "tests/regex2.prg",
+   "bytes": 1262,
+   "stage": "abstain",
+   "err": "SyntaxError: line 21: unexpected @"
+  },
+  "tests/returns.prg": {
+   "rel": "tests/returns.prg",
+   "bytes": 352,
+   "deterministic": true,
+   "dispatch_ok": 31,
+   "dispatch_total": 31,
+   "stage": "ok_tokens",
+   "hb_stdout": "\nFrom Main()\nn == 1\nback to Main()\nn == 2\nback to Main()",
+   "rs_stdout": "From Main()\nn == 1\nback to Main()\nn == 2\nback to Main()\n",
+   "tokens_equal": true
+  },
+  "tests/round.prg": {
+   "rel": "tests/round.prg",
+   "bytes": 362,
+   "deterministic": true,
+   "dispatch_ok": 26,
+   "dispatch_total": 26,
+   "stage": "ok_tokens",
+   "hb_stdout": "\n        -5         -5.000         -5.00         -5.0         -5\n        -4.999         -4.999         -5.00         -5.0         -5\n        -4.998         -4.998         -5.00         -5.0         -5\n        -4.997         -4.997         -5.00         -5.0         -5\n        -4.996         -4.996         -5.00         -5.0         -5\n        -4.995         -4.995         -4.99         -5.0         -5\n        -4.994         -4.994         -4.99         -5.0         -5\n        -4.993         -4.993         -4.99         -5.0         -5\n        -4.992         -4.992         -4.99         -5.0         -5\n        -4.991         -4.991         -4.99         -5.0         -5\n        -4.990         -4.990         -4.99         -5.0         -5\n        -4.989         -4.989         -4.99         -5.0         -5\n        -4.988         -4.988         -4.99         -5.0         -5\n        -4.987         -4.987         -4.99         -5.0         -5\n        -4.986         -4.986         -4.99         -5.0         -5\n        -4.985         -4.985         -4.98         -5.0         -5\n        -4.984         -4.984         -4.98         -5.0         -5\n        -4.983         -4.983         -4.98         -5.0         -5\n        -4.982         -4.982         -4.98         -5.0         -5\n        -4.981         -4.981         -4.98         -5.0         -5\n        -4.980         -4.980         -4.98         -5.0         -5\n        -4.979         -4.979         -4.98         -5.0         -5\n       ",
+   "rs_stdout": "-5 -5 -5 -5 -5\n-4.999 -4.999 -5 -5 -5\n-4.998 -4.998 -5 -5 -5\n-4.997 -4.997 -5 -5 -5\n-4.996 -4.996 -5 -5 -5\n-4.995 -4.995 -4.99 -5 -5\n-4.994 -4.994 -4.99 -5 -5\n-4.993 -4.993 -4.99 -5 -5\n-4.992 -4.992 -4.99 -5 -5\n-4.991 -4.991 -4.99 -5 -5\n-4.99 -4.99 -4.99 -5 -5\n-4.989 -4.989 -4.99 -5 -5\n-4.988 -4.988 -4.99 -5 -5\n-4.987 -4.987 -4.99 -5 -5\n-4.986 -4.986 -4.99 -5 -5\n-4.985 -4.985 -4.98 -5 -5\n-4.984 -4.984 -4.98 -5 -5\n-4.983 -4.983 -4.98 -5 -5\n-4.982 -4.982 -4.98 -5 -5\n-4.981 -4.981 -4.98 -5 -5\n-4.98 -4.98 -4.98 -5 -5\n-4.979 -4.979 -4.98 -5 -5\n-4.978 -4.978 -4.98 -5 -5\n-4.977 -4.977 -4.98 -5 -5\n-4.976 -4.976 -4.98 -5 -5\n-4.975 -4.975 -4.97 -5 -5\n-4.974 -4.974 -4.97 -5 -5\n-4.973 -4.973 -4.97 -5 -5\n-4.972 -4.972 -4.97 -5 -5\n-4.971 -4.971 -4.97 -5 -5\n-4.97 -4.97 -4.97 -5 -5\n-4.969 -4.969 -4.97 -5 -5\n-4.968 -4.968 -4.97 -5 -5\n-4.967 -4.967 -4.97 -5 -5\n-4.966 -4.966 -4.97 -5 -5\n-4.965 -4.965 -4.96 -5 -5\n-4.964 -4.964 -4.96 -5 -5\n-4.963 -4.963 -4.96 -5 -5\n-4.962 -4.962 -4.96 -5 -5\n-4.961 -4.961 -4.96 -5 -5\n-4.96 -4.96 -4.96 -5 -5\n-4.959 -4.959 -4.96 -5 -5\n-4.958 -4.958 -4.96 -5 -5\n-4.957 -4.957 -4.96 -5 -5\n-4.956 -4.956 -4.96 -5 -5\n-4.955 -4.955 -4.95 -5 -5\n-4.954 -4.954 -4.95 -5 -5\n-4.953 -4.953 -4.95 -5 -5\n-4.952 -4.952 -4.95 -5 -5\n-4.951 -4.951 -4.95 -5 -5\n-4.95 -4.95 -4.95 -4.9 -5\n-4.949 -4.949 -4.95 -4.9 -5\n-4.948 -4.948 -4.95 -4.9 -5\n-4.947 -4.947 -4.95 -4.9 -5\n-4.946 -4.946 -4.95 -4.9 -5\n-4.945 -4.945 -4.94 -4.9 -5\n-4.944 -4.944 -4.94 -4.9 -5\n-4.943 -4.943 -4.94 -4.9 -5\n-4.942 -4",
+   "tokens_equal": true
+  },
+  "tests/rpt.prg": {
+   "rel": "tests/rpt.prg",
+   "bytes": 74,
+   "stage": "abstain",
+   "err": "AbstainError: USE not supported"
+  },
+  "tests/rto_get.prg": {
+   "rel": "tests/rto_get.prg",
+   "bytes": 83251,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/rto_tb.prg": {
+   "rel": "tests/rto_tb.prg",
+   "bytes": 27354,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/say.prg": {
+   "rel": "tests/say.prg",
+   "bytes": 550,
+   "stage": "abstain",
+   "err": "SyntaxError: line 9: unexpected @"
+  },
+  "tests/sbar.prg": {
+   "rel": "tests/sbar.prg",
+   "bytes": 2728,
+   "stage": "abstain",
+   "err": "SyntaxError: line 36: unexpected @"
+  },
+  "tests/scroll.prg": {
+   "rel": "tests/scroll.prg",
+   "bytes": 1899,
+   "stage": "abstain",
+   "err": "SyntaxError: line 25: unexpected @"
+  },
+  "tests/sdf.prg": {
+   "rel": "tests/sdf.prg",
+   "bytes": 1161,
+   "stage": "abstain",
+   "err": "AbstainError: USE not supported"
+  },
+  "tests/seconds.prg": {
+   "rel": "tests/seconds.prg",
+   "bytes": 382,
+   "deterministic": true,
+   "dispatch_ok": 30,
+   "dispatch_total": 30,
+   "stage": "ok_rustc",
+   "oracle": "run_timeout"
+  },
+  "tests/server.prg": {
+   "rel": "tests/server.prg",
+   "bytes": 3279,
+   "stage": "abstain",
+   "err": "SyntaxError: line 25: unexpected @"
+  },
+  "tests/set.prg": {
+   "rel": "tests/set.prg",
+   "bytes": 2404,
+   "stage": "abstain",
+   "err": "SyntaxError: line 8: unexpected @"
+  },
+  "tests/set_num.prg": {
+   "rel": "tests/set_num.prg",
+   "bytes": 110,
+   "deterministic": true,
+   "dispatch_ok": 10,
+   "dispatch_total": 10,
+   "stage": "ok_rustc",
+   "oracle": "hbc_fail",
+   "hbc_err": "error: line 8: unknown function `set` (only literal epoch5 or checked standard dateformat4 on ordinary Linux is measured in this increment)\n"
+  },
+  "tests/setkeys.prg": {
+   "rel": "tests/setkeys.prg",
+   "bytes": 3803,
+   "stage": "abstain",
+   "err": "SyntaxError: line 59: unexpected @"
+  },
+  "tests/setmode.prg": {
+   "rel": "tests/setmode.prg",
+   "bytes": 1720,
+   "stage": "abstain",
+   "err": "SyntaxError: line 18: unexpected @"
+  },
+  "tests/sha1.prg": {
+   "rel": "tests/sha1.prg",
+   "bytes": 372,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_SHA1"
+  },
+  "tests/sha2.prg": {
+   "rel": "tests/sha2.prg",
+   "bytes": 6630,
+   "stage": "abstain",
+   "err": "SyntaxError: line 44: expected ), got xdd"
+  },
+  "tests/sortbug.prg": {
+   "rel": "tests/sortbug.prg",
+   "bytes": 522,
+   "stage": "abstain",
+   "err": "AbstainError: DBCREATE not supported"
+  },
+  "tests/sound.prg": {
+   "rel": "tests/sound.prg",
+   "bytes": 252,
+   "deterministic": true,
+   "dispatch_ok": 31,
+   "dispatch_total": 31,
+   "stage": "mismatch",
+   "hb_stdout": "\nstart         32206.32\u0007\u0007\u0007\nstop          32207.83\nduration          1.51 (should be close to 1.5)",
+   "rs_stdout": "start    0\nstop     0\nduration 0 (should be close to 1.5)\n",
+   "tokens_equal": false
+  },
+  "tests/speed.prg": {
+   "rel": "tests/speed.prg",
+   "bytes": 563,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function SECOND"
+  },
+  "tests/speedstr.prg": {
+   "rel": "tests/speedstr.prg",
+   "bytes": 1427,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/speedtst.prg": {
+   "rel": "tests/speedtst.prg",
+   "bytes": 26644,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/statfun.prg": {
+   "rel": "tests/statfun.prg",
+   "bytes": 191,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function SECONDONE"
+  },
+  "tests/statics.prg": {
+   "rel": "tests/statics.prg",
+   "bytes": 879,
+   "deterministic": true,
+   "dispatch_ok": 92,
+   "dispatch_total": 92,
+   "stage": "ok_rustc",
+   "oracle": "hbc_fail",
+   "hbc_err": "error: line 25: codeblock arguments must be integers in this increment (a string argument needs a block literal bound to a variable whose every Eval call passes a string literal in that position)\n"
+  },
+  "tests/statics1.prg": {
+   "rel": "tests/statics1.prg",
+   "bytes": 488,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function TEST"
+  },
+  "tests/statics2.prg": {
+   "rel": "tests/statics2.prg",
+   "bytes": 399,
+   "deterministic": true,
+   "dispatch_ok": 37,
+   "dispatch_total": 37,
+   "stage": "mismatch",
+   "hb_stdout": "\nINSIDE statics2.prg\n   static uA, uB\n\n   ValType( uA ), ValType( uB ) => U , U\n   uA, uB => NIL , NIL\n   uA := \"a\"\n   uB := \"b\"\n   uA, uB => a , b\n",
+   "rs_stdout": "",
+   "tokens_equal": false
+  },
+  "tests/statinit.prg": {
+   "rel": "tests/statinit.prg",
+   "bytes": 446,
+   "deterministic": true,
+   "dispatch_ok": 22,
+   "dispatch_total": 22,
+   "stage": "rustc_fail",
+   "err": "    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unused variable: `args`\n   --> /home/hatch/workspace/weights-improvement/lateral-transpilador-core-20270102/gen/tests_statinit_prg.rs:232:12\n    |\n232 | fn f_hello(args: Vec<V>) -> V {\n    |            ^^^^ help: if this is intentional, prefix it with an underscore: `_args`\n\nerror: aborting due to 1 previous error; 13 warnings emitted\n\nFor more information about this error, try `rustc --explain E0425`.\n"
+  },
+  "tests/str.prg": {
+   "rel": "tests/str.prg",
+   "bytes": 1338,
+   "stage": "abstain",
+   "err": "SyntaxError: line 37: unexpected ^"
+  },
+  "tests/strdelim.prg": {
+   "rel": "tests/strdelim.prg",
+   "bytes": 217,
+   "deterministic": true,
+   "dispatch_ok": 25,
+   "dispatch_total": 25,
+   "stage": "mismatch",
+   "hb_stdout": "\nHello\nWorld \"Peace[!]\"\nHarbour 'Power[!]'\nKing 'Clipper \"!\"'",
+   "rs_stdout": "Hello\nWorld \"Peace[!]\"\nHarbour 'Power[!]'\nKing Clipper \"!\"\n",
+   "tokens_equal": false
+  },
+  "tests/stripem.prg": {
+   "rel": "tests/stripem.prg",
+   "bytes": 5753,
+   "stage": "abstain",
+   "err": "SyntaxError: line 26: unexpected @"
+  },
+  "tests/switch.prg": {
+   "rel": "tests/switch.prg",
+   "bytes": 1766,
+   "deterministic": true,
+   "dispatch_ok": 161,
+   "dispatch_total": 161,
+   "stage": "mismatch",
+   "hb_stdout": "\n\n1111111111111111111111111111111\nFOUND: 1\n\n2222222222222222222222222222222\nFOUND: 1\n\n3333333333333333333333333333333\nFOUND: 1\nFOUND: 2\nother\n\n44444444444444444444444444444444444\nOTHERWISE\n\n55555555555555555555555555555555555\nNOT FOUND: running OTHER\n\n666666666666666666666666666666666666666666\nNested FOUND: 22In CASE 1\n2\n=========================================",
+   "rs_stdout": "\n1111111111111111111111111111111\nFOUND: 1\n\n2222222222222222222222222222222\nFOUND: 1\n\n3333333333333333333333333333333\nFOUND: 1\n\n44444444444444444444444444444444444\nOTHERWISE\n\n55555555555555555555555555555555555\n\n666666666666666666666666666666666666666666\nNested FOUND: 22\nIn CASE 12\n=========================================\n",
+   "tokens_equal": false
+  },
+  "tests/symbolt.prg": {
+   "rel": "tests/symbolt.prg",
+   "bytes": 511,
+   "stage": "abstain",
+   "err": "SyntaxError: line 6: unexpected :"
+  },
+  "tests/t1.prg": {
+   "rel": "tests/t1.prg",
+   "bytes": 166,
+   "deterministic": true,
+   "dispatch_ok": 18,
+   "dispatch_total": 18,
+   "stage": "ok_tokens",
+   "hb_stdout": "\n         0\ntest\n         1\ntest\n         2\ntest\n         3\ntest\n         4\ntest\n         5\ntest\n         6\ntest\n         7\ntest\n         8\ntest\n         9\ntest\n        10\ntest\n        11\ntest\n        12\ntest\n        13\ntest\n        14\ntest\n        15\ntest\n        16\ntest\n        17\ntest\n        18\ntest\n        19\ntest\n        20\ntest\n        21\ntest\n        22\ntest\n        23\ntest\n        24\ntest\n        25\ntest\n        26\ntest\n        27\ntest\n        28\ntest\n        29\ntest\n        30\ntest\n        31\ntest\n        32\ntest\n        33\ntest\n        34\ntest\n        35\ntest\n        36\ntest\n        37\ntest\n        38\ntest\n        39\ntest\n        40\ntest\n        41\ntest\n        42\ntest\n        43\ntest\n        44\ntest\n        45\ntest\n        46\ntest\n        47\ntest\n        48\ntest\n        49\ntest\n        50\ntest\n        51\ntest\n        52\ntest\n        53\ntest\n        54\ntest\n        55\ntest\n        56\ntest\n        57\ntest\n        58\ntest\n        59\ntest\n        60\ntest\n        61\ntest\n        62\ntest\n        63\ntest\n        64\ntest\n        65\ntest\n        66\ntest\n        67\ntest\n        68\ntest\n        69\ntest\n        70\ntest\n        71\ntest\n        72\ntest\n        73\ntest\n        74\ntest\n        75\ntest\n        76\ntest\n        77\ntest\n        78\ntest\n        79\ntest\n        80\ntest\n        81\ntest\n        82\ntest\n        83\ntest\n        84\ntest\n        85\ntest\n        86\ntest\n        87\ntest\n        88\ntest\n        89\ntest\n        90\ntest\n        91\ntest\n        92\ntest\n        93\n",
+   "rs_stdout": "0\ntest\n1\ntest\n2\ntest\n3\ntest\n4\ntest\n5\ntest\n6\ntest\n7\ntest\n8\ntest\n9\ntest\n10\ntest\n11\ntest\n12\ntest\n13\ntest\n14\ntest\n15\ntest\n16\ntest\n17\ntest\n18\ntest\n19\ntest\n20\ntest\n21\ntest\n22\ntest\n23\ntest\n24\ntest\n25\ntest\n26\ntest\n27\ntest\n28\ntest\n29\ntest\n30\ntest\n31\ntest\n32\ntest\n33\ntest\n34\ntest\n35\ntest\n36\ntest\n37\ntest\n38\ntest\n39\ntest\n40\ntest\n41\ntest\n42\ntest\n43\ntest\n44\ntest\n45\ntest\n46\ntest\n47\ntest\n48\ntest\n49\ntest\n50\ntest\n51\ntest\n52\ntest\n53\ntest\n54\ntest\n55\ntest\n56\ntest\n57\ntest\n58\ntest\n59\ntest\n60\ntest\n61\ntest\n62\ntest\n63\ntest\n64\ntest\n65\ntest\n66\ntest\n67\ntest\n68\ntest\n69\ntest\n70\ntest\n71\ntest\n72\ntest\n73\ntest\n74\ntest\n75\ntest\n76\ntest\n77\ntest\n78\ntest\n79\ntest\n80\ntest\n81\ntest\n82\ntest\n83\ntest\n84\ntest\n85\ntest\n86\ntest\n87\ntest\n88\ntest\n89\ntest\n90\ntest\n91\ntest\n92\ntest\n93\ntest\n94\ntest\n95\ntest\n96\ntest\n97\ntest\n98\ntest\n99\ntest\n100\ntest\n101\ntest\n102\ntest\n103\ntest\n104\ntest\n105\ntest\n106\ntest\n107\ntest\n108\ntest\n109\ntest\n110\ntest\n111\ntest\n112\ntest\n113\ntest\n114\ntest\n115\ntest\n116\ntest\n117\ntest\n118\ntest\n119\ntest\n120\ntest\n121\ntest\n122\ntest\n123\ntest\n124\ntest\n125\ntest\n126\ntest\n127\ntest\n128\ntest\n129\ntest\n130\ntest\n131\ntest\n132\ntest\n133\ntest\n134\ntest\n135\ntest\n136\ntest\n137\ntest\n138\ntest\n139\ntest\n140\ntest\n141\ntest\n142\ntest\n143\ntest\n144\ntest\n145\ntest\n146\ntest\n147\ntest\n148\ntest\n149\ntest\n150\ntest\n151\ntest\n152\ntest\n153\ntest\n154\ntest\n155\ntest\n156\ntest\n157\ntest\n158\ntest\n159\ntest\n160\ntest\n161\ntest\n162\ntest\n163\ntest\n164\ntest\n165\ntest\n166\ntest\n167\ntest\n168\ntest\n169\ntest\n170\ntest\n171\ntest\n172\ntest\n173\ntest\n174\ntest\n175\ntest\n176\ntest\n177\ntest\n178\ntest",
+   "tokens_equal": true
+  },
+  "tests/tb1.prg": {
+   "rel": "tests/tb1.prg",
+   "bytes": 4660,
+   "stage": "abstain",
+   "err": "SyntaxError: line 76: unexpected :"
+  },
+  "tests/tbrowse.prg": {
+   "rel": "tests/tbrowse.prg",
+   "bytes": 3738,
+   "stage": "abstain",
+   "err": "SyntaxError: line 24: unexpected :"
+  },
+  "tests/test.prg": {
+   "rel": "tests/test.prg",
+   "bytes": 303,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function STRDUMP"
+  },
+  "tests/ticktime.prg": {
+   "rel": "tests/ticktime.prg",
+   "bytes": 750,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function HB_MILLISECONDS"
+  },
+  "tests/transfrm.prg": {
+   "rel": "tests/transfrm.prg",
+   "bytes": 13036,
+   "stage": "abstain",
+   "err": "AbstainError: SET DECIMAL not supported"
+  },
+  "tests/uc16_gen.prg": {
+   "rel": "tests/uc16_gen.prg",
+   "bytes": 14870,
+   "stage": "abstain",
+   "err": "SyntaxError: line 35: expected ), got x10000"
+  },
+  "tests/use.prg": {
+   "rel": "tests/use.prg",
+   "bytes": 1502,
+   "stage": "abstain",
+   "err": "AbstainError: DBCREATE not supported"
+  },
+  "tests/usrrdd/exarr.prg": {
+   "rel": "tests/usrrdd/exarr.prg",
+   "bytes": 4378,
+   "stage": "abstain",
+   "err": "AbstainError: SET DELETED not supported"
+  },
+  "tests/usrrdd/exfcm.prg": {
+   "rel": "tests/usrrdd/exfcm.prg",
+   "bytes": 965,
+   "stage": "abstain",
+   "err": "AbstainError: USE not supported"
+  },
+  "tests/usrrdd/exhsx.prg": {
+   "rel": "tests/usrrdd/exhsx.prg",
+   "bytes": 1217,
+   "stage": "abstain",
+   "err": "AbstainError: FIELD not supported"
+  },
+  "tests/usrrdd/exlog.prg": {
+   "rel": "tests/usrrdd/exlog.prg",
+   "bytes": 3189,
+   "stage": "abstain",
+   "err": "AbstainError: USE not supported"
+  },
+  "tests/usrrdd/exmemo.prg": {
+   "rel": "tests/usrrdd/exmemo.prg",
+   "bytes": 252,
+   "stage": "abstain",
+   "err": "AbstainError: DBCREATE not supported"
+  },
+  "tests/usrrdd/exrlx.prg": {
+   "rel": "tests/usrrdd/exrlx.prg",
+   "bytes": 1305,
+   "stage": "abstain",
+   "err": "AbstainError: DBCREATE not supported"
+  },
+  "tests/utf8at.prg": {
+   "rel": "tests/utf8at.prg",
+   "bytes": 2308,
+   "stage": "abstain",
+   "err": "SyntaxError: line 14: expected ), got xC3"
+  },
+  "tests/varparam.prg": {
+   "rel": "tests/varparam.prg",
+   "bytes": 7592,
+   "stage": "abstain",
+   "err": "SyntaxError: line 10: unexpected ;"
+  },
+  "tests/vars.prg": {
+   "rel": "tests/vars.prg",
+   "bytes": 367,
+   "stage": "abstain",
+   "err": "SyntaxError: line 14: unexpected @"
+  },
+  "tests/vec1.prg": {
+   "rel": "tests/vec1.prg",
+   "bytes": 227,
+   "stage": "abstain",
+   "err": "SyntaxError: line 15: expected ], got "
+  },
+  "tests/version.prg": {
+   "rel": "tests/version.prg",
+   "bytes": 271,
+   "deterministic": true,
+   "dispatch_ok": 20,
+   "dispatch_total": 20,
+   "stage": "ok_rustc",
+   "oracle": "hbc_fail",
+   "hbc_err": "error: line 8: unknown function `version` (must be defined before use; a C extension function is declared with EXTERNAL and its object linked - docs/EXTEND-BRIDGE.md)\n"
+  },
+  "tests/video.prg": {
+   "rel": "tests/video.prg",
+   "bytes": 6182,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  },
+  "tests/vmasort.prg": {
+   "rel": "tests/vmasort.prg",
+   "bytes": 1708,
+   "stage": "abstain",
+   "err": "AbstainError: unknown function AMKARRAY"
+  },
+  "tests/warnings.prg": {
+   "rel": "tests/warnings.prg",
+   "bytes": 4167,
+   "stage": "abstain",
+   "err": "AbstainError: macro & not supported"
+  },
+  "tests/wcecon.prg": {
+   "rel": "tests/wcecon.prg",
+   "bytes": 2778,
+   "stage": "abstain",
+   "err": "AbstainError: FIELD not supported"
+  },
+  "tests/while.prg": {
+   "rel": "tests/while.prg",
+   "bytes": 108,
+   "deterministic": true,
+   "dispatch_ok": 10,
+   "dispatch_total": 10,
+   "stage": "ok_tokens",
+   "hb_stdout": "\n         1\n         2\n         3\n         4\n         5\n         6\n         7\n         8\n         9\n        10\n        11\n        12\n        13\n        14\n        15\n        16\n        17\n        18\n        19\n        20\n        21\n        22\n        23\n        24\n        25\n        26\n        27\n        28\n        29\n        30\n        31\n        32\n        33\n        34\n        35\n        36\n        37\n        38\n        39\n        40\n        41\n        42\n        43\n        44\n        45\n        46\n        47\n        48\n        49\n        50\n        51\n        52\n        53\n        54\n        55\n        56\n        57\n        58\n        59\n        60\n        61\n        62\n        63\n        64\n        65\n        66\n        67\n        68\n        69\n        70\n        71\n        72\n        73\n        74\n        75\n        76\n        77\n        78\n        79\n        80\n        81\n        82\n        83\n        84\n        85\n        86\n        87\n        88\n        89\n        90\n        91\n        92\n        93\n        94\n        95\n        96\n        97\n        98\n        99\n       100\n       101\n       102\n       103\n       104\n       105\n       106\n       107\n       108\n       109\n       110\n       111\n       112\n       113\n       114\n       115\n       116\n       117\n       118\n       119\n       120\n       121\n       122\n       123\n       124\n       125\n       126\n       127\n       128\n       129\n       130\n       131\n       132\n       133\n       134\n       135\n       136\n   ",
+   "rs_stdout": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n101\n102\n103\n104\n105\n106\n107\n108\n109\n110\n111\n112\n113\n114\n115\n116\n117\n118\n119\n120\n121\n122\n123\n124\n125\n126\n127\n128\n129\n130\n131\n132\n133\n134\n135\n136\n137\n138\n139\n140\n141\n142\n143\n144\n145\n146\n147\n148\n149\n150\n151\n152\n153\n154\n155\n156\n157\n158\n159\n160\n161\n162\n163\n164\n165\n166\n167\n168\n169\n170\n171\n172\n173\n174\n175\n176\n177\n178\n179\n180\n181\n182\n183\n184\n185\n186\n187\n188\n189\n190\n191\n192\n193\n194\n195\n196\n197\n198\n199\n200\n201\n202\n203\n204\n205\n206\n207\n208\n209\n210\n211\n212\n213\n214\n215\n216\n217\n218\n219\n220\n221\n222\n223\n224\n225\n226\n227\n228\n229\n230\n231\n232\n233\n234\n235\n236\n237\n238\n239\n240\n241\n242\n243\n244\n245\n246\n247\n248\n249\n250\n251\n252\n253\n254\n255\n256\n257\n258\n259\n260\n261\n262\n263\n264\n265\n266\n267\n268\n269\n270\n271\n272\n273\n274\n275\n276\n277\n278\n279\n280\n281\n282\n283\n284\n285\n286\n287\n288\n289\n290\n291\n292\n293\n294\n295\n296\n297\n298\n299\n300\n301\n302\n303\n304\n305\n306\n307\n308\n309\n310\n311\n312\n313\n314\n315\n316\n317\n318\n319\n320\n321\n322\n323\n324\n325\n326\n327\n328\n329\n330\n331\n332\n333\n334\n335\n336\n337\n338\n339\n340\n341\n342\n343\n344\n345\n346\n347\n348\n349\n350\n351\n352\n353\n354\n355\n356\n357\n358\n359\n360\n361\n362\n363\n364\n365\n366\n367\n368\n369\n370\n371\n372\n373\n374\n375\n376\n377\n378\n379\n380\n381\n382\n383\n384\n385\n386\n387\n388\n389\n390\n391\n392\n393\n394\n395\n396\n397\n398\n399\n400\n401\n402\n",
+   "tokens_equal": true
+  },
+  "tests/wvt_fs.prg": {
+   "rel": "tests/wvt_fs.prg",
+   "bytes": 751,
+   "deterministic": true,
+   "dispatch_ok": 42,
+   "dispatch_total": 42,
+   "stage": "rustc_fail",
+   "err": "prg.rs:162:5\n    |\n126 |     \"HB_ISBLOCK\" | \"ISBLOCK\" => V::Bool(matches!(g(0), V::Code(_))),\n    |     ------------------------ matches all the relevant values\n...\n162 |     \"HB_ISBLOCK\" | \"ISBLOCK\" => V::Bool(false),\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^ no value can reach this\n    |\n    = note: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default\n\nerror: aborting due to 1 previous error; 2 warnings emitted\n\nFor more information about this error, try `rustc --explain E0425`.\n"
+  },
+  "tests/wvtext.prg": {
+   "rel": "tests/wvtext.prg",
+   "bytes": 19117,
+   "stage": "abstain",
+   "err": "AbstainError: preprocessor directive not supported"
+  }
+ }
+}
