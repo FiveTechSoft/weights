@@ -1,0 +1,14 @@
+# WSPLang declaration for the revision2 lateral (2027-01-02).
+# Honest surface: this program declares the experiment and guards its
+# result; it does not learn the rules and writes no weights. The
+# organism itself lives in miniatura.py (Python harness) until a
+# weight-space form exists. Checked with the MCP validate_syntax tool.
+experiment revision2_organismo_sintetico_completo:
+objective: discover symbols, learn two unwritten rules sequentially, compose them on sealed triples and retain the first, beating concrete, shuffled and constant controls
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require laterales/revision2-20270102/results.json:positive == true
