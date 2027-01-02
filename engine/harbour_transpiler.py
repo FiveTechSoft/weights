@@ -20,9 +20,9 @@ class AbstainError(Exception):
 
 
 UNSUPPORTED = {"CLASS", "USE", "DEFINE", "ACTIVATE", "DBCREATE",
-               "APPEND", "REPLACE", "SEEK", "INDEX", "SET", "PUBLIC",
-               "PRIVATE", "PARAMETERS", "BEGIN", "TRY", "METHOD",
-               "DATA", "ENDCLASS", "CREATE", "FROM", "INHERIT"}
+               "APPEND", "REPLACE", "SEEK", "INDEX",
+               "BEGIN", "TRY", "METHOD",
+               "DATA", "ENDCLASS", "CREATE", "FROM", "INHERIT", "FIELD"}
 
 # ---------------------------------------------------------------- lexer
 TOKEN_RE = re.compile(r"""
@@ -37,24 +37,148 @@ TOKEN_RE = re.compile(r"""
 """, re.VERBOSE | re.IGNORECASE | re.DOTALL)
 
 
+def _strip_block_comments(src):
+    out, i, n = [], 0, len(src)
+    while i < n:
+        c = src[i]
+        if c in "\"'":
+            j = src.find(c, i + 1)
+            j = n if j < 0 else j + 1
+            out.append(src[i:j]); i = j
+        elif src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append("".join(ch if ch == "\n" else " "
+                               for ch in src[i:j]))
+            i = j
+        else:
+            out.append(c); i += 1
+    return "".join(out)
+
+
 def _preprocess(src):
+    src = _strip_block_comments(src)
     src = re.sub(r";[ \t]*\n", " ", src)  # line continuation
-    defines, out = {}, []
+    defines = {"__HARBOUR__": "1"}
+    funcs = {}
+    out = []
+    stack = []  # (parent_active, branch_taken, active)
+    active = True
     for ln in src.split("\n"):
         st = ln.strip()
+        m = re.match(r"(?i)#\s*(ifdef|ifndef)\s+([A-Za-z_]\w*)", st)
+        if m:
+            cond = m.group(2) in defines or m.group(2) in funcs
+            if m.group(1).lower() == "ifndef":
+                cond = not cond
+            stack.append((active, cond, active and cond))
+            active = stack[-1][2]; out.append(""); continue
+        m = re.match(r"(?i)#\s*if\s+(.*)$", st)
+        if m:
+            expr = m.group(1)
+            cond = None
+            dm = re.fullmatch(r"!?\s*defined\s*\(?\s*([A-Za-z_]\w*)\s*\)?",
+                              expr)
+            if dm:
+                cond = dm.group(1) in defines
+                if expr.strip().startswith("!"):
+                    cond = not cond
+            elif re.fullmatch(r"[A-Za-z_]\w*", expr.strip()):
+                cond = defines.get(expr.strip(), "0") not in ("0", "")
+            if cond is None:
+                out.append(ln); continue  # lex abstains honestly
+            stack.append((active, cond, active and cond))
+            active = stack[-1][2]; out.append(""); continue
+        em = re.match(r"(?i)#\s*elif\s+(.*)$", st)
+        if em and stack:
+            parent, taken, _a = stack[-1]
+            dm = re.fullmatch(r"!?\s*defined\s*\(?\s*([A-Za-z_]\w*)\s*\)?",
+                              em.group(1).strip())
+            cond = (dm.group(1) in defines) if dm else False
+            if em.group(1).strip().startswith("!"):
+                cond = not cond
+            stack[-1] = (parent, taken or cond,
+                         parent and not taken and cond)
+            active = stack[-1][2]; out.append(""); continue
+        if re.match(r"(?i)#\s*else\b", st) and stack:
+            parent, taken, _a = stack[-1]
+            stack[-1] = (parent, True, parent and not taken)
+            active = stack[-1][2]; out.append(""); continue
+        if re.match(r"(?i)#\s*endif\b", st) and stack:
+            active = stack.pop()[0]; out.append(""); continue
+        if not active:
+            out.append(""); continue
         if st.startswith("*") or re.match(r"(?i)NOTE\b", st):
             out.append(""); continue
-        m = re.match(r"(?i)#\s*(include|pragma)\b", st)
-        if m:
+        cm = re.match(r"(?i)#\s*(?:x?command|x?translate)\s+([A-Za-z_]\w*)",
+                      st)
+        if cm:
+            rest = "\n".join(src.split("\n"))
+            uses = len(re.findall(r"(?i)\b" + re.escape(cm.group(1))
+                                  + r"\b", rest))
+            if uses <= 1:
+                out.append(""); continue
+            out.append(ln); continue
+        if re.match(r"(?i)#\s*(include|pragma|warning|require)\b", st):
             out.append(""); continue
-        m = re.match(r"(?i)#\s*define\s+([A-Za-z_]\w*)(\([^)]*\))?\s*(.*)$", st)
-        if m and not m.group(2):
-            defines[m.group(1)] = m.group(3).strip(); out.append(""); continue
+        m = re.match(r"(?i)#\s*undef\s+([A-Za-z_]\w*)", st)
+        if m:
+            defines.pop(m.group(1), None); funcs.pop(m.group(1), None)
+            out.append(""); continue
+        m = re.match(r"(?i)#\s*define\s+([A-Za-z_]\w*)\(([^)]*)\)\s*(.*)$",
+                     st)
+        if m:
+            params = [p.strip() for p in m.group(2).split(",") if p.strip()]
+            funcs[m.group(1)] = (params, m.group(3).strip())
+            out.append(""); continue
+        m = re.match(r"(?i)#\s*define\s+([A-Za-z_]\w*)\s*(.*)$", st)
+        if m:
+            defines[m.group(1)] = m.group(2).strip(); out.append(""); continue
         out.append(ln)
     src = "\n".join(out)
-    for name, val in defines.items():
-        src = re.sub(r"\b" + re.escape(name) + r"\b", val, src)
+    for _ in range(4):
+        changed = False
+        for name, (params, body) in funcs.items():
+            pat = re.compile(r"\b" + re.escape(name) + r"\s*\(")
+            while True:
+                m = pat.search(src)
+                if not m:
+                    break
+                depth, j, args, cur = 1, m.end(), [], ""
+                while j < len(src) and depth:
+                    ch = src[j]
+                    if ch == "(":
+                        depth += 1
+                    elif ch == ")":
+                        depth -= 1
+                        if not depth:
+                            break
+                    if ch == "," and depth == 1:
+                        args.append(cur); cur = ""
+                    else:
+                        cur += ch
+                    j += 1
+                args.append(cur)
+                exp = body
+                for p, a in zip(params, args):
+                    exp = re.sub(r"\b" + re.escape(p) + r"\b",
+                                 "(" + a.strip() + ")", exp)
+                src = src[:m.start()] + "(" + exp + ")" + src[j + 1:]
+                changed = True
+        for name, val in defines.items():
+            if name == "__HARBOUR__":
+                continue
+            new = re.sub(r"\b" + re.escape(name) + r"\b", val, src)
+            changed = changed or new != src
+            src = new
+        if not changed:
+            break
     return src
+
+
+def line_start_hash(src, pos):
+    bol = src.rfind("\n", 0, pos) + 1
+    return src[bol:pos].strip() == ""
 
 
 def lex(src):
@@ -78,7 +202,7 @@ def lex(src):
         else:
             if val == "&":
                 raise AbstainError("macro & not supported")
-            if val == "#":
+            if val == "#" and line_start_hash(src, m.start()):
                 raise AbstainError("preprocessor directive not supported")
             toks.append(("OP", val, line))
     toks.append(("EOF", "", line))
@@ -128,16 +252,37 @@ def parse_program(src):
     funcs = []
     p.skip_nl()
     while p.peek()[0] != "EOF":
+        before = p.i
         if p.at_kw(*UNSUPPORTED):
             raise AbstainError(f"{p.peek()[1].upper()} not supported")
-        if p.at_kw("FUNCTION", "PROCEDURE"):
+        if p.at_kw("INIT", "EXIT") and p.peek(1)[0] == "ID" and \
+                p.peek(1)[1].upper() in ("FUNCTION", "PROCEDURE",
+                                            "FUNC", "PROC"):
+            prefix = p.next()[1].lower()
+            f = parse_function(p)
+            funcs.append((f"func:{prefix}", f[1], f[2], f[3]))
+        elif p.at_kw("FUNCTION", "PROCEDURE", "FUNC", "PROC"):
             funcs.append(parse_function(p))
         else:
             body = parse_block(p, ())
-            funcs.append(("func:main", "Main", [], body))
+            for f in funcs:
+                if f[1].lower() == "main" and f[0] == "func:main":
+                    f[3].extend(body); break
+            else:
+                funcs.append(("func:main", "Main", [], body))
         p.skip_nl()
+        if p.i == before:
+            raise SyntaxError(
+                f"line {p.peek()[2]}: unexpected {p.peek()[1]}")
     if not funcs:
         raise SyntaxError("empty program")
+    mains = [f for f in funcs if f[1].lower() == "main"]
+    if len(mains) > 1:
+        top = [f for f in mains if f[0] == "func:main"]
+        real = [f for f in mains if f[0] != "func:main"]
+        if top and real:
+            real[0][3][:0] = top[0][3]
+            funcs.remove(top[0])
     return funcs
 
 
@@ -158,13 +303,17 @@ def parse_function(p):
 
 
 STOP = ("ENDIF", "ELSE", "ELSEIF", "ENDDO", "NEXT", "ENDCASE",
-        "CASE", "OTHERWISE", "FUNCTION", "PROCEDURE")
+        "CASE", "OTHERWISE", "FUNCTION", "PROCEDURE", "ENDSWITCH")
 
 
 def parse_block(p, stop):
     stmts = []
     p.skip_nl()
     while p.peek()[0] != "EOF" and not p.at_kw(*(stop or STOP)):
+        if p.at_kw("INIT", "EXIT") and p.peek(1)[0] == "ID" and \
+                p.peek(1)[1].upper() in ("FUNCTION", "PROCEDURE",
+                                            "FUNC", "PROC"):
+            break
         stmts.append(parse_stmt(p))
         p.skip_nl()
     return stmts
@@ -174,12 +323,18 @@ def parse_stmt(p):
     t = p.peek()
     if t[0] == "ID" and t[1].upper() in UNSUPPORTED:
         raise AbstainError(f"{t[1].upper()} not supported")
-    if p.at_kw("LOCAL", "STATIC"):
+    if p.at_kw("LOCAL", "STATIC", "PRIVATE", "PUBLIC",
+                   "PARAMETERS"):
         kw = p.next()[1].upper()
         decls = []
         while True:
             name = p.expect_id()
             init = None
+            if p.peek()[1] == "[":
+                dims = []
+                while p.peek()[1] == "[":
+                    p.next(); dims.append(parse_expr(p)); p.expect_op("]")
+                init = ("call", "ARRAY", dims)
             if p.peek()[1] == ":=":
                 p.next(); init = parse_expr(p)
             decls.append((name, init))
@@ -199,6 +354,12 @@ def parse_stmt(p):
         if not p.eat_kw("ENDIF"):
             raise SyntaxError("IF without ENDIF")
         return ("if", arms, other)
+    if p.at_kw("WHILE"):
+        p.next(); cond = parse_expr(p); p.skip_nl()
+        body = parse_block(p, STOP)
+        if not p.eat_kw("ENDDO"):
+            raise SyntaxError("WHILE without ENDDO")
+        return ("while", cond, body)
     if p.at_kw("DO"):
         p.next()
         if p.eat_kw("WHILE"):
@@ -245,6 +406,47 @@ def parse_stmt(p):
         if not p.eat_kw("NEXT"):
             raise SyntaxError("FOR without NEXT")
         return ("for:step" if step else "for", var, lo, hi, step, body)
+    if p.at_kw("SET") and p.peek(1)[1] != "(":
+        p.next()
+        words = []
+        while p.peek()[0] not in ("NL", "EOF"):
+            words.append(p.next()[1])
+        head = words[0].upper() if words else ""
+        if head in ("CURSOR", "COLOR", "CENTURY", "DATE", "TYPEAHEAD",
+                    "CONFIRM", "EXACT", "FIXED", "DECIMALS", "BELL",
+                    "CONSOLE", "ESCAPE", "INTENSITY", "SCOREBOARD",
+                    "WRAP", "MESSAGE", "PATH", "DEFAULT", "DELIMITERS",
+                    "EVENTMASK", "IDLE", "SCROLL"):
+            return ("set:noop", head)
+        raise AbstainError(f"SET {head} not supported")
+    if p.at_kw("MEMVAR"):
+        p.next(); names = []
+        while p.peek()[0] == "ID":
+            names.append(p.next()[1])
+            if p.peek()[1] == ",":
+                p.next()
+        return ("decl:memvar", [(n, None) for n in names])
+    if p.at_kw("SWITCH"):
+        p.next(); expr = parse_expr(p); p.skip_nl()
+        arms, other = [], []
+        while p.at_kw("CASE"):
+            p.next(); c = parse_expr(p); p.skip_nl()
+            arms.append((c, parse_block(p, STOP + ("ENDSWITCH",))))
+        if p.at_kw("OTHERWISE", "DEFAULT"):
+            p.next(); p.skip_nl()
+            other = parse_block(p, STOP + ("ENDSWITCH",))
+        if not (p.eat_kw("ENDSWITCH") or p.eat_kw("END")):
+            raise SyntaxError("SWITCH without ENDSWITCH")
+        return ("switch", expr, arms, other)
+    if p.at_kw("REQUEST"):
+        p.next()
+        while p.peek()[0] == "ID":
+            p.next()
+            if p.peek()[1] == ",":
+                p.next()
+        return ("request",)
+    if p.at_kw("QUIT"):
+        p.next(); return ("quit",)
     if p.at_kw("RETURN"):
         p.next()
         if p.peek()[0] in ("NL", "EOF"):
@@ -254,6 +456,13 @@ def parse_stmt(p):
         p.next(); return ("exit",)
     if p.at_kw("LOOP"):
         p.next(); return ("loop",)
+    if t[1] == "?" and p.peek(1)[1] == "?":
+        p.next(); p.next(); args = []
+        if p.peek()[0] not in ("NL", "EOF"):
+            args.append(parse_expr(p))
+            while p.peek()[1] == ",":
+                p.next(); args.append(parse_expr(p))
+        return ("qqout", args)
     if t[1] == "?":
         p.next(); args = []
         if p.peek()[0] not in ("NL", "EOF"):
@@ -275,7 +484,11 @@ def parse_stmt(p):
 
 # expression grammar, Harbour precedence (low -> high)
 def parse_expr(p):
-    return parse_or(p)
+    x = parse_or(p)
+    if p.peek()[1] == ":=" and x[0] in ("var", "index"):
+        p.next()
+        return ("assignexpr", x, parse_expr(p))
+    return x
 
 
 def parse_or(p):
@@ -299,6 +512,7 @@ def parse_not(p):
 
 
 CMP = {"==": "eq_exact", "=": "eq_prefix", "!=": "ne", "<>": "ne",
+       "#": "ne",
        "<": "lt", ">": "gt", "<=": "le", ">=": "ge", "$": "contains"}
 
 
@@ -369,12 +583,34 @@ def parse_atom(p):
         raise SyntaxError(f"unexpected {t[1]}")
     if t[1] == "(":
         x = parse_expr(p); p.expect_op(")"); return x
+    if t[1] == "[":
+        parts = []
+        while p.peek()[1] != "]" and p.peek()[0] != "EOF":
+            parts.append(p.next()[1])
+        p.expect_op("]")
+        return ("lit:str", " ".join(parts))
     if t[1] == "{":
         if p.peek()[1] == "|":
-            raise AbstainError("codeblocks not supported")
+            p.next(); params = []
+            while p.peek()[1] != "|":
+                params.append(p.expect_id())
+                if p.peek()[1] == ",":
+                    p.next()
+            p.next(); exprs = []
+            if p.peek()[1] != "}":
+                exprs.append(parse_expr(p))
+                while p.peek()[1] == ",":
+                    p.next(); exprs.append(parse_expr(p))
+            p.expect_op("}")
+            return ("lit:code", params, exprs)
         items, is_hash = [], False
         if p.peek()[1] != "}":
             while True:
+                if p.peek()[1] in (",", "}"):
+                    items.append(("lit:nil",))
+                    if p.peek()[1] == ",":
+                        p.next(); continue
+                    break
                 first = parse_expr(p)
                 if p.peek()[1] == "=>":
                     p.next(); is_hash = True
@@ -390,7 +626,8 @@ def parse_atom(p):
         up = t[1].upper()
         if up == "NIL":
             return ("lit:nil",)
-        if up in UNSUPPORTED:
+        if up in UNSUPPORTED and not (up == "SET"
+                                      and p.peek()[1] == "("):
             raise AbstainError(f"{up} not supported")
         if p.peek()[1] == "(":
             p.next(); args = []
@@ -416,6 +653,8 @@ def walk(node, ctx=()):
     if isinstance(kind, str) and (":" in kind or kind in (
             "if", "while", "case", "foreach", "for", "assign",
             "exit", "loop", "callstmt", "incdec", "index", "call",
+            "request", "quit", "qqout", "switch", "set:noop",
+            "assignexpr",
             "var", "postinc", "postdec")):
         yield node, ctx
     child_ctx = ctx
@@ -529,9 +768,15 @@ RUNTIME = r'''
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 enum V { Nil, Num(f64), Str(String), Bool(bool),
-         Arr(Rc<RefCell<Vec<V>>>), Hash(Rc<RefCell<BTreeMap<String, V>>>) }
+         Arr(Rc<RefCell<Vec<V>>>), Hash(Rc<RefCell<BTreeMap<String, V>>>),
+         Code(Rc<dyn Fn(Vec<V>) -> V>) }
+impl std::fmt::Debug for V {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{}", show(self)) } }
+fn eval_code(c: V, a: Vec<V>) -> V {
+    match c { V::Code(f) => f(a), _ => nil() } }
 fn nil() -> V { V::Nil }
 fn num(x: f64) -> V { V::Num(x) }
 fn s(x: &str) -> V { V::Str(x.to_string()) }
@@ -549,6 +794,7 @@ fn show(v: &V) -> String { match v {
         else { let t = format!("{:.10}", n); t.trim_end_matches('0').trim_end_matches('.').to_string() } }
     V::Arr(a) => format!("{{{}}}", a.borrow().iter().map(show).collect::<Vec<_>>().join(", ")),
     V::Hash(h) => format!("{{ {} }}", h.borrow().iter().map(|(k, x)| format!("{} => {}", k, show(x))).collect::<Vec<_>>().join(", ")),
+    V::Code(_) => "{|| ... }".into(),
 } }
 fn qout(args: Vec<V>) { println!("{}", args.iter().map(show).collect::<Vec<_>>().join(" ")); }
 fn add(a: V, b: V) -> V { match (&a, &b) {
@@ -612,7 +858,7 @@ fn builtin(name: &str, a: Vec<V>) -> V {
     "VAL" => num(as_str(&g(0)).trim().parse().unwrap_or(0.0)),
     "EMPTY" => V::Bool(match &g(0) { V::Nil => true, V::Bool(b) => !b,
         V::Num(n) => *n == 0.0, V::Str(x) => x.trim().is_empty(),
-        V::Arr(x) => x.borrow().is_empty(), V::Hash(h) => h.borrow().is_empty() }),
+        V::Arr(x) => x.borrow().is_empty(), V::Hash(h) => h.borrow().is_empty(), V::Code(_) => false }),
     "IIF" => if truthy(&g(0)) { g(1) } else { g(2) },
     "INT" => num(as_num(&g(0)).trunc()),
     "ABS" => num(as_num(&g(0)).abs()),
@@ -628,7 +874,111 @@ fn builtin(name: &str, a: Vec<V>) -> V {
     "ASORT" => { if let V::Arr(x) = &g(0) {
         x.borrow_mut().sort_by(|u, v| cmp(u, v)); } g(0) }
     "VALTYPE" => s(match &g(0) { V::Nil => "U", V::Num(_) => "N",
-        V::Str(_) => "C", V::Bool(_) => "L", V::Arr(_) => "A", V::Hash(_) => "H" }),
+        V::Str(_) => "C", V::Bool(_) => "L", V::Arr(_) => "A", V::Hash(_) => "H",
+        V::Code(_) => "B" }),
+    "EVAL" => eval_code(g(0), a[1..].to_vec()),
+    "AEVAL" => { if let V::Arr(x) = &g(0) {
+        for (i, item) in x.borrow().clone().iter().enumerate() {
+            eval_code(g(1), vec![item.clone(), num(i as f64 + 1.0)]); } } g(0) }
+    "ATAIL" => match &g(0) { V::Arr(x) => x.borrow().last().cloned()
+        .unwrap_or_else(nil), _ => nil() },
+    "ACLONE" => g(0),
+    "SET" => if a.len() > 1 { g(1) } else { nil() },
+    "HB_SYMBOL_UNUSED" => nil(),
+    "OUTERR" => { eprintln!("{}", a.iter().map(show).collect::<Vec<_>>().join(" ")); nil() },
+    "PROCNAME" => s("MAIN"),
+    "PROCLINE" => num(0.0),
+    "CMONTH" => s(""),
+    "HB_ISBLOCK" | "ISBLOCK" => V::Bool(matches!(g(0), V::Code(_))),
+    "QOUT" => { qout(a.clone()); nil() }
+    "QQOUT" => { print!("{}", a.iter().map(show).collect::<Vec<_>>().join(" ")); nil() }
+    "ARRAY" => { let n = as_num(&g(0)) as usize;
+        let inner = if a.len() > 1 { builtin("ARRAY", a[1..].to_vec()) } else { nil() };
+        V::Arr(Rc::new(RefCell::new(vec![inner; n]))) }
+    "STRZERO" => { let w = if a.len() > 1 { as_num(&g(1)) as usize } else { 10 };
+        let d = if a.len() > 2 { as_num(&g(2)) as usize } else { 0 };
+        s(&format!("{:0>w$.d$}", as_num(&g(0)), w = w, d = d)) }
+    "PADL" | "PADR" | "PADC" => { let w = as_num(&g(1)) as usize;
+        let fill = if a.len() > 2 { as_str(&g(2)) } else { " ".into() };
+        let x = as_str(&g(0)); let n = x.chars().count();
+        if n >= w { s(&x.chars().take(w).collect::<String>()) }
+        else { let pad = fill.repeat(w - n);
+            s(&match name { "PADL" => format!("{}{}", pad, x),
+                "PADR" => format!("{}{}", x, pad),
+                _ => { let l = (w - n) / 2;
+                    format!("{}{}{}", fill.repeat(l), x, fill.repeat(w - n - l)) } }) } }
+    "HB_NTOS" => s(&show(&g(0))),
+    "HB_VALTOSTR" => s(&show(&g(0))),
+    "MOD" => num(as_num(&g(0)) % as_num(&g(1))),
+    "SQRT" => num(as_num(&g(0)).sqrt()),
+    "EXP" => num(as_num(&g(0)).exp()),
+    "LOG" => num(as_num(&g(0)).ln()),
+    "SIN" => num(as_num(&g(0)).sin()),
+    "COS" => num(as_num(&g(0)).cos()),
+    "TAN" => num(as_num(&g(0)).tan()),
+    "HB_ISSTRING" | "ISSTRING" => V::Bool(matches!(g(0), V::Str(_))),
+    "HB_ISNUMERIC" | "ISNUMBER" => V::Bool(matches!(g(0), V::Num(_))),
+    "HB_ISLOGICAL" | "ISLOGICAL" => V::Bool(matches!(g(0), V::Bool(_))),
+    "HB_ISARRAY" | "ISARRAY" => V::Bool(matches!(g(0), V::Arr(_))),
+    "HB_ISHASH" | "ISHASH" => V::Bool(matches!(g(0), V::Hash(_))),
+    "HB_ISNIL" | "ISNIL" => V::Bool(matches!(g(0), V::Nil)),
+    "HB_ISDATE" | "ISDATE" => V::Bool(false),
+    "HB_ISOBJECT" | "ISOBJECT" => V::Bool(false),
+    "HB_ISPOINTER" | "ISPOINTER" => V::Bool(false),
+    "HB_ISBLOCK" | "ISBLOCK" => V::Bool(false),
+    "PCOUNT" => num(0.0),
+    "SECONDS" => num(0.0),
+    "TIME" => s("00:00:00"),
+    "DATE" => s(""),
+    "DTOC" | "DTOS" | "HB_STOD" | "HB_DTOC" | "HB_TTOC" => s(&as_str(&g(0))),
+    "CTOD" => s(&as_str(&g(0))),
+    "YEAR" | "MONTH" | "DAY" | "DOW" => num(0.0),
+    "INKEY" => num(0.0),
+    "LASTKEY" => num(0.0),
+    "ROW" | "COL" => num(0.0),
+    "MAXROW" => num(24.0),
+    "MAXCOL" => num(79.0),
+    "SETCURSOR" => num(0.0),
+    "TONE" => nil(),
+    "ALTD" => nil(),
+    "HB_GCALL" => nil(),
+    "HB_IDLESTATE" => nil(),
+    "HB_MTVM" => V::Bool(false),
+    "MEMORY" => num(0.0),
+    "HB_OSNEWLINE" => s("\n"),
+    "HB_PS" => s("/"),
+    "CURDIR" => s(&std::env::current_dir().map(|p| p.to_string_lossy().trim_start_matches('/').to_string()).unwrap_or_default()),
+    "HB_CURDRIVE" => s(""),
+    "DISKSPACE" => num(0.0),
+    "OS" => s("Linux"),
+    "VERSION" => s("Harbour"),
+    "HB_VERSION" => s("Harbour"),
+    "HB_COMPILER" => s(""),
+    "HB_BUILD_DATE" => s(""),
+    "HB_CPU" => s(""),
+    "HB_ARGCOUNT" => num(0.0),
+    "HB_ARGV" => s(""),
+    "GETENV" | "HB_GETENV" => s(&std::env::var(as_str(&g(0))).unwrap_or_default()),
+    "HB_ATOMIC" => nil(),
+    "ASIZE" => { if let V::Arr(x) = &g(0) { let n = as_num(&g(1)) as usize;
+        x.borrow_mut().resize(n, nil()); } g(0) }
+    "__SETCENTURY" => V::Bool(false),
+    "HB_EOL" => s("\n"),
+    "HB_GTINFO" => nil(),
+    "HB_GTVERSION" => s(""),
+    "OUTSTD" => { print!("{}", a.iter().map(show).collect::<Vec<_>>().join(" ")); nil() }
+    "HB_OUTSTD" => { print!("{}", a.iter().map(show).collect::<Vec<_>>().join(" ")); nil() }
+    "WAIT" => nil(),
+    "HB_IDLEADD" => nil(),
+    "AINS" => { if let V::Arr(x) = &g(0) { let n = as_num(&g(1)) as usize;
+        if n >= 1 && n <= x.borrow().len() { x.borrow_mut().insert(n - 1, nil()); } } g(0) }
+    "ADEL" => { if let V::Arr(x) = &g(0) { let n = as_num(&g(1)) as usize;
+        if n >= 1 && n <= x.borrow().len() { x.borrow_mut().remove(n - 1); } } g(0) }
+    "HB_LANGSELECT" | "HB_CDPSELECT" => s("EN"),
+    "SETCOLOR" => s(""),
+    "CDOW" => s(""),
+    "HB_FILEEXISTS" | "FILE" => V::Bool(std::path::Path::new(&as_str(&g(0))).exists()),
+    "HB_DIREXISTS" => V::Bool(std::path::Path::new(&as_str(&g(0))).is_dir()),
     _ => nil(),
     }
 }
@@ -637,7 +987,28 @@ fn builtin(name: &str, a: Vec<V>) -> V {
 BUILTINS = {"UPPER", "LOWER", "LEN", "SUBSTR", "LEFT", "RIGHT", "AT",
             "ALLTRIM", "TRIM", "LTRIM", "RTRIM", "STR", "VAL", "EMPTY",
             "IIF", "INT", "ABS", "MIN", "MAX", "ROUND", "CHR", "ASC",
-            "SPACE", "REPLICATE", "AADD", "ASORT", "VALTYPE"}
+            "SPACE", "REPLICATE", "AADD", "ASORT", "VALTYPE", "QOUT",
+            "QQOUT", "ARRAY", "STRZERO", "PADL", "PADR", "PADC",
+            "HB_NTOS", "HB_VALTOSTR", "MOD", "SQRT", "EXP", "LOG",
+            "SIN", "COS", "TAN", "HB_ISSTRING", "ISSTRING",
+            "HB_ISNUMERIC", "ISNUMBER", "HB_ISLOGICAL", "ISLOGICAL",
+            "HB_ISARRAY", "ISARRAY", "HB_ISHASH", "ISHASH", "HB_ISNIL",
+            "ISNIL", "HB_ISDATE", "ISDATE", "HB_ISOBJECT", "ISOBJECT",
+            "HB_ISPOINTER", "ISPOINTER", "HB_ISBLOCK", "ISBLOCK",
+            "PCOUNT", "SECONDS", "TIME", "DATE", "DTOC", "DTOS",
+            "CTOD", "HB_STOD", "HB_DTOC", "HB_TTOC", "YEAR", "MONTH", "DAY", "DOW", "INKEY", "LASTKEY",
+            "ROW", "COL", "MAXROW", "MAXCOL", "SETCURSOR", "TONE",
+            "ALTD", "HB_GCALL", "HB_IDLESTATE", "HB_MTVM", "MEMORY",
+            "HB_OSNEWLINE", "HB_PS", "CURDIR", "HB_CURDRIVE",
+            "DISKSPACE", "OS", "VERSION", "HB_VERSION", "HB_COMPILER",
+            "HB_BUILD_DATE", "HB_CPU", "HB_ARGCOUNT", "HB_ARGV",
+            "GETENV", "HB_GETENV", "HB_ATOMIC", "EVAL", "AEVAL",
+            "ATAIL", "ACLONE", "SET", "HB_SYMBOL_UNUSED", "OUTERR",
+            "PROCNAME", "PROCLINE", "CMONTH", "ASIZE",
+            "__SETCENTURY", "HB_EOL", "HB_GTINFO", "HB_GTVERSION",
+            "OUTSTD", "HB_OUTSTD", "WAIT", "HB_IDLEADD", "AINS",
+            "ADEL", "HB_LANGSELECT", "HB_CDPSELECT", "SETCOLOR",
+            "CDOW", "HB_FILEEXISTS", "FILE", "HB_DIREXISTS"}
 
 
 def rust_str(x):
@@ -660,22 +1031,49 @@ class Codegen:
         return tpl
 
     def gen_program(self, funcs):
+        self.defined = {f[1].upper() for f in funcs}
         out = [RUNTIME]
         for f in funcs:
             self.dispatch(f)
             out.append(self.gen_func(f))
-        out.append("fn main() { let _ = f_main(vec![]); }")
+        inits = [f[1].lower() for f in funcs if f[0] == "func:init"]
+        exits = [f[1].lower() for f in funcs if f[0] == "func:exit"]
+        calls = "".join(f"let _ = f_{n}(vec![]); " for n in inits)
+        calls += "let _ = f_main(vec![]); "
+        calls += "".join(f"let _ = f_{n}(vec![]); " for n in exits)
+        out.append(f"fn main() {{ {calls}}}")
         return "\n".join(out) + "\n"
 
     def gen_func(self, f):
         _kind, name, params, body = f
         locals_ = []
-        for st in body:
-            if st[0] == "decl:local":
-                locals_ += [n for n, _ in st[1]]
-            if st[0] == "decl:static":
-                for n, init in st[1]:
-                    self.statics[(name.lower(), n.lower())] = init
+        def collect(node):
+            if isinstance(node, tuple):
+                if node and node[0] in ("decl:local", "decl:private",
+                                        "decl:public", "decl:parameters",
+                                        "decl:memvar"):
+                    locals_.extend(n for n, _ in node[1])
+                if node and node[0] == "decl:static":
+                    for n, init in node[1]:
+                        self.statics[(name.lower(), n.lower())] = init
+                if (node and (node[0] == "assign" or
+                              (isinstance(node[0], str)
+                               and node[0].startswith("compound:")))
+                        and len(node) > 1
+                        and isinstance(node[1], tuple)
+                        and node[1] and node[1][0] == "var"):
+                    locals_.append(node[1][1])
+                if node and node[0] in ("for", "for:step", "foreach"):
+                    locals_.append(node[1])
+                if node and node[0] == "var":
+                    locals_.append(node[1])
+                for ch in node[1:]:
+                    collect(ch)
+            elif isinstance(node, list):
+                for item in node:
+                    collect(item)
+        collect(body)
+        locals_ = list(dict.fromkeys(locals_))
         lines = [f"fn f_{name.lower()}(args: Vec<V>) -> V {{"]
         for i, p in enumerate(params):
             lines.append(
@@ -708,10 +1106,39 @@ class Codegen:
         pad = "    " * ind
         kind = st[0]
         self.dispatch(st, ctx)
-        if kind in ("decl:local", "decl:static"):
+        if kind == "set:noop":
+            return []
+        if kind == "switch":
+            lines = [f"{pad}loop {{",
+                     f"{pad}let switch_v = {self.gen_expr(st[1], ctx)};"]
+            for i, (c, body) in enumerate(st[2]):
+                kw = "if" if i == 0 else "else if"
+                lines.append(f"{pad}{kw} truthy(&eq_exact(switch_v.clone(), "
+                             f"{self.gen_expr(c, ctx)})) {{")
+                lines += self.gen_block(body, ind + 1, ctx + ("in_branch",))
+                lines.append(f"{pad}}}")
+            if st[3]:
+                if st[2]:
+                    lines[-1] = f"{pad}}} else {{"
+                else:
+                    lines.append(f"{pad}{{")
+                lines += self.gen_block(st[3], ind + 1, ctx + ("in_branch",))
+                lines.append(f"{pad}}}")
+            lines.append(f"{pad}break;")
+            lines.append(f"{pad}}}")
+            return lines
+        if kind == "request":
+            return []
+        if kind == "quit":
+            return [f"{pad}std::process::exit(0);"]
+        if kind == "qqout":
+            args = ", ".join(self.gen_expr(a, ctx) for a in st[1])
+            return [(f'{pad}print!("{{}}", vec![{args}].iter()'
+                     '.map(show).collect::<Vec<_>>().join(" "));')]
+        if kind.startswith("decl:"):
             lines = []
             for n, init in st[1]:
-                if init is not None and kind == "decl:local":
+                if init is not None and kind != "decl:static":
                     lines.append(
                         f"{pad}v_{n.lower()} = {self.gen_expr(init, ctx)};")
             return lines
@@ -790,6 +1217,10 @@ class Codegen:
             inner = st[1]
             delta = "1.0" if inner[0] == "postinc" else "-1.0"
             var = inner[1]
+            if var[0] == "index":
+                cur = self.gen_expr(var, ctx)
+                return [pad + self.gen_assign(
+                    var, f"num(as_num(&{cur}) + {delta})", ctx)]
             if (self.func, var[1].lower()) in self.statics:
                 cell = f"S_{self.func}_{var[1].lower()}"
                 return [(f"{pad}{cell}.with(|c| {{ let old = "
@@ -832,6 +1263,35 @@ class Codegen:
                 for k, v in e[1])
             return ("V::Hash(Rc::new(RefCell::new("
                     f"BTreeMap::from([{pairs}]))))")
+        if kind == "assignexpr":
+            rhs = self.gen_expr(e[2], ctx)
+            return ("{ let assigned_v = " + rhs + "; "
+                    + self.gen_assign(e[1], "assigned_v.clone()", ctx)
+                    + " assigned_v }")
+        if kind == "lit:code":
+            params, exprs = e[1], e[2]
+            caps = []
+            def find_vars(node):
+                if isinstance(node, tuple):
+                    if node and node[0] == "var" and \
+                            node[1].lower() not in [p.lower() for p in params]:
+                        caps.append(node[1].lower())
+                    for ch in node[1:]:
+                        find_vars(ch)
+                elif isinstance(node, list):
+                    for item in node:
+                        find_vars(item)
+            find_vars(exprs)
+            caps = list(dict.fromkeys(caps))
+            pre = "".join(f"let cap_{c} = v_{c}.clone(); " for c in caps)
+            decls = "".join(
+                f"let mut v_{p.lower()} = args.get({i}).cloned()"
+                ".unwrap_or_else(nil); " for i, p in enumerate(params))
+            decls += "".join(f"let mut v_{c} = cap_{c}.clone(); "
+                             for c in caps)
+            body = "; ".join(self.gen_expr(x, ctx) for x in exprs) or "nil()"
+            return (f"{{ {pre}V::Code(Rc::new(move |args: Vec<V>| "
+                    f"{{ {decls}{body} }})) }}")
         if kind == "var":
             if (self.func, e[1].lower()) in self.statics:
                 return (f"S_{self.func}_{e[1].lower()}"
@@ -841,15 +1301,28 @@ class Codegen:
             return (f"index({self.gen_expr(e[1], ctx)}, "
                     f"{self.gen_expr(e[2], ctx)})")
         if kind in ("postinc", "postdec"):
+            if e[1][0] == "index":
+                delta = "1.0" if kind == "postinc" else "-1.0"
+                cur = self.gen_expr(e[1], ctx)
+                return ("{ let old = " + cur + "; "
+                        + self.gen_assign(e[1],
+                                          f"num(as_num(&old) + {delta})",
+                                          ctx) + " old }")
             var = e[1][1].lower()
             delta = "1.0" if kind == "postinc" else "-1.0"
             return (f"{{ let old = v_{var}.clone(); "
                     f"v_{var} = num(as_num(&v_{var}) + {delta}); old }}")
         if kind == "call":
             name, args = e[1], e[2]
+            if name == "IIF" and len(args) == 3:
+                return (f"if truthy(&{self.gen_expr(args[0], ctx)}) "
+                        f"{{ {self.gen_expr(args[1], ctx)} }} "
+                        f"else {{ {self.gen_expr(args[2], ctx)} }}")
             args_rs = ", ".join(self.gen_expr(a, ctx) for a in args)
             if name in BUILTINS:
                 return f'builtin("{name}", vec![{args_rs}])'
+            if name not in getattr(self, "defined", set()):
+                raise AbstainError(f"unknown function {name}")
             return f"f_{name.lower()}(vec![{args_rs}])"
         if kind.startswith("bin:"):
             op = kind[4:]
@@ -962,6 +1435,37 @@ LIVED = [
        STATIC n := 100
        n++
     RETURN n
+    """,
+    """REQUEST HB_GT_STD
+    PRIVATE p := 1
+    PUBLIC q
+    PARAMETERS r
+    ?? p
+    ? QOut("x"), PadL("a", 3), StrZero(7, 3), Array(2)[1]
+    QUIT
+    """,
+    """FUNCTION Main()
+       LOCAL b := {|x| x * 2}, a := {3, 1}
+       SET CURSOR OFF
+       MEMVAR m
+       SWITCH a[1]
+       CASE 3
+          ? Eval(b, 21)
+       OTHERWISE
+          ? "no"
+       ENDSWITCH
+       AEval(a, {|x| QOut(x)})
+       ? Eval({|x| m := x + 1}, 4), m
+    RETURN NIL
+    INIT FUNCTION Boot()
+       ? "boot"
+    RETURN NIL
+    EXIT FUNCTION Bye()
+       ? "bye"
+    RETURN NIL
+    """,
+    """LOCAL t := 1
+    ? t
     """,
     """FUNCTION Main()
        LOCAL n := 5

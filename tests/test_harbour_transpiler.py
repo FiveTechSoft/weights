@@ -53,7 +53,7 @@ def test_shuffled_and_constant_controls_collapse():
     "CLASS Foo\n DATA x\nENDCLASS\n",
     "FUNCTION Main()\n USE clientes\nRETURN NIL\n",
     'FUNCTION Main()\n LOCAL c := "x"\n ? &c\nRETURN NIL\n',
-    "FUNCTION Main()\n LOCAL b := {|| 1}\n ? b\nRETURN NIL\n",
+    "FUNCTION Main()\n SET ALTERNATE TO x\nRETURN NIL\n",
 ])
 def test_abstains_on_unsupported(src):
     with pytest.raises(AbstainError):
@@ -137,3 +137,32 @@ def test_harbour_core_surface():
     """
     rust, _ = transpile(src, W)
     assert "f_helper" in rust
+
+
+def test_codeblock_switch_and_preprocessor():
+    src = """#define DOBLE(x) ((x) * 2)
+    #ifdef __HARBOUR__
+    FUNCTION Main()
+       LOCAL b := {|x| x + 1}
+       SWITCH DOBLE(2)
+       CASE 4
+          ? Eval(b, 41)
+       OTHERWISE
+          ? "no"
+       ENDSWITCH
+    RETURN NIL
+    #endif
+    """
+    rust, _ = transpile(src, W)
+    assert "eval_code" in rust
+
+
+def test_iif_is_lazy():
+    src = """FUNCTION Main()
+       ? F(5)
+    RETURN NIL
+    FUNCTION F(a)
+    RETURN IIF(a < 2, 1, a * F(a - 1))
+    """
+    rust, _ = transpile(src, W)
+    assert "if truthy" in rust
