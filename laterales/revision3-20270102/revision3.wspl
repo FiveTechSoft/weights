@@ -1,0 +1,14 @@
+# WSPLang declaration for the revision3 lateral (2027-01-02).
+# Honest surface: this program declares the audit and guards its
+# result; it learns nothing and writes no weights. The verification
+# lives in the fetched remote files and results.json (Python harness
+# recount). Checked with the MCP validate_syntax tool.
+experiment revision3_auditoria_y_docs:
+objective: verify the third external review claim by claim against remote main and update the README only where a real gap is verified, with limits stated beside every figure
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require laterales/revision3-20270102/results.json:positive == true

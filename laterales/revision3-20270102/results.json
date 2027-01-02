@@ -1,0 +1,90 @@
+{
+  "main_head": "a17ea35",
+  "claims": [
+    {
+      "claim": "runtime 1.0.0",
+      "verdict": "true",
+      "evidence": "README:463"
+    },
+    {
+      "claim": "named ops present in README",
+      "verdict": "true",
+      "evidence": {
+        "peek": 404,
+        "semantic_map": 466,
+        "edit_column": 463,
+        "edit_neurons": 463,
+        "apply_patch": 464,
+        "rollback_last": 465,
+        "commit_manifest": 465,
+        "compile_knowledge": 22,
+        "bench_run": 227,
+        "bench_compare": 271,
+        "bench_table": 470
+      }
+    },
+    {
+      "claim": "mandatory bench identity hashes",
+      "verdict": "true",
+      "evidence": "README:470"
+    },
+    {
+      "claim": "State Bridge Qwen 91 vs 89, PPL 31.060 vs 31.210",
+      "verdict": "true",
+      "evidence": "state_bridge:50 (R2=0.7139 line 44)"
+    },
+    {
+      "claim": "State Bridge TinyLlama 51 vs 59",
+      "verdict": "true",
+      "evidence": "state_bridge:64 (R2=0.4834)"
+    },
+    {
+      "claim": "R2>=0.70 frontier",
+      "verdict": "partial",
+      "evidence": "state_bridge:69 stated as requirement from two points (0.7139 works, 0.4834 fails); doc itself says modest/not significant vs base at N=100 for Qwen"
+    },
+    {
+      "claim": "donorless skill creation failed (extrapolation, gradient, jump 0/7, merges, self-distillation=base)",
+      "verdict": "true",
+      "evidence": "README:349"
+    },
+    {
+      "claim": "delta_to_lora transfer works, needs donor",
+      "verdict": "true",
+      "evidence": "README:74"
+    },
+    {
+      "claim": "NanoWSP/n-gram is lookup table, not language model",
+      "verdict": "true",
+      "evidence": "README:439,429"
+    },
+    {
+      "claim": "README 1.0.0 vs WSP-LANG.md 0.8.3 mismatch",
+      "verdict": "false_outdated",
+      "evidence": "WSPLang.md:1 '# WSPLang 1.0.0'; 0.8.3 only as changelog entry WSPLang.md:5137; file renamed WSP-LANG.md->WSPLang.md on 2027-01-02 (main 3566623)"
+    },
+    {
+      "claim": "next step: build synthetic_learner_01.wspl",
+      "verdict": "already_done",
+      "evidence": "programs/synthetic_learner_01.wspl on main (search_code, 12 hits incl. _02/_03); stages 2-4 pushed to main a17ea35 2027-01-02; reviewer snapshot predates them"
+    },
+    {
+      "claim": "README documents the Synthetic Learner",
+      "verdict": "false_gap",
+      "evidence": "'synthetic_learner' occurrences in README: 0; 'Synthetic Learner': 0"
+    },
+    {
+      "claim": "autonomous synthetic learning / open language not demonstrated",
+      "verdict": "true_with_miniature_update",
+      "evidence": "general donorless skill still not achieved (README donor row); stages 2-4 demonstrate the full chain only in a synthetic miniature, law in Python, .wspl declares/guards"
+    }
+  ],
+  "claims_total": 13,
+  "readme_bytes_before": 123857,
+  "readme_bytes_after": 125892,
+  "diff_lines_added": 17,
+  "diff_lines_removed": 0,
+  "synthetic_learner_mentions_after": 2,
+  "limits_stated": true,
+  "positive": true
+}
