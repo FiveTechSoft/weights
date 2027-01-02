@@ -1,0 +1,14 @@
+# WSPLang declaration for WSP Synthetic Learner 1.0, stage 2 (2027-01-02).
+# Honest surface: this program declares the experiment and guards its
+# result; it does not learn the rules and writes no weights. The
+# organism lives in engine/synthetic_*.py (Python modules) until a
+# weight-space form exists (stage 5). Checked with MCP validate_syntax.
+experiment synthetic_learner_01:
+objective: discover symbols and two context rules from experiences alone, compose them on sealed triples never lived, retain the first world after a second, and beat no-learning, memorization and shuffled controls across twenty seeds
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require laterales/synthetic-learner-20270102/results.json:positive == true

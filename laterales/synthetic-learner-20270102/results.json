@@ -1,0 +1,946 @@
+{
+  "positive": true,
+  "seeds": 20,
+  "rows": [
+    {
+      "seed": 0,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0005,
+        "abstentions": 6089
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        0,
+        1000
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69604,
+      "episodes": 17401
+    },
+    {
+      "seed": 1,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.001,
+        "abstentions": 6090
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        1,
+        1001
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69772,
+      "episodes": 17443
+    },
+    {
+      "seed": 2,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "abstentions": 6095
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        2,
+        1002
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69760,
+      "episodes": 17440
+    },
+    {
+      "seed": 3,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "abstentions": 6094
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        3,
+        1003
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69720,
+      "episodes": 17430
+    },
+    {
+      "seed": 4,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0005,
+        "abstentions": 6091
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        4,
+        1004
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69708,
+      "episodes": 17427
+    },
+    {
+      "seed": 5,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "abstentions": 6089
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        5,
+        1005
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69684,
+      "episodes": 17421
+    },
+    {
+      "seed": 6,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "abstentions": 6095
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        6,
+        1006
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69664,
+      "episodes": 17416
+    },
+    {
+      "seed": 7,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.001,
+        "abstentions": 6085
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        7,
+        1007
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69564,
+      "episodes": 17391
+    },
+    {
+      "seed": 8,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "abstentions": 6092
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        8,
+        1008
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69724,
+      "episodes": 17431
+    },
+    {
+      "seed": 9,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "abstentions": 6095
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        9,
+        1009
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69760,
+      "episodes": 17440
+    },
+    {
+      "seed": 10,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0005,
+        "abstentions": 6093
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        10,
+        1010
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69648,
+      "episodes": 17412
+    },
+    {
+      "seed": 11,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0015,
+        "abstentions": 6089
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        11,
+        1011
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69720,
+      "episodes": 17430
+    },
+    {
+      "seed": 12,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "abstentions": 6094
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        12,
+        1012
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69532,
+      "episodes": 17383
+    },
+    {
+      "seed": 13,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "abstentions": 6093
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        13,
+        1013
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69680,
+      "episodes": 17420
+    },
+    {
+      "seed": 14,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0005,
+        "abstentions": 6095
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        14,
+        1014
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69720,
+      "episodes": 17430
+    },
+    {
+      "seed": 15,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0005,
+        "abstentions": 6091
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        15,
+        1015
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69584,
+      "episodes": 17396
+    },
+    {
+      "seed": 16,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9921875,
+        "composition": 0.997,
+        "abstentions": 22
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9921875,
+        "composition": 0.997,
+        "abstentions": 22
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0005,
+        "abstentions": 6094
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 0.9921875,
+        "composition": 0.997,
+        "abstentions": 22
+      },
+      "retention_composition": 0.997,
+      "memory_worlds": [
+        16,
+        1016
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 511,
+      "artifact_bytes": 304,
+      "experience_bytes": 69712,
+      "episodes": 17428
+    },
+    {
+      "seed": 17,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0005,
+        "abstentions": 6091
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        17,
+        1017
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69856,
+      "episodes": 17464
+    },
+    {
+      "seed": 18,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0,
+        "abstentions": 6089
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        18,
+        1018
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69564,
+      "episodes": 17391
+    },
+    {
+      "seed": 19,
+      "codes_discovered": 16,
+      "A_complete": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "F_from_zero": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "B_no_learning": {
+        "sealed": 0.0625,
+        "composition": 0.0625
+      },
+      "C_memorization": {
+        "sealed": 0.0,
+        "composition": 0.0
+      },
+      "D_shuffled": {
+        "sealed_ctx0": 0.0,
+        "sealed_ctx1": 0.0,
+        "composition": 0.0005,
+        "abstentions": 6094
+      },
+      "E_symbols_provided": {
+        "sealed_ctx0": 1.0,
+        "sealed_ctx1": 1.0,
+        "composition": 1.0,
+        "abstentions": 0
+      },
+      "retention_composition": 1.0,
+      "memory_worlds": [
+        19,
+        1019
+      ],
+      "recalled_ok": true,
+      "false_conclusions": 0,
+      "cells_judged": 512,
+      "artifact_bytes": 304,
+      "experience_bytes": 69608,
+      "episodes": 17402
+    }
+  ]
+}
