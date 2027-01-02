@@ -1270,7 +1270,7 @@ def cmd_poke(a):
 
 
 def cmd_semantic_map(a):
-    _p("=== MAPA DE ÁREAS SEMÁNTICAS (WSP-Lang) ===")
+    _p("=== MAPA DE ÁREAS SEMÁNTICAS (WSPLang) ===")
     centroids = get_semantic_centroids(a.gguf)
     _p(f"Modelo: {a.gguf}")
     _p(f"Áreas semánticas activas: {len(SEMANTIC_AREAS)}")
