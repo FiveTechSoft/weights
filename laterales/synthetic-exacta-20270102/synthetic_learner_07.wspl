@@ -1,0 +1,17 @@
+# WSPLang declaration for WSP Synthetic Learner 1.0, exact
+# generation (2027-01-02). Honest surface: this program declares
+# the experiment and guards its result; it does not learn the rules
+# and writes no weights. The organism lives in engine/synthetic_*.py
+# (Python modules); exact generation composes gender and plural
+# laws softly in joint semantic+form codes and decodes in open
+# vocabulary in engine/synthetic_language.py, judged blind by codes
+# discovered only from sealed sentences.
+experiment synthetic_learner_07:
+objective: generate exact feminine plural forms in open vocabulary by composing gender and plural relation laws in joint semantic and form codes on stems never lived in either relation, judged blind against identity, shuffled-law, frequency and semantic-only arms, retain the first law byte-identically, and abstain on stems never lived - across twenty seeds
+budgets:
+    allow_write = false
+    forbid_stubs = true
+steps:
+    step list_patches
+    step rollback_last verify_exact=true
+    step require laterales/synthetic-exacta-20270102/results.json:positive == true

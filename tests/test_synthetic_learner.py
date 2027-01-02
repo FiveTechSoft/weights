@@ -262,3 +262,22 @@ class TestSyntheticLanguage(unittest.TestCase):
         self.assertTrue(scores[0]["exact"])
         self.assertTrue(scores[0]["sealed_attested"])
         self.assertFalse(scores[1]["exact"])
+
+    def test_joint_form_codes_carry_stem_identity(self):
+        import numpy as np
+        from engine.synthetic_language import (build_joint_codes,
+                                               generate_composed,
+                                               induce_relation)
+        joint, _ = build_joint_codes(self.sentences, vocab_n=200,
+                                     sem_dim=8, form_dim=8)
+        self.assertEqual(joint.dim, 16)
+        self.assertEqual(joint.model_bytes(), len(joint.vocab) * 16)
+        self.assertIsNone(joint.code("xqzwkj"))
+        eye = np.eye(joint.dim)
+        self.assertIsNone(generate_composed(joint, eye, eye, "xqzwkj"))
+        pairs = [("alto", "alta"), ("bajo", "baja"),
+                 ("nuevo", "nueva"), ("viejo", "vieja")]
+        pairs = [p for p in pairs if p[0] in joint and p[1] in joint]
+        if pairs:
+            w = induce_relation(joint, pairs)
+            self.assertTrue(np.all(np.isfinite(w)))
