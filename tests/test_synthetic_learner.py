@@ -11,8 +11,10 @@ sys.path.insert(0, str(ROOT))
 
 from engine.knowledge_memory import KnowledgeMemory
 from engine.synthetic_compile import artifact_bytes, compile_artifact
-from engine.synthetic_eval import (run_cumulative_seed,
-                                  run_hard_seed, run_seed)
+from engine.synthetic_eval import (run_cumulative_seed, run_hard_seed,
+                                  run_seed, run_weights_seed)
+from engine.synthetic_weights import (compile_artifacts, delta_patch,
+                                      quantize_roundtrip)
 
 
 class TestSyntheticLearner(unittest.TestCase):
@@ -144,6 +146,55 @@ class TestSyntheticLearnerStage4(unittest.TestCase):
         self.assertEqual(memory.contradictions, [1])
         self.assertEqual(memory.contradiction_log[0]["changed_cells"], 1)
         self.assertIsNone(memory.recall_version(1, 5))
+
+
+class TestSyntheticWeights(unittest.TestCase):
+    """Stage 5: knowledge compiled into weights, patch, quantisation."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.row = run_weights_seed(0)
+
+    def test_weights_only_forward_keeps_sealed_scores(self):
+        for w, t in zip(self.row["weights"], self.row["tables"]):
+            self.assertGreaterEqual(w["sealed_ctx0"], 0.85)
+            self.assertGreaterEqual(w["sealed_ctx1"], 0.85)
+            self.assertGreaterEqual(w["composition"], 0.75)
+            self.assertAlmostEqual(w["composition"],
+                                   t["composition"], delta=0.01)
+        self.assertEqual(min(self.row["agreement"]), 1.0)
+
+    def test_patch_rollback_byte_exact_zero_interference(self):
+        patch = self.row["patch"]
+        self.assertGreaterEqual(patch["patched_ctx1"], 0.85)
+        self.assertTrue(patch["rollback_exact"])
+        self.assertEqual(patch["interference_slots_1_3"],
+                         [False, False, False])
+        self.assertLess(patch["stored_bytes"],
+                        0.25 * self.row["weight_bytes"]["int8"])
+        self.assertLessEqual(
+            self.row["controls"]["placebo"]["composition"],
+            self.row["weights"][0]["composition"] - 0.40)
+        self.assertLessEqual(
+            self.row["controls"]["shuffled"]["composition"], 0.20)
+
+    def test_quantisation_and_delta_roundtrip(self):
+        for bits in ("int8", "int4"):
+            for q, w in zip(self.row["quant"][bits],
+                            self.row["weights"]):
+                self.assertAlmostEqual(q["composition"],
+                                       w["composition"], delta=0.01)
+        artifact = {"codes": [0] * 128,
+                    "tables": [[[0] * 16 for _ in range(16)]
+                               for _ in range(2)],
+                    "unreliable": [[0, 1]]}
+        net = compile_artifacts([artifact])
+        self.assertEqual(net.predict(0, 0, 2, 3)[0], 0)
+        self.assertEqual(net.predict(0, 0, 1, 3)[0], -1)  # unreliable
+        patch = delta_patch(net, quantize_roundtrip(net, 4))
+        self.assertEqual(patch.nnz, 0)
+        self.assertEqual(patch.rollback(patch.apply(net)).sha256(),
+                         net.sha256())
 
 
 if __name__ == "__main__":

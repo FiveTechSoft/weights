@@ -3,7 +3,7 @@
 Compilation is not learning: this module only materialises what the
 organism already discovered (code assignment plus context tables),
 packed as nibbles, with its byte cost counted. Turning the artifact
-into weight modifications is stage 5, not claimed here.
+into weight modifications is stage 5 (synthetic_weights.py).
 """
 import json
 

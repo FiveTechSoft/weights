@@ -22,6 +22,9 @@ try:
                                  TableInducer)
     from .symbol_discovery import discover_codes, discover_codes_by_context
     from .synthetic_compile import artifact_bytes, compile_artifact, experience_bytes
+    from .synthetic_weights import (compile_artifacts, delta_patch,
+                                    placebo_patch, quantize_roundtrip,
+                                    shuffled_weights, zero_weights)
     from .synthetic_world import (N_CONCEPT, drift_episodes, hard_sealed_triples,
                             make_cumulative_sequence, make_hard_world,
                             make_world, sealed_triples)
@@ -33,6 +36,9 @@ except ImportError:  # direct script use
                                 TableInducer)
     from symbol_discovery import discover_codes, discover_codes_by_context
     from synthetic_compile import artifact_bytes, compile_artifact, experience_bytes
+    from synthetic_weights import (compile_artifacts, delta_patch,
+                                   placebo_patch, quantize_roundtrip,
+                                   shuffled_weights, zero_weights)
     from synthetic_world import (N_CONCEPT, drift_episodes, hard_sealed_triples,
                              make_cumulative_sequence, make_hard_world,
                              make_world, sealed_triples)
@@ -515,3 +521,181 @@ def run_cumulative(seeds=range(20)):
         and r["artifact_bytes"] < 0.25 * r["experience_bytes"]
         for r in rows)
     return {"positive": gate, "stage": 4, "seeds": len(rows), "rows": rows}
+
+
+def _weights_score(world, net, slot, code_by_ctx, drifted=False):
+    """Sealed score through the weights-only forward (stage 5)."""
+    mapping = _hard_code_concept(world, code_by_ctx)
+    clean = lambda s: s not in world.homonyms
+    per_ctx, abstain = {}, 0
+    for ctx in range(2):
+        hits = total = 0
+        for c, x, y in world.sealed:
+            if c != ctx or not (clean(x) and clean(y)):
+                continue
+            total += 1
+            value, _margin = net.predict(slot, ctx, x, y)
+            abstain += value < 0
+            hits += (value >= 0 and mapping.get(value)
+                     == world.result_concept(ctx, x, y, drifted))
+        per_ctx[ctx] = hits / total if total else 0.0
+    triples = hard_sealed_triples(world)
+    comp_hits = comp_abstain = 0
+    for ctx1, x, y, ctx2, z in triples:
+        value, _margin = net.compose(slot, ctx1, x, y, ctx2, z)
+        comp_abstain += value < 0
+        comp_hits += (value >= 0 and mapping.get(value)
+                      == world.compose_concept(ctx1, x, y, ctx2, z, drifted))
+    return {"sealed_ctx0": per_ctx[0], "sealed_ctx1": per_ctx[1],
+            "composition": comp_hits / len(triples),
+            "abstentions": abstain + comp_abstain}
+
+
+def _table_composition(world, artifact, drifted):
+    inducer = TableInducer(artifact)
+    mapping = _hard_code_concept(world, inducer.code_by_ctx)
+    triples = hard_sealed_triples(world)
+    hits = 0
+    for ctx1, x, y, ctx2, z in triples:
+        h = inducer.solve_composition(ctx1, x, y, ctx2, z)
+        hits += (not h.abstains and mapping.get(h.value)
+                 == world.compose_concept(ctx1, x, y, ctx2, z, drifted))
+    return hits / len(triples)
+
+
+def _code_by_ctx_of(artifact):
+    codes = artifact["codes"]
+    return {(ctx, s): codes[ctx * 64 + s]
+            for ctx in range(2) for s in range(64)}
+
+
+def run_weights_seed(seed):
+    """Stage 5: compile the four stage-4 artifacts into one weight
+    set (slots: world1-original, world1-revised, world2, world3)
+    and score sealed pairs/composition through weights alone."""
+    worlds = make_cumulative_sequence(seed)
+    memory = KnowledgeMemory()
+    live, total_episodes = [], 0
+    for i, world in enumerate(worlds):
+        inducer, code, n_codes = _hard_learn(world.episodes)
+        memory.consolidate(i, _artifact_of(inducer, code, n_codes))
+        live.append((inducer, code, n_codes))
+        total_episodes += len(world.episodes)
+    inducer1, code1, n1 = live[0]
+    phase_b = drift_episodes(worlds[0])
+    inducer1.adapt(phase_b)
+    total_episodes += len(phase_b)
+    memory.consolidate(0, _artifact_of(inducer1, code1, n1))
+    artifacts = [memory.recall_version(0, 0), memory.recall(0),
+                 memory.recall(1), memory.recall(2)]
+    slot_worlds = [(worlds[0], False), (worlds[0], True),
+                   (worlds[1], False), (worlds[2], False)]
+    net = compile_artifacts(artifacts)
+    weights_scores, table_scores, agreement = [], [], []
+    for slot, (world, drifted) in enumerate(slot_worlds):
+        code_by_ctx = _code_by_ctx_of(artifacts[slot])
+        weights_scores.append(_weights_score(
+            world, net, slot, code_by_ctx, drifted=drifted))
+        tscore = _recalled_score(world, artifacts[slot],
+                                 drifted=drifted)
+        if drifted:
+            tscore = dict(tscore, composition=_table_composition(
+                world, artifacts[slot], drifted))
+        table_scores.append(tscore)
+        table = TableInducer(artifacts[slot])
+        agree = total = 0
+        for ctx, x, y in world.sealed:
+            total += 1
+            agree += net.predict(slot, ctx, x, y)[0] \
+                == table.predict(ctx, x, y).value
+        agreement.append(agree / total)
+    # Patch experiment: slot 0 original -> revised, sparse delta.
+    revised_net = compile_artifacts(
+        [artifacts[1], artifacts[1], artifacts[2], artifacts[3]])
+    patch = delta_patch(net, revised_net)
+    hash_before = net.sha256()
+    slots_before = [net.slot_sha256(s) for s in range(4)]
+    patched = patch.apply(net)
+    patched_score = _weights_score(worlds[0], patched, 0,
+                                   _code_by_ctx_of(artifacts[1]),
+                                   drifted=True)
+    rolled = patch.rollback(patched)
+    rollback_exact = rolled.sha256() == hash_before
+    rolled_score = _weights_score(worlds[0], rolled, 0,
+                                  _code_by_ctx_of(artifacts[0]))
+    interference = [patched.slot_sha256(s) != slots_before[s]
+                    for s in (1, 2, 3)]
+    # Quantisation round-trips, every slot.
+    quant = {}
+    for bits in (8, 4):
+        qnet = quantize_roundtrip(net, bits)
+        quant[f"int{bits}"] = [
+            _weights_score(world, qnet, slot,
+                           _code_by_ctx_of(artifacts[slot]),
+                           drifted=drifted)
+            for slot, (world, drifted) in enumerate(slot_worlds)]
+    # Controls: zero, shuffled, placebo equal-norm delta, memorization.
+    zero = _weights_score(worlds[2], zero_weights(net), 3,
+                          _code_by_ctx_of(artifacts[3]))
+    shuffled = _weights_score(worlds[2], shuffled_weights(net, seed), 3,
+                              _code_by_ctx_of(artifacts[3]))
+    placebo = placebo_patch(net, 0, patch.nnz, seed + 4242).apply(net)
+    placebo_score = _weights_score(worlds[0], placebo, 0,
+                                   _code_by_ctx_of(artifacts[0]))
+    return {
+        "seed": seed,
+        "weights": weights_scores,
+        "tables": [{k: t[k] for k in
+                    ("sealed_ctx0", "sealed_ctx1", "composition")}
+                   for t in table_scores],
+        "agreement": agreement,
+        "patch": {"nnz": patch.nnz, "stored_bytes": patch.stored_bytes,
+                  "patched_ctx1": patched_score["sealed_ctx1"],
+                  "patched_composition": patched_score["composition"],
+                  "rollback_exact": rollback_exact,
+                  "rolled_composition": rolled_score["composition"],
+                  "interference_slots_1_3": interference},
+        "quant": quant,
+        "controls": {"zero": zero, "shuffled": shuffled,
+                     "placebo": placebo_score,
+                     "memorization": _hard_memorization(worlds[2]),
+                     "constant": 1.0 / N_CONCEPT},
+        "weight_bytes": net.weight_bytes(),
+        "artifact_bytes": sum(artifact_bytes(a) for a in artifacts),
+        "experience_bytes": 4 * total_episodes,
+        "episodes": total_episodes,
+        "weights_sha256": hash_before,
+    }
+
+
+def run_weights(seeds=range(20)):
+    rows = [run_weights_seed(seed) for seed in seeds]
+    def near(a, b):
+        return abs(a - b) <= 0.01
+    gate = all(
+        all(w["sealed_ctx0"] >= 0.85 and w["sealed_ctx1"] >= 0.85
+            and w["composition"] >= 0.75
+            and near(w["sealed_ctx0"], t["sealed_ctx0"])
+            and near(w["sealed_ctx1"], t["sealed_ctx1"])
+            and near(w["composition"], t["composition"])
+            for w, t in zip(r["weights"], r["tables"]))
+        and r["patch"]["patched_ctx1"] >= 0.85
+        and r["patch"]["rollback_exact"]
+        and near(r["patch"]["rolled_composition"],
+                 r["weights"][0]["composition"])
+        and not any(r["patch"]["interference_slots_1_3"])
+        and r["patch"]["stored_bytes"] < 0.25 * r["weight_bytes"]["int8"]
+        and all(near(q["composition"], w["composition"])
+                and near(q["sealed_ctx0"], w["sealed_ctx0"])
+                and near(q["sealed_ctx1"], w["sealed_ctx1"])
+                for bits in ("int8", "int4")
+                for q, w in zip(r["quant"][bits], r["weights"]))
+        and r["controls"]["zero"]["composition"] <= 0.20
+        and r["controls"]["shuffled"]["composition"] <= 0.20
+        and r["controls"]["placebo"]["composition"]
+            <= r["weights"][0]["composition"] - 0.40
+        and r["controls"]["memorization"]["composition"] <= 0.20
+        and r["weights"][3]["composition"]
+            - r["controls"]["shuffled"]["composition"] >= 0.60
+        for r in rows)
+    return {"positive": gate, "stage": 5, "seeds": len(rows), "rows": rows}

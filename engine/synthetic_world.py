@@ -124,9 +124,9 @@ class HardWorld:
         return self._law(ctx, self.concept_of(ctx, x),
                          self.concept_of(ctx, y), drifted)
 
-    def compose_concept(self, ctx1, x, y, ctx2, z):
-        mid = self.result_concept(ctx1, x, y)
-        return self._law(ctx2, mid, self.concept_of(ctx2, z))
+    def compose_concept(self, ctx1, x, y, ctx2, z, drifted=False):
+        mid = self.result_concept(ctx1, x, y, drifted)
+        return self._law(ctx2, mid, self.concept_of(ctx2, z), drifted)
 
     def result_symbols(self, ctx, concept):
         """Symbols that can appear as a result for a concept in ctx."""
